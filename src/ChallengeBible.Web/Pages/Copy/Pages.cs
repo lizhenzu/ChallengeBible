@@ -176,6 +176,9 @@ public class ParticipantsModel(CopyService copy, TenantContext tenant) : CopyPag
     public IReadOnlyList<CopyBoardRow> Rows { get; private set; } = [];
     public CopySummary Totals { get; private set; } = null!;
     public DateOnly Today => Totals.Today;
+    /// <summary>진도율 분모: 구약 · 신약 장 수(실제 성경은 929 · 260).</summary>
+    public int OtChapters { get; private set; }
+    public int NtChapters { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
@@ -183,8 +186,15 @@ public class ParticipantsModel(CopyService copy, TenantContext tenant) : CopyPag
         Rows = await Copy.BoardAsync(ct);
         Totals = await Copy.SummaryAsync(ct);
         Resume = Totals.Resume;   // 목차 "이어 쓰기"(ADR 0105)
+        var counts = await Copy.CountsAsync(ct);
+        OtChapters = counts.Keys.Count(k => !CopyService.IsNew(k.Book));
+        NtChapters = counts.Keys.Count(k => CopyService.IsNew(k.Book));
         return Page();
     }
+
+    /// <summary>진도율 % (소수 첫째 자리). 분모 0이면 0.</summary>
+    public static double Pct(int done, int total) => total <= 0 ? 0 : Math.Round(done * 100.0 / total, 1, MidpointRounding.AwayFromZero);
+    public double AllPct(CopyBoardRow r) => Pct(r.Chapters, OtChapters + NtChapters);
 
     private const string Days = "일월화수목금토";
     /// <summary>마지막 필사일 「11/28 (토)」.</summary>

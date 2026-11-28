@@ -49,11 +49,12 @@ public sealed record CopySaveResult(CopySaveError Error, int ChapterDone, int Ch
 
 /// <summary>
 /// 참여자 현황 한 사람(확정 시안 필사 참여자 현황, 2026-11-28). Kind = 학생 · 교사 · 학부모, Meta = 소속 줄(반 · 담임 · 자녀),
+/// OldChapters · NewChapters = 필사한 장 수(한 절이라도 쓴 장도 1장, 필사 메인 진도율과 같은 기준),
 /// Streak = 이어 쓰는 날 수(오늘 또는 어제까지 이어진 날).
 /// </summary>
-public sealed record CopyBoardRow(string UserName, string Name, string Kind, string Meta, int OldDone, int NewDone, DateOnly LastOn, int Streak, bool Me)
+public sealed record CopyBoardRow(string UserName, string Name, string Kind, string Meta, int OldChapters, int NewChapters, DateOnly LastOn, int Streak, bool Me)
 {
-    public int Done => OldDone + NewDone;
+    public int Chapters => OldChapters + NewChapters;
 }
 
 /// <summary>
@@ -249,6 +250,7 @@ public sealed class CopyService(IAppDb db, RequestScope scope, TenantContext ten
             var mine = byUser[m.UserName].ToList();
             if (mine.Count == 0) continue;   // 한 절도 안 쓴 사람은 보이지 않는다
             var days = mine.Select(r => Local(r.WrittenAt)).ToHashSet();
+            var chapters = mine.Select(r => (Book: r.BookId, r.Chapter)).Distinct().ToList();   // 한 절이라도 쓴 장
             var streak = 0;
             for (var d = days.Contains(today) ? today : today.AddDays(-1); days.Contains(d); d = d.AddDays(-1)) streak++;
             var kind = UserRole.KindOf(m.RoleCode);
@@ -261,8 +263,8 @@ public sealed class CopyService(IAppDb db, RequestScope scope, TenantContext ten
                 "교사" => cls.Class is null ? "" : cls.Teacher ? cls.Class + " 담임 교사" : "",
                 _ => kids.TryGetValue(m.UserName, out var ks) && ks.Count > 0 ? string.Join(", ", ks) + " 학부모" : "",
             };
-            result.Add(new CopyBoardRow(m.UserName, m.Name, label, meta, mine.Count(r => !IsNew(r.BookId)), mine.Count(r => IsNew(r.BookId)), days.Max(), streak, m.UserName == me));
+            result.Add(new CopyBoardRow(m.UserName, m.Name, label, meta, chapters.Count(k => !IsNew(k.Book)), chapters.Count(k => IsNew(k.Book)), days.Max(), streak, m.UserName == me));
         }
-        return result.OrderByDescending(r => r.Done).ThenBy(r => r.Name).ToList();
+        return result.OrderByDescending(r => r.Chapters).ThenBy(r => r.Name).ToList();
     }
 }
