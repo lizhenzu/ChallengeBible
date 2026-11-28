@@ -1,77 +1,91 @@
-﻿@page "/{slug}/copy/books"
+@page "/{slug}/copy/books"
 @model ChallengeBible.Web.Pages.Copy.BooksModel
-@* 확정 시안 필사-통독흐름 ②(2026-11-16, ADR 0105): 성경통독 "구약 읽기"와 같은 화면 — 구약 · 신약 탭 → 전체 % → 책 타일 → 책을 누르면 장 칸 판넬([닫기] · [이어 쓰기 N장 →]).
-   통독의 "다 읽음 표시"는 없다(필사는 직접 써야 쓴 절이 된다) *@
+@using ChallengeBible.Web.Pages.Copy
+@using ChallengeBible.Web.Services
+@using ChallengeBible.Infrastructure.Data
+@* 확정 시안: 「구약 필사 (책 펼침)」 · 「신약 필사 (책 펼침)」 360px(2026-11-28). 통독 「구약 읽기」와 같은 구조 · 같은 CSS(.rl-* · .rh-*)에 세피아 테마(.rhc).
+   구약 · 신약 탭 → 요약 카드(링) → 책 4열 → 누른 책이 있는 줄 바로 아래에 가로 전체 패널(이어 쓰기 · 장 6열 · 범례 · 이미 필사한 장 표시하기).
+   「이미 필사한 장 표시하기」(R-309): 장 칸을 눌러 그 장의 모든 절을 바로 필사함 · 취소 *@
 @{
     var inv = System.Globalization.CultureInfo.InvariantCulture;
+    ViewData["PbClass"] = "rhtop";
+    ViewData["FontsLite"] = true;   // Noto Sans KR 400 / 500 / 700 만 불러온다(디자인 기준표)
     var nt = Model.NewTab;
     var books = Model.Books.Where(b => b.New == nt).ToList();
-    int done = books.Sum(b => b.Done), total = books.Sum(b => b.Verses);
-    var pct = ChallengeBible.Web.Services.CopySummary.Percent(done, total);
+    var read = books.Sum(b => b.DoneChapters);
+    var total = books.Sum(b => b.Chapters);
+    var pct = CopySummary.Percent(read, total);
+    var ringToken = nt ? "--rh-nt" : "--rh-ot";
+    var label = nt ? "신약" : "구약";
     var r = Model.Resume;
+    // 펼친 책의 패널은 그 책이 있는 줄(4칸) 끝 바로 뒤에 끼운다. 이후 책들은 패널 아래로 이어진다
+    var selIdx = books.FindIndex(x => x.BookId == Model.B);
+    var panelAfter = selIdx < 0 ? -1 : Math.Min(books.Count - 1, selIdx - selIdx % 4 + 3);
 }
 <link rel="stylesheet" href="~/css/reading.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/reading-b2.css" asp-append-version="true" />
-<link rel="stylesheet" href="~/css/copy.css" asp-append-version="true" />
-<div class="rp b2 bc">
-@{ var nav = ((ChallengeBible.Web.Pages.Copy.CopyPageBase)Model, Model.Tn, nt ? "신약 쓰기" : "구약 쓰기", (string?)null); }
+<link rel="stylesheet" href="~/css/reading-home.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/copy-home.css" asp-append-version="true" />
+<div class="rp b2 rhp rhc">
+@{ var nav = ((CopyPageBase)Model, Model.Tn, nt ? "신약 필사" : "구약 필사", (string?)null); }
 <partial name="_CopyNav" model="nav" />
-<div class="b2main"><main class="b2b">
-    <nav class="seg" aria-label="구약 · 신약">
-        <a href="@Model.ListUrl("ot")" aria-current="@(!nt ? "true" : "false")">구약</a>
-        <a href="@Model.ListUrl("nt")" aria-current="@(nt ? "true" : "false")">신약</a>
-    </nav>
-    <div class="lsum">
-        <div><div class="k" style="margin:0">@(nt ? "신약" : "구약") 전체</div><div class="big num">@(pct.ToString("0.0"))<small>%</small></div></div>
-        <div class="r num">@(done.ToString("N0"))절 씀<br />@(total.ToString("N0"))절 중 · @(nt ? 27 : 39)권</div>
-    </div>
-    <div class="pg all"><i style="width:@(pct.ToString("0.#", inv))%"></i></div>
+<div class="b2main"><main class="rh rl" data-copy-list>
+    <section class="rh-top">
+        @await Html.PartialAsync("_CopyTabs", (!nt, $"/{Model.Slug}/copy/books", "t"))
 
-    <div class="books lbooks">
-        @foreach (var b in books)
-        {
-            var open = Model.B == b.BookId;
-            var unit = b.BookId == 19 ? "편" : "장";
-            <a id="b@(b.BookId)" class="@(open ? "sel" : "")@(b.DoneChapters >= b.Chapters ? " dn" : "")" href="@(open ? Model.ListUrl(Model.Tn) : Model.ListUrl(Model.Tn, b.BookId))" aria-expanded="@(open ? "true" : "false")">
-                @b.Name<small class="num">@b.DoneChapters/@b.Chapters</small>@if (b.Done > 0) { <i style="width:@(Math.Max(1, b.Done * 100 / Math.Max(1, b.Verses)))%"></i> }
-            </a>
-            if (open)
+        <div class="rh-card rl-sum">
+            @await Html.PartialAsync("/Pages/Reading/_RhRing.cshtml", (label, ringToken, read, pct))
+            <div>
+                <div class="rl-k">@label 전체</div>
+                <div class="rl-n"><span>@read</span><span>장 필사</span></div>
+                <div class="rl-t">@(total.ToString("N0", inv))장 중 · @(nt ? 27 : 39)권</div>
+            </div>
+        </div>
+
+        <div class="rh-books">
+            @for (var i = 0; i < books.Count; i++)
             {
-                var here = r is { } rr && rr.BookId == b.BookId ? rr.Chapter : (short)0;
-                var chs = Model.Counts.Keys.Where(k => k.Book == b.BookId).Select(k => k.Chapter).OrderBy(c => c).ToList();   // 본문이 있는 장
-                var go = here > 0 ? here : chs.Where(c => Model.ChapterState(b.BookId, c) != "done").DefaultIfEmpty(chs.FirstOrDefault((short)1)).First();
-                <div class="rp-panel" data-book="@b.BookId">
-                    <div class="ph"><strong>@b.Name</strong><span class="num">@b.DoneChapters / @(b.Chapters)@unit 다 씀 · @(CopyPageBaseHelpers.P(b.Percent))%</span></div>
-                    <p class="hint">@(unit)을 누르면 그 @(unit)을 따라 쓰러 가요.</p>
-                    <div class="chs">
-                        @foreach (var c in chs)
-                        {
-                            <a class="ch @Model.ChapterState(b.BookId, c)@(c == here ? " cur" : "")" href="@Model.WriteUrl(b.BookId, c)" aria-label="@(c)@unit 쓰기">@c</a>
-                        }
+                var b = books[i];
+                var open = Model.B == b.BookId;
+                var bookDone = b.DoneChapters >= b.Chapters;
+                <a id="b@(b.BookId)" class="@(open ? "sel" : bookDone ? "dn" : b.Done > 0 ? "ing" : "")" href="@(open ? Model.ListUrl(Model.Tn) : Model.ListUrl(Model.Tn, b.BookId, Model.MarkMode))" aria-expanded="@(open ? "true" : "false")" title="@b.Name @b.DoneChapters/@b.Chapters"><div class="n">@b.Name</div><div class="c">@b.DoneChapters/@b.Chapters@(bookDone ? " ✓" : "")</div></a>
+                if (i == panelAfter)
+                {
+                    var sb = books[selIdx];
+                    var unit = sb.BookId == 19 ? "편" : "장";
+                    var chs = Model.Counts.Keys.Where(k => k.Book == sb.BookId).Select(k => k.Chapter).OrderBy(c => c).ToList();   // 본문이 있는 장
+                    var here = r is { } rr && rr.BookId == sb.BookId ? rr.Chapter : (short)0;
+                    var go = here > 0 ? here : chs.Where(c => Model.ChapterState(sb.BookId, c) != "done").DefaultIfEmpty(chs.FirstOrDefault((short)1)).First();
+                    var bp = sb.Chapters == 0 ? 0 : sb.DoneChapters * 100 / sb.Chapters;
+                    <div class="rl-panel" data-book="@sb.BookId" data-mark="@Model.ListUrl(Model.Tn, sb.BookId)">
+                        <div class="rl-ph"><span class="rl-pn">@sb.Name</span><span data-panel-count>@sb.DoneChapters / @(sb.Chapters)@unit · @(bp)%</span></div>
+                        <div class="rl-bar"><div data-panel-bar style="width:@(bp)%"></div></div>
+                        <a class="rl-go" href="@Model.WriteUrl(sb.BookId, go)">@(sb.Done == 0 ? "필사 시작" : "이어 쓰기") @(go)@unit <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"></path></svg></a>
+                        <div class="rl-hint">@(Model.MarkMode ? $"{unit}을 누르면 다 필사함으로 표시하거나 취소해요. 종이 성경에 이미 쓴 {unit}에 써요." : $"다른 {unit}을 필사하려면 숫자를 누르세요.")</div>
+                        <div class="rl-chs">
+                            @foreach (var c in chs)
+                            {
+                                var st = Model.ChapterState(sb.BookId, c);
+                                var cls = (st == "done" ? "done" : "") + (c == go ? " here" : "");
+                                if (Model.MarkMode)
+                                {
+                                    <button type="button" class="ch @cls" data-ch="@c" aria-pressed="@(st == "done" ? "true" : "false")" aria-label="@(c)@unit 필사함">@c</button>
+                                }
+                                else
+                                {
+                                    <a class="ch @cls" href="@Model.WriteUrl(sb.BookId, c)" aria-label="@(c)@unit 필사">@c</a>
+                                }
+                            }
+                        </div>
+                        <div class="rh-lgn"><span><i class="on"></i>필사함</span><span><i class="cur"></i>쓰던 곳</span><span><i class="todo"></i>아직</span></div>
+                        <a class="rl-mark" href="@Model.ListUrl(Model.Tn, sb.BookId, !Model.MarkMode)" aria-pressed="@(Model.MarkMode ? "true" : "false")"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>@(Model.MarkMode ? "표시 끝내기" : "이미 필사한 장 표시하기")</a>
                     </div>
-                    <div class="lg"><span><i class="done"></i>다 씀</span><span><i class="here"></i>쓰는 중</span><span><i></i>아직</span></div>
-                    <div class="acts">
-                        <a class="close" href="@Model.ListUrl(Model.Tn)">닫기</a>
-                        <a class="go" href="@Model.WriteUrl(b.BookId, go)">@(b.Done == 0 ? "쓰기 시작" : "이어 쓰기") @(go)@unit →</a>
-                    </div>
-                </div>
+                }
             }
-        }
-    </div>
+        </div>
+    </section>
 </main></div>
 </div>
-<script>
-    // 성경통독 목록과 같다: 장 칸 판넬은 누른 책이 있는 줄의 끝에서 펼쳐진다
-    (() => {
-        const grid = document.querySelector('.lbooks'), panel = grid?.querySelector('.rp-panel');
-        const sel = grid?.querySelector('a.sel');
-        if (!panel || !sel) return;
-        const cells = [...grid.querySelectorAll(':scope > a')];
-        let last = sel;
-        for (let i = cells.indexOf(sel) + 1; i < cells.length; i++) {
-            if (cells[i].offsetTop !== sel.offsetTop) break;
-            last = cells[i];
-        }
-        last.after(panel);
-    })();
-</script>
+@Html.AntiForgeryToken()
+<p id="toast" class="toast" role="status" hidden></p>
+<script src="~/js/copy-list.js" asp-append-version="true"></script>

@@ -105,17 +105,21 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.DoesNotContain("class=\"tdr2-r\" href=\"/kids/copy\"", home);
         var copy = await c.GetStringAsync("/kids/copy");
         Assert.Contains("필사 시작", copy);
-        Assert.Contains("0 / 5절", copy);
-        // 성경통독과 같은 틀(ADR 0105): 필사 목차(대시보드 · 구약 쓰기 · 신약 쓰기 · 참여자 현황) · 필사 테마 · ← 부서 홈으로
+        Assert.Contains("0 / 3장", copy);                                            // 링: 장 수 기준(전체 1 + 2)
+        Assert.Contains("나의 성경 필사 · 1회차", copy);
+        Assert.Contains("필사 히트맵", copy);
+        Assert.Contains("class=\"rp b2 rhp rhc\"", copy);                            // 통독과 같은 구조 · 세피아 테마(0145)
+        Assert.Contains("aria-pressed=\"true\">구약 39권</button>", copy);             // 탭은 실제 버튼
+        // 성경통독과 같은 틀(ADR 0105): 필사 목차(대시보드 · 구약 필사 · 신약 필사 · 참여자 현황) · 필사 테마 · ← 부서 홈으로
         Assert.Contains("aria-label=\"성경 필사 메뉴\"", copy);
         Assert.Contains("dataset.theme = 'copy'", copy);
         Assert.Matches("href=\"/kids/copy\" aria-current=\"page\"><i class=\"tdr2-i\"[^>]*>(?:(?!</a>)[\\s\\S])*<span>대시보드</span></a>", copy);
-        Assert.Contains("<span>구약 쓰기</span></a>", copy);
-        Assert.Contains("<span>신약 쓰기</span></a>", copy);
+        Assert.Contains("<span>구약 필사</span></a>", copy);
+        Assert.Contains("<span>신약 필사</span></a>", copy);
         Assert.Matches("href=\"/kids\"[^>]*><i class=\"tdr2-i\"[^>]*>(?:(?!</a>)[\\s\\S])*<span>홈으로</span></a>", copy);   // ☰ 메뉴 맨 위 「홈으로」(2026-11-25)
-        Assert.Contains("최근 8주", copy);
-        Assert.Contains("구약 0 / 2절", copy);
-        Assert.Contains("신약 0 / 3절", copy);
+        Assert.Contains("최근 4주", copy);
+        Assert.Contains("0 / 1장", copy);   // 구약
+        Assert.Contains("0 / 2장", copy);   // 신약
         Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/kids/copy/books?t=nt&b=43")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/kids/copy/participants")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync("/kids/copy/write/43/9")).StatusCode);   // 없는 장
@@ -149,25 +153,27 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal("KLB", mine.Translation);
 
         var home = await c.GetStringAsync("/kids/copy");
-        Assert.Contains("1 / 5절", home);
-        Assert.Contains("요한복음 3장 2절", home);   // 이어 쓰기 = 같은 장의 안 쓴 첫 절
-        Assert.Contains("신약 1 / 3절", home);
+        Assert.Contains("이어 쓰기", home);
+        Assert.Contains("href=\"/kids/copy/write/43/3?v=2\"", home);   // 이어 쓰기 = 같은 장의 안 쓴 첫 절(요한복음 3장 2절)
+        Assert.Contains("오늘 3장까지 필사했어요", home);
         var dept = await c.GetStringAsync("/kids");   // 부서 홈은 아이콘만(ADR 0127)
         Assert.DoesNotContain("hj-card hj-pg c", dept);
         Assert.Contains("href=\"/kids/copy\"", dept);
         var write = await c.GetStringAsync("/kids/copy/write/43/3");   // 쓰는 화면도 같은 틀(ADR 0105)
         Assert.Contains("aria-label=\"성경 필사 메뉴\"", write);
-        Assert.Matches("aria-current=\"page\"><i class=\"tdr2-i\"[^>]*>(?:(?!</a>)[\\s\\S])*<span>신약 쓰기</span></a>", write);
+        Assert.Matches("aria-current=\"page\"><i class=\"tdr2-i\"[^>]*>(?:(?!</a>)[\\s\\S])*<span>신약 필사</span></a>", write);
         Assert.DoesNotContain("빠른 이동", write);   // 통독 · 필사 ☰ 메뉴에서 빠른 이동 삭제(2026-11-25 사용자)
-        Assert.Contains("class=\"b2rh\"", write);                     // 통독 본문 화면과 같은 색 띠 머리(확정 시안 필사-통독흐름 ③)
+        Assert.Contains("class=\"cw-top\"", write);                    // 진행 카드(확정 시안 필사 쓰기 화면, 2026-11-28)
         Assert.Contains("신약 · 성경 필사", write);
-        Assert.Contains("<nav class=\"b2chs\" aria-label=\"장 번호\">", write);
-        Assert.Contains("<div class=\"brd-lbl\">번역</div>", write);
+        Assert.Contains("<nav class=\"rv-cg\" aria-label=\"장 번호\">", write);
+        Assert.Contains("<div class=\"rv-cl\">번역</div>", write);
+        Assert.Contains("<a href=\"/kids/copy\">필사홈</a>", write);
+        Assert.Contains(">홈으로</a></nav>", write);
         var books = await c.GetStringAsync("/kids/copy/books?t=nt&b=43");   // 통독 "신약 읽기"와 같은 화면(②)
-        Assert.Contains("class=\"rp-panel\"", books);
-        Assert.Contains("이어 쓰기 3장 →", books);
-        Assert.Matches("<a class=\"ch here( cur)?\" href=\"/kids/copy/write/43/3\"", books);   // 쓰는 중인 장
-        Assert.DoesNotContain("다 읽음 표시", books);
+        Assert.Contains("class=\"rl-panel\"", books);
+        Assert.Contains("이어 쓰기 3장", books);
+        Assert.Matches("<a class=\"ch\\s+here\" href=\"/kids/copy/write/43/3\"", books);   // 쓰던 곳
+        Assert.Contains("이미 필사한 장 표시하기", books);                                     // R-309
         Assert.Contains("책별 진도", await c.GetStringAsync("/kids/copy"));   // 대시보드 ①
         var js = await c.GetStringAsync("/js/copy.js");   // 복사 · 붙여넣기 막기(2026-11-16 사용자)
         Assert.Contains("input.addEventListener('paste', noPaste);", js);
@@ -210,6 +216,56 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     private Gift Gift() { using var raw = InMemoryDb.Raw(_db); return raw.Gifts.Single(x => x.Kind == GiftKinds.Copy); }
+
+    private static async Task<JsonElement> Mark(HttpClient c, byte book, short ch, bool on)
+    {
+        var page = await c.GetStringAsync($"/kids/copy/books?t={(book >= 40 ? "nt" : "ot")}&b={book}&mode=mark");
+        var res = await c.PostAsync($"/kids/copy/books?handler=Mark", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = TokenRx().Match(page).Groups[1].Value, ["book"] = book.ToString(), ["chapter"] = ch.ToString(), ["on"] = on ? "true" : "false",
+        }));
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        return JsonDocument.Parse(await res.Content.ReadAsStringAsync()).RootElement.Clone();
+    }
+
+    [Fact]
+    public async Task R309_이미_필사한_장_표시하기는_그_장의_모든_절을_필사함으로_하고_취소하면_지운다()
+    {
+        TurnOn();
+        var c = await Login("dongseok@example.com");
+        var page = await c.GetStringAsync("/kids/copy/books?t=nt&b=43&mode=mark");
+        Assert.Contains("<button type=\"button\" class=\"ch", page);   // 표시 모드: 장 칸이 버튼
+        Assert.Contains("표시 끝내기", page);
+
+        var r = await Mark(c, 43, 3, true);
+        Assert.True(r.GetProperty("ok").GetBoolean());
+        Assert.Equal((2, 2), (r.GetProperty("chapterDone").GetInt32(), r.GetProperty("chapterVerses").GetInt32()));
+        Assert.Equal(2, Verses(_kid).Count);
+        await Mark(c, 43, 3, true);                      // 두 번 눌러도 중복이 생기지 않는다
+        Assert.Equal(2, Verses(_kid).Count);
+        Assert.Contains("0 / 1장", await c.GetStringAsync("/kids/copy"));   // 구약은 그대로
+        Assert.Contains("1 / 2장", await c.GetStringAsync("/kids/copy"));   // 신약: 한 장 필사함
+
+        Assert.False((await Mark(c, 43, 9, true)).GetProperty("ok").GetBoolean());   // 없는 장
+        await Mark(c, 43, 3, false);
+        Assert.Empty(Verses(_kid));
+
+        await Mark(c, 43, 3, true);
+        var last = await Mark(c, 66, 22, true);          // 신약을 다 채우면 완필 선물(R-307)
+        Assert.True(last.GetProperty("newlyDone").GetBoolean());
+        using var raw = InMemoryDb.Raw(_db);
+        Assert.Single(raw.Gifts.Where(x => x.Kind == GiftKinds.Copy));
+    }
+
+    [Fact]
+    public void 필사_히트맵은_다_쓴_장이_이어진_구간을_돌려준다()
+    {
+        var counts = new Dictionary<(byte Book, short Chapter), short> { [(1, 1)] = 2, [(1, 2)] = 3, [(1, 3)] = 1, [(2, 1)] = 1, [(2, 2)] = 1 };
+        var done = new Dictionary<(byte, short), int> { [(1, 2)] = 3, [(1, 3)] = 1, [(2, 1)] = 1, [(1, 1)] = 1 };   // 1:1 은 덜 씀
+        var (ranges, total) = ChallengeBible.Web.Pages.Copy.CopyPageBaseHelpers.DoneRanges(counts, done);
+        Assert.Equal(5, total);
+        Assert.Equal([(1, 3)], ranges);
+    }
 
     [Fact]
     public async Task R308_플랫폼에서_켜고_끄고_프로그램은_하나는_켜야_한다()

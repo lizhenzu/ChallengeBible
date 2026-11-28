@@ -1,0 +1,7 @@
+@model (bool Ot, string Action, string Name)
+@* 구약 39권 · 신약 27권 탭(2분할) — 실제 <button>, 선택은 aria-pressed(확정 시안 성경필사 2026-11-28). 누르면 같은 화면을 GET 으로 다시 연다(스크립트 없이도 동작).
+   선택 칸 = 진한 갈색 바탕 · 흰 글자. 필사 메인 책별 진도 · 구약/신약 필사가 같이 쓴다 *@
+<div class="rh-tabs" role="group" aria-label="구약 · 신약"><form method="get" action="@Model.Action">
+    <button type="submit" name="@Model.Name" value="ot" aria-pressed="@(Model.Ot ? "true" : "false")">구약 39권</button>
+    <button type="submit" name="@Model.Name" value="nt" aria-pressed="@(!Model.Ot ? "true" : "false")">신약 27권</button>
+</form></div>

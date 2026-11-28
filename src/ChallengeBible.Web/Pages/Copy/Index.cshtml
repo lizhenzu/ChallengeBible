@@ -1,102 +1,161 @@
-﻿@page "/{slug}/copy"
+@page "/{slug}/copy"
 @model ChallengeBible.Web.Pages.Copy.IndexModel
+@using ChallengeBible.Web.Pages.Copy
+@using ChallengeBible.Web.Services
 @using ChallengeBible.Infrastructure.Data
-@* 확정 시안 필사-통독틀(2026-11-16, ADR 0105): 성경통독 대시보드와 같은 틀 · 배치 — 왼쪽 내 진도 · 연속 · 최근 쓴 곳 · 완필 선물 · 필사 진도 / 오른쪽 이어 쓰기 · 최근 8주 / 아래 책별 진도(확정 시안 필사-통독흐름 ①) *@
+@* 확정 시안: 성경필사 메인 「현재 화면 (모바일 구현본)」 360px(2026-11-28). 통독 메인과 같은 구조 · 같은 CSS(reading-home.css)에 세피아 테마(copy-home.css 의 .rhc).
+   위에서 아래: 머리줄 · 나의 성경 필사(링 3 · 필사 히트맵 · 연속 필사 띠) · 이어 쓰기 · 최근 4주 · 책별 진도. 점수 · 순위 없음(R-308). 장 수 기준(한 장을 다 쓰면 필사한 장) *@
 @{
     var d = Model.Data;
-    var resume = d.Resume;
-    var resumeDone = d.Recent.FirstOrDefault(r => r.BookId == resume.BookId && r.Chapter == resume.Chapter);
     var inv = System.Globalization.CultureInfo.InvariantCulture;
-    var daily = d.Daily ?? new Dictionary<DateOnly, int>();
-    var gridStart = d.Today.AddDays(-(int)d.Today.DayOfWeek - 49);
-    var maxDay = Math.Max(1, daily.Count == 0 ? 1 : daily.Values.Max());
+    ViewData["PbClass"] = "rhtop";
+    ViewData["FontsLite"] = true;   // Noto Sans KR 400 / 500 / 700 만 불러온다(디자인 기준표)
+    string F(double v, string f = "0.##") => v.ToString(f, inv);
     string Unit(byte book) => book == 19 ? "편" : "장";
+    string DayWord(DateOnly day) => day == d.Today ? "오늘" : day == d.Today.AddDays(-1) ? "어제" : day.ToString("M'/'d");
+
+    // 링 3개(_RhRing): 한 장을 다 쓰면 필사한 장. 색은 토큰 이름
+    int oldRead = Model.Books.Where(b => !b.New).Sum(b => b.DoneChapters), oldAll = Model.Books.Where(b => !b.New).Sum(b => b.Chapters);
+    int newRead = Model.Books.Where(b => b.New).Sum(b => b.DoneChapters), newAll = Model.Books.Where(b => b.New).Sum(b => b.Chapters);
+    var rings = new[]
+    {
+        (Name: "전체", Token: "--rh-green", Read: oldRead + newRead, Total: oldAll + newAll),
+        (Name: "구약", Token: "--rh-ot", Read: oldRead, Total: oldAll),
+        (Name: "신약", Token: "--rh-nt", Read: newRead, Total: newAll),
+    };
+
+    // 필사 히트맵: 10개 구간(장 수 비례) + 다 쓴 장 범위
+    var tot = 1189.0;
+    int[] secs = [187, 249, 243, 183, 67, 89, 28, 87, 34, 22];
+    var (ranges, orderTotal) = CopyPageBaseHelpers.DoneRanges(Model.Counts, Model.ChapterDone);
+    var rt = Math.Max(1, orderTotal);
+
+    // 연속 필사 띠: 이번 주(일 ~ 토)
+    var weekStart = d.Today.AddDays(-(int)d.Today.DayOfWeek);
+    string[] dows = ["일", "월", "화", "수", "목", "금", "토"];
+    var daily = d.Daily ?? new Dictionary<DateOnly, int>();
+
+    // 이어 쓰기
+    var r = d.Resume;
+    var book = Model.Books.FirstOrDefault(b => b.BookId == r.BookId);
+    var bookDone = book?.DoneChapters ?? 0;
+    var bookAll = book?.Chapters ?? 0;
+    var bookPct = bookAll == 0 ? 0 : bookDone * 100 / bookAll;
+    var fresh = d.Done == 0;
+    var last = d.Recent.FirstOrDefault();
+    var resumeVerses = Model.Counts.GetValueOrDefault((r.BookId, r.Chapter));
+    string resumeSub = last is not null
+        ? $"{DayWord(last.On)} {(last.BookId == r.BookId ? "" : last.Name + " ")}{last.Chapter}{Unit(last.BookId)}까지 필사했어요"
+        : $"{r.Verse}절부터 · {resumeVerses}절 중 {d.Done}절 필사함";
+
+    // 최근 4주: 일요일 시작 4줄, 오늘 뒤는 빈 칸
+    var gridStart = d.Today.AddDays(-(int)d.Today.DayOfWeek - 21);
+    var maxDay = Math.Max(1, daily.Count == 0 ? 1 : daily.Values.Max());
+
+    var nt = Model.Tab == "nt";
+    var books = Model.Books.Where(b => b.New == nt).ToList();
 }
 <link rel="stylesheet" href="~/css/reading.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/reading-b2.css" asp-append-version="true" />
-<link rel="stylesheet" href="~/css/copy.css" asp-append-version="true" />
-<div class="rp b2 bc">
-@{ var nav = ((ChallengeBible.Web.Pages.Copy.CopyPageBase)Model, "home", "대시보드", (string?)null); }
+<link rel="stylesheet" href="~/css/reading-home.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/copy-home.css" asp-append-version="true" />
+<div class="rp b2 rhp rhc">
+@{ var nav = ((CopyPageBase)Model, "home", "성경필사", (string?)null); }
 <partial name="_CopyNav" model="nav" />
-<div class="b2main"><div class="b2b">
+<div class="b2main"><div class="rh">
     @if (Model.MyGifts.Count > 0) { <div class="gk-rdwrap">@await Html.PartialAsync("/Pages/Mission/_BirthdayGiftCard.cshtml", (Model.Slug, Model.MyGifts))</div> }   @* 완필 선물(R-307) *@
-    <div class="g2">
-        <section aria-label="나의 성경 필사">
-            <div class="k">나의 성경 필사</div>
-            <div class="ring">
-                <div class="c" style="--p:@d.All.ToString("0.0", inv)" role="img" aria-label="진도율 @(CopyPageBaseHelpers.P(d.All))%"><span class="num">@(CopyPageBaseHelpers.P(d.All))%</span></div>
-                <div><b class="num">@d.Done.ToString("N0") / @d.Total.ToString("N0")절</b>
-                    <small class="num">구약 @d.OldDone.ToString("N0") / @d.OldTotal.ToString("N0")절<br>신약 @d.NewDone.ToString("N0") / @d.NewTotal.ToString("N0")절</small></div>
-            </div>
-            <div class="cells">
-                <div><b class="num">@d.Streak</b>일 연속</div>
-                <div><b class="num">@d.Days</b>일 씀</div>
-                <div><b class="num">@d.TodayDone</b>오늘 쓴 절</div>
-            </div>
-            @if (d.Streak > 0) { <div class="streak">@(d.Streak)일째 이어 쓰고 있어요 · 오늘도 이어 가요</div> }
-        </section>
-        <section aria-label="이어 쓰기">
-            <a class="cta" href="@Model.WriteUrl(resume.BookId, resume.Chapter, resume.Verse)">
-                <div>
-                    <div class="kk">@(d.Done == 0 ? "필사 시작" : "이어 쓰기")</div>
-                    <div class="t">@resume.Name @(resume.Chapter)@Unit(resume.BookId) @(resume.Verse)절</div>
-                    <small class="num">@(resumeDone is { } rd ? $"{rd.Verses}절 중 {rd.Done}절 씀" : "본문을 보고 한 절씩 따라 써요")</small>
+    <section class="rh-top" aria-label="나의 성경 필사">
+        <h1 class="rh-h">나의 성경 필사 · 1회차</h1>
+
+        <div class="rh-rings">
+            @foreach (var g in rings)
+            {
+                <div class="rh-ring">
+                    @await Html.PartialAsync("/Pages/Reading/_RhRing.cshtml", (g.Name, g.Token, g.Read, CopySummary.Percent(g.Read, g.Total)))
+                    <div class="rh-nm">@g.Name</div>
+                    <div class="rh-ct">@g.Read.ToString("N0", inv) / @g.Total.ToString("N0", inv)장</div>
                 </div>
-                <em aria-hidden="true">→</em>
-            </a>
-        </section>
-    </div>
-
-    <div class="g2">
-        <div>
-            @if (d.Recent.Count > 0)
-            {
-                <div class="lbl">최근 쓴 곳</div>
-                @foreach (var r in d.Recent)
-                {
-                    <a class="bar2 bc-recent" href="@Model.WriteUrl(r.BookId, r.Chapter)"><span>@r.Name @(r.Chapter)@Unit(r.BookId)</span><b class="num">@(r.On == d.Today ? "오늘" : r.On.ToString("M'/'d")) · @(r.Done >= r.Verses ? "다 씀" : $"{r.Done}절")</b></a>
-                }
-            }
-
-            <div class="lbl">완필 선물</div>
-            <div class="vod"><p>신약이나 구약을 다 쓰면 선물을 받아요</p><small>지금 신약 @(CopyPageBaseHelpers.P(d.New))% · 구약 @(CopyPageBaseHelpers.P(d.Old))%</small></div>
-
-            <div class="lbl">필사 진도</div>
-            @foreach (var (label, done, total, pct) in new[] { ("전체", d.Done, d.Total, d.All), ("구약", d.OldDone, d.OldTotal, d.Old), ("신약", d.NewDone, d.NewTotal, d.New) })
-            {
-                <div class="bar2"><span>@label</span><b class="num">@done.ToString("N0") / @total.ToString("N0") · @(CopyPageBaseHelpers.P(pct))%</b></div>
-                <div class="pg @(label == "전체" ? "all" : "")"><i style="width:@(pct.ToString("0.#", inv))%"></i></div>
             }
         </div>
-        <div>
-            <div class="lbl">최근 8주<small>@d.Today.ToString("M'/'d") 오늘</small></div>
-            <div class="dow">@foreach (var w in new[] { "일", "월", "화", "수", "목", "금", "토" }) { <span>@w</span> }</div>
-            <div class="heat" role="img" aria-label="최근 8주 쓴 날">
-                @for (var i = 0; i < 56; i++)
+
+        <div class="rh-card rh-map">
+            <div class="rh-mt">
+                <span class="rh-h2">필사 히트맵</span>
+                <span class="rh-lg"><span><i class="on"></i>필사함</span><span><i class="off"></i>안 함</span></span>
+            </div>
+            <div class="rh-bar" role="img" aria-label="성경 전체 필사한 범위">
+                @{ var acc = 0; }
+                @for (var i = 0; i < secs.Length; i++)
                 {
-                    var day = gridStart.AddDays(i);
-                    var n = daily.GetValueOrDefault(day);
-                    var lv = day > d.Today ? "f" : n == 0 ? "" : n * 3 <= maxDay ? "l1" : n * 3 <= maxDay * 2 ? "l2" : "l3";
-                    <span class="@lv@(day == d.Today ? " t" : "")" title="@day.ToString("M'/'d") @(n)절">@(day > d.Today ? "" : day.Day.ToString())</span>
+                    <div class="rh-tk @(i % 2 == 1 ? "b" : "")" style="left:@(F(acc / tot * 100 + 0.15, "0.00"))%;width:@(F(secs[i] / tot * 100 - 0.3, "0.00"))%"></div>
+                    acc += secs[i];
+                }
+                @foreach (var (start, count) in ranges)
+                {
+                    <div class="rh-rd" style="left:@(F(start * 100.0 / rt, "0.00"))%;width:@(F(count * 100.0 / rt, "0.00"))%"></div>
                 }
             </div>
-            <div class="legend">적음<i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i>많음</div>
+            <div class="rh-ax"><span style="left:0">구약</span><span style="left:78.1%">신약</span></div>
         </div>
-    </div>
 
-    @{ var ntTab = Model.Tab == "nt"; }
-    <div class="lbl">책별 진도<a href="/@Model.Slug/copy/books?t=@(ntTab ? "nt" : "ot")">@(ntTab ? "신약" : "구약") 쓰기 →</a></div>
-    <nav class="seg" style="margin:0 0 10px" aria-label="구약 · 신약">
-        <a href="?Tab=ot" aria-current="@(!ntTab ? "true" : "false")">구약 39권</a>
-        <a href="?Tab=nt" aria-current="@(ntTab ? "true" : "false")">신약 27권</a>
-    </nav>
-    <div class="books">
-        @foreach (var b in Model.Books.Where(x => x.New == ntTab))
-        {
-            <a href="/@Model.Slug/copy/books?t=@(b.New ? "nt" : "ot")&b=@(b.BookId)#b@(b.BookId)" class="@(b.DoneChapters >= b.Chapters ? "dn" : "")" title="@b.Name @b.DoneChapters/@b.Chapters">
-                @b.Name<small class="num">@b.DoneChapters/@b.Chapters</small>@if (b.Done > 0) { <i style="width:@(Math.Max(1, b.Done * 100 / Math.Max(1, b.Verses)))%"></i> }
-            </a>
-        }
-    </div>
+        <div class="rh-streak">
+            <div class="rh-sr">
+                <div class="rh-sn"><b>@d.Streak</b><span>@(d.Streak > 0 ? "일 연속 필사 중" : "일 연속")</span></div>
+                <div class="rh-sd">필사한 날 @(d.Days)일<br>@d.Today.ToString("M'/'d") @d.Today.ToString("dddd", CopyPageBase.Ko)</div>
+            </div>
+            <div class="rh-wk">
+                @for (var i = 0; i < 7; i++)
+                {
+                    var day = weekStart.AddDays(i);
+                    var cls = day == d.Today ? "t" : day < d.Today && daily.GetValueOrDefault(day) > 0 ? "o" : "x";
+                    <div><span>@dows[i]</span><i class="@cls">@(day == d.Today ? "오늘" : day.Day.ToString())</i></div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <a class="rh-resume" href="@Model.WriteUrl(r.BookId, r.Chapter, r.Verse)">
+        <div class="rh-rk"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>@(fresh ? "필사 시작" : "이어 쓰기")</div>
+        <div class="rh-rm">
+            <div>
+                <div class="rh-rt">@r.Name @(r.Chapter)@Unit(r.BookId)</div>
+                <div class="rh-rs">@resumeSub</div>
+            </div>
+            <span class="rh-go"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"></path></svg></span>
+        </div>
+        <div class="rh-rp">
+            <div class="rh-rtrk"><div style="width:@(bookPct)%"></div></div>
+            <div class="rh-rl"><span>@r.Name @bookDone / @(bookAll)@Unit(r.BookId)</span><span>@(bookPct)%</span></div>
+        </div>
+    </a>
+
+    <section class="rh-cal" aria-label="최근 4주">
+        <div class="rh-ct2"><span class="rh-h2">최근 4주</span><span class="rh-cd">@d.Today.ToString("M'/'d") 오늘</span></div>
+        <div class="rh-dow">@foreach (var w in dows) { <span>@w</span> }</div>
+        <div class="rh-grid" role="img" aria-label="최근 4주 필사한 날">
+            @for (var i = 0; i < 28; i++)
+            {
+                var day = gridStart.AddDays(i);
+                var n = daily.GetValueOrDefault(day);
+                var lv = n == 0 ? "" : n * 3 <= maxDay ? "l1" : n * 3 <= maxDay * 2 ? "l2" : "l3";
+                var dw = i % 7 == 0 ? "su" : i % 7 == 6 ? "sa" : "";
+                if (day > d.Today) { <span class="f"></span> }
+                else { <span class="@dw @lv@(day == d.Today ? " t" : "")" title="@day.ToString("M'/'d") @(n)절">@day.Day</span> }
+            }
+        </div>
+        <div class="rh-lgd">적음<i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i>많음</div>
+    </section>
+
+    <section class="rh-bk" id="bk" aria-label="책별 진도">
+        <div class="rh-bt"><span class="rh-h2">책별 진도</span><a href="/@Model.Slug/copy/books?t=@(nt ? "nt" : "ot")">@(nt ? "신약" : "구약") 목록 →</a></div>
+        @await Html.PartialAsync("_CopyTabs", (!nt, $"/{Model.Slug}/copy#bk", "Tab"))
+        <div class="rh-books">
+            @foreach (var b in books)
+            {
+                var done = b.DoneChapters >= b.Chapters;
+                <a href="/@Model.Slug/copy/books?t=@(b.New ? "nt" : "ot")&b=@(b.BookId)#b@(b.BookId)" class="@(done ? "dn" : b.Done > 0 ? "ing" : "")" title="@b.Name @b.DoneChapters/@b.Chapters"><div class="n">@b.Name</div><div class="c">@b.DoneChapters/@b.Chapters@(done ? " ✓" : "")</div></a>
+            }
+        </div>
+    </section>
 </div></div>
 </div>

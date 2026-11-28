@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Globalization;
+using System.Text.Json;
 using ChallengeBible.Infrastructure.Data;
 using ChallengeBible.Web.Services;
 using ChallengeBible.Web.Tenancy;
@@ -11,6 +12,24 @@ namespace ChallengeBible.Web.Pages.Copy;
 public static class CopyPageBaseHelpers
 {
     public static string P(double p) => p.ToString("0.0");
+
+    /// <summary>
+    /// 필사 히트맵(확정 시안 필사 메인): 성경 전체를 장 순서대로 늘어놓고, 다 쓴 장이 이어진 구간을 (시작 위치, 장 수) 로 돌려준다.
+    /// Total = 늘어놓은 장 수(실제 성경은 1,189). 다 씀 = 그 장의 절을 모두 쓴 장.
+    /// </summary>
+    public static (IReadOnlyList<(int Start, int Count)> Ranges, int Total) DoneRanges(IReadOnlyDictionary<(byte Book, short Chapter), short> counts, IReadOnlyDictionary<(byte, short), int> chapterDone)
+    {
+        var order = counts.Keys.OrderBy(k => k.Book).ThenBy(k => k.Chapter).ToList();
+        var ranges = new List<(int, int)>();
+        int? from = null;
+        for (var i = 0; i <= order.Count; i++)
+        {
+            var done = i < order.Count && chapterDone.GetValueOrDefault((order[i].Book, order[i].Chapter)) >= counts[order[i]];
+            if (done) from ??= i;
+            else if (from is int f) { ranges.Add((f, i - f)); from = null; }
+        }
+        return (ranges, order.Count);
+    }
 }
 
 /// <summary>성경필사 화면 공통(ADR 0099): 필사를 켠 부서만(임시 부서 제외), 아니면 404.</summary>
@@ -20,6 +39,7 @@ public abstract class CopyPageBase(CopyService copy, TenantContext tenant) : Pag
     public TenantContext Tenant => tenant;
     public CopyService Copy => copy;
     public string Slug => tenant.Current.Slug;
+    public static readonly CultureInfo Ko = new("ko-KR");
     /// <summary>필사를 끈 부서만 막는다. 임시 부서(가입 · 승인 전)에서도 쓴다(2026-11-17 사용자, ADR 0110) — 기록은 계정에 붙어 승인 뒤 그대로 이어진다.</summary>
     protected bool Off => !tenant.Current.CopyEnabled;
     public string WriteUrl(byte book, short chapter, short? verse = null) => $"/{Slug}/copy/write/{book}/{chapter}" + (verse is > 0 ? $"?v={verse}" : "");
@@ -38,6 +58,9 @@ public class IndexModel(CopyService copy, TenantContext tenant, CopyGiftService 
     public IReadOnlyList<BirthdayGiftView> MyGifts { get; private set; } = [];
     /// <summary>책별 진도(확정 시안 필사-통독흐름 ①): 성경통독 대시보드처럼 구약 · 신약 탭과 책 타일.</summary>
     public IReadOnlyList<CopyBook> Books { get; private set; } = [];
+    /// <summary>히트맵 · 책 칩(확정 시안 필사 메인): 장마다 쓴 절 수와 장마다 절 수.</summary>
+    public IReadOnlyDictionary<(byte, short), int> ChapterDone { get; private set; } = new Dictionary<(byte, short), int>();
+    public IReadOnlyDictionary<(byte Book, short Chapter), short> Counts { get; private set; } = new Dictionary<(byte, short), short>();
     [BindProperty(SupportsGet = true)] public string? Tab { get; set; }
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
@@ -46,7 +69,8 @@ public class IndexModel(CopyService copy, TenantContext tenant, CopyGiftService 
         if (!Tenant.IsLobby) await gifts.EnsureAsync(ct);   // 신약 · 구약을 다 썼으면 완필 선물(R-307). 임시 부서에서는 안 만든다(승인된 부서에서 생김)
         Data = await Copy.SummaryAsync(ct);
         Resume = Data.Resume;
-        Books = (await Copy.BooksAsync(ct)).Books;
+        (Books, ChapterDone) = await Copy.BooksAsync(ct);
+        Counts = await Copy.CountsAsync(ct);
         if (!Tenant.IsLobby) MyGifts = (await linkGifts.MineAsync(ct)).Where(g => g.Kind == GiftKinds.Copy).ToList();
         return Page();
     }
@@ -61,9 +85,12 @@ public class BooksModel(CopyService copy, TenantContext tenant) : CopyPageBase(c
     public IReadOnlyList<CopyBook> Books { get; private set; } = [];
     public IReadOnlyDictionary<(byte, short), int> ChapterDone { get; private set; } = new Dictionary<(byte, short), int>();
     public IReadOnlyDictionary<(byte Book, short Chapter), short> Counts { get; private set; } = new Dictionary<(byte, short), short>();
+    /// <summary>이미 필사한 장 표시하기(R-309): 장 칸을 누르면 바로 필사함 · 취소.</summary>
+    [BindProperty(SupportsGet = true)] public string? Mode { get; set; }
+    public bool MarkMode => Mode == "mark";
     public bool NewTab => T is null ? B is not byte b || b >= 40 : T == "nt";
     public string Tn => NewTab ? "nt" : "ot";
-    public string ListUrl(string t, byte? b = null) => $"/{Slug}/copy/books?t={t}" + (b is byte x ? $"&b={x}#b{x}" : "");
+    public string ListUrl(string t, byte? b = null, bool mark = false) => $"/{Slug}/copy/books?t={t}" + (b is byte x ? $"&b={x}" : "") + (mark ? "&mode=mark" : "") + (b is byte y ? $"#b{y}" : "");
     /// <summary>장 상태(확정 시안 필사-통독흐름 ②): 다 씀 · 쓰는 중(몇 절이라도) · 아직.</summary>
     public string ChapterState(byte book, short ch) => ChapterDone.TryGetValue((book, ch), out var n) && n > 0
         ? (Counts.TryGetValue((book, ch), out var all) && n >= all ? "done" : "here") : "";
@@ -75,6 +102,15 @@ public class BooksModel(CopyService copy, TenantContext tenant) : CopyPageBase(c
         (Books, ChapterDone) = await Copy.BooksAsync(ct);
         Counts = await Copy.CountsAsync(ct);
         return Page();
+    }
+
+    /// <summary>장 하나를 이미 필사한 장으로 표시(on) · 취소(fetch, JSON, R-309). 신약 · 구약을 막 다 채웠으면 완필 선물을 만든다.</summary>
+    public async Task<IActionResult> OnPostMarkAsync(byte book, short chapter, bool on, [FromServices] CopyGiftService gifts, CancellationToken ct)
+    {
+        if (Off) return NotFound();
+        var r = await Copy.MarkChapterAsync(book, chapter, on, ct);
+        if (r.NewlyDone && !Tenant.IsLobby) await gifts.EnsureAsync(ct);
+        return new JsonResult(new { ok = r.Error == CopySaveError.None, chapterDone = r.ChapterDone, chapterVerses = r.ChapterVerses, newlyDone = r.NewlyDone });
     }
 }
 

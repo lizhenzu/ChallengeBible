@@ -1,0 +1,101 @@
+/* 도전!!!성경필사 화면(메인 /copy · 구약/신약 필사 /copy/books · 필사 쓰기 /copy/write) — 확정 시안(2026-11-28) 값 그대로.
+   통독과 같은 컴포넌트(reading-home.css 의 .rh-* · .rl-* · .rv-*)를 쓰고, 색(테마)만 .rhc 에서 바꾼다(세피아). 이 파일은 reading-home.css 뒤에 불러온다.
+   ① 세피아 테마 토큰(.rhp.rhc) ② 필사 상태 표시(지금 위치 = 바탕 + 안쪽 2px 테두리) ③ 버튼 탭 ④ 필사 쓰기 화면(.cw-*) */
+
+/* ① 테마 토큰 — 통독(초록) 값을 필사(세피아)로 바꾼다. 이름은 reading-home.css 와 같다 */
+.rhp.rhc {
+  --rh-green: #8A5A2B;      /* 필사함 · 주요 버튼 · 선택된 탭 · 진행 카드 */
+  --rh-green-dk: #5E3C1B;
+  --rh-green-lt: #EEDFC8;
+  --rh-note: #EEDFC8;       /* 다 쓴 책 칩 바탕(시안에 없음 — 연한 값 재사용) */
+  --rh-cur: #E5C48F;        /* 지금 위치(쓰던 곳 · 현재 장 · 현재 절) */
+  --rh-cur-tx: #4A3112;
+  --rh-todo: #EDE5D7;       /* 아직 */
+  --rh-todo-tx: #6E5A45;
+  --rh-track: #EAE2D4;
+  --rh-nt: #7A8A3A;         /* 신약 링: 올리브 (구약 #3E7385 는 그대로) */
+  --rh-bg: #F8F4EC;
+  --rh-card-bd: #E0D5C2;
+  --rh-btn-bd: #DCCFBA;
+  --rh-line: #E4DACA;
+  --rh-done-bd: #E2CFAE;    /* 4주 범례 · 달력 연한 칸 */
+  --rh-chip-bg: #FBF8F2;
+  --rh-ink: #2A221A;
+  --rh-sec: #6B4A2A;
+  --rh-btn-tx: #544638;
+  --rh-dim: #6A5D50;
+  --rh-dim2: #76695B;
+  --rh-icon-off: #9A8D7E;
+  --rh-map-a: #E8DFD0;
+  --rh-map-b: #F0E9DE;
+  --rh-lv2: #B98E5E;
+  --rh-sun: #B3261E;
+  --rh-bad: #B3261E;        /* 틀린 글자 · 오류 */
+}
+
+/* ② 지금 위치 = 바탕 #E5C48F + 글자 #4A3112 700 + 안쪽 2px 테두리 #8A5A2B (모든 화면 같음) */
+.rhc .rv-cg a.cur, .rhc .rl-panel .ch.here, .rhc .rh-lgn .cur, .rhc .cw-vp .c { box-shadow: inset 0 0 0 2px var(--rh-green); }
+.rhc .rh-go { color: var(--rh-green-dk); }
+
+/* ③ 탭 · 보조 버튼은 실제 <button>(선택 = aria-pressed). 통독 탭(<a aria-current>)과 같은 값 */
+.rh-tabs form { display: contents; }
+.rh-tabs button { appearance: none; padding: 14px 0; border: 0; border-radius: 0; background: var(--rh-bg); color: var(--rh-btn-tx); font: inherit; font-size: 16px; font-weight: 500; line-height: normal; text-align: center; cursor: pointer; }
+.rh-tabs button[aria-pressed="true"] { background: var(--rh-green); color: var(--rh-white); font-weight: 700; }
+.rh-tabs.cw-tr3 { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; }
+.rh-tabs.cw-tr3 button + button { border-left: 1px solid var(--rh-btn-bd); }
+.rl-panel button.ch { padding: 0; border: 0; font: inherit; font-size: 14px; }
+
+/* ④ 필사 쓰기 화면 */
+.cw-top { margin-top: 24px; padding: 22px 22px 20px; background: var(--rh-green); color: var(--rh-white); border-radius: var(--rh-r-card); }
+.cw-tk { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; letter-spacing: 1px; }
+.cw-tt { display: flex; align-items: baseline; gap: 4px; margin-top: 12px; }
+.cw-tt span:first-child { font-size: 28px; font-weight: 700; }
+.cw-tt span:last-child { font-size: 16px; font-weight: 700; }
+.cw-ts { margin-top: 6px; font-size: 14px; opacity: .92; }
+.cw-tp { margin-top: 18px; }
+.cw-bar { height: 6px; background: var(--rh-on-green-track); border-radius: var(--rh-r-pill); }
+.cw-bar div { height: 100%; min-width: 6px; background: var(--rh-white); border-radius: var(--rh-r-pill); }
+.cw-tl { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; opacity: .92; }
+
+.cw-chs { margin-top: 24px; }
+.cw-chs .rv-cg { margin-top: var(--rh-gap); }
+
+.cw-card { margin-top: 24px; padding: 16px; background: var(--rh-white); border: 1px solid var(--rh-card-bd); border-radius: var(--rh-r-card); }
+.cw-row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 20px; }
+.cw-row .n { font-size: 13px; color: var(--rh-dim); }
+.cw-vp { display: grid; gap: 3px; margin-top: 10px; }
+.cw-vp button { height: 12px; padding: 0; border: 0; border-radius: 3px; background: var(--rh-todo); cursor: pointer; }
+.cw-vp .d { background: var(--rh-green); }
+.cw-vp .c { background: var(--rh-cur); }
+
+.cw-verse { margin: 18px 0 0; padding: 14px; background: var(--rh-chip-bg); border: 1px solid var(--rh-card-bd); border-radius: var(--rh-r-card); font-size: 16px; line-height: 1.75; color: var(--rh-ink); user-select: none; -webkit-user-select: none; }
+.cw-vno { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; margin-right: 6px; border-radius: 6px; background: var(--rh-cur); color: var(--rh-cur-tx); font-size: 13px; font-weight: 700; vertical-align: 2px; }
+.cw-verse .ok { color: var(--rh-green); }          /* 맞게 친 글자(시안에 없음) */
+.cw-verse .bad { color: var(--rh-bad); }           /* 틀린 글자 = 빨간 글자 */
+.cw-verse .todo { color: var(--rh-ink); }          /* 아직 안 친 글자 */
+.cw-verse .cur { text-decoration: underline; text-decoration-color: var(--rh-green); text-underline-offset: 3px; }
+.cw-lbl { display: block; margin-top: 14px; font-size: 13px; font-weight: 700; color: var(--rh-dim); }
+.cw-ta { display: block; width: 100%; height: 130px; margin-top: 6px; padding: 12px 14px; border: 2px solid var(--rh-green); border-radius: var(--rh-r-card); background: var(--rh-white); font-family: inherit; font-size: 16px; line-height: 1.7; color: var(--rh-ink); resize: vertical; outline: none; }
+.cw-ta::placeholder { color: var(--rh-dim2); }
+.cw-hint { margin: 10px 0 0; font-size: 13px; line-height: 1.6; color: var(--rh-dim); }
+.cw-hint b { font-weight: 700; color: var(--rh-bad); }
+.cw-err { margin: 8px 0 0; font-size: 13px; line-height: 1.6; color: var(--rh-bad); }
+.cw-err[hidden], .cw-done[hidden] { display: none; }
+.cw-btns { display: grid; grid-template-columns: 2fr 3fr; gap: 8px; margin-top: 14px; }
+.cw-btns button { display: flex; align-items: center; justify-content: center; gap: 6px; height: 48px; padding: 0; border: 0; border-radius: var(--rh-r-btn); font: inherit; font-size: 16px; font-weight: 700; line-height: normal; cursor: pointer; }
+.cw-btns .pv { border: 1px solid var(--rh-btn-bd); background: var(--rh-bg); color: var(--rh-btn-tx); }
+.cw-btns .nx { background: var(--rh-green); color: var(--rh-white); }
+.cw-btns .nx span { font-weight: 500; opacity: .9; }
+.cw-btns button:disabled { cursor: default; }              /* 못 눌러도 시안과 같은 모양 */
+.cw-btns .pv:disabled { opacity: .5; }
+.cw-done { margin-top: 12px; padding: 10px 12px; background: var(--rh-note); border-radius: var(--rh-r-card); font-size: 13px; line-height: 1.6; color: var(--rh-green-dk); }
+.cw-done b { display: block; font-weight: 700; }
+.cw-done p { margin: 2px 0 0; color: var(--rh-dim); }
+
+.cw-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: var(--rh-gap); }
+.cw-nav a, .cw-nav span { display: flex; align-items: center; justify-content: center; gap: 4px; height: 44px; border: 1px solid var(--rh-btn-bd); border-radius: var(--rh-r-btn); background: var(--rh-bg); font-size: 14px; font-weight: 700; color: var(--rh-btn-tx); }
+.cw-nav span { border: 0; background: none; }
+.cw-nav a.p { background: var(--rh-green); border-color: var(--rh-green); color: var(--rh-white); }   /* 장을 다 썼을 때 다음 장 안내 */
+.cw-note { margin: 16px 0 0; font-size: 13px; line-height: 1.6; color: var(--rh-dim); text-align: center; }
+.cw-btm { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rh-cell-gap); margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rh-line); }
+.cw-btm a { display: flex; align-items: center; justify-content: center; height: 44px; border: 1px solid var(--rh-card-bd); border-radius: var(--rh-r-btn); background: var(--rh-chip-bg); font-size: 14px; font-weight: 700; color: var(--rh-btn-tx); }

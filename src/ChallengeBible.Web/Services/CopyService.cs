@@ -182,6 +182,34 @@ public sealed class CopyService(IAppDb db, RequestScope scope, TenantContext ten
         return new(CopySaveError.None, chapterDone, n, isNew && doneInTestament == total);
     }
 
+    /// <summary>
+    /// 이미 필사한 장 표시하기(R-309, 2026-11-28 사용자): 종이 성경 등으로 이미 쓴 장을 눌러 그 장의 모든 절을 필사함으로 표시(on) · 취소(off)한다.
+    /// 표시는 개역개정으로 남기고, 이미 쓴 절은 그대로 둔다. 취소는 그 장의 쓴 절을 모두 지운다. NewlyDone = 이 표시로 신약 또는 구약 전체를 막 다 썼다(완필 선물, R-307).
+    /// </summary>
+    public async Task<CopySaveResult> MarkChapterAsync(byte book, short chapter, bool on, CancellationToken ct = default)
+    {
+        var counts = await CountsAsync(ct);
+        if (!counts.TryGetValue((book, chapter), out var n) || n == 0) return new(CopySaveError.NoVerse, 0, 0, false);
+        await using var ctx = db.Create();
+        var rows = await ctx.CopyVerses.Where(v => v.BookId == book && v.Chapter == chapter).ToListAsync(ct);
+        var before = (await MineAsync(ctx, ct)).Count(v => IsNew(v.BookId) == IsNew(book) && counts.TryGetValue((v.BookId, v.Chapter), out var m) && v.Verse <= m);
+        if (on)
+        {
+            var now = time.GetUtcNow().UtcDateTime;
+            var have = rows.Select(r => r.Verse).ToHashSet();
+            for (short v = 1; v <= n; v++)
+                if (!have.Contains(v)) ctx.CopyVerses.Add(new CopyVerse { UserName = Me, BookId = book, Chapter = chapter, Verse = v, Translation = BibleTranslation.Krv, WrittenAt = now });
+        }
+        else ctx.CopyVerses.RemoveRange(rows);
+        await ctx.SaveChangesAsync(ct);
+
+        var mine = await MineAsync(ctx, ct);
+        var chapterDone = mine.Count(v => v.BookId == book && v.Chapter == chapter && v.Verse <= n);
+        var total = counts.Where(k => IsNew(k.Key.Book) == IsNew(book)).Sum(k => k.Value);
+        var after = mine.Count(v => IsNew(v.BookId) == IsNew(book) && counts.TryGetValue((v.BookId, v.Chapter), out var m) && v.Verse <= m);
+        return new(CopySaveError.None, chapterDone, n, on && before < total && after == total);
+    }
+
     /// <summary>참여자 현황(확정 시안 ①의 링크): 이 부서 승인 소속원의 필사 진도. 임시 부서에서는 부르지 않는다.</summary>
     public async Task<IReadOnlyList<CopyBoardRow>> BoardAsync(CancellationToken ct = default)
     {
