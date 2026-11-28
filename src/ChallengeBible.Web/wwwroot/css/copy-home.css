@@ -99,3 +99,33 @@
 .cw-note { margin: 16px 0 0; font-size: 13px; line-height: 1.6; color: var(--rh-dim); text-align: center; }
 .cw-btm { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rh-cell-gap); margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rh-line); }
 .cw-btm a { display: flex; align-items: center; justify-content: center; height: 44px; border: 1px solid var(--rh-card-bd); border-radius: var(--rh-r-btn); background: var(--rh-chip-bg); font-size: 14px; font-weight: 700; color: var(--rh-btn-tx); }
+
+/* ⑤ 모바일 카드 축소(확정 시안 「현재 화면 (모바일 구현본)」 · 「쓰기 화면」 2026-11-28): 모바일 폭(768px 이하 = 공통 틀의 왼쪽 목차가 없는 폭)에만. PC 폭은 위 값 그대로.
+   구약 · 신약 필사 화면의 같은 부분은 바꾸지 않는다. 적지 않은 값(색 · 문구 · 요일 원 테두리)은 그대로 */
+@media (max-width: 768px) {
+  /* 메인: 「N일 연속 필사 중」 카드 */
+  .rhc .rh-streak { padding: 14px 16px; }
+  .rhc .rh-sn b { font-size: 22px; }
+  .rhc .rh-sn span { font-size: 13px; }
+  .rhc .rh-wk { margin-top: 10px; }
+  .rhc .rh-wk > div { gap: 4px; }
+  .rhc .rh-wk i { width: 30px; height: 30px; }
+  /* 메인: 「이어 쓰기」 카드 */
+  .rhc .rh-resume { padding: 16px 18px 16px; }
+  .rhc .rh-rm { margin-top: 10px; }
+  .rhc .rh-rt { font-size: 22px; }
+  .rhc .rh-rs { margin-top: 4px; font-size: 13px; }
+  .rhc .rh-go { width: 40px; height: 40px; }
+  .rhc .rh-go svg { width: 20px; height: 20px; }
+  .rhc .rh-rp { margin-top: 14px; }
+  /* 쓰기 화면: 진행 카드 */
+  .rhc .cw-top { padding: 16px 18px 16px; }
+  .rhc .cw-tt { margin-top: 8px; }
+  .rhc .cw-tt span:first-child { font-size: 22px; }
+  .rhc .cw-tt span:last-child { font-size: 14px; }
+  .rhc .cw-ts { margin-top: 4px; font-size: 13px; }
+  .rhc .cw-tp { margin-top: 12px; }
+  /* 쓰기 화면: 장 선택 칸 = 높이 40 고정(가로는 6열 균등) */
+  .rhc .cw-chs .rv-cg { gap: 4px; margin-top: 10px; }
+  .rhc .cw-chs .rv-cg a { aspect-ratio: auto; height: 40px; }
+}
