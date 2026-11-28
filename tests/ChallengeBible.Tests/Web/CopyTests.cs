@@ -204,6 +204,16 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("data-sort=\"recent\" aria-pressed=\"false\">최근 필사 순</button>", board);
         Assert.Contains("min-width:4px", board);                                 // 쓴 절이 있으면 막대 최소 폭 4px
         Assert.Contains("아직 한 절도 쓰지 않은 사람은 보이지 않아요. 한 절이라도 필사하면 목록에 나타나요.", board);
+        // 모바일 카드 축소(확정 시안 2026-11-28): 모바일 폭에만, 필사(.rhc)에만. PC 값은 그대로
+        var css = await c.GetStringAsync("/css/copy-home.css");
+        var mobile = css[css.IndexOf("@media (max-width: 768px)", StringComparison.Ordinal)..];
+        Assert.Contains(".rhc .rh-streak { padding: 14px 16px; }", mobile);
+        Assert.Contains(".rhc .rh-wk i { width: 30px; height: 30px; }", mobile);
+        Assert.Contains(".rhc .rh-resume { padding: 16px 18px 16px; }", mobile);
+        Assert.Contains(".rhc .rh-go { width: 40px; height: 40px; }", mobile);
+        Assert.Contains(".rhc .cw-top { padding: 16px 18px 16px; }", mobile);
+        Assert.Contains(".rhc .cw-chs .rv-cg a { aspect-ratio: auto; height: 40px; }", mobile);
+        Assert.Contains(".rh-streak { margin-top: var(--rh-gap); padding: 18px 20px; }", await c.GetStringAsync("/css/reading-home.css"));   // 통독 · PC 값은 그대로
         var boardJs = await c.GetStringAsync("/js/participant-board.js");
         Assert.Contains("progress: '진도율이 높은 순서예요.'", boardJs);
         Assert.Contains("root.dataset.hintRecent", boardJs);
