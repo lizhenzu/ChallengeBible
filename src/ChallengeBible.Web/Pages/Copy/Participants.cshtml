@@ -1,120 +1,18 @@
 @page "/{slug}/copy/participants"
 @model ChallengeBible.Web.Pages.Copy.ParticipantsModel
 @using ChallengeBible.Web.Pages.Copy
-@* 확정 시안: 「필사 참여자 현황 (PC)」 1200 · 「(모바일)」 360(2026-11-28) — 같은 화면, 반응형 하나(flex-wrap · grid auto-fit/auto-fill). 값은 copy-board.css(.cb-*), 색은 세피아 토큰(.rhc).
-   1절이라도 쓴 사람만. 구분 · 정렬 · 보기(리스트/격자)는 서로 독립이고 함께 적용(copy-board.js). 점수 없음. 처음 모양 = 전체 · 진도율 높은 순 · 리스트. 진도는 장 기준 %만(장 · 절 수 숫자 없음) *@
+@* 확정 시안: 「필사 참여자 현황 (PC)」 1200 · 「(모바일)」 360(2026-11-28). 본문은 공통 부품 _ParticipantBoard(통독 참여자 현황과 같은 화면), 색만 세피아 토큰(.rhc) *@
 @{
-    var t = Model.Totals;
-    var rows = Model.Rows;
-    var inv = System.Globalization.CultureInfo.InvariantCulture;
     ViewData["PbClass"] = "rhtop";
     ViewData["FontsLite"] = true;   // Noto Sans KR 400 / 500 / 700 만 불러온다(디자인 기준표)
-    string Pct(int done, int total) => ParticipantsModel.Pct(done, total).ToString("0.0", inv);
-    string Bar(int done, int total) => $"width:{Pct(done, total)}%;min-width:{(done > 0 ? 4 : 0)}px";
-    var otN = Model.OtChapters; var ntN = Model.NtChapters;
-    var avg = rows.Count == 0 ? 0 : Math.Round(rows.Average(r => Model.AllPct(r)), 1, MidpointRounding.AwayFromZero);
-    var best = rows.OrderByDescending(r => r.Streak).FirstOrDefault(r => r.Streak > 0);
-    var todayN = rows.Count(r => r.LastOn == Model.Today);
-    (string Label, string Value, string Sub)[] summary =
-    [
-        ("참여자", $"{rows.Count}명", "1절 이상 시작"),
-        ("오늘 필사", $"{todayN}명", $"{Model.Today.ToString("M'/'d")} {Model.Today.ToString("dddd", CopyPageBase.Ko)} 기준"),
-        ("평균 진도율", $"{avg.ToString("0.0", inv)}%", "전체 참여자 평균"),
-        ("최장 연속", $"{best?.Streak ?? 0}일", best?.Name ?? ""),
-    ];
-    string[] roles = ["전체", "학생", "교사", "학부모"];
-    int RoleN(string r) => r == "전체" ? rows.Count : rows.Count(x => x.Kind == r);
-    var rank = 0;
 }
 <link rel="stylesheet" href="~/css/reading.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/reading-b2.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/reading-home.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/copy-home.css" asp-append-version="true" />
-<link rel="stylesheet" href="~/css/copy-board.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/participant-board.css" asp-append-version="true" />
 <div class="rp b2 rhp rhc cbw">
 @{ var nav = ((CopyPageBase)Model, "participants", Model.Title, (string?)null); }
 <partial name="_CopyNav" model="nav" />
-<div class="b2main"><main class="cb" data-cb>
-    <p class="cb-hint"><span data-cb-hint>진도율이 높은 순서예요.</span> 1절이라도 쓴 사람만 보여요.</p>
-
-    <div class="cb-sum">
-        @foreach (var s in summary)
-        {
-            <div class="cb-sc"><div class="l">@s.Label</div><div class="v">@s.Value</div><div class="s">@s.Sub</div></div>
-        }
-    </div>
-
-    <div class="cb-flt">
-        <div class="cb-seg cb-roles" role="group" aria-label="참여자 구분">
-            @foreach (var r in roles) { <button type="button" data-role="@r" aria-pressed="@(r == "전체" ? "true" : "false")">@r @RoleN(r)</button> }
-        </div>
-        <div class="cb-sorts" role="group" aria-label="정렬">
-            <button type="button" data-sort="progress" aria-pressed="true">진도율 높은 순</button>
-            <button type="button" data-sort="recent" aria-pressed="false">최근 필사 순</button>
-        </div>
-        <div class="cb-seg cb-views" role="group" aria-label="보기 방식">
-            <button type="button" data-view="list" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>리스트</button>
-            <button type="button" data-view="grid" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg>격자</button>
-        </div>
-    </div>
-
-    <ol class="cb-list" aria-label="필사 참여자 목록" data-cb-list>
-        @{ rank = 0; }
-        @for (var i = 0; i < rows.Count; i++)
-        {
-            var p = rows[i];
-            var rel = Model.Rel(p);
-            rank++;
-            <li class="cb-card@(p.Me ? " me" : "")" data-i="@i" data-kind="@p.Kind" data-total="@p.Chapters" data-ago="@Model.Ago(p)">
-                <div class="cb-who">
-                    <div class="cb-top"><span class="cb-rank">@(rank)위</span><span class="cb-role @ModelRole(p.Kind)">@p.Kind</span></div>
-                    <div class="cb-nm"><span>@p.Name</span>@if (p.Me) { <span class="cb-mine">나</span> }</div>
-                    <div class="cb-meta">@p.Meta</div>
-                </div>
-                <div class="cb-rec">
-                    <div class="cb-lbl">전체 진도율</div>
-                    <div class="cb-tot">@Model.AllPct(p).ToString("0.0", inv)%</div>
-                    <div class="cb-last">마지막 @ParticipantsModel.LastDate(p.LastOn)</div>
-                    <div class="cb-rels"><span class="cb-rel @rel.Tone">@rel.Text</span>@if (p.Streak >= 2) { <span class="cb-st">@(p.Streak)일 연속</span> }</div>
-                </div>
-                <div class="cb-prog">
-                    <div class="cb-pr"><span class="n">구약</span><span class="cb-bar" aria-hidden="true"><span class="ot" style="@Bar(p.OldChapters, otN)"></span></span><span class="x">@Pct(p.OldChapters, otN)%</span></div>
-                    <div class="cb-pr"><span class="n">신약</span><span class="cb-bar" aria-hidden="true"><span class="nt" style="@Bar(p.NewChapters, ntN)"></span></span><span class="x">@Pct(p.NewChapters, ntN)%</span></div>
-                </div>
-            </li>
-        }
-    </ol>
-
-    <ul class="cb-grid" aria-label="필사 참여자 목록" data-cb-grid hidden>
-        @{ rank = 0; }
-        @for (var i = 0; i < rows.Count; i++)
-        {
-            var p = rows[i];
-            var rel = Model.Rel(p);
-            rank++;
-            <li class="cb-gc@(p.Me ? " me" : "")" data-i="@i" data-kind="@p.Kind" data-total="@p.Chapters" data-ago="@Model.Ago(p)">
-                <div class="cb-top"><span class="cb-rank">@(rank)위</span><span class="cb-role @ModelRole(p.Kind)">@p.Kind</span></div>
-                <span class="cb-av">@(p.Name.Length > 2 ? p.Name[^2..] : p.Name)</span>
-                <div class="cb-nm"><span>@p.Name</span>@if (p.Me) { <span class="cb-mine">나</span> }</div>
-                <div class="cb-meta">@p.Meta</div>
-                <div class="cb-lbl">전체 진도율</div>
-                <div class="cb-tot">@Model.AllPct(p).ToString("0.0", inv)%</div>
-                <div class="cb-gp">
-                    <div><div class="h"><span class="n">구약</span><span>@Pct(p.OldChapters, otN)%</span></div><span class="cb-bar" aria-hidden="true"><span class="ot" style="@Bar(p.OldChapters, otN)"></span></span></div>
-                    <div><div class="h"><span class="n">신약</span><span>@Pct(p.NewChapters, ntN)%</span></div><span class="cb-bar" aria-hidden="true"><span class="nt" style="@Bar(p.NewChapters, ntN)"></span></span></div>
-                </div>
-                <div class="cb-gf">
-                    <div class="cb-rels"><span class="cb-rel @rel.Tone">@rel.Text</span>@if (p.Streak >= 2) { <span class="cb-st">@(p.Streak)일 연속</span> }</div>
-                    <div class="cb-last">마지막 @ParticipantsModel.LastDate(p.LastOn)</div>
-                </div>
-            </li>
-        }
-    </ul>
-    <p class="cb-empty" data-cb-empty @(rows.Count > 0 ? "hidden" : "")>@(rows.Count == 0 ? "아직 필사한 사람이 없어요." : "")</p>
-
-    <p class="cb-foot">아직 한 절도 쓰지 않은 사람은 보이지 않아요. 한 절이라도 필사하면 목록에 나타나요.</p>
-    <div class="cb-btm"><a href="/@Model.Slug/copy">필사홈</a><a href="/@Model.Slug">홈으로</a></div>
-</main></div>
+<div class="b2main"><partial name="_ParticipantBoard" model="Model.Board" /></div>
 </div>
-<script src="~/js/copy-board.js" asp-append-version="true" defer></script>
-@functions { static string ModelRole(string kind) => ParticipantsModel.RoleClass(kind); }

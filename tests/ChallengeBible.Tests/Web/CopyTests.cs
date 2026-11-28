@@ -204,9 +204,10 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("data-sort=\"recent\" aria-pressed=\"false\">최근 필사 순</button>", board);
         Assert.Contains("min-width:4px", board);                                 // 쓴 절이 있으면 막대 최소 폭 4px
         Assert.Contains("아직 한 절도 쓰지 않은 사람은 보이지 않아요. 한 절이라도 필사하면 목록에 나타나요.", board);
-        var boardJs = await c.GetStringAsync("/js/copy-board.js");
+        var boardJs = await c.GetStringAsync("/js/participant-board.js");
         Assert.Contains("progress: '진도율이 높은 순서예요.'", boardJs);
-        Assert.Contains("recent: '최근에 필사한 순서예요.'", boardJs);
+        Assert.Contains("root.dataset.hintRecent", boardJs);
+        Assert.Contains("data-hint-recent=\"최근에 필사한 순서예요.\"", board);
     }
 
     [Fact]

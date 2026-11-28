@@ -169,45 +169,23 @@ public class WriteModel(CopyService copy, TenantContext tenant, BibleTextService
     }
 }
 
-/// <summary>`/{slug}/copy/participants` 참여자 현황(확정 시안 필사 참여자 현황 PC · 모바일, 2026-11-28): 1절이라도 쓴 사람만. 점수 없음. 거르기 · 정렬 · 보기 바꾸기는 copy-board.js 가 한다.</summary>
+/// <summary>`/{slug}/copy/participants` 참여자 현황(확정 시안 필사 참여자 현황 PC · 모바일, 2026-11-28): 1절이라도 쓴 사람만. 점수 없음. 화면 본문은 공통 부품 _ParticipantBoard.</summary>
 public class ParticipantsModel(CopyService copy, TenantContext tenant) : CopyPageBase(copy, tenant)
 {
     public override string Title => "참여자 현황";
-    public IReadOnlyList<CopyBoardRow> Rows { get; private set; } = [];
-    public CopySummary Totals { get; private set; } = null!;
-    public DateOnly Today => Totals.Today;
-    /// <summary>진도율 분모: 구약 · 신약 장 수(실제 성경은 929 · 260).</summary>
-    public int OtChapters { get; private set; }
-    public int NtChapters { get; private set; }
+    public BoardView Board { get; private set; } = null!;
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         if (Off || Tenant.IsLobby) return NotFound();   // 임시 부서: 모르는 사람끼리 이름 · 진도가 보이지 않게(0064, 통독과 같음)
-        Rows = await Copy.BoardAsync(ct);
-        Totals = await Copy.SummaryAsync(ct);
-        Resume = Totals.Resume;   // 목차 "이어 쓰기"(ADR 0105)
-        var counts = await Copy.CountsAsync(ct);
-        OtChapters = counts.Keys.Count(k => !CopyService.IsNew(k.Book));
-        NtChapters = counts.Keys.Count(k => CopyService.IsNew(k.Book));
+        var rows = await Copy.BoardAsync(ct);
+        var totals = await Copy.SummaryAsync(ct);
+        Resume = totals.Resume;   // 목차 "이어 쓰기"(ADR 0105)
+        var counts = await Copy.CountsAsync(ct);   // 진도율 분모: 구약 · 신약 장 수(실제 성경은 929 · 260)
+        Board = new BoardView(rows, counts.Keys.Count(k => !CopyService.IsNew(k.Book)), counts.Keys.Count(k => CopyService.IsNew(k.Book)), totals.Today,
+            new BoardTexts("최근에 필사한 순서예요.", "1절이라도 쓴 사람만 보여요.", "오늘 필사", "1절 이상 시작", "최근 필사 순", "필사 참여자 목록",
+                "아직 한 절도 쓰지 않은 사람은 보이지 않아요. 한 절이라도 필사하면 목록에 나타나요.", "필사홈", "아직 필사한 사람이 없어요."),
+            $"/{Slug}/copy", $"/{Slug}");
         return Page();
     }
-
-    /// <summary>진도율 % (소수 첫째 자리). 분모 0이면 0.</summary>
-    public static double Pct(int done, int total) => total <= 0 ? 0 : Math.Round(done * 100.0 / total, 1, MidpointRounding.AwayFromZero);
-    public double AllPct(CopyBoardRow r) => Pct(r.Chapters, OtChapters + NtChapters);
-
-    private const string Days = "일월화수목금토";
-    /// <summary>마지막 필사일 「11/28 (토)」.</summary>
-    public static string LastDate(DateOnly d) => $"{d.Month}/{d.Day} ({Days[(int)d.DayOfWeek]})";
-    /// <summary>며칠 전에 썼나(음수는 0).</summary>
-    public int Ago(CopyBoardRow r) => Math.Max(0, Today.DayNumber - r.LastOn.DayNumber);
-    /// <summary>최근 칩: 오늘 · 어제 · N일 전(2 ~ 6일) · N일째 쉬는 중(7일 이상). 두 번째 값 = 색 이름(today · near · rest).</summary>
-    public (string Text, string Tone) Rel(CopyBoardRow r) => Ago(r) switch
-    {
-        0 => ("오늘", "today"),
-        1 => ("어제", "near"),
-        >= 7 and var a => ($"{a}일째 쉬는 중", "rest"),
-        var a => ($"{a}일 전", "near"),
-    };
-    public static string RoleClass(string kind) => kind switch { "학생" => "ks", "교사" => "kt", _ => "kp" };
 }

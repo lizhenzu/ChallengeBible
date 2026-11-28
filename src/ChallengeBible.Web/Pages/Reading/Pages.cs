@@ -108,24 +108,25 @@ public class SearchModel(ReadingService reading, TenantContext tenant, BibleSear
     }
 }
 
-/// <summary>`/{slug}/reading/participants?sort=progress|recent&q=` 참여자 현황(확정 시안: 통독-참여자현황, R-159). 점수 없음(R-157).</summary>
-public class ParticipantsModel(ReadingService reading, TenantContext tenant, ReadingBoardService board) : ReadingPageBase(reading, tenant)
+/// <summary>`/{slug}/reading/participants` 참여자 현황(확정 시안 「통독 참여자 현황」 PC · 모바일, 2026-11-28, R-159). 한 장이라도 읽은 사람만 · 진도율 % 만. 점수 없음(R-157). 본문은 공통 부품 _ParticipantBoard.</summary>
+public class ParticipantsModel(ReadingService reading, TenantContext tenant, ReadingBoardService board, BoardProfileService profiles) : ReadingPageBase(reading, tenant)
 {
     public override string Title => "참여자 현황";
-    [BindProperty(SupportsGet = true)] public string Sort { get; set; } = "progress";
-    [BindProperty(SupportsGet = true)] public string? Q { get; set; }
-    public ReadingBoard Board { get; private set; } = null!;
-    public IReadOnlyList<BoardMember> Rows { get; private set; } = [];
+    /// <summary>부서가 공개를 껐고 보는 사람이 관리자 · 교사가 아니면 false(R-159).</summary>
+    public bool CanSee { get; private set; }
+    public BoardView Board { get; private set; } = null!;
 
     protected override async Task<IActionResult> LoadAsync(CancellationToken ct)
     {
         if (tenant.IsLobby) return NotFound();   // 임시 부서: 모르는 사람끼리 이름 · 진도가 보이지 않게(0064)
-        Board = await board.GetAsync(ct);
-        Rows = ReadingBoardService.Sort(Board.Rows, Sort, Q).ToList();
+        var (canSee, rows, today) = await board.PeopleAsync(profiles, ct);
+        CanSee = canSee;
+        Board = new BoardView(rows, ReadingSummary.OtTotal, ReadingSummary.NtTotal, today,
+            new BoardTexts("최근에 읽은 순서예요.", "한 장이라도 읽은 사람만 보여요.", "오늘 통독", "1장 이상 시작", "최근 통독 순", "통독 참여자 목록",
+                "아직 한 장도 읽지 않은 사람은 보이지 않아요. 한 장이라도 읽으면 목록에 나타나요.", "통독홈", "아직 읽은 사람이 없어요."),
+            $"/{Slug}/reading", $"/{Slug}");
         return Page();
     }
-
-    public string LastText(BoardMember m) => m.LastBook is byte b ? $"{BookName(b)} {m.LastChapter}{(b == 19 ? "편" : "장")} · {ReadingBoardService.Ago(m.DaysAgo!.Value)}" : "아직 시작 전";
 }
 
 /// <summary>

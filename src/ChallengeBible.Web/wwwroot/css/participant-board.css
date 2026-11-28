@@ -1,5 +1,5 @@
-/* 도전!!!성경필사 참여자 현황(/copy/participants) — 확정 시안 「필사 참여자 현황 PC · 모바일」(2026-11-28) 값 그대로. 반응형 하나(flex-wrap · grid auto-fit/auto-fill, 별도 중단점 없음).
-   색은 copy-home.css 의 세피아 토큰(.rhp.rhc). 이 파일은 copy-home.css 뒤에 불러온다. */
+/* 참여자 현황(필사 /copy/participants · 통독 /reading/participants) — 확정 시안 「필사 / 통독 참여자 현황 PC · 모바일」(2026-11-28) 값 그대로. 반응형 하나(flex-wrap · grid auto-fit/auto-fill, 별도 중단점 없음).
+   색은 그 프로그램의 토큰(.rhp: 통독 초록 = 기본, 필사 세피아 = copy-home.css 의 .rhc). 이 파일은 reading-home.css(· copy-home.css) 뒤에 불러온다. */
 
 /* 틀: 내용 최대폭 1040 · 가운데 · 좌우 13. 머리줄도 같은 폭 */
 .cbw .top.pb.rhtop .wrap.pbw { max-width: 1040px; }

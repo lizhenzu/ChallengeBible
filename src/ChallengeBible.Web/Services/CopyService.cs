@@ -47,21 +47,12 @@ public enum CopySaveError { None, NoVerse, Mismatch, BadTranslation }
 /// <summary>절 쓰기 결과: 그 장 · 전체 진도와, 완필이 막 이루어졌으면 그 성경(신약 · 구약).</summary>
 public sealed record CopySaveResult(CopySaveError Error, int ChapterDone, int ChapterVerses, bool NewlyDone);
 
-/// <summary>
-/// 참여자 현황 한 사람(확정 시안 필사 참여자 현황, 2026-11-28). Kind = 학생 · 교사 · 학부모, Meta = 소속 줄(반 · 담임 · 자녀),
-/// OldChapters · NewChapters = 필사한 장 수(한 절이라도 쓴 장도 1장, 필사 메인 진도율과 같은 기준),
-/// Streak = 이어 쓰는 날 수(오늘 또는 어제까지 이어진 날).
-/// </summary>
-public sealed record CopyBoardRow(string UserName, string Name, string Kind, string Meta, int OldChapters, int NewChapters, DateOnly LastOn, int Streak, bool Me)
-{
-    public int Chapters => OldChapters + NewChapters;
-}
 
 /// <summary>
 /// 도전!!!성경필사(ADR 0099, R-305 ~ R-308): 본문을 자판으로 따라 쳐서 한 절씩 채운다. 글자만 맞으면 된다(띄어쓰기 · 문장 부호 · 대소문자 무시, R-306).
 /// 같은 절은 번역이 달라도 한 번(계정 범위 표 CopyVerse — 통독처럼 부서를 옮겨도 따라가고, 새해에도 지우지 않는다). 절 수 기준은 BibleChapters(개역개정 절 수).
 /// </summary>
-public sealed class CopyService(IAppDb db, RequestScope scope, TenantContext tenant, TenantClock clock, TimeProvider time, IMemoryCache cache, ClassService classes)
+public sealed class CopyService(IAppDb db, RequestScope scope, TenantContext tenant, TenantClock clock, TimeProvider time, IMemoryCache cache, BoardProfileService profiles)
 {
     private string Me => scope.UserName ?? throw new InvalidOperationException("로그인한 요청에서만 써요.");
     private DateOnly Local(DateTime utc) => TenantClock.ToTenantDate(new DateTimeOffset(DateTime.SpecifyKind(utc, DateTimeKind.Utc)), tenant.Current.TimeZoneId);
@@ -219,9 +210,9 @@ public sealed class CopyService(IAppDb db, RequestScope scope, TenantContext ten
 
     /// <summary>
     /// 참여자 현황(확정 시안 필사 참여자 현황): 이 부서 승인 소속원 중 1절이라도 쓴 사람만. 임시 부서에서는 부르지 않는다.
-    /// 구분: 학생 · 새친구 = 학생, 교사 · 임원 = 교사, 학부모 · 기타 = 학부모. 소속 줄: 학생 「3학년 2반」, 교사 「3학년 2반 담임 교사」, 학부모 「{자녀 이름} 학부모」.
+    /// 진도 = 필사한 장 수(한 절이라도 쓴 장도 1장). 구분 · 소속 줄은 BoardProfileService.
     /// </summary>
-    public async Task<IReadOnlyList<CopyBoardRow>> BoardAsync(CancellationToken ct = default)
+    public async Task<IReadOnlyList<BoardEntry>> BoardAsync(CancellationToken ct = default)
     {
         var counts = await CountsAsync(ct);
         await using var ctx = db.Create();
@@ -232,39 +223,19 @@ public sealed class CopyService(IAppDb db, RequestScope scope, TenantContext ten
             .Select(v => new { v.UserName, v.BookId, v.Chapter, v.Verse, v.WrittenAt }).ToListAsync(ct);
         var byUser = rows.Where(r => counts.TryGetValue((r.BookId, r.Chapter), out var n) && r.Verse <= n).ToLookup(r => r.UserName);
         var today = clock.Today(tenant.Current.TimeZoneId);
-
-        // 반: 계정 → 사람 번호 → 이번 학기 반. 학부모: 보호 관계의 자녀 이름
-        var userIds = members.Select(m => m.UserId).ToList();
-        var personOf = (await ctx.People.AsNoTracking().Where(p => p.UserId != null && userIds.Contains(p.UserId)).Select(p => new { p.Id, p.UserId }).ToListAsync(ct))
-            .GroupBy(p => p.UserId!).ToDictionary(g => g.Key, g => g.First().Id);
-        var classOf = await classes.PersonClassNamesAsync(ct);
-        var nameOf = members.ToDictionary(m => m.UserName, m => m.Name);
-        var kids = (await ctx.GuardianLinks.AsNoTracking().Where(l => ids.Contains(l.GuardianUserName)).Select(l => new { l.GuardianUserName, l.StudentUserName, l.Id }).ToListAsync(ct))
-            .OrderBy(l => l.Id).GroupBy(l => l.GuardianUserName)
-            .ToDictionary(g => g.Key, g => g.Select(l => nameOf.GetValueOrDefault(l.StudentUserName)).Where(n => !string.IsNullOrEmpty(n)).Distinct().ToList());
+        var profile = await profiles.ProfilesAsync(ctx, members, ct);
 
         var me = scope.UserName;
-        var result = new List<CopyBoardRow>();
+        var result = new List<BoardEntry>();
         foreach (var m in members)
         {
             var mine = byUser[m.UserName].ToList();
             if (mine.Count == 0) continue;   // 한 절도 안 쓴 사람은 보이지 않는다
             var days = mine.Select(r => Local(r.WrittenAt)).ToHashSet();
             var chapters = mine.Select(r => (Book: r.BookId, r.Chapter)).Distinct().ToList();   // 한 절이라도 쓴 장
-            var streak = 0;
-            for (var d = days.Contains(today) ? today : today.AddDays(-1); days.Contains(d); d = d.AddDays(-1)) streak++;
-            var kind = UserRole.KindOf(m.RoleCode);
-            var isStudent = DeptMembership.StudentLike(m.RoleCode);
-            var label = isStudent ? "학생" : kind is UserRoleKind.Teacher or UserRoleKind.Officer ? "교사" : "학부모";
-            var cls = personOf.TryGetValue(m.UserId, out var pid) && classOf.TryGetValue(pid, out var c) ? c : default;
-            var meta = label switch
-            {
-                "학생" => cls.Class ?? "",
-                "교사" => cls.Class is null ? "" : cls.Teacher ? cls.Class + " 담임 교사" : "",
-                _ => kids.TryGetValue(m.UserName, out var ks) && ks.Count > 0 ? string.Join(", ", ks) + " 학부모" : "",
-            };
-            result.Add(new CopyBoardRow(m.UserName, m.Name, label, meta, chapters.Count(k => !IsNew(k.Book)), chapters.Count(k => IsNew(k.Book)), days.Max(), streak, m.UserName == me));
+            var (kind, meta) = profile[m.UserName];
+            result.Add(new BoardEntry(m.Name, kind, meta, chapters.Count(k => !IsNew(k.Book)), chapters.Count(k => IsNew(k.Book)), days.Max(), BoardStreak.Of(days, today), m.UserName == me));
         }
-        return result.OrderByDescending(r => r.Chapters).ThenBy(r => r.Name).ToList();
+        return result.OrderByDescending(r => r.Done).ThenBy(r => r.Name).ToList();
     }
 }

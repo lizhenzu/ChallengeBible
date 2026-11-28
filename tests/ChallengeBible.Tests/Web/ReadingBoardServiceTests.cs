@@ -117,6 +117,36 @@ public class ReadingBoardServiceTests
         Assert.Equal(["김영희"], ReadingBoardService.Sort(b.Rows, "progress", " 영희").Select(r => r.Name).ToArray());
     }
 
+    private BoardProfileService Profiles(string userName, SeededMember me)
+    {
+        var scope = new RequestScope();
+        scope.SetTenant(_kids.Id);
+        scope.SetUser(userName, "id-" + userName);
+        var tc = new TenantContext();
+        using (var raw = InMemoryDb.Raw(_db)) tc.Set(raw.Tenants.Single(t => t.Id == _kids.Id), raw.DeptRoles.Single(d => d.Id == me.Id));
+        var db = new InMemoryDb(_db, scope);
+        return new BoardProfileService(new ClassService(db, new PeopleService(db, tc, _time), tc, _time));
+    }
+
+    [Fact]
+    public async Task 통독_참여자_현황_화면은_한_장이라도_읽은_사람만_지금_회차_장_수로_센다()
+    {
+        var (canSee, rows, today) = await As(_me, _meM, boardPublic: true).PeopleAsync(Profiles(_me, _meM));
+        Assert.True(canSee);
+        Assert.Equal(new DateOnly(2027, 1, 5), today);
+        Assert.Equal(["김영희", "김철수"], rows.Select(r => r.Name).ToArray());                // 이은혜(안 읽음) · 다른 부서 · 신청 중은 없다. 장 수 많은 순
+        var hee = rows[0]; var me = rows[1];
+        Assert.Equal((0, 3, "학부모"), (hee.OtDone, hee.NtDone, hee.Kind));                    // 2회차(지금 회차) 신약 3장
+        Assert.Equal((2, 0, "학생"), (me.OtDone, me.NtDone, me.Kind));
+        Assert.True(me.Me); Assert.False(hee.Me);
+        Assert.Equal(new DateOnly(2026, 12, 26), hee.LastOn);                                  // 10일 전
+        Assert.Equal(0, hee.Streak);                                                           // 오늘 · 어제 이어지지 않음
+        Assert.Equal(1, me.Streak);
+
+        var (kidSees, none, _) = await As(_me, _meM, boardPublic: false).PeopleAsync(Profiles(_me, _meM));   // R-159: 공개 끄면 참여자는 못 본다
+        Assert.False(kidSees); Assert.Empty(none);
+    }
+
     [Fact]
     public async Task 배지는_역할()
     {

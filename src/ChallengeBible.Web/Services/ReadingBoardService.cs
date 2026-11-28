@@ -60,6 +60,42 @@ public sealed class ReadingBoardService(IAppDb db, TenantContext tenant, Infrast
             readers.Count == 0 ? 0 : Math.Round(readers.Average(r => r.Percent), 1), rows.Sum(r => r.Completed), thisWeek, today, rows, hall);
     }
 
+    /// <summary>
+    /// 통독 참여자 현황 화면(확정 시안 「통독 참여자 현황」 PC · 모바일, 2026-11-28): 이 부서 승인 소속원 중 **한 장이라도 읽은 사람**(어느 회차든 장 읽음 기록이 있는 사람)만.
+    /// 진도 = 지금 회차에서 읽은 장 수(구약 · 신약). 새 회차를 막 시작해 0장이어도 지난 기록이 있으면 보인다. 공개를 끄면 관리자 · 교사만 본다(R-159) — CanSee 가 false 면 Rows 는 비어 있다.
+    /// </summary>
+    public async Task<(bool CanSee, IReadOnlyList<BoardEntry> Rows, DateOnly Today)> PeopleAsync(BoardProfileService profiles, CancellationToken ct = default)
+    {
+        var t = tenant.Current;
+        var today = clock.Today(t.TimeZoneId);
+        if (!(t.ReadingBoardPublic || IsStaff)) return (false, [], today);
+        await using var ctx = db.Create();
+        var members = await DeptMembership.PeopleAsync(ctx, ct);
+        var ids = members.Select(m => m.UserName).ToList();
+        // 통독 표는 계정 범위라 앱 전역 필터가 "본인만"이다. 여기서만 끄고, 이 부서 승인 소속원으로 직접 거른다.
+        var rounds = await ctx.ReadingRounds.IgnoreQueryFilters().AsNoTracking().Where(r => ids.Contains(r.UserName))
+            .Select(r => new { r.UserName, r.RoundNo, r.CompletedAt, r.ClosedAt }).ToListAsync(ct);
+        var reads = (await ctx.ReadingChapterReads.IgnoreQueryFilters().AsNoTracking().Where(c => ids.Contains(c.UserName))
+            .Select(c => new { c.UserName, c.RoundNo, c.BookId, c.Chapter, c.ReadAt }).ToListAsync(ct)).ToLookup(c => c.UserName);
+        var open = rounds.Where(r => r.CompletedAt == null && r.ClosedAt == null).ToDictionary(r => r.UserName, r => r.RoundNo);
+        DateOnly Local(DateTime utc) => TenantClock.ToTenantDate(new DateTimeOffset(DateTime.SpecifyKind(utc, DateTimeKind.Utc)), t.TimeZoneId);
+        var profile = await profiles.ProfilesAsync(ctx, members, ct);
+
+        var me = scope.UserName;
+        var rows = new List<BoardEntry>();
+        foreach (var m in members)
+        {
+            var all = reads[m.UserName].ToList();
+            if (all.Count == 0) continue;   // 한 장도 안 읽은 사람은 보이지 않는다
+            var roundNo = open.TryGetValue(m.UserName, out var o) ? o : rounds.Where(r => r.UserName == m.UserName).Select(r => r.RoundNo).DefaultIfEmpty(0).Max();
+            var chapters = all.Where(r => r.RoundNo == roundNo).Select(r => (r.BookId, r.Chapter)).Distinct().ToList();
+            var days = all.Select(r => Local(r.ReadAt)).ToHashSet();
+            var (kind, meta) = profile[m.UserName];
+            rows.Add(new BoardEntry(m.Name, kind, meta, chapters.Count(c => c.BookId <= 39), chapters.Count(c => c.BookId >= 40), days.Max(), BoardStreak.Of(days, today), m.UserName == me));
+        }
+        return (true, rows.OrderByDescending(r => r.Done).ThenBy(r => r.Name).ToList(), today);
+    }
+
     /// <summary>부서의 "통독 참여자 현황 공개" 켜고 끄기(관리자만 — 부르는 화면이 검사한다).</summary>
     public async Task SetPublicAsync(bool on, CancellationToken ct = default)
     {

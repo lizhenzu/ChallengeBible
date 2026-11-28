@@ -1,4 +1,4 @@
-// 도전!!!성경필사 참여자 현황: 구분 거르기 · 정렬 · 보기(리스트/격자)를 서로 독립으로, 함께 적용한다(확정 시안 2026-11-28).
+// 참여자 현황(필사 · 통독 공통): 구분 거르기 · 정렬 · 보기(리스트/격자)를 서로 독립으로, 함께 적용한다(확정 시안 2026-11-28).
 // 서버가 처음 모양(전체 · 진도율 높은 순 · 리스트)을 이미 그려 두므로 스크립트가 없어도 보인다. 순위는 「진도율 높은 순」일 때만, 걸러진 목록 안에서 매긴다.
 (() => {
   const root = document.querySelector('[data-cb]');
@@ -6,7 +6,7 @@
   const list = root.querySelector('[data-cb-list]'), grid = root.querySelector('[data-cb-grid]');
   const hint = root.querySelector('[data-cb-hint]'), empty = root.querySelector('[data-cb-empty]');
   const state = { role: '전체', sort: 'progress', view: 'list' };
-  const HINTS = { progress: '진도율이 높은 순서예요.', recent: '최근에 필사한 순서예요.' };
+  const HINTS = { progress: '진도율이 높은 순서예요.', recent: root.dataset.hintRecent };
   const num = (el, k) => Number(el.dataset[k]);
   const cmp = {
     progress: (a, b) => num(b, 'total') - num(a, 'total') || num(a, 'i') - num(b, 'i'),

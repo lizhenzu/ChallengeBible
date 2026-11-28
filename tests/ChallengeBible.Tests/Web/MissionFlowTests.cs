@@ -310,9 +310,12 @@ public partial class MissionFlowTests : IClassFixture<WebApplicationFactory<Prog
         var kid = await Member("cheolsu", Roles.Participant);
         var admin = await Member("eunhye", Roles.Teacher, Roles.TenantAdmin);
         var board = await kid.GetStringAsync("/jamsil-kids/reading/participants");
-        Assert.Contains("성경통독 참여자", board);
-        Assert.Contains("아직 완독한 사람이 없어요", board);
-        Assert.Contains("class=\"mine\"", board);                                       // 내 카드에 "나"
+        Assert.Contains("class=\"rp b2 rhp cbw\"", board);                              // 확정 시안 통독 참여자 현황(2026-11-28): 필사와 같은 공통 부품
+        Assert.Contains("진도율이 높은 순서예요.", board);
+        Assert.Contains("한 장이라도 읽은 사람만 보여요.", board);
+        Assert.Contains("data-sort=\"recent\" aria-pressed=\"false\">최근 통독 순</button>", board);
+        Assert.Contains("아직 한 장도 읽지 않은 사람은 보이지 않아요. 한 장이라도 읽으면 목록에 나타나요.", board);
+        Assert.DoesNotContain("명예의 전당", board);
         Assert.Contains("href=\"/jamsil-kids/reading/participants\"", await kid.GetStringAsync("/jamsil-kids/reading"));
         Assert.NotEqual(HttpStatusCode.OK, (await kid.GetAsync("/jamsil-kids/admin/reading")).StatusCode);   // 관리자만
 
@@ -325,8 +328,10 @@ public partial class MissionFlowTests : IClassFixture<WebApplicationFactory<Prog
         }));
         Assert.Equal(HttpStatusCode.Redirect, off.StatusCode);
         Assert.Contains("aria-checked=\"false\"", await admin.GetStringAsync("/jamsil-kids/admin/reading"));
-        Assert.Contains("참여자 현황을 공개하지 않아요",await kid.GetStringAsync("/jamsil-kids/reading/participants"));
-        Assert.Contains("관리자 · 교사에게만 보이는", await admin.GetStringAsync("/jamsil-kids/reading/participants"));
+        Assert.Contains("참여자 현황을 공개하지 않아요", await kid.GetStringAsync("/jamsil-kids/reading/participants"));
+        var staffBoard = await admin.GetStringAsync("/jamsil-kids/reading/participants");      // 관리자 · 교사는 공개를 꺼도 본다
+        Assert.Contains("진도율이 높은 순서예요.", staffBoard);
+        Assert.DoesNotContain("공개하지 않아요", staffBoard);
     }
 
     [Fact]
