@@ -286,7 +286,7 @@ public partial class LeaveTests : IClassFixture<WebApplicationFactory<Program>>
         var page = await Text(await kadmin.GetAsync("/kids/todo"));
         Assert.Contains("data-pnav-open", page);   // ☰ 메뉴 버튼
         Assert.Contains("id=\"pnav\"", page);   // 메뉴판
-        Assert.Contains("td-one", page);
-        Assert.Matches(@"행정업무</a><span class=""td-sep"" aria-hidden=""true"">></span><b>오늘 할 일</b>", page);   // 행정업무 > 오늘 할 일(2026-11-25, 「도전」 없음)
+        Assert.Contains("tn-crumb", page);
+        Assert.Matches(@"행정업무</a><span class=""sep"" aria-hidden=""true"">></span><b>오늘 할 일 \d+</b>", page);   // 행정업무 > 오늘 할 일(2026-11-25, 「도전」 없음)
     }
 }

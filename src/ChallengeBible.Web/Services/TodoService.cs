@@ -57,9 +57,29 @@ public sealed record TodoItem(string Kind, string Section, string Icon, string T
     public IReadOnlyList<(string Key, string Value)> Info { get; init; } = [];
     /// <summary>진행 타임라인(선물 일만).</summary>
     public IReadOnlyList<TimelineStep> Steps { get; init; } = [];
+    /// <summary>카드 제목(확정 시안 오늘 할 일 K2, 2026-11-28): 「이름 · 선물」. 없으면 Title.</summary>
+    public string? Headline { get; init; }
+    /// <summary>제목 아래 한 줄(종류 · 가격 등).</summary>
+    public string? Sub { get; init; }
+    /// <summary>왜 내게 보이나: 「선물 담당이라 보여요」 · 「담임이라 보여요」(누가 보나 규칙에서 나를 포함시킨 역할).</summary>
+    public string? Via { get; init; }
+    /// <summary>「다른 묶음에도 할 일이 있어요」 목록에 쓰는 짧은 말.</summary>
+    public string? Brief { get; init; }
 }
 
-public sealed record TodoBoard(string Name, IReadOnlyList<TodoItem> Items, DateOnly? SnoozedUntil);
+/// <summary>오늘 할 일 화면: 묶음(탭) 3개 — 선물 · 승인 · 생일. 출석 할 일은 화면에 보이지 않는다(2026-11-28 사용자).</summary>
+public static class TodoTabs
+{
+    public const string Gift = "gift", Approve = "approve", Birthday = "birthday";
+    public static readonly (string Key, string Title)[] All = [(Gift, "선물"), (Approve, "승인"), (Birthday, "생일")];
+    public static string Of(TodoItem i) => i.Section;
+}
+
+public sealed record TodoBoard(string Name, IReadOnlyList<TodoItem> Items, DateOnly? SnoozedUntil)
+{
+    /// <summary>화면에 보이는 할 일(출석은 빼고, 2026-11-28 사용자).</summary>
+    public IReadOnlyList<TodoItem> Shown => Items.Where(i => i.Section != "attendance").ToList();
+}
 
 public enum TodoError { None, NotFound, NotYours, BadState }
 
@@ -123,6 +143,9 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
         await using var ctx = db.Create();
         var (roles, sc) = await MineAsync(ctx, ct);
         bool See(string kind) => rules[kind].Any(roles.Contains);
+        // 왜 보이나(시안 「선물 담당이라 보여요」): 규칙에 든 내 역할 중 가장 구체적인 것 하나
+        string? Via(string kind) => new[] { TodoRoles.Gift, TodoRoles.Homeroom, TodoRoles.Director, TodoRoles.Officer, TodoRoles.Admin }
+            .Where(r => roles.Contains(r) && rules[kind].Contains(r)).Select(r => TodoRoles.Label(r)).FirstOrDefault() is { } lbl ? lbl + Ira(lbl) + " 보여요" : null;
         var name = await ctx.Users.Where(u => u.UserName == Me).Select(u => AppUser.FullName(u.LastName, u.FirstName)).FirstOrDefaultAsync(ct) ?? Me;
         var snooze = await ctx.UserSettings.Where(s => s.UserName == Me).Select(s => s.TodoSnoozedUntil).FirstOrDefaultAsync(ct);
         var now = time.GetUtcNow().UtcDateTime;
@@ -152,6 +175,7 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
                 var days = g.PickedUtc is { } p ? (int)(now - p).TotalDays : 0;
                 items.Add(new(TodoKinds.Gift, "gift", "🎁", $"사 주세요 · {g.Who} · {g.ItemName}", null)
                 {
+                    Headline = $"{g.Who} · {g.ItemName}", Sub = $"{g.KindText} 선물 · {g.Price:N0}원", Via = Via(TodoKinds.Gift),
                     GiftId = g.Id, Tone = days >= LateDays ? "late" : "", Href = Work("buy", g.Id), HrefLabel = WorkLabel,
                     Why = $"{g.Who}{Subject(g.Who)} {g.KindText} 선물을 골랐어요. 사서 전해 줘야 아이가 선물을 받아요.",
                     Info = [("선물", g.ItemName), ("가격", $"{g.Price:N0}원"), ("고른 날", $"{Local(g.PickedUtc):M'/'d}")], Steps = Steps(g),
@@ -163,6 +187,7 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
                 var by = b is null ? "누군가" : b.ActorName ?? b.Actor ?? "누군가";
                 items.Add(new(TodoKinds.Gift, "gift", "🎁", $"전해 주세요 · {g.Who} · {g.ItemName}", null)
                 {
+                    Headline = $"{g.Who} · {g.ItemName}", Sub = $"{g.KindText} 선물 · {g.Price:N0}원", Via = Via(TodoKinds.Gift),
                     GiftId = g.Id, Tone = "done", Note = $"{ChallengeBible.Web.Pages.Ui.Nim(by)}이 {Local(g.PurchasedUtc):M'/'d} 구매", Href = Work("give", g.Id), HrefLabel = WorkLabel,
                     Why = "이미 샀어요. 아이에게 직접 건네고 선물 처리 화면에서 [전달 완료]를 눌러 주세요.",
                     Info = [("선물", g.ItemName), ("산 사람", $"{by} · {Local(g.PurchasedUtc):M'/'d}")], Steps = Steps(g),
@@ -178,6 +203,7 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
                 var expired = g.State == GiftStates.Expired;
                 items.Add(new(TodoKinds.Notice, "gift", "🔔", $"{g.Who}{Subject(g.Who)} 선물 대상이 됐어요", null)
                 {
+                    Headline = $"{g.Who} · {GiftOrderService.KindLabel(g.Kind)} 선물", Sub = g.KindText, Via = Via(TodoKinds.Notice),
                     GiftId = g.Id, Tone = expired ? "late" : "",
                     Href = Work("pick", g.Id), HrefLabel = WorkLabel,
                     ShareId = !expired && BirthdayGiftService.LinkKinds.Contains(g.Kind) ? g.Id : null,
@@ -193,7 +219,8 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
         if (See(TodoKinds.Newcomer))
             foreach (var p in await newcomers.PendingAsync(ct))
                 items.Add(new(TodoKinds.Newcomer, "gift", "🆕", $"새친구 {p.NewcomerName}{Object(p.NewcomerName)} 데려온 사람 정하기", null)
-                { Why = "새친구를 데려온 친구에게 전도 선물을 주려면, 누가 데려왔는지 먼저 정해요.", Info = [("적어 둔 이름", p.Written)], Href = tenant.IsAdmin ? $"/{Slug}/admin/gifts?pick={p.NewcomerId}" : null, HrefLabel = tenant.IsAdmin ? "선물 처리로 이동" : null,
+                { Headline = $"새친구 {p.NewcomerName}", Sub = "데려온 사람 정하기", Via = Via(TodoKinds.Newcomer), Brief = $"새친구 {p.NewcomerName} 정하기",
+                  Why = "새친구를 데려온 친구에게 전도 선물을 주려면, 누가 데려왔는지 먼저 정해요.", Info = [("적어 둔 이름", p.Written)], Href = tenant.IsAdmin ? $"/{Slug}/admin/gifts?pick={p.NewcomerId}" : null, HrefLabel = tenant.IsAdmin ? "선물 처리로 이동" : null,
                   Note = tenant.IsAdmin ? null : $"적어 둔 이름: {p.Written}" });
         if (See(TodoKinds.Approve))
         {
@@ -204,12 +231,13 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
                 var ago = (int)(now - first.InsertDT).TotalDays;
                 items.Add(new(TodoKinds.Approve, "approve", "✋", $"참여 신청 승인 · {waiting.Count}건", null)
                 {
+                    Via = Via(TodoKinds.Approve), Brief = $"참여 신청 {waiting.Count}건",
                     Href = $"/{Slug}/admin/members", HrefLabel = "사람 관리로 이동", Why = "새로 가입한 사람이 부서에 들어오려고 기다려요. 명부와 이어서 승인해요.",
                     Info = [("가장 오래된 것", $"{(ago <= 0 ? "오늘" : $"{ago}일 전")} · {first.FullName}")],
                 });
             }
             var promos = await ctx.PromotionRequests.AsNoTracking().CountAsync(r => r.TargetTenantId == tenant.Current.Id && r.Status == PromotionStatus.Pending, ct);
-            if (promos > 0) items.Add(new(TodoKinds.Approve, "approve", "🎓", $"진급 받기 · {promos}건", null) { Href = $"/{Slug}/admin/promotions", HrefLabel = "진급으로 이동", Why = "다른 부서에서 진급해 올라온 사람을 우리 부서로 받아요." });
+            if (promos > 0) items.Add(new(TodoKinds.Approve, "approve", "🎓", $"진급 받기 · {promos}건", null) { Via = Via(TodoKinds.Approve), Brief = $"진급 {promos}건", Href = $"/{Slug}/admin/promotions", HrefLabel = "진급으로 이동", Why = "다른 부서에서 진급해 올라온 사람을 우리 부서로 받아요." });
         }
         // 출석은 주일 당일만(2026-11-16 사용자)
         DateOnly? sunday = today.DayOfWeek == DayOfWeek.Sunday ? today : null;
@@ -256,6 +284,8 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
                 var left = bday is { } b ? b.DayNumber - today.DayNumber : (int?)null;
                 items.Add(new(TodoKinds.Birthday, "birthday", "🎂", $"생일 선물 링크 · {people.GetValueOrDefault(g.PersonId!.Value)}", null)
                 {
+                    Headline = $"{people.GetValueOrDefault(g.PersonId!.Value)} · 생일 선물 링크", Sub = $"생일 {bday:M.d}{(left is int lf && lf >= 0 ? $" · {lf}일 남음" : "")}", Via = Via(TodoKinds.Birthday),
+                    Brief = $"{people.GetValueOrDefault(g.PersonId!.Value)} {(left is int lb && lb >= 0 ? $"{lb}일 남음" : "생일 선물 링크")}",
                     GiftId = g.Id, Note = "아직 안 고름", Href = Work("pick", g.Id), HrefLabel = WorkLabel, ShareId = g.Id,
                     Why = g.UserName is not null || withAccount.Contains(g.PersonId!.Value)
                         ? "우리 반 아이 생일이 다가와요. 아이 계정에서 직접 고를 수 있어요(계정 연결됨). 혼자 고르기 어려우면 부모님께 안내글을 보내 주세요."
@@ -269,6 +299,8 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
             snooze is { } s && s > today ? s : null);
     }
 
+    /// <summary>「…이라」 · 「…라」: 받침이 있으면 이라.</summary>
+    private static string Ira(string s) => s.Length > 0 && s[^1] is >= '가' and <= '힣' && (s[^1] - '가') % 28 != 0 ? "이라" : "라";
     private DateOnly Local(DateTime? utc) => utc is { } u ? TenantClock.ToTenantDate(new DateTimeOffset(DateTime.SpecifyKind(u, DateTimeKind.Utc)), tenant.Current.TimeZoneId) : Today;
     private static string Subject(string name) => name.Length > 0 && name[^1] is >= '가' and <= '힣' && (name[^1] - '가') % 28 != 0 ? "이" : "가";
     private static string Object(string name) => name.Length > 0 && name[^1] is >= '가' and <= '힣' && (name[^1] - '가') % 28 != 0 ? "을" : "를";
@@ -323,6 +355,6 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
     {
         if (tenant.IsLobby) return false;
         var board = await BoardAsync(ct);
-        return board.Items.Count > 0 && board.SnoozedUntil is null;
+        return board.Shown.Count > 0 && board.SnoozedUntil is null;   // 출석 할 일은 화면에 없어서 세지 않는다(2026-11-28)
     }
 }

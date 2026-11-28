@@ -1,0 +1,71 @@
+@model (ChallengeBible.Web.Services.TodoItem Item, int No)
+@inject ChallengeBible.Web.Tenancy.TenantContext Tenant
+@using ChallengeBible.Web.Services
+@* 오늘 할 일 카드(확정 시안 K2 카드색 ② 따뜻한 베이지, 2026-11-28): 알약 줄 → 제목 · 한 줄 → 가로 단계 → 최근 · 다음 → 기록 전체 보기 → 큰 버튼. 모든 카드는 같은 색, 급한 것은 「N일째 아무도 안 삼」 빨간 글자와 빨간 단계로만 알린다.
+   단계 · 날짜 · 사람은 GiftTimeline 의 값 그대로 *@
+@{
+    var i = Model.Item;
+    var tz = TimeZoneInfo.FindSystemTimeZoneById(Tenant.Current.TimeZoneId);
+    string Day(DateTime u) => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(u, DateTimeKind.Utc), tz).ToString("M/d");
+    var steps = i.Steps;
+    var cur = steps.FirstOrDefault(s => s.State is "late" or "now");
+    var recent = steps.Where(s => s.State == "d" && s.AtUtc != null).OrderBy(s => s.AtUtc).LastOrDefault();
+    var tl = $"tn-tl-{Model.No}";
+    string Who(string w) => w == "자동" || w.EndsWith("링크") ? w : ChallengeBible.Web.Pages.Ui.Nim(w);
+}
+<article class="tn-card">
+    @if (cur is not null || i.Via is not null)
+    {
+        <div class="tn-pills">
+            @if (cur is not null) { <span class="tn-pill @(cur.State == "late" ? "late" : "now")">@TodoCardFmt.Pill(cur.Label)</span> }
+            @if (i.Via is { } via) { <span class="tn-pill via">@via</span> }
+        </div>
+    }
+    <div class="tn-ttl"><b>@(i.Headline ?? i.Title)</b>@if (!string.IsNullOrEmpty(i.Sub)) { <span>@i.Sub</span> }</div>
+    @if (i.Steps.Count == 0)
+    {
+        @if (i.Why is { } w0) { <p class="tn-line">@w0</p> }
+        @if (i.Info.Count > 0) { <dl class="tn-kv">@foreach (var (k, v) in i.Info) { <dt>@k</dt><dd>@v</dd> }</dl> }
+        @if (i.Note is { } nt) { <p class="tn-line dim">@nt</p> }
+    }
+    else
+    {
+        <div class="tn-steps">
+            <span class="tn-rail"></span>
+            <ol style="grid-template-columns: repeat(@steps.Count, minmax(0, 1fr))">
+                @foreach (var s in steps)
+                {
+                    <li class="@s.State"><span class="dot"></span><span class="lb">@TodoCardFmt.Short(s.Label)</span><span class="dt">@(s.AtUtc is { } at ? Day(at) : "-")</span></li>
+                }
+            </ol>
+        </div>
+        @if (recent is not null)
+        {
+            <p class="tn-line"><b>최근</b> · @Day(recent.AtUtc!.Value) @(recent.Who is { } rw ? Who(rw) + " — " : "— ")@recent.Label</p>
+        }
+        @if (cur is not null) { <p class="tn-next @(cur.State == "late" ? "late" : "now")">다음 · @cur.Label</p> }
+        @if (i.Note is { } nt2 && i.Why is null) { <p class="tn-line dim">@nt2</p> }
+        <div id="@tl" class="tn-tl" hidden>
+            <ol>
+                @for (var n = 0; n < steps.Count; n++)
+                {
+                    var s = steps[n];
+                    <li class="@s.State@(n == steps.Count - 1 ? " last" : "")"><span class="dot"></span><span class="tx">@s.Label@if (s.State == "d") { <span class="sub">@(s.AtUtc is { } at2 ? " · " + Day(at2) : "")@(s.Who is { } sw ? " · " + sw : "")</span> }</span></li>
+                }
+            </ol>
+        </div>
+        <button type="button" class="tn-more" aria-expanded="false" aria-controls="@tl" data-tn-more data-open="기록 접기 ▴" data-shut="기록 전체 보기 ▾">기록 전체 보기 ▾</button>
+    }
+    @if (i.ShareId is long sid)
+    {
+        @if (i.Why is { } wy && i.Steps.Count > 0) { <p class="tn-line dim">@wy</p> }   @* 부모님께 안내글을 보낼 때 읽는 설명 — 시안에 없지만 지금 동작 유지 *@
+        <div data-td-share="@sid">
+            <div class="@(i.Href is null ? "tn-cta1" : "tn-cta2")">
+                <button type="button" class="tn-kakao" data-share="send">카톡으로 보내기</button>
+                @if (i.Href is { } h2) { <a class="tn-ghost" href="@h2">선물 처리로</a> }
+            </div>
+            <p class="td-toast tn-toast" role="status" hidden></p>
+        </div>
+    }
+    else if (i.Href is { } h) { <a class="tn-cta" href="@h">@i.HrefLabel</a> }
+</article>

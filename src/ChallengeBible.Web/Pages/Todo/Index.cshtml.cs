@@ -16,13 +16,32 @@ public class IndexModel(TodoService todo, TenantContext tenant, LeaveService lea
     /// <summary>기다리는 탈퇴 신청(부서 관리자만, ADR 0119).</summary>
     public IReadOnlyList<LeaveRow> Leaves { get; private set; } = [];
 
+    /// <summary>묶음(탭): gift · approve · birthday. 없거나 틀리면 할 일이 있는 첫 묶음.</summary>
+    [BindProperty(SupportsGet = true)] public string? Tab { get; set; }
+    public string ActiveTab { get; private set; } = TodoTabs.Gift;
+
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         if (tenant.IsLobby) return NotFound();
         Board = await todo.BoardAsync(ct);
         if (tenant.IsAdmin) Leaves = await leave.ListAsync(User.Identity!.Name!, tenant.Current.Id, ct);
+        ActiveTab = TodoTabs.All.Any(t => t.Key == Tab) ? Tab! : TodoTabs.All.Select(t => t.Key).FirstOrDefault(k => CountOf(k) > 0) ?? TodoTabs.Gift;
         return Page();
     }
+
+    /// <summary>머리줄 숫자 · 탭 개수: 화면에 보이는 할 일(출석 제외) + 탈퇴 신청(승인 묶음).</summary>
+    public int Total => Board.Shown.Count + Leaves.Count;
+    public int CountOf(string tab) => Board.Shown.Count(i => TodoTabs.Of(i) == tab) + (tab == TodoTabs.Approve ? Leaves.Count : 0);
+    public IReadOnlyList<TodoItem> ItemsOf(string tab) => Board.Shown.Where(i => TodoTabs.Of(i) == tab).ToList();
+
+    /// <summary>「다른 묶음에도 할 일이 있어요」: 지금 묶음 밖에서 할 일이 있는 묶음마다 한 줄(첫 할 일 + 나머지 개수).</summary>
+    public IReadOnlyList<(string Key, string Title, string Text)> Others() => TodoTabs.All.Where(t => t.Key != ActiveTab && CountOf(t.Key) > 0).Select(t =>
+    {
+        var first = ItemsOf(t.Key).FirstOrDefault();
+        var text = first is null ? $"탈퇴 신청 {Leaves.Count}건" : first.Brief ?? first.Headline ?? first.Title;
+        var more = CountOf(t.Key) - 1;
+        return (t.Key, t.Title, more > 0 ? $"{text} 외 {more}건" : text);
+    }).ToList();
 
     /// <summary>부모님께 보낼 안내글(JSON): 링크가 없으면 만든다. 내 할 일 카드에 없는 선물이면 404.</summary>
     public async Task<IActionResult> OnPostShareAsync(long id, CancellationToken ct)

@@ -86,7 +86,7 @@ public partial class TodoTests : IClassFixture<WebApplicationFactory<Program>>
         using (var raw = InMemoryDb.Raw(_db)) Assert.Equal(new DateOnly(2027, 1, 8), raw.UserSettings.Single(s => s.UserName == "boo").TodoSnoozedUntil);
         var again = await Login("boo@example.com");
         Assert.Equal(HttpStatusCode.OK, (await again.GetAsync("/kids")).StatusCode);   // 안 보기 기간: 할 일은 남아도 홈으로
-        Assert.Contains("사 주세요 · 권동석 · 레고 블록", await again.GetStringAsync("/kids/todo"));   // 할 일은 ☰ 에서 그대로
+        Assert.Contains("<b>권동석 · 레고 블록</b>", await again.GetStringAsync("/kids/todo"));   // 할 일은 ☰ 에서 그대로
 
         var kid = await Login("dongseok@example.com");
         Assert.Equal(HttpStatusCode.OK, (await kid.GetAsync("/kids")).StatusCode);   // 할 일이 없는 학생은 홈
@@ -119,8 +119,12 @@ public partial class TodoTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var boo = await Login("boo@example.com");
         var page = await boo.GetStringAsync("/kids/todo");
-        Assert.Contains("사 주세요 · 권동석 · 레고 블록", page);
+        Assert.Contains("<b>권동석 · 레고 블록</b>", page);
         Assert.Matches("[3-9]일째 아무도 안 삼", page);   // 12/30 고름 → 1/5, 3일 넘음(타임라인)
+        Assert.Contains("class=\"tn-pill late\">", page);   // 빨간 알약(확정 시안 K2): 급한 카드도 색은 같고 빨간 표시로만
+        Assert.Contains("class=\"tn-pill via\">부장 · 부감 · 서기라 보여요</span>", page);
+        Assert.Contains("class=\"tn-card\"", page);
+        Assert.DoesNotContain("td-card urgent", page);
         Assert.DoesNotContain("구매 완료", page);          // 카드에서는 완료하지 않는다
         Assert.DoesNotContain("🎁", page);                 // 이모지 없음(2026-11-16 사용자)
         var teacher = await Login("teacher@example.com");
@@ -142,8 +146,9 @@ public partial class TodoTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("href=\"/kids/admin/gifts\" aria-current=\"page\"", hit);
         await GiftMove(admin, id, "Purchase");
         var after = await boo.GetStringAsync("/kids/todo");
-        Assert.Contains("전해 주세요 · 권동석 · 레고 블록", after);
-        Assert.Contains("윤동호 · 1/5", after);   // 산 사람 · 날짜
+        Assert.Contains("<b>권동석 · 레고 블록</b>", after);
+        Assert.Contains("전달할 차례", after);                                  // 상태 알약(확정 시안 K2)
+        Assert.Contains("최근</b> · 1/5 윤동호님 — 구매", after);                 // 최근 · 날짜 사람 — 한 일
         await GiftMove(admin, id, "Deliver");
         Assert.DoesNotContain("레고 블록", await boo.GetStringAsync("/kids/todo"));
         using var raw = InMemoryDb.Raw(_db);
@@ -168,7 +173,40 @@ public partial class TodoTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("✓ 선물 담당", detail);
         Assert.Contains("부서 관리자 · 업무 \"선물 담당\" 때문", System.Net.WebUtility.HtmlDecode(detail));
         var teacher = await Login("teacher@example.com");
-        Assert.Contains("사 주세요 · 권동석 · 레고 블록", await teacher.GetStringAsync("/kids/todo"));
+        Assert.Contains("<b>권동석 · 레고 블록</b>", await teacher.GetStringAsync("/kids/todo"));
+    }
+
+    [Fact]
+    public async Task 오늘_할_일_새_화면은_묶음_탭_카드_다른_묶음_자동으로_열지_않기로_이루어진다()
+    {
+        // 확정 시안 「오늘 할 일 K2 · 카드색 ② 따뜻한 베이지」(2026-11-28): 선물 · 승인 · 생일 탭(출석 탭 없음), 개수 알약, 같은 색 카드
+        var boo = await Login("boo@example.com");
+        var page = await boo.GetStringAsync("/kids/todo");
+        Assert.Contains("<nav class=\"tn-tabs\" aria-label=\"묶음\">", page);
+        Assert.Contains("href=\"?tab=gift\" class=\"on\" aria-current=\"page\">선물 <span>1</span></a>", page);   // 할 일이 있는 첫 묶음이 켜진다
+        Assert.Contains("href=\"?tab=approve\" class=\"\" aria-current=\"false\">승인 <span>0</span></a>", page);
+        Assert.DoesNotContain("tab=attendance", page);                                                      // 출석 탭 없음(☰ 메뉴의 출석 메뉴는 그대로)
+        Assert.DoesNotContain("출석", page[page.IndexOf("<main class=\"tn-main\"", StringComparison.Ordinal)..]);   // 본문에 출석 할 일 없음(2026-11-28 사용자)
+        Assert.Contains("<b>오늘 할 일 1</b>", page);
+        Assert.Contains("선물 1개 · 급한 것부터", page);
+        Assert.Contains("class=\"tn-steps\"", page);                                                         // 가로 단계
+        Assert.Contains("data-tn-more", page);                                                              // 기록 전체 보기 ▾
+        Assert.Contains("class=\"tn-tl\" hidden", page);                                                     // 세로 타임라인은 닫혀 있다
+        Assert.Contains("<summary>로그인할 때 자동으로 열지 않기 ▾</summary>", page);
+        Assert.Contains("name=\"days\" value=\"30\">한 달</button>", page);
+        Assert.DoesNotContain("다른 묶음에도 할 일이 있어요", page);                                              // 다른 묶음이 비면 없다
+
+        var approve = await boo.GetStringAsync("/kids/todo?tab=approve");                                  // 할 일이 없는 묶음 + 다른 묶음 미리보기
+        Assert.Contains("이 묶음에는 할 일이 없어요", approve);
+        Assert.Contains("다른 묶음에도 할 일이 있어요", approve);
+        Assert.Contains("href=\"?tab=gift\">선물 · 권동석 · 레고 블록 <span>보기</span></a>", approve);
+        Assert.Contains("href=\"?tab=approve\" class=\"on\"", approve);
+
+        var tabless = await boo.GetStringAsync("/kids/todo?tab=attendance");                                // 모르는 묶음 = 첫 묶음
+        Assert.Contains("href=\"?tab=gift\" class=\"on\"", tabless);
+        var css = await boo.GetStringAsync("/css/todo-new.css");
+        Assert.Contains("background: #F6F3EC; border: 1px solid #DDD6C8; border-radius: 18px; box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08);", css);
+        Assert.Contains("max-width: 760px;", css);
     }
 
     [Fact]
@@ -186,7 +224,7 @@ public partial class TodoTests : IClassFixture<WebApplicationFactory<Program>>
         var back = new Dictionary<string, string> { ["__RequestVerificationToken"] = TokenRx().Match(await admin.GetStringAsync("/kids/admin/todo")).Groups[1].Value, ["mode"] = "common" };
         await admin.PostAsync("/kids/admin/todo", new FormUrlEncodedContent(back));   // 공통 규칙 따름 → 부서 줄 지움
         using (var raw = InMemoryDb.Raw(_db)) Assert.Empty(raw.TodoRules);
-        Assert.Contains("사 주세요 · 권동석 · 레고 블록", await boo.GetStringAsync("/kids/todo"));
+        Assert.Contains("<b>권동석 · 레고 블록</b>", await boo.GetStringAsync("/kids/todo"));
     }
 
     [Fact]
