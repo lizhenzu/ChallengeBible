@@ -182,9 +182,25 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("trEl = document.querySelector('[data-bc-tr]')", js);
         Assert.DoesNotContain("root.querySelector('[data-bc-nextch]')", js);
         Assert.True(write.IndexOf("data-bc-tr", StringComparison.Ordinal) < write.IndexOf("data-bc-write", StringComparison.Ordinal));
+        // 참여자 현황(확정 시안 2026-11-28): 1절이라도 쓴 사람만 · 본인 카드 · 요약 · 거르기 버튼
         var board = await c.GetStringAsync("/kids/copy/participants");
-        Assert.Contains("권동석 (나)", board);
-        Assert.Contains("요한복음 3장 · 1/5", board);
+        Assert.Contains("class=\"rp b2 rhp rhc cbw\"", board);
+        Assert.Contains("쓴 절이 많은 순서예요.", board);
+        Assert.Contains("1절이라도 쓴 사람만 보여요. 구약은 2절, 신약은 3절이에요.", board);
+        Assert.Contains("<div class=\"l\">참여자</div><div class=\"v\">1명</div>", board);
+        Assert.Contains("<div class=\"l\">쓴 절 합계</div><div class=\"v\">1절</div>", board);
+        Assert.Contains("<div class=\"l\">오늘 필사</div><div class=\"v\">1명</div>", board);
+        Assert.Contains("class=\"cb-card me\"", board);
+        Assert.Contains("<span class=\"cb-mine\">나</span>", board);
+        Assert.Contains("권동석", board);
+        Assert.DoesNotContain("윤동호", board);                                  // 한 절도 안 쓴 사람은 보이지 않는다
+        Assert.Contains("aria-pressed=\"true\">전체 1</button>", board);
+        Assert.Contains("data-sort=\"recent\" aria-pressed=\"false\">최근 필사 순</button>", board);
+        Assert.Contains("min-width:4px", board);                                 // 쓴 절이 있으면 막대 최소 폭 4px
+        Assert.Contains("아직 한 절도 쓰지 않은 사람은 보이지 않아요. 한 절이라도 필사하면 목록에 나타나요.", board);
+        var boardJs = await c.GetStringAsync("/js/copy-board.js");
+        Assert.Contains("verses: '쓴 절이 많은 순서예요.'", boardJs);
+        Assert.Contains("recent: '최근에 필사한 순서예요.'", boardJs);
     }
 
     [Fact]

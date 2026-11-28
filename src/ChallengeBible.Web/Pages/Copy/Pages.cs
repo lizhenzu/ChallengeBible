@@ -169,12 +169,13 @@ public class WriteModel(CopyService copy, TenantContext tenant, BibleTextService
     }
 }
 
-/// <summary>`/{slug}/copy/participants` 참여자 현황: 이 부서 소속원의 필사 진도(통독 참여자 현황처럼, 점수 없음).</summary>
+/// <summary>`/{slug}/copy/participants` 참여자 현황(확정 시안 필사 참여자 현황 PC · 모바일, 2026-11-28): 1절이라도 쓴 사람만. 점수 없음. 거르기 · 정렬 · 보기 바꾸기는 copy-board.js 가 한다.</summary>
 public class ParticipantsModel(CopyService copy, TenantContext tenant) : CopyPageBase(copy, tenant)
 {
-    public override string Title => "필사 참여자 현황";
+    public override string Title => "참여자 현황";
     public IReadOnlyList<CopyBoardRow> Rows { get; private set; } = [];
     public CopySummary Totals { get; private set; } = null!;
+    public DateOnly Today => Totals.Today;
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
@@ -184,4 +185,19 @@ public class ParticipantsModel(CopyService copy, TenantContext tenant) : CopyPag
         Resume = Totals.Resume;   // 목차 "이어 쓰기"(ADR 0105)
         return Page();
     }
+
+    private const string Days = "일월화수목금토";
+    /// <summary>마지막 필사일 「11/28 (토)」.</summary>
+    public static string LastDate(DateOnly d) => $"{d.Month}/{d.Day} ({Days[(int)d.DayOfWeek]})";
+    /// <summary>며칠 전에 썼나(음수는 0).</summary>
+    public int Ago(CopyBoardRow r) => Math.Max(0, Today.DayNumber - r.LastOn.DayNumber);
+    /// <summary>최근 칩: 오늘 · 어제 · N일 전(2 ~ 6일) · N일째 쉬는 중(7일 이상). 두 번째 값 = 색 이름(today · near · rest).</summary>
+    public (string Text, string Tone) Rel(CopyBoardRow r) => Ago(r) switch
+    {
+        0 => ("오늘", "today"),
+        1 => ("어제", "near"),
+        >= 7 and var a => ($"{a}일째 쉬는 중", "rest"),
+        var a => ($"{a}일 전", "near"),
+    };
+    public static string RoleClass(string kind) => kind switch { "학생" => "ks", "교사" => "kt", _ => "kp" };
 }
