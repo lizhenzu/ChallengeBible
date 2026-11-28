@@ -301,6 +301,26 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
+    public async Task 통독_모바일_카드_축소는_모바일_폭에만_읽기_화면과_메인에_적용된다()
+    {
+        var c = await Login("dongseok@example.com");
+        var css = await c.GetStringAsync("/css/reading-home.css");
+        var i = css.IndexOf("@media (max-width: 768px)", StringComparison.Ordinal);
+        Assert.True(i > 0);
+        var (pc, mobile) = (css[..i], css[i..]);
+        Assert.Contains(".rhp .rh-streak { padding: 14px 16px; }", mobile);               // 메인: 연속 읽는 중 카드
+        Assert.Contains(".rhp .rh-wk i { width: 30px; height: 30px; }", mobile);
+        Assert.Contains(".rhp .rh-resume { padding: 16px 18px 16px; }", mobile);          // 메인: 이어 읽기 카드
+        Assert.Contains(".rhp .rh-go { width: 40px; height: 40px; }", mobile);
+        Assert.Contains(".rhp .rh .rv-top { padding: 16px 18px 16px; }", mobile);         // 읽기 화면: 진행 카드
+        Assert.Contains(".rhp .rv-tt { margin-top: 8px; font-size: 22px; }", mobile);
+        Assert.Contains(".rhp .rv-cg a { aspect-ratio: auto; height: 40px; }", mobile);   // 읽기 화면: 장 선택 칸
+        Assert.DoesNotContain(".rl-", mobile);                                            // 구약/신약 읽기는 그대로
+        Assert.Contains(".rh-streak { margin-top: var(--rh-gap); padding: 18px 20px; }", pc);   // PC 값은 그대로
+        Assert.Contains(".rv-tt { margin-top: 10px; font-size: 28px; font-weight: 700; }", pc);
+    }
+
+    [Fact]
     public async Task R308_플랫폼에서_켜고_끄고_프로그램은_하나는_켜야_한다()
     {
         using (var raw = InMemoryDb.Raw(_db))

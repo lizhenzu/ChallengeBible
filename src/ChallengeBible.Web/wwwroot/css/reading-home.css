@@ -322,3 +322,30 @@ body:has(.rp.rhp[data-theme]) { background: var(--rh-bg); }
 .rv-err .t { font-size: 16px; font-weight: 700; }
 .rv-err .d { margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--rh-dim); }
 .rv-retry { width: 100%; margin-top: 16px; }
+
+/* ⑤ 모바일 카드 축소(확정 시안 「현재 화면 (모바일 구현본)」 · 「성경 읽기 본문 (새 테마)」 2026-11-28): 모바일 폭(768px 이하 = 공통 틀의 왼쪽 목차가 없는 폭)에만. PC 폭은 위 값 그대로.
+   크기 · 여백 · 간격만 바뀐다(색 · 문구 · 요일 원 6px 이중 테두리는 그대로). 구약/신약 읽기(.rl-*)는 바꾸지 않는다. 필사(.rhc)도 같은 값을 쓴다(copy-home.css) */
+@media (max-width: 768px) {
+  /* 메인: 「N일 연속 읽는 중」 카드 */
+  .rhp .rh-streak { padding: 14px 16px; }
+  .rhp .rh-sn b { font-size: 22px; }
+  .rhp .rh-sn span { font-size: 13px; }
+  .rhp .rh-wk { margin-top: 10px; }
+  .rhp .rh-wk > div { gap: 4px; }
+  .rhp .rh-wk i { width: 30px; height: 30px; }
+  /* 메인: 「이어 읽기」 카드 */
+  .rhp .rh-resume { padding: 16px 18px 16px; }
+  .rhp .rh-rm { margin-top: 10px; }
+  .rhp .rh-rt { font-size: 22px; }
+  .rhp .rh-rs { margin-top: 4px; font-size: 13px; }
+  .rhp .rh-go { width: 40px; height: 40px; }
+  .rhp .rh-go svg { width: 20px; height: 20px; }
+  .rhp .rh-rp { margin-top: 14px; }
+  /* 읽기 화면: 진행 카드(위쪽 라벨 13px 은 그대로) */
+  .rhp .rh .rv-top { padding: 16px 18px 16px; }
+  .rhp .rv-tt { margin-top: 8px; font-size: 22px; }
+  .rhp .rv-bar { margin-top: 12px; }
+  /* 읽기 화면: 장 선택 칸 = 높이 40 고정(가로는 6열 균등) */
+  .rhp .rv-cg { gap: 4px; margin-top: 10px; }
+  .rhp .rv-cg a { aspect-ratio: auto; height: 40px; }
+}
