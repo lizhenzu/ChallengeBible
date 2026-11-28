@@ -256,8 +256,8 @@ public partial class BirthdayGiftTests : IClassFixture<WebApplicationFactory<Pro
         var kim = await Login("kim@example.com");
         await kim.GetAsync("/kids");
         var todo = await kim.GetStringAsync("/kids/todo");
-        Assert.Contains("생일 선물 링크 · 박서윤", todo);
-        Assert.Contains("💬 카톡으로 문자 보내기", todo);   // 카톡 버튼 하나(2026-11-22 사용자)
+        Assert.Contains("박서윤 · 생일 선물 링크", todo);
+        Assert.Contains("카톡으로 보내기", todo);   // 카톡 버튼 하나(2026-11-22 사용자)
         Assert.DoesNotContain("안내글 복사", todo);
         Assert.DoesNotContain("부모님께 보내기", todo);
         Assert.Contains("아이 계정에서 직접 고를 수 있어요", todo);   // 김하준은 계정 연결됨
@@ -291,7 +291,7 @@ public partial class BirthdayGiftTests : IClassFixture<WebApplicationFactory<Pro
         Assert.Contains("다 됐어요", done);
         Assert.Contains("부모님이 더 하실 일은 없어요", done);
         if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is not null) await ScreenDump.Write(done, "43-부모님-다됐어요");
-        Assert.DoesNotContain("생일 선물 링크 · 박서윤", await kim.GetStringAsync("/kids/todo"));   // 고르면 사라진다
+        Assert.DoesNotContain("박서윤 · 생일 선물 링크", await kim.GetStringAsync("/kids/todo"));   // 고르면 사라진다
     }
 
     // ── R-322 생일 선물은 명부를 따라간다(ADR 0109, 2026-11-17 사용자 검증 요청): 한 해 한 아이 1건 · 연결 변경 · 생일 고침 · 명단 다시 올리기 ──
