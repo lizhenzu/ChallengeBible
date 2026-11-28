@@ -182,9 +182,32 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("trEl = document.querySelector('[data-bc-tr]')", js);
         Assert.DoesNotContain("root.querySelector('[data-bc-nextch]')", js);
         Assert.True(write.IndexOf("data-bc-tr", StringComparison.Ordinal) < write.IndexOf("data-bc-write", StringComparison.Ordinal));
+        // 참여자 현황(확정 시안 2026-11-28): 1절이라도 쓴 사람만 · 본인 카드 · 요약 · 거르기 버튼
         var board = await c.GetStringAsync("/kids/copy/participants");
-        Assert.Contains("권동석 (나)", board);
-        Assert.Contains("요한복음 3장 · 1/5", board);
+        Assert.Contains("class=\"rp b2 rhp rhc cbw\"", board);
+        Assert.Contains("진도율이 높은 순서예요.", board);
+        Assert.Contains("</span> 1절이라도 쓴 사람만 보여요.</p>", board);
+        Assert.Contains("<div class=\"l\">참여자</div><div class=\"v\">1명</div>", board);
+        Assert.Contains("<div class=\"l\">평균 진도율</div><div class=\"v\">33.3%</div><div class=\"s\">전체 참여자 평균</div>", board);   // 필사한 장 1 ÷ 전체 3장
+        Assert.DoesNotContain("쓴 절 합계", board);
+        Assert.Contains("<div class=\"cb-lbl\">전체 진도율</div>", board);
+        Assert.Contains("<div class=\"cb-tot\">33.3%</div>", board);
+        Assert.Contains("data-sort=\"progress\" aria-pressed=\"true\">진도율 높은 순</button>", board);
+        Assert.Contains("<span class=\"x\">0.0%</span>", board);                   // 구약: 필사한 장 0 ÷ 1
+        Assert.Contains("<span class=\"x\">50.0%</span>", board);                  // 신약: 필사한 장 1 ÷ 2
+        Assert.Contains("<div class=\"l\">오늘 필사</div><div class=\"v\">1명</div>", board);
+        Assert.Contains("class=\"cb-card me\"", board);
+        Assert.Contains("<span class=\"cb-mine\">나</span>", board);
+        Assert.Contains("권동석", board);
+        Assert.DoesNotContain("윤동호", board);                                  // 한 절도 안 쓴 사람은 보이지 않는다
+        Assert.Contains("aria-pressed=\"true\">전체 1</button>", board);
+        Assert.Contains("data-sort=\"recent\" aria-pressed=\"false\">최근 필사 순</button>", board);
+        Assert.Contains("min-width:4px", board);                                 // 쓴 절이 있으면 막대 최소 폭 4px
+        Assert.Contains("아직 한 절도 쓰지 않은 사람은 보이지 않아요. 한 절이라도 필사하면 목록에 나타나요.", board);
+        var boardJs = await c.GetStringAsync("/js/participant-board.js");
+        Assert.Contains("progress: '진도율이 높은 순서예요.'", boardJs);
+        Assert.Contains("root.dataset.hintRecent", boardJs);
+        Assert.Contains("data-hint-recent=\"최근에 필사한 순서예요.\"", board);
     }
 
     [Fact]

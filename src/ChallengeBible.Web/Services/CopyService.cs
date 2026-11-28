@@ -47,14 +47,12 @@ public enum CopySaveError { None, NoVerse, Mismatch, BadTranslation }
 /// <summary>절 쓰기 결과: 그 장 · 전체 진도와, 완필이 막 이루어졌으면 그 성경(신약 · 구약).</summary>
 public sealed record CopySaveResult(CopySaveError Error, int ChapterDone, int ChapterVerses, bool NewlyDone);
 
-/// <summary>참여자 현황 한 줄.</summary>
-public sealed record CopyBoardRow(string UserName, string Name, int Done, int NewDone, int OldDone, DateOnly? LastOn, string? LastPlace, bool Me);
 
 /// <summary>
 /// 도전!!!성경필사(ADR 0099, R-305 ~ R-308): 본문을 자판으로 따라 쳐서 한 절씩 채운다. 글자만 맞으면 된다(띄어쓰기 · 문장 부호 · 대소문자 무시, R-306).
 /// 같은 절은 번역이 달라도 한 번(계정 범위 표 CopyVerse — 통독처럼 부서를 옮겨도 따라가고, 새해에도 지우지 않는다). 절 수 기준은 BibleChapters(개역개정 절 수).
 /// </summary>
-public sealed class CopyService(IAppDb db, RequestScope scope, TenantContext tenant, TenantClock clock, TimeProvider time, IMemoryCache cache)
+public sealed class CopyService(IAppDb db, RequestScope scope, TenantContext tenant, TenantClock clock, TimeProvider time, IMemoryCache cache, BoardProfileService profiles)
 {
     private string Me => scope.UserName ?? throw new InvalidOperationException("로그인한 요청에서만 써요.");
     private DateOnly Local(DateTime utc) => TenantClock.ToTenantDate(new DateTimeOffset(DateTime.SpecifyKind(utc, DateTimeKind.Utc)), tenant.Current.TimeZoneId);
@@ -210,8 +208,11 @@ public sealed class CopyService(IAppDb db, RequestScope scope, TenantContext ten
         return new(CopySaveError.None, chapterDone, n, on && before < total && after == total);
     }
 
-    /// <summary>참여자 현황(확정 시안 ①의 링크): 이 부서 승인 소속원의 필사 진도. 임시 부서에서는 부르지 않는다.</summary>
-    public async Task<IReadOnlyList<CopyBoardRow>> BoardAsync(CancellationToken ct = default)
+    /// <summary>
+    /// 참여자 현황(확정 시안 필사 참여자 현황): 이 부서 승인 소속원 중 1절이라도 쓴 사람만. 임시 부서에서는 부르지 않는다.
+    /// 진도 = 필사한 장 수(한 절이라도 쓴 장도 1장). 구분 · 소속 줄은 BoardProfileService.
+    /// </summary>
+    public async Task<IReadOnlyList<BoardEntry>> BoardAsync(CancellationToken ct = default)
     {
         var counts = await CountsAsync(ct);
         await using var ctx = db.Create();
@@ -220,13 +221,21 @@ public sealed class CopyService(IAppDb db, RequestScope scope, TenantContext ten
         // 필사 표는 계정 범위라 전역 필터가 "본인만"이다. 이 부서 승인 소속원으로 직접 거른다(통독 참여자 현황과 같다)
         var rows = await ctx.CopyVerses.IgnoreQueryFilters().AsNoTracking().Where(v => ids.Contains(v.UserName))
             .Select(v => new { v.UserName, v.BookId, v.Chapter, v.Verse, v.WrittenAt }).ToListAsync(ct);
+        var byUser = rows.Where(r => counts.TryGetValue((r.BookId, r.Chapter), out var n) && r.Verse <= n).ToLookup(r => r.UserName);
+        var today = clock.Today(tenant.Current.TimeZoneId);
+        var profile = await profiles.ProfilesAsync(ctx, members, ct);
+
         var me = scope.UserName;
-        return members.Select(m =>
+        var result = new List<BoardEntry>();
+        foreach (var m in members)
         {
-            var mine = rows.Where(r => r.UserName == m.UserName && counts.TryGetValue((r.BookId, r.Chapter), out var n) && r.Verse <= n).ToList();
-            var last = mine.OrderByDescending(r => r.WrittenAt).FirstOrDefault();
-            return new CopyBoardRow(m.UserName, m.Name, mine.Count, mine.Count(r => IsNew(r.BookId)), mine.Count(r => !IsNew(r.BookId)),
-                last is null ? null : Local(last.WrittenAt), last is null ? null : $"{BibleBooks.NameOf(last.BookId)} {last.Chapter}장", m.UserName == me);
-        }).OrderByDescending(r => r.Done).ThenBy(r => r.Name).ToList();
+            var mine = byUser[m.UserName].ToList();
+            if (mine.Count == 0) continue;   // 한 절도 안 쓴 사람은 보이지 않는다
+            var days = mine.Select(r => Local(r.WrittenAt)).ToHashSet();
+            var chapters = mine.Select(r => (Book: r.BookId, r.Chapter)).Distinct().ToList();   // 한 절이라도 쓴 장
+            var (kind, meta) = profile[m.UserName];
+            result.Add(new BoardEntry(m.Name, kind, meta, chapters.Count(k => !IsNew(k.Book)), chapters.Count(k => IsNew(k.Book)), days.Max(), BoardStreak.Of(days, today), m.UserName == me));
+        }
+        return result.OrderByDescending(r => r.Done).ThenBy(r => r.Name).ToList();
     }
 }

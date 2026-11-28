@@ -46,6 +46,7 @@ builder.Services.AddScoped<ReadCardService>();
 builder.Services.AddScoped<ReadingService>();
 builder.Services.AddScoped<BibleSearchService>();
 builder.Services.AddScoped<ReadingBoardService>();
+builder.Services.AddScoped<BoardProfileService>();
 builder.Services.AddScoped<BrandingService>();
 builder.Services.AddScoped<WorshipService>();   // 예배 안내(ADR 0116)
 builder.Services.AddScoped<WeeklyWordService>();   // 부서가 직접 입력하는 이번 주 말씀(ADR 0143)

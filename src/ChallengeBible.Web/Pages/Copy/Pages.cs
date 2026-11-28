@@ -169,19 +169,23 @@ public class WriteModel(CopyService copy, TenantContext tenant, BibleTextService
     }
 }
 
-/// <summary>`/{slug}/copy/participants` 참여자 현황: 이 부서 소속원의 필사 진도(통독 참여자 현황처럼, 점수 없음).</summary>
+/// <summary>`/{slug}/copy/participants` 참여자 현황(확정 시안 필사 참여자 현황 PC · 모바일, 2026-11-28): 1절이라도 쓴 사람만. 점수 없음. 화면 본문은 공통 부품 _ParticipantBoard.</summary>
 public class ParticipantsModel(CopyService copy, TenantContext tenant) : CopyPageBase(copy, tenant)
 {
-    public override string Title => "필사 참여자 현황";
-    public IReadOnlyList<CopyBoardRow> Rows { get; private set; } = [];
-    public CopySummary Totals { get; private set; } = null!;
+    public override string Title => "참여자 현황";
+    public BoardView Board { get; private set; } = null!;
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         if (Off || Tenant.IsLobby) return NotFound();   // 임시 부서: 모르는 사람끼리 이름 · 진도가 보이지 않게(0064, 통독과 같음)
-        Rows = await Copy.BoardAsync(ct);
-        Totals = await Copy.SummaryAsync(ct);
-        Resume = Totals.Resume;   // 목차 "이어 쓰기"(ADR 0105)
+        var rows = await Copy.BoardAsync(ct);
+        var totals = await Copy.SummaryAsync(ct);
+        Resume = totals.Resume;   // 목차 "이어 쓰기"(ADR 0105)
+        var counts = await Copy.CountsAsync(ct);   // 진도율 분모: 구약 · 신약 장 수(실제 성경은 929 · 260)
+        Board = new BoardView(rows, counts.Keys.Count(k => !CopyService.IsNew(k.Book)), counts.Keys.Count(k => CopyService.IsNew(k.Book)), totals.Today,
+            new BoardTexts("최근에 필사한 순서예요.", "1절이라도 쓴 사람만 보여요.", "오늘 필사", "1절 이상 시작", "최근 필사 순", "필사 참여자 목록",
+                "아직 한 절도 쓰지 않은 사람은 보이지 않아요. 한 절이라도 필사하면 목록에 나타나요.", "필사홈", "아직 필사한 사람이 없어요."),
+            $"/{Slug}/copy", $"/{Slug}");
         return Page();
     }
 }
