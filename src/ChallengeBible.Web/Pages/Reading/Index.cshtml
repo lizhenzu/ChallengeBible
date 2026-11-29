@@ -97,7 +97,7 @@
                 {
                     var day = weekStart.AddDays(i);
                     var cls = day == d.Today ? "t" : day < d.Today && d.Daily.GetValueOrDefault(day) > 0 ? "o" : "x";
-                    <div><span>@dows[i]</span><i class="@cls">@(day == d.Today ? "오늘" : day.Day.ToString())</i></div>
+                    <div><span>@dows[i]</span><i class="@cls">@if (day == d.Today) { <em class="wk-o">오늘</em><em class="wk-n">@day.Day</em> } else { @day.Day }</i></div>
                 }
             </div>
         </div>
