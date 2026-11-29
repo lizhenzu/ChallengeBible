@@ -32,7 +32,14 @@ public class IndexModel(TodoService todo, TenantContext tenant, LeaveService lea
     /// <summary>머리줄 숫자 · 탭 개수: 화면에 보이는 할 일(출석 제외) + 탈퇴 신청(승인 묶음).</summary>
     public int Total => Board.Shown.Count + Leaves.Count;
     public int CountOf(string tab) => Board.Shown.Count(i => TodoTabs.Of(i) == tab) + (tab == TodoTabs.Approve ? Leaves.Count : 0);
-    public IReadOnlyList<TodoItem> ItemsOf(string tab) => Board.Shown.Where(i => TodoTabs.Of(i) == tab).ToList();
+    /// <summary>이 묶음의 카드: 늦은 것 → 내 차례 → 기한 안 차례(확정 시안 M4). 같은 차례 안에서는 원래 순서.</summary>
+    public IReadOnlyList<TodoItem> ItemsOf(string tab) => Board.Shown.Where(i => TodoTabs.Of(i) == tab)
+        .OrderBy(i => i.Status switch { "late" => 0, "wait" => 2, _ => 1 }).ToList();
+    /// <summary>「한 일 N · 할 일 N」: 아이별 카드의 시간표 줄 수를 더한 값.</summary>
+    public (int Done, int Todo) RowsOf(string tab) => (ItemsOf(tab).Where(i => i.Rows is not null).Sum(i => i.DoneRows), ItemsOf(tab).Where(i => i.Rows is not null).Sum(i => i.TodoRows));
+    public DateOnly Today => todo.Today;
+    /// <summary>「11월 29일 주일」(일요일은 주일, 그 밖은 월요일 · 화요일 …).</summary>
+    public string TodayText => $"{Today:M월 d일} {(Today.DayOfWeek == DayOfWeek.Sunday ? "주일" : TodoCardFmt.DayName(Today))}";
 
     /// <summary>「다른 묶음에도 할 일이 있어요」: 지금 묶음 밖에서 할 일이 있는 묶음마다 한 줄(첫 할 일 + 나머지 개수).</summary>
     public IReadOnlyList<(string Key, string Title, string Text)> Others() => TodoTabs.All.Where(t => t.Key != ActiveTab && CountOf(t.Key) > 0).Select(t =>
