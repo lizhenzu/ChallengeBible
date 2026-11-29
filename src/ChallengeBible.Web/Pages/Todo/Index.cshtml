@@ -3,12 +3,11 @@
 @inject ChallengeBible.Web.Services.PhotoService Photos
 @using ChallengeBible.Web.Auth
 @using ChallengeBible.Web.Services
-@* 확정 시안 「오늘 할 일 K2 · 카드색 ② 따뜻한 베이지」(2026-11-28): 머리줄 + 묶음 탭(선물 · 승인 · 생일, 출석 탭 없음) → 카드 → 다른 묶음 미리보기 → 자동으로 열지 않기.
-   화면 모양만 바뀐다(할 일 종류 · 누가 보나 · 데이터 · 버튼 동작은 그대로). 값은 todo-new.css(.tn-*) *@
+@* 확정 시안 「오늘 할 일 M4 · 민트 · 선물 대상 아이별 시간표」(2026-11-29, K2 베이지를 바꿈): 머리줄 + 묶음 탭(선물 · 승인 · 생일, 출석 탭 없음) → 카드 → 다른 묶음 미리보기 → 자동으로 열지 않기.
+   화면 모양만 바뀐다(할 일 종류 · 누가 보나 · 데이터 · 버튼 동작은 그대로). 값은 todo-new.css(.tn-* · .tm-*) *@
 @{
     var tab = Model.ActiveTab;
     var items = Model.ItemsOf(tab);
-    var tabTitle = TodoTabs.All.First(t => t.Key == tab).Title;
     var b = Model.Board;
     var others = Model.Others();
 }
@@ -36,13 +35,17 @@
 <main class="tn-main" data-td>
     @Html.AntiForgeryToken()
     @if (Model.Msg is { } m) { <p class="tn-msg" role="status">@m</p> }
+    @{ var (rowDone, rowTodo) = Model.RowsOf(tab); }
+    <p class="tn-intro">@Model.TodayText@(rowDone + rowTodo > 0 ? $" · 한 일 {rowDone} · 할 일 {rowTodo}" : Model.CountOf(tab) > 0 ? $" · 할 일 {Model.CountOf(tab)}" : "")</p>
     @if (Model.Total == 0) { <div class="tn-empty">할 일이 없어요</div> }
     else if (Model.CountOf(tab) == 0) { <div class="tn-empty">이 묶음에는 할 일이 없어요</div> }
     else
     {
-        <p class="tn-intro">@tabTitle @(Model.CountOf(tab))개 · 급한 것부터</p>
         @if (tab == TodoTabs.Approve) { <partial name="_TodoLeave" model="Model.Leaves" /> }
-        @for (var n = 0; n < items.Count; n++) { <partial name="_TodoCard" model="(items[n], n)" /> }
+        @for (var n = 0; n < items.Count; n++)
+        {
+            if (items[n].Rows is not null) { <partial name="_GiftCard" model="items[n]" /> } else { <partial name="_TodoCard" model="(items[n], n)" /> }
+        }
     }
 
     @if (others.Count > 0)
