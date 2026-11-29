@@ -587,3 +587,13 @@ html[data-install="installed"] .inst2 { display: none; }
 /* 「안녕하세요」는 데스크톱에서도 15px(시안) */
 @media (min-width: 720px) { .vb-landing .vb-hi .g { font-size: 15px; } }
 .vb-landing .rc svg { transform: none; }
+/* 홈 화면 설치 띠 · 주소(2026-11-29 시안 첫화면) */
+.vb-landing .inst { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 10px 10px 14px; border-radius: 10px; background: #f4f4f5; }
+.vb-landing .inst .tx { flex: 1; min-width: 0; }
+.vb-landing .inst b { display: block; font-size: 14px; font-weight: 800; line-height: 1.35; letter-spacing: -.02em; }
+.vb-landing .inst small { display: block; font-size: 12px; font-weight: 500; line-height: 1.4; color: #6e6e75; }
+.vb-landing .inst a { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 10px; background: #1d1d1f; color: #fff; font-size: 13.5px; font-weight: 800; text-decoration: none; }
+@media (display-mode: standalone) { .vb-landing .inst { display: none; } }
+html[data-install="installed"] .vb-landing .inst { display: none; }
+.vb-landing .addr { margin: 0; font-size: 12.5px; color: #56565c; text-align: center; }
+.vb-landing .vb-footrow { padding-top: 0; }

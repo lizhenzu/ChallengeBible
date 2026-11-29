@@ -37,7 +37,7 @@ public class LandingTests : IClassFixture<WebApplicationFactory<Program>>
         var html = await Page();
         Assert.DoesNotContain("aria-label=\"오늘의 말씀\"", html);   // 2026-11-26 사용자: 오늘의 말씀 영구 삭제
         Assert.DoesNotContain("이번 주 암송", html);
-        Assert.Contains("© 2027 잠실새내 · 주일학교", html);
+        Assert.DoesNotContain("©", html);   // 2026-11-29 시안: 로그인 전에는 © 줄 없음
     }
 
     [Fact]
@@ -49,14 +49,16 @@ public class LandingTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.DoesNotContain("class=\"vb-today\"", html);   // 2026-11-29 시안: 손님에게는 날짜가 없다
         Assert.DoesNotContain("class=\"today-r\"", html);
         Assert.DoesNotContain("class=\"vb-dd\"", html);
-        Assert.Contains("<p class=\"vb-hi\"><span class=\"g\">안녕하세요</span></p>", html);   // 이름 없는 인사말
+        Assert.Contains("<p class=\"dh-hi\"><span class=\"dh-g\">안녕하세요</span></p>", html);   // 이름 없는 인사말
         Assert.DoesNotContain("class=\"vb-date\"", html);
         Assert.Contains("<a class=\"who\" href=\"/account/login\"", html);   // 오른쪽 위: 사람 아이콘 + 「로그인」
         Assert.Contains("<span>로그인</span>", html);
-        Assert.Contains("class=\"vb-ring rc\"", html);                         // 링 자리에 클로버 + 「포인트 도전!!!」
+        Assert.Contains("class=\"rc\"", html);                         // 링 자리에 클로버 + 「포인트 도전!!!」
         Assert.Contains("포인트 도전<i class=\"e1\">!</i>", html);
         Assert.Contains("메인 화면으로 가기", html);                              // 아래 두 링크(로그인 전 · 후 같음)
         Assert.Contains("개선사항 · 불편사항 접수", html);
+        Assert.Contains("홈 화면에 바로가기를 만들어요", html);   // 설치 띠 + 주소
+        Assert.Contains("<p class=\"dh-addr\">서울특별시 송파구 석촌호수로 102</p>", html);
         Assert.DoesNotContain("data-pnav-open", html);     // 로그인 전에는 ☰ 가 없다(2026-11-25 사용자)
         Assert.DoesNotContain("id=\"pnav\"", html);
     }
@@ -95,7 +97,7 @@ public class LandingTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.DoesNotContain("올해 함께 읽은 성경", html);      // 현황 카드는 첫 화면에서 지웠다(2026-11-24 사용자)
         Assert.DoesNotContain("함께하는 부서", html);
         Assert.DoesNotContain("잠실새내교회 유년부", html);
-        Assert.DoesNotMatch(@"\bk1\b", html);
+        Assert.DoesNotMatch(@"(?<![-\w])k1\b", html);
     }
 
     [Fact]
@@ -108,7 +110,7 @@ public class LandingTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("<b>365축복기도</b>", html);
         Assert.Contains("<a class=\"who\" href=\"/account/login\"", html);   // 로그인은 사람 아이콘 + 글자
         Assert.DoesNotContain("class=\"lp-login\"", html);                          // 큰 로그인 카드는 없앴다
-        Assert.Contains("<a class=\"vb-item\" href=\"/account/login\"", html);      // 미션 칸도 로그인
+        Assert.Contains("<a class=\"dh-item dh-k1\" href=\"/account/login\"", html);      // 미션 칸도 로그인
         Assert.DoesNotContain("관리자 로그인", html);                    // 2026-11-24 사용자: 첫 화면 맨 아래 「관리자 · 부서 대표 학생 로그인」 상자를 지우고
         Assert.DoesNotContain("href=\"/account/admin-login\"", html);   // 플랫폼 관리자는 로그인 화면(/account/login)에만
     }

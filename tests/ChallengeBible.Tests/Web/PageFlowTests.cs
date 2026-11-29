@@ -37,8 +37,7 @@ public partial class PageFlowTests : IClassFixture<WebApplicationFactory<Program
         var html = await Client().GetStringAsync("/");
         Assert.Contains("로그인", html);
         Assert.DoesNotContain("유년부", html);
-        var year = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Asia/Seoul")).Year;
-        Assert.Contains($"© {year} 잠실새내 · 주일학교", html);   // 연도는 시스템 날짜
+        Assert.Contains("서울특별시 송파구 석촌호수로 102", html);   // 2026-11-29 시안: 로그인 전 첫 화면은 © 줄 없이 설치 띠 + 주소로 끝난다
     }
 
     [Fact]
