@@ -188,7 +188,7 @@
                 </span>
                 <b>@c.Label</b>
                 <span class="mh-sub"><span>@c.Sub1</span>@if (c.Sub2 is not null) { <span>@c.Sub2</span> }</span>
-                <span class="mh-pts num">@(!c.Has ? "" : done ? (earned > 0 ? $"+{earned}점" : c.M == Mission.Recite ? "이번 주 완료" : "완료") : $"{Max(c.M)}점")</span>
+                <span class="mh-pts num">@(!c.Has ? "" : done ? (earned > 0 ? $"+{earned}점" : c.M == Mission.Recite ? $"{Max(c.M)}점" : "완료") : $"{Max(c.M)}점")</span>
             </a>
         }
     </div>
