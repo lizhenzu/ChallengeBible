@@ -483,6 +483,8 @@ public partial class MissionFlowTests : IClassFixture<WebApplicationFactory<Prog
         Assert.Contains("<p class=\"pnote\">둘 중 하나만 눌러도 미션 완료예요</p>", html);
         Assert.DoesNotContain("둘 다 하면", html);
         Assert.DoesNotContain("둘 다 하면", await c.GetStringAsync("/js/mission.js"));
+        Assert.Contains("<main class=\"mbody gut m-word\"", html);
+        Assert.Contains("<section class=\"sec s-read\">", html);
     }
 
     [Fact]   // 2026-11-29 시안: 구분선 삭제(한 곳에서 켜고 끔) · 기도문 카드 · 퀴즈 보기 간격 · 퀴즈 글자
@@ -491,8 +493,15 @@ public partial class MissionFlowTests : IClassFixture<WebApplicationFactory<Prog
         var c = await Member("cheolsu", Roles.Participant);
         var css = await c.GetStringAsync("/css/mission-mint.css");
         Assert.Contains("--mm-rule-w: 0px;", css);                                                       // 구분선 켜고 끄는 한 곳
-        Assert.Contains("body:has(.mbody) .mhead.mm { padding-top: 16px; padding-bottom: 18px; border-bottom: var(--mm-rule-w) solid #E3EAE8;", css);
-        Assert.Contains("body:has(.mbody) .sec { padding: 20px 0; border-top: 0; border-bottom: var(--mm-rule-w) solid #E3EAE8; gap: 0; }", css);   // 섹션 간격 20 그대로
+        Assert.Contains("body:has(.mbody) .mhead.mm { padding: 16px 18px 0; border-bottom: var(--mm-rule-w) solid #E3EAE8;", css);   // hero 16 18 0
+        Assert.Contains("body:has(.mbody) .sec { padding: 20px 0 0; border-top: 0; border-bottom: var(--mm-rule-w) solid #E3EAE8; gap: 0; }", css);   // 기본 위 20 · 아래 0
+        Assert.Contains("body:has(.mbody) .sec[data-pickbox], body:has(.mbody) #quiz.sec { padding-bottom: 20px; }", css);          // 선택 · 정답 구역 위아래 20
+        Assert.Contains("body:has(.mbody) .m-word .s-read { padding: 7px 0 10px; }", css);                                          // 말씀 02
+        Assert.Contains("body:has(.mbody) .m-word .sec[data-pickbox] { padding: 10px 0 20px; }", css);                              // 말씀 03
+        Assert.Contains("body:has(.mbody) .m-prayer .s-ptext { padding-top: 7px; }", css);                                          // 기도 02
+        Assert.Contains("font-size: calc(15px * var(--fs)); font-weight: 400; color: inherit; white-space: normal; }", css);         // 선택 버튼 글자 400
+        Assert.Contains("body:has(.mbody) .wvbox .more { margin: 0 auto -3px; padding: 0 2px; min-height: 44px; display: flex; align-items: center; justify-content: center;", css);   // 더 보기 링크
+        Assert.Contains(".mh-pts { align-self: flex-end; text-align: right;", await c.GetStringAsync("/css/mission-home.css"));       // 홈 카드 점수 오른쪽 아래
         Assert.Contains("border-bottom: 1px solid #E3EAE8; box-shadow: none; }", css.Replace("background: #FFFFFF; border-bottom: 1px solid #E3EAE8; box-shadow: none;", "border-bottom: 1px solid #E3EAE8; box-shadow: none;"));   // 머리줄 아래 선(틀)은 그대로
         Assert.Contains("body:has(.mbody) .mnav { position: fixed;", css);                              // 하단 탭 위 선(틀)은 그대로
         Assert.Contains("body:has(.mbody) .pcard { margin-top: 12px; padding: 14px; border-radius: 5px; background: #F3F8F7; border: 1.5px solid #CFE8E1; }", css);   // 기도문 카드
