@@ -165,3 +165,21 @@ html[data-install="installed"] .dh .dh-inst { display: none; }
   .dh .dh-ring .dh-pts.d4 { font-size: 30px; }
   .dh .dh-ring .dh-pts.d5 { font-size: 26px; }
 }
+
+/* 로그인 후 머리줄 · 링 아래 날짜(2026-11-29 시안 첫화면 — 부서 홈에도 같게) */
+.dh .msgbtn { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 10px; border-radius: 12px; color: #1d1d1f; font-size: 13px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; text-decoration: none; }
+.dh .msgbtn:hover { background: #f4f4f5; }
+.dh .msgbtn:active { background: #ededef; }
+.dh .msgbtn .num { position: static; margin-left: 2px; }
+.dh .avawrap { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; text-decoration: none; }
+.dh .ava { display: block; width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1px solid #e3e6eb; background: #f4f4f5; }
+.dh .ava.ini { display: grid; place-items: center; background: #eaf1fd; border-color: #c6d8f8; color: #1f55c0; font-size: 16px; font-weight: 900; letter-spacing: 0; }
+.dh .dh-ringcol { flex: none; display: flex; flex-direction: column; align-items: center; margin-top: 41px; margin-right: 6px; }
+.dh .dh-ringcol .dh-ring { margin: 0; }
+.dh .today-r { display: block; margin-top: 8px; font-size: 12.5px; font-weight: 600; color: #6e6e75; line-height: 1.35; text-align: center; letter-spacing: -.01em; white-space: nowrap; }
+.dh .today-r .dw { font-weight: 800; color: #1d1d1f; }
+.dh .today-r .dw.hol { color: #d92d20; }
+@media (min-width: 720px) {
+  .dh .dh-ringcol { margin-top: 35px; margin-right: 40px; }
+  .dh .today-r { margin-top: 10px; font-size: 14px; }
+}

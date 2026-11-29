@@ -12,6 +12,7 @@
     var slug = t.Slug;
     var ko = new System.Globalization.CultureInfo("ko-KR");
     var lobby = Model.Tenant.IsLobby;
+    static bool Holiday(DateOnly x) => x.DayOfWeek == DayOfWeek.Sunday || (x.Month, x.Day) is (1, 1) or (3, 1) or (5, 5) or (6, 6) or (8, 15) or (10, 3) or (10, 9) or (12, 25);
     var intro = lobby && !Model.TodayScreen;
     string Go(string path) => Model.Guest ? "/account/login?returnUrl=" + Uri.EscapeDataString(path) : path;   // 2026-11-27 사용자: 로그인 안 했으면 누르면 로그인 창으로
     var loginTo = "/account/login?returnUrl=" + Uri.EscapeDataString(HttpContext.Request.Path + HttpContext.Request.QueryString);
@@ -67,9 +68,15 @@ else
                 }
                 else
                 {
-                    <span class="dh-circ"><partial name="_MailBadge" /></span>
+                    @* 2026-11-29 시안: 쪽지함(편지 + 글자) + 내 사진 동그라미(→ 내 계정). 메인 화면은 맨 아래 링크로, 날짜는 링 아래로 *@
+                    ViewData["MailText"] = "쪽지함";
+                    <partial name="_MailBadge" />
+                    <a class="avawrap" href="/account" aria-label="내 계정">
+                        @if (Model.MyPhoto is { } mph) { <img class="ava" src="/account/photo?handler=img&amp;v=@mph" alt="" /> }
+                        else { <span class="ava ini" aria-hidden="true">@(Ui.NameOnly(User.DisplayName()) is { Length: > 0 } ini ? ini[..1] : "·")</span> }
+                    </a>
                 }
-                @if (Model.MainOn)
+                @if (Model.MainOn && Model.Guest)
                 {
                     <a class="dh-circ" href="/@slug/welcome" aria-label="메인화면으로 이동">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>
@@ -97,6 +104,7 @@ else
                 var rOff = (260.8 * (1 - Math.Clamp(ring.Growth.Percent, 0, 100) / 100.0)).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
                 var rN = ring.Points.ToString("N0").Count(char.IsDigit);
                 var rCls = rN >= 5 ? " d5" : rN == 4 ? " d4" : "";
+                <div class="dh-ringcol">
                 <a class="dh-ring" href="@ring.Href" aria-label="나의 포인트 @(ring.Points.ToString("N0"))점 · @(ring.Growth.Name) 단계 — 나의 도전 열기">
                     <span class="dh-rg">
                         <svg viewBox="0 0 92 92" aria-hidden="true">
@@ -106,6 +114,11 @@ else
                         <span class="dh-in"><b class="dh-pts@(rCls)">@ring.Points.ToString("N0")<i>점</i></b><span class="dh-stg">@ring.Growth.Name</span></span>
                     </span>
                 </a>
+                @if (!Model.Guest)
+                {
+                    <span class="today-r"><time datetime="@d.Today.ToString("yyyy-MM-dd")">@d.Today.ToString("M월 d일 ", ko)<b class="dw@(Holiday(d.Today) ? " hol" : "")">@d.Today.ToString("dddd", ko)</b></time></span>
+                }
+                </div>
             }
         </div>
 
