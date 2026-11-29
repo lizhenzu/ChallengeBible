@@ -57,6 +57,8 @@ public class LandingTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("포인트 도전<i class=\"e1\">!</i>", html);
         Assert.Contains("메인 화면으로 가기", html);                              // 아래 두 링크(로그인 전 · 후 같음)
         Assert.Contains("개선사항 · 불편사항 접수", html);
+        Assert.Contains("홈 화면에 바로가기를 만들어요", html);   // 설치 띠 + 주소
+        Assert.Contains("<p class=\"addr\">서울특별시 송파구 석촌호수로 102</p>", html);
         Assert.DoesNotContain("data-pnav-open", html);     // 로그인 전에는 ☰ 가 없다(2026-11-25 사용자)
         Assert.DoesNotContain("id=\"pnav\"", html);
     }
