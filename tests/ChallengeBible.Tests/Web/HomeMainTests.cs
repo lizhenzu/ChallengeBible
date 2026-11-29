@@ -346,7 +346,12 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
         var root = await c.GetStringAsync("/?home=1");
         Assert.Contains("<small>대한예수교장로회</small>", root);            // 이단이 많아 첫 화면에는 교단 문구를 둔다(2026-11-24 사용자)
         Assert.Contains("class=\"vb-dc\"", root);                           // 오른쪽 위: 날짜 + 검은 동그라미(2026-11-25 사용자)
-        Assert.Contains("class=\"mailb\"", root);                           // 동그라미 안의 편지(누르면 쪽지)
+        Assert.Contains("<a class=\"msgbtn\" href=\"/messages\"", root);       // 2026-11-29 시안: 편지 + 「쪽지함」 한 덩어리 링크
+        Assert.Contains("<span>쪽지함</span>", root);
+        Assert.Contains("class=\"avawrap\" href=\"/account\"", root);         // 내 사진(없으면 이름 첫 글자) 동그라미 → 내 계정
+        Assert.Contains("class=\"ava ini\"", root);
+        Assert.Contains("class=\"today-r\"", root);                           // 날짜는 링 아래(링크 바깥)
+        Assert.DoesNotContain("class=\"vb-dd\"", root);
         Assert.Contains("class=\"vb-hi\"", root);                           // 인사말 「안녕하세요. 000님,」
         Assert.DoesNotContain("class=\"vb-today\"", root);                  // 제목 위 날짜는 지움
         Assert.DoesNotContain("class=\"vb-date\"", root);
