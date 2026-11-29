@@ -55,7 +55,7 @@
                 </button>
             }
         </div>
-        <p class="rc-note@(nDone > 0 ? " ok" : "")" data-rc-note data-total="@totalPts">@(nDone == 0 ? $"둘 중 하나만 눌러도 미션 완료예요 · 둘 다 하면 {totalPts}점" : $"말씀 미션 완료 · {earned}점을 모았어요 · 미션홈에도 반영돼요")</p>
+        <p class="rc-note@(nDone > 0 ? " ok" : "")" data-rc-note data-total="@totalPts">@(nDone == 0 ? "둘 중 하나만 눌러도 미션 완료예요" : $"말씀 미션 완료 · {earned}점을 모았어요 · 미션홈에도 반영돼요")</p>
         @if (undo) { <p class="uhint" data-uhint hidden="@(nDone == 0)">잘못 눌렀으면 완료 버튼을 한 번 더 눌러 취소해요 (오늘만)</p> }
     }
     else if (!c.Mission && c.PageMode)

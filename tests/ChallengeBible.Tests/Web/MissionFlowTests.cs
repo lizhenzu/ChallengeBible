@@ -479,6 +479,27 @@ public partial class MissionFlowTests : IClassFixture<WebApplicationFactory<Prog
         Assert.Contains("id=\"storyMore\"", html);      // 3줄을 넘길 때만 JS 가 보인다
         Assert.Contains("10초", html);                  // 읽는 시간
         Assert.Contains("더 보기 →", html);
+        // 2026-11-29 시안: 선택 버튼 아래 안내는 「둘 중 하나만 눌러도 미션 완료예요」 — 「둘 다 하면 N점」은 어디에도 없다(점수는 버튼당 그대로)
+        Assert.Contains("<p class=\"pnote\">둘 중 하나만 눌러도 미션 완료예요</p>", html);
+        Assert.DoesNotContain("둘 다 하면", html);
+        Assert.DoesNotContain("둘 다 하면", await c.GetStringAsync("/js/mission.js"));
+    }
+
+    [Fact]   // 2026-11-29 시안: 구분선 삭제(한 곳에서 켜고 끔) · 기도문 카드 · 퀴즈 보기 간격 · 퀴즈 글자
+    public async Task 민트_시안_구분선은_없고_기도문은_카드이고_퀴즈_보기_간격이_줄었다()
+    {
+        var c = await Member("cheolsu", Roles.Participant);
+        var css = await c.GetStringAsync("/css/mission-mint.css");
+        Assert.Contains("--mm-rule-w: 0px;", css);                                                       // 구분선 켜고 끄는 한 곳
+        Assert.Contains("body:has(.mbody) .mhead.mm { padding-top: 16px; padding-bottom: 18px; border-bottom: var(--mm-rule-w) solid #E3EAE8;", css);
+        Assert.Contains("body:has(.mbody) .sec { padding: 20px 0; border-top: 0; border-bottom: var(--mm-rule-w) solid #E3EAE8; gap: 0; }", css);   // 섹션 간격 20 그대로
+        Assert.Contains("border-bottom: 1px solid #E3EAE8; box-shadow: none; }", css.Replace("background: #FFFFFF; border-bottom: 1px solid #E3EAE8; box-shadow: none;", "border-bottom: 1px solid #E3EAE8; box-shadow: none;"));   // 머리줄 아래 선(틀)은 그대로
+        Assert.Contains("body:has(.mbody) .mnav { position: fixed;", css);                              // 하단 탭 위 선(틀)은 그대로
+        Assert.Contains("body:has(.mbody) .pcard { margin-top: 12px; padding: 14px; border-radius: 5px; background: #F3F8F7; border: 1.5px solid #CFE8E1; }", css);   // 기도문 카드
+        Assert.Contains("gap: 0; padding: 0 16px 0 8px;", css);                                          // 보기 버튼: 왼쪽 8 · 오른쪽 16
+        Assert.Contains("body:has(.mbody) .qopt i { width: 20px; flex: none;", css);                      // 번호 칸 20
+        Assert.Contains("body:has(.mbody) .qopt .t { font-size: calc(15px * var(--fs)); font-weight: 400; color: #12302A; }", css);   // 보기 글자 15px · 400
+        Assert.Contains("body:has(.mbody) .qbg, body:has(.mbody) .qq { margin: 12px 0 0; font-size: calc(15px * var(--fs)); line-height: 1.75; font-weight: 400;", css);   // 배경 · 문제 글자
     }
 
     [Fact]
