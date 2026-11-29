@@ -259,8 +259,7 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
         Assert.Equal(System.Net.HttpStatusCode.OK, r.StatusCode);              // 로그인으로 보내지 않는다
         var html = await r.Content.ReadAsStringAsync();
         Assert.Contains("<span>성경말씀</span>", html);
-        Assert.Contains("class=\"dh-ring\"", html);                             // 손님에게도 포인트 링을 0점으로 보여 준다(2026-11-27 사용자)
-        Assert.Contains("나의 포인트 0점", html);                                   // 링의 안내 문구도 0점(2026-11-27 사용자)
+        Assert.Contains("class=\"rc\"", html);                                   // 2026-11-29 시안: 손님에게는 링 대신 클로버 + 「포인트 도전!!!」
         Assert.DoesNotContain("김철수", html);
         Assert.DoesNotContain("data-pnav-open", html);                          // ☰ 메뉴 없음
         Assert.DoesNotContain("class=\"mailb\"", html);                        // 로그인 전에는 쪽지함이 없다
@@ -318,12 +317,12 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
     {
         var anon = _app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         var home = await anon.GetStringAsync("/jamsil-kids");
-        Assert.DoesNotContain("class=\"dh-hi\"", home);                         // 「이은혜님」 인사말 없음
-        Assert.Contains("class=\"dh-ring\"", home);                              // 포인트 링은 「0점 · 첫 단계」로(2026-11-27 사용자)
-        Assert.Contains("0<i>점</i>", home);
-        Assert.Contains("href=\"/account/login?returnUrl=%2Fjamsil-kids%2Fchallenge\"", home);   // 누르면 로그인
+        Assert.DoesNotContain("<b>이은혜</b>", home);                           // 이름 없는 인사말만
+        Assert.Contains("class=\"rc\"", home);                                    // 2026-11-29 시안: 클로버
+        Assert.Contains("포인트 도전<i class=\"e1\">!</i>", home);
+        Assert.Contains("href=\"/account/login?returnUrl=%2Fjamsil-kids\"", home);   // 클로버를 누르면 로그인
         Assert.DoesNotContain("class=\"mailb\"", home);                         // 편지 아이콘 없음
-        Assert.Contains("class=\"dh-circ\" href=\"/account/login", home);     // 사람 아이콘 = 로그인
+        Assert.Contains("class=\"who\" href=\"/account/login", home);     // 사람 아이콘 + 「로그인」
         Assert.Contains("data-guest=\"true\"", home);                                     // 검색은 로그인 창으로(스크립트)
         Assert.Contains("href=\"/account/login?returnUrl=%2Fjamsil-kids%2Fword-mission\"", home);   // 4가지 도전도 로그인 창으로
         Assert.Contains("4가지 도전, 하나의 말씀.", home);                          // 설명 두 줄

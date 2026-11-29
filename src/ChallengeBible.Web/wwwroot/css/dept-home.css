@@ -189,3 +189,21 @@ html[data-install="installed"] .dh .dh-inst { display: none; }
 .dh .dh-fb:not(.dh-homec) { background: #fdf0e6; border-color: #f6d3b5; }
 .dh .dh-fb.dh-homec .dh-ic, .dh .dh-fb.dh-homec .dh-ar { color: #1f55c0; }
 .dh .dh-fb:not(.dh-homec) .dh-ic, .dh .dh-fb:not(.dh-homec) .dh-ar { color: #b8500d; }
+
+/* 로그인 전(첫 화면 · 부서 홈 공통, 2026-11-29 시안): 오른쪽 위 「로그인」, 링 자리에 클로버 */
+.dh .who { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 10px; border-radius: 12px; color: #1d1d1f; font-size: 13px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+.dh .who:hover { background: #f4f4f5; }
+.dh .who:active { background: #ededef; }
+.dh .dh-hero-row:has(.rc) { align-items: center; }
+.dh .rc { flex: none; margin-top: 17px; margin-right: 6px; }
+.dh .rc-link { display: block; text-align: center; }
+.dh .rc .ring { display: block; width: 96px; height: 96px; }
+.dh .rc svg { display: block; width: 100%; height: 100%; }
+.dh .rc .rt { display: block; margin-top: 7px; font-size: 13px; font-weight: 900; letter-spacing: -.04em; line-height: 1.3; color: #1d1d1f; }
+.dh .rc .rt1 i { font-style: normal; margin-left: .02em; }
+.dh .rc .rt1 .e1 { color: #22b35e; } .dh .rc .rt1 .e2 { color: #3b7cf0; } .dh .rc .rt1 .e3 { color: #e8458f; }
+@media (min-width: 720px) {
+  .dh .rc { margin-top: 32px; margin-right: 40px; }
+  .dh .rc .ring { width: 144px; height: 144px; }
+  .dh .rc .rt { font-size: 17px; margin-top: 9px; }
+}

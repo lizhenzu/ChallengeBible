@@ -114,7 +114,7 @@ public partial class IntroTests : IClassFixture<WebApplicationFactory<Program>>,
         Assert.Contains(_infant.Name, infant);                                                // 글이 없으면 부서 이름
         Assert.DoesNotContain("부모님과 함께하는 미션북", infant);                              // 미션북 칸은 숨김
         Assert.Contains("준비중", infant);                                                    // 주보 · 말씀 · 앨범 · 소개 모두 준비중
-        Assert.Contains("메인화면으로 이동", await guest.GetStringAsync("/jamsil-infant"));     // 홈의 메인화면(집) 동그라미도 모든 부서
+        Assert.Contains("메인 화면으로 가기", await guest.GetStringAsync("/jamsil-infant"));     // 홈 맨 아래 메인 화면 링크도 모든 부서(2026-11-29 시안)
         Assert.Equal(HttpStatusCode.NotFound, (await guest.GetAsync("/jamsil-infant/welcome/photo")).StatusCode);   // 사진이 없으면 404
     }
 
