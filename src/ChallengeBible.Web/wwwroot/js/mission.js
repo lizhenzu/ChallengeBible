@@ -367,7 +367,7 @@
     const note = rcard.querySelector('[data-rc-note]');
     if (note) {
       note.classList.toggle('ok', on.length > 0);
-      note.textContent = on.length === 0 ? `둘 중 하나만 눌러도 미션 완료예요 · 둘 다 하면 ${total}점` : `말씀 미션 완료 · ${earned}점을 모았어요 · 미션홈에도 반영돼요`;
+      note.textContent = on.length === 0 ? `둘 중 하나만 눌러도 미션 완료예요` : `말씀 미션 완료 · ${earned}점을 모았어요 · 미션홈에도 반영돼요`;
     }
   }
   function setPick(b, on) {
