@@ -174,7 +174,7 @@ public partial class IntroTests : IClassFixture<WebApplicationFactory<Program>>,
         }
         var home = await a.GetStringAsync("/jamsil-kids");
         Assert.Contains("href=\"/jamsil-kids/welcome\"", home);                                // 홈 맨 아래 「메인화면으로」
-        Assert.Contains("메인화면으로", home);
+        Assert.Contains("메인 화면으로 가기", home);   // 2026-11-29 시안 문구(띄어쓰기 있음)
 
         var go = await a.GetAsync("/jamsil-kids/welcome?handler=Go");                         // 메인화면의 「성경말씀으로 가기」
         Assert.Equal("/jamsil-kids", go.Headers.Location?.ToString());

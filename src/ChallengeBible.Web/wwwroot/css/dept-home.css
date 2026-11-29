@@ -183,3 +183,9 @@ html[data-install="installed"] .dh .dh-inst { display: none; }
   .dh .dh-ringcol { margin-top: 35px; margin-right: 40px; }
   .dh .today-r { margin-top: 10px; font-size: 14px; }
 }
+
+/* 맨 아래 두 링크 = 첫 화면과 같게(2026-11-29 시안): 파랑 · 주황 색 바탕, 가는 화살표. 로그인 전 · 후 같다 */
+.dh .dh-fb.dh-homec { background: #eaf1fd; border-color: #c6d8f8; }
+.dh .dh-fb:not(.dh-homec) { background: #fdf0e6; border-color: #f6d3b5; }
+.dh .dh-fb.dh-homec .dh-ic, .dh .dh-fb.dh-homec .dh-ar { color: #1f55c0; }
+.dh .dh-fb:not(.dh-homec) .dh-ic, .dh .dh-fb:not(.dh-homec) .dh-ar { color: #b8500d; }
