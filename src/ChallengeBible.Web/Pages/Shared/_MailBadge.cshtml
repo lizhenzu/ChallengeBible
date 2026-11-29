@@ -3,5 +3,15 @@
 @if (User.UserName() is { } me)
 {
     var n = await Msg.UnreadAsync(me);
-    <a class="mailb" href="/messages" aria-label="쪽지@(n > 0 ? $" · 안 읽은 쪽지 {n}개" : "")"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>@if (n > 0) { <i class="num">@(n > 99 ? "99+" : n)</i> }</a>
+    var svg = "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 7l9 6 9-6\"/></svg>";
+    var label = "쪽지" + (n > 0 ? $" · 안 읽은 쪽지 {n}개" : "");
+    @if (ViewData["MailText"] is string mt)
+    {
+        @* 첫 화면(2026-11-29 시안): 편지 + 글자가 한 덩어리 링크 *@
+        <a class="msgbtn" href="/messages" aria-label="@label">@Html.Raw(svg)<span>@mt</span>@if (n > 0) { <i class="num">@(n > 99 ? "99+" : n)</i> }</a>
+    }
+    else
+    {
+        <a class="mailb" href="/messages" aria-label="@label">@Html.Raw(svg)@if (n > 0) { <i class="num">@(n > 99 ? "99+" : n)</i> }</a>
+    }
 }

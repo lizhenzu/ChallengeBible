@@ -541,3 +541,49 @@ html[data-install="installed"] .inst2 { display: none; }
 .vb-dept .vb-dd { margin-right: 2.5px; }
 .vb-dept .vb-circ .mailb, .vb-dept .vb-circ-a { width: 25px; height: 44px; border-radius: 0; }
 .vb-dept .vb-dc > :last-child { margin-right: -2.5px; }   /* 맨 오른쪽 아이콘이 화면 여백(20px) 선에 닿게 */
+
+/* ── 첫 화면(/) 새 시안(2026-11-29 사용자 「첫화면」 시안): 머리줄 · 날짜 · 손님 클로버 · 아래 두 링크 ── */
+.vb-landing .vb-top-r { align-items: center; }
+.vb-landing .vb-dc { gap: 0; }
+.msgbtn, .who { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 10px; border-radius: 12px; color: #1d1d1f; font-size: 13px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; text-decoration: none; position: relative; }
+.msgbtn:hover, .who:hover { background: #f4f4f5; }
+.msgbtn:active, .who:active { background: #ededef; }
+.msgbtn .num { position: static; margin-left: 2px; }
+.avawrap { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; text-decoration: none; }
+.ava { display: block; width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1px solid #e3e6eb; background: #f4f4f5; }
+.ava.ini { display: grid; place-items: center; background: #eaf1fd; border-color: #c6d8f8; color: #1f55c0; font-size: 16px; font-weight: 900; letter-spacing: 0; }
+.vb-landing .vb-ringcol { display: flex; flex-direction: column; align-items: center; margin-top: 58px; margin-right: 6px; }
+.vb-landing .vb-ringcol .vb-ring { margin: 0 !important; }
+.today-r { display: block; margin-top: 8px; font-size: 12.5px; font-weight: 600; color: #6e6e75; line-height: 1.35; text-align: center; letter-spacing: -.01em; white-space: nowrap; }
+.today-r .dw { font-weight: 800; color: #1d1d1f; }
+.today-r .dw.hol { color: #d92d20; }
+.vb-landing .vb-hero-row:has(.rc) { align-items: center; }
+.rc-link { display: block; text-align: center; text-decoration: none; }
+.rc .rt { display: block; font-weight: 900; letter-spacing: -.04em; line-height: 1.3; color: #1d1d1f; }
+.rc .rt1 i { font-style: normal; margin-left: .02em; }
+.rc .rt1 .e1 { color: #22b35e; } .rc .rt1 .e2 { color: #3b7cf0; } .rc .rt1 .e3 { color: #e8458f; }
+.vb-landing .vb-hero-row .vb-ring.rc { margin-top: 17px; margin-right: 6px; }
+.vb-landing .vb-hero-row .vb-ring.rc .ring { display: block; width: 96px !important; height: 96px !important; }
+.rc .rt { font-size: 13px; margin-top: 7px; }
+.fb { display: flex; align-items: center; gap: 2px; min-height: 56px; padding: 9px 14px 9px 10px; border-radius: 10px; border: 1px solid #d6d6db; color: inherit; text-decoration: none; }
+.fb .ic { width: 38px; height: 38px; flex: none; display: grid; place-items: center; }
+.fb .tx { flex: 1; min-width: 0; }
+.fb .tx b { display: block; font-size: 17px; font-weight: 800; line-height: 1.35; letter-spacing: -.02em; }
+.fb.home { background: #eaf1fd; border-color: #c6d8f8; }
+.fb:not(.home) { background: #fdf0e6; border-color: #f6d3b5; }
+.fb.home .ic, .fb.home .ar { color: #1f55c0; }
+.fb:not(.home) .ic, .fb:not(.home) .ar { color: #b8500d; }
+.fb .ar { flex: none; }
+.vb-landing .vb-foot { display: flex; flex-direction: column; gap: 18px; }
+@media (min-width: 720px) {
+  .today-r { margin-top: 10px; font-size: 14px; }
+  .vb-landing .vb-ringcol { margin-top: 67px; margin-right: 110px; }
+  .vb-landing .vb-hero-row .vb-ring.rc { margin-top: 32px; margin-right: 110px; }
+  .vb-landing .vb-hero-row .vb-ring.rc .ring { width: 144px !important; height: 144px !important; }
+  .rc .rt { font-size: 17px; margin-top: 9px; }
+}
+/* 첫 화면 데스크톱 내용 폭 760px(시안 · CLAUDE.md 기본). 머리 배경은 가득 */
+.vb-landing .vb-hero-in, .vb-landing .vb-main { max-width: 760px; }
+/* 「안녕하세요」는 데스크톱에서도 15px(시안) */
+@media (min-width: 720px) { .vb-landing .vb-hi .g { font-size: 15px; } }
+.vb-landing .rc svg { transform: none; }
