@@ -120,6 +120,19 @@ public partial class RosterLinkTests : IClassFixture<WebApplicationFactory<Progr
     }
 
     [Fact]
+    public async Task R341_같은_이름_찾기는_띄어쓰기를_무시한다()
+    {
+        using (var raw = InMemoryDb.Raw(_db)) { raw.People.Add(new Person { TenantId = _kids.Id, Name = "박 하늘", RoleCode = "T1001", CreatedUtc = DateTime.UtcNow }); raw.SaveChanges(); }
+        var (c, _) = await SignUp("박하늘", "sky@example.com");
+        var html = WebUtility.HtmlDecode(await c.GetStringAsync("/account/match"));
+        Assert.Contains("박하늘이라는 이름이 한 분 있어요", html);
+        int pid; using (var raw = InMemoryDb.Raw(_db)) pid = raw.People.Single(p => p.Name == "박 하늘").Id;
+        Assert.Equal("/account/done", (await Post(c, "/account/match", "/account/match?handler=Link", new() { ["PersonId"] = pid.ToString() })).Headers.Location!.OriginalString);
+        using var after = InMemoryDb.Raw(_db);
+        Assert.Equal(after.Users.Single(u => u.Email == "sky@example.com").Id, after.People.Single(p => p.Id == pid).UserId);
+    }
+
+    [Fact]
     public async Task R341_연결하기를_누르면_확인_없이_그_줄과_잇고_명부_역할로_들어가며_관리자에게_쪽지()
     {
         var (c, _) = await SignUp("홍길동", "gildong@example.com");

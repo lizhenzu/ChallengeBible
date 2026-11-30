@@ -9,7 +9,7 @@ public sealed record RosterCandidate(int PersonId, int TenantId, string Dept, st
 public enum LinkError { None, NotFound, AlreadyMember }
 
 /// <summary>
-/// 가입 중 명부 연결(ADR 0149 — ADR 0119 의 본인 확인을 바꿈, R-341): 모든 부서 명부에서 내 이름과 완전히 같은 · 아직 계정 없는 줄을 찾아
+/// 가입 중 명부 연결(ADR 0149 — ADR 0119 의 본인 확인을 바꿈, R-341): 모든 부서 명부에서 내 이름과 같은(띄어쓰기 무시) · 아직 계정 없는 줄을 찾아
 /// "부서 · 생일"로 보이고, 본인이 고르고 「연결하기」를 누르면 확인 없이 그 줄에 계정을 잇고 그 부서 · 명부의 역할로 바로 들어간다.
 /// </summary>
 public sealed class RosterLinkService(ISystemDb systemDb, TimeProvider time)
@@ -18,10 +18,11 @@ public sealed class RosterLinkService(ISystemDb systemDb, TimeProvider time)
     public static string? BirthText(Person p) =>
         p is { BirthMonth: > 0, BirthDay: > 0 } ? $"{p.BirthMonth}월 {p.BirthDay}일" : null;
 
+    /// <summary>같은 이름 찾기는 띄어쓰기를 무시한다(2026-11-30 사용자, R-228 과 같은 기준: <see cref="PeopleService.Key"/>). 아래 <see cref="Same"/> 으로 한 번 더 거른다.</summary>
     private static IQueryable<Person> Open(AppDbContext sys, string name) =>
         from p in sys.People.IgnoreQueryFilters()
         join t in sys.Tenants on p.TenantId equals t.Id
-        where p.Name == name && p.UserId == null && p.LeftOn == null && !t.IsLobby && t.Status == TenantStatus.Active
+        where p.Name.Replace(" ", "") == PeopleService.Key(name) && p.UserId == null && p.LeftOn == null && !t.IsLobby && t.Status == TenantStatus.Active
         select p;
 
     /// <summary>내 이름과 같은 명부 줄들. 이미 정식 부서에 있으면 없다.</summary>
@@ -32,7 +33,8 @@ public sealed class RosterLinkService(ISystemDb systemDb, TimeProvider time)
         if (me is null || await InDeptAsync(sys, me.Id, ct)) return [];
         var name = AppUser.FullName(me.LastName, me.FirstName).Trim();
         if (name.Length == 0) return [];
-        var rows = await (from p in Open(sys, name) join t in sys.Tenants on p.TenantId equals t.Id orderby t.Name, p.Id select new { p, t.Name }).ToListAsync(ct);
+        var rows = (await (from p in Open(sys, name) join t in sys.Tenants on p.TenantId equals t.Id orderby t.Name, p.Id select new { p, t.Name }).ToListAsync(ct))
+            .Where(r => Same(r.p.Name, name)).ToList();
         return rows.Select(r => new RosterCandidate(r.p.Id, r.p.TenantId, ShortDept(r.Name), BirthText(r.p))).ToList();
     }
 
@@ -45,12 +47,14 @@ public sealed class RosterLinkService(ISystemDb systemDb, TimeProvider time)
         if (await InDeptAsync(sys, me.Id, ct)) return (LinkError.AlreadyMember, null, "", 0);
         var name = AppUser.FullName(me.LastName, me.FirstName).Trim();
         var p = await Open(sys, name).FirstOrDefaultAsync(x => x.Id == personId, ct);
-        if (p is null) return (LinkError.NotFound, null, "", 0);
+        if (p is null || !Same(p.Name, name)) return (LinkError.NotFound, null, "", 0);
         var t = await sys.Tenants.AsNoTracking().SingleAsync(x => x.Id == p.TenantId, ct);
         var role = string.IsNullOrEmpty(p.RoleCode) ? UserRole.StudentCode : p.RoleCode;
         var (err, _) = await DeptMembership.PlaceAsync(sys, me, p.TenantId, role, time.GetUtcNow().UtcDateTime, ct, linkPersonId: p.Id, actor: userName);
         return err == MoveError.None ? (LinkError.None, t.Slug, ShortDept(t.Name), t.Id) : (LinkError.AlreadyMember, null, ShortDept(t.Name), t.Id);
     }
+
+    private static bool Same(string a, string b) => PeopleService.Key(a) == PeopleService.Key(b);
 
     public async Task<int> TenantOfSlugAsync(string slug, CancellationToken ct = default)
     {
