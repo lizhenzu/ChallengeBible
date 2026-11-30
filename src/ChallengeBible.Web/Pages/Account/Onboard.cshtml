@@ -1,0 +1,44 @@
+@page "/account/onboard"
+@model ChallengeBible.Web.Pages.Account.OnboardModel
+@using ChallengeBible.Web.Services
+@* 확정 시안: docs/design/시안/signup-flow.html S3 (ADR 0149) — 모양만 시안, 색은 앱 기존 색 *@
+<partial name="_Top" />
+<main class="page gut w760 suf"><div class="wrap">
+    <div class="suf-step">STEP 1 / 2</div>
+    <div>
+        <h1>부서와 역할을<br>선택해 주세요</h1>
+        <p class="sub">소속을 알려주시면<br>같은 공동체 소식을 먼저 받아요.</p>
+    </div>
+    <form method="post" class="stack" id="onb">
+        @if (Model.Error is { } err) { <p class="err" role="alert">@err</p> }
+        <fieldset class="suf-group">
+            <legend>부서</legend>
+            <div class="suf-chips">
+                @foreach (var d in Model.Depts)
+                {
+                    <label class="suf-ch" title="@d.Full"><input type="radio" name="TenantId" value="@d.Id" checked="@(Model.TenantId == d.Id)" /><span>@d.Label</span></label>
+                }
+            </div>
+            @if (Model.Depts.Count == 0) { <p class="hint">지금 고를 수 있는 부서가 없어요. 「나중에 할래요」를 눌러 주세요.</p> }
+        </fieldset>
+        <fieldset class="suf-group">
+            <legend>역할</legend>
+            <div class="suf-chips">
+                @foreach (var r in OnboardService.Roles)
+                {
+                    <label class="suf-ch"><input type="radio" name="RoleKind" value="@r.Kind" checked="@(Model.RoleKind == r.Kind)" /><span>@r.Label</span></label>
+                }
+            </div>
+        </fieldset>
+        <button type="submit" class="btn p" id="onbNext" asp-page-handler="Next">다음</button>
+        <button type="submit" class="suf-quiet" asp-page-handler="Later">나중에 할래요</button>
+    </form>
+    <div class="foot"><div>부서와 역할을 모두 고르면 버튼이 켜져요.</div></div>
+</div></main>
+<script>
+(function () {
+  var f = document.getElementById('onb'), next = document.getElementById('onbNext');
+  function sync() { next.disabled = !(f.querySelector('input[name=TenantId]:checked') && f.querySelector('input[name=RoleKind]:checked')); }
+  f.addEventListener('change', sync); sync();
+})();
+</script>

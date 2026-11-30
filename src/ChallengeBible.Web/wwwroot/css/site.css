@@ -4972,3 +4972,61 @@ body:has(.ma-card) .ma-depts li, body:has(.ma-card) .lv-warn { border-radius: 10
 .pb .ph svg { flex: none; }
 .pb .pb-login { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--accent-tx, var(--accent)); text-decoration: none; }
 .pb .pb-act { min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--accent); color: var(--on-accent, #fff); font-size: 13px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+
+/* 가입 · 로그인 새 화면 모양(확정 시안 signup-flow, ADR 0149) — 색은 앱 기존 색(--accent), 간격 · 모서리 · 문구만 시안. 포커스는 공통 --ring(UI-1) */
+.suf h1 { font-size: 22px; font-weight: 800; letter-spacing: -.032em; line-height: 1.34; text-align: center; margin: 0; }
+.suf .sub { font-size: 12px; line-height: 1.7; text-align: center; margin: 8px 0 0; }
+.suf .f label { font-size: 11.5px; color: var(--dim); }
+.suf .in, .suf .sel { min-height: 48px; border-radius: 18px; font-size: 16px; }
+.suf .btn { min-height: 50px; border-radius: 18px; font-size: 13px; font-weight: 700; }
+.suf .btn.p { box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 20%, transparent); }
+.suf .btn.s { background: var(--bg); border: 1px solid var(--line); color: var(--fg); font-weight: 600; font-size: 12px; }
+.suf-hero { height: 96px; border-radius: 24px; background: var(--accent-bg); color: var(--accent); display: flex; align-items: center; justify-content: center; }
+.suf-quiet { text-align: center; font-size: 11.5px; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; }
+.suf .su-more { border-radius: 20px; }
+.suf-pw { position: relative; }
+.suf-pw .in { padding-right: 64px; }
+.suf-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); min-height: 36px; padding: 0 10px; border: 0; background: none; font-size: 11px; font-weight: 700; color: var(--accent-tx, var(--accent)); }
+.suf-bar { height: 5px; border-radius: 3px; background: var(--soft); margin-top: 10px; overflow: hidden; }
+.suf-bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width .2s; }
+.suf .hint.good { color: var(--ok-tx); }
+.suf-tmp { border: 1px dashed var(--line); background: var(--soft); border-radius: 16px; padding: 12px 12px 14px; }
+.suf-tmp-h { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; }
+.suf-tmp-h b { font-size: 9px; font-weight: 800; letter-spacing: .1em; color: var(--warn); background: var(--warn-bg); border-radius: 5px; padding: 3px 6px; }
+.suf-tmp-h span, .suf-tmp-n { font-size: 10px; color: var(--dim); }
+.suf-tmp-n { margin: 0 0 8px; line-height: 1.5; }
+.suf-tmp-b { display: flex; gap: 7px; }
+.suf-tmp-b a { flex: 1; height: 42px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+/* S3 ~ S6(ADR 0149) */
+.suf h1.l, .suf .sub.l { text-align: left; }
+.suf .btn.p:disabled { background: var(--soft); color: var(--dim); box-shadow: none; cursor: not-allowed; }
+button.suf-quiet { border: 0; background: none; padding: 6px 0; font-family: inherit; cursor: pointer; }
+.suf-step { height: 64px; border-radius: 24px; background: var(--accent-bg); color: var(--accent-tx, var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 800; letter-spacing: .14em; }
+.suf-group { border: 0; margin: 0; padding: 0; min-width: 0; }
+.suf-group legend { padding: 0; margin-bottom: 6px; font-size: 11.5px; font-weight: 700; color: var(--dim); }
+.suf-chips { display: flex; gap: 7px; flex-wrap: wrap; }
+.suf-ch input, .suf-card input { position: absolute; opacity: 0; pointer-events: none; }
+.suf-ch span { display: block; font-size: 11.5px; font-weight: 600; color: var(--dim); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 9px 13px; cursor: pointer; }
+.suf-ch input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+.suf-ch input:focus-visible + span, .suf-card:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--ring), 0 0 0 6px var(--ring-glow); }
+.suf-cards { display: grid; gap: 9px; }
+.suf-card { display: flex; align-items: center; gap: 11px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); cursor: pointer; position: relative; }
+.suf-card:has(input:checked) { border-color: var(--accent); background: var(--accent-bg); }
+.suf-card .rdo { width: 17px; height: 17px; border-radius: 50%; border: 1.5px solid var(--line); flex: none; }
+.suf-card:has(input:checked) .rdo { border: 5px solid var(--accent); }
+.suf-card b { display: block; font-size: 12.5px; font-weight: 700; }
+.suf-card small { display: block; margin-top: 3px; font-size: 10.5px; color: var(--dim); }
+.suf-modal { width: min(327px, calc(100% - 48px)); border: 0; border-radius: 24px; padding: 24px 20px 18px; box-shadow: 0 22px 50px rgba(15,40,30,.20); background: var(--bg); color: var(--fg); }
+.suf-modal::backdrop { background: rgba(12,26,21,.44); }
+.suf-modal h2 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.02em; text-align: center; }
+.suf-modal p { margin: 9px 0 0; font-size: 11.5px; color: var(--dim); line-height: 1.7; text-align: center; }
+.suf-modal .btn { width: 100%; min-height: 46px; border-radius: 16px; font-size: 12.5px; margin-top: 18px; }
+.suf-modal .btn.s { margin-top: 9px; font-size: 11.5px; }
+.suf-done { min-height: 46vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.suf-check { width: 76px; height: 76px; border-radius: 50%; background: var(--accent-bg); display: flex; align-items: center; justify-content: center; margin-bottom: 22px; }
+.suf-check::after { content: ""; width: 24px; height: 38px; border: 4px solid var(--accent); border-top: 0; border-left: 0; transform: rotate(42deg); margin-top: -6px; border-radius: 3px; }
+/* S1 부서 관리자 · 대표 학생 접이식 모양을 시안에 맞춤(ADR 0149) — 기능(R-364 · R-367)은 그대로, 임시가 아니라 삭제 대상 아님 */
+.suf .dl-tabs { display: flex; background: var(--soft); border-radius: 11px; }
+.suf .dl-tabs button { flex: 1; font-size: 11px; border-radius: 9px; }
+.suf .dl-hint { font-size: 10.5px; }
+.suf .dl-grid .lp-adm { height: 38px; border-radius: 12px; font-size: 11px; }

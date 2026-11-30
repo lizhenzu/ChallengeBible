@@ -70,7 +70,7 @@ public partial class LobbyTests : IClassFixture<WebApplicationFactory<Program>>
     public async Task R171_가입하면_임시_부서_참여자가_되어_바로_홈으로_간다()
     {
         var (c, signup) = await SignUp();
-        Assert.Equal("/welcome", signup.Headers.Location!.OriginalString);   // 새 시안은 부서 홈 = 가입 직후 임시 부서 홈
+        Assert.Equal("/account/onboard", signup.Headers.Location!.OriginalString);   // ADR 0149: 가입 다음은 S3, 임시 부서에는 이미 들어가 있다
         var home = await c.GetStringAsync("/welcome");
         Assert.Contains("시작까지 2단계", home);                             // 임시 부서 첫 안내
         Assert.Contains("href=\"/welcome/challenge\"", await c.GetStringAsync("/welcome/today"));   // 홈 상단 포인트 링(ADR 0136)

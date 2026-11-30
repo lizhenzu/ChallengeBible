@@ -23,6 +23,7 @@ builder.Services.AddSingleton<ISystemDb>(new SystemDbContextFactory(connectionSt
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<JoinService>();
 builder.Services.AddScoped<RosterLinkService>();
+builder.Services.AddScoped<OnboardService>();   // 가입 온보딩 S3 ~ S6(ADR 0149)
 builder.Services.AddScoped<LeaveService>();
 builder.Services.AddScoped<BirthdayListService>();
 builder.Services.AddScoped<PeopleSearchService>();
