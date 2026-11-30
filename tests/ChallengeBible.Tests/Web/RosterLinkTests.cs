@@ -12,8 +12,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace ChallengeBible.Tests.Web;
 
 /// <summary>
-/// R-341 가입 · 명부 연결(ADR 0119, 확정 시안 가입연결-탈퇴 ① ② ③): 전화 · 생일은 선택. 가입하면 모든 부서 명부에서 같은 이름(계정 없는 줄)을
-/// 가린 힌트로 보이고, 명부에 있는 정보(전화 끝 4자리 · 생일)로 본인 확인 → 그 줄과 잇고 그 부서 · 명부 역할로 바로. 5번 틀리면 막는다.
+/// R-341 가입 · 명부 연결(ADR 0119 → ADR 0149 고침, 확정 시안 signup-flow S2 ~ S6): 전화 · 생일은 선택. 가입하면 S3 부서 · 역할 →
+/// 같은 이름(계정 없는 줄)이 있으면 S4 에서 "부서 · 생일"로 보이고, 고르고 「연결하기」만 누르면 확인 없이 그 줄과 잇는다. 없으면 S6.
 /// </summary>
 public partial class RosterLinkTests : IClassFixture<WebApplicationFactory<Program>>
 {
@@ -43,6 +43,7 @@ public partial class RosterLinkTests : IClassFixture<WebApplicationFactory<Progr
         raw.Tenants.Single(t => t.Id == _kids.Id).Name = "잠실새내교회 유년부";
         raw.Tenants.Single(t => t.Id == _high.Id).Name = "잠실새내교회 고등부";
         raw.Tenants.Single(t => t.Id == _adult.Id).Name = "잠실새내교회 장년부";
+        foreach (var t in raw.Tenants) t.JoinListed = true;
         raw.People.Add(new Person { TenantId = _kids.Id, Name = "홍길동", RoleCode = "T1003", Phone1 = "010-5555-1234", BirthMonth = 3, BirthDay = 15, CreatedUtc = DateTime.UtcNow });
         raw.People.Add(new Person { TenantId = _high.Id, Name = "홍길동", RoleCode = "T1001", BirthMonth = 4, BirthDay = 22, CreatedUtc = DateTime.UtcNow });
         raw.People.Add(new Person { TenantId = _adult.Id, Name = "홍길동", RoleCode = "T1001", CreatedUtc = DateTime.UtcNow });   // 확인 정보 없음
@@ -64,11 +65,10 @@ public partial class RosterLinkTests : IClassFixture<WebApplicationFactory<Progr
         return (c, r);
     }
 
-    private static async Task<HttpResponseMessage> Verify(HttpClient c, int pid, string last4, int m, int d)
+    private static async Task<HttpResponseMessage> Post(HttpClient c, string page, string action, Dictionary<string, string> form)
     {
-        var tok = TokenRx().Match(await c.GetStringAsync($"/account/link/{pid}")).Groups[1].Value;
-        return await c.PostAsync($"/account/link/{pid}", new FormUrlEncodedContent(new Dictionary<string, string>
-        { ["__RequestVerificationToken"] = tok, ["Last4"] = last4, ["BMonth"] = m.ToString(), ["BDay"] = d.ToString() }));
+        form["__RequestVerificationToken"] = TokenRx().Match(await c.GetStringAsync(page)).Groups[1].Value;
+        return await c.PostAsync(action, new FormUrlEncodedContent(form));
     }
 
     private int Pid(Tenant t) { using var raw = InMemoryDb.Raw(_db); return raw.People.Where(p => p.TenantId == t.Id && p.Name == "홍길동").Min(p => p.Id); }
@@ -82,7 +82,7 @@ public partial class RosterLinkTests : IClassFixture<WebApplicationFactory<Progr
         var html = WebUtility.HtmlDecode(await bad.Content.ReadAsStringAsync());
         Assert.Contains("전화번호를 확인해 주세요", html);
         Assert.Contains("생일은 월과 일을 함께", html);
-        Assert.Contains("더 넣기", html);
+        Assert.Contains("선택 항목", html);
 
         await SignUp("이열매", "fruit@example.com", "01098765432", 7, 9);
         using var raw = InMemoryDb.Raw(_db);
@@ -93,58 +93,69 @@ public partial class RosterLinkTests : IClassFixture<WebApplicationFactory<Progr
     }
 
     [Fact]
-    public async Task R341_같은_이름이_있으면_가린_힌트로_후보를_보이고_정보_없는_줄은_못_고른다()
+    public async Task R341_가입하면_S3로_가고_나중에를_누르면_같은_이름_후보를_부서와_생일로_보인다()
     {
         var (c, r) = await SignUp("홍길동", "gildong@example.com");
-        Assert.Equal("/account/link", r.Headers.Location!.OriginalString);
-        var html = WebUtility.HtmlDecode(await c.GetStringAsync("/account/link"));
-        Assert.Contains("명부에 같은 이름이 있어요", html);
-        Assert.Contains("홍길동 · 유년부", html);
-        Assert.Contains("전화 ●●34 · 생일 ●월 ●5일", html);
-        Assert.Contains("생일 ●월 ●2일", html);
-        Assert.DoesNotContain("5555", html);   // 진짜 번호 · 생일은 안 보인다
-        Assert.DoesNotContain("3월", html);
-        Assert.Contains("확인 정보 없음", html);
-        Assert.DoesNotContain($"/account/link/{Pid(_adult)}\"", html);
-        Assert.Contains("저는 다른 사람이에요 · 새로 가입할래요", html);
-        Assert.Equal(HttpStatusCode.Redirect, (await c.GetAsync($"/account/link/{Pid(_adult)}")).StatusCode);   // 주소로도 못 연다
+        Assert.Equal("/account/onboard", r.Headers.Location!.OriginalString);
+        var s3 = WebUtility.HtmlDecode(await c.GetStringAsync("/account/onboard"));
+        Assert.Contains("부서와 역할을", s3);
+        foreach (var role in new[] { "학생", "교사", "학부모", "기타" }) Assert.Contains($"<span>{role}</span>", s3);
+        Assert.Contains("<span>유년부</span>", s3);   // 실제 부서(DB)
+        var later = await Post(c, "/account/onboard", "/account/onboard?handler=Later", new());
+        Assert.Equal("/account/match", later.Headers.Location!.OriginalString);
 
-        var (_, other) = await SignUp("김다른", "other@example.com");
-        Assert.NotEqual("/account/link", other.Headers.Location!.OriginalString);   // 같은 이름 없으면 그냥
+        var html = WebUtility.HtmlDecode(await c.GetStringAsync("/account/match"));
+        Assert.Contains("홍길동이라는 이름이 세 분 있어요", html);
+        Assert.Contains("유년부 · 3월 15일", html);
+        Assert.Contains("고등부 · 4월 22일", html);
+        Assert.Contains("<small>장년부</small>", html);   // 생일 없는 줄도 고를 수 있다
+        Assert.DoesNotContain("5555", html);   // 전화는 보이지 않는다
+        Assert.Contains("연결하기", html);
+        Assert.Contains("그냥 가입하고 마치기", html);
+        Assert.Equal("/account/match", (await c.GetAsync("/account/link")).Headers.Location!.OriginalString);   // 예전 주소
+
+        var (o, _) = await SignUp("김다른", "other@example.com");
+        Assert.Equal("/account/done", (await Post(o, "/account/onboard", "/account/onboard?handler=Later", new())).Headers.Location!.OriginalString);   // 같은 이름 없으면 S6
+        Assert.Contains("준비 끝났어요", await o.GetStringAsync("/account/done"));
     }
 
     [Fact]
-    public async Task R341_명부_정보가_맞으면_그_줄과_잇고_명부_역할로_바로_들어가며_관리자에게_쪽지()
+    public async Task R341_연결하기를_누르면_확인_없이_그_줄과_잇고_명부_역할로_들어가며_관리자에게_쪽지()
     {
         var (c, _) = await SignUp("홍길동", "gildong@example.com");
-        var page = WebUtility.HtmlDecode(await c.GetStringAsync($"/account/link/{Pid(_kids)}"));
-        Assert.Contains("전화번호 끝 4자리", page);
-        Assert.Contains("생일", page);
-        var r = await Verify(c, Pid(_kids), "1234", 3, 15);
-        Assert.Contains("유년부에 바로 들어갔어요", WebUtility.HtmlDecode(await r.Content.ReadAsStringAsync()));
+        var r = await Post(c, "/account/match", "/account/match?handler=Link", new() { ["PersonId"] = Pid(_kids).ToString() });
+        Assert.Equal("/account/done", r.Headers.Location!.OriginalString);
 
         using var raw = InMemoryDb.Raw(_db);
         var me = raw.Users.Single(u => u.Email == "gildong@example.com");
         Assert.Equal(me.Id, raw.People.Single(p => p.Id == Pid(_kids)).UserId);
         Assert.Equal((_kids.Id, "T1003"), raw.DeptRoles.Where(d => d.UserId == me.Id).Select(d => new { d.TenantId, d.RoleCode }).AsEnumerable().Select(d => (d.TenantId, d.RoleCode!)).Single());
         Assert.Single(raw.People.Where(p => p.UserId == me.Id));   // 새 줄을 만들지 않았다
-        var to = raw.Messages.Where(m => m.Kind == MessageKinds.System && m.Body.Contains("명부 본인 확인")).Select(m => m.RecipientUserName).ToList();
+        var to = raw.Messages.Where(m => m.Kind == MessageKinds.System && m.Body.Contains("명부의 같은 이름 줄과 이어졌어요")).Select(m => m.RecipientUserName).ToList();
         Assert.Contains("superadmin", to);
         Assert.Contains(raw.Users.Single(u => u.Email == "kadmin@example.com").UserName, to);
     }
 
     [Fact]
-    public async Task R341_생일만_있는_줄은_생일만_묻고_5번_틀리면_막는다()
+    public async Task R341_S3에서_고른_부서는_후보를_건너뛰면_그_부서로_들어가고_후보가_없으면_바로_들어간다()
     {
         var (c, _) = await SignUp("홍길동", "gildong@example.com");
-        var page = WebUtility.HtmlDecode(await c.GetStringAsync($"/account/link/{Pid(_high)}"));
-        Assert.DoesNotContain("전화번호 끝 4자리", page);
-        for (var i = 1; i <= 4; i++)
-            Assert.Contains($"{5 - i}번 더", WebUtility.HtmlDecode(await (await Verify(c, Pid(_high), "", 1, 1)).Content.ReadAsStringAsync()));
-        Assert.Contains("5번 틀려서", WebUtility.HtmlDecode(await (await Verify(c, Pid(_high), "", 1, 1)).Content.ReadAsStringAsync()));
-        Assert.Contains("5번 틀려서", WebUtility.HtmlDecode(await (await Verify(c, Pid(_high), "", 4, 22)).Content.ReadAsStringAsync()));   // 막힌 동안엔 맞아도 안 된다
+        Assert.Equal(HttpStatusCode.OK, (await Post(c, "/account/onboard", "/account/onboard?handler=Next", new() { ["TenantId"] = _high.Id.ToString() })).StatusCode);   // 역할을 안 고르면 그대로
+        var next = await Post(c, "/account/onboard", "/account/onboard?handler=Next", new() { ["TenantId"] = _high.Id.ToString(), ["RoleKind"] = SignupRoleKind.Teacher });
+        Assert.Equal($"/account/match?t={_high.Id}&r={SignupRoleKind.Teacher}", next.Headers.Location!.OriginalString);
+        var skip = await Post(c, next.Headers.Location!.OriginalString, next.Headers.Location!.OriginalString + "&handler=Skip", new() { ["t"] = _high.Id.ToString(), ["r"] = SignupRoleKind.Teacher });
+        Assert.Equal("/account/done", skip.Headers.Location!.OriginalString);
+
+        var (o, _) = await SignUp("김다른", "other@example.com");
+        var direct = await Post(o, "/account/onboard", "/account/onboard?handler=Next", new() { ["TenantId"] = _kids.Id.ToString(), ["RoleKind"] = SignupRoleKind.Student });
+        Assert.Equal("/account/done", direct.Headers.Location!.OriginalString);
+
         using var raw = InMemoryDb.Raw(_db);
-        Assert.Null(raw.People.Single(p => p.Id == Pid(_high)).UserId);
+        var me = raw.Users.Single(u => u.Email == "gildong@example.com");
+        Assert.Equal((_high.Id, UserRole.TeacherCode), raw.DeptRoles.Where(d => d.UserId == me.Id).AsEnumerable().Select(d => (d.TenantId, d.RoleCode!)).Single());
+        Assert.Null(raw.People.Single(p => p.Id == Pid(_high)).UserId);   // 명부 줄과는 잇지 않았다
+        var other = raw.Users.Single(u => u.Email == "other@example.com");
+        Assert.Equal(_kids.Id, raw.DeptRoles.Single(d => d.UserId == other.Id).TenantId);
     }
 
     [Fact]

@@ -4997,3 +4997,31 @@ body:has(.ma-card) .ma-depts li, body:has(.ma-card) .lv-warn { border-radius: 10
 .suf-tmp-n { margin: 0 0 8px; line-height: 1.5; }
 .suf-tmp-b { display: flex; gap: 7px; }
 .suf-tmp-b a { flex: 1; height: 42px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+/* S3 ~ S6(ADR 0149) */
+.suf h1.l, .suf .sub.l { text-align: left; }
+.suf .btn.p:disabled { background: var(--soft); color: var(--dim); box-shadow: none; cursor: not-allowed; }
+button.suf-quiet { border: 0; background: none; padding: 6px 0; font-family: inherit; cursor: pointer; }
+.suf-step { height: 64px; border-radius: 24px; background: var(--accent-bg); color: var(--accent-tx, var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 800; letter-spacing: .14em; }
+.suf-group { border: 0; margin: 0; padding: 0; min-width: 0; }
+.suf-group legend { padding: 0; margin-bottom: 6px; font-size: 11.5px; font-weight: 700; color: var(--dim); }
+.suf-chips { display: flex; gap: 7px; flex-wrap: wrap; }
+.suf-ch input, .suf-card input { position: absolute; opacity: 0; pointer-events: none; }
+.suf-ch span { display: block; font-size: 11.5px; font-weight: 600; color: var(--dim); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 9px 13px; cursor: pointer; }
+.suf-ch input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+.suf-ch input:focus-visible + span, .suf-card:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--ring), 0 0 0 6px var(--ring-glow); }
+.suf-cards { display: grid; gap: 9px; }
+.suf-card { display: flex; align-items: center; gap: 11px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); cursor: pointer; position: relative; }
+.suf-card:has(input:checked) { border-color: var(--accent); background: var(--accent-bg); }
+.suf-card .rdo { width: 17px; height: 17px; border-radius: 50%; border: 1.5px solid var(--line); flex: none; }
+.suf-card:has(input:checked) .rdo { border: 5px solid var(--accent); }
+.suf-card b { display: block; font-size: 12.5px; font-weight: 700; }
+.suf-card small { display: block; margin-top: 3px; font-size: 10.5px; color: var(--dim); }
+.suf-modal { width: min(327px, calc(100% - 48px)); border: 0; border-radius: 24px; padding: 24px 20px 18px; box-shadow: 0 22px 50px rgba(15,40,30,.20); background: var(--bg); color: var(--fg); }
+.suf-modal::backdrop { background: rgba(12,26,21,.44); }
+.suf-modal h2 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.02em; text-align: center; }
+.suf-modal p { margin: 9px 0 0; font-size: 11.5px; color: var(--dim); line-height: 1.7; text-align: center; }
+.suf-modal .btn { width: 100%; min-height: 46px; border-radius: 16px; font-size: 12.5px; margin-top: 18px; }
+.suf-modal .btn.s { margin-top: 9px; font-size: 11.5px; }
+.suf-done { min-height: 46vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.suf-check { width: 76px; height: 76px; border-radius: 50%; background: var(--accent-bg); display: flex; align-items: center; justify-content: center; margin-bottom: 22px; }
+.suf-check::after { content: ""; width: 24px; height: 38px; border: 4px solid var(--accent); border-top: 0; border-left: 0; transform: rotate(42deg); margin-top: -6px; border-radius: 3px; }
