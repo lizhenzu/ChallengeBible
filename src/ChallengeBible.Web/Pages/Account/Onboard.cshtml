@@ -2,7 +2,8 @@
 @model ChallengeBible.Web.Pages.Account.OnboardModel
 @using ChallengeBible.Web.Services
 @* 확정 시안: docs/design/시안/signup-flow.html S3 (ADR 0149) — 모양만 시안, 색은 앱 기존 색 *@
-<partial name="_Top" />
+@{ ViewData["SufRight"] = Html.Raw("<button type=\"submit\" form=\"onb\" formaction=\"?handler=Later\">건너뛰기</button>"); }
+<partial name="_SufTop" />
 <main class="page gut w760 suf"><div class="wrap">
     <div class="suf-step">STEP 1 / 2</div>
     <div>

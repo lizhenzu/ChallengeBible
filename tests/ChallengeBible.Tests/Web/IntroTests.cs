@@ -303,8 +303,8 @@ public partial class IntroTests : IClassFixture<WebApplicationFactory<Program>>,
 
         var guest = NewClient();
         var login = await guest.GetStringAsync("/account/login");
-        Assert.Contains("aria-label=\"뒤로\"", login);
-        Assert.Contains(">가입하기</a>", login);                                    // 반대 이동 링크 하나
+        Assert.Contains("class=\"suf-logo\"", login);                              // ADR 0149: 가입 · 로그인은 시안의 로고 머리줄(공통 머리줄 대신)
+        Assert.Contains("href=\"/account/signup\">회원가입</a>", login);             // 반대 이동은 본문의 회원가입 버튼
         Assert.DoesNotContain("class=\"brand\"", login);
         Assert.DoesNotContain("data-pnav-open", login);
         Assert.Contains("href=\"/account/login\">로그인</a>", await guest.GetStringAsync("/account/signup"));

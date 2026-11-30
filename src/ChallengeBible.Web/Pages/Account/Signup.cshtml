@@ -1,9 +1,11 @@
 ﻿@page "/account/signup"
 @model ChallengeBible.Web.Pages.Account.SignupModel
 @* 확정 시안: 회원가입-단독시안 (R-137) + 가입연결-탈퇴-시안 ①(2026-11-20): 전화 · 생일은 "더 넣기"(선택) *@
-<partial name="_Top" />
+@{ ViewData["SufRight"] = Html.Raw("<a href=\"/account/login\">로그인</a>"); }
+<partial name="_SufTop" />
 <main class="page gut w760 suf"><div class="wrap">
     @* 확정 시안: docs/design/시안/signup-flow.html S2 (ADR 0149) — 모양만 시안, 색은 앱 기존 색 *@
+    <div class="suf-steps" aria-hidden="true"><i class="on"></i><i></i></div>
     <div>
         <h1>반가워요, 함께 시작해요</h1>
         <p class="sub">필수 항목만 채우면<br>바로 시작할 수 있어요.</p>
@@ -37,11 +39,6 @@
         <fieldset class="su-more">
             <legend><b>선택 항목</b> · 나중에 입력해도 돼요</legend>
             <div class="f">
-                <label for="ph">전화번호 <small>선택</small></label>
-                <input class="in" id="ph" asp-for="Phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" maxlength="20" aria-invalid="@(E("Phone") is null ? "false" : "true")" />
-                @if (E("Phone") is { } pe) { <p class="hint bad">@pe</p> }
-            </div>
-            <div class="f">
                 <label>생일 <small>월 / 일만</small></label>
                 <div class="bd-two">
                     <select class="sel" name="BMonth" aria-label="생일 월"><option value="0">월</option>@for (var m = 1; m <= 12; m++) { <option value="@m" selected="@(Model.BMonth == m)">@(m)월</option> }</select>
@@ -49,7 +46,11 @@
                 </div>
                 @if (E("Birth") is { } be) { <p class="hint bad">@be</p> }
             </div>
-            <p class="hint">부서 명부에 같은 이름이 있으면 본인 확인에 써요.</p>
+            <div class="f">
+                <label for="ph">전화번호 <small>선택</small></label>
+                <input class="in" id="ph" asp-for="Phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010 0000 0000" maxlength="20" aria-invalid="@(E("Phone") is null ? "false" : "true")" />
+                @if (E("Phone") is { } pe) { <p class="hint bad">@pe</p> }
+            </div>
         </fieldset>
         <button type="submit" class="btn p">가입하기</button>
     </form>
