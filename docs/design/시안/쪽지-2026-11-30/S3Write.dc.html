@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>③ 내용 쓰기</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="position:relative;width:{{w}};height:720px;box-sizing:border-box;background:#EDF7F5;border:1px solid #BCDCD4;border-radius:{{rad}};overflow:hidden;font-family:'Noto Sans KR',sans-serif;color:#0D2420;display:flex;flex-direction:column">
+  <div style="height:56px;flex:none;background:#0F6B5E;display:flex;justify-content:center">
+    <div style="width:{{cw}};box-sizing:border-box;display:flex;align-items:center;gap:4px;padding:0 12px 0 6px">
+      <button aria-label="뒤로" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+      <span style="font-size:18px;font-weight:700;color:#FFFFFF;padding:2px 6px;border-radius:6px;box-shadow:{{mk}}"><sc-if value="{{s}}" hint-placeholder-val="{{ true }}">쪽지 보내기</sc-if><sc-if value="{{t}}" hint-placeholder-val="{{ false }}">쪽지 쓰기</sc-if></span>
+    </div>
+  </div>
+  <div style="flex:1;display:flex;justify-content:center;min-height:0">
+    <div style="width:{{cw}};box-sizing:border-box;padding:{{pad}};display:flex;flex-direction:column;gap:14px">
+      <sc-if value="{{t}}" hint-placeholder-val="{{ false }}">
+        <div style="position:relative;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:#FFFFFF;border:1px solid #BCDCD4;box-shadow:{{mk}}">
+          <div style="font-size:14px;line-height:20px;color:#34504A">단체쪽지와 개인쪽지를 보낼 수 있어요</div>
+          <div role="radiogroup" aria-label="쪽지 종류" style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:4px;padding:4px;border-radius:10px;background:#D2ECE6">
+            <button role="radio" aria-checked="{{pOn}}" style="height:44px;border:0;border-radius:8px;background:{{pBg}};color:{{pFg}};font-family:inherit;font-size:15px;font-weight:700">개인쪽지</button>
+            <button role="radio" aria-checked="{{gOn}}" style="height:44px;border:0;border-radius:8px;background:{{gBg}};color:{{gFg}};font-family:inherit;font-size:15px;font-weight:700">단체쪽지</button>
+          </div>
+          <sc-if value="{{nums}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-8px;left:-8px;width:22px;height:22px;border-radius:11px;background:#C2255C;color:#FFFFFF;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{nKind}}</span></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{personal}}" hint-placeholder-val="{{ true }}">
+        <div style="position:relative;display:flex;flex-direction:column;gap:8px;border-radius:12px;box-shadow:{{mk}}">
+          <div style="font-size:14px;font-weight:700;color:#34504A">받는 사람</div>
+          <div style="display:flex;align-items:center;gap:8px;min-height:52px;padding:0 6px 0 14px;background:#FFFFFF;border:1px solid #BCDCD4;border-radius:12px">
+            <span style="display:flex;flex-direction:column;gap:2px;padding:6px 0"><span style="display:flex;align-items:center;gap:6px"><b style="font-size:15px;color:#0D2420">김은혜</b><span style="font-size:12px;padding:1px 6px;border-radius:6px;background:#D2ECE6;color:#0B4F45">교사</span></span><span style="font-size:12px;color:#4E6862">잠실 유년부</span></span>
+            <button style="margin-left:auto;height:44px;padding:0 12px;border:0;border-radius:10px;background:#D2ECE6;color:#0B4F45;font-family:inherit;font-size:14px;font-weight:500">바꾸기</button>
+          </div>
+          <sc-if value="{{nums}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-8px;left:-8px;width:22px;height:22px;border-radius:11px;background:#C2255C;color:#FFFFFF;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">1</span></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{group}}" hint-placeholder-val="{{ false }}">
+        <div style="position:relative;display:flex;flex-direction:column;gap:8px">
+          <sc-if value="{{admin}}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:6px;border-radius:12px;box-shadow:{{mk}}">
+              <div style="display:flex;align-items:center"><span style="flex:1;font-size:14px;font-weight:700;color:#34504A">받는 부서 고르기</span><span style="font-size:12px;color:#4E6862">체크한 부서에만 보내요</span></div>
+              <div role="group" aria-label="받는 부서" style="display:flex;flex-direction:column;background:#FFFFFF;border:1px solid #BCDCD4;border-radius:12px;overflow:hidden">
+                <label style="display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border-bottom:1px solid #BCDCD4;background:#EDF7F5;font-size:14px;font-weight:700;color:#0B4F45"><input type="checkbox" style="width:20px;height:20px;margin:0;accent-color:#0F6B5E">전체 선택</label>
+                <sc-for list="{{depts}}" as="d" hint-placeholder-count="4">
+                  <label style="display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border-bottom:1px solid #BCDCD4;font-size:15px;color:#0D2420"><input type="checkbox" checked="{{d.on}}" style="width:20px;height:20px;margin:0;accent-color:#0F6B5E"><span style="flex:1">{{d.name}}</span><span style="font-size:12px;color:#4E6862">{{d.n}}명</span></label>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{tch}}" hint-placeholder-val="{{ true }}">
+            <div style="font-size:14px;font-weight:700;color:#34504A">받는 부서</div>
+            
+            <sc-if value="{{tch}}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;align-items:center;gap:8px;min-height:52px;padding:0 14px;background:#FFFFFF;border:1px solid #BCDCD4;border-radius:12px">
+                <b style="font-size:15px;color:#0D2420">잠실 유년부</b><span style="font-size:12px;color:#4E6862">내 부서 전체</span>
+              </div>
+            </sc-if>
+          </sc-if>
+          <div style="position:relative;display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:10px;background:{{cntBg}};color:{{cntFg}};font-size:14px;font-weight:700">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{cntFg}}" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><circle cx="17" cy="9" r="2.5"></circle><path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 14c3 0 6 1.5 6 4"></path></svg>
+            {{cntText}}
+            <sc-if value="{{nums}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:11px;background:#C2255C;color:#FFFFFF;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">3</span></sc-if>
+          </div>
+          <sc-if value="{{nums}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:18px;right:-8px;width:22px;height:22px;border-radius:11px;background:#C2255C;color:#FFFFFF;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">2</span></sc-if>
+        </div>
+      </sc-if>
+      <label style="position:relative;display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:14px;font-weight:700;color:#34504A">내용</span>
+        <textarea style="height:{{taH}};box-sizing:border-box;padding:14px;border:1px solid #0F6B5E;box-shadow:0 0 0 2px rgba(15,107,94,0.2);outline:none;border-radius:12px;background:#FFFFFF;font-family:inherit;font-size:15px;line-height:24px;color:#0D2420;resize:none">{{msg}}</textarea>
+        <span style="position:relative;align-self:flex-end;font-size:12px;color:#4E6862">{{count}} / 500<sc-if value="{{nums}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-4px;left:-30px;width:22px;height:22px;border-radius:11px;background:#C2255C;color:#FFFFFF;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">4</span></sc-if></span>
+        <sc-if value="{{nums}}" hint-placeholder-val="{{ false }}"><sc-if value="{{personal}}" hint-placeholder-val="{{ true }}"><span style="position:absolute;top:22px;right:-8px;width:22px;height:22px;border-radius:11px;background:#C2255C;color:#FFFFFF;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">3</span></sc-if></sc-if>
+      </label>
+      <div style="position:relative;margin-top:auto;display:flex">
+        <button disabled="{{off}}" style="flex:1;height:52px;border:0;border-radius:12px;background:{{sendBg}};color:{{sendFg}};font-family:inherit;font-size:16px;font-weight:700">보내기</button>
+        <sc-if value="{{nums}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-8px;left:-8px;width:22px;height:22px;border-radius:11px;background:#C2255C;color:#FFFFFF;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">5</span></sc-if>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":"enum","options":["student","teacher","admin"],"default":"student"},"target":{"editor":"enum","options":["some","none"],"default":"some"},"view":{"editor":"enum","options":["clean","marks","nums"],"default":"marks"},"device":{"editor":"enum","options":["phone","desktop"],"default":"phone"},"kind":{"editor":"enum","options":["personal","group"],"default":"personal"},"$preview":{"width":360,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props, v = p.view ?? 'marks', ph = (p.device ?? 'phone') === 'phone';
+    const group = (p.kind ?? 'personal') === 'group';
+    const role = p.role ?? (group ? 'teacher' : 'student'), admin = role === 'admin';
+    const t = group || role !== 'student';
+    const none = admin && (p.target ?? 'some') === 'none';
+    const D = [['잠실 유년부', 34], ['잠실 초등부', 41], ['송파 유치부', 22], ['송파 중등부', 28]];
+    const depts = D.map((d, i) => ({ name: d[0], n: d[1], on: !none && i < 2 }));
+    const sum = depts.filter((d) => d.on).reduce((a, d) => a + d.n, 0), nOn = depts.filter((d) => d.on).length;
+    const M = '0 0 0 2px #C2255C';
+    const msg = group ? '이번 주일 성탄 발표회 연습이 있어요. 9시까지 와 주세요!' : '선생님, 이번 주 말씀 다 읽었어요! 주일에 확인해 주세요.';
+    return { t, s: !t, group, personal: !group, nums: v === 'nums', mk: v === 'marks' ? M : 'none',
+      w: ph ? '360px' : '1200px', cw: ph ? '100%' : '760px', pad: ph ? '12px' : '24px 0', rad: ph ? '24px' : '12px',
+      taH: group ? (admin ? '88px' : '160px') : (ph ? '200px' : '240px'), msg, count: msg.length, nKind: group ? '1' : '2',
+      admin, tch: !admin, depts, off: none,
+      cntText: none ? '부서를 하나 이상 골라 주세요' : (admin ? nOn + '개 부서 · ' + sum + '명에게 가요' : '34명에게 가요'),
+      cntBg: none ? '#FDECEA' : '#D2ECE6', cntFg: none ? '#B42318' : '#0B4F45',
+      sendBg: none ? '#BCDCD4' : '#0F6B5E', sendFg: none ? '#34504A' : '#FFFFFF',
+      pOn: group ? 'false' : 'true', gOn: group ? 'true' : 'false',
+      pBg: group ? 'transparent' : '#0F6B5E', pFg: group ? '#0B4F45' : '#FFFFFF',
+      gBg: group ? '#0F6B5E' : 'transparent', gFg: group ? '#FFFFFF' : '#0B4F45' };
+  }
+}
+</script>
+</body>
+</html>

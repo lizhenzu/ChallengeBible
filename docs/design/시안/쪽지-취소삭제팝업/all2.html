@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{font-family:"Noto Sans KR","Noto Sans CJK KR",sans-serif;background:#fff;padding:20px;width:1120px}
+h1{font-size:21px}p.s{font-size:13px;color:#4E6862;margin:4px 0 14px}.row{display:flex;gap:22px;margin-bottom:26px}.col{width:340px}.col h2{font-size:14px;margin-bottom:6px}
+.ph{width:340px;height:520px;border:2px solid #BCDCD4;border-radius:22px;overflow:hidden;background:#EDF7F5;position:relative}
+.bar{background:#0F6B5E;color:#fff;height:56px;display:flex;align-items:center;padding:0 10px;gap:8px;font-weight:700;font-size:18px}
+.c{background:#fff;border:1px solid #BCDCD4;border-radius:12px;padding:14px;margin:10px 12px;font-size:14px}.chip{background:#D2ECE6;color:#0B4F45;font-size:12px;padding:1px 6px;border-radius:6px;margin-left:4px;font-weight:400}
+.g{font-size:12px;color:#4E6862}.btn{border-radius:12px;height:52px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+.dim{position:absolute;inset:0;background:rgba(13,36,32,.45)}
+.dlg{position:absolute;left:12px;right:12px;bottom:14px;background:#fff;border-radius:12px;padding:18px;border:2px solid #C2255C}
+.dlg h3{font-size:18px;margin-bottom:6px}.dlg p{font-size:14px;line-height:21px;color:#34504A;margin-bottom:10px}.dlg .btn{margin-top:8px}
+.pri{background:#0F6B5E;color:#fff}.sec{background:#D2ECE6;color:#0B4F45}.dan{background:#B42318;color:#fff}.ln{background:#fff;color:#B42318;border:1px solid #B42318}.ln2{background:#fff;color:#4E6862;border:1px solid #BCDCD4}
+.acts{display:grid;gap:8px;margin:0 12px}.two{grid-template-columns:1fr 1fr}
+.n{position:absolute;width:26px;height:26px;border-radius:50%;background:#C2255C;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;z-index:3}
+.mk{outline:2px solid #C2255C;outline-offset:2px}.leg{margin-top:8px;font-size:13px;line-height:1.55}.leg i{font-style:normal;display:inline-flex;width:18px;height:18px;border-radius:50%;background:#C2255C;color:#fff;font-size:11px;align-items:center;justify-content:center;margin-right:5px}
+.tab{display:grid;grid-template-columns:1fr 1fr;background:#fff;border-bottom:1px solid #BCDCD4}.tab div{height:48px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.sm{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:700}
+.cb{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #D2ECE6}.cb .b{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:76px;padding:0 14px;border-radius:8px;font-weight:700;font-size:14px}
+</style>
+<h1>쪽지 삭제 · 보내기 취소 — 받은 / 보낸 쪽지별 버튼 시안</h1><p class="s">자홍색 테두리 = 새로 생기거나 바뀌는 곳. <b>버튼은 모두 카드 안, 오른쪽 정렬.</b> 받은 쪽지 = 목록 · 삭제 · 답장 / 보낸 쪽지 = 목록 · 삭제 (+ 단체쪽지만 보내기 취소). 삭제는 항상 내 쪽지함에서만.</p>
+<div class="row">
+<div class="col"><h2>① 받은 쪽지 읽기</h2><div class="ph"><div class="bar">‹ 쪽지</div>
+<div class="c"><div class="g" style="font-weight:700;color:#34504A;font-size:14px">보낸 사람</div><b style="font-size:16px">김은혜</b><span class="chip">교사</span><div class="g">11월 29일 오전 9:12</div><div style="font-size:16px;line-height:26px;margin-top:8px">이번 주 암송 잘했어!</div>
+<div class="cb mk"><span class="b sec">목록</span><span class="b ln">삭제</span><span class="b pri">답장</span></div></div>
+<div class="n" style="left:300px;top:236px">1</div></div>
+<div class="leg"><i>1</i>받은 쪽지: 버튼은 <b>카드 안 맨 아래, 오른쪽 정렬</b>(44px). 목록 · 삭제 · 답장. 지금의 밑줄 「나만 삭제」를 버튼 「삭제」로</div></div>
+
+<div class="col"><h2>② 보낸 개인쪽지 읽기</h2><div class="ph"><div class="bar">‹ 쪽지</div>
+<div class="c"><div class="g" style="font-weight:700;color:#34504A;font-size:14px">받는 사람</div><b style="font-size:16px">박민지</b><span class="chip">학생</span><div class="g">12월 1일 오전 10:05</div><div style="font-size:16px;line-height:26px;margin-top:8px">민지야 안녕!</div><div class="g" style="margin-top:8px;font-size:13px">아직 읽지 않았어요.</div>
+<div class="cb mk"><span class="b sec">목록</span><span class="b ln">삭제</span></div></div>
+<div class="n" style="left:300px;top:268px">2</div></div>
+<div class="leg"><i>2</i>보낸 개인쪽지: 카드 안 오른쪽 정렬 <b>목록 · 삭제</b>(취소 없음). 내 보낸 쪽지함에서만 지워지고 받은 사람 쪽지함에는 남아요</div></div>
+
+<div class="col"><h2>③ 보낸 단체쪽지 읽기</h2><div class="ph"><div class="bar">‹ 쪽지</div>
+<div class="c"><div class="g" style="font-weight:700;color:#34504A;font-size:14px">받는 사람</div><b style="font-size:16px">유년부</b><span class="chip">단체쪽지</span><div class="g">12월 1일 오전 9:12</div><div style="font-size:16px;line-height:26px;margin-top:8px">이번 주일 성탄 발표회 연습이 있어요.</div>
+<div class="cb mk"><span class="b sec">목록</span><span class="b ln">삭제</span><span class="b dan">보내기 취소</span></div></div>
+<div class="n" style="left:300px;top:268px">3</div></div>
+<div class="leg"><i>3</i>보낸 단체쪽지: 카드 안 오른쪽 정렬 <b>목록 · 삭제 · 보내기 취소</b>(빨강 채움). 취소는 팝업 ⑥</div></div>
+</div>
+
+<div class="row">
+<div class="col"><h2>④ 보낸 쪽지함 목록</h2><div class="ph"><div class="bar">☰ 쪽지</div>
+<div class="tab"><div>받은 쪽지</div><div style="font-weight:700;border-bottom:2px solid #0F6B5E">보낸 쪽지</div></div>
+<div class="c"><b>박민지</b><span class="chip">학생</span><span class="g" style="float:right">안 읽음</span><div class="g" style="margin:6px 0 8px;font-size:14px">민지야 안녕!</div><div class="cb mk" style="margin-top:10px;padding-top:10px"><span class="b ln">삭제</span></div></div>
+<div class="c"><b>유년부</b><span class="chip">단체쪽지</span><div class="g" style="margin:6px 0 8px;font-size:14px">이번 주일 성탄 발표회 연습이 있어요.</div><div style="height:6px;background:#D2ECE6;border-radius:9px"><div style="width:40%;height:6px;background:#0F6B5E;border-radius:9px"></div></div><div class="g" style="margin:6px 0 8px">34명 중 14명 읽음 · 답장 1</div><div class="cb mk" style="margin-top:10px;padding-top:10px"><span class="b ln">삭제</span><span class="b dan">보내기 취소</span></div></div>
+<div class="n" style="left:300px;top:196px">5</div><div class="n" style="left:300px;top:404px">6</div></div>
+<div class="leg"><i>5</i>개인쪽지 카드: 안쪽 맨 아래 오른쪽 <b>삭제</b><br><i>6</i>단체쪽지 카드: 오른쪽 <b>삭제 · 보내기 취소</b>. 둘 다 팝업으로 물어요</div></div>
+
+<div class="col"><h2>⑤ 삭제 팝업 (받은 · 보낸 공통)</h2><div class="ph"><div class="bar">‹ 쪽지</div><div class="c"><b>김은혜</b><span class="chip">교사</span><div style="margin-top:8px;font-size:16px">이번 주 암송 잘했어!</div></div>
+<div class="dim"></div><div class="dlg"><div class="n" style="right:-10px;top:-14px">7</div><h3>이 쪽지를 삭제할까요?</h3><p>내 쪽지함에서만 지워져요. 상대 쪽지함에는 그대로 남아요.</p><div class="btn dan">삭제</div><div class="btn ln2">아니요</div></div>
+</div>
+<div class="leg"><i>7</i>삭제 확인 2칸: 삭제(빨강) / 아니요. 실수로 지우지 않게 한 번 물어요</div></div>
+
+<div class="col"><h2>⑥ 보내기 취소 팝업 (단체쪽지)</h2><div class="ph"><div class="bar">‹ 쪽지</div><div class="c"><b>유년부</b><span class="chip">단체쪽지</span><div style="margin-top:8px;font-size:16px">이번 주일 성탄 발표회…</div></div>
+<div class="dim"></div><div class="dlg"><div class="n" style="right:-10px;top:-14px">8</div><h3>이 단체쪽지를 취소할까요?</h3><p>모든 사람의 쪽지함에서 사라져요. 이미 온 답장은 남아요.<br><b>내 보낸 쪽지함에서도 지울까요?</b></p><div class="btn dan">취소하고 삭제도 하기</div><div class="btn sec">취소만 하기</div><div class="btn ln2">아니요</div></div>
+</div>
+<div class="leg"><i>8</i>3칸: 취소하고 삭제도 / 취소만(「보내기 취소함」으로 남음, 나중에 삭제 가능) / 아니요</div></div>
+</div>

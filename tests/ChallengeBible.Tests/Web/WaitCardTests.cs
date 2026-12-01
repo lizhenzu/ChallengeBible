@@ -50,6 +50,9 @@ public class WaitCardTests(WebApplicationFactory<Program> app) : IClassFixture<W
     [InlineData("다시 시도")]
     [InlineData("홈으로 돌아가기")]
     [InlineData("저장하고 있어요")]
+    [InlineData("쪽지를 보내고 있어요")]
+    [InlineData("쪽지를 지우고 있어요")]
+    [InlineData("보내기를 취소하고 있어요")]
     public async Task Script_has_message(string message)
     {
         var js = await Client().GetStringAsync("/js/wait.js");

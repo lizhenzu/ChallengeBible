@@ -1,0 +1,240 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1200,
+      "h": 860,
+      "title": "A안 「맑은 민트」",
+      "page": "theme"
+    },
+    {
+      "file": "ThemeB.dc.html",
+      "x": 0,
+      "y": 980,
+      "w": 1200,
+      "h": 860,
+      "title": "B안 「포근한 세이지」",
+      "page": "theme"
+    },
+    {
+      "file": "ThemeC.dc.html",
+      "x": 0,
+      "y": 1960,
+      "w": 1200,
+      "h": 860,
+      "title": "C안 「또렷한 청록」",
+      "page": "theme"
+    },
+    {
+      "file": "P1.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1640,
+      "h": 880,
+      "title": "① 쪽지함 — 휴대폰",
+      "page": "phone"
+    },
+    {
+      "file": "D1.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 1660,
+      "title": "① 쪽지함 — 컴퓨터",
+      "page": "desktop"
+    },
+    {
+      "file": "S1Inbox.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 720,
+      "title": "S1Inbox",
+      "page": "parts"
+    },
+    {
+      "file": "P2.dc.html",
+      "x": 0,
+      "y": 1000,
+      "w": 2840,
+      "h": 880,
+      "title": "② 쓰기 — 받는 사람 고르기 — 휴대폰",
+      "page": "phone"
+    },
+    {
+      "file": "D2.dc.html",
+      "x": 0,
+      "y": 1780,
+      "w": 1280,
+      "h": 2450,
+      "title": "② 쓰기 — 받는 사람 고르기 — 컴퓨터",
+      "page": "desktop"
+    },
+    {
+      "file": "S2Pick.dc.html",
+      "x": 440,
+      "y": 0,
+      "w": 360,
+      "h": 720,
+      "title": "S2Pick",
+      "page": "parts"
+    },
+    {
+      "file": "P3.dc.html",
+      "x": 0,
+      "y": 2000,
+      "w": 1640,
+      "h": 880,
+      "title": "③ 쓰기 — 받는 사람 고른 뒤 — 휴대폰",
+      "page": "phone"
+    },
+    {
+      "file": "D3.dc.html",
+      "x": 0,
+      "y": 4350,
+      "w": 1280,
+      "h": 1660,
+      "title": "③ 쓰기 — 받는 사람 고른 뒤 — 컴퓨터",
+      "page": "desktop"
+    },
+    {
+      "file": "P4.dc.html",
+      "x": 0,
+      "y": 3000,
+      "w": 2440,
+      "h": 880,
+      "title": "④ 쓰기 — 단체쪽지 (교사 · 관리자만) — 휴대폰",
+      "page": "phone"
+    },
+    {
+      "file": "D4.dc.html",
+      "x": 0,
+      "y": 6130,
+      "w": 1280,
+      "h": 2450,
+      "title": "④ 쓰기 — 단체쪽지 (교사 · 관리자만) — 컴퓨터",
+      "page": "desktop"
+    },
+    {
+      "file": "S3Write.dc.html",
+      "x": 880,
+      "y": 0,
+      "w": 360,
+      "h": 720,
+      "title": "S3Write",
+      "page": "parts"
+    },
+    {
+      "file": "S4Group.dc.html",
+      "x": 1320,
+      "y": 0,
+      "w": 360,
+      "h": 720,
+      "title": "S4Group",
+      "page": "parts"
+    },
+    {
+      "file": "P5.dc.html",
+      "x": 0,
+      "y": 4000,
+      "w": 1640,
+      "h": 880,
+      "title": "⑤ 읽기 — 휴대폰",
+      "page": "phone"
+    },
+    {
+      "file": "D5.dc.html",
+      "x": 0,
+      "y": 8700,
+      "w": 1280,
+      "h": 1660,
+      "title": "⑤ 읽기 — 컴퓨터",
+      "page": "desktop"
+    },
+    {
+      "file": "P6.dc.html",
+      "x": 0,
+      "y": 5000,
+      "w": 2000,
+      "h": 1660,
+      "title": "⑥ 상태 — 휴대폰",
+      "page": "phone"
+    },
+    {
+      "file": "D6.dc.html",
+      "x": 0,
+      "y": 10480,
+      "w": 2520,
+      "h": 1660,
+      "title": "⑥ 상태 — 컴퓨터",
+      "page": "desktop"
+    },
+    {
+      "file": "S5Read.dc.html",
+      "x": 1760,
+      "y": 0,
+      "w": 360,
+      "h": 720,
+      "title": "S5Read",
+      "page": "parts"
+    },
+    {
+      "file": "S6States.dc.html",
+      "x": 2200,
+      "y": 0,
+      "w": 360,
+      "h": 720,
+      "title": "S6States",
+      "page": "parts"
+    },
+    {
+      "file": "Spec.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 2300,
+      "title": "값 표 · 임의로 정한 부분",
+      "page": "spec"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "t1",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 1200,
+      "text": "쪽지 화면 — 민트 테마 제안 3안 (C안 「또렷한 청록」으로 확정)",
+      "kind": "title1",
+      "page": "theme"
+    }
+  ],
+  "launch": {
+    "view": "canvas",
+    "page": "phone"
+  },
+  "pages": [
+    {
+      "id": "theme",
+      "name": "테마"
+    },
+    {
+      "id": "phone",
+      "name": "휴대폰"
+    },
+    {
+      "id": "desktop",
+      "name": "컴퓨터"
+    },
+    {
+      "id": "spec",
+      "name": "값 표 · 목록"
+    },
+    {
+      "id": "parts",
+      "name": "부품"
+    }
+  ]
+}

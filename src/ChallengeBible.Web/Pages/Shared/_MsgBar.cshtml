@@ -1,0 +1,18 @@
+@model (string Title, string? Back, string? ActionText, string? ActionHref)
+@* 쪽지 머리띠(2026-12-01 시안 C안): 높이 56 · 청록 #0F6B5E. 왼쪽 = 쪽지함은 ☰(홈으로), 나머지는 ‹(뒤로). 오른쪽 = 쓰기 버튼(쪽지함만). 주소에 부서가 있으면 그 부서 홈. *@
+@inject ChallengeBible.Web.Tenancy.TenantContext Ten
+@{
+    var home = Ten.Tenant is not null && Ten.IsApproved && !Ten.IsLobby ? $"/{Ten.Current.Slug}" : "/";
+}
+<header class="mt-bar"><div class="mt-bar-in">
+    @if (Model.Back is null)
+    {
+        <a class="mt-ib" href="@home" aria-label="홈으로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></a>
+    }
+    else
+    {
+        <a class="mt-ib" href="@Model.Back" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
+    }
+    <h1>@Model.Title</h1>
+    @if (Model.ActionText is not null) { <a class="mt-wb" href="@Model.ActionHref">@Model.ActionText</a> }
+</div></header>

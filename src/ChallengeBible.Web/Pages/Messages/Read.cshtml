@@ -1,39 +1,38 @@
-﻿@page "/messages/{id:long}"
+@page "/messages/{id:long}"
 @model ChallengeBible.Web.Pages.Messages.ReadModel
 @using ChallengeBible.Web.Services
+@* 쪽지 읽기(2026-12-01 시안 ⑤): 제목 「쪽지」 · 보낸 사람(이름 + 역할만) · 날짜 · 본문 16/26 · 「목록」 「답장」. 전화번호는 어디에도 없다. *@
 @{
     var r = Model.Row;
     var tz = TimeZoneInfo.FindSystemTimeZoneById("Asia/Seoul");
     var at = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(r.SentUtc, DateTimeKind.Utc), tz);
-    var av = r.System ? "알림" : r.Anonymous ? "익명" : r.Who == MessageService.PlatformName || (Model.Mine && r.Broadcast) ? "관리" : r.Who.Length > 1 ? r.Who[1..Math.Min(3, r.Who.Length)] : r.Who;
+    var role = r.Where is { } w0 && w0.Contains(" · ") ? w0[(w0.LastIndexOf(" · ") + 3)..] : null;
+    var list = "/messages" + (Model.Mine ? "?box=sent" : "");
 }
-@if (Model.HasDept) { <partial name="_GenTop" model="(Model.Tenant, Model.Title)" /> } else { <partial name="_Top" /> }   @* 2026-11-21 사용자: ☰ 메뉴 머리말(R-360) *@
-<link rel="stylesheet" href="~/css/messages.css" asp-append-version="true" />
-<main class="gut msg"><div class="wrap">
-    <a class="ms-back" href="/messages@(Model.Mine ? "?box=sent" : "")">← @(Model.Mine ? "보낸 쪽지" : "받은 쪽지")</a>
-    <article class="ms-view">
-        <div class="hd"><span class="av @(r.System || r.Anonymous || av == "관리" ? "sys" : null)">@av</span>
-            <b>@(Model.Mine ? (r.Broadcast ? $"받는 사람: {r.Target}" : $"받는 사람: {r.Who}") : r.Who)@if (r.Broadcast) { <span class="bc">단체</span> }</b>
-            <small>@(r.Broadcast && !Model.Mine ? $"{r.Target}에 보냄" : r.Where ?? (r.Anonymous ? "" : "")) @(r.Feedback ? (r.Anonymous ? "· 개선 · 익명" : "· 개선") : "") · @at.ToString("M월 d일 HH:mm")</small></div>
-        <div class="body">@r.Body</div>
-        @if (Model.Mine && !r.Broadcast) { <p class="ms-st">@(r.Read ? "상대가 읽었어요." : "아직 읽지 않았어요.")</p> }
-        @if (r.Anonymous && !Model.Mine) { <p class="ms-st">익명 쪽지라 답장할 수 없어요.</p> }
-        @if (r.Broadcast && Model.Mine && r.Canceled) { <p class="ms-gone">보내기를 취소했어요 · 모든 사람의 쪽지함에서 사라졌어요</p> }
-        @* 버튼은 오른쪽 정렬(2026-11-21 사용자, 확정 시안 쪽지읽기-취소): [지우기]는 "나만 삭제", 단체쪽지를 보낸 사람은 [보내기 취소]를 더한다 *@
-        <div class="ms-acts">
-            @if (!Model.Mine && r.ReplyTo is not null) { <a class="btn p" href="/messages/write?reply=@r.Id">답장</a> }
-            @if (Model.Mine && r.Broadcast && !r.Canceled) { <a class="btn x" href="/messages/@r.Id?ask=cancel">보내기 취소</a> }
-            <form method="post" action="/messages?handler=Delete" asp-antiforgery="true"><input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="box" value="@(Model.Mine ? "sent" : "in")" /><button type="submit" class="btn s">나만 삭제</button></form>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" />
+<link rel="stylesheet" href="~/css/msg-new.css" asp-append-version="true" />
+<div class="mtw">
+<partial name="_MsgBar" model='("쪽지", (string?)list, (string?)null, (string?)null)' />
+<main class="mt-main">
+    <article class="mt-card mt-view">
+        <p class="mt-lab" style="margin:0">@(Model.Mine ? "받는 사람" : "보낸 사람")</p>
+        <div class="mt-from"><b>@(Model.Mine ? (r.Broadcast ? r.Target : r.Who) : r.Who)</b>@if (r.Broadcast) { <span class="mt-chip">단체쪽지</span> } else if (role is not null) { <span class="mt-chip">@role</span> }</div>
+        <p class="mt-at">@at.ToString("M월 d일") @(at.Hour < 12 ? "오전" : "오후") @(at.Hour % 12 == 0 ? 12 : at.Hour % 12):@at.Minute.ToString("00")@(r.Feedback ? (r.Anonymous ? " · 개선 · 익명" : " · 개선") : "")</p>
+        <p class="mt-body">@r.Body</p>
+        @if (Model.Mine && !r.Broadcast) { <p class="mt-st">@(r.Read ? "상대가 읽었어요." : "아직 읽지 않았어요.")</p> }
+        @if (r.Anonymous && !Model.Mine) { <p class="mt-st">익명 쪽지라 답장할 수 없어요.</p> }
+        @if (Model.Mine && r.Canceled) { <p class="mt-st">보내기를 취소했어요 · 받는 사람 쪽지함에서 사라졌어요</p> }
+        <div class="mt-cb">
+            <a class="mt-b mt-sec" href="@list">목록</a>
+            <a class="mt-b mt-ln" href="/messages/@r.Id?ask=delete">나만 삭제</a>
+            @if (!Model.Mine && r.ReplyTo is not null) { <a class="mt-b mt-pri" href="/messages/write?reply=@r.Id">답장</a> }
+            @if (Model.Mine && r.CancelKind && r.Cancelable) { <a class="mt-b mt-dan" href="/messages/@r.Id?ask=cancel">보내기 취소</a> }
+            else if (Model.Mine && r.CancelKind && !r.Canceled) { <button type="button" class="mt-b mt-off" disabled>보내기 취소</button> }
         </div>
-        @if (Model.AskCancel)
-        {
-            <div class="ms-cf" role="alertdialog" aria-label="보내기 취소 확인">
-                <p>이 단체쪽지를 취소할까요?<br /><b>모든 사람의 쪽지함에서 사라져요.</b> 이미 온 답장은 남아요.</p>
-                <div class="r">
-                    <a class="btn s" href="/messages/@r.Id">아니요</a>
-                    <form method="post" action="/messages?handler=Cancel" asp-antiforgery="true"><input type="hidden" name="id" value="@r.Id" /><button type="submit" class="btn dd">취소하기</button></form>
-                </div>
-            </div>
-        }
+        @if (Model.Mine && r.CancelKind && !r.Canceled && !r.Cancelable) { <p class="mt-cap">상대가 이미 읽어서 보내기를 취소할 수 없어요.</p> }
+        <p class="mt-cap">@(Model.Mine ? "나만 삭제 = 내 쪽지함에서만 지워져요 · 보내기 취소 = 받는 사람 쪽지함에서도 사라져요" : "나만 삭제 = 내 쪽지함에서만 지워져요 · 보낸 사람 쪽지함에는 남아요")</p>
     </article>
-</div></main>
+</main>
+@if (Model.AskCancel) { <partial name="_MsgAsk" model='(r.Broadcast ? "cancel" : "cancel1", r.Id, "sent", $"/messages/{r.Id}")' /> }
+else if (Model.AskDelete) { <partial name="_MsgAsk" model='("delete", r.Id, Model.Mine ? "sent" : "in", $"/messages/{r.Id}")' /> }
+</div>

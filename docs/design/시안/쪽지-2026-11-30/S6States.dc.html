@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>⑥ 상태</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="position:relative;width:{{w}};height:720px;box-sizing:border-box;background:#EDF7F5;border:1px solid #BCDCD4;border-radius:{{rad}};overflow:hidden;font-family:'Noto Sans KR',sans-serif;color:#0D2420;display:flex;flex-direction:column">
+  <div style="height:56px;flex:none;background:#0F6B5E;display:flex;justify-content:center">
+    <div style="width:{{cw}};box-sizing:border-box;display:flex;align-items:center;gap:4px;padding:0 12px 0 6px">
+      <button aria-label="{{navLabel}}" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" aria-hidden="true"><path d="{{navPath}}"></path></svg></button>
+      <span style="flex:1;font-size:18px;font-weight:700;color:#FFFFFF;padding:2px 6px">{{title}}</span>
+      <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><button style="height:44px;padding:0 14px;border:0;border-radius:10px;background:#FFFFFF;color:#0F6B5E;font-family:inherit;font-size:14px;font-weight:700">{{writeLabel}}</button></sc-if>
+    </div>
+  </div>
+  <div style="flex:1;display:flex;justify-content:center;min-height:0">
+    <div style="position:relative;width:{{cw}};box-sizing:border-box;padding:{{pad}};display:flex;flex-direction:column;gap:14px">
+      <sc-if value="{{nums}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:11px;background:#C2255C;color:#FFFFFF;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:2">{{num}}</span></sc-if>
+
+      <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;margin:{{tabM}};background:#FFFFFF;border-bottom:1px solid #BCDCD4">
+          <button style="flex:1;height:48px;border:0;background:transparent;border-bottom:2px solid #0F6B5E;font-family:inherit;font-size:15px;font-weight:700;color:#0D2420">받은 쪽지</button>
+          <button style="flex:1;height:48px;border:0;background:transparent;border-bottom:2px solid transparent;font-family:inherit;font-size:15px;font-weight:500;color:#4E6862">보낸 쪽지</button>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;box-shadow:{{mk}};border-radius:12px">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#7FBFB0" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>
+          <div style="font-size:17px;font-weight:700;color:#0D2420">받은 쪽지가 없어요</div>
+          <div style="font-size:14px;line-height:21px;color:#4E6862;max-width:260px">{{emptySub}}</div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{notfound}}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;background:#FFFFFF;border:1px solid #BCDCD4;border-radius:12px;overflow:hidden">
+          <button style="flex:1;height:44px;border:0;background:#0F6B5E;color:#FFFFFF;font-family:inherit;font-size:15px;font-weight:700">이름 찾기</button>
+          <button style="flex:1;height:44px;border:0;background:#FFFFFF;color:#0B4F45;font-family:inherit;font-size:15px;font-weight:700">부서 명단</button>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;background:#FFFFFF;border:1px solid #BCDCD4;border-radius:12px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4E6862" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+          <input aria-label="이름" value="홍길" style="flex:1;border:0;outline:none;background:transparent;font-family:inherit;font-size:15px;color:#0D2420">
+        </label>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:28px 16px;background:#FFFFFF;border:1px solid #BCDCD4;border-radius:12px;text-align:center;box-shadow:{{mk}}">
+          <div style="font-size:16px;font-weight:700;color:#0D2420">「홍길」 이름을 찾지 못했어요</div>
+          <div style="font-size:14px;line-height:21px;color:#4E6862">모든 부서에서 찾았지만 없어요.<br>이름을 다시 확인해 주세요.</div>
+          <button style="height:44px;padding:0 16px;border:0;border-radius:10px;background:#D2ECE6;color:#0B4F45;font-family:inherit;font-size:14px;font-weight:700">부서 명단에서 고르기</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{blank}}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:14px;font-weight:700;color:#34504A">받는 사람</div>
+          <div style="display:flex;align-items:center;gap:8px;min-height:52px;padding:0 6px 0 14px;background:#FFFFFF;border:1px solid #BCDCD4;border-radius:12px">
+            <b style="font-size:15px;color:#0D2420">김은혜</b><span style="font-size:12px;padding:1px 6px;border-radius:6px;background:#D2ECE6;color:#0B4F45">교사</span>
+            <button style="margin-left:auto;height:44px;padding:0 12px;border:0;border-radius:10px;background:#D2ECE6;color:#0B4F45;font-family:inherit;font-size:14px;font-weight:500">바꾸기</button>
+          </div>
+        </div>
+        <label style="display:flex;flex-direction:column;gap:8px;box-shadow:{{mk}};border-radius:12px">
+          <span style="font-size:14px;font-weight:700;color:#34504A">내용</span>
+          <textarea aria-invalid="true" placeholder="하고 싶은 말을 써 주세요" style="height:200px;box-sizing:border-box;padding:14px;border:1px solid #B42318;outline:none;border-radius:12px;background:#FFFFFF;font-family:inherit;font-size:15px;line-height:24px;color:#0D2420;resize:none"></textarea>
+          <span style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#B42318;font-weight:500">내용을 써 주세요</span><span style="font-size:12px;color:#4E6862">0 / 500</span></span>
+        </label>
+        <button style="margin-top:auto;height:52px;border:0;border-radius:12px;background:#0F6B5E;color:#FFFFFF;font-family:inherit;font-size:16px;font-weight:700">보내기</button>
+      </sc-if>
+
+      <sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;box-shadow:{{mk}};border-radius:12px">
+          <span style="width:64px;height:64px;border-radius:32px;background:#1B7F3B;display:flex;align-items:center;justify-content:center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>
+          <div style="font-size:20px;font-weight:700;color:#0D2420">보냈어요</div>
+          <div style="font-size:15px;line-height:22px;color:#34504A">{{sentSub}}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px">
+          <a href="#" style="height:52px;border-radius:12px;background:#D2ECE6;color:#0B4F45;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none">쪽지함으로</a>
+          <a href="#" style="height:52px;border-radius:12px;background:#0F6B5E;color:#FFFFFF;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none">하나 더 보내기</a>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":"enum","options":["student","teacher"],"default":"student"},"view":{"editor":"enum","options":["clean","marks","nums"],"default":"marks"},"device":{"editor":"enum","options":["phone","desktop"],"default":"phone"},"st":{"editor":"enum","options":["empty","notfound","blank","sent"],"default":"empty"},"$preview":{"width":360,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props, t = (p.role ?? 'student') === 'teacher', v = p.view ?? 'marks', ph = (p.device ?? 'phone') === 'phone';
+    const st = p.st ?? 'empty', empty = st === 'empty';
+    return { empty, notfound: st === 'notfound', blank: st === 'blank', sent: st === 'sent',
+      nums: v === 'nums', mk: v === 'marks' ? '0 0 0 2px #C2255C' : 'none', num: { empty: '1', notfound: '2', blank: '3', sent: '4' }[st],
+      title: empty ? '쪽지' : (t ? '쪽지 쓰기' : '쪽지 보내기'),
+      navLabel: empty ? '메뉴' : '뒤로', navPath: empty ? 'M4 7h16M4 12h16M4 17h16' : 'M15 5l-7 7 7 7',
+      writeLabel: t ? '쪽지 쓰기' : '쪽지 보내기',
+      emptySub: t ? '「쪽지 쓰기」에서 개인쪽지나 단체쪽지를 보내 보세요.' : '선생님이나 친구에게 먼저 쪽지를 보내 보세요.',
+      sentSub: t ? '잠실 유년부 34명에게 단체쪽지를 보냈어요.' : '김은혜(교사)에게 쪽지를 보냈어요.',
+      w: ph ? '360px' : '1200px', cw: ph ? '100%' : '760px', pad: ph ? '12px' : '24px 0', rad: ph ? '24px' : '12px', tabM: ph ? '-12px -12px 0' : '-24px 0 0' };
+  }
+}
+</script>
+</body>
+</html>

@@ -6,6 +6,12 @@ namespace ChallengeBible.Web.Services;
 /// <summary>쪽지 받는 사람 찾기 결과: 이름 · 부서 · 역할만(아이디는 보내기에만 쓰고 화면에는 보이지 않는다, R-328).</summary>
 public sealed record MsgPerson(string UserName, string Name, string Where);
 
+/// <summary>
+/// 받는 사람 고르기 한 줄(쪽지 시안 2026-11-30 · ADR 0150): 이름 · 역할 · 부서 + 보는 사람에 따라 가린 전화번호 · 생일.
+/// 가림은 서버에서 하고 가린 값만 내려보낸다(R-376). Phone · Birthday 가 null 이면 화면에 쓰지 않는다.
+/// </summary>
+public sealed record MsgCard(string UserName, string Name, string Role, string? Dept, string? Phone, string? Birthday);
+
 /// <summary>쪽지함 한 줄.</summary>
 public sealed record MsgRow(long Id, string Kind, string Who, string? Where, string Body, DateTime SentUtc)
 {
@@ -23,11 +29,15 @@ public sealed record MsgRow(long Id, string Kind, string Who, string? Where, str
     public int Total { get; init; }
     public int Replies { get; init; }
     public bool Canceled { get; init; }
+    /// <summary>보내기 취소를 누를 수 있나: 단체쪽지는 읽음과 상관없이, 개인쪽지는 상대가 아직 안 읽었을 때만(R-378). 이미 취소했으면 아니다.</summary>
+    public bool Cancelable { get; init; }
+    /// <summary>보내기 취소 버튼을 보여 줄 종류(개인쪽지 · 단체쪽지). 개선 · 알림은 아니다.</summary>
+    public bool CancelKind => Broadcast || Kind == MessageKinds.Direct;
     /// <summary>답장 받을 사람(없으면 답장 불가 — 익명).</summary>
     public string? ReplyTo { get; init; }
 }
 
-public enum MsgError { None, Empty, TooLong, NoRecipient, NotFound, NotAllowed }
+public enum MsgError { None, Empty, TooLong, NoRecipient, NotFound, NotAllowed, AlreadyRead }
 
 /// <summary>
 /// 쪽지(ADR 0112, R-325 ~ R-328): 계정끼리 1:1 · 개선 · 불편 접수(superadmin, 익명 가능) · 플랫폼 관리자 전체 쪽지(한 줄 + 대상 + 열거나 지울 때만 생기는 받은 기록).
@@ -123,13 +133,13 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
             if (m.Kind == MessageKinds.Broadcast)
                 rows.Add(new MsgRow(m.Id, m.Kind, targets.GetValueOrDefault(m.Id) ?? "모든 사용자", null, m.Body, m.SentUtc)
                 {
-                    Target = targets.GetValueOrDefault(m.Id) ?? "모든 사용자", Canceled = m.CanceledUtc is not null, ReadCount = reads.GetValueOrDefault(m.Id),
+                    Target = targets.GetValueOrDefault(m.Id) ?? "모든 사용자", Canceled = m.CanceledUtc is not null, Cancelable = m.CanceledUtc is null, ReadCount = reads.GetValueOrDefault(m.Id),
                     Total = await AudienceAsync(ctx, m.Id, m.SenderUserName, ct), Replies = replies.GetValueOrDefault(m.Id),
                 });
             else
             {
                 var (name, where, _, _) = m.RecipientUserName is { } r && who.TryGetValue(r, out var w) ? w : ("(지운 계정)", null, null, null);
-                rows.Add(new MsgRow(m.Id, m.Kind, name, where, m.Body, m.SentUtc) { Read = m.ReadUtc is not null, ReplyTo = m.RecipientUserName });
+                rows.Add(new MsgRow(m.Id, m.Kind, name, where, m.Body, m.SentUtc) { Read = m.ReadUtc is not null, ReplyTo = m.RecipientUserName, Canceled = m.CanceledUtc is not null, Cancelable = m.Kind == MessageKinds.Direct && m.CanceledUtc is null && m.ReadUtc is null });
             }
         }
         return rows;
@@ -327,6 +337,17 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
         return list;
     }
 
+    /// <summary>플랫폼 관리자 단체쪽지 부서 목록(ADR 0150): 정식 부서 모두, 부서 순서, 받을 사람 수와 함께. 플랫폼 관리자가 아니면 빈 목록.</summary>
+    public async Task<List<(int Id, string Name, int Count)>> AllDeptsAsync(string actor, CancellationToken ct = default)
+    {
+        await using var ctx = systemDb.Create(actor);
+        if (!await AccountService.IsActivePlatformAdminAsync(ctx, actor, ct)) return [];
+        var list = new List<(int, string, int)>();
+        foreach (var t in (await ctx.Tenants.AsNoTracking().Where(t => !t.IsLobby && t.Status == TenantStatus.Active).Select(t => new { t.Id, t.Name }).ToListAsync(ct)).OrderBy(t => DeptOrder.Key(t.Name)))
+            list.Add((t.Id, ShortDept(t.Name, false), await AudienceCountAsync(ctx, [t.Id], actor, ct)));
+        return list;
+    }
+
     /// <summary>단체쪽지(R-359): 그 부서 사람 모두에게 한 줄(전체 쪽지와 같은 모양, 대상 = 그 부서). 그 부서의 교사 · 임원만. 받은 사람의 [답장]은 보낸 사람에게만.</summary>
     public async Task<MsgError> GroupAsync(string actor, int tenantId, string? body, CancellationToken ct = default)
     {
@@ -355,14 +376,23 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
         return (rows.FirstOrDefault(r => r.Id == last) ?? rows.OrderBy(r => DeptOrder.Key(r.Name)).First()).Slug;
     }
 
-    /// <summary>[보내기 취소](R-327 · R-359): 전체 쪽지 · 단체쪽지 — 플랫폼 관리자, 또는 보낸 사람 본인. 모두의 쪽지함에서 사라진다(이미 온 답장은 남는다).</summary>
+    /// <summary>
+    /// [보내기 취소](R-327 · R-359 · R-378): 단체쪽지는 읽음과 상관없이 — 플랫폼 관리자, 또는 보낸 사람 본인(이미 온 답장은 남는다).
+    /// 개인쪽지는 보낸 사람 본인만, 상대가 아직 안 읽었을 때만(읽었으면 AlreadyRead). 취소하면 받는 사람 쪽지함에서 사라진다.
+    /// </summary>
     public async Task<MsgError> CancelAsync(string actor, long id, CancellationToken ct = default)
     {
         await using var ctx = systemDb.Create(actor);
-        var m = await ctx.Messages.SingleOrDefaultAsync(x => x.Id == id && x.Kind == MessageKinds.Broadcast, ct);
+        var m = await ctx.Messages.SingleOrDefaultAsync(x => x.Id == id && (x.Kind == MessageKinds.Broadcast || x.Kind == MessageKinds.Direct), ct);
         if (m is null) return MsgError.NotFound;
+        if (m.Kind == MessageKinds.Direct)
+        {
+            if (m.SenderUserName != actor) return MsgError.NotAllowed;
+            if (m.CanceledUtc is not null) return MsgError.None;
+            if (m.ReadUtc is not null) return MsgError.AlreadyRead;
+        }
         // 플랫폼 관리자는 모든 전체 쪽지, 선생님은 내가 보낸 단체쪽지만(R-359)
-        if (m.SenderUserName != actor && !await AccountService.IsActivePlatformAdminAsync(ctx, actor, ct)) return MsgError.NotAllowed;
+        else if (m.SenderUserName != actor && !await AccountService.IsActivePlatformAdminAsync(ctx, actor, ct)) return MsgError.NotAllowed;
         m.CanceledUtc ??= Now;
         await ctx.SaveChangesAsync(ct);
         return MsgError.None;
@@ -400,6 +430,125 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
             .OfType<MsgPerson>().OrderBy(p => p.Name, StringComparer.Ordinal).ToList();
     }
 
+    /// <summary>자동 찾기 최소 글자 수(쪽지 시안 값 표: 이름 2글자 이상, R-377).</summary>
+    public const int FindMin = 2;
+    /// <summary>찾기 결과 최대 사람 수.</summary>
+    public const int FindMax = 30;
+
+    /// <summary>
+    /// 이름 찾기(R-377, 쪽지 시안 2026-11-30): 모든 부서의 모든 사용자에서 이름에 q 가 든 사람. 2글자 미만이면 빈 목록. 나는 빼고, 가나다순, 30명까지.
+    /// 전화번호 · 생일은 보는 사람에 따라 가린다(R-376).
+    /// </summary>
+    public async Task<List<MsgCard>> FindAsync(string viewer, string? q, CancellationToken ct = default)
+    {
+        var key = new string((q ?? "").Where(c => !char.IsWhiteSpace(c)).ToArray());
+        if (key.Length < FindMin) return [];
+        await using var ctx = systemDb.Create(viewer);
+        var hits = (await ctx.Users.AsNoTracking().Where(u => u.UserName != viewer).Select(u => new { u.UserName, u.LastName, u.FirstName }).ToListAsync(ct))
+            .Where(u => AppUser.FullName(u.LastName, u.FirstName).Replace(" ", "").Contains(key, StringComparison.Ordinal))
+            .Select(u => u.UserName!).ToList();
+        return (await CardsAsync(ctx, viewer, hits, null, ct)).Take(FindMax).ToList();
+    }
+
+    /// <summary>
+    /// 부서 명단(R-377): 그 부서 사람 모두, 가나다순. 플랫폼 관리자는 아무 부서, 나머지는 내가 속한 부서만(아니면 null). tenantId 가 없으면 내 첫 부서.
+    /// </summary>
+    public async Task<(int Id, string Name, List<MsgCard> People)?> RosterAsync(string viewer, int? tenantId, CancellationToken ct = default)
+    {
+        await using var ctx = systemDb.Create(viewer);
+        var v = await ViewerAsync(ctx, viewer, ct);
+        var depts = await ctx.Tenants.AsNoTracking().Where(t => !t.IsLobby && t.Status == TenantStatus.Active).Select(t => new { t.Id, t.Name }).ToListAsync(ct);
+        var allowed = v.Platform ? depts : depts.Where(d => v.Depts.ContainsKey(d.Id)).ToList();
+        var pick = tenantId is int tid ? allowed.FirstOrDefault(d => d.Id == tid) : allowed.OrderBy(d => DeptOrder.Key(d.Name)).FirstOrDefault();
+        if (pick is null) return null;
+        var names = await (from d in ctx.DeptRoles.IgnoreQueryFilters() join u in ctx.Users on d.UserId equals u.Id
+                           where d.TenantId == pick.Id && u.UserName != viewer select u.UserName!).Distinct().ToListAsync(ct);
+        return (pick.Id, ShortDept(pick.Name, false), await CardsAsync(ctx, viewer, names, pick.Id, ct));
+    }
+
+    /// <summary>명단 · 부서 고르기에 쓰는 부서들: 플랫폼 관리자는 모든 정식 부서, 나머지는 내가 속한 정식 부서.</summary>
+    public async Task<List<(int Id, string Name)>> RosterDeptsAsync(string viewer, CancellationToken ct = default)
+    {
+        await using var ctx = systemDb.Create(viewer);
+        var v = await ViewerAsync(ctx, viewer, ct);
+        return (await ctx.Tenants.AsNoTracking().Where(t => !t.IsLobby && t.Status == TenantStatus.Active).Select(t => new { t.Id, t.Name }).ToListAsync(ct))
+            .Where(d => v.Platform || v.Depts.ContainsKey(d.Id)).OrderBy(d => DeptOrder.Key(d.Name)).Select(d => (d.Id, ShortDept(d.Name, false))).ToList();
+    }
+
+    /// <summary>받는 사람 카드(쪽지 시안 ③): 이름 · 역할 · 부서만 — 전화번호 · 생일은 싣지 않는다(R-376).</summary>
+    public async Task<MsgCard?> PickedAsync(string viewer, string to, CancellationToken ct = default)
+    {
+        await using var ctx = systemDb.Create(viewer);
+        return (await CardsAsync(ctx, viewer, [to], null, ct)).FirstOrDefault() is { } c ? c with { Phone = null, Birthday = null } : null;
+    }
+
+    /// <summary>보는 사람: 플랫폼 관리자인가 + 속한 정식 부서(값 = 그 부서에서 교사 · 임원인가).</summary>
+    private static async Task<(bool Platform, Dictionary<int, bool> Depts)> ViewerAsync(AppDbContext ctx, string viewer, CancellationToken ct)
+    {
+        var platform = await AccountService.IsActivePlatformAdminAsync(ctx, viewer, ct);
+        var rows = await (from d in ctx.DeptRoles.IgnoreQueryFilters() join u in ctx.Users on d.UserId equals u.Id join t in ctx.Tenants on d.TenantId equals t.Id
+                          where u.UserName == viewer && !t.IsLobby select new { d.TenantId, d.RoleCode }).ToListAsync(ct);
+        var depts = rows.GroupBy(r => r.TenantId).ToDictionary(g => g.Key, g => g.Any(r => UserRole.KindOf(r.RoleCode) is UserRoleKind.Teacher or UserRoleKind.Officer));
+        return (platform, depts);
+    }
+
+    /// <summary>
+    /// 사람 조회 가림(R-376, 쪽지 시안 값 표 「사람 조회 — 보이는 정보」):
+    /// 플랫폼 관리자 → 모두 전체 번호 · 생일. 교사 · 임원 → 같은 부서 전체 번호 · 생일, 다른 부서 끝 4자리.
+    /// 학생 · 학부모 · 기타 → 같은 부서 끝 4자리 · 생일, 다른 부서 끝 4자리. 플랫폼 관리자 계정은 번호 · 생일을 싣지 않는다.
+    /// 보이는 부서는 같은 부서가 있으면 그 부서(forTenant 가 있으면 그 부서), 없으면 그 사람의 첫 정식 부서.
+    /// </summary>
+    private static async Task<List<MsgCard>> CardsAsync(AppDbContext ctx, string viewer, IReadOnlyCollection<string> names, int? forTenant, CancellationToken ct)
+    {
+        if (names.Count == 0) return [];
+        var v = await ViewerAsync(ctx, viewer, ct);
+        var users = await ctx.Users.AsNoTracking().Where(u => names.Contains(u.UserName!)).Select(u => new { u.Id, u.UserName, u.LastName, u.FirstName, u.PhoneNumber }).ToListAsync(ct);
+        var ids = users.Select(u => u.Id).ToList();
+        var admins = (await PlatformAdminNames(ctx).Where(n => names.Contains(n)).ToListAsync(ct)).ToHashSet();
+        var roles = await (from d in ctx.DeptRoles.IgnoreQueryFilters() join t in ctx.Tenants on d.TenantId equals t.Id
+                           where ids.Contains(d.UserId!) select new { d.UserId, d.TenantId, d.RoleCode, t.Name, t.IsLobby }).ToListAsync(ct);
+        var people = await ctx.People.IgnoreQueryFilters().AsNoTracking().Where(p => p.UserId != null && ids.Contains(p.UserId!) && p.LeftOn == null)
+            .Select(p => new { p.UserId, p.TenantId, p.Phone1, p.Phone2, p.BirthMonth, p.BirthDay }).ToListAsync(ct);
+        var settings = await ctx.UserSettings.AsNoTracking().Where(s => names.Contains(s.UserName)).Select(s => new { s.UserName, s.BirthMonth, s.BirthDay }).ToListAsync(ct);
+        var list = new List<MsgCard>();
+        foreach (var u in users)
+        {
+            var name = AppUser.FullName(u.LastName, u.FirstName);
+            if (admins.Contains(u.UserName!)) { list.Add(new MsgCard(u.UserName!, name, PlatformName, null, null, null)); continue; }
+            var mine = roles.Where(r => r.UserId == u.Id).ToList();
+            var r = mine.FirstOrDefault(x => x.TenantId == forTenant)
+                ?? mine.Where(x => !x.IsLobby && v.Depts.ContainsKey(x.TenantId)).OrderBy(x => DeptOrder.Key(x.Name)).FirstOrDefault()
+                ?? mine.Where(x => !x.IsLobby).OrderBy(x => DeptOrder.Key(x.Name)).FirstOrDefault()
+                ?? mine.FirstOrDefault();
+            var shared = r is { IsLobby: false } && v.Depts.ContainsKey(r.TenantId);
+            var full = v.Platform || (shared && v.Depts[r!.TenantId]);
+            var p = people.FirstOrDefault(x => x.UserId == u.Id && x.TenantId == r?.TenantId) ?? people.FirstOrDefault(x => x.UserId == u.Id);
+            var raw = p?.Phone1 ?? p?.Phone2 ?? u.PhoneNumber;
+            var s = settings.FirstOrDefault(x => x.UserName == u.UserName);
+            var bday = p?.BirthMonth is not null ? BirthText(p.BirthMonth, p.BirthDay) : BirthText(s?.BirthMonth, s?.BirthDay);
+            list.Add(new MsgCard(u.UserName!, name, r is null ? "소속 없음" : UserRole.LabelOf(UserRole.KindOf(r.RoleCode)), r is null ? null : ShortDept(r.Name, r.IsLobby),
+                full ? FullPhone(raw) : Last4(raw), full || shared ? bday : null));
+        }
+        return list.OrderBy(c => c.Name, StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>전체 번호 「010-2345-6789」(숫자만 골라 3-4-4 · 서울 2-4-4 · 3-3-4). 모양을 모르면 숫자만.</summary>
+    public static string? FullPhone(string? raw) => AccountService.PhoneDigits(raw) switch
+    {
+        null => null,
+        { Length: 11 } d => $"{d[..3]}-{d[3..7]}-{d[7..]}",
+        { Length: 10 } d when d.StartsWith("02") => $"{d[..2]}-{d[2..6]}-{d[6..]}",
+        { Length: 10 } d => $"{d[..3]}-{d[3..6]}-{d[6..]}",
+        { Length: 9 } d when d.StartsWith("02") => $"{d[..2]}-{d[2..5]}-{d[5..]}",
+        var d => d,
+    };
+
+    /// <summary>끝 4자리 「****-5678」. 숫자가 4개보다 적으면 싣지 않는다.</summary>
+    public static string? Last4(string? raw) => AccountService.PhoneDigits(raw) is { Length: >= 4 } d ? "****-" + d[^4..] : null;
+
+    /// <summary>생일 「3월 14일」(연도 없음).</summary>
+    public static string? BirthText(byte? m, byte? d) => m is >= 1 and <= 12 && d is >= 1 and <= 31 ? $"{m}월 {d}일" : null;
+
     /// <summary>받는 사람 한 명(답장 · 고른 뒤 표시).</summary>
     public async Task<MsgPerson?> PersonAsync(string userName, string to, CancellationToken ct = default)
     {
@@ -415,6 +564,7 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
         MsgError.NoRecipient => "받는 사람을 골라 주세요.",
         MsgError.NotFound => "쪽지를 찾을 수 없어요.",
         MsgError.NotAllowed => "플랫폼 관리자만 할 수 있어요.",
+        MsgError.AlreadyRead => "상대가 이미 읽어서 보내기를 취소할 수 없어요.",
         _ => "",
     };
 }

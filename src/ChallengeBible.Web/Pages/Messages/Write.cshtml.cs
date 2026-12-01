@@ -1,86 +1,148 @@
-﻿using ChallengeBible.Infrastructure.Data;
-using ChallengeBible.Web.Auth;
+﻿using ChallengeBible.Web.Auth;
 using ChallengeBible.Web.Services;
 using ChallengeBible.Web.Tenancy;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
 
 namespace ChallengeBible.Web.Pages.Messages;
 
+/// <summary>받는 사람 목록 조각(이름 찾기 결과 · 부서 명단, 자동 찾기도 이 조각을 받아 끼운다).</summary>
+public sealed record MsgCardsVm(string Tab, string? Q, List<MsgCard> People, string? Dept = null, string? Href = null);
+
 /// <summary>
-/// `/messages/write` 단체쪽지(R-359, 2026-11-21): 교사 · 임원은 내 부서 전체에게, 학생 · 학부모는 답장만. 한 사람에게는 인명 검색의 [쪽지](R-358).
-/// 플랫폼 관리자는 받는 사람을 [한 사람 · 모든 사용자 · 부서]로 — 전체 쪽지는 한 줄(R-327).
+/// `/messages/write` 쪽지 쓰기(ADR 0150, 쪽지 시안 2026-11-30 ② ③ ④ ⑥).
+/// 개인쪽지: 모든 역할이 부서 상관없이 아무에게나(이름 찾기 · 부서 명단, R-377). 단체쪽지: 교사 · 부서 관리자는 내 부서 전체(R-359),
+/// 플랫폼 관리자는 체크한 부서에만. 학생 · 학부모 화면에는 단체쪽지가 없다. 답장은 받은 쪽지를 보낸 사람에게만.
 /// </summary>
 [Authorize]
-public class WriteModel(MessageService messages, ISystemDb systemDb, TenantResolver resolver, TenantContext tenant) : PageModel, ITitled
+public class WriteModel(MessageService messages, TenantResolver resolver, TenantContext tenant) : PageModel, ITitled
 {
-    /// <summary>부서가 있으면 ☰ 메뉴판 머리말(R-360).</summary>
     public bool HasDept { get; private set; }
     public TenantContext Tenant => tenant;
-    public string Title => "단체쪽지";
+    /// <summary>교사 · 관리자 「쪽지 쓰기」, 학생 · 학부모 「쪽지 보내기」.</summary>
+    public string Title => CanGroup ? "쪽지 쓰기" : "쪽지 보내기";
+
     [BindProperty(SupportsGet = true)] public string? Q { get; set; }
     [BindProperty(SupportsGet = true)] public long? Reply { get; set; }
-    [BindProperty] public string? To { get; set; }
+    [BindProperty(SupportsGet = true)] public string? To { get; set; }
     [BindProperty] public string? Body { get; set; }
+    /// <summary>one = 개인쪽지 · group = 단체쪽지.</summary>
     [BindProperty(SupportsGet = true)] public string Mode { get; set; } = "one";
+    /// <summary>find = 이름 찾기 · list = 부서 명단.</summary>
+    [BindProperty(SupportsGet = true)] public string Tab { get; set; } = "find";
+    /// <summary>부서 명단의 부서(플랫폼 관리자가 고른다).</summary>
+    [BindProperty(SupportsGet = true)] public int? Rd { get; set; }
+    [BindProperty(SupportsGet = true)] public bool Done { get; set; }
+    /// <summary>플랫폼 관리자 단체쪽지: 체크한 부서.</summary>
     [BindProperty] public List<int> Tids { get; set; } = [];
-    public List<MsgPerson> Found { get; private set; } = [];
-    public MsgPerson? Picked { get; private set; }
-    public string? Error { get; private set; }
-    public bool IsPlatformAdmin => User.IsPlatformAdmin();
-    public List<(int Id, string Name)> Depts { get; private set; } = [];
-    /// <summary>단체쪽지를 보낼 수 있는 부서(R-359) — 교사 · 임원인 부서. 비면 학생 · 학부모라 답장만.</summary>
-    public List<(int Id, string Name, int Count)> GroupDepts { get; private set; } = [];
-    /// <summary>단체쪽지를 보낼 부서(여럿이면 고른다).</summary>
+    /// <summary>교사 단체쪽지: 받는 부서.</summary>
     [BindProperty] public int? Tid { get; set; }
-    /// <summary>한 사람에게 처음 보내기는 플랫폼 관리자만 — 나머지는 인명 검색의 [쪽지](R-358 · R-359).</summary>
-    public bool CanPickOne => IsPlatformAdmin;
+
+    public bool IsPlatformAdmin => User.IsPlatformAdmin();
+    public bool CanGroup => IsPlatformAdmin || GroupDepts.Count > 0;
+    public List<(int Id, string Name, int Count)> GroupDepts { get; private set; } = [];
+    /// <summary>플랫폼 관리자 단체쪽지 부서 목록(받는 사람 수와 함께).</summary>
+    public List<(int Id, string Name, int Count)> AllDepts { get; private set; } = [];
+    public List<(int Id, string Name)> RosterDepts { get; private set; } = [];
+    public MsgCardsVm? List { get; private set; }
+    public MsgCard? Picked { get; private set; }
+    public string? Error { get; private set; }
+    /// <summary>오류 자리: body(내용 칸) · dept(부서 고르기) · to(받는 사람).</summary>
+    public string? ErrorAt { get; private set; }
+    public string? DoneText { get; private set; }
+    /// <summary>「보냈어요」 화면의 「○○에게 또 보내기」: 방금 보낸 개인쪽지의 받는 사람(단체쪽지면 비어 있다).</summary>
+    public string? DoneTo { get; private set; }
+    public string? DoneName { get; private set; }
     private string Me => User.UserName()!;
 
-    public async Task OnGetAsync(CancellationToken ct) => await LoadAsync(ct);
+    public async Task OnGetAsync(CancellationToken ct)
+    {
+        await LoadAsync(ct);
+        if (Done) { DoneText = TempData["MsgDone"] as string ?? "쪽지를 보냈어요."; DoneTo = TempData["MsgDoneTo"] as string; DoneName = TempData["MsgDoneName"] as string; }
+    }
 
     private async Task LoadAsync(CancellationToken ct)
     {
         HasDept = await MsgDept.UseAsync(HttpContext, messages, resolver, ct);
-        if (Reply is long rid && await messages.OpenAsync(Me, rid, ct) is { ReplyTo: { } rt }) To = rt;
-        if (To is not null) Picked = await messages.PersonAsync(Me, To, ct);
-        if (CanPickOne) Found = await messages.SearchAsync(Me, Q, ct);
-        if (!IsPlatformAdmin && Reply is null) { GroupDepts = await messages.GroupDeptsAsync(Me, ct); Tid ??= GroupDepts.FirstOrDefault().Id; }
-        if (IsPlatformAdmin)
+        if (!IsPlatformAdmin) GroupDepts = await messages.GroupDeptsAsync(Me, ct);
+        if (IsPlatformAdmin) AllDepts = await messages.AllDeptsAsync(Me, ct);
+        if (Reply is long rid && await messages.OpenAsync(Me, rid, ct) is { ReplyTo: { } rt }) { To = rt; Mode = "one"; }
+        else if (Reply is not null) Reply = null;
+        if (!CanGroup || Mode != "group") Mode = "one";
+        Tid ??= GroupDepts.FirstOrDefault().Id;
+        if (To is not null) Picked = await messages.PickedAsync(Me, To, ct);
+        if (Mode == "one" && Picked is null)
         {
-            await using var ctx = systemDb.Create(Me);
-            Depts = (await ctx.Tenants.AsNoTracking().Where(t => !t.IsLobby && t.Status == TenantStatus.Active).Select(t => new { t.Id, t.Name }).ToListAsync(ct))
-                .OrderBy(t => DeptOrder.Key(t.Name)).Select(t => (t.Id, MessageService.ShortDept(t.Name, false))).ToList();
+            RosterDepts = await messages.RosterDeptsAsync(Me, ct);
+            List = Tab == "list" ? await RosterVmAsync(ct) : new MsgCardsVm("find", Q, await messages.FindAsync(Me, Q, ct));
         }
-        else Mode = Reply is null ? "group" : "one";
     }
 
-    /// <summary>받는 사람 수(확정 시안 쪽지 ⑦ "124명에게 가요").</summary>
+    private async Task<MsgCardsVm> RosterVmAsync(CancellationToken ct) =>
+        await messages.RosterAsync(Me, Rd, ct) is { } r ? new MsgCardsVm("list", null, r.People, r.Name) : new MsgCardsVm("list", null, []);
+
+    /// <summary>자동 찾기(R-377): 결과 조각만. 가린 값만 실린다(R-376).</summary>
+    public async Task<IActionResult> OnGetFindAsync(string? q, CancellationToken ct) =>
+        Partial("_MsgCards", new MsgCardsVm("find", q, await messages.FindAsync(Me, q, ct)));
+
+    /// <summary>부서 명단 조각(플랫폼 관리자가 부서를 바꿀 때).</summary>
+    public async Task<IActionResult> OnGetRosterAsync(int? rd, CancellationToken ct)
+    {
+        Rd = rd;
+        return Partial("_MsgCards", await RosterVmAsync(ct));
+    }
+
+    /// <summary>플랫폼 관리자 단체쪽지: 체크한 부서에 가는 사람 수(「N개 부서 · M명에게 가요」).</summary>
     public async Task<IActionResult> OnGetCountAsync([FromQuery] List<int> tids, CancellationToken ct) =>
-        IsPlatformAdmin ? new JsonResult(new { n = await messages.AudienceCountAsync(Me, tids, ct) }) : Forbid();
+        IsPlatformAdmin ? new JsonResult(new { n = tids.Count == 0 ? 0 : await messages.AudienceCountAsync(Me, tids, ct) }) : Forbid();
+
+    /// <summary>목록에서 한 사람을 눌렀다: 받는 사람으로 고르고 내용 쓰기 화면으로(아이디는 주소에 안 나온다).</summary>
+    public async Task<IActionResult> OnPostPickAsync(string? pick, CancellationToken ct)
+    {
+        ModelState.Clear();
+        To = pick;
+        Mode = "one";
+        await LoadAsync(ct);
+        return Page();
+    }
 
     public async Task<IActionResult> OnPostAsync(CancellationToken ct)
     {
+        await LoadAsync(ct);
         MsgError e;
-        if (IsPlatformAdmin && Mode is "all" or "dept")
+        string done;
+        if (Mode == "group" && IsPlatformAdmin)
         {
-            if (Mode == "dept" && Tids.Count == 0) e = MsgError.NoRecipient;
-            else e = await messages.BroadcastAsync(Me, Mode == "all" ? [] : Tids, Body, ct);
+            var tids = Tids.Where(t => AllDepts.Any(d => d.Id == t)).Distinct().ToList();
+            if (tids.Count == 0) return Fail("부서를 하나 이상 골라 주세요", "dept");
+            e = await messages.BroadcastAsync(Me, tids, Body, ct);
+            done = $"{tids.Count}개 부서 {await messages.AudienceCountAsync(Me, tids, ct)}명에게 단체쪽지를 보냈어요.";
         }
-        else if (!IsPlatformAdmin && Reply is null)   // 단체쪽지(R-359): 교사 · 임원인 부서 전체에게
-            e = Tid is int tid ? await messages.GroupAsync(Me, tid, Body, ct) : MsgError.NotAllowed;
-        else if (!CanPickOne && Reply is long rid0 && await messages.OpenAsync(Me, rid0, ct) is { ReplyTo: { } back })
-            e = await messages.SendAsync(Me, back, Body, Reply, ct);   // 답장은 받은 쪽지를 보낸 사람에게만
-        else e = CanPickOne ? await messages.SendAsync(Me, To, Body, Reply, ct) : MsgError.NotAllowed;
+        else if (Mode == "group")
+        {
+            var g = GroupDepts.FirstOrDefault(d => d.Id == Tid);
+            e = g.Id == 0 ? MsgError.NotAllowed : await messages.GroupAsync(Me, g.Id, Body, ct);
+            done = $"{g.Name} {g.Count}명에게 단체쪽지를 보냈어요.";
+        }
+        else
+        {
+            if (Picked is null) return Fail("받는 사람을 골라 주세요", "to");
+            e = await messages.SendAsync(Me, Picked.UserName, Body, Reply, ct);
+            done = $"{Picked.Name}({Picked.Role})에게 쪽지를 보냈어요.";
+        }
         if (e == MsgError.None)
         {
-            TempData["Msg"] = "보냈어요.";
-            return Redirect("/messages?box=sent");
+            TempData["MsgDone"] = done;
+            if (Mode == "one" && Picked is not null) { TempData["MsgDoneTo"] = Picked.UserName; TempData["MsgDoneName"] = Picked.Name; }
+            return Redirect("/messages/write?done=true");
         }
-        Error = MessageService.Text(e);
-        await LoadAsync(ct);
+        return e is MsgError.Empty ? Fail("내용을 써 주세요", "body") : Fail(MessageService.Text(e).TrimEnd('.'), "body");
+    }
+
+    private PageResult Fail(string text, string at)
+    {
+        (Error, ErrorAt) = (text, at);
         return Page();
     }
 }
