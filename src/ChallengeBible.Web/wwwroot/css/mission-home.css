@@ -38,11 +38,8 @@ html:has(.mh) { scrollbar-width: none; -ms-overflow-style: none; overflow-x: hid
 .mh-note { margin: 12px 16px 0; padding: 12px 14px; border-radius: 5px; background: #fff; color: #3F665D; font-size: 13px; line-height: 1.55; }
 .mh-note.flat { margin: 10px 0 0; }
 
-/* 다른 날 카드(_DayCard) — 민트에 맞춰 */
-.mh .hDay { margin: 12px 16px 0; padding: 14px; border-radius: 5px; background: #FFF4E8; border: 0; color: #12302A; }
-.mh .hDay .t { color: #C2570C; }
-.mh .hDay p { margin: 6px 0 0; font-size: 13px; line-height: 1.55; }
-.mh .hDay .go { display: inline-flex; margin-top: 8px; font-size: 13px; font-weight: 700; color: #C2570C; }
+/* 다른 날 카드(_DayCard) — 모양은 site.css(시안 G), 여기서는 홈 바깥 여백만 */
+.mh .hDay { margin: 12px 16px 0; }
 
 /* 학부모 · 자녀 미션 보기 */
 .mh .mh-guard { margin: 12px 16px 0; background: #fff; border-radius: 5px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #12302A; }

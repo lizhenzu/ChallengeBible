@@ -21,8 +21,9 @@ public partial class MissionFlowTests
         Assert.DoesNotContain("아직 오지 않은 날", home);
 
         var future = await c.GetStringAsync("/jamsil-kids/word-mission?date=2027-01-07");
-        Assert.Contains("<b>1월 7일 목요일</b> 미션을 미리 보고 있어요. 오늘 이후의 미션은 <b>보기만 할 수 있고</b>, 그날이 되면 할 수 있어요.", future);   // 주황 카드 ①
+        Assert.Contains("<span class=\"sr\">1월 7일 목요일 </span>미션을 미리 보고 있어요. 오늘 이후의 미션은 <b>보기만 할 수 있고</b>, 그날이 되면 할 수 있어요.", future);   // 주황 카드 ①
         Assert.Contains("오늘이 아닌 날을 보고 있어요", future);
+        Assert.Contains("<div class=\"tile\" aria-hidden=\"true\"><i>1월</i><b>7</b><u>목요일</u></div>", future);   // 시안 G: 날짜 타일
         Assert.Contains("class=\"go\" href=\"/jamsil-kids/word-mission\">오늘 날짜로 이동", future);        // 큰 버튼(오른쪽 "오늘로" 링크는 없음)
         Assert.DoesNotContain(">오늘로<", future);
         Assert.DoesNotContain("class=\"hView\"", future);
@@ -46,7 +47,7 @@ public partial class MissionFlowTests
         var c = await Member("cheolsu", Roles.Participant);
         var html = await c.GetStringAsync($"/jamsil-kids/{page}?date=2027-01-07");
         Assert.Contains("오늘이 아닌 날을 보고 있어요", html);
-        Assert.Contains("<b>1월 7일 목요일</b> 미션을 미리 보고 있어요.", html);
+        Assert.Contains("<span class=\"sr\">1월 7일 목요일 </span>미션을 미리 보고 있어요.", html);
         Assert.Contains($"class=\"go\" href=\"/jamsil-kids/{page}\">오늘 날짜로 이동", html);
         Assert.DoesNotContain(">오늘로<", html);
         Assert.DoesNotContain("오늘 이후는 보기만 가능해요.", html);                                            // 카드와 같은 안내를 또 쓰지 않는다
@@ -60,12 +61,12 @@ public partial class MissionFlowTests
         ContentSeed.Word(_db, new DateOnly(2027, 1, 2));
         var c = await Member("cheolsu", Roles.Participant);
         var ok = await c.GetStringAsync("/jamsil-kids/word-mission?date=2027-01-04");                       // 어제 = 인정 기간 안
-        Assert.Contains("<b>1월 4일 월요일</b> 미션을 보고 있어요. 이 날의 미션은 <b>지금도 할 수 있어요</b>(오늘 포함 ", ok);
+        Assert.Contains("<span class=\"sr\">1월 4일 월요일 </span>미션을 보고 있어요. 이 날의 미션은 <b>지금도 할 수 있어요</b>(오늘 포함 ", ok);
         Assert.Contains("일 안의 날만 할 수 있어요).", ok);
         Assert.Contains("class=\"go\" href=\"/jamsil-kids/word-mission\">오늘 날짜로 이동", ok);
 
         var old = await c.GetStringAsync("/jamsil-kids/word-mission?date=2027-01-02");                      // 인정 기간 밖
-        Assert.Contains("<b>1월 2일 토요일</b> 미션을 보고 있어요. 지난 날의 미션은 <b>보기만 할 수 있어요</b>(오늘 포함 ", old);
+        Assert.Contains("<span class=\"sr\">1월 2일 토요일 </span>미션을 보고 있어요. 지난 날의 미션은 <b>보기만 할 수 있어요</b>(오늘 포함 ", old);
         Assert.DoesNotContain("미수행", old);                                                                 // 상태 글자는 뺐다 — 알약 없이 카드만 흐리게(2026-11-27 사용자)
         Assert.DoesNotContain("수행예정", old);
         Assert.Contains("class=\"mh-m off\"", old);

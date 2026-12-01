@@ -387,12 +387,18 @@ body:has(.qz) { background: #fff; color-scheme: light; }
 .hD b { color: var(--hBlue-tx, var(--hBlue)); font-weight: 800; }
 .hNote { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: #F4F6F9; font-size: 13px; color: var(--hDim2); }
 /* 오늘이 아닌 날을 볼 때: 눈에 띄는 주황 카드(확정 시안 미션홈-다른날카드) */
-.hDay { margin-top: 16px; padding: 16px 16px 14px; border-radius: 16px; background: #FFF4E0; border: 2px solid #F2B45A; color: #7A4A00; }
-.hDay .t { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; color: #7A4A00; }
-.hDay .t svg { flex: none; color: #b8500d; }
-.hDay p { margin: 8px 0 0; font-size: 14px; line-height: 1.65; color: #7A4A00; }
-.hDay p b { font-weight: 800; }
-.hDay .go { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border-radius: 12px; background: #B4690E; color: #fff; font-size: 15px; font-weight: 800; text-decoration: none; }
+.hDay { position: relative; overflow: hidden; margin-top: 16px; padding: 16px; border-radius: 12px; color: #fff; background: linear-gradient(135deg, #FF8A5B, #E8552B); box-shadow: 0 4px 12px rgba(232, 85, 43, .28); }   /* 시안 G(2026-12-01) */
+.hDay .deco { position: absolute; right: -18px; top: -18px; opacity: .14; pointer-events: none; }
+.hDay .row { position: relative; display: flex; gap: 14px; align-items: center; }
+.hDay .tile { flex: none; width: 72px; border-radius: 10px; background: #fff; color: #C2410C; text-align: center; overflow: hidden; }
+.hDay .tile i { display: block; background: #FFE1D3; font-style: normal; font-size: 12px; font-weight: 800; padding: 3px 0; }
+.hDay .tile b { display: block; font-size: 30px; line-height: 1.1; padding: 4px 0 0; }
+.hDay .tile u { display: block; text-decoration: none; font-size: 12px; font-weight: 700; padding-bottom: 6px; color: #9A5A3F; }
+.hDay .t { font-size: 16px; font-weight: 900; color: #fff; }
+.hDay p { margin: 5px 0 0; font-size: 13.5px; line-height: 1.55; color: #fff; }
+.hDay p b { font-weight: 900; border-bottom: 2px solid rgba(255, 255, 255, .6); }
+.hDay .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hDay .go { position: relative; margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 46px; border-radius: 8px; background: #fff; color: #C2410C; font-size: 15px; font-weight: 900; text-decoration: none; }
 
 .hSh { display: flex; justify-content: space-between; align-items: baseline; margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--hLine); font-size: 16px; font-weight: 800; color: var(--hInk); }
 .hSh.first { margin-top: 22px; }
