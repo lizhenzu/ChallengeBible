@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미션 홈 · 다른 날 카드 민트 3안</title>
+<style>
+/* 시안(2026-12-01): 오늘이 아닌 날 카드가 민트 화면에서 칙칙함(주황 큰 박스 + 버튼 글씨가 주황이라 안 보임) → 민트 톤에 맞추되 눈에 띄는 3안.
+   자홍 점선 테두리 = 바뀌는 곳(시안 표시용, 실제 화면엔 없음). */
+:root{--mint:#0D7A68;--mint-d:#095C4E;--mint-bg:#E3F3EE;--ink:#12302A;--sub:#3F665D;--amb:#C2570C;--amb-d:#9A4308;--amb-bg:#FFF3E2;--amb-ln:#F5C888;--mk:#C2255C}
+*{box-sizing:border-box}body{margin:0;background:#F2F7F6;font-family:'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;color:var(--ink);word-break:keep-all}
+.ph{width:412px;margin:0 auto;background:#F2F7F6;padding:0 16px 24px}
+.top{height:52px;margin:0 -16px;background:#fff;border-bottom:1px solid #E3EAE8;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:900;font-size:16px}
+.hero{margin-top:14px;background:#D6F1EA;border-radius:8px;padding:18px 18px 16px}
+.hero b{color:var(--mint-d);font-size:20px}.hero i{display:block;font-style:normal;font-size:14px;color:var(--sub);margin-top:4px}
+.hero h2{margin:14px 0 0;font-size:24px;line-height:1.35;display:flex;justify-content:space-between;align-items:flex-end}.hero h2 span{font-size:15px;color:var(--mint);font-weight:800}
+.mk{margin-top:14px;outline:2px dashed var(--mk);outline-offset:4px;border-radius:12px}
+.rec{margin-top:18px;background:#fff;border-radius:8px;padding:18px;font-weight:900;font-size:18px;height:120px}
+.tag{margin:12px 0 0;text-align:center;font-size:13px;font-weight:800;color:var(--mk)}
+svg{flex:none}
+/* 가안 A — 알림 카드 */
+.A{display:flex;gap:12px;background:var(--amb-bg);border-radius:10px;padding:16px 16px 14px;border-left:6px solid #F29A2E;box-shadow:0 2px 8px rgba(194,87,12,.12)}
+.A .ic{width:40px;height:40px;border-radius:50%;background:#fff;color:var(--amb);display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.A h3{margin:2px 0 0;font-size:17px;color:var(--amb-d)}.A p{margin:6px 0 0;font-size:14px;line-height:1.6}.A p b{color:var(--mint-d)}
+.A .go{margin-top:12px;display:flex;justify-content:center;align-items:center;gap:6px;min-height:46px;border-radius:8px;background:var(--mint);color:#fff;font-weight:800;font-size:15px}
+/* 가안 B — 날짜 강조 카드 */
+.B{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(13,122,104,.14)}
+.B .hd{display:flex;align-items:center;gap:8px;padding:10px 16px;background:linear-gradient(90deg,#F29A2E,#F7B955);color:#fff;font-weight:800;font-size:14px}
+.B .bd{padding:14px 16px 16px}.B .d{font-size:26px;font-weight:900;letter-spacing:-.5px}.B .d small{font-size:16px;color:var(--sub);font-weight:700;margin-left:4px}
+.B .chip{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;background:var(--mint-bg);color:var(--mint-d);font-weight:800;font-size:13px}
+.B p{margin:10px 0 0;font-size:13px;line-height:1.6;color:var(--sub)}
+.B .go{margin-top:12px;display:flex;justify-content:center;align-items:center;gap:6px;min-height:46px;border-radius:8px;background:#fff;border:2px solid var(--mint);color:var(--mint);font-weight:800;font-size:15px}
+/* 가안 C — 한 줄 배너 */
+.C{display:flex;align-items:center;gap:10px;background:var(--amb-bg);border:1.5px solid var(--amb-ln);border-radius:999px;padding:8px 8px 8px 14px}
+.C .ic{color:var(--amb)}.C .tx{flex:1;min-width:0;font-size:13px;line-height:1.4;font-weight:700}.C .tx b{color:var(--amb-d)}.C .tx span{display:block;font-weight:500;color:var(--sub);font-size:12px}
+.C .go{min-height:38px;padding:0 14px;border-radius:999px;background:var(--mint);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;gap:4px;white-space:nowrap}
+</style></head><body>
+<!-- ph 3개: id=a,b,c 를 각각 PNG 로 저장 -->
+<div class="ph" id="a"><div class="top"><span>☰ 성경미션</span><span>⌂ 홈으로</span></div>
+ <div class="hero"><b>도전!!! 성경미션</b><i>"거룩한 습관 만들기" 프로그램에 오심을 환영해요.</i><h2>성시빛님,<br>안녕하세요<span>12월 1일 (화)</span></h2></div>
+ <div class="mk"><section class="A"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+ <div><h3>오늘이 아닌 날을 보고 있어요</h3><p><b>12월 1일 화요일</b> 미션이에요. 이 날의 미션은 <b>지금도 할 수 있어요</b> (오늘 포함 3일 안의 날만).</p><a class="go">오늘 날짜로 이동 →</a></div></section></div>
+ <div class="rec">나의 기록</div><div class="tag">가안 A · 알림 카드 (연주황 + 왼쪽 띠, 버튼은 민트)</div></div>
+
+<div class="ph" id="b"><div class="top"><span>☰ 성경미션</span><span>⌂ 홈으로</span></div>
+ <div class="hero"><b>도전!!! 성경미션</b><i>"거룩한 습관 만들기" 프로그램에 오심을 환영해요.</i><h2>성시빛님,<br>안녕하세요<span>12월 1일 (화)</span></h2></div>
+ <div class="mk"><section class="B"><div class="hd"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>오늘이 아닌 날이에요</div>
+ <div class="bd"><div class="d">12월 1일<small>화요일 미션</small></div><span class="chip">✓ 지금도 할 수 있어요</span><p>오늘 포함 3일 안의 날만 할 수 있어요.</p><a class="go">오늘 날짜로 이동 →</a></div></section></div>
+ <div class="rec">나의 기록</div><div class="tag">가안 B · 날짜 강조 카드 (주황 머리띠 + 큰 날짜 + 상태 칩)</div></div>
+
+<div class="ph" id="c"><div class="top"><span>☰ 성경미션</span><span>⌂ 홈으로</span></div>
+ <div class="hero"><b>도전!!! 성경미션</b><i>"거룩한 습관 만들기" 프로그램에 오심을 환영해요.</i><h2>성시빛님,<br>안녕하세요<span>12월 1일 (화)</span></h2></div>
+ <div class="mk"><section class="C"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+ <div class="tx"><b>12월 1일(화)</b>을 보는 중<span>지금도 할 수 있어요</span></div><a class="go">오늘로 →</a></section></div>
+ <div class="rec">나의 기록</div><div class="tag">가안 C · 한 줄 배너 (공간 최소, 알약 모양)</div></div>
+</body></html>
