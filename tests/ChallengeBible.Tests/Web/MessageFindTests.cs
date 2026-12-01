@@ -147,4 +147,12 @@ public partial class MessageTests
         // 인원 안내 조각
         Assert.Contains("\"n\":2", (await sa.GetStringAsync($"/messages/write?handler=Count&tids={_kids.Id}")).Replace(" ", ""));
     }
+
+    [Fact]
+    public async Task 쪽지_화면은_머리띠_위에_흰_여백이_없다()
+    {
+        var css = await _app.CreateClient().GetStringAsync("/css/msg-new.css");
+        Assert.Contains("body:has(.mt) { background: #EDF7F5; padding-top: 0; }", css);   // 공용 body 위쪽 안전 여백을 없앤다
+        Assert.Contains(".mt-bar { background: var(--mt-pri); color: #fff; padding-top: env(safe-area-inset-top, 0px); }", css);   // 머리띠가 그 자리를 채운다
+    }
 }
