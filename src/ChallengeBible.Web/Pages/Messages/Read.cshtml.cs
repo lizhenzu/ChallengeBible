@@ -14,7 +14,7 @@ public class ReadModel(MessageService messages, TenantResolver resolver, TenantC
     /// <summary>부서가 있으면 ☰ 메뉴판 머리말(R-360).</summary>
     public bool HasDept { get; private set; }
     public TenantContext Tenant => tenant;
-    public string Title => "단체쪽지";
+    public string Title => "쪽지";
     public MsgRow Row { get; private set; } = null!;
     public bool Mine { get; private set; }
     /// <summary>[보내기 취소]를 눌렀을 때 한 번 더 묻는 상자(주소 ?ask=cancel — 스크립트 없이도 된다).</summary>

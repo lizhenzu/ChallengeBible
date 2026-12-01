@@ -1,0 +1,37 @@
+@model ChallengeBible.Web.Pages.Messages.MsgCardsVm
+@* 받는 사람 목록 조각(쪽지 시안 ② · ⑥): 이름 찾기 결과 / 부서 명단. 한 줄 = 이름 + 역할 / 부서 · 전화번호 · 생일(가린 값). 누르면 그 사람을 고른다(POST, 아이디는 주소에 안 나온다). *@
+@{
+    var find = Model.Tab == "find";
+    var q = (Model.Q ?? "").Trim();
+}
+@if (find && q.Replace(" ", "").Length < 2)
+{
+    <p class="mt-hint" data-mt-hint>2글자 이상 입력하면 2초 뒤 자동으로 찾아요</p>
+}
+else if (Model.People.Count == 0)
+{
+    <div class="mt-nf" role="status">
+        @if (find)
+        {
+            <b>「@q」 이름을 찾지 못했어요</b>
+            <p>모든 부서에서 찾았지만 없어요.<br />이름을 다시 확인해 주세요.</p>
+            <a class="mt-btn sec" href="/messages/write?Tab=list">부서 명단에서 고르기</a>
+        }
+        else { <b>명단이 비어 있어요</b> }
+    </div>
+}
+else
+{
+    <div class="mt-res">
+        @if (find) { <p class="mt-resn">「@q」 결과 @(Model.People.Count)명 · 모든 부서에서 찾았어요</p> }
+        else { <p class="mt-rost">@Model.Dept · @(Model.People.Count)명 (가나다순)</p> }
+        @foreach (var p in Model.People)
+        {
+            var line = string.Join(" · ", new[] { p.Dept, p.Phone, p.Birthday is { } b ? "생일 " + b : null }.Where(x => !string.IsNullOrEmpty(x)));
+            <button type="submit" class="mt-person" name="pick" value="@p.UserName" formaction="/messages/write?handler=Pick" formnovalidate>
+                <span class="mt-pbody"><span class="mt-p1">@p.Name <span class="mt-chip">@p.Role</span></span>@if (line.Length > 0) { <span class="mt-p2">@line</span> }</span>
+                <span class="mt-go">고르기</span>
+            </button>
+        }
+    </div>
+}

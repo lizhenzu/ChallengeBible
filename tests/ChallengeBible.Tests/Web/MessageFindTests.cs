@@ -1,3 +1,4 @@
+using System.Net;
 using ChallengeBible.Infrastructure.Data;
 using ChallengeBible.Tests.Support;
 using ChallengeBible.Web.Services;
@@ -82,5 +83,66 @@ public partial class MessageTests
         Assert.Equal(["박민지"], elem!.Value.People.Select(p => p.Name));   // 플랫폼 관리자는 아무 부서
         Assert.Equal(["유년부"], (await Svc(s => s.RosterDeptsAsync(_u["cheolsu"]))).Select(d => d.Name));
         Assert.Equal(2, (await Svc(s => s.RosterDeptsAsync("superadmin"))).Count);
+    }
+
+    [Fact]
+    public async Task R377_쓰기_화면은_학생도_개인쪽지_찾기_고르기_보내기_가린_값만_내려간다()
+    {
+        Cards();
+        var cs = await Login("cheolsu@example.com");
+        var page = await cs.GetStringAsync("/messages/write");
+        Assert.Contains("이름 찾기", page);
+        Assert.Contains("부서 명단", page);
+        Assert.Contains("2글자 이상 입력하면 2초 뒤 자동으로 찾아요", page);   // 1글자 안내
+        Assert.DoesNotContain("name=\"Body\"", page);   // 받는 사람을 고르기 전에는 내용 칸이 없다
+
+        // 이름 찾기(자동 검색이 부르는 조각): 다른 부서 사람은 끝 4자리만, 번호 전체 · 아이디는 없다
+        var found = System.Net.WebUtility.HtmlDecode(await cs.GetStringAsync("/messages/write?handler=Find&q=" + Uri.EscapeDataString("박민")));
+        Assert.Contains("「박민」 결과 1명 · 모든 부서에서 찾았어요", found);
+        Assert.Contains("초등부 · ****-1122", found);
+        Assert.DoesNotContain("010-3344-1122", found);
+        Assert.DoesNotContain("생일", found);
+        var none = await cs.GetStringAsync("/messages/write?handler=Find&q=" + Uri.EscapeDataString("홍길"));
+        Assert.Contains("모든 부서에서 찾았지만 없어요.", none);
+        Assert.Contains("부서 명단에서 고르기", none);
+
+        // 부서 명단: 내 부서만, 같은 부서 교사는 끝 4자리 · 생일
+        var roster = System.Net.WebUtility.HtmlDecode(await cs.GetStringAsync("/messages/write?Tab=list"));
+        Assert.Contains("유년부 · 1명 (가나다순)", roster);
+        Assert.Contains("유년부 · ****-6789 · 생일 3월 14일", roster);
+        Assert.DoesNotContain("박민지", roster);
+
+        // 고르기 → 이름 · 역할 · 부서만, 전화 · 생일 없음 → 보내기
+        var picked = System.Net.WebUtility.HtmlDecode(await (await Post(cs, "/messages/write", "/messages/write?handler=Pick", new() { ["pick"] = _u["minji"] })).Content.ReadAsStringAsync());
+        Assert.Contains("박민지", picked);
+        Assert.DoesNotContain("1122", picked);
+        Assert.Contains("name=\"Body\"", picked);
+        var empty = await Post(cs, "/messages/write", "/messages/write", new() { ["To"] = _u["minji"], ["Body"] = "  " });
+        Assert.Contains("내용을 써 주세요", await empty.Content.ReadAsStringAsync());   // ⑥ 내용 비어 있음
+        var ok = await Post(cs, "/messages/write", "/messages/write", new() { ["To"] = _u["minji"], ["Body"] = "안녕하세요" });
+        Assert.Equal(HttpStatusCode.Redirect, ok.StatusCode);
+        var done = System.Net.WebUtility.HtmlDecode(await cs.GetStringAsync("/messages/write?done=true"));
+        Assert.Contains("박민지(학생)에게 쪽지를 보냈어요.", done);   // ⑥ 보냈어요
+        Assert.Contains("하나 더 보내기", done);
+    }
+
+    [Fact]
+    public async Task R377_플랫폼_관리자_단체쪽지는_체크한_부서에만_하나도_안_고르면_보내지_않는다()
+    {
+        var sa = await Login("superadmin@example.com");
+        var g = System.Net.WebUtility.HtmlDecode(await sa.GetStringAsync("/messages/write?Mode=group"));
+        Assert.Contains("받는 부서 고르기", g);
+        Assert.Contains("체크한 부서에만 보내요", g);
+        Assert.Contains("전체 선택", g);
+        Assert.Contains("부서를 하나 이상 골라 주세요", g);
+        var bad = await Post(sa, "/messages/write?Mode=group", "/messages/write", new() { ["Mode"] = "group", ["Body"] = "아무에게도" });
+        Assert.NotEqual(HttpStatusCode.Redirect, bad.StatusCode);
+        using (var raw = InMemoryDb.Raw(_db)) Assert.Empty(raw.Messages);
+        var ok = await Post(sa, "/messages/write?Mode=group", "/messages/write", new() { ["Mode"] = "group", ["Body"] = "유년부에만", ["Tids"] = _kids.Id.ToString() });
+        Assert.Equal(HttpStatusCode.Redirect, ok.StatusCode);
+        using var raw2 = InMemoryDb.Raw(_db);
+        Assert.Equal(_kids.Id, raw2.MessageTargets.Single().TenantId);
+        // 인원 안내 조각
+        Assert.Contains("\"n\":2", (await sa.GetStringAsync($"/messages/write?handler=Count&tids={_kids.Id}")).Replace(" ", ""));
     }
 }

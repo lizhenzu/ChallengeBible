@@ -14,9 +14,9 @@ public class IndexModel(MessageService messages, TenantResolver resolver, Tenant
     /// <summary>부서가 있으면 ☰ 메뉴판 머리말(R-360).</summary>
     public bool HasDept { get; private set; }
     public TenantContext Tenant => tenant;
-    public string Title => "단체쪽지";
-    /// <summary>[단체쪽지 쓰기]는 교사 · 임원(보낼 부서가 있을 때) · 플랫폼 관리자만(R-359).</summary>
-    public bool CanWrite { get; private set; }
+    public string Title => "쪽지";
+    /// <summary>쓰기 버튼 글자(시안 2026-11-30): 교사 · 관리자 「쪽지 쓰기」, 학생 · 학부모 「쪽지 보내기」. 모두 쓸 수 있다(개인쪽지).</summary>
+    public string WriteText { get; private set; } = "쪽지 보내기";
     [BindProperty(SupportsGet = true)] public string Box { get; set; } = "in";
     [TempData] public string? Msg { get; set; }
     public List<MsgRow> Rows { get; private set; } = [];
@@ -29,7 +29,7 @@ public class IndexModel(MessageService messages, TenantResolver resolver, Tenant
         HasDept = await MsgDept.UseAsync(HttpContext, messages, resolver, ct);
         Box = Box == "sent" ? "sent" : "in";
         Unread = await messages.UnreadAsync(Me, ct);
-        CanWrite = IsPlatformAdmin || (await messages.GroupDeptsAsync(Me, ct)).Count > 0;
+        WriteText = IsPlatformAdmin || (await messages.GroupDeptsAsync(Me, ct)).Count > 0 ? "쪽지 쓰기" : "쪽지 보내기";
         Rows = Box == "sent" ? await messages.SentAsync(Me, ct) : await messages.InboxAsync(Me, ct);
     }
 
