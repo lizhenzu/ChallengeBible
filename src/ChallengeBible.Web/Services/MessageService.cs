@@ -7,7 +7,7 @@ namespace ChallengeBible.Web.Services;
 public sealed record MsgPerson(string UserName, string Name, string Where);
 
 /// <summary>
-/// 받는 사람 고르기 한 줄(쪽지 시안 2026-11-30 · ADR 0149): 이름 · 역할 · 부서 + 보는 사람에 따라 가린 전화번호 · 생일.
+/// 받는 사람 고르기 한 줄(쪽지 시안 2026-11-30 · ADR 0150): 이름 · 역할 · 부서 + 보는 사람에 따라 가린 전화번호 · 생일.
 /// 가림은 서버에서 하고 가린 값만 내려보낸다(R-376). Phone · Birthday 가 null 이면 화면에 쓰지 않는다.
 /// </summary>
 public sealed record MsgCard(string UserName, string Name, string Role, string? Dept, string? Phone, string? Birthday);
@@ -337,7 +337,7 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
         return list;
     }
 
-    /// <summary>플랫폼 관리자 단체쪽지 부서 목록(ADR 0149): 정식 부서 모두, 부서 순서, 받을 사람 수와 함께. 플랫폼 관리자가 아니면 빈 목록.</summary>
+    /// <summary>플랫폼 관리자 단체쪽지 부서 목록(ADR 0150): 정식 부서 모두, 부서 순서, 받을 사람 수와 함께. 플랫폼 관리자가 아니면 빈 목록.</summary>
     public async Task<List<(int Id, string Name, int Count)>> AllDeptsAsync(string actor, CancellationToken ct = default)
     {
         await using var ctx = systemDb.Create(actor);

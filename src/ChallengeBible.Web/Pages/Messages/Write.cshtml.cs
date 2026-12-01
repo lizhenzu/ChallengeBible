@@ -11,7 +11,7 @@ namespace ChallengeBible.Web.Pages.Messages;
 public sealed record MsgCardsVm(string Tab, string? Q, List<MsgCard> People, string? Dept = null, string? Href = null);
 
 /// <summary>
-/// `/messages/write` 쪽지 쓰기(ADR 0149, 쪽지 시안 2026-11-30 ② ③ ④ ⑥).
+/// `/messages/write` 쪽지 쓰기(ADR 0150, 쪽지 시안 2026-11-30 ② ③ ④ ⑥).
 /// 개인쪽지: 모든 역할이 부서 상관없이 아무에게나(이름 찾기 · 부서 명단, R-377). 단체쪽지: 교사 · 부서 관리자는 내 부서 전체(R-359),
 /// 플랫폼 관리자는 체크한 부서에만. 학생 · 학부모 화면에는 단체쪽지가 없다. 답장은 받은 쪽지를 보낸 사람에게만.
 /// </summary>

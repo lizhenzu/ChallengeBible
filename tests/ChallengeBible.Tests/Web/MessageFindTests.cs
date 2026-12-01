@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace ChallengeBible.Tests.Web;
 
 /// <summary>
-/// 쪽지 받는 사람 고르기(쪽지 시안 2026-11-30 · ADR 0149): R-376 사람 조회 가림(서버에서, 보는 사람 · 같은 부서에 따라),
+/// 쪽지 받는 사람 고르기(쪽지 시안 2026-11-30 · ADR 0150): R-376 사람 조회 가림(서버에서, 보는 사람 · 같은 부서에 따라),
 /// R-377 이름 찾기(2글자 이상 · 모든 부서) · 부서 명단(내 부서, 플랫폼 관리자는 아무 부서).
 /// </summary>
 public partial class MessageTests
