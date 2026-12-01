@@ -135,3 +135,20 @@ body:has(.mt) { background: #EDF7F5; }
 .mt-done .ck { width: 64px; height: 64px; border-radius: 50%; background: var(--mt-ok); color: #fff; display: flex; align-items: center; justify-content: center; }
 .mt-done b { font-size: 20px; font-weight: 700; }
 .mt-done p { margin: 0; font-size: 14px; color: var(--mt-t2); }
+
+/* 카드 안 버튼 줄(2026-12-01 시안 「카드 안 · 오른쪽 정렬」): 44px */
+.mt-cb { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--mt-sec); }
+.mt-b { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 76px; padding: 0 14px; border: 1px solid transparent; border-radius: 8px; font-size: 14px; font-weight: 700; background: var(--mt-card); font-family: inherit; }
+.mt-b.sec { background: var(--mt-sec); color: var(--mt-sec-tx); }
+.mt-b.pri { background: var(--mt-pri); color: #fff; }
+.mt-b.ln { color: var(--mt-err); border-color: var(--mt-err); }
+.mt-b.dan { background: var(--mt-err); color: #fff; }
+/* 확인 팝업 */
+.mt-ov { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+.mt-dim { position: absolute; inset: 0; background: rgba(13, 36, 32, .45); }
+.mt-dlg { position: relative; width: 100%; max-width: 560px; background: var(--mt-card); border-radius: 12px; padding: 18px; }
+.mt-dlg h2 { margin: 0 0 6px; font-size: 18px; font-weight: 700; }
+.mt-dlg p { margin: 0 0 10px; font-size: 14px; line-height: 21px; color: var(--mt-t2); }
+.mt-dlg form { display: grid; gap: 8px; }
+.mt-btn.dan { background: var(--mt-err); }
+.mt-btn.ghost { background: var(--mt-card); color: var(--mt-t3); border-color: var(--mt-line); }

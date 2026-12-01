@@ -20,6 +20,8 @@ public class ReadModel(MessageService messages, TenantResolver resolver, TenantC
     /// <summary>[보내기 취소]를 눌렀을 때 한 번 더 묻는 상자(주소 ?ask=cancel — 스크립트 없이도 된다).</summary>
     [FromQuery(Name = "ask")] public string? Ask { get; set; }
     public bool AskCancel => Ask == "cancel" && Mine && Row.Broadcast && !Row.Canceled;
+    /// <summary>[삭제]를 눌렀을 때 한 번 더 묻는 상자(?ask=delete). 내 쪽지함에서만 지워진다.</summary>
+    public bool AskDelete => Ask == "delete";
 
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken ct)
     {

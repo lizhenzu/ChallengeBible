@@ -116,7 +116,7 @@ public partial class MessageTests : IClassFixture<WebApplicationFactory<Program>
         Assert.Equal(HttpStatusCode.NotFound, (await (await Login("eunhye@example.com")).GetAsync($"/messages/{id}")).StatusCode);   // 남의 쪽지는 못 연다
 
         Assert.Equal(HttpStatusCode.Redirect, (await Post(mj, "/messages/write?reply=" + id, "/messages/write", new() { ["To"] = _u["cheolsu"], ["Reply"] = id.ToString(), ["Body"] = "철수 안녕~" })).StatusCode);
-        await Post(mj, $"/messages/{id}", "/messages?handler=Delete", new() { ["id"] = id.ToString(), ["box"] = "in" });
+        await Post(mj, $"/messages/{id}?ask=delete", "/messages?handler=Delete", new() { ["id"] = id.ToString(), ["box"] = "in" });
         Assert.DoesNotContain("민지야 안녕!", await mj.GetStringAsync("/messages"));
         Assert.Contains("민지야 안녕!", await cs.GetStringAsync("/messages?box=sent"));      // 상대 쪽지함에는 남는다
         Assert.Contains("철수 안녕~", await cs.GetStringAsync("/messages"));
@@ -259,7 +259,7 @@ public partial class MessageTests : IClassFixture<WebApplicationFactory<Program>
         using (var raw = InMemoryDb.Raw(_db)) Assert.Equal(_u["eunhye"], raw.Messages.Single(m => m.Body == "네 선생님!").RecipientUserName);   // To 를 바꿔도 보낸 사람에게
 
         // 보낸 선생님은 [보내기 취소]
-        await Post(t, "/messages?box=sent", "/messages?handler=Cancel", new() { ["id"] = id.ToString() });
+        await Post(t, $"/messages?box=sent&ask=cancel&aid={id}", "/messages?handler=Cancel", new() { ["id"] = id.ToString() });
         Assert.DoesNotContain("이번 주 예배는 9시예요", await cs.GetStringAsync("/messages"));
     }
 
@@ -364,26 +364,44 @@ public partial class MessageTests : IClassFixture<WebApplicationFactory<Program>
         Assert.Contains("class=\"mt-bar\"", mine);   // 청록 머리띠(2026-12-01 시안)
         Assert.Contains("<h1>쪽지</h1>", mine);   // 읽기 화면 제목 「쪽지」
         Assert.Contains(">목록</a>", mine);
-        Assert.Contains(">나만 삭제</button>", mine);
-        Assert.DoesNotContain(">지우기</button>", mine);
-        Assert.Contains($"href=\"/messages/{id}?ask=cancel\"", mine);   // [보내기 취소]
-        Assert.DoesNotContain("모든 사람의 쪽지함에서 사라져요", mine);   // 누르기 전에는 확인 상자가 없다
+        Assert.Contains($"href=\"/messages/{id}?ask=delete\">삭제</a>", mine);   // 카드 안 [삭제] 버튼(2026-12-01 시안)
+        Assert.DoesNotContain("나만 삭제", mine);
+        Assert.Contains($"href=\"/messages/{id}?ask=cancel\">보내기 취소</a>", mine);   // [보내기 취소]
+        Assert.DoesNotContain("내 보낸 쪽지함에서도 지울까요?", mine);   // 누르기 전에는 팝업이 없다
 
         var ask = await t.GetStringAsync($"/messages/{id}?ask=cancel");
         Assert.Contains("이 단체쪽지를 취소할까요?", ask);
-        Assert.Contains("모든 사람의 쪽지함에서 사라져요", ask);
+        Assert.Contains("취소하고 삭제도 하기", ask);
+        Assert.Contains("취소만 하기", ask);
+        var del = await t.GetStringAsync($"/messages/{id}?ask=delete");
+        Assert.Contains("이 쪽지를 삭제할까요?", del);
+        Assert.Contains("내 쪽지함에서만 지워져요", del);
 
-        var cs = await Login("cheolsu@example.com");   // 받은 학생: [답장] · [나만 삭제]만
+        var cs = await Login("cheolsu@example.com");   // 받은 학생: 목록 · 삭제 · 답장만(보내기 취소 없음)
         var got = await cs.GetStringAsync($"/messages/{id}");
-        Assert.Contains(">나만 삭제</button>", got);
-        Assert.DoesNotContain("ask=cancel", got);
-        Assert.DoesNotContain("이 단체쪽지를 취소할까요?", await cs.GetStringAsync($"/messages/{id}?ask=cancel"));   // 남의 쪽지는 취소 상자가 없다
+        Assert.Contains(">삭제</a>", got);
+        Assert.Contains(">답장</a>", got);
+        Assert.DoesNotContain("보내기 취소", got);
+        Assert.DoesNotContain("이 단체쪽지를 취소할까요?", await cs.GetStringAsync($"/messages/{id}?ask=cancel"));   // 남의 쪽지는 취소 팝업이 없다
+
+        // 보낸 쪽지함 목록에도 같은 버튼 · 팝업
+        var sent = await t.GetStringAsync("/messages?box=sent");
+        Assert.Contains($"ask=cancel&aid={id}\">보내기 취소</a>", sent.Replace("&amp;", "&"));
+        Assert.Contains("취소만 하기", (await t.GetStringAsync($"/messages?box=sent&ask=cancel&aid={id}")));
+        Assert.DoesNotContain("취소만 하기", await cs.GetStringAsync($"/messages?box=sent&ask=cancel&aid={id}"));
 
         await Post(t, $"/messages/{id}?ask=cancel", "/messages?handler=Cancel", new() { ["id"] = id.ToString() });
         var after = await t.GetStringAsync($"/messages/{id}");
         Assert.Contains("보내기를 취소했어요", after);
-        Assert.DoesNotContain("ask=cancel", after);   // 취소한 뒤에는 버튼이 없다
-        Assert.Contains(">나만 삭제</button>", after);
+        Assert.DoesNotContain("ask=cancel", after);   // 취소한 뒤에는 취소 버튼이 없다
+        Assert.Contains("?ask=delete", after);   // 삭제는 남아 있다
         Assert.DoesNotContain("취소할 단체쪽지", await cs.GetStringAsync("/messages"));
+
+        // 「취소하고 삭제도 하기」: 취소 + 내 보낸 쪽지함에서도 지움
+        await Post(t, "/messages/write", "/messages/write", new() { ["Mode"] = "group", ["Tid"] = _kids.Id.ToString(), ["Body"] = "둘 다 지울 단체쪽지" });
+        long id2; using (var raw = InMemoryDb.Raw(_db)) id2 = raw.Messages.Single(m => m.Body == "둘 다 지울 단체쪽지").Id;
+        await Post(t, $"/messages?box=sent&ask=cancel&aid={id2}", "/messages?handler=Cancel", new() { ["id"] = id2.ToString(), ["del"] = "true" });
+        using (var raw = InMemoryDb.Raw(_db)) { var m = raw.Messages.Single(x => x.Id == id2); Assert.True(m.CanceledUtc is not null && m.SenderDeleted); }
+        Assert.DoesNotContain("둘 다 지울 단체쪽지", await t.GetStringAsync("/messages?box=sent"));
     }
 }

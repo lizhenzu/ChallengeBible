@@ -48,18 +48,19 @@
                     </span>
                     <span class="mt-pv">@(r.Canceled ? $"{r.Body} · 보내기 취소함" : r.Body)</span>
                 </a>
+                @if (sent)
+                {
+                    <div class="mt-cb" style="margin:0 14px 14px">
+                        <a class="mt-b ln" href="/messages?box=sent&ask=delete&aid=@r.Id">삭제</a>
+                        @if (r.Broadcast && !r.Canceled) { <a class="mt-b dan" href="/messages?box=sent&ask=cancel&aid=@r.Id">보내기 취소</a> }
+                    </div>
+                }
                 @if (sent && r.Broadcast && !r.Canceled)
                 {
                     var pct = r.Total == 0 ? 0 : r.ReadCount * 100 / r.Total;
                     <div class="mt-bc">
                         <div class="bar" aria-hidden="true"><i style="width:@(pct)%"></i></div>
-                        <div class="cn"><span>@r.Total.ToString("N0")명 중 <b>@r.ReadCount.ToString("N0")명</b> 읽음 · 답장 @r.Replies</span>
-                            <details><summary>보내기 취소</summary>
-                                <form method="post" asp-page-handler="Cancel"><input type="hidden" name="id" value="@r.Id" />
-                                    <span>이 단체쪽지를 취소할까요? 모든 사람의 쪽지함에서 사라져요. 이미 온 답장은 남아요.</span><button type="submit" class="mt-btn sm" style="background:#B42318">취소하기</button>
-                                </form>
-                            </details>
-                        </div>
+                        <div class="cn"><span>@r.Total.ToString("N0")명 중 <b>@r.ReadCount.ToString("N0")명</b> 읽음 · 답장 @r.Replies</span></div>
                     </div>
                 }
             </li>
@@ -67,4 +68,5 @@
     </ul>
     }
 </main>
+@if (Model.AskRow is { } ar) { <partial name="_MsgAsk" model='(Model.Ask!, ar.Id, "sent", "/messages?box=sent")' /> }
 </div>

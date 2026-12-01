@@ -22,23 +22,14 @@
         @if (Model.Mine && !r.Broadcast) { <p class="mt-st">@(r.Read ? "상대가 읽었어요." : "아직 읽지 않았어요.")</p> }
         @if (r.Anonymous && !Model.Mine) { <p class="mt-st">익명 쪽지라 답장할 수 없어요.</p> }
         @if (r.Broadcast && Model.Mine && r.Canceled) { <p class="mt-st">보내기를 취소했어요 · 모든 사람의 쪽지함에서 사라졌어요</p> }
-    </article>
-    <div class="mt-acts">
-        <a class="mt-btn sec" href="@list">목록</a>
-        @if (!Model.Mine && r.ReplyTo is not null) { <a class="mt-btn" href="/messages/write?reply=@r.Id">답장</a> }
-        else if (Model.Mine && r.Broadcast && !r.Canceled) { <a class="mt-btn" style="background:#B42318" href="/messages/@r.Id?ask=cancel">보내기 취소</a> }
-        else { <span></span> }
-    </div>
-    <form method="post" action="/messages?handler=Delete" asp-antiforgery="true"><input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="box" value="@(Model.Mine ? "sent" : "in")" /><button type="submit" class="mt-del">나만 삭제</button></form>
-    @if (Model.AskCancel)
-    {
-        <div class="mt-cf" role="alertdialog" aria-label="보내기 취소 확인">
-            <p>이 단체쪽지를 취소할까요?<br /><b>모든 사람의 쪽지함에서 사라져요.</b> 이미 온 답장은 남아요.</p>
-            <div class="mt-two">
-                <a class="mt-btn sec" href="/messages/@r.Id">아니요</a>
-                <form method="post" action="/messages?handler=Cancel" asp-antiforgery="true"><input type="hidden" name="id" value="@r.Id" /><button type="submit" class="mt-btn" style="background:#B42318">취소하기</button></form>
-            </div>
+        <div class="mt-cb">
+            <a class="mt-b sec" href="@list">목록</a>
+            <a class="mt-b ln" href="/messages/@r.Id?ask=delete">삭제</a>
+            @if (!Model.Mine && r.ReplyTo is not null) { <a class="mt-b pri" href="/messages/write?reply=@r.Id">답장</a> }
+            @if (Model.Mine && r.Broadcast && !r.Canceled) { <a class="mt-b dan" href="/messages/@r.Id?ask=cancel">보내기 취소</a> }
         </div>
-    }
+    </article>
 </main>
+@if (Model.AskCancel) { <partial name="_MsgAsk" model='("cancel", r.Id, "sent", $"/messages/{r.Id}")' /> }
+else if (Model.AskDelete) { <partial name="_MsgAsk" model='("delete", r.Id, Model.Mine ? "sent" : "in", $"/messages/{r.Id}")' /> }
 </div>
