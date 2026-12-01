@@ -62,19 +62,38 @@ public class IndexModel(MessageService messages, TenantResolver resolver, Tenant
 
     private string Back(string? back, string fallback) => back is { Length: > 0 } b && Url.IsLocalUrl(b) && b.StartsWith("/messages", StringComparison.Ordinal) ? b : fallback;
 
+    /// <summary>
+    /// 대화 화면에서 눌렀다면 돌아갈 곳을 다시 잡는다: 대화 번호(= 가장 새 쪽지)가 방금 지운 쪽지일 수 있어 그대로 돌아가면 404 가 된다(2026-12-01 운영 오류).
+    /// 그 사람과의 대화가 아직 있으면 그 대화의 가장 새 쪽지로, 비었으면 쪽지함으로.
+    /// </summary>
+    private async Task<string> ConvBackAsync(string? back, string fallback, Func<Task> act, CancellationToken ct)
+    {
+        var target = Back(back, fallback);
+        var m = System.Text.RegularExpressions.Regex.Match(target, @"^/messages/c/(\d+)$");
+        var peer = m.Success && long.TryParse(m.Groups[1].Value, out var key) ? await messages.PeerAsync(Me, key, ct) : null;
+        await act();
+        if (!m.Success) return target;
+        var next = peer is null ? null : await messages.ConvKeyAsync(Me, peer.UserName, ct);
+        return next is long k ? $"/messages/c/{k}" : "/messages";
+    }
+
     public async Task<IActionResult> OnPostDeleteAsync(long id, string? box, string? back, CancellationToken ct)
     {
-        Msg = await messages.DeleteAsync(Me, id, ct) == MsgError.None ? "지웠어요. 내 쪽지함에서만 지워졌어요." : MessageService.Text(MsgError.NotFound);
-        return Redirect(Back(back, "/messages"));
+        var to = await ConvBackAsync(back, "/messages", async () =>
+            Msg = await messages.DeleteAsync(Me, id, ct) == MsgError.None ? "지웠어요. 내 쪽지함에서만 지워졌어요." : MessageService.Text(MsgError.NotFound), ct);
+        return Redirect(to);
     }
 
     /// <summary>보내기 취소(개인 · 단체쪽지). del 이면 내 쪽지함에서도 지운다(「취소하고 나도 삭제」).</summary>
     public async Task<IActionResult> OnPostCancelAsync(long id, bool del, string? back, CancellationToken ct)
     {
-        var e = await messages.CancelAsync(Me, id, ct);
-        if (e == MsgError.None && del) e = await messages.DeleteAsync(Me, id, ct);
-        Msg = e == MsgError.None ? "보내기를 취소했어요. 받는 사람 쪽지함에서 사라졌어요." + (del ? " 내 쪽지함에서도 지웠어요." : "") : MessageService.Text(e);
-        return Redirect(Back(back, "/messages"));
+        var to = await ConvBackAsync(back, "/messages", async () =>
+        {
+            var e = await messages.CancelAsync(Me, id, ct);
+            if (e == MsgError.None && del) e = await messages.DeleteAsync(Me, id, ct);
+            Msg = e == MsgError.None ? "보내기를 취소했어요. 받는 사람 쪽지함에서 사라졌어요." + (del ? " 내 쪽지함에서도 지웠어요." : "") : MessageService.Text(e);
+        }, ct);
+        return Redirect(to);
     }
 
     /// <summary>부서 홈 개선 · 불편 접수대(확정 시안 쪽지 ①): superadmin 에게. 익명이면 부서만.</summary>

@@ -1,3 +1,4 @@
+using System.Net;
 using ChallengeBible.Infrastructure.Data;
 using ChallengeBible.Tests.Support;
 using ChallengeBible.Web.Services;
@@ -95,5 +96,34 @@ public partial class MessageTests
         Assert.Equal(1, (await Svc(s => s.BoxCountsAsync(_u["cheolsu"]))).Group);
         var sent = await Svc(s => s.GroupBoxAsync(_u["eunhye"]));
         Assert.True(sent.Single().Mine);   // 보낸 단체쪽지도 같은 탭
+    }
+
+    [Fact]
+    public async Task R380_대화에서_가장_새_쪽지를_지워도_대화로_돌아간다_404가_나지_않는다()
+    {
+        var cs = await Login("cheolsu@example.com");
+        var first = await DmId(_u["cheolsu"], _u["minji"], "첫 쪽지");
+        var last = await DmId(_u["cheolsu"], _u["minji"], "마지막 쪽지");
+
+        // 「취소하고 나도 삭제」: 대화 번호(= 마지막 쪽지)가 지워져도 남은 첫 쪽지의 대화로 돌아간다
+        var r1 = await Post(cs, $"/messages/c/{last}?ask=cancel&mid={last}", "/messages?handler=Cancel", new() { ["id"] = last.ToString(), ["del"] = "true", ["back"] = $"/messages/c/{last}" });
+        Assert.Equal($"/messages/c/{first}", r1.Headers.Location!.OriginalString);
+        Assert.Equal(HttpStatusCode.OK, (await cs.GetAsync($"/messages/c/{first}")).StatusCode);
+
+        // 마지막 하나까지 지우면 쪽지함으로
+        var r2 = await Post(cs, $"/messages/c/{first}?ask=delete&mid={first}", "/messages?handler=Delete", new() { ["id"] = first.ToString(), ["box"] = "in", ["back"] = $"/messages/c/{first}" });
+        Assert.Equal("/messages", r2.Headers.Location!.OriginalString);
+
+        // 「나만 삭제」로 가장 새 쪽지만 지워도 마찬가지
+        var a = await DmId(_u["cheolsu"], _u["eunhye"], "선생님 하나");
+        var b = await DmId(_u["cheolsu"], _u["eunhye"], "선생님 둘");
+        var r3 = await Post(cs, $"/messages/c/{b}?ask=delete&mid={b}", "/messages?handler=Delete", new() { ["id"] = b.ToString(), ["box"] = "in", ["back"] = $"/messages/c/{b}" });
+        Assert.Equal($"/messages/c/{a}", r3.Headers.Location!.OriginalString);
+        Assert.Equal(HttpStatusCode.OK, (await cs.GetAsync($"/messages/c/{a}")).StatusCode);
+
+        // 대화 밖(알림 · 쪽지함)에서 누른 것은 원래 돌아갈 곳 그대로
+        var c = await DmId(_u["cheolsu"], _u["eunhye"], "셋");
+        var r4 = await Post(cs, $"/messages/c/{c}?ask=delete&mid={c}", "/messages?handler=Delete", new() { ["id"] = c.ToString(), ["box"] = "in", ["back"] = "/messages?f=unread" });
+        Assert.Equal("/messages?f=unread", r4.Headers.Location!.OriginalString);
     }
 }

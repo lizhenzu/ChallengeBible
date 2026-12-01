@@ -310,6 +310,15 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
         return (await CardsAsync(ctx, me, [other], null, ct)).FirstOrDefault() is { } c ? c with { Phone = null, Birthday = null } : null;
     }
 
+    /// <summary>그 사람과의 대화에서 지금 보이는 가장 새 쪽지 번호(없으면 null) — 쪽지를 지운 뒤 대화로 돌아갈 주소를 다시 잡을 때(R-380).</summary>
+    public async Task<long?> ConvKeyAsync(string me, string other, CancellationToken ct = default)
+    {
+        await using var ctx = systemDb.Create(me);
+        var ids = await ConvMessages(ctx, me).Where(m => (m.SenderUserName == me && m.RecipientUserName == other) || (m.SenderUserName == other && m.RecipientUserName == me))
+            .Select(m => (long?)m.Id).ToListAsync(ct);
+        return ids.Count == 0 ? null : ids.Max();
+    }
+
     /// <summary>알림(R-380): 나에게 온 자동 알림 · 개선 쪽지. 최근 순. markRead 면 연 것으로 친다(알림 모아 보기 화면).</summary>
     public async Task<List<MsgRow>> AlertsAsync(string me, bool markRead = false, CancellationToken ct = default)
     {
