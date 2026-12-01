@@ -245,4 +245,30 @@ public partial class MessageTests
             Assert.True(bad.Count == 0, $"{url}: 공용 이름과 겹칠 수 있는 클래스 {string.Join(", ", bad)}");
         }
     }
+
+    [Fact]
+    public async Task R379_3일_후는_누른_순간의_쪽지만_미루고_새_쪽지는_바로_알린다()
+    {
+        await Dm(_u["cheolsu"], _u["minji"], "미룬 쪽지");
+        long first; using (var raw = InMemoryDb.Raw(_db)) first = raw.Messages.Single().Id;
+        var mj = await Login("minji@example.com");
+        HttpRequestMessage Req(string cookie) { var r = new HttpRequestMessage(HttpMethod.Get, "/elem"); r.Headers.Add("Cookie", $"{MsgPopup.SnoozeCookie}={cookie}"); return r; }
+        var user = Uri.EscapeDataString(_u["minji"]);
+
+        // 미룬 쪽지뿐이면 기한까지 조용하다(오늘 = 2027-01-05, 3일 후 = 01-08)
+        Assert.DoesNotContain("data-mpop", await (await mj.SendAsync(Req($"{user}:2027-01-08:{first}"))).Content.ReadAsStringAsync());
+
+        // 그 뒤에 온 새 쪽지는 기한 안이어도 팝업으로 알린다
+        await Dm(_u["cheolsu"], _u["minji"], "미룬 뒤에 온 새 쪽지");
+        var fresh = await (await mj.SendAsync(Req($"{user}:2027-01-08:{first}"))).Content.ReadAsStringAsync();
+        Assert.Contains("data-mpop", fresh);
+        Assert.Contains("미룬 뒤에 온 새 쪽지", fresh);
+        Assert.Contains($"data-top=\"{first + 1}\"", fresh);   // 다시 미루면 이 번호까지 미룬다
+
+        // 번호가 없는 옛 쿠키는 기한까지 모두 끈다(호환)
+        await Dm(_u["cheolsu"], _u["minji"], "옛 쿠키 쪽지");
+        Assert.DoesNotContain("data-mpop", await (await mj.SendAsync(Req($"{user}:2027-01-08"))).Content.ReadAsStringAsync());
+        // 기한이 지났으면(2027-01-05 이전 날짜) 미루기는 끝난 것이다
+        Assert.Contains("data-mpop", await (await mj.SendAsync(Req($"{user}:2027-01-05:{first}"))).Content.ReadAsStringAsync());
+    }
 }
