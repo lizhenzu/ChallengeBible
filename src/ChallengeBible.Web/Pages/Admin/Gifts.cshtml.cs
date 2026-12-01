@@ -13,7 +13,7 @@ namespace ChallengeBible.Web.Pages.Admin;
 /// ③ 금액 · 점수(R-280 · R-283 · R-286 · R-288 · R-289) ④ 총비용 · 엑셀(확정 시안 선물-총비용, R-294). 부서 관리자만, 임시 부서는 없음.
 /// </summary>
 [TenantRoles(Roles.TenantAdmin)]
-public class GiftsModel(DeptGiftService gifts, GiftCatalogService catalog, GiftOrderService orders, TeamGiftService teamGifts, GiftCostService cost, BirthdayGiftService birthdays, NewcomerGiftService newcomers, ReadingGiftService readings, TenantContext tenant, CopyGiftService copies) : PageModel, ITitled
+public class GiftsModel(DeptGiftService gifts, GiftCatalogService catalog, GiftOrderService orders, TeamGiftService teamGifts, GiftCostService cost, BirthdayGiftService birthdays, NewcomerGiftService newcomers, ReadingGiftService readings, TenantContext tenant, CopyGiftService copies, RuleService ruleSet, TimeProvider time) : PageModel, ITitled
 {
     public string Title => Tab switch { "list" => "공통 상품", "ours" => "부서 상품", "money" => "금액 · 점수", "cost" => "총비용", _ => "선물 처리" };
 
@@ -52,6 +52,19 @@ public class GiftsModel(DeptGiftService gifts, GiftCatalogService catalog, GiftO
     public InvitePending? PickFor { get; private set; }
     public IReadOnlyList<InviteCandidate> Candidates { get; private set; } = [];
     public IReadOnlyList<GiftOrderRow> Orders { get; private set; } = [];
+    /// <summary>목록 선물의 이력(타임라인 · 링크 보냄 · 취소한 날).</summary>
+    public Dictionary<long, List<GiftLogRow>> Logs { get; private set; } = [];
+    public DateOnly Today { get; private set; }
+    public int NewcomerVisits { get; private set; }
+    public TimeZoneInfo Tz => TimeZoneInfo.FindSystemTimeZoneById(tenant.Current.TimeZoneId);
+    public IReadOnlyList<GiftLogRow> LogsOf(GiftOrderRow o) => Logs.GetValueOrDefault(o.Id) ?? [];
+    public bool LinkSent(GiftOrderRow o) => LogsOf(o).Any(l => l.Action == GiftActions.Link);
+    /// <summary>타임라인 단계(GiftTimeline, 할 일 화면과 같은 규칙).</summary>
+    public IReadOnlyList<TimelineStep> StepsOf(GiftOrderRow o) => GiftTimeline.Build(o.Kind, o.State, o.NoAccount, o.CreatedUtc, o.PickedUtc, LogsOf(o), time.GetUtcNow().UtcDateTime, TodoService.LateDays);
+    public DateOnly LocalDate(DateTime utc) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Tz));
+    /// <summary>도착한 건(?hit=, 챙길 아이에서 왔어요).</summary>
+    public GiftOrderRow? HitRow => Hit is long h ? Orders.FirstOrDefault(o => o.Id == h) : null;
+    public int Left => OrderCounts.Pick + OrderCounts.Buy + OrderCounts.Give;
     public GiftOrderCounts OrderCounts { get; private set; } = new(0, 0, 0, 0);
 
     /// <summary>총비용 탭: 기간 year · month · last · custom(from ~ to, yyyy-MM-dd).</summary>
@@ -84,8 +97,8 @@ public class GiftsModel(DeptGiftService gifts, GiftCatalogService catalog, GiftO
         Message = Ok switch
         {
             "money" => "저장했어요. 앞으로 생기는 선물부터 적용돼요.", "shared" => "공통에 올렸어요. 이제 모든 부서에 보여요.",
-            "Purchase" => "샀어요로 바꿨어요. \"줄 것\"에 있어요.", "Deliver" => "줬어요로 바꿨어요.", "Undo" => "한 단계 되돌렸어요.", "cancel" => "선물을 취소하고 점수를 돌려줬어요.",
-            "reopen" => "다시 열었어요. 7일 동안 고를 수 있어요.", "skip" => "건너뛰었어요. \"취소\"에서 되돌릴 수 있어요.", "unskip" => "건너뛰기를 되돌렸어요.", "assign" => "전도 선물을 만들었어요. [링크 복사]로 보내 주세요.",
+            "Purchase" => "구매 완료로 옮겼어요.", "Deliver" => "전달 완료로 옮겼어요.", "Undo" => "전달 완료를 취소했어요. 구매 완료로 돌아갔어요.", "cancel" => "선물을 취소하고 점수를 돌려줬어요.",
+            "reopen" => "다시 열었어요. 7일 동안 고를 수 있어요.", "skip" => "건너뛰었어요. 취소한 건에서 볼 수 있어요.", "unskip" => "건너뛰기를 되돌렸어요.", "assign" => "전도 선물을 만들었어요. [링크 복사]로 보내 주세요.",
             "bad" => "이미 바뀐 선물이에요. 목록을 다시 확인해 주세요.", "lastyear" => "지난해 선물은 되돌릴 수 없어요.", _ => null,
         };
         await LoadAsync(fillMoney: true, ct);
@@ -103,9 +116,17 @@ public class GiftsModel(DeptGiftService gifts, GiftCatalogService catalog, GiftO
             await newcomers.EnsureAsync(ct);   // 새친구 · 전도 선물 생김(ADR 0094 C, 정한 것 15)
             await readings.EnsureAsync(ct);   // 완독 선물 생김 · 기한 지남(ADR 0094 E, 정한 것 16)
             await copies.EnsureAsync(ct);   // 필사 완필 선물 생김 · 기한 지남(ADR 0099)
-            Step = Step is GiftOrderService.Pick or GiftOrderService.Give or GiftOrderService.Done or GiftOrderService.Cancel ? Step : GiftOrderService.Buy;
+            // 기본 칸 = 선물 선택 전(디자인 캔버스 대지 01 3-2)
+            Step = Step is GiftOrderService.Buy or GiftOrderService.Give or GiftOrderService.Done or GiftOrderService.Cancel ? Step : GiftOrderService.Pick;
             OrderCounts = await orders.CountsAsync(ct);
             Orders = await orders.ListAsync(Step, ct: ct);
+            Logs = await orders.LogsAsync(Orders.Select(o => o.Id).ToList(), ct);
+            Today = cost.Today;
+            NewcomerVisits = (await ruleSet.ForDateAsync(Today, ct)).Gifts.NewcomerVisits;
+            if (Step == GiftOrderService.Pick)   // 링크 안 보낸 건 먼저(같으면 기한 순)
+                Orders = Orders.OrderBy(o => BirthdayGiftService.LinkKinds.Contains(o.Kind) && !LinkSent(o) ? 0 : 1).ThenBy(o => o.OpenUntil ?? DateOnly.MaxValue).ThenBy(o => o.Id).ToList();
+            if (Hit is long h && Orders.Any(o => o.Id == h))   // 도착한 건을 맨 위로(대지 02)
+                Orders = Orders.OrderBy(o => o.Id == h ? 0 : 1).ToList();
             if (Step == GiftOrderService.Pick)
             {
                 Pending = await newcomers.PendingAsync(ct);
@@ -155,7 +176,7 @@ public class GiftsModel(DeptGiftService gifts, GiftCatalogService catalog, GiftO
         if (tenant.IsLobby) return NotFound();
         var e = act is GiftActions.Purchase or GiftActions.Deliver or GiftActions.Undo ? await orders.MoveAsync(Me, id, act, ct) : GiftOrderError.BadState;
         if (e == GiftOrderError.NotFound) return NotFound();
-        return Redirect($"/{Slug}/admin/gifts?s={Step ?? GiftOrderService.Buy}&ok={(e == GiftOrderError.None ? act : "bad")}");
+        return Redirect($"/{Slug}/admin/gifts?s={Step ?? GiftOrderService.Pick}&ok={(e == GiftOrderError.None ? act : "bad")}");
     }
 
     /// <summary>기한 지난 팀 선물 [다시 열기](R-291).</summary>

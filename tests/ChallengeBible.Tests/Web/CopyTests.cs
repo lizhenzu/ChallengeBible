@@ -245,7 +245,7 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("완필 선물을 골라요", home);
         Assert.Contains("신약 완필", home);
         Assert.Contains("필사를 다 썼어요", (await kid.GetStringAsync($"/kids/gifts/birthday/{Gift().Id}")));
-        Assert.Contains("신약 완필", await t.GetStringAsync("/kids/admin/gifts?s=pick"));   // 관리자 선물 화면 "고르는 중"에도
+        Assert.Contains("완필", await t.GetStringAsync("/kids/admin/gifts?s=pick"));   // 관리자 선물 처리 「선물 선택 전」에도(성경필사 배지 · 완필한 날)
     }
 
     private Gift Gift() { using var raw = InMemoryDb.Raw(_db); return raw.Gifts.Single(x => x.Kind == GiftKinds.Copy); }

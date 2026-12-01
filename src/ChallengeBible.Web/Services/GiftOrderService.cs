@@ -90,9 +90,23 @@ public sealed class GiftOrderService(IAppDb db, TenantContext tenant, TenantCloc
     public async Task<GiftOrderCounts> CountsAsync(CancellationToken ct = default)
     {
         await using var ctx = db.Create();
-        var g = await ctx.Gifts.GroupBy(x => x.State).Select(x => new { x.Key, N = x.Count() }).ToListAsync(ct);
+        var g = await ctx.Gifts.Where(x => x.State != GiftStates.Delivered && x.State != GiftStates.Cancelled && x.State != GiftStates.Skipped)
+            .GroupBy(x => x.State).Select(x => new { x.Key, N = x.Count() }).ToListAsync(ct);
         int N(string s) => g.FirstOrDefault(x => x.Key == s)?.N ?? 0;
-        return new(N(GiftStates.Picked), N(GiftStates.Purchased), N(GiftStates.Delivered), N(GiftStates.Cancelled) + N(GiftStates.Skipped), N(GiftStates.Open) + N(GiftStates.Expired));
+        // 전달 완료 · 취소는 최근 30일만(BoardDeliveredDays, 디자인 캔버스 대지 01 「최근 30일만 보입니다」)
+        var done = await Recent(ctx, Done).CountAsync(ct);
+        var cancel = await Recent(ctx, Cancel).CountAsync(ct);
+        return new(N(GiftStates.Picked), N(GiftStates.Purchased), done, cancel, N(GiftStates.Open) + N(GiftStates.Expired));
+    }
+
+    /// <summary>전달 완료(전달한 지 30일 안) · 취소(취소하거나 건너뛴 지 30일 안) 칸의 선물.</summary>
+    private IQueryable<Gift> Recent(AppDbContext ctx, string tab)
+    {
+        var since = time.GetUtcNow().UtcDateTime.AddDays(-BoardDeliveredDays);
+        return tab == Done
+            ? ctx.Gifts.AsNoTracking().Where(g => g.State == GiftStates.Delivered && g.DeliveredUtc >= since)
+            : ctx.Gifts.AsNoTracking().Where(g => (g.State == GiftStates.Cancelled || g.State == GiftStates.Skipped)
+                && ctx.GiftLogs.Any(l => l.GiftId == g.Id && (l.Action == GiftActions.Cancel || l.Action == GiftActions.Skip) && l.AtUtc >= since));
     }
 
     /// <summary>탭 목록: 살 것 · 줄 것은 오래된 순(먼저 처리), 받음 · 취소는 최근 순.</summary>
@@ -102,8 +116,8 @@ public sealed class GiftOrderService(IAppDb db, TenantContext tenant, TenantCloc
         var state = StateOf(tab);
         var q = tab == Pick   // 고르는 중: 생겼는데 아직 안 고른 것 + 기한 지난 것(팀 선물, 다시 열기)
             ? ctx.Gifts.AsNoTracking().Where(g => g.State == GiftStates.Open || g.State == GiftStates.Expired)
-            : tab == Cancel   // 취소 + 건너뛴 생일 선물(되돌릴 수 있음)
-            ? ctx.Gifts.AsNoTracking().Where(g => g.State == GiftStates.Cancelled || g.State == GiftStates.Skipped)
+            : tab is Cancel or Done   // 취소(+ 건너뛴 생일 선물) · 전달 완료: 최근 30일
+            ? Recent(ctx, tab)
             : ctx.Gifts.AsNoTracking().Where(g => g.State == state);
         q = tab == Pick ? q.OrderBy(g => g.State == GiftStates.Expired).ThenBy(g => g.OpenUntil).ThenBy(g => g.Id) : state switch
         {
@@ -113,6 +127,13 @@ public sealed class GiftOrderService(IAppDb db, TenantContext tenant, TenantCloc
             _ => q.OrderByDescending(g => g.Id),
         };
         return await RowsAsync(ctx, await q.Take(take).ToListAsync(ct), ct);
+    }
+
+    /// <summary>여러 선물의 이력(타임라인 · 링크 보냄 · 취소한 날).</summary>
+    public async Task<Dictionary<long, List<GiftLogRow>>> LogsAsync(IReadOnlyCollection<long> ids, CancellationToken ct = default)
+    {
+        await using var ctx = db.Create();
+        return await GiftTimeline.LogsAsync(ctx, ids, ct);
     }
 
     public async Task<(GiftOrderRow? Row, IReadOnlyList<GiftLogRow> Logs)> GetAsync(long id, CancellationToken ct = default)

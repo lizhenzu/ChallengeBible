@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Text.RegularExpressions;
 using ChallengeBible.Infrastructure.Data;
 using ChallengeBible.Infrastructure.Tenancy;
@@ -148,9 +148,10 @@ public partial class TeamGiftTests : IClassFixture<WebApplicationFactory<Program
         await Post(c, $"/kids/gifts/team/{id}", $"/kids/gifts/team/{id}", new() { ["item"] = cheap.ToString() });
 
         var admin = await Login("admin@example.com");
-        var buy = await admin.GetStringAsync("/kids/admin/gifts");
+        var buy = await admin.GetStringAsync("/kids/admin/gifts?s=buy");
         Assert.Contains("철수네 가족", buy);   // 팀 이름 + 가족(이미 "가족"으로 끝나면 그대로)
-        Assert.Contains("가족팀 1,000점", buy);
+        Assert.Contains("성경미션 선물<i>(가족팀)</i>", buy);   // 종류 배지(대지 01)
+        Assert.Contains("1,000점 단계", buy);
         Assert.Contains("한도 10,000원", buy);
         var det = $"/kids/admin/gifts/{id}";
         await Post(admin, det, $"{det}?handler=Move", new() { ["act"] = "Purchase" });
@@ -205,7 +206,7 @@ public partial class TeamGiftTests : IClassFixture<WebApplicationFactory<Program
 
         var admin = await Login("admin@example.com");
         var pick = await admin.GetStringAsync("/kids/admin/gifts?s=pick");
-        Assert.Contains("기한 지남", pick);
+        Assert.Contains("고르는 기한이 지났어요", pick);
         Assert.Contains("다시 열기(7일)", pick);
         await Post(admin, "/kids/admin/gifts?s=pick", "/kids/admin/gifts?handler=Reopen", new() { ["id"] = Single().Id.ToString() });
         Assert.Equal((GiftStates.Open, new DateOnly(2027, 1, 12)), (Single().State, Single().OpenUntil!.Value));

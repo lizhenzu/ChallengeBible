@@ -1,16 +1,16 @@
 @model IReadOnlyList<ChallengeBible.Web.Services.LeaveRow>
-@* 탈퇴 신청 카드(확정 시안 가입연결-탈퇴 ⑤)를 오늘 할 일 새 카드 모양(K2)으로 — 동작(승인 · 반려)은 그대로 *@
+@* 탈퇴 신청 카드(확정 시안 가입연결-탈퇴 ⑤)를 챙길 아이 카드 모양(대지 01)으로 — 동작(승인 · 반려)은 그대로 *@
 @foreach (var r in Model)
 {
     var at = ChallengeBible.Domain.Time.TenantClock.ToTenantDate(new DateTimeOffset(DateTime.SpecifyKind(r.RequestedUtc, DateTimeKind.Utc)), "Asia/Seoul");
-    <article class="tn-card">
-        <div class="tn-pills"><span class="tn-pill via">관리자라 보여요</span></div>
-        <div class="tn-ttl"><b>탈퇴 신청 · @(r.Name)(@r.Dept)</b><span>신청 @at.ToString("M/d") · @r.Role</span></div>
-        <form method="post" class="tn-cta2" onsubmit="return event.submitter?.value !== 'ok' || confirm('@(r.Name)님의 계정과 모든 기록을 지울까요? 되돌릴 수 없어요.');">
+    <li class="cf-row">
+        <div class="cf-line"><span class="cf-who">@(r.Name)(@r.Dept)</span><span class="cf-cost">@($"{at.Month}/{at.Day}")</span></div>
+        <div class="cf-meta"><span class="cf-gn">탈퇴 신청 · @r.Role</span></div>
+        <div class="cf-ln"><span class="cf-cond">승인하면 명부에는 "@(at.ToString("M월 d일")) 탈퇴"만 남고 연락처 · 생일은 비워요.</span></div>
+        <form method="post" class="cf-acts" onsubmit="return event.submitter?.value !== 'ok' || confirm('@(r.Name)님의 계정과 모든 기록을 지울까요? 되돌릴 수 없어요.');">
             <input type="hidden" name="leaveId" value="@r.Id" />
-            <button type="submit" class="tn-ghost tn-danger" name="leaveDo" value="ok" formaction="?handler=Leave">탈퇴 승인(모두 지우기)</button>
-            <button type="submit" class="tn-ghost" name="leaveDo" value="no" formaction="?handler=Leave">반려</button>
+            <button type="submit" class="cf-b" name="leaveDo" value="no" formaction="?handler=Leave">반려</button>
+            <button type="submit" class="cf-b p" name="leaveDo" value="ok" formaction="?handler=Leave">탈퇴 승인(모두 지우기)</button>
         </form>
-        <p class="tn-line dim">승인하면 명부에는 "@(at.ToString("M월 d일")) 탈퇴"만 남고 연락처 · 생일은 비워요. 그 사람이 올린 사진 · 주보는 남기고 올린 사람만 "탈퇴한 사람"으로.</p>
-    </article>
+    </li>
 }
