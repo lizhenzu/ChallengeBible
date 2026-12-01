@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>⑥ 상태 컴퓨터</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:2520px;height:1660px;box-sizing:border-box;padding:40px;background:#FFFFFF;font-family:'Noto Sans KR',sans-serif;color:#0D2420;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;align-items:baseline;gap:16px"><h1 style="margin:0;font-size:26px;font-weight:700">⑥ 상태 — 컴퓨터 1200 (학생)</h1><span style="font-size:14px;color:#4E6862">교사는 쓰기 버튼 「쪽지 쓰기」, 보냈어요 문구만 다름 (휴대폰 아랫줄과 같음)</span></div>
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:40px"><div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:14px;font-weight:700;color:#34504A">받은 쪽지 없음</div><dc-import name="S6States" role="student" view="marks" device="desktop" st="empty" hint-size="1200px,720px"></dc-import></div><div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:14px;font-weight:700;color:#34504A">받는 사람 못 찾음</div><dc-import name="S6States" role="student" view="marks" device="desktop" st="notfound" hint-size="1200px,720px"></dc-import></div><div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:14px;font-weight:700;color:#34504A">내용 비어 있음</div><dc-import name="S6States" role="student" view="marks" device="desktop" st="blank" hint-size="1200px,720px"></dc-import></div><div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:14px;font-weight:700;color:#34504A">보냈어요</div><dc-import name="S6States" role="student" view="marks" device="desktop" st="sent" hint-size="1200px,720px"></dc-import></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2520,"height":1660}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

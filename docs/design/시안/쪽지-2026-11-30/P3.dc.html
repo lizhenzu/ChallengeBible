@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>③ 쓰기 — 받는 사람 고른 뒤 휴대폰</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:1640px;height:880px;box-sizing:border-box;padding:40px;background:#FFFFFF;font-family:'Noto Sans KR',sans-serif;color:#0D2420;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;align-items:baseline;gap:16px"><h1 style="margin:0;font-size:26px;font-weight:700">③ 쓰기 — 받는 사람 고른 뒤 — 휴대폰 360</h1><span style="font-size:14px;color:#4E6862"><span style="display:inline-block;width:14px;height:10px;box-shadow:0 0 0 2px #C2255C;border-radius:2px;margin-right:6px"></span>자홍 테두리 = 기존과 달라지는 곳</span></div>
+<div style="display:flex;gap:40px;align-items:flex-start">
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:14px;font-weight:700;color:#34504A">학생</div><dc-import name="S3Write" role="student" view="marks" device="phone" hint-size="360px,720px"></dc-import></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:14px;font-weight:700;color:#34504A">교사 · 부서 관리자</div><dc-import name="S3Write" role="teacher" view="marks" device="phone" hint-size="360px,720px"></dc-import></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:14px;font-weight:700;color:#34504A">폰 확인용 번호 (교사 화면 기준)</div><dc-import name="S3Write" role="teacher" view="nums" device="phone" hint-size="360px,720px"></dc-import></div>
+<div style="width:300px;display:flex;flex-direction:column;gap:12px;padding-top:30px"><div style="font-size:14px;font-weight:700;color:#34504A">게시 뒤 폰에서 확인할 곳</div><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:22px;height:22px;border-radius:11px;background:#C2255C;color:#FFFFFF;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">1</span><span style="font-size:14px;line-height:22px;color:#34504A">받는 사람 이름 · 역할 · 부서 표시 + 「바꾸기」(44px), 전화번호 · 생일은 안 보임</span></div><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:22px;height:22px;border-radius:11px;background:#C2255C;color:#FFFFFF;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">2</span><span style="font-size:14px;line-height:22px;color:#34504A">(교사만) 개인쪽지가 골라져 있는지</span></div><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:22px;height:22px;border-radius:11px;background:#C2255C;color:#FFFFFF;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">3</span><span style="font-size:14px;line-height:22px;color:#34504A">내용 칸 — 누르면 가는 선만</span></div><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:22px;height:22px;border-radius:11px;background:#C2255C;color:#FFFFFF;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">4</span><span style="font-size:14px;line-height:22px;color:#34504A">글자 수 「0 / 500」 방식 그대로</span></div><div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:22px;height:22px;border-radius:11px;background:#C2255C;color:#FFFFFF;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">5</span><span style="font-size:14px;line-height:22px;color:#34504A">「보내기」 버튼 높이 52px</span></div></div>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1640,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
