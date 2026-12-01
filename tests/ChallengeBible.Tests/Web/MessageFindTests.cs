@@ -271,4 +271,22 @@ public partial class MessageTests
         // 기한이 지났으면(2027-01-05 이전 날짜) 미루기는 끝난 것이다
         Assert.Contains("data-mpop", await (await mj.SendAsync(Req($"{user}:2027-01-05:{first}"))).Content.ReadAsStringAsync());
     }
+
+    [Fact]
+    public async Task 쪽지함_머리띠는_왼쪽_쪽지함_글자_오른쪽_홈으로_쓰기_버튼은_탭_위에_있다()
+    {
+        var cs = await Login("cheolsu@example.com");
+        var html = await cs.GetStringAsync("/messages");
+        Assert.Contains("<span class=\"mt-bh-l\">", html);   // 왼쪽: 아이콘 + 「쪽지함」 — 링크가 아니다
+        Assert.Contains("<h1>쪽지함</h1>", html);
+        Assert.DoesNotContain("<a class=\"mt-bh-l\"", html);
+        Assert.Contains("class=\"mt-bh-r\" href=\"/\"", html);   // 오른쪽: 홈으로
+        Assert.Contains("홈으로</a>", html);
+        var send = html.IndexOf("class=\"mt-send-btn\"", StringComparison.Ordinal);
+        Assert.True(send > html.IndexOf("</header>", StringComparison.Ordinal) && send < html.IndexOf("class=\"mt-tabs\"", StringComparison.Ordinal));   // 머리띠 아래 · 탭 위
+        Assert.DoesNotContain("class=\"mt-wb\"", html);   // 머리띠 안의 쓰기 버튼은 없다
+        Assert.Contains("새 쪽지가 없어요", html);
+        await Dm(_u["minji"], _u["cheolsu"], "안 읽은 쪽지");
+        Assert.Contains("안 읽은 쪽지 1개", await cs.GetStringAsync("/messages"));
+    }
 }
