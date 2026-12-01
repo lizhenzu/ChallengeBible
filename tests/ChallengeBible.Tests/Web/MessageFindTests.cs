@@ -126,7 +126,8 @@ public partial class MessageTests
         Assert.StartsWith("/messages/c/", ok.Headers.Location!.OriginalString);   // 개인쪽지는 보낸 뒤 그 대화로(R-380)
         var conv = System.Net.WebUtility.HtmlDecode(await cs.GetStringAsync(ok.Headers.Location!.OriginalString));
         Assert.Contains("안녕하세요", conv);
-        Assert.Contains("박민지 · 학생", conv);
+        Assert.Matches(@"<h1>박민지\s*</h1>", conv);   // 상대 띠(2026-12-01 개발 지시서): 학생은 이름만
+        Assert.Contains("<span class=\"mt-prole\">학생</span>", conv);
         Assert.DoesNotContain("1122", conv);   // 대화에도 전화번호는 없다
         Assert.DoesNotContain(_u["minji"], conv);   // 상대 아이디도 주소 · 화면에 없다
     }
