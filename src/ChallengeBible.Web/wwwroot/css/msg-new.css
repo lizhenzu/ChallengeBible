@@ -157,3 +157,11 @@ body:has(.mtw) { background: #EDF7F5; padding-top: 0; }
 .mt-btn.mt-ghost { background: var(--mt-card); color: var(--mt-t3); border-color: var(--mt-line); }
 .mt-b.mt-off { background: #BCDCD4; color: #fff; border-color: transparent; cursor: not-allowed; }
 .mt-cap { margin: 8px 0 0; font-size: 12px; line-height: 18px; color: var(--mt-t3); text-align: right; }
+
+/* 쪽지함 머리띠(시안 B안) · 쓰기 버튼 줄 */
+.mt-bh-l { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 4px; color: #fff; }
+.mt-bh-l h1 { margin: 0; flex: none; font-size: 18px; font-weight: 700; color: #fff; }
+.mt-bh-r { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; color: #fff; font-size: 16px; font-weight: 700; white-space: nowrap; }
+.mt-sendrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mt-sum { font-size: 13px; font-weight: 500; color: var(--mt-t3); }
+.mt-send-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 1px solid transparent; border-radius: 12px; background: var(--mt-pri); color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; }
