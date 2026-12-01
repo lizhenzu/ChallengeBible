@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미션 홈 · 다른 날 카드 주황 3안</title>
+<style>
+/* 시안 4차(2026-12-01): 예쁜 주황(코랄 · 탠저린 · 피치) 3안. 인정 기간은 2일로 표기(실제 값은 규칙(RuleSet)의 인정 기간에서 읽음). 자홍 점선 = 바뀌는 곳(시안 표시용). */
+:root{--mint:#0D7A68;--mint-d:#095C4E;--ink:#12302A;--sub:#3F665D;--mk:#C2255C}
+*{box-sizing:border-box}body{margin:0;background:#F2F7F6;font-family:'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;color:var(--ink);word-break:keep-all}
+.ph{width:412px;margin:0 auto;background:#F2F7F6;padding:0 16px 24px}
+.top{height:52px;margin:0 -16px;background:#fff;border-bottom:1px solid #E3EAE8;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:900;font-size:16px}
+.hero{margin-top:14px;background:#D6F1EA;border-radius:8px;padding:18px 18px 16px}
+.hero b{color:var(--mint-d);font-size:20px}.hero i{display:block;font-style:normal;font-size:14px;color:var(--sub);margin-top:4px}
+.hero h2{margin:14px 0 0;font-size:24px;line-height:1.35;display:flex;justify-content:space-between;align-items:flex-end}.hero h2 span{font-size:15px;color:var(--mint);font-weight:800}
+.mk{margin-top:14px;outline:2px dashed var(--mk);outline-offset:4px;border-radius:14px}
+.rec{margin-top:18px;background:#fff;border-radius:8px;padding:18px;font-weight:900;font-size:18px;height:120px}
+.tag{margin:12px 0 0;text-align:center;font-size:13px;font-weight:800;color:var(--mk)}
+svg{flex:none}
+/* G — 코랄 그라데이션 반전 카드 (E-3 모양 + 따뜻한 색) */
+.G{position:relative;overflow:hidden;padding:16px;border-radius:12px;color:#fff;background:linear-gradient(135deg,#FF8A5B,#E8552B);box-shadow:0 4px 12px rgba(232,85,43,.28)}
+.G .deco{position:absolute;right:-18px;top:-18px;opacity:.14}
+.G .row{display:flex;gap:14px;align-items:center;position:relative}
+.G .tile{flex:none;width:72px;border-radius:10px;background:#fff;color:#C2410C;text-align:center;overflow:hidden}
+.G .tile i{display:block;background:#FFE1D3;font-style:normal;font-size:12px;font-weight:800;padding:3px 0}.G .tile b{display:block;font-size:30px;line-height:1.1;padding:4px 0 0}.G .tile u{display:block;text-decoration:none;font-size:12px;font-weight:700;padding-bottom:6px;color:#9A5A3F}
+.G h3{margin:0;font-size:16px;font-weight:900}.G p{margin:5px 0 0;font-size:13.5px;line-height:1.55}.G p b{font-weight:900;border-bottom:2px solid rgba(255,255,255,.6)}
+.G .go{margin-top:14px;display:flex;justify-content:center;align-items:center;gap:6px;min-height:46px;border-radius:8px;background:#fff;color:#C2410C;font-weight:900;font-size:15px;position:relative}
+/* H — 연한 피치 카드 + 진한 탠저린 버튼 */
+.H{padding:16px;border-radius:12px;background:#FFF1E7;border:1px solid #FFD2B3}
+.H .k{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:900;color:#C2410C}
+.H .k .ic{width:30px;height:30px;border-radius:50%;background:#F26B21;color:#fff;display:grid;place-items:center}
+.H .d{margin-top:12px;font-size:28px;font-weight:900;letter-spacing:-.6px;color:#7C2D12}.H .d small{font-size:16px;font-weight:700;color:#B45F3A;margin-left:4px}
+.H .chip{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;background:#fff;border:1px solid #FFC9A5;color:#C2410C;font-size:13px;font-weight:800}
+.H p{margin:8px 0 0;font-size:13px;color:#8A5238}
+.H .go{margin-top:12px;display:flex;justify-content:center;align-items:center;gap:6px;min-height:48px;border-radius:10px;background:linear-gradient(180deg,#F5782E,#E4601A);color:#fff;font-weight:900;font-size:15px;box-shadow:0 2px 0 #C2500F}
+/* I — 흰 티켓 카드 + 주황 포인트 */
+.I{position:relative;background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 10px rgba(232,85,43,.16);border-top:5px solid #F26B21}
+.I .k{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#FFE9DB;color:#C2410C;font-size:12.5px;font-weight:900}
+.I .row{display:flex;align-items:baseline;justify-content:space-between;margin-top:10px}.I .d{font-size:26px;font-weight:900;letter-spacing:-.5px}.I .d small{font-size:15px;color:var(--sub);font-weight:700;margin-left:4px}
+.I .ok{font-size:13px;font-weight:900;color:var(--mint)}
+.I .hr{margin:12px -16px;border-top:2px dashed #FFD2B3;position:relative}.I .hr:before,.I .hr:after{content:"";position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;background:#F2F7F6}.I .hr:before{left:-8px}.I .hr:after{right:-8px}
+.I p{margin:0;font-size:13px;color:var(--sub)}
+.I .go{margin-top:12px;display:flex;justify-content:center;align-items:center;gap:6px;min-height:46px;border-radius:8px;background:#F26B21;color:#fff;font-weight:900;font-size:15px}
+</style></head><body>
+<div class="ph" id="g"><div class="top"><span>☰ 성경미션</span><span>⌂ 홈으로</span></div>
+ <div class="hero"><b>도전!!! 성경미션</b><i>"거룩한 습관 만들기" 프로그램에 오심을 환영해요.</i><h2>성시빛님,<br>안녕하세요<span>12월 1일 (화)</span></h2></div>
+ <div class="mk"><section class="G"><svg class="deco" width="150" height="150" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+ <div class="row"><div class="tile"><i>12월</i><b>1</b><u>화요일</u></div><div><h3>오늘이 아닌 날을 보고 있어요</h3><p>이 날의 미션은 <b>지금도 할 수 있어요</b> (오늘 포함 2일 안의 날만).</p></div></div>
+ <a class="go">오늘 날짜로 이동 →</a></section></div>
+ <div class="rec">나의 기록</div><div class="tag">가안 G · 코랄 그라데이션 (E-3 모양 그대로, 색만 따뜻하게)</div></div>
+
+<div class="ph" id="h"><div class="top"><span>☰ 성경미션</span><span>⌂ 홈으로</span></div>
+ <div class="hero"><b>도전!!! 성경미션</b><i>"거룩한 습관 만들기" 프로그램에 오심을 환영해요.</i><h2>성시빛님,<br>안녕하세요<span>12월 1일 (화)</span></h2></div>
+ <div class="mk"><section class="H"><div class="k"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>오늘이 아닌 날을 보고 있어요</div>
+ <div class="d">12월 1일<small>화요일</small></div><span class="chip">✓ 지금도 할 수 있어요</span><p>오늘 포함 2일 안의 날만 할 수 있어요.</p><a class="go">오늘 날짜로 이동 →</a></section></div>
+ <div class="rec">나의 기록</div><div class="tag">가안 H · 연한 피치 + 탠저린 버튼 (부드럽고 따뜻하게)</div></div>
+
+<div class="ph" id="i"><div class="top"><span>☰ 성경미션</span><span>⌂ 홈으로</span></div>
+ <div class="hero"><b>도전!!! 성경미션</b><i>"거룩한 습관 만들기" 프로그램에 오심을 환영해요.</i><h2>성시빛님,<br>안녕하세요<span>12월 1일 (화)</span></h2></div>
+ <div class="mk"><section class="I"><span class="k"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>오늘이 아닌 날을 보고 있어요</span>
+ <div class="row"><div class="d">12월 1일<small>화요일</small></div><div class="ok">✓ 지금도 할 수 있어요</div></div><div class="hr"></div>
+ <p>오늘 포함 2일 안의 날만 할 수 있어요.</p><a class="go">오늘 날짜로 이동 →</a></section></div>
+ <div class="rec">나의 기록</div><div class="tag">가안 I · 흰 티켓 카드 + 주황 포인트 (민트 화면과 가장 조화)</div></div>
+</body></html>
