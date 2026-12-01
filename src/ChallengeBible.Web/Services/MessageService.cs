@@ -12,6 +12,15 @@ public sealed record MsgPerson(string UserName, string Name, string Where);
 /// </summary>
 public sealed record MsgCard(string UserName, string Name, string Role, string? Dept, string? Phone, string? Birthday);
 
+/// <summary>대화 목록 한 줄(ADR 0151, R-380): 상대 한 사람과 주고받은 개인쪽지 묶음. Key = 그 대화의 가장 새 쪽지 번호(주소에 쓰고 아이디는 내보내지 않는다).</summary>
+public sealed record MsgConv(long Key, string Name, string Role, string? Dept, string Last, DateTime LastUtc, bool LastMine, int Unread);
+
+/// <summary>대화 말풍선 하나.</summary>
+public sealed record MsgBubble(long Id, bool Mine, string Body, DateTime SentUtc, bool Read, bool Canceled, bool Cancelable);
+
+/// <summary>대화 한 줄기: 상대(이름 · 역할 · 부서만) + 말풍선(오래된 것부터).</summary>
+public sealed record MsgThread(MsgCard With, long Key, IReadOnlyList<MsgBubble> Items);
+
 /// <summary>쪽지함 한 줄.</summary>
 public sealed record MsgRow(long Id, string Kind, string Who, string? Where, string Body, DateTime SentUtc)
 {
@@ -33,6 +42,8 @@ public sealed record MsgRow(long Id, string Kind, string Who, string? Where, str
     public bool Cancelable { get; init; }
     /// <summary>보내기 취소 버튼을 보여 줄 종류(개인쪽지 · 단체쪽지). 개선 · 알림은 아니다.</summary>
     public bool CancelKind => Broadcast || Kind == MessageKinds.Direct;
+    /// <summary>내가 보낸 쪽지인가(단체쪽지 탭에서 보낸 것 · 받은 것을 함께 보일 때).</summary>
+    public bool Mine { get; init; }
     /// <summary>답장 받을 사람(없으면 답장 불가 — 익명).</summary>
     public string? ReplyTo { get; init; }
 }
@@ -133,13 +144,13 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
             if (m.Kind == MessageKinds.Broadcast)
                 rows.Add(new MsgRow(m.Id, m.Kind, targets.GetValueOrDefault(m.Id) ?? "모든 사용자", null, m.Body, m.SentUtc)
                 {
-                    Target = targets.GetValueOrDefault(m.Id) ?? "모든 사용자", Canceled = m.CanceledUtc is not null, Cancelable = m.CanceledUtc is null, ReadCount = reads.GetValueOrDefault(m.Id),
+                    Target = targets.GetValueOrDefault(m.Id) ?? "모든 사용자", Mine = true, Canceled = m.CanceledUtc is not null, Cancelable = m.CanceledUtc is null, ReadCount = reads.GetValueOrDefault(m.Id),
                     Total = await AudienceAsync(ctx, m.Id, m.SenderUserName, ct), Replies = replies.GetValueOrDefault(m.Id),
                 });
             else
             {
                 var (name, where, _, _) = m.RecipientUserName is { } r && who.TryGetValue(r, out var w) ? w : ("(지운 계정)", null, null, null);
-                rows.Add(new MsgRow(m.Id, m.Kind, name, where, m.Body, m.SentUtc) { Read = m.ReadUtc is not null, ReplyTo = m.RecipientUserName, Canceled = m.CanceledUtc is not null, Cancelable = m.Kind == MessageKinds.Direct && m.CanceledUtc is null && m.ReadUtc is null });
+                rows.Add(new MsgRow(m.Id, m.Kind, name, where, m.Body, m.SentUtc) { Mine = true, Read = m.ReadUtc is not null, ReplyTo = m.RecipientUserName, Canceled = m.CanceledUtc is not null, Cancelable = m.Kind == MessageKinds.Direct && m.CanceledUtc is null && m.ReadUtc is null });
             }
         }
         return rows;
@@ -211,21 +222,114 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
         string.IsNullOrWhiteSpace(body) ? MsgError.Empty : body.Trim().Length > MaxLength ? MsgError.TooLong : MsgError.None;
 
     /// <summary>1:1 쪽지 · 답장(R-325). 받는 사람은 아무 계정(제한 없음, 사용자 2026-11-17 질문 1 → 3).</summary>
-    public async Task<MsgError> SendAsync(string userName, string? to, string? body, long? replyTo = null, CancellationToken ct = default)
+    public async Task<MsgError> SendAsync(string userName, string? to, string? body, long? replyTo = null, CancellationToken ct = default) =>
+        (await SendDirectAsync(userName, to, body, replyTo, ct)).Error;
+
+    /// <summary>1:1 쪽지를 보내고 새 쪽지 번호도 돌려준다(대화 화면으로 이어 갈 때, R-380).</summary>
+    public async Task<(MsgError Error, long Id)> SendDirectAsync(string userName, string? to, string? body, long? replyTo = null, CancellationToken ct = default)
     {
-        if (Check(body) is var e and not MsgError.None) return e;
-        if (string.IsNullOrWhiteSpace(to) || to == userName) return MsgError.NoRecipient;
+        if (Check(body) is var e and not MsgError.None) return (e, 0);
+        if (string.IsNullOrWhiteSpace(to) || to == userName) return (MsgError.NoRecipient, 0);
         await using var ctx = systemDb.Create(userName);
-        if (!await ctx.Users.AnyAsync(u => u.UserName == to, ct)) return MsgError.NoRecipient;
+        if (!await ctx.Users.AnyAsync(u => u.UserName == to, ct)) return (MsgError.NoRecipient, 0);
         var who = await WhoAsync(ctx, [userName], ct);
         var me = who.GetValueOrDefault(userName);
-        ctx.Messages.Add(new Message
+        var m = new Message
         {
             Kind = MessageKinds.Direct, SenderUserName = userName, SenderTenantId = me.TenantId, SenderLabel = me.Where, RecipientUserName = to,
             Body = body!.Trim(), SentUtc = Now, ReplyToId = replyTo,
-        });
+        };
+        ctx.Messages.Add(m);
         await ctx.SaveChangesAsync(ct);
-        return MsgError.None;
+        return (MsgError.None, m.Id);
+    }
+
+    // ---- 대화형 쪽지함(ADR 0151, R-380) --------------------------------------------------------------
+
+    /// <summary>
+    /// 대화에 들어가는 쪽지: 개인쪽지(받은 것은 취소 · 내가 지운 것 빼고, 보낸 것은 내가 지운 것만 빼고 — 취소한 것은 「취소함」으로 남는다) +
+    /// 내가 보낸 실명 개선 쪽지(받은 개선 쪽지 · 알림은 「알림」으로 간다). 익명 · 자동 알림 · 단체쪽지는 대화가 아니다.
+    /// </summary>
+    private static IQueryable<Message> ConvMessages(AppDbContext ctx, string me) =>
+        ctx.Messages.Where(m => m.SenderUserName != null && m.RecipientUserName != null && m.SenderUserName != m.RecipientUserName && (
+            (m.Kind == MessageKinds.Direct && ((m.SenderUserName == me && !m.SenderDeleted) || (m.RecipientUserName == me && !m.RecipientDeleted && m.CanceledUtc == null)))
+            || (m.Kind == MessageKinds.Feedback && m.SenderUserName == me && !m.SenderDeleted)));
+
+    /// <summary>대화 목록(R-380): 상대별로 묶어 가장 최근 순. 안 읽은 수 = 상대가 보낸 것 중 내가 안 읽은 것.</summary>
+    public async Task<List<MsgConv>> ConversationsAsync(string me, CancellationToken ct = default)
+    {
+        await using var ctx = systemDb.Create(me);
+        var msgs = await ConvMessages(ctx, me).AsNoTracking()
+            .Select(m => new { m.Id, m.SenderUserName, m.RecipientUserName, m.Body, m.SentUtc, m.ReadUtc, m.CanceledUtc }).ToListAsync(ct);
+        if (msgs.Count == 0) return [];
+        var groups = msgs.GroupBy(m => m.SenderUserName == me ? m.RecipientUserName! : m.SenderUserName!).ToList();
+        var cards = (await CardsAsync(ctx, me, groups.Select(g => g.Key).ToList(), null, ct)).ToDictionary(c => c.UserName);
+        return groups.Select(g =>
+        {
+            var last = g.OrderByDescending(m => m.SentUtc).ThenByDescending(m => m.Id).First();
+            var c = cards.GetValueOrDefault(g.Key);
+            var mine = last.SenderUserName == me;
+            var text = mine && last.CanceledUtc is not null ? $"{last.Body} · 보내기 취소함" : last.Body;
+            return new MsgConv(g.Max(m => m.Id), c?.Name ?? "(지운 계정)", c?.Role ?? "", c?.Dept, mine ? "나: " + text : text, last.SentUtc, mine,
+                g.Count(m => m.RecipientUserName == me && m.ReadUtc == null));
+        }).OrderByDescending(c => c.LastUtc).ThenByDescending(c => c.Key).ToList();
+    }
+
+    /// <summary>
+    /// 대화 한 줄기 열기(R-380): key 는 그 대화 안의 쪽지 번호(나에게 보이는 것만). 상대와 주고받은 쪽지를 오래된 순으로, 받은 쪽지는 이때 읽음.
+    /// 내 대화가 아니면 null — 남의 쪽지 번호로는 열 수 없다.
+    /// </summary>
+    public async Task<MsgThread?> ThreadAsync(string me, long key, CancellationToken ct = default)
+    {
+        await using var ctx = systemDb.Create(me);
+        var k = await ConvMessages(ctx, me).AsNoTracking().Where(m => m.Id == key).Select(m => new { m.SenderUserName, m.RecipientUserName }).FirstOrDefaultAsync(ct);
+        if (k is null) return null;
+        var other = k.SenderUserName == me ? k.RecipientUserName! : k.SenderUserName!;
+        var items = await ConvMessages(ctx, me).Where(m => (m.SenderUserName == me && m.RecipientUserName == other) || (m.SenderUserName == other && m.RecipientUserName == me))
+            .OrderBy(m => m.SentUtc).ThenBy(m => m.Id).ToListAsync(ct);
+        var bubbles = items.Select(m =>
+        {
+            var mine = m.SenderUserName == me;
+            return new MsgBubble(m.Id, mine, m.Body, m.SentUtc, m.ReadUtc is not null, m.CanceledUtc is not null,
+                mine && m.Kind == MessageKinds.Direct && m.CanceledUtc is null && m.ReadUtc is null);
+        }).ToList();
+        var now = Now;
+        foreach (var m in items.Where(m => m.RecipientUserName == me && m.ReadUtc == null)) m.ReadUtc = now;   // 열면 읽음
+        await ctx.SaveChangesAsync(ct);
+        var with = (await CardsAsync(ctx, me, [other], null, ct)).FirstOrDefault() is { } c ? c with { Phone = null, Birthday = null } : new MsgCard(other, "(지운 계정)", "", null, null, null);
+        return new MsgThread(with, items.Count == 0 ? key : items.Max(m => m.Id), bubbles);
+    }
+
+    /// <summary>알림(R-380): 나에게 온 자동 알림 · 개선 쪽지. 최근 순. markRead 면 연 것으로 친다(알림 모아 보기 화면).</summary>
+    public async Task<List<MsgRow>> AlertsAsync(string me, bool markRead = false, CancellationToken ct = default)
+    {
+        await using var ctx = systemDb.Create(me);
+        var list = await ctx.Messages.Where(m => m.RecipientUserName == me && !m.RecipientDeleted && m.CanceledUtc == null && (m.Kind == MessageKinds.System || m.Kind == MessageKinds.Feedback))
+            .OrderByDescending(m => m.SentUtc).ThenByDescending(m => m.Id).ToListAsync(ct);
+        var who = await WhoAsync(ctx, list.Select(m => m.SenderUserName).OfType<string>(), ct);
+        var rows = list.Select(m => Row(m, m.SenderUserName, who) with { Unread = m.ReadUtc is null }).ToList();
+        if (markRead && list.Any(m => m.ReadUtc == null))
+        {
+            var now = Now;
+            foreach (var m in list.Where(m => m.ReadUtc == null)) m.ReadUtc = now;
+            await ctx.SaveChangesAsync(ct);
+        }
+        return rows;
+    }
+
+    /// <summary>단체쪽지 탭(R-380): 받은 단체 · 전체 쪽지와 내가 보낸 단체쪽지를 함께, 최근 순(보낸 것은 Mine).</summary>
+    public async Task<List<MsgRow>> GroupBoxAsync(string me, CancellationToken ct = default) =>
+        (await InboxAsync(me, ct)).Where(r => r.Broadcast).Concat((await SentAsync(me, ct)).Where(r => r.Broadcast))
+            .OrderByDescending(r => r.SentUtc).ThenByDescending(r => r.Id).ToList();
+
+    /// <summary>탭 배지(R-380): 대화 · 단체쪽지 · 알림의 안 읽은 수.</summary>
+    public async Task<(int Conv, int Group, int Alert)> BoxCountsAsync(string me, CancellationToken ct = default)
+    {
+        await using var ctx = systemDb.Create(me);
+        var conv = await ctx.Messages.CountAsync(m => m.Kind == MessageKinds.Direct && m.RecipientUserName == me && !m.RecipientDeleted && m.CanceledUtc == null && m.ReadUtc == null && m.SenderUserName != null, ct);
+        var alert = await ctx.Messages.CountAsync(m => (m.Kind == MessageKinds.System || m.Kind == MessageKinds.Feedback) && m.RecipientUserName == me && !m.RecipientDeleted && m.CanceledUtc == null && m.ReadUtc == null, ct);
+        var group = await Broadcasts(ctx, me).CountAsync(m => !ctx.MessageReceipts.Any(r => r.MessageId == m.Id && r.UserName == me && (r.ReadUtc != null || r.DeletedUtc != null)), ct);
+        return (conv, group, alert);
     }
 
     private static async Task<string?> FeedbackTargetAsync(AppDbContext ctx, CancellationToken ct) =>
