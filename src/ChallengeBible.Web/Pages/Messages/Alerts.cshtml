@@ -1,0 +1,37 @@
+@page "/messages/alerts"
+@model ChallengeBible.Web.Pages.Messages.AlertsModel
+@using ChallengeBible.Web.Services
+@inject TimeProvider Clock
+@* 알림 모아 보기(2026-12-01 시안 ⑤): 알림마다 다음 행동(참여 현황 보기) + 나만 삭제. 긴 글은 2줄까지, 누르면 펼침(읽기 화면). *@
+@{
+    var tz = TimeZoneInfo.FindSystemTimeZoneById("Asia/Seoul");
+    DateTime Loc(DateTime u) => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(u, DateTimeKind.Utc), tz);
+    var today = Loc(Clock.GetUtcNow().UtcDateTime).Date;
+    string When(DateTime u) { var l = Loc(u); return l.Date == today ? $"{(l.Hour < 12 ? "오전" : "오후")} {(l.Hour % 12 == 0 ? 12 : l.Hour % 12)}:{l.Minute:00}" : l.Date == today.AddDays(-1) ? "어제" : l.ToString("M월 d일"); }
+}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" />
+<link rel="stylesheet" href="~/css/msg-new.css" asp-append-version="true" />
+<div class="mtw">
+<partial name="_MsgBar" model='("알림", "/messages", (string?)null, (string?)null)' />
+<main class="mt-main">
+    @if (Model.Items.Count == 0) { <div class="mt-empty"><b>알림이 없어요</b><p>새 알림이 오면 여기에 모여요.</p></div> }
+    else
+    {
+        <ul class="mt-list">
+            @foreach (var r in Model.Items)
+            {
+                <li class="mt-row"><div class="mt-ra">
+                    <span class="mt-r1"><span class="mt-chip mt-al">@(r.Feedback ? "개선 쪽지" : "알림")</span><b class="mt-nm">@r.Who</b><span class="mt-tm">@When(r.SentUtc)</span></span>
+                    <span class="mt-pv">@r.Body</span>
+                    <div class="mt-cb">
+                        <a class="mt-b mt-ln" href="/messages/alerts?ask=delete&aid=@r.Id">나만 삭제</a>
+                        @if (r.Feedback) { <a class="mt-b mt-sec" href="/messages/@r.Id">읽기</a> }
+                        else if (Model.OfficeHref is { } oh) { <a class="mt-b mt-pri" href="@oh">참여 현황 보기</a> }
+                    </div>
+                </div></li>
+            }
+        </ul>
+    }
+</main>
+@if (Model.AskRow is { } ar) { <partial name="_MsgAsk" model='("delete", ar.Id, "in", "/messages/alerts")' /> }
+</div>

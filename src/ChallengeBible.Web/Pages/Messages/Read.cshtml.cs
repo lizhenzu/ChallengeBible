@@ -1,4 +1,5 @@
-﻿using ChallengeBible.Web.Auth;
+﻿using ChallengeBible.Infrastructure.Data;
+using ChallengeBible.Web.Auth;
 using ChallengeBible.Web.Services;
 using ChallengeBible.Web.Tenancy;
 using Microsoft.AspNetCore.Authorization;
@@ -29,6 +30,8 @@ public class ReadModel(MessageService messages, TenantResolver resolver, TenantC
         HasDept = await MsgDept.UseAsync(HttpContext, messages, resolver, ct);
         var r = await messages.OpenAsync(me, id, ct);
         if (r is null) return NotFound();
+        // 개인쪽지(익명 · 알림 · 개선 · 단체 아님)는 대화 화면으로(2026-12-01 R-380) — 예전 주소 · 팝업 링크도 대화로 이어진다
+        if (r.Kind == MessageKinds.Direct && r.ReplyTo is not null) return Redirect($"/messages/c/{id}");
         Row = r;
         Mine = (await messages.SentAsync(me, ct)).Any(x => x.Id == id);
         return Page();

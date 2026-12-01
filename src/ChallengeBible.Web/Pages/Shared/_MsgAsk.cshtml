@@ -8,7 +8,7 @@
             @if (Model.Kind == "cancel") { <h2>이 단체쪽지를 취소할까요?</h2><p>모든 사람의 쪽지함에서 사라져요. 이미 온 답장은 남아요.<br /><b>내 보낸 쪽지함에서도 지울까요?</b></p> }
             else { <h2>이 쪽지를 취소할까요?</h2><p>받는 사람 쪽지함에서 사라져요. 상대가 아직 읽지 않았을 때만 취소돼요.<br /><b>내 보낸 쪽지함에서도 지울까요?</b></p> }
             <form method="post" action="/messages?handler=Cancel" asp-antiforgery="true">
-                <input type="hidden" name="id" value="@Model.Id" />
+                <input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="back" value="@Model.Close" />
                 <button type="submit" name="del" value="true" class="mt-btn mt-dan">취소하고 나도 삭제</button>
                 <button type="submit" name="del" value="false" class="mt-btn mt-sec">취소만 하기</button>
                 <a class="mt-btn mt-ghost" href="@Model.Close">아니요</a>
@@ -19,7 +19,7 @@
             <h2>이 쪽지를 나만 삭제할까요?</h2>
             <p>내 쪽지함에서만 지워져요. 상대 쪽지함에는 그대로 남아요.</p>
             <form method="post" action="/messages?handler=Delete" asp-antiforgery="true">
-                <input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="box" value="@Model.Box" />
+                <input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="box" value="@Model.Box" /><input type="hidden" name="back" value="@Model.Close" />
                 <button type="submit" class="mt-btn mt-dan">나만 삭제</button>
                 <a class="mt-btn mt-ghost" href="@Model.Close">아니요</a>
             </form>

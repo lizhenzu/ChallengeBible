@@ -1,0 +1,42 @@
+@page "/messages/c/{key:long}"
+@model ChallengeBible.Web.Pages.Messages.ConvModel
+@using ChallengeBible.Web.Services
+@inject TimeProvider Clock
+@* 대화 화면(2026-12-01 시안 ②): 말풍선 + 내 말풍선 아래 「읽음 · 보내기 취소 · 나만 삭제」 + 아래 입력창. *@
+@{
+    var tz = TimeZoneInfo.FindSystemTimeZoneById("Asia/Seoul");
+    DateTime Loc(DateTime u) => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(u, DateTimeKind.Utc), tz);
+    string Clk(DateTime u) { var l = Loc(u); return $"{(l.Hour < 12 ? "오전" : "오후")} {(l.Hour % 12 == 0 ? 12 : l.Hour % 12)}:{l.Minute:00}"; }
+    var t = Model.Thread;
+    var here = $"/messages/c/{t.Key}";
+    DateTime? lastDay = null;
+}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" />
+<link rel="stylesheet" href="~/css/msg-new.css" asp-append-version="true" />
+<div class="mtw">
+<partial name="_MsgBar" model='($"{t.With.Name} · {t.With.Role}", "/messages", (string?)null, (string?)null)' />
+<main class="mt-main mt-hasfix mt-conv">
+    @foreach (var b in t.Items)
+    {
+        var day = Loc(b.SentUtc).Date;
+        @if (lastDay != day) { <p class="mt-day">@Loc(b.SentUtc).ToString("M월 d일")</p> lastDay = day; }
+        <div class="mt-bw @(b.Mine ? "mt-me" : "mt-you")">
+            <p class="mt-bub @(b.Canceled ? "mt-bub-x" : null)">@b.Body</p>
+            <p class="mt-bm">
+                @Clk(b.SentUtc)
+                @if (b.Mine) { <text> · @(b.Canceled ? "보내기 취소함" : b.Read ? "읽음" : "안 읽음")</text> }
+                @if (b.Mine && b.Cancelable) { <a class="mt-lk mt-lk-d" href="@here?ask=cancel&mid=@b.Id">보내기 취소</a> }
+                @if (b.Mine && b.Direct && !b.Canceled && !b.Cancelable) { <span class="mt-lk mt-lk-off" aria-disabled="true" title="상대가 이미 읽어서 보내기를 취소할 수 없어요">보내기 취소</span> }
+                <a class="mt-lk" href="@here?ask=delete&mid=@b.Id">나만 삭제</a>
+            </p>
+        </div>
+    }
+    <span id="end"></span>
+</main>
+<form method="post" asp-page-handler="Send" asp-route-key="@t.Key" class="mt-fixbar mt-replybar" novalidate>
+    <textarea name="Body" class="mt-reply@(Model.Error is null ? null : " mt-bad")" rows="1" maxlength="@MessageService.MaxLength" placeholder="답장을 써 주세요" aria-label="답장 내용" data-ms-body>@Model.Body</textarea>
+    <button type="submit" class="mt-b mt-pri">보내기</button>
+    @if (Model.Error is { } er) { <p class="mt-err" role="alert">@er</p> }
+</form>
+@if (Model.AskBubble is { } ab) { <partial name="_MsgAsk" model='(Model.Ask == "cancel" ? "cancel1" : "delete", ab.Id, "in", here)' /> }
+</div>

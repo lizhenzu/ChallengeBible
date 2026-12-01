@@ -16,7 +16,7 @@ public sealed record MsgCard(string UserName, string Name, string Role, string? 
 public sealed record MsgConv(long Key, string Name, string Role, string? Dept, string Last, DateTime LastUtc, bool LastMine, int Unread);
 
 /// <summary>대화 말풍선 하나.</summary>
-public sealed record MsgBubble(long Id, bool Mine, string Body, DateTime SentUtc, bool Read, bool Canceled, bool Cancelable);
+public sealed record MsgBubble(long Id, bool Mine, string Body, DateTime SentUtc, bool Read, bool Canceled, bool Cancelable, bool Direct = true);
 
 /// <summary>대화 한 줄기: 상대(이름 · 역할 · 부서만) + 말풍선(오래된 것부터).</summary>
 public sealed record MsgThread(MsgCard With, long Key, IReadOnlyList<MsgBubble> Items);
@@ -291,13 +291,23 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
         {
             var mine = m.SenderUserName == me;
             return new MsgBubble(m.Id, mine, m.Body, m.SentUtc, m.ReadUtc is not null, m.CanceledUtc is not null,
-                mine && m.Kind == MessageKinds.Direct && m.CanceledUtc is null && m.ReadUtc is null);
+                mine && m.Kind == MessageKinds.Direct && m.CanceledUtc is null && m.ReadUtc is null, m.Kind == MessageKinds.Direct);
         }).ToList();
         var now = Now;
         foreach (var m in items.Where(m => m.RecipientUserName == me && m.ReadUtc == null)) m.ReadUtc = now;   // 열면 읽음
         await ctx.SaveChangesAsync(ct);
         var with = (await CardsAsync(ctx, me, [other], null, ct)).FirstOrDefault() is { } c ? c with { Phone = null, Birthday = null } : new MsgCard(other, "(지운 계정)", "", null, null, null);
         return new MsgThread(with, items.Count == 0 ? key : items.Max(m => m.Id), bubbles);
+    }
+
+    /// <summary>대화 상대 카드(최근 대화 칩에서 고를 때, R-380): 읽음 처리 없이 상대만. 내 대화가 아니면 null. 전화 · 생일은 싣지 않는다.</summary>
+    public async Task<MsgCard?> PeerAsync(string me, long key, CancellationToken ct = default)
+    {
+        await using var ctx = systemDb.Create(me);
+        var k = await ConvMessages(ctx, me).AsNoTracking().Where(m => m.Id == key).Select(m => new { m.SenderUserName, m.RecipientUserName }).FirstOrDefaultAsync(ct);
+        if (k is null) return null;
+        var other = k.SenderUserName == me ? k.RecipientUserName! : k.SenderUserName!;
+        return (await CardsAsync(ctx, me, [other], null, ct)).FirstOrDefault() is { } c ? c with { Phone = null, Birthday = null } : null;
     }
 
     /// <summary>알림(R-380): 나에게 온 자동 알림 · 개선 쪽지. 최근 순. markRead 면 연 것으로 친다(알림 모아 보기 화면).</summary>

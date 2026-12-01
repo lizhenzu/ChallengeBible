@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="~/css/msg-new.css" asp-append-version="true" />
 <div class="mtw">
 <partial name="_MsgBar" model='(title, "/messages", (string?)null, (string?)null)' />
-<main class="mt-main">
+<main class="mt-main mt-hasfix">
 @if (Model.DoneText is { } dt)
 {
     <section class="mt-done" role="status">
@@ -64,6 +64,13 @@ else
                 }
                 else
                 {
+                    @if (Model.Recent.Count > 0)
+                    {
+                        <p class="mt-hint" style="margin:0 2px 6px">최근 대화한 사람</p>
+                        <div class="mt-chips" style="margin-bottom:12px">
+                            @foreach (var rc in Model.Recent) { <button type="submit" class="mt-fchip" name="key" value="@rc.Key" formaction="/messages/write?handler=PickConv" formnovalidate>@rc.Name @rc.Role</button> }
+                        </div>
+                    }
                     <nav class="mt-seg2" aria-label="받는 사람 고르는 방법">
                         <a href="/messages/write?Tab=find" aria-current="@(Model.Tab != "list" ? "true" : "false")">이름 찾기</a>
                         <a href="/messages/write?Tab=list" aria-current="@(Model.Tab == "list" ? "true" : "false")">부서 명단</a>
@@ -113,6 +120,10 @@ else
                 </div>
             </section>
         }
+        @if (!group && Model.Picked is null)
+        {
+            <div class="mt-fixbar"><button type="button" class="mt-btn mt-off" disabled>받는 사람을 골라 주세요</button></div>
+        }
         @if (group || Model.Picked is not null)
         {
             <section>
@@ -123,7 +134,7 @@ else
                     <span class="mt-cnt"><span data-ms-n>0</span> / @MessageService.MaxLength.ToString("N0")</span>
                 </div>
             </section>
-            <button type="submit" class="mt-btn mt-send" data-ms-send>보내기</button>
+            <div class="mt-fixbar"><button type="submit" class="mt-btn mt-send" data-ms-send>@(group && !Model.IsPlatformAdmin ? $"{Model.GroupDepts.FirstOrDefault(d => d.Id == Model.Tid).Count}명에게 보내기" : "보내기")</button></div>
         }
     </form>
 }

@@ -123,11 +123,12 @@ public partial class MessageTests
         Assert.Contains("내용을 써 주세요", await empty.Content.ReadAsStringAsync());   // ⑥ 내용 비어 있음
         var ok = await Post(cs, "/messages/write", "/messages/write", new() { ["To"] = _u["minji"], ["Body"] = "안녕하세요" });
         Assert.Equal(HttpStatusCode.Redirect, ok.StatusCode);
-        var done = System.Net.WebUtility.HtmlDecode(await cs.GetStringAsync("/messages/write?done=true"));
-        Assert.Contains("박민지(학생)에게 쪽지를 보냈어요.", done);   // ⑥ 보냈어요
-        Assert.Contains("박민지에게 또 보내기", done);   // 방금 그 사람에게 또
-        Assert.Contains("다른 사람에게 보내기", done);   // 아예 다른 사람에게
-        Assert.DoesNotContain("하나 더 보내기", done);   // 헷갈리는 말은 쓰지 않는다
+        Assert.StartsWith("/messages/c/", ok.Headers.Location!.OriginalString);   // 개인쪽지는 보낸 뒤 그 대화로(R-380)
+        var conv = System.Net.WebUtility.HtmlDecode(await cs.GetStringAsync(ok.Headers.Location!.OriginalString));
+        Assert.Contains("안녕하세요", conv);
+        Assert.Contains("박민지 · 학생", conv);
+        Assert.DoesNotContain("1122", conv);   // 대화에도 전화번호는 없다
+        Assert.DoesNotContain(_u["minji"], conv);   // 상대 아이디도 주소 · 화면에 없다
     }
 
     [Fact]
@@ -174,11 +175,14 @@ public partial class MessageTests
         await Dm(_u["cheolsu"], _u["eunhye"], "읽힌 개인쪽지");
         await (await Login("eunhye@example.com")).GetStringAsync("/messages");
         long rid; using (var raw = InMemoryDb.Raw(_db)) rid = raw.Messages.Single(m => m.Body == "읽힌 개인쪽지").Id;
-        await (await Login("eunhye@example.com")).GetStringAsync($"/messages/{rid}");
-        await ScreenDump.Write(await cs.GetStringAsync("/messages?box=sent"), "72-보낸쪽지함");
-        await ScreenDump.Write(await cs.GetStringAsync($"/messages/{rid}"), "73-보낸읽기-읽힘");
-        await Post(cs, "/messages/write", "/messages/write", new() { ["To"] = _u["minji"], ["Body"] = "보냈어요 화면 점검" });
-        await ScreenDump.Write(await cs.GetStringAsync("/messages/write?done=true"), "74-보냈어요");
+        await (await Login("eunhye@example.com")).GetStringAsync($"/messages/c/{rid}");
+        await DmId(_u["eunhye"], _u["cheolsu"], "선생님 이번 주일에 늦을 것 같아요 죄송해요 그리고 어머니께서 전화 드린다고 하셨어요 아주 긴 글이라도 화면 폭을 넘지 않고 두 줄까지만 보여야 해요");
+        using (var scope = _app.Services.CreateScope()) await scope.ServiceProvider.GetRequiredService<MessageService>().NotifyDeptAsync(_u["minji"], _kids.Id, "유년부 알림", "김하나 학부모가 유년부에 들어왔어요 · 가입하면서 바로 들어왔어요. 이름과 연락처를 확인해 주세요. 매우 긴 알림 글도 화면 폭을 넘지 않아야 해요");
+        var ea = await Login("eunhye@example.com");
+        await ScreenDump.Write(await ea.GetStringAsync("/messages"), "72-쪽지함-대화");
+        long ck; using (var raw = InMemoryDb.Raw(_db)) ck = raw.Messages.First(m => m.Kind == MessageKinds.Direct).Id;
+        await ScreenDump.Write(await cs.GetStringAsync($"/messages/c/{ck}"), "73-대화");
+        await ScreenDump.Write(await (await Login("superadmin@example.com")).GetStringAsync("/messages/alerts"), "74-알림");
     }
 
     [Fact]
@@ -190,10 +194,9 @@ public partial class MessageTests
         var mj = await Login("minji@example.com");
 
         // 안 읽음: 보낸 사람 화면에 켜진 [보내기 취소] + 설명, 받은 사람에게는 취소 버튼이 없다
-        var mine = await cs.GetStringAsync($"/messages/{id}");
-        Assert.Contains($"href=\"/messages/{id}?ask=cancel\">보내기 취소</a>", mine);
-        Assert.Contains("나만 삭제 = 내 쪽지함에서만 지워져요 · 보내기 취소 = 받는 사람 쪽지함에서도 사라져요", mine);
-        Assert.Contains("받는 사람 쪽지함에서 사라져요. 상대가 아직 읽지 않았을 때만 취소돼요.", await cs.GetStringAsync($"/messages/{id}?ask=cancel"));
+        var mine = await cs.GetStringAsync($"/messages/c/{id}");
+        Assert.Contains($"?ask=cancel&mid={id}\">보내기 취소</a>", mine);
+        Assert.Contains("받는 사람 쪽지함에서 사라져요. 상대가 아직 읽지 않았을 때만 취소돼요.", await cs.GetStringAsync($"/messages/c/{id}?ask=cancel&mid={id}"));
         Assert.Equal(MsgError.NotAllowed, await Svc(s => s.CancelAsync(_u["minji"], id)));   // 받은 사람은 취소할 수 없다
         Assert.Equal(1, await Svc(s => s.UnreadAsync(_u["minji"])));
 
@@ -202,21 +205,19 @@ public partial class MessageTests
         Assert.DoesNotContain("취소할 개인쪽지", await mj.GetStringAsync("/messages"));
         Assert.Equal(0, await Svc(s => s.UnreadAsync(_u["minji"])));
         Assert.Equal(HttpStatusCode.NotFound, (await mj.GetAsync($"/messages/{id}")).StatusCode);
-        var after = await cs.GetStringAsync($"/messages/{id}");
-        Assert.Contains("보내기를 취소했어요 · 받는 사람 쪽지함에서 사라졌어요", after);
+        var after = await cs.GetStringAsync($"/messages/c/{id}");
+        Assert.Contains("보내기 취소함", after);
         Assert.DoesNotContain("ask=cancel", after);
 
         // 읽은 뒤: 버튼은 보이되 눌리지 않는다(disabled) + 서버도 거부
         await Dm(_u["cheolsu"], _u["minji"], "읽힌 개인쪽지");
         long id2; using (var raw = InMemoryDb.Raw(_db)) id2 = raw.Messages.Single(m => m.Body == "읽힌 개인쪽지").Id;
-        await mj.GetStringAsync($"/messages/{id2}");   // 열면 읽음
-        var read = await cs.GetStringAsync($"/messages/{id2}");
-        Assert.Contains("class=\"mt-b mt-off\" disabled>보내기 취소</button>", read);
-        Assert.Contains("상대가 이미 읽어서 보내기를 취소할 수 없어요.", read);
-        Assert.DoesNotContain($"?ask=cancel", read);
+        await mj.GetStringAsync($"/messages/c/{id2}");   // 열면 읽음
+        var read = await cs.GetStringAsync($"/messages/c/{id2}");
+        Assert.Contains("class=\"mt-lk mt-lk-off\" aria-disabled=\"true\"", read);   // 읽은 쪽지의 [보내기 취소]는 보이되 꺼져 있다
+        Assert.Contains("상대가 이미 읽어서 보내기를 취소할 수 없어요", read);
+        Assert.DoesNotContain($"?ask=cancel&mid={id2}", read);
         Assert.Equal(MsgError.AlreadyRead, await Svc(s => s.CancelAsync(_u["cheolsu"], id2)));
-        Assert.Contains("class=\"mt-b mt-off\" disabled>보내기 취소</button>", await cs.GetStringAsync("/messages?box=sent"));
-        Assert.Contains("취소함", await cs.GetStringAsync("/messages?box=sent"));   // 취소한 첫 쪽지는 「취소함」
 
         // 단체쪽지는 읽음과 상관없이 취소할 수 있다
         var t = await Login("eunhye@example.com");
@@ -235,7 +236,7 @@ public partial class MessageTests
         var cs = await Login("cheolsu@example.com");
         await Dm(_u["cheolsu"], _u["minji"], "이름 겹침 점검");
         long id; using (var raw = InMemoryDb.Raw(_db)) id = raw.Messages.Single().Id;
-        var pages = new[] { "/messages", "/messages?box=sent", "/messages/write", "/messages/write?Tab=list", $"/messages/{id}", $"/messages/{id}?ask=cancel", $"/messages/{id}?ask=delete", $"/messages?box=sent&ask=cancel&aid={id}", "/messages/write?handler=Find&q=" + Uri.EscapeDataString("박민"), "/messages/write?handler=Find&q=" + Uri.EscapeDataString("홍길") };
+        var pages = new[] { "/messages", "/messages?tab=group", "/messages?f=unread", "/messages/alerts", "/messages/write", "/messages/write?Tab=list", $"/messages/c/{id}", $"/messages/c/{id}?ask=cancel&mid={id}", $"/messages/c/{id}?ask=delete&mid={id}", "/messages/write?handler=Find&q=" + Uri.EscapeDataString("박민"), "/messages/write?handler=Find&q=" + Uri.EscapeDataString("홍길") };
         foreach (var url in pages)
         {
             var html = await cs.GetStringAsync(url);
@@ -273,7 +274,7 @@ public partial class MessageTests
     }
 
     [Fact]
-    public async Task 쪽지함_머리띠는_왼쪽_쪽지함_글자_오른쪽_홈으로_쓰기_버튼은_탭_위에_있다()
+    public async Task 쪽지함_머리띠는_왼쪽_쪽지함_글자_오른쪽_홈으로_쓰기_버튼은_아래_고정()
     {
         var cs = await Login("cheolsu@example.com");
         var html = await cs.GetStringAsync("/messages");
@@ -282,11 +283,14 @@ public partial class MessageTests
         Assert.DoesNotContain("<a class=\"mt-bh-l\"", html);
         Assert.Contains("class=\"mt-bh-r\" href=\"/\"", html);   // 오른쪽: 홈으로
         Assert.Contains("홈으로</a>", html);
-        var send = html.IndexOf("class=\"mt-send-btn\"", StringComparison.Ordinal);
-        Assert.True(send > html.IndexOf("</header>", StringComparison.Ordinal) && send < html.IndexOf("class=\"mt-tabs\"", StringComparison.Ordinal));   // 머리띠 아래 · 탭 위
-        Assert.DoesNotContain("class=\"mt-wb\"", html);   // 머리띠 안의 쓰기 버튼은 없다
-        Assert.Contains("새 쪽지가 없어요", html);
+        var fix = html.IndexOf("class=\"mt-fixbar\"", StringComparison.Ordinal);
+        Assert.True(fix > html.IndexOf("class=\"mt-tabs\"", StringComparison.Ordinal));   // 쓰기 버튼은 목록 아래 고정(R-380)
+        Assert.Contains("쪽지 보내기</a>", html[fix..]);
+        Assert.DoesNotContain("class=\"mt-wb\"", html);
+        Assert.Contains("아직 대화가 없어요", html);
+        Assert.DoesNotContain("class=\"mt-alertline\"", html);   // 알림이 없으면 알림 줄도 없다
         await Dm(_u["minji"], _u["cheolsu"], "안 읽은 쪽지");
-        Assert.Contains("안 읽은 쪽지 1개", await cs.GetStringAsync("/messages"));
+        Assert.Matches(@"대화\s*<em>1</em>", await cs.GetStringAsync("/messages"));
+        Assert.Contains("minmax(0, 1fr)", await _app.CreateClient().GetStringAsync("/css/msg-new.css"));   // 긴 글이 화면 폭을 넘지 않게(R-270)
     }
 }
