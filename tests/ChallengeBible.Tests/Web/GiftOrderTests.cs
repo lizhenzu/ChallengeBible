@@ -92,23 +92,30 @@ public partial class GiftOrderTests : IClassFixture<WebApplicationFactory<Progra
     public async Task R293_살_것에서_샀어요_줄_것에서_줬어요_아이_화면도_바뀐다()
     {
         var (kid, admin, id) = await Picked();
-        var buy = await admin.GetStringAsync("/kids/admin/gifts");
+        var buy = await admin.GetStringAsync("/kids/admin/gifts?s=buy");
         Assert.Contains("24색 색연필 세트", buy);
         Assert.Contains("안예빛", buy);
         Assert.Contains("6,000원", buy);   // 관리자에게는 가격이 보인다
-        Assert.Contains("살 것 1건 합계", buy);
-        Assert.Contains("https://www.coupang.com/vp/products/77", buy);
+        Assert.Contains("href=\"https://www.coupang.com/vp/products/77\" target=\"_blank\" rel=\"noopener noreferrer\">쿠팡에서 보기</a>", buy);   // 7장 ①: 상품 주소가 있으면
+        Assert.Contains("value=\"Purchase\" class=\"cf-b p\">구매 완료</button>", buy);
+        foreach (var w in new[] { "살 것", "줄 것", "받음", "진행중", "샀어요", "줬어요" }) Assert.DoesNotContain(w, buy);   // 상태 단어 5개만(3-1)
+        Assert.Contains("<i>1</i>선물 선택 전<b>", await admin.GetStringAsync("/kids/admin/gifts"));   // 기본 칸 = 선물 선택 전
 
         var r = await Post(admin, "/kids/admin/gifts", "/kids/admin/gifts?handler=Move", new() { ["id"] = id.ToString(), ["act"] = "Purchase", ["s"] = "buy" });
         Assert.Equal("/kids/admin/gifts?s=buy&ok=Purchase", r.Headers.Location!.OriginalString);
         Assert.Equal(GiftStates.Purchased, GiftState(_db, id));
-        Assert.Contains("24색 색연필 세트", await admin.GetStringAsync("/kids/admin/gifts?s=give"));
+        var give = await admin.GetStringAsync("/kids/admin/gifts?s=give");
+        Assert.Contains("24색 색연필 세트", give);
+        Assert.Contains("value=\"Deliver\" class=\"cf-b p\">전달 완료</button>", give);   // 처리하면 다음 칸으로
         var kidPage = await kid.GetStringAsync("/kids/gifts");
         Assert.Contains("선생님이 준비했어요", kidPage);
         Assert.DoesNotContain("선물 취소하기", kidPage);   // 산 뒤에는 아이가 취소하지 못한다(R-284)
 
         await Post(admin, "/kids/admin/gifts?s=give", "/kids/admin/gifts?handler=Move", new() { ["id"] = id.ToString(), ["act"] = "Deliver", ["s"] = "give" });
         Assert.Equal(GiftStates.Delivered, GiftState(_db, id));
+        var done = await admin.GetStringAsync("/kids/admin/gifts?s=done");
+        Assert.Contains("value=\"Undo\" class=\"cf-b g\">전달 완료 취소</button>", done);   // 전달 완료: 회색 되돌리기(대지 01)
+        Assert.Contains("<span class=\"cf-st\">전달함</span>", done);
         var home = await kid.GetStringAsync("/kids/word-mission");   // 받았으니 다음 선물을 고를 차례(정한 것 8)
         Assert.DoesNotContain("gk-card gk-got", home);
         Assert.Contains("100점 더 모으면 선물을 골라요", home);   // 700 − 400 = 300점, 가장 싼 선물 400점까지 100점(ADR 0104)

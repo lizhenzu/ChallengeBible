@@ -82,7 +82,7 @@ public partial class DeptGiftTests : IClassFixture<WebApplicationFactory<Program
         Assert.DoesNotContain("href=\"/kids/admin/gifts\"", adm);   // 선물 처리는 관리 메뉴에 없다
         var orders = await c.GetStringAsync("/kids/admin/gifts");
         Assert.Contains("<h1>선물 처리</h1>", orders);
-        Assert.Contains(">선택 전<u", orders);   // 2026-11-21 "고르는 중" → "선택 전"
+        Assert.Contains("<i>1</i>선물 선택 전<b>", orders);   // 4단계 흐름(대지 01), 기본 칸 = 선물 선택 전
         Assert.DoesNotContain(">공통 상품</a>", orders);   // 탭 없음 — 설정은 각자 화면
         Assert.Contains("href=\"/kids/admin/gifts/common\"", orders);   // 아래 "선물 설정" 바로가기
         var old = await c.GetAsync("/kids/admin/gifts?t=list&q=펜");   // 예전 주소 → 새 화면

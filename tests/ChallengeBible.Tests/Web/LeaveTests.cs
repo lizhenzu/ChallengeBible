@@ -129,7 +129,8 @@ public partial class LeaveTests : IClassFixture<WebApplicationFactory<Program>>
         await Requested();
         var kadmin = await Login("kadmin@example.com");
         var todo = WebUtility.HtmlDecode(await kadmin.GetStringAsync("/kids/todo"));
-        Assert.Contains("탈퇴 신청 · 홍길동(", todo);
+        Assert.Contains("<span class=\"cf-who\">홍길동(", todo);
+        Assert.Contains("탈퇴 신청 · ", todo);
         Assert.Contains("탈퇴 승인(모두 지우기)", todo);
         var sa = await Login("superadmin@example.com");
         Assert.Contains("탈퇴 신청 · 홍길동", WebUtility.HtmlDecode(await sa.GetStringAsync("/platform/todo")));
@@ -287,6 +288,6 @@ public partial class LeaveTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("data-pnav-open", page);   // ☰ 메뉴 버튼
         Assert.Contains("id=\"pnav\"", page);   // 메뉴판
         Assert.Contains("tn-crumb", page);
-        Assert.Matches(@"행정업무</a><span class=""sep"" aria-hidden=""true"">></span><b>오늘 할 일 \d+</b>", page);   // 행정업무 > 오늘 할 일(2026-11-25, 「도전」 없음)
+        Assert.Contains("행정업무</a><span class=\"sep\" aria-hidden=\"true\">></span><b>챙길 아이</b>", page);   // 행정업무 > 챙길 아이(대지 01, 2026-12-01)
     }
 }

@@ -131,7 +131,7 @@ public partial class NewcomerGiftTests : IClassFixture<WebApplicationFactory<Pro
         var id = Gifts().Single(g => g.Kind == GiftKinds.Newcomer && g.PersonId == _p["고성윤"]).Id;
         var res = await Post(admin, "/kids/admin/gifts?s=pick", "/kids/admin/gifts?handler=Link", new() { ["id"] = id.ToString(), ["s"] = "pick" });
         var box = await admin.GetStringAsync(res.Headers.Location!.OriginalString);
-        Assert.Contains("고성윤 새친구 선물 링크", box);
+        Assert.Contains("<b>고성윤</b> · 새친구 선물", box);   // 선물 링크 팝업(대지 03)
         var token = LinkRx().Match(box).Groups[1].Value;
         var parent = _app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         var link = await parent.GetStringAsync($"/gift/{token}");

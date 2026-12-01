@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using ChallengeBible.Infrastructure.Data;
 using ChallengeBible.Infrastructure.Tenancy;
 using ChallengeBible.Tests.Support;
@@ -109,10 +109,10 @@ public partial class ReadingGiftTests : IClassFixture<WebApplicationFactory<Prog
     {
         var admin = await Login("admin@example.com");
         var pick = await admin.GetStringAsync("/kids/admin/gifts?s=pick");
-        Assert.Contains("완독 1독", pick);
-        Assert.Contains("12월 20일 완독", pick);
+        Assert.Contains("성경통독</span>", pick);
+        Assert.Contains("1독 · 12/20 완독", pick);
         _time.Now = new DateTimeOffset(2027, 1, 20, 0, 0, 0, TimeSpan.Zero);
-        Assert.Contains("기한 지남", await admin.GetStringAsync("/kids/admin/gifts?s=pick"));
+        Assert.Contains("고르는 기한이 지났어요", await admin.GetStringAsync("/kids/admin/gifts?s=pick"));
         var id = Gifts()[0].Id;
         Assert.Equal(GiftStates.Expired, Gifts()[0].State);
         var token = TokenRx().Match(await admin.GetStringAsync("/kids/admin/gifts?s=pick")).Groups[1].Value;

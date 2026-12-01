@@ -1,0 +1,146 @@
+/* 챙길 아이(/{slug}/todo) · 선물 처리(/{slug}/admin/gifts) 공통 부품 — 디자인 캔버스 대지 01 · 02 · 03 (확정본, 2026-12-01).
+   색은 theme.css 변수만. 모서리: 버튼 18 · 카드 20 · 히어로/팝업 24 · 칩 999 · 배지 6. 그림자는 주 버튼(--sh-btn)과 팝업(--sh-modal)만.
+   390px 기준, 데스크톱은 본문 폭 760 가운데. 누르는 칸 44px 이상. */
+.cf { max-width: var(--body-w); margin: 0 auto; padding: 8px var(--gutter) 48px; }
+
+/* 히어로 */
+.cf-hero { min-height: var(--hero-h); margin-top: 8px; border-radius: var(--r-panel); background: var(--hero); padding: 16px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cf-hero h1 { font-size: var(--fs-title); font-weight: 800; letter-spacing: var(--ls-title); line-height: var(--lh-title); }
+.cf-hero p { margin-top: 2px; font-size: var(--fs-sub); font-weight: 500; color: var(--ptd); line-height: 1.5; }
+.cf-hs { flex: 0 0 auto; min-width: 44px; min-height: 44px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; line-height: 1.15; text-align: right; }
+.cf-hs b { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--ptd); }
+.cf-hs span { display: block; margin-top: 2px; font-size: var(--fs-cap); font-weight: 700; color: var(--ptd); opacity: .72; }
+
+/* 4단계 흐름 */
+.cf-flow { display: flex; gap: 4px; margin-top: 12px; }
+.cf-fs { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 4px;
+  border-radius: var(--r-input); background: var(--card); border: 1px solid var(--line); color: var(--mut);
+  font-size: var(--fs-label); font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; }
+.cf-fs i { font-style: normal; font-family: var(--mono); font-size: 10px; font-weight: 700; opacity: .85; }
+.cf-fs b { font-family: var(--mono); font-size: var(--fs-mono); font-weight: 700; opacity: .8; }
+.cf-fs.dn { background: var(--tint); border-color: transparent; color: var(--ptd); }
+.cf-fs.on { background: var(--pt); border-color: transparent; color: var(--card); }
+@media (max-width: 420px) { .cf-fs { gap: 3px; padding: 0 2px; font-size: 10.5px; letter-spacing: -.04em; } .cf-fs i { display: none; } }
+
+/* 정렬 · 취소 링크 */
+.cf-subbar { display: flex; align-items: center; gap: 8px; margin-top: 10px; min-height: 32px; }
+.cf-sort { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; font-size: var(--fs-cap); font-weight: 600; color: var(--mut); }
+.cf-clink { flex: 0 0 auto; min-height: 32px; display: flex; align-items: center; gap: 3px; font-size: var(--fs-cap); font-weight: 600; color: var(--mut); }
+.cf-clink b { font-family: var(--mono); font-weight: 700; color: var(--sub); }
+
+/* 챙길 아이에서 왔어요 띠 */
+.cf-arrive { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 12px; border-radius: var(--r-input); background: var(--tint); }
+.cf-arrive .dk { flex: 0 0 auto; width: 18px; height: 18px; border-radius: 999px; background: var(--pt); color: var(--card); display: grid; place-items: center; }
+.cf-arrive p { flex: 1; min-width: 0; font-size: var(--fs-label); font-weight: 700; color: var(--ptd); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-arrive a { flex: 0 0 auto; min-height: 32px; display: flex; align-items: center; font-size: var(--fs-label); font-weight: 700; color: var(--ptd); }
+
+.cf-msg { margin-top: 10px; padding: 10px 12px; border-radius: var(--r-input); background: var(--tint); color: var(--ptd); font-size: var(--fs-label); font-weight: 700; }
+
+/* 목록 · 카드(이벤트 하나 = 카드 하나) */
+.cf-list { list-style: none; margin: 4px calc(var(--gutter) * -1) 0; padding: 0; }
+.cf-row { padding: 12px var(--gutter); border-bottom: 1px solid var(--div); scroll-margin-top: 80px; }
+.cf-row:last-child { border-bottom: 0; }
+.cf-row.dim { opacity: .42; }
+.cf-row.gone { color: var(--sub); }
+.cf-row.hit { background: var(--soft); border-left: 3px solid var(--pt); padding-left: calc(var(--gutter) - 3px); }
+.cf-flag { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 6px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--card); color: var(--ptd); font-size: var(--fs-cap); font-weight: 800; }
+.cf-line { display: flex; align-items: baseline; gap: 9px; }
+.cf-who { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -.028em; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-row.gone .cf-who { font-weight: 600; color: var(--sub); }
+.cf-cost { flex: 0 0 auto; font-family: var(--mono); font-size: var(--fs-cap); font-weight: 600; color: var(--mut); }
+.cf-meta { display: flex; align-items: center; gap: 6px; margin-top: 3px; min-width: 0; }
+.cf-gn { flex: 1; min-width: 0; font-size: 11.5px; font-weight: 700; color: var(--ink); letter-spacing: -.02em; line-height: 1.45; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-gn.pending { color: var(--sub); font-weight: 600; }
+.cf-ln { display: flex; align-items: center; gap: 7px; margin-top: 2px; }
+.cf-cond { flex: 1; min-width: 0; font-size: 10px; font-weight: 500; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 종류 배지 4종(모서리 6) */
+.cf-k { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: var(--r-badge); background: var(--tint); color: var(--ptd);
+  font-size: 10px; font-weight: 800; letter-spacing: -.01em; line-height: 1; white-space: nowrap; flex: 0 0 auto; }
+.cf-who .cf-k { margin-right: 6px; vertical-align: 2px; }
+.cf-k i { font-style: normal; font-weight: 600; opacity: .75; letter-spacing: 0; }
+.cf-k.fam { background: var(--fam); color: var(--fam-ink); }
+.cf-k.per { background: var(--soft); color: var(--sub); }
+.cf-k.rd { background: var(--rd); color: var(--rd-ink); }
+
+/* 기한 필 */
+.cf-st { flex: 0 0 auto; padding: 3px 8px; border-radius: var(--r-badge); background: var(--soft); color: var(--sub); font-size: 10px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.cf-st.late { background: var(--errt); color: var(--err); }
+
+/* 버튼(오른쪽 정렬, 44 · 18) */
+.cf-acts { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.cf-acts form { margin: 0; display: contents; }
+.cf-b { min-height: 44px; padding: 0 16px; border-radius: var(--r-input); border: 1px solid var(--line); background: var(--soft); color: var(--sub);
+  font-size: 12px; font-weight: 600; letter-spacing: -.01em; display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; cursor: pointer; }
+.cf-b.p { background: var(--pt); border-color: transparent; color: var(--card); font-weight: 700; }
+.cf-b.p:hover { background: var(--ptd); }
+.cf-row.hit .cf-b.p { box-shadow: var(--sh-btn); }
+.cf-b.k { background: var(--kk); border-color: transparent; color: var(--kk-ink); font-weight: 700; }
+.cf-b.g { background: var(--div); border-color: transparent; color: var(--sub); }
+.cf-lock { flex-basis: 100%; display: flex; align-items: center; gap: 6px; font-size: var(--fs-cap); font-weight: 600; color: var(--mut); }
+.cf-toast { margin-top: 6px; font-size: var(--fs-cap); color: var(--ptd); text-align: right; }
+
+/* 세로 타임라인(GiftLog): 날짜 · 점과 선 · 내용 */
+.cf-tl { position: relative; margin-top: 10px; }
+.cf-tl::before { content: ""; position: absolute; left: 51px; top: 8px; bottom: 10px; width: 1px; background: var(--line); }
+.cf-tlr { display: grid; grid-template-columns: 42px 20px minmax(0, 1fr); padding: 4px 0; position: relative; }
+.cf-tlr .d { font-family: var(--mono); font-size: 10px; font-weight: 600; color: var(--mut); line-height: 1.5; }
+.cf-tlr .p { display: flex; justify-content: center; padding-top: 4px; }
+.cf-tlr .p span { width: 9px; height: 9px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); z-index: 1; }
+.cf-tlr.done .p span { background: var(--pt); border-color: var(--pt); }
+.cf-tlr.now .p span { width: 11px; height: 11px; border: 2.5px solid var(--pt); margin-top: -1px; }
+.cf-tlr.late .p span { background: var(--err); border-color: var(--err); }
+.cf-tlr b { display: block; font-size: 11.5px; font-weight: 600; line-height: 1.5; letter-spacing: -.015em; }
+.cf-tlr.now b { color: var(--ptd); font-weight: 700; }
+.cf-tlr.late b { color: var(--err); font-weight: 700; }
+.cf-tlr.shut b { color: var(--sub); font-weight: 500; }
+.cf-tlr em { display: block; font-style: normal; font-size: 10px; font-weight: 500; color: var(--mut); margin-top: 1px; }
+.cf-now { display: flex; align-items: center; gap: 7px; padding: 3px 0; position: relative; z-index: 2; }
+.cf-now span { flex: 0 0 auto; background: var(--ptd); color: var(--card); font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.cf-now i { flex: 1; height: 1px; background: var(--line); }
+.cf-more { margin-top: 6px; }
+.cf-more summary { min-height: 32px; display: inline-flex; align-items: center; font-size: var(--fs-cap); font-weight: 600; color: var(--mut); cursor: pointer; list-style: none; }
+.cf-more summary::-webkit-details-marker { display: none; }
+.cf-more[open] summary .op, .cf-more:not([open]) summary .sh { display: none; }
+
+.cf-empty { padding: 32px 0; text-align: center; font-size: var(--fs-cap); color: var(--mut); }
+.cf-foot { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--div); font-size: var(--fs-cap); color: var(--mut); line-height: 1.6; }
+.cf .cf-sec { margin: 24px 0 0; font-size: var(--fs-label); font-weight: 700; color: var(--sub); display: flex; align-items: baseline; gap: 6px; }
+.cf-sec b { font-family: var(--mono); font-size: var(--fs-mono); color: var(--ptd); }
+
+/* 선물 링크 팝업(대지 03) */
+.cf-scrim { position: fixed; inset: 0; z-index: 60; background: var(--scrim); display: flex; align-items: center; justify-content: center; padding: 18px; }
+.cf-modal { width: 100%; max-width: 360px; max-height: calc(100vh - 36px); overflow: auto; background: var(--card); border-radius: var(--r-panel); padding: 24px 20px 18px; box-shadow: var(--sh-modal); }
+.cf-m-title { font-size: 17px; font-weight: 800; letter-spacing: -.03em; line-height: 1.35; }
+.cf-m-who { margin-top: 3px; font-size: var(--fs-cap); font-weight: 500; color: var(--mut); }
+.cf-m-who b { color: var(--sub); font-weight: 700; }
+.cf-url { margin-top: 14px; display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 4px 0 12px; border: 1px solid var(--line); border-radius: var(--r-input); background: var(--card); }
+.cf-url code { flex: 1; min-width: 0; font-family: var(--mono); font-size: 9.5px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-cp { flex: 0 0 auto; min-width: 44px; height: 40px; padding: 0 12px; border-radius: 14px; border: 0; background: var(--tint); color: var(--ptd);
+  font-family: var(--mono); font-size: 9.5px; font-weight: 700; cursor: pointer; }
+.cf-cp.on { background: var(--pt); color: var(--card); }
+.cf-m-hint { margin-top: 9px; font-size: var(--fs-cap); line-height: 1.65; color: var(--mut); }
+.cf-m-hint b { color: var(--sub); font-weight: 700; }
+.cf-acc { margin-top: 11px; }
+.cf-acc summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-radius: var(--r-input);
+  border: 1px solid var(--line); background: var(--soft); font-size: var(--fs-cap); font-weight: 600; color: var(--sub); cursor: pointer; list-style: none; }
+.cf-acc summary::-webkit-details-marker { display: none; }
+.cf-acc[open] summary { background: var(--tint); color: var(--ptd); }
+.cf-acc pre { margin: 7px 0 0; padding: 11px 12px; border-radius: var(--r-input); background: var(--soft); border: 1px solid var(--div);
+  font-family: var(--font); font-size: var(--fs-cap); line-height: 1.75; color: var(--sub); white-space: pre-wrap; }
+.cf-m-kk { margin-top: 14px; width: 100%; height: 48px; border-radius: var(--r-input); border: 0; background: var(--kk); color: var(--kk-ink);
+  font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.cf-m-row { display: flex; gap: 7px; margin-top: 7px; }
+.cf-m-row button { flex: 1; min-height: 44px; border-radius: var(--r-input); border: 1px solid var(--line); background: var(--soft); color: var(--ink);
+  font-size: 12px; font-weight: 600; cursor: pointer; }
+.cf-m-close { margin-top: 11px; width: 100%; min-height: 44px; border: 0; background: var(--div); border-radius: var(--r-input); color: var(--sub);
+  font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.cf-cands { display: grid; gap: 6px; margin-top: 12px; }
+.cf-cands label { min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-input); font-size: 12px; }
+.cf-find { display: flex; gap: 6px; margin-top: 12px; }
+.cf-find input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-input); font-size: 13px; }
+.cf-find input::placeholder { color: var(--ph); }
+.cf-find input:focus { outline: 0; border-color: var(--pt); box-shadow: var(--ring-sh); }
+.cf-row.dim .cf-acts { display: none; }   /* 도착 화면: 같은 칸 다른 건은 접힌 채(대지 02) */
