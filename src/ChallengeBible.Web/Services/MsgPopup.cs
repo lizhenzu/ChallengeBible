@@ -11,17 +11,19 @@ namespace ChallengeBible.Web.Services;
 public static class MsgPopup
 {
     public const string Cookie = "cb-msgpop";
-    /// <summary>[3일 후 · 1주일 후](확정 시안 쪽지-팝업-나중에 3): "계정:yyyy-MM-dd" — 그 날까지 팝업 · 띠를 띄우지 않는다. 팝업 스크립트가 남긴다.</summary>
+    /// <summary>[3일 후 · 1주일 후](확정 시안 쪽지-팝업-나중에 3): "계정:yyyy-MM-dd:쪽지번호" — 그 날까지, 누른 순간 있던 쪽지(번호 이하)에 대해서만 팝업 · 띠를 띄우지 않는다.
+    /// 그 뒤에 온 새 쪽지(번호가 더 큰 것)는 기한과 상관없이 알린다(R-379, 2026-12-01 사용자). 번호가 없는 옛 쿠키는 기한까지 모두 끈다. 팝업 스크립트가 남긴다.</summary>
     public const string SnoozeCookie = "cb-msgsnooze";
 
     public static async Task<(int Count, IReadOnlyList<MsgRow> List)> DecideAsync(HttpContext http, MessageService msgs, string user, bool afterLogin, CancellationToken ct)
     {
-        if (Snoozed(http, user)) return (0, []);
+        var snooze = Snooze(http, user);   // 기한 안이면 (누른 순간의 가장 새 쪽지 번호)
         var n = await msgs.UnreadAsync(user, ct);
         if (n == 0) return (0, []);
         var unread = (await msgs.InboxAsync(user, ct)).Where(r => r.Unread).ToList();
         if (unread.Count == 0) return (0, []);
         var top = unread.Max(r => r.Id);
+        if (snooze is { } z && top <= z) return (0, []);   // 미룬 쪽지뿐이면 조용히. 더 새 쪽지가 있으면 아래로 이어져 알린다
         var seen = Seen(http, user);
         if (!afterLogin && top <= seen) return (0, []);
         http.Response.Cookies.Append(Cookie, $"{Uri.EscapeDataString(user)}:{top}", new CookieOptions
@@ -31,13 +33,19 @@ public static class MsgPopup
         return (n, unread.Take(3).ToList());
     }
 
-    private static bool Snoozed(HttpContext http, string user)
+    /// <summary>미루기 기한 안이면 그때 가장 새 쪽지 번호(옛 쿠키는 long.MaxValue = 기한까지 모두 끔), 아니면 null.</summary>
+    private static long? Snooze(HttpContext http, string user)
     {
-        if (http.Request.Cookies[SnoozeCookie] is not { } v) return false;
-        var i = v.LastIndexOf(':');
-        if (i <= 0 || Uri.UnescapeDataString(v[..i]) != user || !DateOnly.TryParseExact(v[(i + 1)..], "yyyy-MM-dd", out var until)) return false;
+        if (http.Request.Cookies[SnoozeCookie] is not { } v) return null;
+        var parts = v.Split(':');
+        if (parts.Length < 2) return null;
+        long top = long.MaxValue;
+        var dateAt = parts.Length - 1;
+        if (parts.Length >= 3 && long.TryParse(parts[^1], out var t)) { top = t; dateAt = parts.Length - 2; }
+        var name = Uri.UnescapeDataString(string.Join(':', parts[..dateAt]));
+        if (name != user || !DateOnly.TryParseExact(parts[dateAt], "yyyy-MM-dd", out var until)) return null;
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(http.RequestServices.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime, TimeZoneInfo.FindSystemTimeZoneById("Asia/Seoul")));
-        return today < until;
+        return today < until ? top : null;
     }
 
     private static long Seen(HttpContext http, string user)

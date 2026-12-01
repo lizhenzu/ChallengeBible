@@ -8,7 +8,7 @@
 @if (list.Count > 0)
 {
     @* 확정 시안 쪽지-팝업(2026-11-17, 사용자 "2" — 띠와 함께): 로그인 후 한 번, 최근 3개 · [닫기] · [쪽지함 보기] *@
-    <div class="mpop" data-mpop data-user="@User.UserName()" role="dialog" aria-modal="true" aria-labelledby="mpopT">
+    <div class="mpop" data-mpop data-user="@User.UserName()" data-top="@list.Max(r => r.Id)" role="dialog" aria-modal="true" aria-labelledby="mpopT">
         <div class="mpop-box">
             <div class="mpop-ic" aria-hidden="true">✉<i class="num">@n</i></div>
             <h2 id="mpopT">새 쪽지 @(n)개가 왔어요</h2>
@@ -37,10 +37,10 @@
                 if (z) {   // 그 날까지 이 계정 쪽지 팝업 · 띠를 띄우지 않는다(이 브라우저 쿠키, 서버가 읽음)
                     const days = Number(z.dataset.mpopSnooze), d = new Date(); d.setDate(d.getDate() + days);
                     const ymd = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-                    document.cookie = '@ChallengeBible.Web.Services.MsgPopup.SnoozeCookie=' + encodeURIComponent(p.dataset.user) + ':' + ymd + '; path=/; max-age=' + (days + 1) * 86400 + '; samesite=lax';
+                    document.cookie = '@ChallengeBible.Web.Services.MsgPopup.SnoozeCookie=' + encodeURIComponent(p.dataset.user) + ':' + ymd + ':' + (p.dataset.top || '') + '; path=/; max-age=' + (days + 1) * 86400 + '; samesite=lax';
                     close(e);
                     const t = document.querySelector('[data-mpop-toast]');
-                    t.textContent = `${d.getMonth() + 1}월 ${d.getDate()}일까지 쪽지 팝업을 띄우지 않아요 · 쪽지는 ✉ 에서 볼 수 있어요`;
+                    t.textContent = `${d.getMonth() + 1}월 ${d.getDate()}일까지 이 쪽지는 다시 알리지 않아요 · 새 쪽지가 오면 알려 드려요`;
                     t.hidden = false; setTimeout(() => t.hidden = true, 3500);
                     document.querySelector('.ms-band')?.remove();
                     return;
