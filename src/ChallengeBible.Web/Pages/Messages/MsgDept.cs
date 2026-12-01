@@ -13,3 +13,6 @@ public static class MsgDept
         return await resolver.ResolveAsync(http, slug) == TenantResolution.Ok;
     }
 }
+
+/// <summary>쪽지 화면 공용 헤더(`_MsgHead`)에 넘기는 값: 지금 화면 이름 + (1:1 대화일 때) 상대.</summary>
+public sealed record MsgHeadVm(string Crumb, ChallengeBible.Web.Services.MsgCard? Peer = null);

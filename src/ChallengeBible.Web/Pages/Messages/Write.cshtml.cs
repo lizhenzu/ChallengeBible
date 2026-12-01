@@ -20,8 +20,8 @@ public class WriteModel(MessageService messages, TenantResolver resolver, Tenant
 {
     public bool HasDept { get; private set; }
     public TenantContext Tenant => tenant;
-    /// <summary>교사 · 관리자 「쪽지 쓰기」, 학생 · 학부모 「쪽지 보내기」.</summary>
-    public string Title => CanGroup ? "쪽지 쓰기" : "쪽지 보내기";
+    /// <summary>모든 역할 「쪽지 쓰기」(2026-12-01 용어 통일).</summary>
+    public string Title => "쪽지 쓰기";
 
     [BindProperty(SupportsGet = true)] public string? Q { get; set; }
     [BindProperty(SupportsGet = true)] public long? Reply { get; set; }

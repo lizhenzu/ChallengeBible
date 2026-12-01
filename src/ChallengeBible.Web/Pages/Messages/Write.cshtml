@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" />
 <link rel="stylesheet" href="~/css/msg-new.css" asp-append-version="true" />
 <div class="mtw">
-<partial name="_MsgBar" model='(title, "/messages", (string?)null, (string?)null)' />
+<partial name="_MsgHead" model='new ChallengeBible.Web.Pages.Messages.MsgHeadVm("쪽지 쓰기")' />
 <main class="mt-main mt-hasfix">
 @if (Model.DoneText is { } dt)
 {
@@ -68,7 +68,7 @@ else
                     {
                         <p class="mt-hint" style="margin:0 2px 6px">최근 대화한 사람</p>
                         <div class="mt-chips" style="margin-bottom:12px">
-                            @foreach (var rc in Model.Recent) { <button type="submit" class="mt-fchip" name="key" value="@rc.Key" formaction="/messages/write?handler=PickConv" formnovalidate>@rc.Name @rc.Role</button> }
+                            @foreach (var rc in Model.Recent) { <button type="submit" class="mt-fchip" name="key" value="@rc.Key" formaction="/messages/write?handler=PickConv" formnovalidate>@rc.Name@if (rc.Role.Length > 0) { <span class="mt-chip">@rc.Role</span> }</button> }
                         </div>
                     }
                     <nav class="mt-seg2" aria-label="받는 사람 고르는 방법">

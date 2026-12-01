@@ -127,7 +127,7 @@ public partial class MessageTests
         var conv = System.Net.WebUtility.HtmlDecode(await cs.GetStringAsync(ok.Headers.Location!.OriginalString));
         Assert.Contains("안녕하세요", conv);
         Assert.Matches(@"<h1>박민지\s*</h1>", conv);   // 상대 띠(2026-12-01 개발 지시서): 학생은 이름만
-        Assert.Contains("<span class=\"mt-prole\">학생</span>", conv);
+        Assert.Contains("<span class=\"mt-chip\">학생</span>", conv);
         Assert.DoesNotContain("1122", conv);   // 대화에도 전화번호는 없다
         Assert.DoesNotContain(_u["minji"], conv);   // 상대 아이디도 주소 · 화면에 없다
     }
@@ -275,23 +275,33 @@ public partial class MessageTests
     }
 
     [Fact]
-    public async Task 쪽지함_머리띠는_왼쪽_쪽지함_글자_오른쪽_홈으로_쓰기_버튼은_아래_고정()
+    public async Task 쪽지_화면_헤더는_쪽지함_경로_지금_화면_홈으로_한_부품으로_통일()
     {
+        // 2026-12-01 통일 시안: 모든 쪽지 화면이 같은 헤더 — 「[아이콘] 쪽지함 › 지금 화면 …… [아이콘] 홈으로」, h1 은 한 화면에 하나
         var cs = await Login("cheolsu@example.com");
-        var html = await cs.GetStringAsync("/messages");
-        Assert.Contains("<span class=\"mt-bh-l\">", html);   // 왼쪽: 아이콘 + 「쪽지함」 — 링크가 아니다
-        Assert.Contains("<h1>쪽지함</h1>", html);
-        Assert.DoesNotContain("<a class=\"mt-bh-l\"", html);
-        Assert.Contains("class=\"mt-bh-r\" href=\"/\"", html);   // 오른쪽: 홈으로
-        Assert.Contains("홈으로</a>", html);
-        var fix = html.IndexOf("class=\"mt-fixbar\"", StringComparison.Ordinal);
-        Assert.True(fix > html.IndexOf("class=\"mt-tabs\"", StringComparison.Ordinal));   // 쓰기 버튼은 목록 아래 고정(R-380)
-        Assert.Contains("쪽지 보내기</a>", html[fix..]);
-        Assert.DoesNotContain("class=\"mt-wb\"", html);
-        Assert.Contains("아직 대화가 없어요", html);
-        Assert.DoesNotContain("class=\"mt-alertline\"", html);   // 알림이 없으면 알림 줄도 없다
         await Dm(_u["minji"], _u["cheolsu"], "안 읽은 쪽지");
-        Assert.Matches(@"대화\s*<em>1</em>", await cs.GetStringAsync("/messages"));
+        var html = await cs.GetStringAsync("/messages");
+        Assert.Contains("<nav class=\"mt-crumb\" aria-label=\"현재 위치\">", html);
+        Assert.Contains("class=\"mt-c1\" href=\"/messages\"", html);   // 「쪽지함」 → /messages
+        Assert.Contains("<h1 class=\"mt-cur\" aria-current=\"page\">대화</h1>", html);   // 쪽지함 대화 탭: 쪽지함 › 대화
+        Assert.Contains("class=\"mt-bh-r\" href=\"/\"", html);   // 「홈으로」 → /
+        Assert.Contains("<span>홈으로</span>", html);
+        Assert.Contains("class=\"mt-sticky\"", html);   // 머리띠 고정
+        Assert.DoesNotContain("<h1>쪽지함</h1>", html);
+        Assert.Matches(@"대화\s*<em>1</em>", html);
+        var fix = html.IndexOf("class=\"mt-fixbar\"", StringComparison.Ordinal);
+        Assert.True(fix > html.IndexOf("class=\"mt-tabs\"", StringComparison.Ordinal));   // 쓰기 버튼은 목록 아래 고정
+        Assert.Contains("쪽지 쓰기</a>", html[fix..]);
         Assert.Contains("minmax(0, 1fr)", await _app.CreateClient().GetStringAsync("/css/msg-new.css"));   // 긴 글이 화면 폭을 넘지 않게(R-270)
+
+        // 화면별 경로 이름 + h1 하나
+        string Crumb(string h) => System.Text.RegularExpressions.Regex.Match(h, "<h1 class=\"mt-cur\" aria-current=\"page\">([^<]*)</h1>").Groups[1].Value;
+        Assert.Equal("단체쪽지", Crumb(await (await Login("eunhye@example.com")).GetStringAsync("/messages?tab=group")));   // 교사 쪽지함 단체쪽지 탭
+        Assert.Equal("쪽지 쓰기", Crumb(await cs.GetStringAsync("/messages/write")));
+        Assert.Equal("알림", Crumb(await (await Login("superadmin@example.com")).GetStringAsync("/messages/alerts")));
+        foreach (var url in new[] { "/messages", "/messages/write", "/messages/alerts" })
+            Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(await cs.GetStringAsync(url), "<h1[ >]").Count);
+        var wr = await cs.GetStringAsync("/messages/write");
+        Assert.DoesNotContain("쪽지 보내기", wr);   // 학생 쓰기 화면 제목도 「쪽지 쓰기」
     }
 }

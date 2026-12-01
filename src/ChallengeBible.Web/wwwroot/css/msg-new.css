@@ -18,10 +18,7 @@ body:has(.mtw) { background: #EDF7F5; padding-top: 0; }
 
 /* 머리띠 56px */
 .mt-bar { background: var(--mt-pri); color: #fff; padding-top: env(safe-area-inset-top, 0px); }
-.mt-bar-in { max-width: 760px; margin: 0 auto; height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 12px; }
-.mt-ib { flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: transparent; border: 1px solid transparent; border-radius: 8px; }
-.mt-bar h1 { flex: 1; min-width: 0; margin: 0; font-size: 18px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mt-bar .mt-wb { flex: none; height: 44px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 12px; background: #fff; color: var(--mt-pri); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.mt-bar-in { max-width: 760px; margin: 0 auto; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px; }
 
 .mt-main { min-width: 0; max-width: 760px; margin: 0 auto; padding: 12px 12px 32px; display: grid; gap: 12px; align-content: start; }
 @media (min-width: 761px) { .mt-main { padding-top: 24px; padding-bottom: 24px; } }
@@ -158,10 +155,6 @@ body:has(.mtw) { background: #EDF7F5; padding-top: 0; }
 .mt-b.mt-off { background: #BCDCD4; color: #fff; border-color: transparent; cursor: not-allowed; }
 .mt-cap { margin: 8px 0 0; font-size: 12px; line-height: 18px; color: var(--mt-t3); text-align: right; }
 
-/* 쪽지함 머리띠(시안 B안) · 쓰기 버튼 줄 */
-.mt-bh-l { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 4px; color: #fff; }
-.mt-bh-l h1 { margin: 0; flex: none; font-size: 18px; font-weight: 700; color: #fff; }
-.mt-bh-r { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; color: #fff; font-size: 16px; font-weight: 700; white-space: nowrap; }
 .mt-sendrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .mt-sum { font-size: 13px; font-weight: 500; color: var(--mt-t3); }
 .mt-send-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 1px solid transparent; border-radius: 12px; background: var(--mt-pri); color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; }
@@ -212,14 +205,19 @@ body:has(.mtw) { background: #EDF7F5; padding-top: 0; }
 .mt-lk-off { color: #BCDCD4; text-decoration: none; cursor: not-allowed; }
 
 /* 대화 화면 헤더 두 층(개발 지시서 2026-12-01): 청록 머리띠 + 상대 띠 */
-.mt-bar-conv .mt-bar-in { padding: 0 8px; justify-content: space-between; }
-.mt-bk { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 12px 0 4px; border: 1px solid transparent; border-radius: 8px; color: #fff; font-size: 17px; font-weight: 700; white-space: nowrap; }
-.mt-home2 { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: 8px; color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; }
 .mt-peer { background: #FFFFFF; border-bottom: 1px solid var(--mt-line); }
 .mt-peer-in { max-width: 760px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 12px; }
 .mt-pav { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--mt-sec); color: var(--mt-sec-tx); font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .mt-pn { flex: 1; min-width: 0; }
-.mt-pn h1 { margin: 0; font-size: 17px; font-weight: 700; line-height: 24px; color: var(--mt-t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mt-pn h1 span { font-weight: 500; color: var(--mt-t2); }
 .mt-pn p { margin: 0; font-size: 13px; line-height: 18px; color: var(--mt-t3); }
-.mt-prole { flex: none; padding: 3px 10px; border-radius: 999px; background: #D2ECE6; color: #0B4F45; font-size: 12px; font-weight: 700; }
+
+/* 공용 헤더(2026-12-01 통일 시안): 쪽지함 › 지금 화면 ……  홈으로 + 1:1 대화 상대 띠. 머리띠는 스크롤해도 위에 붙어 있다(고정) */
+.mt-sticky { position: sticky; top: 0; z-index: 20; }
+.mt-crumb { min-width: 0; display: flex; align-items: center; gap: 2px; }
+.mt-c1 { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 6px; border: 1px solid transparent; border-radius: 10px; color: var(--mt-sec); font-size: 15px; font-weight: 500; }
+.mt-cur { margin: 0; padding-left: 4px; font-size: 17px; font-weight: 700; line-height: 24px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-bh-r { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border: 1px solid transparent; border-radius: 10px; color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.mt-pnrow { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mt-pnrow h1 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35; color: var(--mt-t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-pnrow .mt-chip { flex: none; margin: 0; }
+.mt-fchip .mt-chip { margin: 0 0 0 6px; }

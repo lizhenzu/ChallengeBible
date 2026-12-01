@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" />
 <link rel="stylesheet" href="~/css/msg-new.css" asp-append-version="true" />
 <div class="mtw">
-<partial name="_MsgBar" model='("쪽지", (string?)list, (string?)null, (string?)null)' />
+<partial name="_MsgHead" model='new ChallengeBible.Web.Pages.Messages.MsgHeadVm(r.Broadcast ? "단체쪽지" : "알림")' />
 <main class="mt-main">
     <article class="mt-card mt-view">
         <p class="mt-lab" style="margin:0">@(Model.Mine ? "받는 사람" : "보낸 사람")</p>

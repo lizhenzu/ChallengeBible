@@ -14,10 +14,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" />
 <link rel="stylesheet" href="~/css/msg-new.css" asp-append-version="true" />
 <div class="mtw">
-<header class="mt-bar"><div class="mt-bar-in">
-    <span class="mt-bh-l"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><h1>쪽지함</h1></span>
-    <a class="mt-bh-r" href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>홈으로</a>
-</div></header>
+<partial name="_MsgHead" model='new ChallengeBible.Web.Pages.Messages.MsgHeadVm(group ? "단체쪽지" : "대화")' />
 <main class="mt-main mt-hasfix">
     @if (Model.Msg is { } m) { <p class="mt-ok" role="status">@m</p> }
     @if (Model.LatestAlert is { } al)
