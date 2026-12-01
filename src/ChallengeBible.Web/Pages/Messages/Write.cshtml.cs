@@ -51,12 +51,15 @@ public class WriteModel(MessageService messages, TenantResolver resolver, Tenant
     /// <summary>오류 자리: body(내용 칸) · dept(부서 고르기) · to(받는 사람).</summary>
     public string? ErrorAt { get; private set; }
     public string? DoneText { get; private set; }
+    /// <summary>「보냈어요」 화면의 「○○에게 또 보내기」: 방금 보낸 개인쪽지의 받는 사람(단체쪽지면 비어 있다).</summary>
+    public string? DoneTo { get; private set; }
+    public string? DoneName { get; private set; }
     private string Me => User.UserName()!;
 
     public async Task OnGetAsync(CancellationToken ct)
     {
         await LoadAsync(ct);
-        if (Done) DoneText = TempData["MsgDone"] as string ?? "쪽지를 보냈어요.";
+        if (Done) { DoneText = TempData["MsgDone"] as string ?? "쪽지를 보냈어요."; DoneTo = TempData["MsgDoneTo"] as string; DoneName = TempData["MsgDoneName"] as string; }
     }
 
     private async Task LoadAsync(CancellationToken ct)
@@ -131,6 +134,7 @@ public class WriteModel(MessageService messages, TenantResolver resolver, Tenant
         if (e == MsgError.None)
         {
             TempData["MsgDone"] = done;
+            if (Mode == "one" && Picked is not null) { TempData["MsgDoneTo"] = Picked.UserName; TempData["MsgDoneName"] = Picked.Name; }
             return Redirect("/messages/write?done=true");
         }
         return e is MsgError.Empty ? Fail("내용을 써 주세요", "body") : Fail(MessageService.Text(e).TrimEnd('.'), "body");

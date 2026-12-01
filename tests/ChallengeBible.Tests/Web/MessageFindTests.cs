@@ -125,7 +125,9 @@ public partial class MessageTests
         Assert.Equal(HttpStatusCode.Redirect, ok.StatusCode);
         var done = System.Net.WebUtility.HtmlDecode(await cs.GetStringAsync("/messages/write?done=true"));
         Assert.Contains("박민지(학생)에게 쪽지를 보냈어요.", done);   // ⑥ 보냈어요
-        Assert.Contains("하나 더 보내기", done);
+        Assert.Contains("박민지에게 또 보내기", done);   // 방금 그 사람에게 또
+        Assert.Contains("다른 사람에게 보내기", done);   // 아예 다른 사람에게
+        Assert.DoesNotContain("하나 더 보내기", done);   // 헷갈리는 말은 쓰지 않는다
     }
 
     [Fact]
@@ -154,6 +156,7 @@ public partial class MessageTests
         var css = await _app.CreateClient().GetStringAsync("/css/msg-new.css");
         Assert.Contains("body:has(.mtw) { background: #EDF7F5; padding-top: 0; }", css);   // 공용 body 위쪽 안전 여백을 없앤다
         Assert.DoesNotContain("<div class=\"mt\">", await (await Login("cheolsu@example.com")).GetStringAsync("/messages"));   // 공용 .mt { margin-top: 8px } 와 이름이 겹치면 머리띠 위에 8px 흰 띠가 생긴다
+        Assert.Contains(":where(.mtw) a { color: inherit; text-decoration: none; }", css);   // 링크 버튼 글자색이 기본값에 덮이지 않게
         Assert.Contains(".mt-bar { background: var(--mt-pri); color: #fff; padding-top: env(safe-area-inset-top, 0px); }", css);   // 머리띠가 그 자리를 채운다
     }
 
@@ -174,6 +177,8 @@ public partial class MessageTests
         await (await Login("eunhye@example.com")).GetStringAsync($"/messages/{rid}");
         await ScreenDump.Write(await cs.GetStringAsync("/messages?box=sent"), "72-보낸쪽지함");
         await ScreenDump.Write(await cs.GetStringAsync($"/messages/{rid}"), "73-보낸읽기-읽힘");
+        await Post(cs, "/messages/write", "/messages/write", new() { ["To"] = _u["minji"], ["Body"] = "보냈어요 화면 점검" });
+        await ScreenDump.Write(await cs.GetStringAsync("/messages/write?done=true"), "74-보냈어요");
     }
 
     [Fact]

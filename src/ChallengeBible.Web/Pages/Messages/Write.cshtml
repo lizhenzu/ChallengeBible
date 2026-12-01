@@ -21,7 +21,19 @@
         <b>보냈어요</b>
         <p>@dt</p>
     </section>
-    <div class="mt-two"><a class="mt-btn mt-sec" href="/messages?box=sent">쪽지함으로</a><a class="mt-btn" href="/messages/write">하나 더 보내기</a></div>
+    <div class="mt-done-acts" style="display:grid;gap:8px">
+        @if (Model.DoneTo is { } dto)
+        {
+            <form method="post" action="/messages/write?handler=Pick" asp-antiforgery="true" style="margin:0"><input type="hidden" name="pick" value="@dto" /><button type="submit" class="mt-btn">@(Model.DoneName)에게 또 보내기</button></form>
+            <a class="mt-btn mt-sec" href="/messages/write">다른 사람에게 보내기</a>
+        }
+        else
+        {
+            <a class="mt-btn" href="/messages/write?Mode=group">단체쪽지 또 보내기</a>
+            <a class="mt-btn mt-sec" href="/messages/write">개인쪽지 보내기</a>
+        }
+        <a class="mt-btn mt-ghost" href="/messages?box=sent">쪽지함으로</a>
+    </div>
 }
 else
 {

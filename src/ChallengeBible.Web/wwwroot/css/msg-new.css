@@ -11,7 +11,8 @@ body:has(.mtw) { background: #EDF7F5; padding-top: 0; }
   font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; color: var(--mt-t1); background: var(--mt-bg); min-height: 100vh; font-size: 15px; line-height: 1.5;
 }
 .mtw *, .mtw *::before, .mtw *::after { box-sizing: border-box; }
-.mtw a { color: inherit; text-decoration: none; }
+/* :where 로 우선순위를 0 으로 — 링크 모양 버튼(.mt-btn · .mt-b)의 글자색이 이 기본값에 덮이지 않게(2026-12-01 「하나 더 보내기」 글자가 안 보이던 오류) */
+:where(.mtw) a { color: inherit; text-decoration: none; }
 .mtw button { font-family: inherit; cursor: pointer; }
 .mtw :is(a, button, input, textarea, select):focus-visible { outline: none; border: var(--ring-b); box-shadow: var(--ring-s); }
 
