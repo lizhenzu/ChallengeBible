@@ -198,48 +198,60 @@ public partial class MessageTests
         await Save("플랫폼관리자-03-쓰기-단체쪽지-부서-체크", await sa.GetStringAsync("/messages/write?Mode=group"));
         var none = await Post(sa, "/messages/write?Mode=group", "/messages/write", new() { ["Mode"] = "group", ["Body"] = "부서를 안 골랐어요" });
         await Save("플랫폼관리자-04-쓰기-부서-안-고름-오류", await none.Content.ReadAsStringAsync());
+        using (var scope = _app.Services.CreateScope())
+            Assert.Equal(MsgError.None, await scope.ServiceProvider.GetRequiredService<MessageService>().FeedbackAsync(_u["cheolsu"], _kids.Id, "화면이 좋아요", anonymous: false));
+        long fbId; using (var raw = InMemoryDb.Raw(_db)) fbId = raw.Messages.First(m => m.Kind == MessageKinds.Feedback).Id;
+        await Save("답-03-받은-개선-쪽지-읽기", await sa.GetStringAsync($"/messages/{fbId}"));
+        await Save("답-02-대화-플랫폼관리자-상대", await st.GetStringAsync($"/messages/c/{fbId}"));
     }
 
     [Fact]
-    public async Task 대화_헤더는_두_층_쪽지함_홈으로_위_상대_띠_아래_교사는_선생님_학생은_이름만()
+    public async Task 대화_헤더는_쪽지함_경로_1대1_대화_위_상대_띠_아래_이름과_역할_칩_선생님_없음()
     {
         var cs = await Login("cheolsu@example.com");
         var te = await Login("eunhye@example.com");
         var eu = await DmId(_u["eunhye"], _u["cheolsu"], "선생님이 보낸 쪽지");
-        var st = await DmId(_u["cheolsu"], _u["minji"], "학생에게 보낸 쪽지");
+        var me = await DmId(_u["cheolsu"], _u["eunhye"], "내가 보낸 쪽지");
 
         // 학생이 교사와의 대화를 본다
         var h = await cs.GetStringAsync($"/messages/c/{eu}");
-        Assert.Contains("class=\"mt-bk\" href=\"/messages\"", h);   // 「‹ 쪽지함」
-        Assert.Contains("쪽지함</a>", h);
-        Assert.Contains("class=\"mt-home2\" href=\"/\"", h);   // 「홈으로」
-        Assert.Contains("홈으로</a>", h);
+        Assert.Contains("class=\"mt-c1\" href=\"/messages\"", h);   // 「쪽지함」
+        Assert.Contains("<span class=\"mt-cur\" aria-current=\"page\">1:1 대화</span>", h);   // 경로 끝은 글자만, h1 은 상대 이름
+        Assert.Contains("class=\"mt-bh-r\" href=\"/\"", h);
+        Assert.Contains("class=\"mt-sticky\"", h);   // 머리띠 + 상대 띠가 한 덩어리로 고정
         Assert.Contains("<span class=\"mt-pav\" aria-hidden=\"true\">이</span>", h);   // 첫 글자 동그라미(장식)
-        Assert.Matches(@"<h1>이은혜\s*<span>\s*선생님</span>\s*</h1>", h);   // 교사는 이름 + 선생님
+        Assert.Matches(@"<h1>이은혜</h1>\s*<span class=""mt-chip"">교사</span>", h);   // 이름 + 역할 칩, 「선생님」은 붙이지 않는다
+        Assert.DoesNotContain("선생님</span>", h);
         Assert.Contains("<p>1:1 대화</p>", h);
-        Assert.Contains("<span class=\"mt-prole\">교사</span>", h);
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(h, "<h1[ >]").Count);   // h1 은 상대 이름 하나
         Assert.True(h.IndexOf("class=\"mt-peer\"", StringComparison.Ordinal) > h.IndexOf("</header>", StringComparison.Ordinal));   // 머리띠 아래 상대 띠
+        Assert.DoesNotContain(">‹<", h);
 
-        // 교사가 학생과의 대화를 본다: 이름만
+        // 말풍선 아래 버튼 순서: 「나만 삭제 → 보내기 취소」
+        var mine = await cs.GetStringAsync($"/messages/c/{me}");
+        Assert.True(mine.IndexOf("?ask=delete&mid=" + me, StringComparison.Ordinal) < mine.IndexOf("?ask=cancel&mid=" + me, StringComparison.Ordinal));
+
+        // 교사가 학생과의 대화를 본다
         var h2 = await te.GetStringAsync($"/messages/c/{eu}");
-        Assert.Matches(@"<h1>김철수\s*</h1>", h2);
-        Assert.DoesNotContain("선생님</span>", h2);
-        Assert.Contains("<span class=\"mt-prole\">학생</span>", h2);
-        Assert.DoesNotContain(">‹<", h2);   // 예전 「‹」만 있던 뒤로 버튼은 없다
+        Assert.Matches(@"<h1>김철수</h1>\s*<span class=""mt-chip"">학생</span>", h2);
 
-        // 플랫폼 관리자와의 대화(실명 개선 쪽지): 같은 헤더, 역할 표시는 「플랫폼 관리자」
+        // 플랫폼 관리자와의 대화(실명 개선 쪽지): 같은 헤더, 역할 칩은 「플랫폼 관리자」
         using (var scope = _app.Services.CreateScope())
             Assert.Equal(MsgError.None, await scope.ServiceProvider.GetRequiredService<MessageService>().FeedbackAsync(_u["cheolsu"], _kids.Id, "화면이 좋아요", anonymous: false));
         long fb; using (var raw = InMemoryDb.Raw(_db)) fb = raw.Messages.Single(m => m.Kind == MessageKinds.Feedback).Id;
         var h3 = await cs.GetStringAsync($"/messages/c/{fb}");
-        Assert.Contains("<span class=\"mt-prole\">플랫폼 관리자</span>", h3);
-        Assert.Matches(@"<h1>운영자\s*</h1>", h3);
+        Assert.Matches(@"<h1>운영자</h1>\s*<span class=""mt-chip"">플랫폼 관리자</span>", h3);
 
-        // CSS 값(지시서): 머리띠 좌우 8px, 상대 띠 흰색 · 12px 20px, 동그라미 40px
+        // 받은 개선 쪽지 읽기는 「쪽지함 › 알림」
+        var sa = await Login("superadmin@example.com");
+        Assert.Contains("aria-current=\"page\">알림</h1>", await sa.GetStringAsync($"/messages/{fb}"));
+
+        // CSS 값(통일 시안): 머리띠 좌우 8px · 고정, 상대 띠 12px 20px, 동그라미 40px, 칩은 줄지 않음
         var css = await _app.CreateClient().GetStringAsync("/css/msg-new.css");
-        Assert.Contains(".mt-bar-conv .mt-bar-in { padding: 0 8px;", css);
+        Assert.Contains(".mt-bar-in { max-width: 760px; margin: 0 auto; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px; }", css);
+        Assert.Contains(".mt-sticky { position: sticky; top: 0; z-index: 20; }", css);
         Assert.Contains(".mt-peer-in { max-width: 760px; margin: 0 auto; padding: 12px 20px;", css);
         Assert.Contains(".mt-pav { flex: none; width: 40px; height: 40px;", css);
-        Assert.Contains(".mt-pn { flex: 1; min-width: 0; }", css);
+        Assert.Contains(".mt-pnrow .mt-chip { flex: none; margin: 0; }", css);
     }
 }

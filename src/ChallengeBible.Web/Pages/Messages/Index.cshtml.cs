@@ -17,8 +17,8 @@ public class IndexModel(MessageService messages, TenantResolver resolver, Tenant
     public bool HasDept { get; private set; }
     public TenantContext Tenant => tenant;
     public string Title => "쪽지";
-    /// <summary>쓰기 버튼 글자: 교사 · 관리자 「쪽지 쓰기」, 학생 · 학부모 「쪽지 보내기」.</summary>
-    public string WriteText { get; private set; } = "쪽지 보내기";
+    /// <summary>쓰기 버튼 글자: 모든 역할 「쪽지 쓰기」(2026-12-01 용어 통일).</summary>
+    public string WriteText { get; private set; } = "쪽지 쓰기";
     public bool Staff { get; private set; }
     /// <summary>conv = 대화 · group = 단체쪽지.</summary>
     [BindProperty(SupportsGet = true)] public string Tab { get; set; } = "conv";
@@ -44,7 +44,6 @@ public class IndexModel(MessageService messages, TenantResolver resolver, Tenant
         HasDept = await MsgDept.UseAsync(HttpContext, messages, resolver, ct);
         Unread = await messages.UnreadAsync(Me, ct);
         Staff = IsPlatformAdmin || (await messages.GroupDeptsAsync(Me, ct)).Count > 0;
-        WriteText = Staff ? "쪽지 쓰기" : "쪽지 보내기";
         Counts = await messages.BoxCountsAsync(Me, ct);
         GroupRows = await messages.GroupBoxAsync(Me, ct);
         ShowGroupTab = Staff || GroupRows.Count > 0;   // 학생 · 학부모도 받은 단체쪽지가 있으면 탭이 보인다

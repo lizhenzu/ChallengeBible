@@ -236,7 +236,8 @@ public partial class MessageTests : IClassFixture<WebApplicationFactory<Program>
         Assert.Contains("이름 찾기", student);
         Assert.DoesNotContain("단체쪽지", student);   // 학생 화면에는 단체쪽지 문구 · 버튼이 없다
         var inboxStu = await cs.GetStringAsync("/messages");
-        Assert.Contains("쪽지 보내기</a>", inboxStu);
+        Assert.Contains("쪽지 쓰기</a>", inboxStu);   // 모든 역할 「쪽지 쓰기」(2026-12-01 용어 통일)
+        Assert.DoesNotContain("쪽지 보내기", inboxStu);
         Assert.DoesNotContain("단체쪽지</a>", inboxStu);   // 학생은 받은 단체쪽지가 없으면 단체쪽지 탭도 없다
         Assert.DoesNotContain("단체쪽지 쓰기", inboxStu);
         Assert.NotEqual(HttpStatusCode.Redirect, (await Post(cs, "/messages/write", "/messages/write", new() { ["Mode"] = "group", ["Tid"] = _kids.Id.ToString(), ["Body"] = "학생이 단체쪽지" })).StatusCode);   // 서버도 막는다
@@ -364,7 +365,7 @@ public partial class MessageTests : IClassFixture<WebApplicationFactory<Program>
 
         var mine = await t.GetStringAsync($"/messages/{id}");
         Assert.Contains("class=\"mt-bar\"", mine);   // 청록 머리띠(2026-12-01 시안)
-        Assert.Contains("<h1>쪽지</h1>", mine);   // 읽기 화면 제목 「쪽지」
+        Assert.Contains("<h1 class=\"mt-cur\" aria-current=\"page\">단체쪽지</h1>", mine);   // 읽기 화면 경로 「쪽지함 › 단체쪽지」(2026-12-01)
         Assert.Contains(">목록</a>", mine);
         Assert.Contains($"href=\"/messages/{id}?ask=delete\">나만 삭제</a>", mine);   // 카드 안 [나만 삭제] 버튼(2026-12-01)
         Assert.Contains($"href=\"/messages/{id}?ask=cancel\">보내기 취소</a>", mine);   // [보내기 취소]

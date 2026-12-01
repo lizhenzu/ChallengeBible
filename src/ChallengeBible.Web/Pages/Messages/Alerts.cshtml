@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" />
 <link rel="stylesheet" href="~/css/msg-new.css" asp-append-version="true" />
 <div class="mtw">
-<partial name="_MsgBar" model='("알림", "/messages", (string?)null, (string?)null)' />
+<partial name="_MsgHead" model='new ChallengeBible.Web.Pages.Messages.MsgHeadVm("알림")' />
 <main class="mt-main">
     @if (Model.Items.Count == 0) { <div class="mt-empty"><b>알림이 없어요</b><p>새 알림이 오면 여기에 모여요.</p></div> }
     else
