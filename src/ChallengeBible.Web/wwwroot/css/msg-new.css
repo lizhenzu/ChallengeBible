@@ -80,10 +80,8 @@ body:has(.mt) { background: #EDF7F5; }
 .mt-find .mt-in { padding-right: 44px; }
 .mt-sel { width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--mt-line); border-radius: 12px; background: var(--mt-card); font: inherit; font-size: 15px; color: var(--mt-t1); }
 .mt-spin { position: absolute; right: 14px; top: 14px; width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--mt-sec); border-top-color: var(--mt-pri); animation: mt-sp .8s linear infinite; }
-.mt-spin[hidden], .mt-wait[hidden] { display: none; }
+.mt-spin[hidden] { display: none; }
 @keyframes mt-sp { to { transform: rotate(360deg); } }
-.mt-wait { display: grid; justify-items: center; gap: 10px; padding: 28px 12px; background: var(--mt-card); border: 1px solid var(--mt-line); border-radius: 12px; font-size: 14px; color: var(--mt-t3); }
-.mt-wait i { width: 28px; height: 28px; border-radius: 50%; border: 4px solid #D2ECE6; border-top-color: #0F6B5E; animation: mt-sp .8s linear infinite; }
 .mt-hint { margin: 8px 2px 0; font-size: 12px; color: var(--mt-t3); }
 .mt-res { margin-top: 12px; display: grid; gap: 8px; }
 .mt-resn { margin: 0; font-size: 12px; color: var(--mt-t3); }

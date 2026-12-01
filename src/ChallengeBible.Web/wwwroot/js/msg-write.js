@@ -9,7 +9,6 @@
   const box = form.querySelector('[data-mt-res]');
   const q = form.querySelector('[data-mt-q]');
   const spin = form.querySelector('[data-mt-spin]');
-  const wait = form.querySelector('[data-mt-wait]');
   if (q && box) {
     let t = 0, seq = 0;
     const hint = '<p class="mt-hint" data-mt-hint>2글자 이상 입력하면 2초 뒤 자동으로 찾아요</p>';
@@ -20,15 +19,15 @@
         if (my !== seq) return;
         box.innerHTML = await r.text();
       } catch { if (my === seq) box.innerHTML = hint; }
-      if (my === seq) { spin.hidden = true; wait.hidden = true; box.hidden = false; }
+      if (my === seq) { spin.hidden = true; box.hidden = false; }
     };
     q.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
     q.addEventListener('input', () => {
       clearTimeout(t); seq++;
       const v = q.value.trim();
-      spin.hidden = true; wait.hidden = true; box.hidden = false;
+      spin.hidden = true; box.hidden = false;
       if (v.replace(/\s/g, '').length < 2) { box.innerHTML = hint; return; }
-      box.hidden = true; spin.hidden = false; wait.hidden = false;   // 칠 때마다 2초를 다시 센다
+      box.hidden = true; spin.hidden = false;   // 칠 때마다 2초를 다시 센다
       t = setTimeout(() => run(v), 2000);
     });
   }

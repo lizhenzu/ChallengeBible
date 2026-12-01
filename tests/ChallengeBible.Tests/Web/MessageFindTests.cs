@@ -117,6 +117,8 @@ public partial class MessageTests
         Assert.Contains("박민지", picked);
         Assert.DoesNotContain("1122", picked);
         Assert.Contains("name=\"Body\"", picked);
+        Assert.Contains("<form method=\"post\" action=\"/messages/write\"", picked);   // 고른 뒤 보내기가 handler=Pick 으로 다시 가지 않게
+        Assert.DoesNotContain("data-mt-wait", picked);   // 진행 동그라미는 이름 칸 오른쪽 끝 하나뿐
         var empty = await Post(cs, "/messages/write", "/messages/write", new() { ["To"] = _u["minji"], ["Body"] = "  " });
         Assert.Contains("내용을 써 주세요", await empty.Content.ReadAsStringAsync());   // ⑥ 내용 비어 있음
         var ok = await Post(cs, "/messages/write", "/messages/write", new() { ["To"] = _u["minji"], ["Body"] = "안녕하세요" });

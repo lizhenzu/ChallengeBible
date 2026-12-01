@@ -35,7 +35,7 @@ else
             </nav>
         </section>
     }
-    <form method="post" id="ms-w" class="mt-form" style="display:grid;gap:12px" novalidate>
+    <form method="post" action="/messages/write" asp-antiforgery="true" id="ms-w" class="mt-form" style="display:grid;gap:12px" novalidate>
         <input type="hidden" name="Mode" value="@Model.Mode" /><input type="hidden" name="Tab" value="@Model.Tab" />
         <input type="hidden" name="Reply" value="@Model.Reply" />
         @if (!group)
@@ -63,7 +63,6 @@ else
                             <input class="mt-in" name="Q" value="@Model.Q" data-mt-q autocomplete="off" placeholder="이름을 입력하세요" aria-label="받는 사람 이름" />
                             <span class="mt-spin" data-mt-spin hidden></span>
                         </div>
-                        <div class="mt-wait" data-mt-wait role="status" hidden><i></i>찾는 중…</div>
                     }
                     else if (Model.RosterDepts.Count > 1)
                     {
