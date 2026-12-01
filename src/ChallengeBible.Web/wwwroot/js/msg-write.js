@@ -52,7 +52,7 @@
       if (ids.length === 0) return;
       const my = ++seq;
       const p = new URLSearchParams({ handler: 'Count' }); ids.forEach(i => p.append('tids', i));
-      try { const { n: c } = await (await fetch('/messages/write?' + p, { credentials: 'same-origin' })).json(); if (my === seq) line.textContent = `${ids.length}개 부서 · ${c.toLocaleString('ko-KR')}명에게 가요`; } catch { /* 안내만 못 바꿈 */ }
+      try { const { n: c } = await (await fetch('/messages/write?' + p, { credentials: 'same-origin' })).json(); if (my === seq) { line.textContent = `${ids.length}개 부서 · ${c.toLocaleString('ko-KR')}명에게 가요`; send.textContent = `${c.toLocaleString('ko-KR')}명에게 보내기`; } } catch { /* 안내만 못 바꿈 */ }
     };
     if (all) all.addEventListener('change', () => { items.forEach(i => i.checked = all.checked); sync(); });
     items.forEach(i => i.addEventListener('change', sync));

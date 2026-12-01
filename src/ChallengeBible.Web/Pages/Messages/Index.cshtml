@@ -2,81 +2,113 @@
 @model ChallengeBible.Web.Pages.Messages.IndexModel
 @using ChallengeBible.Web.Services
 @inject TimeProvider Clock
-@* 쪽지함(2026-12-01 시안 ①): 청록 머리띠 · 받은 쪽지 / 보낸 쪽지 탭 · 안 읽은 점. 쓰기 버튼 = 학생 · 학부모 「쪽지 보내기」, 교사 · 관리자 「쪽지 쓰기」. *@
+@* 쪽지함(2026-12-01 시안 A+C, ADR 0151): 탭 「대화 / 단체쪽지」 · 알림 한 줄 · 칩 필터 · 쓰기 버튼 하단 고정. 긴 글은 2줄까지(화면 폭을 넘지 않는다). *@
 @{
     var tz = TimeZoneInfo.FindSystemTimeZoneById("Asia/Seoul");
     DateTime Loc(DateTime u) => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(u, DateTimeKind.Utc), tz);
     var today = Loc(Clock.GetUtcNow().UtcDateTime).Date;
     string When(DateTime u) { var l = Loc(u); return l.Date == today ? $"{(l.Hour < 12 ? "오전" : "오후")} {(l.Hour % 12 == 0 ? 12 : l.Hour % 12)}:{l.Minute:00}" : l.Date == today.AddDays(-1) ? "어제" : l.ToString("M월 d일"); }
-    var sent = Model.Box == "sent";
-    var staff = Model.WriteText == "쪽지 쓰기";
+    var group = Model.Tab == "group";
+    string F(string? f) => "/messages?f=" + f;
 }
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" />
 <link rel="stylesheet" href="~/css/msg-new.css" asp-append-version="true" />
 <div class="mtw">
-@* 머리띠(2026-12-01 시안 B안): 왼쪽 쪽지 아이콘 + 「쪽지함」(글자만, 눌러도 반응 없음) · 오른쪽 홈 아이콘 + 「홈으로」. 쓰기 버튼은 머리띠 밖 탭 위. *@
 <header class="mt-bar"><div class="mt-bar-in">
     <span class="mt-bh-l"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><h1>쪽지함</h1></span>
     <a class="mt-bh-r" href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>홈으로</a>
 </div></header>
-<main class="mt-main">
-    <div class="mt-sendrow">
-        <span class="mt-sum">@(Model.Unread > 0 ? $"안 읽은 쪽지 {Model.Unread}개" : "새 쪽지가 없어요")</span>
-        <a class="mt-send-btn" href="/messages/write"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>@Model.WriteText</a>
-    </div>
+<main class="mt-main mt-hasfix">
     @if (Model.Msg is { } m) { <p class="mt-ok" role="status">@m</p> }
-    <nav class="mt-tabs" aria-label="쪽지함">
-        <a href="/messages" aria-current="@(!sent ? "page" : "false")">받은 쪽지 @if (Model.Unread > 0) { <em>@Model.Unread</em> }</a>
-        <a href="/messages?box=sent" aria-current="@(sent ? "page" : "false")">보낸 쪽지</a>
-    </nav>
-    @if (Model.Rows.Count == 0)
+    @if (Model.LatestAlert is { } al)
     {
-        <div class="mt-empty">
-            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-            <b>@(sent ? "보낸 쪽지가 없어요" : "받은 쪽지가 없어요")</b>
-            <p>@(staff ? "「쪽지 쓰기」에서 개인쪽지나 단체쪽지를 보내 보세요." : "선생님이나 친구에게 먼저 쪽지를 보내 보세요.")</p>
+        <a class="mt-alertline" href="/messages/alerts">
+            <span class="mt-chip mt-al">알림</span>
+            <span class="mt-alt"><b>@(Model.Counts.Alert > 0 ? $"새 알림 {Model.Counts.Alert}건" : "알림")</b><span class="mt-pv1">@al.Body</span></span>
+            <span class="mt-go">›</span>
+        </a>
+    }
+    <nav class="mt-tabs" aria-label="쪽지함" style="@(Model.ShowGroupTab ? null : "grid-template-columns:1fr")">
+        <a href="/messages" aria-current="@(!group ? "page" : "false")">대화 @if (Model.Counts.Conv > 0) { <em>@Model.Counts.Conv</em> }</a>
+        @if (Model.ShowGroupTab) { <a href="/messages?tab=group" aria-current="@(group ? "page" : "false")">단체쪽지 @if (Model.Counts.Group > 0) { <em>@Model.Counts.Group</em> }</a> }
+    </nav>
+    @if (!group)
+    {
+        <div class="mt-chips" role="group" aria-label="대화 거르기">
+            <a class="mt-fchip" href="/messages" aria-current="@(Model.Filter is null ? "true" : "false")">전체 @Model.All.Count</a>
+            <a class="mt-fchip" href="@F("unread")" aria-current="@(Model.Filter == "unread" ? "true" : "false")">안 읽음 @Model.All.Count(c => c.Unread > 0)</a>
+            @foreach (var r in IndexModel.Roles) { <a class="mt-fchip" href="@F(r)" aria-current="@(Model.Filter == r ? "true" : "false")">@r</a> }
         </div>
+        @if (Model.Convs.Count == 0)
+        {
+            <div class="mt-empty">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                <b>@(Model.Filter is null ? "아직 대화가 없어요" : "이 조건의 대화가 없어요")</b>
+                <p>@(Model.Filter is null ? (Model.Staff ? "「쪽지 쓰기」에서 개인쪽지나 단체쪽지를 보내 보세요." : "선생님이나 친구에게 먼저 쪽지를 보내 보세요.") : "다른 칩을 눌러 보세요.")</p>
+            </div>
+        }
+        else
+        {
+            <ul class="mt-list">
+                @foreach (var c in Model.Convs)
+                {
+                    <li class="mt-row @(c.Unread > 0 ? "mt-new" : null)">
+                        <a href="/messages/c/@c.Key" class="mt-ra">
+                            <span class="mt-r1">
+                                <b class="mt-nm">@c.Name</b>
+                                @if (c.Role.Length > 0) { <span class="mt-chip">@c.Role</span> }
+                                @if (c.Unread > 0) { <span class="mt-badge" aria-label="안 읽은 쪽지 @(c.Unread)개">@c.Unread</span> }
+                                <span class="mt-tm">@When(c.LastUtc)</span>
+                            </span>
+                            <span class="mt-pv">@c.Last</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
     }
     else
     {
-    <ul class="mt-list">
-        @foreach (var r in Model.Rows)
+        @if (Model.GroupRows.Count == 0)
         {
-            var role = r.Where is { } w0 && w0.Contains(" · ") ? w0[(w0.LastIndexOf(" · ") + 3)..] : null;
-            <li class="mt-row @(r.Unread ? "mt-new" : null) @(r.Canceled ? "mt-gone" : null)">
-                <a href="/messages/@r.Id" class="mt-ra">
-                    <span class="mt-r1">
-                        @if (r.Unread) { <span class="mt-dot" aria-label="안 읽음"></span> }
-                        <b class="mt-nm">@r.Who</b>
-                        @if (r.Broadcast) { <span class="mt-chip">단체쪽지</span> }
-                        else if (role is not null) { <span class="mt-chip">@role</span> }
-                        else if (r.Feedback) { <span class="mt-chip">개선@(r.Anonymous ? " · 익명" : "")</span> }
-                        @if (sent && !r.Broadcast) { <span class="mt-tm">@(r.Canceled ? "취소함" : r.Read ? "읽음" : "안 읽음")</span> }
-                        else { <span class="mt-tm">@When(r.SentUtc)</span> }
-                    </span>
-                    <span class="mt-pv">@(r.Canceled ? $"{r.Body} · 보내기 취소함" : r.Body)</span>
-                </a>
-                @if (sent)
-                {
-                    <div class="mt-cb" style="margin:0 14px 14px">
-                        <a class="mt-b mt-ln" href="/messages?box=sent&ask=delete&aid=@r.Id">나만 삭제</a>
-                        @if (r.CancelKind && r.Cancelable) { <a class="mt-b mt-dan" href="/messages?box=sent&ask=cancel&aid=@r.Id">보내기 취소</a> }
-                        else if (r.CancelKind && !r.Canceled) { <button type="button" class="mt-b mt-off" disabled>보내기 취소</button> }
-                    </div>
-                    @if (r.CancelKind && !r.Canceled && !r.Cancelable) { <p class="mt-cap" style="margin:-6px 14px 12px">상대가 이미 읽어서 보내기를 취소할 수 없어요.</p> }
-                }
-                @if (sent && r.Broadcast && !r.Canceled)
-                {
-                    var pct = r.Total == 0 ? 0 : r.ReadCount * 100 / r.Total;
-                    <div class="mt-bc">
-                        <div class="mt-pgbar" aria-hidden="true"><i style="width:@(pct)%"></i></div>
-                        <div class="mt-cn"><span>@r.Total.ToString("N0")명 중 <b>@r.ReadCount.ToString("N0")명</b> 읽음 · 답장 @r.Replies</span></div>
-                    </div>
-                }
-            </li>
+            <div class="mt-empty"><b>단체쪽지가 없어요</b><p>@(Model.Staff ? "「쪽지 쓰기」에서 단체쪽지를 보내 보세요." : "선생님이 단체쪽지를 보내면 여기에 보여요.")</p></div>
         }
-    </ul>
+        else
+        {
+            <ul class="mt-list">
+                @foreach (var r in Model.GroupRows)
+                {
+                    <li class="mt-row @(r.Unread ? "mt-new" : null) @(r.Canceled ? "mt-gone" : null)">
+                        <a href="/messages/@r.Id" class="mt-ra">
+                            <span class="mt-r1">
+                                @if (r.Unread) { <span class="mt-dot" aria-label="안 읽음"></span> }
+                                <b class="mt-nm">@(r.Mine ? r.Target : r.Who)</b>
+                                <span class="mt-chip">@(r.Mine ? "보낸 단체쪽지" : "단체쪽지")</span>
+                                <span class="mt-tm">@When(r.SentUtc)</span>
+                            </span>
+                            <span class="mt-pv">@(r.Canceled ? $"{r.Body} · 보내기 취소함" : r.Body)</span>
+                        </a>
+                        @if (r.Mine && !r.Canceled)
+                        {
+                            var pct = r.Total == 0 ? 0 : r.ReadCount * 100 / r.Total;
+                            <div class="mt-bc">
+                                <div class="mt-pgbar" aria-hidden="true"><i style="width:@(pct)%"></i></div>
+                                <div class="mt-cn"><span>@r.Total.ToString("N0")명 중 <b>@r.ReadCount.ToString("N0")명</b> 읽음 · 답장 @r.Replies</span></div>
+                            </div>
+                        }
+                        @if (r.Mine)
+                        {
+                            <div class="mt-cb" style="margin:0 14px 14px">
+                                <a class="mt-b mt-ln" href="/messages?tab=group&ask=delete&aid=@r.Id">나만 삭제</a>
+                                @if (r.Cancelable) { <a class="mt-b mt-dan" href="/messages?tab=group&ask=cancel&aid=@r.Id">보내기 취소</a> }
+                            </div>
+                        }
+                    </li>
+                }
+            </ul>
+        }
     }
 </main>
-@if (Model.AskRow is { } ar) { <partial name="_MsgAsk" model='(Model.Ask == "cancel" && !ar.Broadcast ? "cancel1" : Model.Ask!, ar.Id, "sent", "/messages?box=sent")' /> }
+<div class="mt-fixbar"><a class="mt-btn" href="/messages/write"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>&nbsp;@Model.WriteText</a></div>
+@if (Model.AskRow is { } ar) { <partial name="_MsgAsk" model='(Model.Ask!, ar.Id, "sent", "/messages?tab=group")' /> }
 </div>

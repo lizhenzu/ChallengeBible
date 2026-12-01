@@ -45,6 +45,8 @@ public class WriteModel(MessageService messages, TenantResolver resolver, Tenant
     /// <summary>플랫폼 관리자 단체쪽지 부서 목록(받는 사람 수와 함께).</summary>
     public List<(int Id, string Name, int Count)> AllDepts { get; private set; } = [];
     public List<(int Id, string Name)> RosterDepts { get; private set; } = [];
+    /// <summary>최근 대화한 사람(칩, R-380): 이름 · 역할 · 대화 번호만(아이디는 없다).</summary>
+    public List<MsgConv> Recent { get; private set; } = [];
     public MsgCardsVm? List { get; private set; }
     public MsgCard? Picked { get; private set; }
     public string? Error { get; private set; }
@@ -75,6 +77,7 @@ public class WriteModel(MessageService messages, TenantResolver resolver, Tenant
         if (Mode == "one" && Picked is null)
         {
             RosterDepts = await messages.RosterDeptsAsync(Me, ct);
+            Recent = (await messages.ConversationsAsync(Me, ct)).Take(5).ToList();
             List = Tab == "list" ? await RosterVmAsync(ct) : new MsgCardsVm("find", Q, await messages.FindAsync(Me, Q, ct));
         }
     }
@@ -107,6 +110,16 @@ public class WriteModel(MessageService messages, TenantResolver resolver, Tenant
         return Page();
     }
 
+    /// <summary>최근 대화 칩을 눌렀다: 그 대화의 상대를 받는 사람으로(R-380).</summary>
+    public async Task<IActionResult> OnPostPickConvAsync(long key, CancellationToken ct)
+    {
+        ModelState.Clear();
+        To = (await messages.PeerAsync(Me, key, ct))?.UserName;
+        Mode = "one";
+        await LoadAsync(ct);
+        return Page();
+    }
+
     public async Task<IActionResult> OnPostAsync(CancellationToken ct)
     {
         await LoadAsync(ct);
@@ -128,8 +141,10 @@ public class WriteModel(MessageService messages, TenantResolver resolver, Tenant
         else
         {
             if (Picked is null) return Fail("받는 사람을 골라 주세요", "to");
-            e = await messages.SendAsync(Me, Picked.UserName, Body, Reply, ct);
-            done = $"{Picked.Name}({Picked.Role})에게 쪽지를 보냈어요.";
+            var (se, sid) = await messages.SendDirectAsync(Me, Picked.UserName, Body, Reply, ct);
+            if (se == MsgError.None) return Redirect($"/messages/c/{sid}#end");   // 개인쪽지는 그 대화로(R-380)
+            e = se;
+            done = "";
         }
         if (e == MsgError.None)
         {
