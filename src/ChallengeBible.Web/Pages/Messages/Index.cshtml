@@ -13,7 +13,7 @@
 }
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" />
 <link rel="stylesheet" href="~/css/msg-new.css" asp-append-version="true" />
-<div class="mt">
+<div class="mtw">
 <partial name="_MsgBar" model='("쪽지", (string?)null, Model.WriteText, "/messages/write")' />
 <main class="mt-main">
     @if (Model.Msg is { } m) { <p class="mt-ok" role="status">@m</p> }

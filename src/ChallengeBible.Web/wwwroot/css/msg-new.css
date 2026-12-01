@@ -1,18 +1,19 @@
 /* 쪽지 새 화면(2026-12-01, ADR 0149): 시안 「쪽지 화면 시안 — 민트 테마」 C안 「또렷한 청록」. 값은 시안 값 표 그대로(docs/design/시안/쪽지-2026-11-30/Spec.dc.html).
    자홍색(#C2255C) 테두리 · 번호 동그라미는 시안 표시용이라 만들지 않는다. 선택(포커스)은 --ring 한 가지(UI-1). */
-/* 공용 body 의 위쪽 안전 여백(site.css)이 청록 머리띠 위에 흰 띠로 보여서, 쪽지 화면은 여백을 없애고 머리띠가 그 자리를 채운다(2026-12-01 사용자) */
-body:has(.mt) { background: #EDF7F5; padding-top: 0; }
-.mt {
+/* 쪽지 화면 바깥 틀 이름은 .mtw — 공용 site.css 에 .mt { margin-top: 8px } (간격 부품)이 이미 있어, 같은 이름을 썼더니 머리띠 위에 8px 흰 띠가 생겼었다(2026-12-01).
+   공용 body 의 위쪽 안전 여백(site.css)이 청록 머리띠 위에 흰 띠로 보여서, 쪽지 화면은 여백을 없애고 머리띠가 그 자리를 채운다(2026-12-01 사용자) */
+body:has(.mtw) { background: #EDF7F5; padding-top: 0; }
+.mtw {
   --mt-bg: #EDF7F5; --mt-card: #FFFFFF; --mt-pri: #0F6B5E; --mt-sec: #D2ECE6; --mt-sec-tx: #0B4F45;
   --mt-t1: #0D2420; --mt-t2: #34504A; --mt-t3: #4E6862; --mt-line: #BCDCD4; --mt-dot: #7FBFB0;
   --mt-err: #B42318; --mt-err-bg: #FDECEA; --mt-ok: #1B7F3B; --mt-off: #BCDCD4;
   --ring-b: 1px solid #0F6B5E; --ring-s: 0 0 0 2px rgba(15, 107, 94, 0.2);
   font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; color: var(--mt-t1); background: var(--mt-bg); min-height: 100vh; font-size: 15px; line-height: 1.5;
 }
-.mt *, .mt *::before, .mt *::after { box-sizing: border-box; }
-.mt a { color: inherit; text-decoration: none; }
-.mt button { font-family: inherit; cursor: pointer; }
-.mt :is(a, button, input, textarea, select):focus-visible { outline: none; border: var(--ring-b); box-shadow: var(--ring-s); }
+.mtw *, .mtw *::before, .mtw *::after { box-sizing: border-box; }
+.mtw a { color: inherit; text-decoration: none; }
+.mtw button { font-family: inherit; cursor: pointer; }
+.mtw :is(a, button, input, textarea, select):focus-visible { outline: none; border: var(--ring-b); box-shadow: var(--ring-s); }
 
 /* 머리띠 56px */
 .mt-bar { background: var(--mt-pri); color: #fff; padding-top: env(safe-area-inset-top, 0px); }

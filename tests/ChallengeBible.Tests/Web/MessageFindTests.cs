@@ -152,7 +152,20 @@ public partial class MessageTests
     public async Task 쪽지_화면은_머리띠_위에_흰_여백이_없다()
     {
         var css = await _app.CreateClient().GetStringAsync("/css/msg-new.css");
-        Assert.Contains("body:has(.mt) { background: #EDF7F5; padding-top: 0; }", css);   // 공용 body 위쪽 안전 여백을 없앤다
+        Assert.Contains("body:has(.mtw) { background: #EDF7F5; padding-top: 0; }", css);   // 공용 body 위쪽 안전 여백을 없앤다
+        Assert.DoesNotContain("<div class=\"mt\">", await (await Login("cheolsu@example.com")).GetStringAsync("/messages"));   // 공용 .mt { margin-top: 8px } 와 이름이 겹치면 머리띠 위에 8px 흰 띠가 생긴다
         Assert.Contains(".mt-bar { background: var(--mt-pri); color: #fff; padding-top: env(safe-area-inset-top, 0px); }", css);   // 머리띠가 그 자리를 채운다
+    }
+
+    /// <summary>화면 확인용(CB_SCREENS_DIR 이 있을 때만): 쪽지 화면 HTML 저장 — 폰 크기로 그려 눈으로 확인한다.</summary>
+    [Fact]
+    public async Task 화면_저장_쪽지()
+    {
+        if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is null) return;
+        Cards();
+        var cs = await Login("cheolsu@example.com");
+        await Dm(_u["minji"], _u["cheolsu"], "민지가 보낸 쪽지예요");
+        await ScreenDump.Write(await cs.GetStringAsync("/messages"), "70-쪽지함");
+        await ScreenDump.Write(await cs.GetStringAsync("/messages/write"), "71-쪽지쓰기");
     }
 }
