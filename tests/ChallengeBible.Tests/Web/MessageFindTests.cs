@@ -167,5 +167,77 @@ public partial class MessageTests
         await Dm(_u["minji"], _u["cheolsu"], "민지가 보낸 쪽지예요");
         await ScreenDump.Write(await cs.GetStringAsync("/messages"), "70-쪽지함");
         await ScreenDump.Write(await cs.GetStringAsync("/messages/write"), "71-쪽지쓰기");
+        await Dm(_u["cheolsu"], _u["minji"], "안 읽힌 개인쪽지");
+        await Dm(_u["cheolsu"], _u["eunhye"], "읽힌 개인쪽지");
+        await (await Login("eunhye@example.com")).GetStringAsync("/messages");
+        long rid; using (var raw = InMemoryDb.Raw(_db)) rid = raw.Messages.Single(m => m.Body == "읽힌 개인쪽지").Id;
+        await (await Login("eunhye@example.com")).GetStringAsync($"/messages/{rid}");
+        await ScreenDump.Write(await cs.GetStringAsync("/messages?box=sent"), "72-보낸쪽지함");
+        await ScreenDump.Write(await cs.GetStringAsync($"/messages/{rid}"), "73-보낸읽기-읽힘");
+    }
+
+    [Fact]
+    public async Task R378_보내기_취소는_개인쪽지도_안_읽었을_때만_읽었으면_버튼은_꺼진다_단체쪽지는_읽음과_상관없이()
+    {
+        await Dm(_u["cheolsu"], _u["minji"], "취소할 개인쪽지");
+        long id; using (var raw = InMemoryDb.Raw(_db)) id = raw.Messages.Single().Id;
+        var cs = await Login("cheolsu@example.com");
+        var mj = await Login("minji@example.com");
+
+        // 안 읽음: 보낸 사람 화면에 켜진 [보내기 취소] + 설명, 받은 사람에게는 취소 버튼이 없다
+        var mine = await cs.GetStringAsync($"/messages/{id}");
+        Assert.Contains($"href=\"/messages/{id}?ask=cancel\">보내기 취소</a>", mine);
+        Assert.Contains("나만 삭제 = 내 쪽지함에서만 지워져요 · 보내기 취소 = 받는 사람 쪽지함에서도 사라져요", mine);
+        Assert.Contains("받는 사람 쪽지함에서 사라져요. 상대가 아직 읽지 않았을 때만 취소돼요.", await cs.GetStringAsync($"/messages/{id}?ask=cancel"));
+        Assert.Equal(MsgError.NotAllowed, await Svc(s => s.CancelAsync(_u["minji"], id)));   // 받은 사람은 취소할 수 없다
+        Assert.Equal(1, await Svc(s => s.UnreadAsync(_u["minji"])));
+
+        // 취소: 받은 사람 쪽지함 · 안 읽은 수에서 사라진다
+        Assert.Equal(MsgError.None, await Svc(s => s.CancelAsync(_u["cheolsu"], id)));
+        Assert.DoesNotContain("취소할 개인쪽지", await mj.GetStringAsync("/messages"));
+        Assert.Equal(0, await Svc(s => s.UnreadAsync(_u["minji"])));
+        Assert.Equal(HttpStatusCode.NotFound, (await mj.GetAsync($"/messages/{id}")).StatusCode);
+        var after = await cs.GetStringAsync($"/messages/{id}");
+        Assert.Contains("보내기를 취소했어요 · 받는 사람 쪽지함에서 사라졌어요", after);
+        Assert.DoesNotContain("ask=cancel", after);
+
+        // 읽은 뒤: 버튼은 보이되 눌리지 않는다(disabled) + 서버도 거부
+        await Dm(_u["cheolsu"], _u["minji"], "읽힌 개인쪽지");
+        long id2; using (var raw = InMemoryDb.Raw(_db)) id2 = raw.Messages.Single(m => m.Body == "읽힌 개인쪽지").Id;
+        await mj.GetStringAsync($"/messages/{id2}");   // 열면 읽음
+        var read = await cs.GetStringAsync($"/messages/{id2}");
+        Assert.Contains("class=\"mt-b mt-off\" disabled>보내기 취소</button>", read);
+        Assert.Contains("상대가 이미 읽어서 보내기를 취소할 수 없어요.", read);
+        Assert.DoesNotContain($"?ask=cancel", read);
+        Assert.Equal(MsgError.AlreadyRead, await Svc(s => s.CancelAsync(_u["cheolsu"], id2)));
+        Assert.Contains("class=\"mt-b mt-off\" disabled>보내기 취소</button>", await cs.GetStringAsync("/messages?box=sent"));
+        Assert.Contains("취소함", await cs.GetStringAsync("/messages?box=sent"));   // 취소한 첫 쪽지는 「취소함」
+
+        // 단체쪽지는 읽음과 상관없이 취소할 수 있다
+        var t = await Login("eunhye@example.com");
+        await Post(t, "/messages/write", "/messages/write", new() { ["Mode"] = "group", ["Tid"] = _kids.Id.ToString(), ["Body"] = "읽혀도 취소되는 단체쪽지" });
+        long gid; using (var raw = InMemoryDb.Raw(_db)) gid = raw.Messages.Single(m => m.Body == "읽혀도 취소되는 단체쪽지").Id;
+        await cs.GetStringAsync($"/messages/{gid}");   // 학생이 읽음
+        Assert.Contains($"?ask=cancel\">보내기 취소</a>", await t.GetStringAsync($"/messages/{gid}"));
+        Assert.Equal(MsgError.None, await Svc(s => s.CancelAsync(_u["eunhye"], gid)));
+    }
+
+    [Fact]
+    public async Task 쪽지_화면의_클래스_이름은_모두_mt_로_시작해_공용_CSS와_겹치지_않는다()
+    {
+        // 공용 site.css 에 .mt · .sec · .bar 같은 이름이 이미 있어, 겹치면 머리띠 위 흰 띠 · 버튼 어긋남이 생겼다(2026-12-01)
+        Cards();
+        var cs = await Login("cheolsu@example.com");
+        await Dm(_u["cheolsu"], _u["minji"], "이름 겹침 점검");
+        long id; using (var raw = InMemoryDb.Raw(_db)) id = raw.Messages.Single().Id;
+        var pages = new[] { "/messages", "/messages?box=sent", "/messages/write", "/messages/write?Tab=list", $"/messages/{id}", $"/messages/{id}?ask=cancel", $"/messages/{id}?ask=delete", $"/messages?box=sent&ask=cancel&aid={id}", "/messages/write?handler=Find&q=" + Uri.EscapeDataString("박민"), "/messages/write?handler=Find&q=" + Uri.EscapeDataString("홍길") };
+        foreach (var url in pages)
+        {
+            var html = await cs.GetStringAsync(url);
+            var body = html.Contains("class=\"mtw\"") ? html[html.IndexOf("class=\"mtw\"", StringComparison.Ordinal)..] : html;
+            var bad = System.Text.RegularExpressions.Regex.Matches(body, "class=\"([^\"]*)\"").SelectMany(m => m.Groups[1].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                .Where(c => c != "mtw" && !c.StartsWith("mt-")).Distinct().ToList();
+            Assert.True(bad.Count == 0, $"{url}: 공용 이름과 겹칠 수 있는 클래스 {string.Join(", ", bad)}");
+        }
     }
 }

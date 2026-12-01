@@ -35,7 +35,7 @@
         @foreach (var r in Model.Rows)
         {
             var role = r.Where is { } w0 && w0.Contains(" · ") ? w0[(w0.LastIndexOf(" · ") + 3)..] : null;
-            <li class="mt-row @(r.Unread ? "new" : null) @(r.Canceled ? "gone" : null)">
+            <li class="mt-row @(r.Unread ? "mt-new" : null) @(r.Canceled ? "mt-gone" : null)">
                 <a href="/messages/@r.Id" class="mt-ra">
                     <span class="mt-r1">
                         @if (r.Unread) { <span class="mt-dot" aria-label="안 읽음"></span> }
@@ -43,7 +43,7 @@
                         @if (r.Broadcast) { <span class="mt-chip">단체쪽지</span> }
                         else if (role is not null) { <span class="mt-chip">@role</span> }
                         else if (r.Feedback) { <span class="mt-chip">개선@(r.Anonymous ? " · 익명" : "")</span> }
-                        @if (sent && !r.Broadcast) { <span class="mt-tm">@(r.Read ? "읽음" : "안 읽음")</span> }
+                        @if (sent && !r.Broadcast) { <span class="mt-tm">@(r.Canceled ? "취소함" : r.Read ? "읽음" : "안 읽음")</span> }
                         else { <span class="mt-tm">@When(r.SentUtc)</span> }
                     </span>
                     <span class="mt-pv">@(r.Canceled ? $"{r.Body} · 보내기 취소함" : r.Body)</span>
@@ -51,16 +51,18 @@
                 @if (sent)
                 {
                     <div class="mt-cb" style="margin:0 14px 14px">
-                        <a class="mt-b ln" href="/messages?box=sent&ask=delete&aid=@r.Id">삭제</a>
-                        @if (r.Broadcast && !r.Canceled) { <a class="mt-b dan" href="/messages?box=sent&ask=cancel&aid=@r.Id">보내기 취소</a> }
+                        <a class="mt-b mt-ln" href="/messages?box=sent&ask=delete&aid=@r.Id">나만 삭제</a>
+                        @if (r.CancelKind && r.Cancelable) { <a class="mt-b mt-dan" href="/messages?box=sent&ask=cancel&aid=@r.Id">보내기 취소</a> }
+                        else if (r.CancelKind && !r.Canceled) { <button type="button" class="mt-b mt-off" disabled>보내기 취소</button> }
                     </div>
+                    @if (r.CancelKind && !r.Canceled && !r.Cancelable) { <p class="mt-cap" style="margin:-6px 14px 12px">상대가 이미 읽어서 보내기를 취소할 수 없어요.</p> }
                 }
                 @if (sent && r.Broadcast && !r.Canceled)
                 {
                     var pct = r.Total == 0 ? 0 : r.ReadCount * 100 / r.Total;
                     <div class="mt-bc">
-                        <div class="bar" aria-hidden="true"><i style="width:@(pct)%"></i></div>
-                        <div class="cn"><span>@r.Total.ToString("N0")명 중 <b>@r.ReadCount.ToString("N0")명</b> 읽음 · 답장 @r.Replies</span></div>
+                        <div class="mt-pgbar" aria-hidden="true"><i style="width:@(pct)%"></i></div>
+                        <div class="mt-cn"><span>@r.Total.ToString("N0")명 중 <b>@r.ReadCount.ToString("N0")명</b> 읽음 · 답장 @r.Replies</span></div>
                     </div>
                 }
             </li>
@@ -68,5 +70,5 @@
     </ul>
     }
 </main>
-@if (Model.AskRow is { } ar) { <partial name="_MsgAsk" model='(Model.Ask!, ar.Id, "sent", "/messages?box=sent")' /> }
+@if (Model.AskRow is { } ar) { <partial name="_MsgAsk" model='(Model.Ask == "cancel" && !ar.Broadcast ? "cancel1" : Model.Ask!, ar.Id, "sent", "/messages?box=sent")' /> }
 </div>

@@ -21,15 +21,18 @@
         <p class="mt-body">@r.Body</p>
         @if (Model.Mine && !r.Broadcast) { <p class="mt-st">@(r.Read ? "상대가 읽었어요." : "아직 읽지 않았어요.")</p> }
         @if (r.Anonymous && !Model.Mine) { <p class="mt-st">익명 쪽지라 답장할 수 없어요.</p> }
-        @if (r.Broadcast && Model.Mine && r.Canceled) { <p class="mt-st">보내기를 취소했어요 · 모든 사람의 쪽지함에서 사라졌어요</p> }
+        @if (Model.Mine && r.Canceled) { <p class="mt-st">보내기를 취소했어요 · 받는 사람 쪽지함에서 사라졌어요</p> }
         <div class="mt-cb">
-            <a class="mt-b sec" href="@list">목록</a>
-            <a class="mt-b ln" href="/messages/@r.Id?ask=delete">삭제</a>
-            @if (!Model.Mine && r.ReplyTo is not null) { <a class="mt-b pri" href="/messages/write?reply=@r.Id">답장</a> }
-            @if (Model.Mine && r.Broadcast && !r.Canceled) { <a class="mt-b dan" href="/messages/@r.Id?ask=cancel">보내기 취소</a> }
+            <a class="mt-b mt-sec" href="@list">목록</a>
+            <a class="mt-b mt-ln" href="/messages/@r.Id?ask=delete">나만 삭제</a>
+            @if (!Model.Mine && r.ReplyTo is not null) { <a class="mt-b mt-pri" href="/messages/write?reply=@r.Id">답장</a> }
+            @if (Model.Mine && r.CancelKind && r.Cancelable) { <a class="mt-b mt-dan" href="/messages/@r.Id?ask=cancel">보내기 취소</a> }
+            else if (Model.Mine && r.CancelKind && !r.Canceled) { <button type="button" class="mt-b mt-off" disabled>보내기 취소</button> }
         </div>
+        @if (Model.Mine && r.CancelKind && !r.Canceled && !r.Cancelable) { <p class="mt-cap">상대가 이미 읽어서 보내기를 취소할 수 없어요.</p> }
+        <p class="mt-cap">@(Model.Mine ? "나만 삭제 = 내 쪽지함에서만 지워져요 · 보내기 취소 = 받는 사람 쪽지함에서도 사라져요" : "나만 삭제 = 내 쪽지함에서만 지워져요 · 보낸 사람 쪽지함에는 남아요")</p>
     </article>
 </main>
-@if (Model.AskCancel) { <partial name="_MsgAsk" model='("cancel", r.Id, "sent", $"/messages/{r.Id}")' /> }
+@if (Model.AskCancel) { <partial name="_MsgAsk" model='(r.Broadcast ? "cancel" : "cancel1", r.Id, "sent", $"/messages/{r.Id}")' /> }
 else if (Model.AskDelete) { <partial name="_MsgAsk" model='("delete", r.Id, Model.Mine ? "sent" : "in", $"/messages/{r.Id}")' /> }
 </div>

@@ -21,7 +21,7 @@
         <b>보냈어요</b>
         <p>@dt</p>
     </section>
-    <div class="mt-two"><a class="mt-btn sec" href="/messages?box=sent">쪽지함으로</a><a class="mt-btn" href="/messages/write">하나 더 보내기</a></div>
+    <div class="mt-two"><a class="mt-btn mt-sec" href="/messages?box=sent">쪽지함으로</a><a class="mt-btn" href="/messages/write">하나 더 보내기</a></div>
 }
 else
 {
@@ -47,7 +47,7 @@ else
                     <input type="hidden" name="To" value="@pk.UserName" />
                     <div class="mt-to">
                         <span class="mt-pbody"><span class="mt-p1">@pk.Name <span class="mt-chip">@pk.Role</span></span>@if (pk.Dept is not null) { <span class="mt-p2">@pk.Dept</span> }</span>
-                        @if (Model.Reply is null) { <a class="mt-btn sec sm" href="/messages/write">바꾸기</a> }
+                        @if (Model.Reply is null) { <a class="mt-btn mt-sec sm" href="/messages/write">바꾸기</a> }
                     </div>
                 }
                 else
@@ -80,7 +80,7 @@ else
             <section class="mt-card" data-mt-depts>
                 <p class="mt-lab" style="margin-bottom:2px">받는 부서 고르기</p>
                 <p class="mt-hint" style="margin:0 0 6px">체크한 부서에만 보내요</p>
-                <label class="mt-chk all"><input type="checkbox" data-mt-all checked="@(Model.Tids.Count > 0 && Model.Tids.Count == Model.AllDepts.Count)" />전체 선택</label>
+                <label class="mt-chk mt-all"><input type="checkbox" data-mt-all checked="@(Model.Tids.Count > 0 && Model.Tids.Count == Model.AllDepts.Count)" />전체 선택</label>
                 @foreach (var (id, name, n) in Model.AllDepts)
                 {
                     <label class="mt-chk"><input type="checkbox" name="Tids" value="@id" checked="@Model.Tids.Contains(id)" />@name<small>@(n)명</small></label>
@@ -105,7 +105,7 @@ else
         {
             <section>
                 <p class="mt-lab">내용</p>
-                <textarea class="mt-ta@(Model.ErrorAt == "body" ? " bad" : null)" name="Body" maxlength="@MessageService.MaxLength" placeholder="하고 싶은 말을 써 주세요" aria-label="쪽지 내용" data-ms-body>@Model.Body</textarea>
+                <textarea class="mt-ta@(Model.ErrorAt == "body" ? " mt-bad" : null)" name="Body" maxlength="@MessageService.MaxLength" placeholder="하고 싶은 말을 써 주세요" aria-label="쪽지 내용" data-ms-body>@Model.Body</textarea>
                 <div class="mt-foot">
                     @if (Model.ErrorAt == "body") { <span class="mt-err" role="alert">@Model.Error</span> }
                     <span class="mt-cnt"><span data-ms-n>0</span> / @MessageService.MaxLength.ToString("N0")</span>

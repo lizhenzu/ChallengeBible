@@ -29,11 +29,15 @@ public sealed record MsgRow(long Id, string Kind, string Who, string? Where, str
     public int Total { get; init; }
     public int Replies { get; init; }
     public bool Canceled { get; init; }
+    /// <summary>보내기 취소를 누를 수 있나: 단체쪽지는 읽음과 상관없이, 개인쪽지는 상대가 아직 안 읽었을 때만(R-378). 이미 취소했으면 아니다.</summary>
+    public bool Cancelable { get; init; }
+    /// <summary>보내기 취소 버튼을 보여 줄 종류(개인쪽지 · 단체쪽지). 개선 · 알림은 아니다.</summary>
+    public bool CancelKind => Broadcast || Kind == MessageKinds.Direct;
     /// <summary>답장 받을 사람(없으면 답장 불가 — 익명).</summary>
     public string? ReplyTo { get; init; }
 }
 
-public enum MsgError { None, Empty, TooLong, NoRecipient, NotFound, NotAllowed }
+public enum MsgError { None, Empty, TooLong, NoRecipient, NotFound, NotAllowed, AlreadyRead }
 
 /// <summary>
 /// 쪽지(ADR 0112, R-325 ~ R-328): 계정끼리 1:1 · 개선 · 불편 접수(superadmin, 익명 가능) · 플랫폼 관리자 전체 쪽지(한 줄 + 대상 + 열거나 지울 때만 생기는 받은 기록).
@@ -129,13 +133,13 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
             if (m.Kind == MessageKinds.Broadcast)
                 rows.Add(new MsgRow(m.Id, m.Kind, targets.GetValueOrDefault(m.Id) ?? "모든 사용자", null, m.Body, m.SentUtc)
                 {
-                    Target = targets.GetValueOrDefault(m.Id) ?? "모든 사용자", Canceled = m.CanceledUtc is not null, ReadCount = reads.GetValueOrDefault(m.Id),
+                    Target = targets.GetValueOrDefault(m.Id) ?? "모든 사용자", Canceled = m.CanceledUtc is not null, Cancelable = m.CanceledUtc is null, ReadCount = reads.GetValueOrDefault(m.Id),
                     Total = await AudienceAsync(ctx, m.Id, m.SenderUserName, ct), Replies = replies.GetValueOrDefault(m.Id),
                 });
             else
             {
                 var (name, where, _, _) = m.RecipientUserName is { } r && who.TryGetValue(r, out var w) ? w : ("(지운 계정)", null, null, null);
-                rows.Add(new MsgRow(m.Id, m.Kind, name, where, m.Body, m.SentUtc) { Read = m.ReadUtc is not null, ReplyTo = m.RecipientUserName });
+                rows.Add(new MsgRow(m.Id, m.Kind, name, where, m.Body, m.SentUtc) { Read = m.ReadUtc is not null, ReplyTo = m.RecipientUserName, Canceled = m.CanceledUtc is not null, Cancelable = m.Kind == MessageKinds.Direct && m.CanceledUtc is null && m.ReadUtc is null });
             }
         }
         return rows;
@@ -372,14 +376,23 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
         return (rows.FirstOrDefault(r => r.Id == last) ?? rows.OrderBy(r => DeptOrder.Key(r.Name)).First()).Slug;
     }
 
-    /// <summary>[보내기 취소](R-327 · R-359): 전체 쪽지 · 단체쪽지 — 플랫폼 관리자, 또는 보낸 사람 본인. 모두의 쪽지함에서 사라진다(이미 온 답장은 남는다).</summary>
+    /// <summary>
+    /// [보내기 취소](R-327 · R-359 · R-378): 단체쪽지는 읽음과 상관없이 — 플랫폼 관리자, 또는 보낸 사람 본인(이미 온 답장은 남는다).
+    /// 개인쪽지는 보낸 사람 본인만, 상대가 아직 안 읽었을 때만(읽었으면 AlreadyRead). 취소하면 받는 사람 쪽지함에서 사라진다.
+    /// </summary>
     public async Task<MsgError> CancelAsync(string actor, long id, CancellationToken ct = default)
     {
         await using var ctx = systemDb.Create(actor);
-        var m = await ctx.Messages.SingleOrDefaultAsync(x => x.Id == id && x.Kind == MessageKinds.Broadcast, ct);
+        var m = await ctx.Messages.SingleOrDefaultAsync(x => x.Id == id && (x.Kind == MessageKinds.Broadcast || x.Kind == MessageKinds.Direct), ct);
         if (m is null) return MsgError.NotFound;
+        if (m.Kind == MessageKinds.Direct)
+        {
+            if (m.SenderUserName != actor) return MsgError.NotAllowed;
+            if (m.CanceledUtc is not null) return MsgError.None;
+            if (m.ReadUtc is not null) return MsgError.AlreadyRead;
+        }
         // 플랫폼 관리자는 모든 전체 쪽지, 선생님은 내가 보낸 단체쪽지만(R-359)
-        if (m.SenderUserName != actor && !await AccountService.IsActivePlatformAdminAsync(ctx, actor, ct)) return MsgError.NotAllowed;
+        else if (m.SenderUserName != actor && !await AccountService.IsActivePlatformAdminAsync(ctx, actor, ct)) return MsgError.NotAllowed;
         m.CanceledUtc ??= Now;
         await ctx.SaveChangesAsync(ct);
         return MsgError.None;
@@ -551,6 +564,7 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
         MsgError.NoRecipient => "받는 사람을 골라 주세요.",
         MsgError.NotFound => "쪽지를 찾을 수 없어요.",
         MsgError.NotAllowed => "플랫폼 관리자만 할 수 있어요.",
+        MsgError.AlreadyRead => "상대가 이미 읽어서 보내기를 취소할 수 없어요.",
         _ => "",
     };
 }

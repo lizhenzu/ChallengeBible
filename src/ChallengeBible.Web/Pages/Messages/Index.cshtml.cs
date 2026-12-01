@@ -22,7 +22,7 @@ public class IndexModel(MessageService messages, TenantResolver resolver, Tenant
     /// <summary>보낸 쪽지함 줄의 [삭제] · [보내기 취소]를 누르면 그 쪽지에 대한 확인 팝업(?ask=delete|cancel&aid=번호).</summary>
     [BindProperty(SupportsGet = true)] public string? Ask { get; set; }
     [BindProperty(SupportsGet = true, Name = "aid")] public long AskId { get; set; }
-    public MsgRow? AskRow => Box == "sent" && Ask is "delete" or "cancel" ? Rows.FirstOrDefault(r => r.Id == AskId && (Ask == "delete" || (r.Broadcast && !r.Canceled))) : null;
+    public MsgRow? AskRow => Box == "sent" && Ask is "delete" or "cancel" ? Rows.FirstOrDefault(r => r.Id == AskId && (Ask == "delete" || r.Cancelable)) : null;
     public List<MsgRow> Rows { get; private set; } = [];
     public int Unread { get; private set; }
     public bool IsPlatformAdmin => User.IsPlatformAdmin();
@@ -43,12 +43,12 @@ public class IndexModel(MessageService messages, TenantResolver resolver, Tenant
         return Redirect("/messages" + (box == "sent" ? "?box=sent" : ""));
     }
 
-    /// <summary>보내기 취소(단체쪽지). del 이면 내 보낸 쪽지함에서도 지운다(「취소하고 삭제도 하기」, 2026-12-01 시안).</summary>
+    /// <summary>보내기 취소(개인 · 단체쪽지). del 이면 내 보낸 쪽지함에서도 지운다(「취소하고 삭제도 하기」, 2026-12-01 시안).</summary>
     public async Task<IActionResult> OnPostCancelAsync(long id, bool del, CancellationToken ct)
     {
         var e = await messages.CancelAsync(Me, id, ct);
         if (e == MsgError.None && del) e = await messages.DeleteAsync(Me, id, ct);
-        Msg = e == MsgError.None ? "보내기를 취소했어요. 모두의 쪽지함에서 사라졌어요." + (del ? " 내 쪽지함에서도 지웠어요." : "") : MessageService.Text(e);
+        Msg = e == MsgError.None ? "보내기를 취소했어요. 받는 사람 쪽지함에서 사라졌어요." + (del ? " 내 쪽지함에서도 지웠어요." : "") : MessageService.Text(e);
         return Redirect("/messages?box=sent");
     }
 
