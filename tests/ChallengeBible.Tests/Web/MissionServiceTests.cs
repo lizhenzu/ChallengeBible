@@ -89,8 +89,8 @@ public class MissionServiceTests
 
     [Theory]
     [InlineData(0, true)]
-    [InlineData(-2, true)]
-    [InlineData(-3, false)]   // R-10: 오늘 포함 3일
+    [InlineData(-1, true)]
+    [InlineData(-2, false)]   // R-10: 오늘 포함 2일(2026-12-01 사용자: 3일 → 2일)
     [InlineData(1, false)]    // R-11: 미래
     public async Task R10_R11_인정_기간(int days, bool ok)
     {

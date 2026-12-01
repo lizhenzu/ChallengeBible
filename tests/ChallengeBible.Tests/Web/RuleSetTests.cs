@@ -119,10 +119,10 @@ public partial class RuleSetTests : IClassFixture<WebApplicationFactory<Program>
         Assert.Empty(errors);
         Assert.Equal((2, new DateOnly(2027, 1, 6)), (saved!.VersionNo, saved.EffectiveFrom));
         var rules = new RuleService(new InMemoryDb(_db, new RequestScope()), cache);
-        Assert.Equal(3, (await rules.ForDateAsync(Jan5)).GraceDays);                        // 오늘은 그대로
+        Assert.Equal(2, (await rules.ForDateAsync(Jan5)).GraceDays);                        // 오늘은 그대로
         Assert.Equal(4, (await rules.ForDateAsync(new DateOnly(2027, 1, 6))).GraceDays);
         using var raw = InMemoryDb.Raw(_db);
-        Assert.Equal("v2 · 1월 6일부터 · 인정 기간 3 → 4일", raw.AuditLogs.Single().Detail);
+        Assert.Equal("v2 · 1월 6일부터 · 인정 기간 2 → 4일", raw.AuditLogs.Single().Detail);
 
         Assert.Equal((new DateOnly(2027, 1, 6), new DateOnly(2027, 1, 10)), svc.StartChoices(RuleSet.Default));
     }
@@ -183,7 +183,7 @@ public partial class RuleSetTests : IClassFixture<WebApplicationFactory<Program>
             form[$"Form.Family[{i}].Message"] = f.Message; form[$"Form.Family[{i}].Emoji"] = f.Emoji; form[$"Form.Family[{i}].Enabled"] = "true"; i++;
         }
         var preview = await (await c.PostAsync("/platform/rules?handler=Preview", new FormUrlEncodedContent(form))).Content.ReadAsStringAsync();
-        Assert.Contains("인정 기간 3 → 4일", preview);
+        Assert.Contains("인정 기간 2 → 4일", preview);
         var save = await c.PostAsync("/platform/rules?handler=Save", new FormUrlEncodedContent(form));
         Assert.Equal(HttpStatusCode.Redirect, save.StatusCode);
         var after = await c.GetStringAsync(save.Headers.Location!.OriginalString);

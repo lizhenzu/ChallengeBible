@@ -59,7 +59,7 @@ public sealed record RuleSet
     {
         Version = 1,
         WeekStart = DayOfWeek.Sunday,
-        GraceDays = 3,
+        GraceDays = 2,
         QuizMaxAttempts = 2,
         Items =
         [
