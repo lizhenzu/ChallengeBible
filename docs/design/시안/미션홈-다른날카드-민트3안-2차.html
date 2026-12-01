@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미션 홈 · 다른 날 카드 2차 3안(노랑·주황 뺌)</title>
+<style>
+/* 시안 2차(2026-12-01): 노랑·주황 계열 빼고 새 3안. 자홍 점선 = 바뀌는 곳(시안 표시용). */
+:root{--mint:#0D7A68;--mint-d:#095C4E;--mint-bg:#E3F3EE;--ink:#12302A;--sub:#3F665D;--mk:#C2255C}
+*{box-sizing:border-box}body{margin:0;background:#F2F7F6;font-family:'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;color:var(--ink);word-break:keep-all}
+.ph{width:412px;margin:0 auto;background:#F2F7F6;padding:0 16px 24px}
+.top{height:52px;margin:0 -16px;background:#fff;border-bottom:1px solid #E3EAE8;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:900;font-size:16px}
+.hero{margin-top:14px;background:#D6F1EA;border-radius:8px;padding:18px 18px 16px}
+.hero b{color:var(--mint-d);font-size:20px}.hero i{display:block;font-style:normal;font-size:14px;color:var(--sub);margin-top:4px}
+.hero h2{margin:14px 0 0;font-size:24px;line-height:1.35;display:flex;justify-content:space-between;align-items:flex-end}.hero h2 span{font-size:15px;color:var(--mint);font-weight:800}
+.mk{margin-top:14px;outline:2px dashed var(--mk);outline-offset:4px;border-radius:12px}
+.rec{margin-top:18px;background:#fff;border-radius:8px;padding:18px;font-weight:900;font-size:18px;height:120px}
+.tag{margin:12px 0 0;text-align:center;font-size:13px;font-weight:800;color:var(--mk)}
+svg{flex:none}
+/* D — 라벤더(연보라) 카드 */
+.D{background:#EFEDFF;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.D .row{display:flex;align-items:center;gap:10px}
+.D .ic{width:40px;height:40px;border-radius:10px;background:#5B4FD6;color:#fff;display:grid;place-items:center}
+.D h3{margin:0;font-size:16px;color:#3B2FA8}.D .row span{font-size:13px;color:#5A5590;display:block;margin-top:1px}
+.D p{margin:0;font-size:14px;line-height:1.6;color:#2B2750}.D p b{color:#3B2FA8}
+.D .go{display:flex;justify-content:center;align-items:center;gap:6px;min-height:46px;border-radius:8px;background:#5B4FD6;color:#fff;font-weight:800;font-size:15px}
+/* E — 진한 민트 반전 카드 */
+.E{background:linear-gradient(135deg,#0D7A68,#095C4E);color:#fff;border-radius:10px;padding:18px 18px 16px}
+.E .k{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:999px}
+.E .d{margin-top:10px;font-size:28px;font-weight:900;letter-spacing:-.5px}.E .d small{font-size:16px;font-weight:700;opacity:.85;margin-left:4px}
+.E p{margin:8px 0 0;font-size:14px;line-height:1.55;opacity:.95}
+.E .go{margin-top:14px;display:flex;justify-content:center;align-items:center;gap:6px;min-height:46px;border-radius:8px;background:#fff;color:var(--mint-d);font-weight:900;font-size:15px}
+/* F — 하늘색 + 주간 날짜 띠 */
+.F{background:#fff;border:1.5px solid #9CC5F0;border-radius:10px;padding:14px 14px 14px;box-shadow:0 2px 8px rgba(31,111,208,.12)}
+.F h3{margin:0;font-size:15px;color:#1B5FB8;display:flex;align-items:center;gap:6px}
+.F .wk{display:flex;gap:6px;margin-top:12px}.F .wk div{flex:1;text-align:center;padding:6px 0;border-radius:8px;background:#F1F6FC;font-size:11px;color:#5D7390}.F .wk div b{display:block;font-size:15px;color:#12302A;margin-top:1px}
+.F .wk .on{background:#2A7BE0;color:#DCEBFF}.F .wk .on b{color:#fff}.F .wk .td{outline:2px solid var(--mint);outline-offset:-2px;background:var(--mint-bg);color:var(--mint-d)}.F .wk .td b{color:var(--mint-d)}
+.F p{margin:12px 0 0;font-size:13.5px;line-height:1.6}.F p b{color:#1B5FB8}
+.F .go{margin-top:12px;display:flex;justify-content:center;align-items:center;gap:6px;min-height:44px;border-radius:8px;background:var(--mint);color:#fff;font-weight:800;font-size:15px}
+</style></head><body>
+<div class="ph" id="d"><div class="top"><span>☰ 성경미션</span><span>⌂ 홈으로</span></div>
+ <div class="hero"><b>도전!!! 성경미션</b><i>"거룩한 습관 만들기" 프로그램에 오심을 환영해요.</i><h2>성시빛님,<br>안녕하세요<span>12월 1일 (화)</span></h2></div>
+ <div class="mk"><section class="D"><div class="row"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><div><h3>오늘이 아닌 날을 보고 있어요</h3><span>12월 1일 화요일</span></div></div>
+ <p>이 날의 미션은 <b>지금도 할 수 있어요</b> (오늘 포함 3일 안의 날만).</p><a class="go">오늘 날짜로 이동 →</a></section></div>
+ <div class="rec">나의 기록</div><div class="tag">가안 D · 라벤더 카드 (연보라 + 보라 아이콘 · 버튼)</div></div>
+
+<div class="ph" id="e"><div class="top"><span>☰ 성경미션</span><span>⌂ 홈으로</span></div>
+ <div class="hero"><b>도전!!! 성경미션</b><i>"거룩한 습관 만들기" 프로그램에 오심을 환영해요.</i><h2>성시빛님,<br>안녕하세요<span>12월 1일 (화)</span></h2></div>
+ <div class="mk"><section class="E"><span class="k"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>오늘이 아닌 날을 보고 있어요</span>
+ <div class="d">12월 1일<small>화요일</small></div><p>이 날의 미션은 <b>지금도 할 수 있어요</b> (오늘 포함 3일 안의 날만 할 수 있어요).</p><a class="go">오늘 날짜로 이동 →</a></section></div>
+ <div class="rec">나의 기록</div><div class="tag">가안 E · 진한 민트 반전 카드 (테마 안에서 가장 진하게)</div></div>
+
+<div class="ph" id="f"><div class="top"><span>☰ 성경미션</span><span>⌂ 홈으로</span></div>
+ <div class="hero"><b>도전!!! 성경미션</b><i>"거룩한 습관 만들기" 프로그램에 오심을 환영해요.</i><h2>성시빛님,<br>안녕하세요<span>12월 1일 (화)</span></h2></div>
+ <div class="mk"><section class="F"><h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>오늘이 아닌 날을 보고 있어요</h3>
+ <div class="wk"><div>토<b>28</b></div><div>일<b>29</b></div><div>월<b>30</b></div><div class="on">화<b>1</b></div><div class="td">수<b>2</b></div><div>목<b>3</b></div><div>금<b>4</b></div></div>
+ <p>파란 칸이 지금 보는 <b>12월 1일</b>, 초록 테두리가 오늘이에요. 이 날은 <b>지금도 할 수 있어요.</b></p><a class="go">오늘 날짜로 이동 →</a></section></div>
+ <div class="rec">나의 기록</div><div class="tag">가안 F · 하늘색 + 주간 띠 (보는 날 ↔ 오늘 한눈에)</div></div>
+</body></html>
