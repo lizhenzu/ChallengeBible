@@ -233,7 +233,7 @@ public partial class LeaveTests : IClassFixture<WebApplicationFactory<Program>>
     public async Task 로그인_화면에_플랫폼_관리자_로그인_버튼()
     {
         var html = WebUtility.HtmlDecode(await _app.CreateClient().GetStringAsync("/account/login"));
-        Assert.Contains("href=\"/account/admin-login\">🔒 플랫폼 관리자 로그인</a>", html);
+        Assert.Contains("href=\"/account/admin-login\">플랫폼 관리자로 로그인</a>", html);   // ADR 0149 시안 S1 문구
     }
 
     // R-348: 가장 중 탈퇴 — 비밀번호 · 확인 글자 · 승인 없이 바로. 관리자 계정은 안 된다(R-315)

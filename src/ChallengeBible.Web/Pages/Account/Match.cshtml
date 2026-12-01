@@ -1,0 +1,46 @@
+@page "/account/match"
+@model ChallengeBible.Web.Pages.Account.MatchModel
+@* 확정 시안: docs/design/시안/signup-flow.html S4 · S5 (ADR 0149) — 모양만 시안, 색은 앱 기존 색. 모달은 배경 · ESC 로 닫히지 않는다 *@
+@{ ViewData["SufRight"] = Html.Raw("<button type=\"submit\" form=\"mt\" formaction=\"?handler=Skip\">나가기</button>"); }
+<partial name="_SufTop" />
+<main class="page gut w760 suf"><div class="wrap">
+    <div class="suf-step">STEP 2 / 2</div>
+    <div>
+        <h1 class="l">혹시 이분인가요?</h1>
+        <p class="sub l">@MatchModel.NameRaneun(Model.Name) 이름이 @MatchModel.Count(Model.Candidates.Count) 있어요.<br>연결할 분을 골라 주세요.</p>
+    </div>
+    <form method="post" class="stack" id="mt">
+        <input type="hidden" name="t" value="@Model.T" />
+        <input type="hidden" name="r" value="@Model.R" />
+        @if (Model.Error is { } err) { <p class="err" role="alert">@err</p> }
+        <div class="suf-cards" role="radiogroup" aria-label="연결할 분">
+            @for (var i = 0; i < Model.Candidates.Count; i++)
+            {
+                var c = Model.Candidates[i];
+                var line = c.Birth is null ? c.Dept : $"{c.Dept} · {c.Birth}";
+                <label class="suf-card"><input type="radio" name="PersonId" value="@c.PersonId" checked="@(i == 0)" data-title="@Model.Name · @(c.Birth ?? c.Dept)" /><i class="rdo" aria-hidden="true"></i><span><b>@Model.Name</b><small>@line</small></span></label>
+            }
+        </div>
+        <button type="button" class="btn p" id="mtOpen">이 사람이에요</button>
+        <button type="submit" class="suf-quiet" asp-page-handler="Skip">그냥 회원가입만 할래요</button>
+
+        <dialog class="suf-modal" id="mtDlg" aria-labelledby="mtTitle">
+            <h2 id="mtTitle"></h2>
+            <p>이 기록을 내 계정에 연결할까요?<br>지난 미션 기록이 그대로 이어져요.</p>
+            <button type="submit" class="btn p" asp-page-handler="Link">연결하기</button>
+            <button type="submit" class="btn s" asp-page-handler="Skip">그냥 가입하고 마치기</button>
+        </dialog>
+    </form>
+    <div class="foot"><div>한 번 연결하면 되돌릴 수 있어요.</div></div>
+</div></main>
+<script>
+(function () {
+  var f = document.getElementById('mt'), dlg = document.getElementById('mtDlg');
+  document.getElementById('mtOpen').addEventListener('click', function () {
+    var p = f.querySelector('input[name=PersonId]:checked'); if (!p) return;
+    document.getElementById('mtTitle').textContent = p.getAttribute('data-title');
+    dlg.showModal();
+  });
+  dlg.addEventListener('cancel', function (e) { e.preventDefault(); });   // ESC 로 닫히지 않게(시안 S5)
+})();
+</script>

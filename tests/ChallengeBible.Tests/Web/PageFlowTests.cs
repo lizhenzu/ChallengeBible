@@ -60,7 +60,7 @@ public partial class PageFlowTests : IClassFixture<WebApplicationFactory<Program
             ["DisplayName"] = "김철수", ["Email"] = "cheolsu@example.com", ["Password"] = "1234", ["PasswordConfirm"] = "1234",
         }));
         Assert.Equal(HttpStatusCode.Redirect, signup.StatusCode);
-        Assert.Equal("/join?welcome=1", signup.Headers.Location!.OriginalString);
+        Assert.Equal("/account/onboard", signup.Headers.Location!.OriginalString);   // ADR 0149: 가입 다음은 S3 부서 · 역할
 
         var found = await c.PostAsync("/join?handler=Find", new FormUrlEncodedContent(new Dictionary<string, string>
         {

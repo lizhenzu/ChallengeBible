@@ -1,18 +1,20 @@
 ﻿@page "/account/login"
 @model ChallengeBible.Web.Pages.Account.LoginModel
 @* 확정 시안: 로그인-단독시안 (구경하기 없음) *@
-<partial name="_Top" />
-<main class="page gut w760"><div class="wrap">
+<partial name="_SufTop" />
+<main class="page gut w760 suf"><div class="wrap">
+    @* 확정 시안: docs/design/시안/signup-flow.html S1 (ADR 0149) — 모양만 시안, 색은 앱 기존 색 *@
+    <div class="suf-hero" aria-hidden="true"><svg width="96" height="48" viewBox="0 0 96 48" fill="none"><circle cx="26" cy="24" r="13" stroke="currentColor" stroke-width="2" opacity=".45"/><circle cx="48" cy="24" r="13" stroke="currentColor" stroke-width="2" opacity=".85"/><circle cx="70" cy="24" r="13" stroke="currentColor" stroke-width="2" opacity=".45"/><path d="M43 24c3.2-4.6 6.8-4.6 10 0" stroke="#0B7F60" stroke-width="2" stroke-linecap="round"/></svg></div>
     <div>
-        <h1>로그인</h1>
-        <p class="sub">로그인하면 내가 속한 부서로 바로 들어가요.</p>
+        <h1>성경미션에 오신 걸<br>환영해요</h1>
+        <p class="sub">오늘도 말씀과 함께<br>시작해 볼까요?</p>
     </div>
 
     <form method="post" class="stack" novalidate>
         <input type="hidden" asp-for="ReturnUrl" />
         <div class="f">
-            <label for="uid">아이디 또는 이메일</label>
-            <input class="in" id="uid" asp-for="Email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="이메일"
+            <label for="uid">이메일 또는 아이디</label>
+            <input class="in" id="uid" asp-for="Email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="name@example.com"
                    aria-invalid="@(Model.ErrorField == "Email" ? "true" : "false")" />
         </div>
         <div class="f">
@@ -25,25 +27,28 @@
             <p class="err" role="alert">@Model.Error</p>
         }
         <button type="submit" class="btn p">로그인</button>
+        <a class="btn s" href="/account/signup">회원가입</a>
     </form>
-
-    <div class="foot">
-        <div>아직 회원이 아니신가요?<a href="/account/signup">회원가입</a></div>
-        <div>비밀번호를 잊었으면 부서 선생님께 말해 주세요.</div>
-    </div>
     @* 2026-11-20 사용자: 플랫폼 관리자 로그인(비밀번호만, AdminLogin) 바로 가기 *@
-    <a class="btn s login-admin" href="/account/admin-login">🔒 플랫폼 관리자 로그인</a>
+    <a class="suf-quiet" href="/account/admin-login">플랫폼 관리자로 로그인</a>
     @* 2026-11-28 사용자: 영상 촬영용 임시 데모 로그인 버튼 2개(ADR 0143) — 데모 로그인이 켜져 있고 기한 안일 때만 보인다. 끝나면 이 블록을 지운다 *@
     @if (Model.DemoUserLink is { } demoUser && Model.DemoAdminLink is { } demoAdmin)
     {
-        <div class="login-demo" style="margin-top:14px;display:grid;gap:8px">
-            <p class="sub" style="margin:0;text-align:center;font-size:13px">영상 촬영용 임시 · 누르면 데모 계정으로 바로 로그인돼요</p>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-                <a class="btn s" href="@demoUser" rel="nofollow">데모 학생</a>
-                <a class="btn s" href="@demoAdmin" rel="nofollow">데모 관리자</a>
+        <div class="suf-tmp login-demo">
+            <div class="suf-tmp-h"><b>TEMP</b><span>영상 촬영용 · 출시 전 삭제</span></div>
+            <p class="suf-tmp-n">누르면 데모 계정으로 바로 로그인돼요.</p>
+            <div class="suf-tmp-b">
+                <a href="@demoUser" rel="nofollow">데모 학생</a>
+                <a href="@demoAdmin" rel="nofollow">데모 관리자</a>
             </div>
+            <div class="suf-tdiv"></div>
+            <partial name="_DeptLogins" />
         </div>
     }
+    else
+    {
+        <partial name="_DeptLogins" />
+    }
     @* 2026-11-24 사용자: 부서 관리자 · 부서 대표 학생 로그인은 첫 화면 맨 아래에서 여기 [플랫폼 관리자 로그인] 아래로 옮김(R-364 · R-367) *@
-    <partial name="_DeptLogins" />
+    <div class="foot"><div>비밀번호를 잊었으면 부서 선생님께 말해 주세요.</div></div>
 </div></main>
