@@ -1,0 +1,10 @@
+@model IReadOnlyList<ChallengeBible.Web.Services.CareTlRow>
+@* 세로 타임라인(디자인 캔버스 대지 01 4-4, GiftLog 기반): 날짜(mono) · 점과 세로선 · 내용(할 일 + 처리한 사람).
+   점: 끝남 채움 · 지금 고리 · 기한 지남 빨강 · 예정 흰 점. 「지금 · 11/30 월」 띠는 세로선 위. *@
+<div class="cf-tl">
+    @foreach (var r in Model)
+    {
+        if (r.Kind == "bar") { <div class="cf-now"><span>@r.Title</span><i></i></div> }
+        else { <div class="cf-tlr @r.Kind"><span class="d">@r.Date</span><span class="p"><span></span></span><div><b>@r.Title</b>@if (r.Who is { } w) {<em>@w</em>}</div></div> }
+    }
+</div>

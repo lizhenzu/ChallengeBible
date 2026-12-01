@@ -161,12 +161,13 @@ public partial class BirthdayGiftTests : IClassFixture<WebApplicationFactory<Pro
     {
         var admin = await Login("admin@example.com");
         var pick = await admin.GetStringAsync("/kids/admin/gifts?s=pick");
-        Assert.Contains("생일 2.3", pick);
-        Assert.Contains("계정 없음", pick);
+        Assert.Contains("생일 2/3", pick);
+        Assert.Contains("부모님께 안내글", pick);   // 계정 없는 아이: 링크 복사 대신(7장 ②)
         var id = GiftOf("박서윤").Id;
         var res = await Post(admin, "/kids/admin/gifts?s=pick", "/kids/admin/gifts?handler=Link", new() { ["id"] = id.ToString(), ["s"] = "pick" });
         var box = await admin.GetStringAsync(res.Headers.Location!.OriginalString);
-        Assert.Contains("박서윤 생일 선물 링크", box);
+        Assert.Contains("<p class=\"cf-m-title\" id=\"cfLinkT\">선물 링크</p>", box);   // 선물 링크 팝업(대지 03)
+        Assert.Contains("<b>박서윤</b> · 생일 선물", box);
         var token = LinkRx().Match(box).Groups[1].Value;
         Assert.Equal(token, GiftOf("박서윤").LinkToken);
 
@@ -183,7 +184,7 @@ public partial class BirthdayGiftTests : IClassFixture<WebApplicationFactory<Pro
 
         await Post(admin, "/kids/admin/gifts?s=pick", "/kids/admin/gifts?handler=Link", new() { ["id"] = id.ToString(), ["fresh"] = "true", ["s"] = "buy" });   // [새 링크]는 없앴다 — fresh 를 보내도 링크는 그대로
         Assert.Equal(token, GiftOf("박서윤").LinkToken);
-        Assert.Contains("data-share=", await admin.GetStringAsync($"/kids/admin/gifts?s=buy&link={id}"));   // 보내기 창에 [카톡으로 보내기](고른 뒤라 살 것)
+        Assert.Contains("data-cf-kk=", await admin.GetStringAsync($"/kids/admin/gifts?s=buy&link={id}"));   // 링크 팝업의 [카톡으로 보내기](고른 뒤라 구매 대상)
         Assert.DoesNotContain("새 링크", await admin.GetStringAsync("/kids/admin/gifts?s=pick"));
         Assert.Contains("열 수 없는 링크예요", await parent.GetStringAsync("/gift/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"));
 
@@ -203,7 +204,7 @@ public partial class BirthdayGiftTests : IClassFixture<WebApplicationFactory<Pro
         var id = GiftOf("김하준").Id;
 
         _time.Now = new DateTimeOffset(2027, 1, 26, 0, 0, 0, TimeSpan.Zero);   // 기한(1월 25일) 지남
-        Assert.Contains("기한 지남", await admin.GetStringAsync("/kids/admin/gifts?s=pick"));
+        Assert.Contains("고르는 기한이 지났어요", await admin.GetStringAsync("/kids/admin/gifts?s=pick"));   // 기한 지난 건도 선물 선택 전에 남는다(7장 ②)
         Assert.Equal(GiftStates.Expired, GiftOf("김하준").State);
         await Post(admin, "/kids/admin/gifts?s=pick", "/kids/admin/gifts?handler=Reopen", new() { ["id"] = id.ToString() });
         Assert.Equal((GiftStates.Open, new DateOnly(2027, 2, 2)), (GiftOf("김하준").State, GiftOf("김하준").OpenUntil!.Value));
@@ -256,11 +257,12 @@ public partial class BirthdayGiftTests : IClassFixture<WebApplicationFactory<Pro
         var kim = await Login("kim@example.com");
         await kim.GetAsync("/kids");
         var todo = await kim.GetStringAsync("/kids/todo");
-        Assert.Contains("박서윤 · 생일 선물 링크", todo);
+        Assert.Contains("<span class=\"cf-k\">생일 선물</span>박서윤</span>", todo);   // 챙길 아이 카드(대지 02): [생일 선물] 이름 / 선물 고르기
         Assert.Contains("카톡으로 보내기", todo);   // 카톡 버튼 하나(2026-11-22 사용자)
         Assert.DoesNotContain("안내글 복사", todo);
         Assert.DoesNotContain("부모님께 보내기", todo);
-        Assert.Contains("아이 계정에서 직접 고를 수 있어요", todo);   // 김하준은 계정 연결됨
+        Assert.Contains("data-share=\"link\">링크 복사</button>", todo);   // 김하준은 계정 연결됨 → 링크 복사
+        Assert.Contains("data-share=\"text\">부모님께 안내글</button>", todo);   // 박서윤은 계정 없음 → 부모님께 안내글(7장 ②)
         Assert.DoesNotContain("선생님님", todo);
         if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is not null) await ScreenDump.Write(todo, "41-할일-부모님께보내기");
 

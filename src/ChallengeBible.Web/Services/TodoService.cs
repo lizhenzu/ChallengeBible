@@ -78,6 +78,18 @@ public sealed record TodoItem(string Kind, string Section, string Icon, string T
     public IReadOnlyList<TodoRow>? Rows { get; init; }
     public int DoneRows { get; init; }
     public int TodoRows { get; init; }
+    // ── 챙길 아이 카드(디자인 캔버스 대지 01 · 02 확정본, 2026-12-01) ──
+    /// <summary>선물 종류(GiftKinds) — 종류 배지.</summary>
+    public string? GiftKind { get; init; }
+    /// <summary>선물 처리 칸: pick · buy · give.</summary>
+    public string? Step { get; init; }
+    public string? ItemName { get; init; }
+    public int Price { get; init; }
+    public DateOnly? OpenUntil { get; init; }
+    public bool Expired { get; init; }
+    public bool NoAccount { get; init; }
+    /// <summary>조건 · 기한 설명(「생일 11/28 · 믿음반」).</summary>
+    public string? Cond { get; init; }
 }
 
 /// <summary>세로 시간표 한 줄. Kind: d(한 일) · mark(지금 줄) · late · now · plan(예정).</summary>
@@ -117,7 +129,9 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
     public async Task<(bool Custom, IReadOnlyDictionary<string, IReadOnlyList<string>> Rules)> RulesAsync(CancellationToken ct = default)
     {
         await using var ctx = db.Create();
-        var rows = await ctx.TodoRules.AsNoTracking().Select(r => new { r.TenantId, r.Kind, r.Roles }).ToListAsync(ct);
+        // 테넌트 격리(D20): 이 부서 줄과 공통 줄만 쿼리에서 고른다(전량 읽고 메모리에서 거르지 않는다)
+        var tid = tenant.Current.Id;
+        var rows = await ctx.TodoRules.AsNoTracking().Where(r => r.TenantId == tid || r.TenantId == null).Select(r => new { r.TenantId, r.Kind, r.Roles }).ToListAsync(ct);
         var mine = rows.Where(r => r.TenantId == tenant.Current.Id).ToList();
         var common = rows.Where(r => r.TenantId == null).ToList();
         var src = mine.Count > 0 ? mine : common;
@@ -192,6 +206,8 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
                 Headline = g.Who, Sub = sub, Via = via, Program = TodoCardFmt.Program(g.Kind), KindChip = $"{GiftOrderService.KindLabel(g.Kind)} 선물",
                 Detail = TodoCardFmt.Detail(g, newcomerVisits), Status = status, Rows = rows, DoneRows = d, TodoRows = t,
                 GiftId = g.Id, Tone = tone ?? "", Href = href, HrefLabel = hrefLabel, Why = why, ShareId = shareId, Steps = steps,
+                GiftKind = g.Kind, Step = CareFmt.StepOf(g.State), ItemName = g.ItemName, Price = g.State is GiftStates.Open or GiftStates.Expired ? g.MaxAmount : g.Price,
+                OpenUntil = g.OpenUntil, Expired = g.State == GiftStates.Expired, NoAccount = g.NoAccount, Cond = CareFmt.Cond(g, newcomerVisits),
             };
         }
         if (See(TodoKinds.Gift))
@@ -252,42 +268,11 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
             var promos = await ctx.PromotionRequests.AsNoTracking().CountAsync(r => r.TargetTenantId == tenant.Current.Id && r.Status == PromotionStatus.Pending, ct);
             if (promos > 0) items.Add(new(TodoKinds.Approve, "approve", "🎓", $"진급 받기 · {promos}건", null) { Via = Via(TodoKinds.Approve), Brief = $"진급 {promos}건", Href = $"/{Slug}/admin/promotions", HrefLabel = "진급으로 이동", Why = "다른 부서에서 진급해 올라온 사람을 우리 부서로 받아요." });
         }
-        // 출석은 주일 당일만(2026-11-16 사용자)
-        DateOnly? sunday = today.DayOfWeek == DayOfWeek.Sunday ? today : null;
-        if (sunday is { } day)
-        {
-            var classes = await ctx.Classes.AsNoTracking().Where(c => !c.IsNewcomer).Select(c => new { c.Id, c.Name }).ToListAsync(ct);
-            var kids = await ctx.ClassMembers.AsNoTracking().Where(m => !m.IsTeacher).Select(m => new { m.ClassId, m.PersonId }).ToListAsync(ct);
-            var checkedIds = (await ctx.AttendanceChecks.AsNoTracking().Where(a => a.Sunday == day).Select(a => a.PersonId).ToListAsync(ct)).ToHashSet();
-            int Checked(int cid) => kids.Count(k => k.ClassId == cid && checkedIds.Contains(k.PersonId));
-            if (See(TodoKinds.Attendance) && roles.Contains(TodoRoles.Homeroom) && rules[TodoKinds.Attendance].Contains(TodoRoles.Homeroom))
-                foreach (var c in classes.Where(c => sc.Classes.Contains(c.Id) && Checked(c.Id) == 0 && kids.Any(k => k.ClassId == c.Id)))
-                    items.Add(new(TodoKinds.Attendance, "attendance", "📋", $"우리 반 출석 체크 · {c.Name}", null)
-                    { Href = $"/{Slug}/attendance", HrefLabel = "출석으로 이동", Why = "주일 출석을 체크해야 출석 기록과 새친구 선물이 바르게 쌓여요.",
-                      Info = [("주일", $"{day:M월 d일}"), ("우리 반", $"{kids.Count(k => k.ClassId == c.Id)}명 · 아직 0명")] });
-            if (See(TodoKinds.Attendance) && tenant.IsAdmin && rules[TodoKinds.Attendance].Contains(TodoRoles.Admin))
-            {
-                var withKids = classes.Where(c => kids.Any(k => k.ClassId == c.Id)).ToList();
-                var done = withKids.Count(c => Checked(c.Id) > 0);
-                if (withKids.Count > 0 && done < withKids.Count)
-                    items.Add(new(TodoKinds.Attendance, "attendance", "📋", $"이번 주일 출석 · 전체 {withKids.Count}반", null)
-                    { Href = $"/{Slug}/attendance", HrefLabel = "출석으로 이동", Why = "아직 출석을 체크하지 않은 반이 있어요. 담임에게 알리거나 대신 체크해요.",
-                      Info = [("체크한 반", $"{done} / {withKids.Count}")] });
-            }
-            if (sc.NewcomerStaff)
-            {
-                var active = await AttendanceService.ActiveNewcomersAsync(ctx, day, ct);
-                var left = active.Keys.Count(id => !checkedIds.Contains(id));
-                if (active.Count > 0 && left > 0)
-                    items.Add(new(TodoKinds.Attendance, "attendance", "🙋", $"새친구 출석 체크 · {active.Count}명", null) { Href = $"/{Slug}/attendance/newcomers", HrefLabel = "새친구 출석으로 이동",
-                        Why = "새친구는 출석을 채워야 새친구 선물을 받아요.", Info = [("아직", $"{left}명")] });
-            }
-        }
         if (See(TodoKinds.Birthday) && roles.Contains(TodoRoles.Homeroom))
         {
             var mineKids = await ctx.ClassMembers.AsNoTracking().Where(m => !m.IsTeacher && sc.Classes.Contains(m.ClassId)).Select(m => m.PersonId).ToListAsync(ct);
             var gifts = await ctx.Gifts.AsNoTracking().Where(g => g.Kind == GiftKinds.Birthday && g.State == GiftStates.Open && g.PersonId != null && mineKids.Contains(g.PersonId.Value))
-                .Select(g => new { g.Id, g.PersonId, g.SourceKey, g.UserName }).ToListAsync(ct);
+                .Select(g => new { g.Id, g.PersonId, g.SourceKey, g.UserName, g.OpenUntil, g.MaxAmount }).ToListAsync(ct);
             var people = await ctx.People.AsNoTracking().Where(p => gifts.Select(g => g.PersonId!.Value).Contains(p.Id)).ToDictionaryAsync(p => p.Id, p => p.Name, ct);
             var withAccount = (await ctx.People.AsNoTracking().Where(p => gifts.Select(g => g.PersonId!.Value).Contains(p.Id) && p.UserId != null).Select(p => p.Id).ToListAsync(ct)).ToHashSet();
             var blogs = await GiftTimeline.LogsAsync(ctx, gifts.Select(g => g.Id).ToList(), ct);
@@ -297,9 +282,11 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
                 var left = bday is { } b ? b.DayNumber - today.DayNumber : (int?)null;
                 items.Add(new(TodoKinds.Birthday, "birthday", "🎂", $"생일 선물 링크 · {people.GetValueOrDefault(g.PersonId!.Value)}", null)
                 {
-                    Headline = $"{people.GetValueOrDefault(g.PersonId!.Value)} · 생일 선물 링크", Sub = $"생일 {bday:M.d}{(left is int lf && lf >= 0 ? $" · {lf}일 남음" : "")}", Via = Via(TodoKinds.Birthday),
+                    Headline = people.GetValueOrDefault(g.PersonId!.Value), Sub = $"생일 {bday:M.d}{(left is int lf && lf >= 0 ? $" · {lf}일 남음" : "")}", Via = Via(TodoKinds.Birthday),
                     Brief = $"{people.GetValueOrDefault(g.PersonId!.Value)} {(left is int lb && lb >= 0 ? $"{lb}일 남음" : "생일 선물 링크")}",
                     GiftId = g.Id, Note = "아직 안 고름", Href = Work("pick", g.Id), HrefLabel = WorkLabel, ShareId = g.Id,
+                    GiftKind = GiftKinds.Birthday, Step = GiftOrderService.Pick, OpenUntil = g.OpenUntil, Price = g.MaxAmount,
+                    NoAccount = !(g.UserName is not null || withAccount.Contains(g.PersonId!.Value)), Cond = bday is { } bd ? $"생일 {bd.Month}/{bd.Day}" : null,
                     Why = g.UserName is not null || withAccount.Contains(g.PersonId!.Value)
                         ? "우리 반 아이 생일이 다가와요. 아이 계정에서 직접 고를 수 있어요(계정 연결됨). 혼자 고르기 어려우면 부모님께 안내글을 보내 주세요."
                         : "우리 반 아이 생일이 다가와요. 부모님께 안내글을 보내 주세요. 부모님이 링크를 눌러 아이와 함께 선물을 골라요(로그인 없이).",
