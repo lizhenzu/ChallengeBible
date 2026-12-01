@@ -14,7 +14,22 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" />
 <link rel="stylesheet" href="~/css/msg-new.css" asp-append-version="true" />
 <div class="mtw">
-<partial name="_MsgBar" model='($"{t.With.Name} · {t.With.Role}", "/messages", (string?)null, (string?)null)' />
+@* 헤더 두 층(2026-12-01 개발 지시서): 위 청록 머리띠 「‹ 쪽지함」 · 「홈으로」, 아래 흰 띠에 대화 상대(첫 글자 · 이름 · 1:1 대화 · 역할).
+   교사면 이름 뒤에 「선생님」. 지운 계정은 첫 글자 「?」 · 역할 표시 없음. *@
+@{
+    var w = t.With;
+    var first = w.Role.Length == 0 ? "?" : (w.Name.Length > 0 ? w.Name[..1] : "?");
+    var teacher = w.Role == "교사";
+}
+<header class="mt-bar mt-bar-conv"><div class="mt-bar-in">
+    <a class="mt-bk" href="/messages"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>쪽지함</a>
+    <a class="mt-home2" href="/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>홈으로</a>
+</div></header>
+<div class="mt-peer"><div class="mt-peer-in">
+    <span class="mt-pav" aria-hidden="true">@first</span>
+    <div class="mt-pn"><h1>@w.Name@if (teacher) { <span> 선생님</span> }</h1><p>1:1 대화</p></div>
+    @if (w.Role.Length > 0) { <span class="mt-prole">@w.Role</span> }
+</div></div>
 <main class="mt-main mt-hasfix mt-conv">
     @foreach (var b in t.Items)
     {

@@ -199,4 +199,47 @@ public partial class MessageTests
         var none = await Post(sa, "/messages/write?Mode=group", "/messages/write", new() { ["Mode"] = "group", ["Body"] = "부서를 안 골랐어요" });
         await Save("플랫폼관리자-04-쓰기-부서-안-고름-오류", await none.Content.ReadAsStringAsync());
     }
+
+    [Fact]
+    public async Task 대화_헤더는_두_층_쪽지함_홈으로_위_상대_띠_아래_교사는_선생님_학생은_이름만()
+    {
+        var cs = await Login("cheolsu@example.com");
+        var te = await Login("eunhye@example.com");
+        var eu = await DmId(_u["eunhye"], _u["cheolsu"], "선생님이 보낸 쪽지");
+        var st = await DmId(_u["cheolsu"], _u["minji"], "학생에게 보낸 쪽지");
+
+        // 학생이 교사와의 대화를 본다
+        var h = await cs.GetStringAsync($"/messages/c/{eu}");
+        Assert.Contains("class=\"mt-bk\" href=\"/messages\"", h);   // 「‹ 쪽지함」
+        Assert.Contains("쪽지함</a>", h);
+        Assert.Contains("class=\"mt-home2\" href=\"/\"", h);   // 「홈으로」
+        Assert.Contains("홈으로</a>", h);
+        Assert.Contains("<span class=\"mt-pav\" aria-hidden=\"true\">이</span>", h);   // 첫 글자 동그라미(장식)
+        Assert.Matches(@"<h1>이은혜\s*<span>\s*선생님</span>\s*</h1>", h);   // 교사는 이름 + 선생님
+        Assert.Contains("<p>1:1 대화</p>", h);
+        Assert.Contains("<span class=\"mt-prole\">교사</span>", h);
+        Assert.True(h.IndexOf("class=\"mt-peer\"", StringComparison.Ordinal) > h.IndexOf("</header>", StringComparison.Ordinal));   // 머리띠 아래 상대 띠
+
+        // 교사가 학생과의 대화를 본다: 이름만
+        var h2 = await te.GetStringAsync($"/messages/c/{eu}");
+        Assert.Matches(@"<h1>김철수\s*</h1>", h2);
+        Assert.DoesNotContain("선생님</span>", h2);
+        Assert.Contains("<span class=\"mt-prole\">학생</span>", h2);
+        Assert.DoesNotContain(">‹<", h2);   // 예전 「‹」만 있던 뒤로 버튼은 없다
+
+        // 플랫폼 관리자와의 대화(실명 개선 쪽지): 같은 헤더, 역할 표시는 「플랫폼 관리자」
+        using (var scope = _app.Services.CreateScope())
+            Assert.Equal(MsgError.None, await scope.ServiceProvider.GetRequiredService<MessageService>().FeedbackAsync(_u["cheolsu"], _kids.Id, "화면이 좋아요", anonymous: false));
+        long fb; using (var raw = InMemoryDb.Raw(_db)) fb = raw.Messages.Single(m => m.Kind == MessageKinds.Feedback).Id;
+        var h3 = await cs.GetStringAsync($"/messages/c/{fb}");
+        Assert.Contains("<span class=\"mt-prole\">플랫폼 관리자</span>", h3);
+        Assert.Matches(@"<h1>운영자\s*</h1>", h3);
+
+        // CSS 값(지시서): 머리띠 좌우 8px, 상대 띠 흰색 · 12px 20px, 동그라미 40px
+        var css = await _app.CreateClient().GetStringAsync("/css/msg-new.css");
+        Assert.Contains(".mt-bar-conv .mt-bar-in { padding: 0 8px;", css);
+        Assert.Contains(".mt-peer-in { max-width: 760px; margin: 0 auto; padding: 12px 20px;", css);
+        Assert.Contains(".mt-pav { flex: none; width: 40px; height: 40px;", css);
+        Assert.Contains(".mt-pn { flex: 1; min-width: 0; }", css);
+    }
 }
