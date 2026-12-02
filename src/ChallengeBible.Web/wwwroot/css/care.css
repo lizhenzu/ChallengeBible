@@ -135,6 +135,7 @@
 .cf-m-row { display: flex; gap: 7px; margin-top: 7px; }
 .cf-m-row button { flex: 1; min-height: 44px; border-radius: var(--r-input); border: 1px solid var(--line); background: var(--soft); color: var(--ink);
   font-size: 12px; font-weight: 600; cursor: pointer; }
+.cf-m-row button.on { background: var(--tint); border-color: var(--pt); color: var(--ptd); font-weight: 700; }
 .cf-m-close { margin-top: 11px; width: 100%; min-height: 44px; border: 0; background: var(--div); border-radius: var(--r-input); color: var(--sub);
   font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .cf-cands { display: grid; gap: 6px; margin-top: 12px; }

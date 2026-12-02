@@ -21,10 +21,15 @@
     const c = e.target.closest('[data-cf-copy]');
     if (c) {
       const ok = await copy(c.dataset.cfCopy);
-      if (c.hasAttribute('data-cf-flip') && ok) {
-        c.textContent = '복사됨'; c.classList.add('on');
-        setTimeout(() => { c.textContent = '복사'; c.classList.remove('on'); }, 2000);
-      } else say(modal, ok ? '클립보드에 복사했어요' : '복사가 안 돼요. 링크를 길게 눌러 복사해 주세요.');
+      if (ok) {
+        // 같은 내용을 복사하는 버튼은 함께 「복사됨」으로(위 [복사] ↔ 아래 [링크만 복사], 2026-12-02 사용자)
+        const same = [...(modal ?? document).querySelectorAll('[data-cf-copy]')].filter((el) => el.dataset.cfCopy === c.dataset.cfCopy);
+        for (const el of same) {
+          const label = el.dataset.label ?? (el.dataset.label = el.textContent);
+          el.textContent = '복사됨'; el.classList.add('on');
+          clearTimeout(el._t); el._t = setTimeout(() => { el.textContent = label; el.classList.remove('on'); }, 2000);
+        }
+      } else say(modal, '복사가 안 돼요. 링크를 길게 눌러 복사해 주세요.');
       return;
     }
     const k = e.target.closest('[data-cf-kk]');
