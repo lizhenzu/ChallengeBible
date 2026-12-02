@@ -69,55 +69,49 @@
     }
     else if (Model.Current == IndexModel.MonthTab)
     {
+        @* 월별 = 보여 주기 전용 달력(디자인 확정 2026-12-02): 날짜를 눌러도 아무 일이 없다(그날 명단 · 명단 보기는 없앴다). 이름 배지 색 = 선물 상태 *@
+        var year = Model.YearOf(Model.M);
         var rows = BirthdayListService.Month(b, Model.M);
-        <div class="bdy-months">
-            @for (var i = 0; i < 12; i++)
-            {
-                var m = (b.Today.Month - 1 + i) % 12 + 1;
-                var n = b.All.Count(r => r.Month == m);
-                <a href="@U(IndexModel.MonthTab, m: m, v: Model.V)" aria-current="@(m == Model.M ? "page" : "false")">@(m)월 <small>@(n > 0 ? n.ToString() : "")</small></a>
-            }
-        </div>
-        <div class="bdy-view">
-            <a href="@U(IndexModel.MonthTab, m: Model.M, v: "cal")" aria-current="@(Model.CalendarView ? "page" : "false")">달력</a>
-            <a href="@U(IndexModel.MonthTab, m: Model.M, v: "list")" aria-current="@(!Model.CalendarView ? "page" : "false")">명단</a>
-            <span>@(Model.M)월 · @(rows.Count)명</span>
-        </div>
-        @if (Model.CalendarView)
-        {
-            var year = b.Today.Year;
-            var first = new DateOnly(year, Model.M, 1);
-            var lead = (int)first.DayOfWeek;
-            var daysIn = DateTime.DaysInMonth(year, Model.M);
-            <div class="bdy-cal" role="grid" aria-label="@(Model.M)월 달력">
-                @foreach (var w in new[] { "일", "월", "화", "수", "목", "금", "토" }) { <div class="h" role="columnheader">@w</div> }
-                @for (var i = 0; i < lead; i++) { <div class="c x"></div> }
-                @for (var day = 1; day <= daysIn; day++)
+        var off = (Model.M - b.Today.Month + 12) % 12;   // 이번 달에서 몇 달 뒤인가(달 칩은 이번 달부터 12개월)
+        var prevM = Model.M == 1 ? 12 : Model.M - 1;
+        var nextM = Model.M == 12 ? 1 : Model.M + 1;
+        var first = new DateOnly(year, Model.M, 1);
+        var lead = (int)first.DayOfWeek;
+        var daysIn = DateTime.DaysInMonth(year, Model.M);
+        <div class="ds mo">
+            <div class="bd-chips mo-months">
+                @for (var i = 0; i < 12; i++)
                 {
-                    var on = rows.Where(r => BirthdayListService.Occur(year, r.Month, r.Day).Day == day).ToList();
-                    var isToday = Model.M == b.Today.Month && day == b.Today.Day;
-                    <a class="c @(isToday ? "td" : "") @(day == Model.D ? "sel" : "") @(on.Count > 0 ? "has" : "")" href="@U(IndexModel.MonthTab, m: Model.M, v: "cal", d: day)#bdyDay" role="gridcell">
-                        <i>@day</i>
-                        @foreach (var r in on.Take(2)) { <u>@r.Name</u> }
-                        @if (on.Count > 2) { <u>+@(on.Count - 2)</u> }
-                    </a>
+                    var m = (b.Today.Month - 1 + i) % 12 + 1;
+                    var n = b.All.Count(r => r.Month == m);
+                    <a class="ds-chip@(m == Model.M ? " is-selected" : "")" href="@U(IndexModel.MonthTab, m: m)" aria-current="@(m == Model.M ? "page" : "false")">@(m)월 <small>@(n > 0 ? n.ToString() : "")</small></a>
                 }
             </div>
-            @if (Model.D is >= 1 and <= 31 && Model.D <= daysIn)
-            {
-                var dayRows = rows.Where(r => BirthdayListService.Occur(year, r.Month, r.Day).Day == Model.D).ToList();
-                var isToday = Model.M == b.Today.Month && Model.D == b.Today.Day;
-                <div class="bdy-sec" id="bdyDay"><b>@(Model.M)월 @(Model.D)일@(isToday ? "(오늘)" : "")</b><span>@(dayRows.Count)명</span></div>
-                @if (dayRows.Count == 0) { <p class="bdy-empty">이 날은 생일인 사람이 없어요.</p> }
-                <ul class="gcard-list ds">@foreach (var r in dayRows) { <partial name="_BirthdayCard" model="(r, true, Model)" /> }</ul>
-            }
-            else { <p class="bdy-empty">날짜를 누르면 그날 명단이 나와요.</p> }
-        }
-        else
-        {
-            @if (rows.Count == 0) { <p class="bdy-empty">@(Model.M)월에는 생일인 사람이 없어요.</p> }
-            <ul class="gcard-list ds">@foreach (var r in rows) { <partial name="_BirthdayCard" model="(r, true, Model)" /> }</ul>
-        }
+            <div class="mo-cal" aria-label="@(year)년 @(Model.M)월 달력">
+                <div class="mo-h">
+                    <h3>@(year)년 @(Model.M)월</h3><span class="mo-n">@(rows.Count)명</span><span class="mo-sp"></span>
+                    @if (off > 0) { <a class="ds-chip mo-today" href="@U(IndexModel.MonthTab, m: b.Today.Month)">오늘</a> }
+                    @if (off > 0) { <a class="mo-nb" href="@U(IndexModel.MonthTab, m: prevM)" aria-label="이전 달"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a> } else { <span class="mo-nb off" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span> }
+                    @if (off < 11) { <a class="mo-nb" href="@U(IndexModel.MonthTab, m: nextM)" aria-label="다음 달"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a> } else { <span class="mo-nb off" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span> }
+                </div>
+                <div class="mo-g" role="grid">
+                    @foreach (var w in new[] { "일", "월", "화", "수", "목", "금", "토" }) { <div class="mo-w@(w == "일" ? " su" : "")" role="columnheader">@w</div> }
+                    @for (var i = 0; i < lead; i++) { <div class="mo-c"></div> }
+                    @for (var day = 1; day <= daysIn; day++)
+                    {
+                        var on = rows.Where(r => BirthdayListService.Occur(year, r.Month, r.Day).Day == day).ToList();
+                        var isToday = Model.M == b.Today.Month && day == b.Today.Day;
+                        <div class="mo-c@(isToday ? " td" : "")" role="gridcell">
+                            <i>@day</i>
+                            @for (var k = 0; k < on.Count; k++) { <u class="@Model.MonthTone(on[k])@(k >= 2 ? " m2" : "")@(k >= 4 ? " m4" : "")">@on[k].Name</u> }
+                            @if (on.Count > 2) { <u class="more only-m">+@(on.Count - 2)</u> }
+                            @if (on.Count > 4) { <u class="more only-d">+@(on.Count - 4)</u> }
+                        </div>
+                    }
+                </div>
+                @if (Model.Staff) { <div class="mo-key"><u class="late">기한 지남</u><u class="go">진행 중</u><u class="wait">대기</u></div> }
+            </div>
+        </div>
     }
     else if (Model.Current == IndexModel.YearTab)
     {

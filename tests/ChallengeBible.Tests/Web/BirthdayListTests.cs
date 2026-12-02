@@ -113,12 +113,18 @@ public partial class BirthdayListTests : IClassFixture<WebApplicationFactory<Pro
     public async Task R344_월별_달력_명단_연간_생일없음()
     {
         var t = await Login("teacher@example.com");
-        var feb = Text(await t.GetStringAsync("/kids/birthdays?Tab=month&M=2&V=list"));
-        Assert.Contains("최별", feb);
-        Assert.Contains("윤달", feb);
-        var cal = await t.GetStringAsync("/kids/birthdays?Tab=month&M=2&D=28");
-        Assert.Contains("2월 28일", Text(cal));
-        Assert.Contains("<u>윤달</u>", cal);   // 평년 2월 28일 칸
+        // 월별 = 보여 주기 전용 달력(2026-12-02): 명단 보기 · 날짜 눌러 그날 명단은 없다. 이름은 칸 안 배지로, 평년 2월 28일 칸에 윤달 생일
+        var cal = await t.GetStringAsync("/kids/birthdays?Tab=month&M=2");
+        Assert.Contains("2027년 2월 달력", cal);                                     // 시험 시계 2027-01-05, 2월은 이번 달(1월) 뒤라 올해
+        Assert.Matches("<u class=\"(go|wait|late)( m2)?\">윤달</u>", cal);          // 평년 2월 28일 칸
+        Assert.Matches("<u class=\"(go|wait|late)\">최별</u>", cal);
+        Assert.DoesNotContain("V=list", cal);                                        // 명단 보기 없음
+        var grid = cal[cal.IndexOf("class=\"mo-g\"", StringComparison.Ordinal)..cal.IndexOf("class=\"mo-key\"", StringComparison.Ordinal)];
+        Assert.DoesNotContain("<a ", grid);                                          // 날짜 칸은 눌러도 아무 동작 없음(링크 · 버튼 없음)
+        Assert.DoesNotContain("<button", grid);
+        Assert.DoesNotContain("<a class=\"c ", cal);                                // 예전 날짜 링크 칸 없음
+        Assert.Contains("href=\"/kids/birthdays?Tab=month&amp;M=3\"", cal);          // 다음 달
+        Assert.Contains("class=\"mo-nb off\"", await t.GetStringAsync("/kids/birthdays?Tab=month"));   // 이번 달은 이전 달 버튼이 꺼짐
         var year = Text(await t.GetStringAsync("/kids/birthdays?Tab=year"));
         Assert.Contains("1월 4명", year.Replace("  ", " "));   // 김하늘 · 이바다 · 가나다 · 지난해
         Assert.Contains("인쇄", year);

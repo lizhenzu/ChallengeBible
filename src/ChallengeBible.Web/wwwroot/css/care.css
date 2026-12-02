@@ -188,3 +188,41 @@
 .bd-sec span { margin-left: auto; font-family: var(--mono); font-size: var(--fs-mono); color: var(--ptd); }
 .bd-go { display: flex; align-items: center; min-height: 44px; margin-top: 14px; background: none; font-size: var(--fs-label); font-weight: 600; color: var(--sub); }
 .bd-sec + .gcard-list { margin-top: 0; }
+
+/* 월별 달력(보여 주기 전용, 디자인 확정 2026-12-02): 달 칩 12개 + 한 장의 달력 카드. 날짜는 눌러도 아무 일이 없다. 이름 배지 색 = 선물 상태 */
+.mo { background: none; }
+.mo-months { margin-top: 12px; }
+.mo-months small { margin-left: 2px; font-family: var(--mono); font-size: var(--fs-cap); opacity: .8; }
+.mo-cal { margin-top: 12px; padding: 12px 8px 10px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); }
+.mo-h { display: flex; align-items: center; gap: 8px; margin: 0 6px 8px; }
+.mo-h h3 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.03em; }
+.mo-n { font-family: var(--mono); font-size: var(--fs-mono); font-weight: 700; color: var(--ptd); }
+.mo-sp { flex: 1; }
+.mo-today { min-height: 44px; padding: 0 14px; }
+.mo-nb { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--sub); }
+.mo-nb.off { opacity: .35; }
+.mo-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.mo-w { padding: 4px 0 6px; text-align: center; font-size: var(--fs-cap); font-weight: 700; color: var(--mut); }
+.mo-w.su { color: var(--err); }
+.mo-c { min-height: 64px; min-width: 0; padding: 3px 2px; border-top: 1px solid var(--div); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.mo-c i { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 999px; font-style: normal; font-family: var(--mono); font-size: var(--fs-cap); font-weight: 600; color: var(--sub); }
+.mo-c.td i { background: var(--pt); color: var(--card); font-weight: 800; }
+.mo-c u { max-width: 100%; padding: 1px 4px; border-radius: var(--r-badge); text-decoration: none; font-size: 9.5px; font-weight: 700; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mo-c u.go, .mo-key u.go { background: var(--tint); color: var(--ptd); }
+.mo-c u.late, .mo-key u.late { background: var(--errt); color: var(--err); }
+.mo-c u.wait, .mo-key u.wait { background: var(--soft); color: var(--sub); }
+.mo-c u.more { background: var(--div); color: var(--sub); }
+.mo-c u.m2, .mo-c u.only-d { display: none; }
+.mo-key { display: flex; gap: 6px; margin: 8px 6px 0; padding-top: 10px; border-top: 1px solid var(--div); }
+.mo-key u { padding: 3px 9px; border-radius: var(--r-badge); text-decoration: none; font-size: var(--fs-cap); font-weight: 700; }
+@media (min-width: 640px) {
+  .mo-cal { padding: 20px 20px 14px; }
+  .mo-h h3 { font-size: 20px; }
+  .mo-c { min-height: 104px; padding: 6px 6px; align-items: flex-start; gap: 4px; }
+  .mo-c i { width: 26px; height: 26px; font-size: 12px; }
+  .mo-c u { padding: 2px 7px; font-size: 11px; }
+  .mo-c u.m2 { display: inline-block; }
+  .mo-c u.m4, .mo-c u.only-m { display: none; }
+  .mo-c u.only-d { display: inline-block; }
+  .mo-key u { font-size: 11px; padding: 3px 10px; }
+}
