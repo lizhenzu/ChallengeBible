@@ -235,10 +235,13 @@ public partial class BirthdayListTests : IClassFixture<WebApplicationFactory<Pro
         // [카톡으로 보내기]: 링크를 만들고 보내기 창을 연다 — 창에 휴대폰 공유 버튼
         var res = await t.PostAsync("/kids/birthdays?handler=Link&Tab=up", new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = TokenRx().Match(page).Groups[1].Value, ["gift"] = gid.ToString() }));
         var box = await t.GetStringAsync(res.Headers.Location!.OriginalString);
-        Assert.Contains("data-share=", box);
+        Assert.Contains("data-cf-kk=", box);                                        // 링크 팝업 ①(확정 대지 03): 카톡 버튼
         Assert.Contains("카톡으로 보내기", box);
-        Assert.Matches(@"/js/share\.[A-Za-z0-9_]+\.js", box);   // share.js(버전 붙은 이름)
+        Assert.Matches(@"/js/gift-flow\.[A-Za-z0-9_]+\.js", box);                  // gift-flow.js(복사 · 카톡 · 닫기, 버전 붙은 이름)
+        Assert.Contains("data-cf-flip>복사</button>", box);                          // 링크 칸 안 [복사]
         Assert.Contains("링크만 복사", box);
+        Assert.Contains("안내글 복사", box);
+        if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is not null) await ScreenDump.Write(box, "bday-popup-dump");   // 화면 저장(시안과 나란히 보기)
     }
 
     [Fact]
