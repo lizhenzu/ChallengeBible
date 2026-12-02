@@ -1,4 +1,4 @@
-using ChallengeBible.Infrastructure.Data;
+﻿using ChallengeBible.Infrastructure.Data;
 using ChallengeBible.Web.Auth;
 using ChallengeBible.Web.Services;
 using ChallengeBible.Web.Tenancy;
@@ -68,7 +68,7 @@ public class GiftOrderModel(GiftOrderService orders, TeamGiftService teamGifts, 
         GiftActions.Pick => "골랐어요", GiftActions.Change => "바꿨어요", GiftActions.Cancel => "취소했어요",
         GiftActions.Purchase => "샀어요", GiftActions.Deliver => "줬어요", GiftActions.Undo => "되돌렸어요",
         GiftActions.Reopen => "다시 열었어요", GiftActions.Skip => "건너뛰었어요", GiftActions.Expire => "기한이 지났어요",
-        GiftActions.Open => "선물이 생겼어요", GiftActions.YearClose => "새해에 닫혔어요", GiftActions.Link => "링크를 만들었어요", _ => l.Action,
+        GiftActions.Open => "선물이 생겼어요", GiftActions.YearClose => "새해에 닫혔어요", GiftActions.Link => "링크를 보냈어요", _ => l.Action,
     };
 
     /// <summary>사람 없이 생기는 동작(선물이 생김 · 기한 지남 · 새해 닫힘)은 이름을 붙이지 않는다.</summary>

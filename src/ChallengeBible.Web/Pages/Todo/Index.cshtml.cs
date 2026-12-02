@@ -59,6 +59,13 @@ public class IndexModel(TodoService todo, TenantContext tenant, LeaveService lea
         return Redirect($"/{Slug}/todo");
     }
 
+    /// <summary>팝업에서 카톡 · 복사를 했을 때 「링크 보냄」 기록(JSON).</summary>
+    public async Task<IActionResult> OnPostSentAsync(long id, CancellationToken ct)
+    {
+        if (tenant.IsLobby) return NotFound();
+        return await todo.MarkSentAsync(id, ct) ? new JsonResult(new { ok = true }) : NotFound();
+    }
+
     /// <summary>탈퇴 승인 · 반려(R-343): 이 부서 관리자만, 이 부서 신청만.</summary>
     public async Task<IActionResult> OnPostLeaveAsync(int leaveId, string? leaveDo, CancellationToken ct)
     {

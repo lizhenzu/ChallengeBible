@@ -249,6 +249,13 @@ public class GiftsModel(DeptGiftService gifts, GiftCatalogService catalog, GiftO
         return Redirect($"/{Slug}/admin/gifts?s={Step ?? GiftOrderService.Pick}" + (token is null ? "&ok=bad" : $"&link={id}" + "") + $"#g{id}");
     }
 
+    /// <summary>팝업에서 카톡 · 복사를 했을 때 「링크 보냄」 기록(JSON, 2026-12-02 사용자).</summary>
+    public async Task<IActionResult> OnPostSentAsync(long id, CancellationToken ct)
+    {
+        if (tenant.IsLobby) return NotFound();
+        return await birthdays.MarkSentAsync(Me, id, ct) ? new JsonResult(new { ok = true }) : NotFound();
+    }
+
     /// <summary>전도한 아이 고르기 [이 아이에게 선물].</summary>
     public async Task<IActionResult> OnPostAssignAsync(int newcomer, int person, CancellationToken ct)
     {

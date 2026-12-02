@@ -51,7 +51,7 @@
             var rows = list.Where(isIn).ToList();
             if (rows.Count == 0) { continue; }
             <div class="bdy-sec"><b>@title</b><span>@(title.StartsWith("🎂") ? b.Today.ToString("M월 d일", ko) + " · " : "")@(rows.Count)명</span></div>
-            @foreach (var r in rows) { <partial name="_BirthdayCard" model="(r, false, Model)" /> }
+            <ul class="gcard-list ds">@foreach (var r in rows) { <partial name="_BirthdayCard" model="(r, false, Model)" /> }</ul>
         }
         @if (Model.Tenant.IsAdmin) { <a class="bdy-go" href="/@slug/admin/gifts">선물 사기 · 전하기는 선물 처리 →</a> }
     }
@@ -97,14 +97,14 @@
                 var isToday = Model.M == b.Today.Month && Model.D == b.Today.Day;
                 <div class="bdy-sec" id="bdyDay"><b>@(Model.M)월 @(Model.D)일@(isToday ? "(오늘)" : "")</b><span>@(dayRows.Count)명</span></div>
                 @if (dayRows.Count == 0) { <p class="bdy-empty">이 날은 생일인 사람이 없어요.</p> }
-                @foreach (var r in dayRows) { <partial name="_BirthdayCard" model="(r, true, Model)" /> }
+                <ul class="gcard-list ds">@foreach (var r in dayRows) { <partial name="_BirthdayCard" model="(r, true, Model)" /> }</ul>
             }
             else { <p class="bdy-empty">날짜를 누르면 그날 명단이 나와요.</p> }
         }
         else
         {
             @if (rows.Count == 0) { <p class="bdy-empty">@(Model.M)월에는 생일인 사람이 없어요.</p> }
-            @foreach (var r in rows) { <partial name="_BirthdayCard" model="(r, true, Model)" /> }
+            <ul class="gcard-list ds">@foreach (var r in rows) { <partial name="_BirthdayCard" model="(r, true, Model)" /> }</ul>
         }
     }
     else if (Model.Current == IndexModel.YearTab)
@@ -169,7 +169,7 @@
     {
         @* 선물 링크 팝업(디자인 확정 대지 03 · 팝업 ①, 2026-12-02): 선물 처리와 같은 팝업. 링크 칸 안 [복사] · 안내 한 줄 · 안내글 미리 보기(접힘) · [카톡으로 보내기] · 보조 · 닫기 *@
         <div class="ds">
-        <div class="cf-scrim" data-cf-modal>
+        <div class="cf-scrim" data-cf-modal data-cf-sent="/@Model.Slug/birthdays?handler=Sent" data-cf-id="@sh.View.Id">
             <div class="cf-modal" role="dialog" aria-modal="true" aria-labelledby="cfLinkT">
                 <p class="cf-m-title" id="cfLinkT">선물 링크</p>
                 <p class="cf-m-who"><b>@sh.View.Name</b> · @sh.View.KindLabel@(sh.View.OpenUntil is { } ou ? $" · {ou.Month}/{ou.Day}까지" : "")</p>

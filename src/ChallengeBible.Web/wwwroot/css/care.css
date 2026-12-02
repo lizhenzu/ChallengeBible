@@ -165,3 +165,10 @@
 .gcard.dim .cf-acts { display: none; }
 .gcard-who a { color: inherit; }
 .gcard-bd .cf-flag { margin-bottom: 8px; }
+.gcard-bd .lk { flex-basis: 100%; min-height: 32px; display: flex; align-items: center; justify-content: flex-end; }
+.gcard .warn { color: var(--err); font-weight: 600; }
+.gcard-kv { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; margin: 6px 0 4px; font-size: 11px; color: var(--sub); }
+.gcard-kv dt { color: var(--mut); font-size: var(--fs-cap); }
+.gcard-kv dd { margin: 0; overflow-wrap: anywhere; }
+.gcard-bd .cf-cond { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.5; }   /* 조건 글이 길면(출석 · 담임 등) 줄을 바꿔 다 보인다 */
+.gcard-bd .cf-acts .cf-b.k { flex: 1 1 auto; }   /* 노란 버튼 하나는 줄을 넓게 */

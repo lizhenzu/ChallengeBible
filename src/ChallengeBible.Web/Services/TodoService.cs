@@ -315,6 +315,13 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
         return await birthdays.ShareAsync(Me, giftId, ct);
     }
 
+    /// <summary>팝업에서 카톡 · 복사를 했을 때 「링크 보냄」 기록(2026-12-02 사용자): 내 할 일 카드에 있는 선물만.</summary>
+    public async Task<bool> MarkSentAsync(long giftId, CancellationToken ct = default)
+    {
+        var board = await BoardAsync(ct);
+        return board.Items.Any(i => i.ShareId == giftId) && await birthdays.MarkSentAsync(Me, giftId, ct);
+    }
+
     /// <summary>[구매 완료] · [전달 완료]: 선물 일을 볼 수 있는 사람 누구나(R-310).</summary>
     public async Task<TodoError> MoveGiftAsync(long giftId, string action, CancellationToken ct = default)
     {

@@ -11,6 +11,24 @@ public sealed record CareCtx(string Mode = "todo", string Slug = "", string Step
 {
     public static readonly CareCtx Todo = new();
     public bool Process => Mode == "process";
+    public bool Birthday => Mode == "birthday";
+    // ── 생일자 보기(Mode = birthday)에서만 쓰는 값 ──
+    /// <summary>일반 사용자(R-352): 이름 · 생일 · 반만 — 종류 · 상태 · 타임라인 · 버튼을 가린다.</summary>
+    public bool Lite { get; init; }
+    /// <summary>헤더 오른쪽 글자(없으면 금액). 일반 사용자는 「D-1」.</summary>
+    public string? HeaderRight { get; init; }
+    /// <summary>링크 복사 · 카톡 버튼이 보내는 주소(생일자 보기 핸들러).</summary>
+    public string? FormAction { get; init; }
+    public string? PickHref { get; init; }
+    public string? ProcessHref { get; init; }
+    public string? EditHref { get; init; }
+    public bool? LinkSent { get; init; }
+    public string? Attend { get; init; }
+    public bool AttendWarn { get; init; }
+    public string? Account { get; init; }
+    public string? Phone { get; init; }
+    public string? TeacherName { get; init; }
+    public string? TeacherPhone { get; init; }
 }
 
 /// <summary>세로 타임라인 한 줄(대지 01 · 02): Kind = done · now · late · shut · bar(「지금 · 11/30 월」 띠).</summary>
@@ -22,6 +40,8 @@ public sealed record CareTlRow(string Kind, string Date, string Title, string? W
 /// </summary>
 public static class CareFmt
 {
+    /// <summary>카드의 노란 버튼 글자(2026-12-02 사용자): 늘 같은 글자. 누르면 선물 링크 팝업이 뜨고 복사 · 카톡은 팝업에서 한다.</summary>
+    public const string SendLabel = "카톡으로 선물선택링크보내기";
     /// <summary>칸(s) 이름.</summary>
     public static string StepName(string step) => step switch
     {
