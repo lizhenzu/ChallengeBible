@@ -1,10 +1,10 @@
-@page "/{slug}/todo"
+﻿@page "/{slug}/todo"
 @model ChallengeBible.Web.Pages.Todo.IndexModel
 @inject ChallengeBible.Web.Services.PhotoService Photos
 @using ChallengeBible.Web.Auth
 @using ChallengeBible.Web.Services
 @* 챙길 아이(디자인 캔버스 대지 01 · 02 확정본, 2026-12-01): 머리줄(☰ 행정업무 > 챙길 아이 · 홈으로) → 히어로(이번 주 챙길 아이 · 건수) → 섹션(선물 · 승인 · 생일) 카드 목록.
-   목록 화면 시안은 아직 작업 중(7장 ⑤)이라 대지 01 카드 + 섹션 제목, 타임라인은 접어 둔다. 값은 theme.css(.ds) · care.css(.cf-*) · todo-new.css(.tn-*) *@
+   카드 = 선물별 통합 카드(Pages/Shared/_CareGiftCard, 2026-12-02 확정 2안): 헤더 색이 상태, 타임라인 접기가 기본, 구매 완료 · 전달 완료를 카드에서 바로 처리. 값은 theme.css(.ds) · care.css(.cf-*) · todo-new.css(.tn-*) *@
 @{
     var tz = TimeZoneInfo.FindSystemTimeZoneById(Model.Tenant.Current.TimeZoneId);
     var no = 0;
@@ -40,9 +40,9 @@
         IReadOnlyList<LeaveRow> leaves = key == TodoTabs.Approve ? Model.Leaves : [];
         if (items.Count + leaves.Count == 0) { continue; }
         <h2 class="cf-sec" id="s-@key">@title <b>@(items.Count + leaves.Count)</b></h2>
-        <ul class="cf-list">
+        <ul class="gcard-list">
             @if (leaves.Count > 0) { <partial name="_TodoLeave" model="leaves" /> }
-            @foreach (var it in items) { <partial name="_CareCard" model="(it, no++, Model.Today, tz)" /> }
+            @foreach (var it in items) { <partial name="_CareGiftCard" model="(it, no++, Model.Today, tz)" /> }
         </ul>
     }
     <p class="cf-foot">아이 기준으로 묶었습니다. 카드마다 어디까지 왔고 다음이 무엇인지 남습니다.</p>

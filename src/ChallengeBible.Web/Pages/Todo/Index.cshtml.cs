@@ -1,4 +1,5 @@
-﻿using ChallengeBible.Web.Services;
+﻿using ChallengeBible.Infrastructure.Data;
+using ChallengeBible.Web.Services;
 using ChallengeBible.Web.Tenancy;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -41,6 +42,21 @@ public class IndexModel(TodoService todo, TenantContext tenant, LeaveService lea
         if (await todo.ShareAsync(id, ct) is not { } r) return NotFound();
         var url = $"{Request.Scheme}://{Request.Host}/gift/{r.Token}";
         return new JsonResult(new { url, text = BirthdayGiftService.ShareText(r.View, url, r.Linked) });   // 링크 복사 · 부모님께 안내글 · 카톡 모두 이 값
+    }
+
+    /// <summary>[구매 완료] · [전달 완료](2026-12-02 사용자 「보는 사람 누구나」): 챙길 아이에서 바로 처리. 구매 · 전달만(되돌리기 · 취소는 선물 처리 화면).</summary>
+    public async Task<IActionResult> OnPostMoveAsync(long id, string act, CancellationToken ct)
+    {
+        if (tenant.IsLobby) return NotFound();
+        if (act is not (GiftActions.Purchase or GiftActions.Deliver)) return BadRequest();
+        var e = await todo.MoveGiftAsync(id, act, ct);
+        if (e == TodoError.NotYours) return Forbid();
+        Msg = e switch
+        {
+            TodoError.None => act == GiftActions.Purchase ? "구매 완료로 옮겼어요." : "전달 완료로 옮겼어요.",
+            _ => "이미 바뀐 선물이에요. 목록을 다시 확인해 주세요.",
+        };
+        return Redirect($"/{Slug}/todo");
     }
 
     /// <summary>탈퇴 승인 · 반려(R-343): 이 부서 관리자만, 이 부서 신청만.</summary>

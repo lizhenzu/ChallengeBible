@@ -115,48 +115,56 @@ public partial class TodoTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task R310_선물은_카드에서_보기만_하고_관리_선물_처리로_이동해_사고_전하면_사라진다()
+    public async Task R310_선물은_챙길_아이_카드에서_바로_사고_전하면_사라진다()
     {
+        // 2026-12-02 사용자: 「선물 처리로 이동」이 아니라 카드에서 바로 처리, 보는 사람 누구나(R-293 변경)
         var boo = await Login("boo@example.com");
         var page = await boo.GetStringAsync("/kids/todo");
-        Assert.Contains("</i></span>권동석</span>", page);
-        Assert.Contains("<span class=\"cf-cost\">15,000원</span>", page);                       // 이름 · 금액(대지 01 4-2)
-        Assert.Contains("<span class=\"cf-gn\">레고 블록 사기</span>", page);                       // 지금 할 일
-        Assert.Contains("<span class=\"cf-k per\">성경미션 선물<i>(개인)</i></span>", page);      // 종류 배지
-        Assert.Matches("구매 · [3-9]일째 아무도 안 삼", page);                                      // 12/30 고름 → 1/5, 3일 넘음(타임라인 기한 지남 줄)
-        Assert.Contains("class=\"cf-tlr late\"", page);
-        Assert.DoesNotContain("구매 완료</button>", page);   // 카드에서는 처리하지 않는다
-        Assert.DoesNotContain("🎁", page);                 // 이모지 없음(2026-11-16 사용자)
+        Assert.Contains("class=\"gcard late\"", page);                                                   // 헤더 색 = 상태(3일 넘게 아무도 안 삼 → 빨강)
+        Assert.Matches("</i></span>권동석</span>\\s*<span class=\"gcard-cost\">15,000원</span>", page);      // 헤더: [종류 배지] 이름 · 금액
+        Assert.Contains("<span class=\"cf-k per\">성경미션 선물<i>(개인)</i></span>", page);
+        Assert.Contains("<span class=\"cf-gn\">레고 블록 사기</span>", page);                          // 지금 할 일
+        Assert.Matches("구매 · [3-9]일째 아무도 안 삼", page);                                          // 타임라인(접힘이 기본)
+        Assert.Contains("<summary><span class=\"op\">진행 보기 ▾</span>", page);
+        Assert.DoesNotContain("<details class=\"cf-more\" open", page);
+        Assert.DoesNotContain("선물 처리로 이동", page);                                                 // 이동 버튼 없음
+        Assert.DoesNotContain("🎁", page);
         var teacher = await Login("teacher@example.com");
-        Assert.DoesNotContain("레고 블록", await teacher.GetStringAsync("/kids/todo"));   // 일반 교사(업무 없음)
+        Assert.DoesNotContain("레고 블록", await teacher.GetStringAsync("/kids/todo"));                  // 일반 교사(업무 없음)
 
-        var admin = await Login("admin@example.com");
+        // 보는 사람(부장) 누구나 카드에서 바로 구매 완료 · 전달 완료
         var id = GiftId();
-        var adminPage = await admin.GetStringAsync("/kids/todo");
-        Assert.Contains($"href=\"/kids/admin/gifts?s=buy&amp;hit={id}#g{id}\">선물 처리로 이동</a>", adminPage);   // 6-1: 구매 대상 칸 + 그 카드 펼침
-        Assert.Contains("<a class=\"cf-hs\" href=\"/kids/admin/gifts\"", adminPage);                                 // 히어로 건수 → 기본 칸
-        var hit = await admin.GetStringAsync($"/kids/admin/gifts?s=buy&hit={id}");
-        Assert.Contains("<p>챙길 아이에서 왔어요 · 권동석</p><a href=\"/kids/admin/gifts?s=buy\">전체 보기 ›</a>", hit);   // 6-2 ① 돌아갈 길
-        Assert.Contains($"class=\"cf-row hit\" id=\"g{id}\"", hit);                                                    // 6-2 ② 그 카드만 펼침
-        Assert.Contains("<span class=\"cf-flag\">여기로 왔어요</span>", hit);
-        Assert.Contains("class=\"cf-tl\"", hit);                                                                        // 도착 카드에는 타임라인
-        Assert.Contains("class=\"cf-fs dn\" href=\"/kids/admin/gifts?s=pick\"", hit);                                    // 지나온 단계
-        Assert.Contains("class=\"cf-fs on\" href=\"/kids/admin/gifts?s=buy\" aria-current=\"step\"><i>2</i>구매 대상<b>1</b>", hit);
-        // 머리줄 표준(☰ + 행정업무 › 선물 처리 + 홈으로)
-        Assert.Contains("data-pnav-open", hit);
-        Assert.Contains("<a class=\"par\" href=\"/kids/office\">행정업무</a>", hit);
-        Assert.Contains("class=\"cur\">선물 처리</b>", hit);
-        Assert.Contains("href=\"/kids/admin/gifts\" aria-current=\"page\"", hit);
-        await GiftMove(admin, id, "Purchase");
+        Assert.Contains("name=\"act\" value=\"Purchase\" class=\"cf-b p\">구매 완료</button>", page);
+        Assert.Contains("href=\"https://www.coupang.com/vp/products/1\" target=\"_blank\" rel=\"noopener noreferrer\">쿠팡에서 보기</a>", page);
+        var r = await Move(boo, id, "Purchase");
+        Assert.Equal("/kids/todo", r.Headers.Location!.OriginalString);
         var after = await boo.GetStringAsync("/kids/todo");
-        Assert.Contains("</i></span>권동석</span>", after);
-        Assert.Contains("<span class=\"cf-gn\">레고 블록 전달하기</span>", after);                  // 처리하면 챙길 아이의 같은 건 카드도 바뀐다
-        Assert.Contains("<b>전달할 차례</b>", after);
-        Assert.Matches("<b>구매 완료</b><em>윤동호</em>", after);                                   // 한 일 줄: 단계 · 누가
-        await GiftMove(admin, id, "Deliver");
+        Assert.Contains("구매 완료로 옮겼어요.", after);                                                   // 처리 알림
+        Assert.Contains("<span class=\"cf-gn\">레고 블록 전달하기</span>", after);                      // 카드가 다음 칸(구매 완료)으로
+        Assert.Contains("name=\"act\" value=\"Deliver\" class=\"cf-b p\">전달 완료</button>", after);
+        Assert.Matches("<b>구매 완료</b><em>박부장</em>", after);                                        // 처리한 사람이 타임라인에 남는다
+        await Move(boo, id, "Deliver");
         Assert.DoesNotContain("레고 블록", await boo.GetStringAsync("/kids/todo"));
+        using (var raw = InMemoryDb.Raw(_db)) Assert.Equal(GiftStates.Delivered, raw.Gifts.Single().State);
+
+        // 되돌리기 · 취소는 챙길 아이에서 못 한다(선물 처리 화면에서만)
+        Assert.Equal(HttpStatusCode.BadRequest, (await Move(boo, id, "Undo")).StatusCode);
+        using (var raw = InMemoryDb.Raw(_db)) Assert.Equal(GiftStates.Delivered, raw.Gifts.Single().State);
+    }
+
+    [Fact]
+    public async Task R310_챙길_아이_처리는_선물_일을_볼_수_있는_사람만()
+    {
+        var teacher = await Login("teacher@example.com");   // 업무 없는 교사: 선물 일이 안 보임 → 처리도 못 함
+        Assert.NotEqual("/kids/todo", (await Move(teacher, GiftId(), "Purchase")).Headers.Location?.OriginalString);   // 접근 거부로 돌려보냄(Forbid)
         using var raw = InMemoryDb.Raw(_db);
-        Assert.Equal(GiftStates.Delivered, raw.Gifts.Single().State);
+        Assert.Equal(GiftStates.Picked, raw.Gifts.Single().State);
+    }
+
+    private async Task<HttpResponseMessage> Move(HttpClient c, long id, string act)
+    {
+        var tok = TokenRx().Match(await c.GetStringAsync("/kids/todo")).Groups[1].Value;
+        return await c.PostAsync("/kids/todo?handler=Move", new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = tok, ["id"] = id.ToString(), ["act"] = act }));
     }
 
     private static async Task GiftMove(HttpClient c, long id, string act)
@@ -191,14 +199,15 @@ public partial class TodoTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("<p>1월 5일 화요일 · ", page);
         Assert.Contains("<div class=\"cf-hs\"><b>1</b><span>건 남음</span></div>", page);                     // 관리자가 아니면 숫자만(이동 없음)
         Assert.Contains("<h2 class=\"cf-sec\" id=\"s-gift\">선물 <b>1</b></h2>", page);
+        Assert.Contains("<ul class=\"gcard-list\">", page);
         Assert.DoesNotContain("id=\"s-approve\"", page);                                                   // 빈 섹션은 없다
         Assert.DoesNotContain("출석", page[page.IndexOf("<main class=\"cf tn-main\"", StringComparison.Ordinal)..]);   // 출석 할 일 없음(죽은 코드 정리, 2026-12-01)
         Assert.Contains("<span class=\"cf-k per\">성경미션 선물<i>(개인)</i></span>", page);   // 종류 배지
         Assert.Contains("<span class=\"cf-gn\">레고 블록 사기</span>", page);   // 지금 할 일
-        Assert.Contains("<summary><span class=\"op\">진행 보기 ▾</span>", page);                              // 타임라인은 접힘
+        Assert.Contains("<summary><span class=\"op\">진행 보기 ▾</span>", page);                              // 타임라인은 접힘(기본)
         Assert.Contains("<div class=\"cf-now\"><span>지금 · 1/5 화</span><i></i></div>", page);               // 「지금」 띠
-        Assert.Contains("선물 처리는 부서 관리자만 열 수 있어요", page);                                          // 비관리자: 이동 버튼 대신 자물쇠
-        Assert.DoesNotContain("선물 처리로 이동", page);
+        Assert.DoesNotContain("선물 처리로 이동", page);                                                       // 이동 버튼 없음(카드에서 바로 처리)
+        Assert.DoesNotContain("부서 관리자만 열 수 있어요", page);
         Assert.Contains("<summary>로그인할 때 자동으로 열지 않기 ▾</summary>", page);
         Assert.Contains("name=\"days\" value=\"30\">한 달</button>", page);
 
@@ -208,6 +217,7 @@ public partial class TodoTests : IClassFixture<WebApplicationFactory<Program>>
         var care = await boo.GetStringAsync("/css/care.css");
         Assert.DoesNotMatch("#[0-9A-Fa-f]{3,8}\\b|rgba?\\(", care);
         Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(care, "box-shadow: var\\(--sh-(btn|modal)\\)").Count);
+        Assert.Contains(".gcard { position: relative; overflow: hidden; border: 1px solid var(--mut); border-radius: 0;", care);   // 통합 카드: 회색 테두리 · 모서리 0
         Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(care, "\\.cf-(b\\.k|m-kk) \\{[^}]*background: var\\(--kk\\)").Count);   // 카톡 버튼(카드 · 팝업)에만
         Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(care, "var\\(--kk\\)").Count);
         var theme = await boo.GetStringAsync("/css/theme.css");
