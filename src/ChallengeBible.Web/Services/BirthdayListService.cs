@@ -13,7 +13,11 @@ public sealed record BirthdayRow(int PersonId, string Name, string? ClassText, s
 
 /// <summary>생일 카드의 선물(그 해, ADR 0122): 상태 · 한도 · 기한 · 링크(없음/만듦/부모님이 열어 봄) · 고른 상품 · 선생님이 골랐으면 그 이름.</summary>
 public sealed record BirthdayGiftCard(long Id, string State, int MaxAmount, DateOnly? OpenUntil, bool HasLink, bool Viewed,
-    int? ItemId, string? ItemName, int? ItemPrice, bool HasImage, string? CoupangUrl, string? StaffPicker);
+    int? ItemId, string? ItemName, int? ItemPrice, bool HasImage, string? CoupangUrl, string? StaffPicker)
+{
+    /// <summary>진행 타임라인(선물 처리 · 챙길 아이와 같은 GiftTimeline). 선생님 · 관리자 화면에서만 채운다.</summary>
+    public IReadOnlyList<TimelineStep> Steps { get; init; } = [];
+}
 
 /// <summary>생일 카드 상세(유년부 카드 개념, ADR 0122): 계정 · 사진 · 전화 · 출석(올해 / 새친구는 처음 온 날부터) · 담임 · 선물.</summary>
 public sealed record BirthdayDetail(string? UserName, string? PhotoV, string? Phone, DateOnly? FirstVisit,
@@ -37,7 +41,7 @@ public sealed record BirthdayBoard(DateOnly Today, IReadOnlyList<BirthdayRow> Al
 /// 자료는 명부(<see cref="PeopleService.RosterAsync"/>) — 탈퇴한 줄은 빼고, 반은 지금 반. 선물은 상태만 보여 주고 처리는 기존 선물 처리 화면에서 한다(겹치지 않게).
 /// "오늘"은 부서 시간대. 2월 29일생은 평년에 2월 28일로 본다.
 /// </summary>
-public sealed class BirthdayListService(PeopleService people, IAppDb db, TenantContext tenant, TenantClock clock, BirthdayGiftService gifts, RuleService rules)
+public sealed class BirthdayListService(PeopleService people, IAppDb db, TenantContext tenant, TenantClock clock, BirthdayGiftService gifts, RuleService rules, TimeProvider time)
 {
     public static readonly int[] DayChoices = [7, 14, 30, 60];
     public const int DefaultDays = 30;
@@ -143,13 +147,14 @@ public sealed class BirthdayListService(PeopleService people, IAppDb db, TenantC
         var years = rows.Select(r => (short)r.Next.Year).Distinct().ToList();
         var userNames = rows.Select(r => byId[r.PersonId].UserName).OfType<string>().ToList();
         var gl = await ctx.Gifts.AsNoTracking().Where(g => g.Kind == GiftKinds.Birthday && years.Contains(g.Year) && ((g.PersonId != null && ids.Contains(g.PersonId.Value)) || (g.UserName != null && userNames.Contains(g.UserName))))
-            .Select(g => new { g.Id, g.PersonId, g.UserName, g.Year, g.State, g.MaxAmount, g.OpenUntil, g.LinkToken, g.GiftItemId, g.ItemName, g.ItemPrice, g.ItemHasImage, g.CreatedUtc }).ToListAsync(ct);
+            .Select(g => new { g.Id, g.PersonId, g.UserName, g.Year, g.State, g.MaxAmount, g.OpenUntil, g.LinkToken, g.GiftItemId, g.ItemName, g.ItemPrice, g.ItemHasImage, g.CreatedUtc, g.PickedUtc }).ToListAsync(ct);
         var gids = gl.Select(g => g.Id).ToList();
         var logs = await ctx.GiftLogs.AsNoTracking().Where(l => gids.Contains(l.GiftId) && (l.Action == GiftActions.LinkView || l.Action == GiftActions.Link || l.Action == GiftActions.Pick || l.Action == GiftActions.Change))
             .Select(l => new { l.GiftId, l.Id, l.Action, l.Detail }).ToListAsync(ct);
         var itemIds = gl.Select(g => g.GiftItemId).OfType<int>().Distinct().ToList();
         var urls = await ctx.GiftItems.AsNoTracking().Where(i => itemIds.Contains(i.Id)).Select(i => new { i.Id, i.CoupangUrl }).ToDictionaryAsync(i => i.Id, i => i.CoupangUrl, ct);
 
+        var stepLogs = await GiftTimeline.LogsAsync(ctx, gids, ct);
         return rows.Select(r =>
         {
             var rr = byId[r.PersonId];
@@ -168,7 +173,10 @@ public sealed class BirthdayListService(PeopleService people, IAppDb db, TenantC
                 var staff = lastPick?.Detail is { } d && d.StartsWith(BirthdayGiftService.StaffPrefix, StringComparison.Ordinal) ? d[BirthdayGiftService.StaffPrefix.Length..] : null;
                 card = new BirthdayGiftCard(g.Id, g.State, g.MaxAmount, g.OpenUntil, gLogs.Any(l => l.Action == GiftActions.Link), gLogs.Any(l => l.Action == GiftActions.LinkView),
                     g.GiftItemId, g.ItemName, g.ItemPrice, g.ItemHasImage == true, g.GiftItemId is int ii ? urls.GetValueOrDefault(ii) : null,
-                    g.State is GiftStates.Picked or GiftStates.Purchased or GiftStates.Delivered ? staff : null);
+                    g.State is GiftStates.Picked or GiftStates.Purchased or GiftStates.Delivered ? staff : null)
+                {
+                    Steps = GiftTimeline.Build(GiftKinds.Birthday, g.State, !r.Linked, g.CreatedUtc, g.PickedUtc, stepLogs.GetValueOrDefault(g.Id) ?? [], time.GetUtcNow().UtcDateTime, TodoService.LateDays),
+                };
             }
             return r with { Detail = new BirthdayDetail(rr.UserName, rr.UserName is { } un ? photos.GetValueOrDefault(un) : null, p?.Phone1, p?.NewcomerFirstVisit,
                 mine.Count, Sundays(first, today), mine.Count == 0 ? null : mine.Max(), tName, tPhone,
