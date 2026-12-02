@@ -1,4 +1,5 @@
-﻿using ChallengeBible.Web.Auth;
+﻿using ChallengeBible.Infrastructure.Data;
+using ChallengeBible.Web.Auth;
 using ChallengeBible.Web.Services;
 using ChallengeBible.Web.Tenancy;
 using Microsoft.AspNetCore.Mvc;
@@ -63,6 +64,72 @@ public class IndexModel(BirthdayListService birthdays, BirthdayGiftService gifts
             Share = (sh.View, url, BirthdayGiftService.ShareText(sh.View, url, sh.Linked));
         }
         return Page();
+    }
+
+    public TimeZoneInfo Tz => TimeZoneInfo.FindSystemTimeZoneById(tenant.Current.TimeZoneId);
+
+    /// <summary>
+    /// 생일 한 사람 → 통합 카드(_CareGiftCard)의 값(2026-12-02 확정 2안). 일반 사용자는 이름 · 생일 · 반만(Lite),
+    /// 교사 · 관리자는 선물 상태 · 버튼 · 연락처 접힘까지. 헤더 색: 기한 지남 빨강 · 끝난 건 · 선물 아직 없음 회색 · 나머지 청록.
+    /// </summary>
+    public (TodoItem Item, CareCtx Ctx) CardOf(BirthdayRow r, bool inMonth)
+    {
+        var ko = new System.Globalization.CultureInfo("ko-KR");
+        var dday = r.DaysLeft == 0 ? "오늘" : $"D-{r.DaysLeft}";
+        string Md(DateOnly x) => $"{x.Month}/{x.Day} ({ko.DateTimeFormat.GetAbbreviatedDayName(x.DayOfWeek)})";   // 「1/7 (목)」(한국어 문화권의 날짜 모양은 「1. 7」이라 직접 만든다)
+        var born = $"생일 {Md(r.Next)}";
+        var lead = string.Join(" · ", new[] { dday, born, r.ClassText, r.MyClass ? "내 반" : null }.Where(x => !string.IsNullOrEmpty(x)));
+        var anchor = r.Detail?.Gift is { } gg ? $"g{gg.Id}" : $"p{r.PersonId}";
+        if (!Staff)
+        {
+            // 일반 사용자(R-352): 이름 · 생일 · 반만
+            var lite = new TodoItem(TodoKinds.Birthday, "birthday", "", r.Name, null) { Headline = r.Name, Cond = lead };
+            return (lite, new CareCtx("birthday", Slug, "", anchor, Tone: "go") { Lite = true, HeaderRight = Md(r.Next) });
+        }
+        var d = r.Detail;
+        var g = d?.Gift;
+        var today = Board.Today;
+        var cond = $"{lead} · {r.RoleLabel}{(r.Linked ? "" : " · 가입 안 함")}{(d?.FirstVisit is { } fv ? $" · 처음 온 날 {fv.Month}/{fv.Day}" : "")}";
+        string? attend = d is null ? null : d.AttendTotal == 0 ? "아직 주일이 없어요" : $"출석 {d.AttendDone}/{d.AttendTotal} ({(int)Math.Round(d.AttendDone * 100.0 / d.AttendTotal)}%)"
+            + (d.LastAttend is { } la ? $" · 마지막 {la.Month}/{la.Day} ({today.DayNumber - la.DayNumber}일 전)" : " · 아직 출석 없음");
+        if (g?.StaffPicker is { } sp) cond += $" · 선생님({sp})이 골라 주셨어요";
+        if (g is { Viewed: true, State: GiftStates.Picked }) cond += " · 부모님이 열어 봄";
+        var admin = tenant.IsAdmin;
+        string? pill = null; var pillLate = false; string? doing = null; var tone = "go"; string step = "";
+        if (g is null)
+        {
+            doing = r.DaysLeft > Board.GiftOpenDays ? $"선물은 생일 {Board.GiftOpenDays}일 전부터" : "선물 없음"; tone = "wait";
+        }
+        else
+        {
+            var expired = g.State == GiftStates.Expired;
+            step = CareFmt.StepOf(g.State);
+            switch (g.State)
+            {
+                case GiftStates.Open or GiftStates.Expired:
+                    (pill, pillLate) = CareFmt.PickPill(g.OpenUntil, expired, today) is { } pk ? (pk.Text, pk.Late) : (null, false);
+                    if (g.Viewed && !expired) doing = "링크 보냄 · 부모님이 열어 봄";
+                    break;
+                case GiftStates.Purchased: pill = CareFmt.GivePill(today); break;
+                case GiftStates.Delivered: pill = "전달함"; doing = $"{g.ItemName} · 전달함"; tone = "wait"; break;
+                case GiftStates.Skipped: pill = "건너뜀"; doing = "안 주기로 함"; tone = "wait"; break;
+            }
+            if (pillLate) tone = "late";
+        }
+        var item = new TodoItem(TodoKinds.Birthday, "birthday", "", r.Name, null)
+        {
+            Headline = r.Name, Sub = null, GiftKind = GiftKinds.Birthday, Step = g is null ? null : step, ItemName = g?.ItemName,
+            Price = g is null ? 0 : g.State is GiftStates.Open or GiftStates.Expired ? g.MaxAmount : g.ItemPrice ?? 0, OpenUntil = g?.OpenUntil, Expired = g?.State == GiftStates.Expired,
+            NoAccount = !r.Linked, Cond = cond, CoupangUrl = g?.CoupangUrl, GiftId = g?.Id,
+        };
+        var ctx = new CareCtx("birthday", Slug, step, anchor, Doing: doing, Pill: pill, PillLate: pillLate, Tone: tone, State: g?.State ?? "")
+        {
+            FormAction = $"/{Slug}/birthdays?handler=Link&Tab={Current}&Days={Days}&M={M}", PickHref = g is null ? null : Back(pick: g.Id) + "#pick",
+            ProcessHref = admin ? $"/{Slug}/admin/gifts" : null, EditHref = admin ? $"/{Slug}/admin/members?Tab=Approved&Q={Uri.EscapeDataString(r.Name)}" : null,
+            LinkSent = g?.HasLink, Attend = attend, AttendWarn = d?.Absent(today) == true, Account = d?.UserName, Phone = d?.Phone,
+            TeacherName = d?.TeacherName, TeacherPhone = d?.TeacherPhone,
+        };
+        return (item, ctx);
     }
 
     /// <summary>선생님이 아이 대신 고르기 · 바꾸기(R-345): 교사 · 관리자 모두.</summary>

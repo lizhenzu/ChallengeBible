@@ -51,7 +51,7 @@
             var rows = list.Where(isIn).ToList();
             if (rows.Count == 0) { continue; }
             <div class="bdy-sec"><b>@title</b><span>@(title.StartsWith("🎂") ? b.Today.ToString("M월 d일", ko) + " · " : "")@(rows.Count)명</span></div>
-            @foreach (var r in rows) { <partial name="_BirthdayCard" model="(r, false, Model)" /> }
+            <ul class="gcard-list ds">@foreach (var r in rows) { <partial name="_BirthdayCard" model="(r, false, Model)" /> }</ul>
         }
         @if (Model.Tenant.IsAdmin) { <a class="bdy-go" href="/@slug/admin/gifts">선물 사기 · 전하기는 선물 처리 →</a> }
     }
@@ -97,14 +97,14 @@
                 var isToday = Model.M == b.Today.Month && Model.D == b.Today.Day;
                 <div class="bdy-sec" id="bdyDay"><b>@(Model.M)월 @(Model.D)일@(isToday ? "(오늘)" : "")</b><span>@(dayRows.Count)명</span></div>
                 @if (dayRows.Count == 0) { <p class="bdy-empty">이 날은 생일인 사람이 없어요.</p> }
-                @foreach (var r in dayRows) { <partial name="_BirthdayCard" model="(r, true, Model)" /> }
+                <ul class="gcard-list ds">@foreach (var r in dayRows) { <partial name="_BirthdayCard" model="(r, true, Model)" /> }</ul>
             }
             else { <p class="bdy-empty">날짜를 누르면 그날 명단이 나와요.</p> }
         }
         else
         {
             @if (rows.Count == 0) { <p class="bdy-empty">@(Model.M)월에는 생일인 사람이 없어요.</p> }
-            @foreach (var r in rows) { <partial name="_BirthdayCard" model="(r, true, Model)" /> }
+            <ul class="gcard-list ds">@foreach (var r in rows) { <partial name="_BirthdayCard" model="(r, true, Model)" /> }</ul>
         }
     }
     else if (Model.Current == IndexModel.YearTab)

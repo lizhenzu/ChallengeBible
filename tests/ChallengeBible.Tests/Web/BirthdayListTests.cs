@@ -102,7 +102,7 @@ public partial class BirthdayListTests : IClassFixture<WebApplicationFactory<Pro
         Assert.True(text.IndexOf("김하늘", StringComparison.Ordinal) < text.IndexOf("이바다", StringComparison.Ordinal));
         Assert.True(text.IndexOf("이바다", StringComparison.Ordinal) < text.IndexOf("가나다", StringComparison.Ordinal));   // 같은 D-2 — 내 반 먼저
         Assert.Contains("내 반", text);
-        Assert.Contains("골랐음", text);   // 선물 상태
+        Assert.Contains("사기", text);   // 선물 상태(고른 선물은 「구매 대상」 칸 — 카드에는 「○○ 사기」)
         Assert.DoesNotContain("최별", text);   // D-46 → 30일 밖
         Assert.DoesNotContain("탈퇴함", text);
         Assert.Contains("최별", Text(await t.GetStringAsync("/kids/birthdays?Days=60")));
@@ -139,12 +139,13 @@ public partial class BirthdayListTests : IClassFixture<WebApplicationFactory<Pro
         using (var raw = InMemoryDb.Raw(_db)) { raw.People.Single(p => p.Name == "이바다").Phone1 = "010-1111-2222"; raw.SaveChanges(); }
         var kid = await Login("kid@example.com");
         var page = await kid.GetStringAsync("/kids/birthdays");
+        if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is not null) await ScreenDump.Write(page, "bday-kid-dump");
         var text = Text(page);
         Assert.Contains("이바다", text);
-        Assert.Contains("1월 7일", text);
+        Assert.Contains("생일 1/7", text);   // 통합 카드(Lite): 이름 · 생일 · 반만
         Assert.Contains("1반", text);
         Assert.DoesNotContain("010-1111-2222", text);   // 전화 없음
-        Assert.DoesNotContain("골랐음", text);   // 선물 상태 없음
+        Assert.DoesNotContain("사기", text);   // 선물 상태 없음
         Assert.DoesNotContain("담임", text);
         Assert.DoesNotContain("Tab=none", page);   // 생일 없음 탭 없음
         Assert.Contains("class=\"cur\">생일자 보기</b>", page);   // 머리줄 표준(2026-11-24): ☰ + 부서 › 생일자 보기
@@ -157,7 +158,7 @@ public partial class BirthdayListTests : IClassFixture<WebApplicationFactory<Pro
         var t = await Login("teacher@example.com");
         var tp = Text(await t.GetStringAsync("/kids/birthdays"));
         Assert.Contains("010-1111-2222", tp);   // 교사는 상세
-        Assert.Contains("골랐음", tp);
+        Assert.Contains("사기", tp);   // 고른 선물 = 구매 대상 칸
         Assert.DoesNotContain("href=\"/kids/admin/gifts\"", await t.GetStringAsync("/kids"));   // 교사(관리자 아님)
     }
 
@@ -183,13 +184,13 @@ public partial class BirthdayListTests : IClassFixture<WebApplicationFactory<Pro
         using (var raw = InMemoryDb.Raw(_db)) { raw.People.Single(p => p.Name == "이바다").Phone1 = "010-1111-2222"; raw.People.Single(p => p.Name == "박선생").Phone1 = "010-3333-4444"; raw.SaveChanges(); }
         var t = await Login("teacher@example.com");
         var html = await t.GetStringAsync("/kids/birthdays");
+        if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is not null) await ScreenDump.Write(html, "bday-staff-dump");   // 화면 저장(시안과 나란히 보기)
         var text = Text(html);
         Assert.Contains("010-1111-2222", text);   // 전화
         Assert.Contains("박선생 선생님", text);      // 담임(이바다 1반)
         Assert.Contains("1/1 (100%)", text);        // 출석: 올해 주일 1번(1/3) 중 1번(김하늘)
-        Assert.Contains("선택 전", text);   // 2026-11-21 "고르는 중" → "선택 전"
-        Assert.Contains("링크 없음", text);
-        Assert.Contains("선물 선택", text);
+        Assert.Contains("링크를 아직 안 보냄", text);   // 통합 카드의 상태 단어(선물 선택 전)
+        Assert.Contains("선생님이 대신 고르기", text);
         Assert.Contains("링크 복사", text);
         Assert.Contains("카톡으로 보내기", text);   // 2026-11-21 사용자
         Assert.DoesNotContain("선물 안 주기", text);   // [선물 안 주기] · [새 링크] · [다시 주기]는 없앴다
