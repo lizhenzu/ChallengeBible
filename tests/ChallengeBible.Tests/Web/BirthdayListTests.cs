@@ -191,8 +191,8 @@ public partial class BirthdayListTests : IClassFixture<WebApplicationFactory<Pro
         Assert.Contains("1/1 (100%)", text);        // 출석: 올해 주일 1번(1/3) 중 1번(김하늘)
         Assert.Contains("링크를 아직 안 보냄", text);   // 통합 카드의 상태 단어(선물 선택 전)
         Assert.Contains("선생님이 대신 고르기", text);
-        Assert.Contains("링크 복사", text);
-        Assert.Contains("카톡으로 보내기", text);   // 2026-11-21 사용자
+        Assert.DoesNotContain("링크 복사", text);   // 카드에는 노란 버튼 하나(2026-12-02 사용자), 복사는 팝업에서
+        Assert.Contains("카톡으로 선물선택링크보내기", text);
         Assert.DoesNotContain("선물 안 주기", text);   // [선물 안 주기] · [새 링크] · [다시 주기]는 없앴다
         Assert.DoesNotContain("새 링크", text);
         Assert.DoesNotContain("건너뛰기", text);

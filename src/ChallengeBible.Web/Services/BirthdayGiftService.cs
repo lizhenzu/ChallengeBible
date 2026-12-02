@@ -421,13 +421,29 @@ public sealed class BirthdayGiftService(IAppDb db, ISystemDb systemDb, RequestSc
         if (g is null || g.State is not (GiftStates.Open or GiftStates.Picked or GiftStates.Expired) || NewcomerGiftService.Unassigned(g)) return null;
         if (g.LinkToken is { } have && !fresh) return have;
         g.LinkToken = RandomNumberGenerator.GetString(TokenChars, TokenLength);
-        ctx.GiftLogs.Add(new GiftLog { TenantId = T, GiftId = g.Id, Action = GiftActions.Link, ActorUserName = actor, AtUtc = time.GetUtcNow().UtcDateTime, Detail = fresh ? "new" : null });
+        // 2026-12-02 사용자: 링크를 만들거나 팝업을 연 것만으로는 「보냄」이 아니다 — 팝업 안에서 카톡 · 복사를 했을 때 MarkSentAsync 가 남긴다
+        if (fresh) ctx.GiftLogs.Add(new GiftLog { TenantId = T, GiftId = g.Id, Action = GiftActions.Link, ActorUserName = actor, AtUtc = time.GetUtcNow().UtcDateTime, Detail = "new" });
         await ctx.SaveChangesAsync(ct);
         return g.LinkToken;
     }
 
     /// <summary>
-    /// 부모님께 보낼 안내글(확정 시안 생일링크-부모안내 ②, 2026-11-17): 링크가 없으면 만들고(LinkAsync — 처음 만들 때 "링크 보냄" 이력) 안내글에 넣을 값을 돌려준다.
+    /// 「링크 보냄」 기록(2026-12-02 사용자): 선물 링크 팝업 안에서 카톡 보내기 · 링크 복사 · 안내글 복사를 했을 때만. 링크가 있는 받기 전 선물만, 같은 선물에 30초 안에 다시 오면 한 번만 남긴다.
+    /// </summary>
+    public async Task<bool> MarkSentAsync(string actor, long giftId, CancellationToken ct = default)
+    {
+        await using var ctx = db.Create();
+        var g = await ctx.Gifts.AsNoTracking().SingleOrDefaultAsync(x => x.Id == giftId && LinkKinds.Contains(x.Kind), ct);
+        if (g is null || g.LinkToken is null || g.State is not (GiftStates.Open or GiftStates.Picked or GiftStates.Expired)) return false;
+        var now = time.GetUtcNow().UtcDateTime;
+        if (await ctx.GiftLogs.AnyAsync(l => l.GiftId == g.Id && l.Action == GiftActions.Link && l.AtUtc > now.AddSeconds(-30), ct)) return true;
+        ctx.GiftLogs.Add(new GiftLog { TenantId = T, GiftId = g.Id, Action = GiftActions.Link, ActorUserName = actor, AtUtc = now });
+        await ctx.SaveChangesAsync(ct);
+        return true;
+    }
+
+    /// <summary>
+    /// 부모님께 보낼 안내글(확정 시안 생일링크-부모안내 ②, 2026-11-17): 링크가 없으면 만들고(LinkAsync — 이력은 팝업에서 처리했을 때 MarkSentAsync) 안내글에 넣을 값을 돌려준다.
     /// Linked = 명부가 로그인 계정과 연결된 아이(아이 계정에서 직접 고를 수도 있음).
     /// </summary>
     public async Task<(BirthdayGiftView View, string Token, bool Linked)?> ShareAsync(string actor, long giftId, CancellationToken ct = default)

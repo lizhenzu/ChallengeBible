@@ -40,6 +40,8 @@ public sealed record CareTlRow(string Kind, string Date, string Title, string? W
 /// </summary>
 public static class CareFmt
 {
+    /// <summary>카드의 노란 버튼 글자(2026-12-02 사용자): 늘 같은 글자. 누르면 선물 링크 팝업이 뜨고 복사 · 카톡은 팝업에서 한다.</summary>
+    public const string SendLabel = "카톡으로 선물선택링크보내기";
     /// <summary>칸(s) 이름.</summary>
     public static string StepName(string step) => step switch
     {

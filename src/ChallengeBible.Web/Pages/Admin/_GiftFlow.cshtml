@@ -95,7 +95,7 @@
     {
         var url = Model.LinkUrl(tok);
         @* 선물 링크 팝업(대지 03): 링크 칸 안 [복사] · 안내 한 줄 · 안내글 미리 보기(접힘) · [카톡으로 보내기] · 보조 · 닫기. 오버레이 · ESC 로 닫힘 *@
-        <div class="cf-scrim" data-cf-modal>
+        <div class="cf-scrim" data-cf-modal data-cf-sent="@self?handler=Sent" data-cf-id="@lid">
             <div class="cf-modal" role="dialog" aria-modal="true" aria-labelledby="cfLinkT">
                 <p class="cf-m-title" id="cfLinkT">선물 링크</p>
                 <p class="cf-m-who"><b>@lo.Who</b> · @CareFmt.BadgeText(lo.Kind)@(lo.OpenUntil is { } lu ? $" · {CareFmt.Md(lu)}까지" : "")</p>

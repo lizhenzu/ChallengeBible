@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using ChallengeBible.Infrastructure.Data;
 using ChallengeBible.Infrastructure.Tenancy;
 using ChallengeBible.Tests.Support;
@@ -94,7 +94,7 @@ public partial class CareScreenDump : IClassFixture<WebApplicationFactory<Progra
         var pick = await admin.GetStringAsync("/kids/admin/gifts");
         Assert.Contains("링크를 아직 안 보냄", pick);
         Assert.Contains("링크 보냄 · 응답 없음", pick);
-        Assert.Contains("카톡으로 다시 보내기", pick);
+        Assert.Contains("카톡으로 선물선택링크보내기", pick);
         Assert.Contains("오늘 마감", pick);
         if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is null) return;
         await ScreenDump.Write(await admin.GetStringAsync("/kids/todo"), "care-01-챙길아이-관리자");

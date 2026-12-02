@@ -145,7 +145,7 @@ public sealed class BirthdayListService(PeopleService people, IAppDb db, TenantC
         var gl = await ctx.Gifts.AsNoTracking().Where(g => g.Kind == GiftKinds.Birthday && years.Contains(g.Year) && ((g.PersonId != null && ids.Contains(g.PersonId.Value)) || (g.UserName != null && userNames.Contains(g.UserName))))
             .Select(g => new { g.Id, g.PersonId, g.UserName, g.Year, g.State, g.MaxAmount, g.OpenUntil, g.LinkToken, g.GiftItemId, g.ItemName, g.ItemPrice, g.ItemHasImage, g.CreatedUtc }).ToListAsync(ct);
         var gids = gl.Select(g => g.Id).ToList();
-        var logs = await ctx.GiftLogs.AsNoTracking().Where(l => gids.Contains(l.GiftId) && (l.Action == GiftActions.LinkView || l.Action == GiftActions.Pick || l.Action == GiftActions.Change))
+        var logs = await ctx.GiftLogs.AsNoTracking().Where(l => gids.Contains(l.GiftId) && (l.Action == GiftActions.LinkView || l.Action == GiftActions.Link || l.Action == GiftActions.Pick || l.Action == GiftActions.Change))
             .Select(l => new { l.GiftId, l.Id, l.Action, l.Detail }).ToListAsync(ct);
         var itemIds = gl.Select(g => g.GiftItemId).OfType<int>().Distinct().ToList();
         var urls = await ctx.GiftItems.AsNoTracking().Where(i => itemIds.Contains(i.Id)).Select(i => new { i.Id, i.CoupangUrl }).ToDictionaryAsync(i => i.Id, i => i.CoupangUrl, ct);
@@ -164,9 +164,9 @@ public sealed class BirthdayListService(PeopleService people, IAppDb db, TenantC
             if (g is not null)
             {
                 var gLogs = logs.Where(l => l.GiftId == g.Id).ToList();
-                var lastPick = gLogs.Where(l => l.Action != GiftActions.LinkView).OrderByDescending(l => l.Id).FirstOrDefault();
+                var lastPick = gLogs.Where(l => l.Action is GiftActions.Pick or GiftActions.Change).OrderByDescending(l => l.Id).FirstOrDefault();
                 var staff = lastPick?.Detail is { } d && d.StartsWith(BirthdayGiftService.StaffPrefix, StringComparison.Ordinal) ? d[BirthdayGiftService.StaffPrefix.Length..] : null;
-                card = new BirthdayGiftCard(g.Id, g.State, g.MaxAmount, g.OpenUntil, g.LinkToken != null, gLogs.Any(l => l.Action == GiftActions.LinkView),
+                card = new BirthdayGiftCard(g.Id, g.State, g.MaxAmount, g.OpenUntil, gLogs.Any(l => l.Action == GiftActions.Link), gLogs.Any(l => l.Action == GiftActions.LinkView),
                     g.GiftItemId, g.ItemName, g.ItemPrice, g.ItemHasImage == true, g.GiftItemId is int ii ? urls.GetValueOrDefault(ii) : null,
                     g.State is GiftStates.Picked or GiftStates.Purchased or GiftStates.Delivered ? staff : null);
             }

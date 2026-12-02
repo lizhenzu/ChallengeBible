@@ -1,5 +1,5 @@
-// 챙길 아이 · 선물 안내글(디자인 캔버스 대지 01 · 02): 처음 누를 때 서버에서 링크 · 안내글을 받아(링크가 없으면 만듦)
-// [링크 복사] = 링크만, [부모님께 안내글] = 안내글 복사, [카톡으로 보내기] = 휴대폰 공유 창(카톡), 안 되면 안내글 복사
+// 챙길 아이 · 선물 링크(디자인 확정 2026-12-02): 카드의 노란 버튼 [카톡으로 선물선택링크보내기]를 누르면 서버에서 링크 · 안내글을 받아(링크가 없으면 만듦)
+// 선물 링크 팝업(gift-flow.js 의 openLinkModal)을 연다. 복사 · 카톡 · 안내글은 모두 팝업에서 하고, 「링크 보냄」은 팝업에서 처리했을 때만 남는다.
 (() => {
   const root = document.querySelector('[data-td]');
   if (!root) return;
@@ -16,26 +16,13 @@
     cache.set(id, d);
     return d;
   };
-  const copy = async (text) => {
-    try { await navigator.clipboard.writeText(text); return true; }
-    catch {
-      const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
-      document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { } t.remove(); return ok;
-    }
-  };
-  const say = (box, msg) => { const p = box.querySelector('.td-toast'); p.textContent = msg; p.hidden = false; };
   root.addEventListener('click', async (e) => {
-    const b = e.target.closest('[data-share]');
-    if (!b) return;
-    const box = b.closest('[data-td-share]');
+    const b = e.target.closest('[data-share="open"]');
+    if (!b || document.querySelector('[data-cf-modal]')) return;
+    const id = b.closest('[data-td-share]').dataset.tdShare;
     let d;
-    try { d = await load(box.dataset.tdShare); } catch { say(box, '안내글을 만들 수 없어요. 화면을 새로 고쳐 주세요.'); return; }
-    if (b.dataset.share === 'link') { say(box, (await copy(d.url)) ? '링크를 복사했어요' : '복사가 안 돼요. 화면을 새로 고치고 다시 눌러 주세요.'); return; }
-    if (b.dataset.share === 'text') { say(box, (await copy(d.text)) ? '안내글을 복사했어요 · 카톡에 붙여 넣어 보내 주세요' : '복사가 안 돼요. 화면을 새로 고치고 다시 눌러 주세요.'); return; }
-    if (navigator.share) {
-      try { await navigator.share({ text: d.text }); say(box, '공유 창을 열었어요. 카톡으로 보냈다면 부모님이 고르면 이 카드가 사라져요.'); return; }
-      catch (err) { if (err && err.name === 'AbortError') return; }
-    }
-    say(box, (await copy(d.text)) ? '안내글을 복사했어요 · 카톡에 붙여 넣어 보내 주세요' : '복사가 안 돼요. 화면을 새로 고치고 다시 눌러 주세요.');
+    try { d = await load(id); } catch { alert('선물 링크를 만들 수 없어요. 화면을 새로 고쳐 주세요.'); return; }
+    window.openLinkModal({ id, name: b.dataset.name, kind: b.dataset.kind, until: b.dataset.until, url: d.url, text: d.text,
+      sentUrl: location.pathname + '?handler=Sent', backUrl: location.pathname + location.search });
   });
 })();

@@ -149,6 +149,13 @@ public class IndexModel(BirthdayListService birthdays, BirthdayGiftService gifts
         return Redirect(Back(link: gift) + "#g" + gift);
     }
 
+    /// <summary>팝업에서 카톡 · 복사를 했을 때 「링크 보냄」 기록(JSON, 2026-12-02 사용자).</summary>
+    public async Task<IActionResult> OnPostSentAsync(long gift, CancellationToken ct)
+    {
+        if (!CanSee(tenant)) return NotFound();
+        return await gifts.MarkSentAsync(User.UserName()!, gift, ct) ? new JsonResult(new { ok = true }) : NotFound();
+    }
+
     public async Task<IActionResult> OnPostBirthdayAsync(int pid, int? month, int? day, CancellationToken ct)
     {
         if (!CanSee(tenant)) return NotFound();

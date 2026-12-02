@@ -169,7 +169,7 @@
     {
         @* 선물 링크 팝업(디자인 확정 대지 03 · 팝업 ①, 2026-12-02): 선물 처리와 같은 팝업. 링크 칸 안 [복사] · 안내 한 줄 · 안내글 미리 보기(접힘) · [카톡으로 보내기] · 보조 · 닫기 *@
         <div class="ds">
-        <div class="cf-scrim" data-cf-modal>
+        <div class="cf-scrim" data-cf-modal data-cf-sent="/@Model.Slug/birthdays?handler=Sent" data-cf-id="@sh.View.Id">
             <div class="cf-modal" role="dialog" aria-modal="true" aria-labelledby="cfLinkT">
                 <p class="cf-m-title" id="cfLinkT">선물 링크</p>
                 <p class="cf-m-who"><b>@sh.View.Name</b> · @sh.View.KindLabel@(sh.View.OpenUntil is { } ou ? $" · {ou.Month}/{ou.Day}까지" : "")</p>
