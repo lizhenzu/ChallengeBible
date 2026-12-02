@@ -265,3 +265,23 @@
   .yr-m li { min-height: 16px; font-size: 10px; }
   .yr-m h3 { margin-bottom: 4px; padding-bottom: 4px; }
 }
+
+/* 생일 없음(디자인 확정 2026-12-02): 사람마다 카드 — 휴대폰 한 줄 · 넓은 화면 2열 */
+.nm { background: none; }
+.nm-hint, .nm-empty { margin: 16px 0 0; font-size: 12px; color: var(--sub); }
+.nm-list { display: grid; gap: 10px; margin-top: 12px; }
+.nm-card { display: grid; gap: 10px; padding: 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); min-width: 0; }
+.nm-who { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.nm-who b { font-size: 15px; font-weight: 800; letter-spacing: -.03em; }
+.nm-who em { padding: 2px 7px; border-radius: var(--r-badge); background: var(--tint); color: var(--ptd); font-style: normal; font-size: 11px; font-weight: 700; }
+.nm-who small { margin-left: auto; font-size: 11px; color: var(--mut); }
+.nm-ctl { display: flex; gap: 8px; }
+.nm-ctl select { flex: 1; min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--sub); font: inherit; font-size: 13px; font-weight: 600; }
+.nm-ctl .ds-btn { min-height: 44px; padding: 0 18px; font-size: 13px; }
+@media (min-width: 640px) {
+  .nm-hint, .nm-empty { font-size: 13px; }
+  .nm-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+  .nm-card { grid-template-columns: 1fr auto; align-items: center; padding: 16px 18px; }
+  .nm-who small { margin-left: 4px; }
+  .nm-ctl select { flex: none; width: 92px; }
+}
