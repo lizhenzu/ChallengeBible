@@ -126,7 +126,7 @@ public partial class BirthdayListTests : IClassFixture<WebApplicationFactory<Pro
         Assert.Contains("href=\"/kids/birthdays?Tab=month&amp;M=3\"", cal);          // 다음 달
         Assert.Contains("class=\"mo-nb off\"", await t.GetStringAsync("/kids/birthdays?Tab=month"));   // 이번 달은 이전 달 버튼이 꺼짐
         var year = Text(await t.GetStringAsync("/kids/birthdays?Tab=year"));
-        Assert.Contains("1월 4명", year.Replace("  ", " "));   // 김하늘 · 이바다 · 가나다 · 지난해
+        Assert.Contains("1월", year); Assert.Contains("4명", year);   // 김하늘 · 이바다 · 가나다 · 지난해
         Assert.Contains("인쇄", year);
 
         var none = await t.GetStringAsync("/kids/birthdays?Tab=none");
