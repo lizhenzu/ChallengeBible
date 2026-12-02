@@ -115,17 +115,26 @@
     }
     else if (Model.Current == IndexModel.YearTab)
     {
-        <div class="bdy-year">
-            @for (var m = 1; m <= 12; m++)
-            {
-                var rows = BirthdayListService.Month(b, m);
-                <a class="ym @(m == b.Today.Month ? "on" : "")" href="@U(IndexModel.MonthTab, m: m, v: "list")">
-                    <h3>@(m)월 <small>@(rows.Count)명</small></h3>
-                    <p>@(rows.Count == 0 ? "없음" : string.Join(" · ", rows.Select(r => $"{r.Name}({r.Day})")))</p>
-                </a>
-            }
+        @* 연간(디자인 확정 2026-12-02): 12달 카드(휴대폰 2열 · 넓은 화면 4열) — 달마다 날짜 · 이름을 한 줄씩. 이번 달은 청록 테두리, 오늘 생일은 초록 원. 인쇄(A4 한 장) *@
+        var yearRows = Enumerable.Range(1, 12).Select(m => (M: m, Rows: BirthdayListService.Month(b, m))).ToList();
+        <div class="ds yr">
+            <div class="yr-h"><h2>@(b.Today.Year)년 생일 <small>@(b.All.Count)명</small></h2><span class="yr-sp"></span>
+                <button type="button" class="ds-btn ds-btn--secondary yr-print" onclick="window.print()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2"/><rect x="7" y="14" width="10" height="6" rx="1"/></svg>인쇄(A4 한 장)</button></div>
+            <div class="yr-grid">
+                @foreach (var (m, rows) in yearRows)
+                {
+                    var cur = m == b.Today.Month;
+                    <section class="yr-m@(cur ? " cur" : "")">
+                        <h3><b>@(m)월</b>@if (cur) { <em>이번 달</em> }<span>@(rows.Count)명</span></h3>
+                        @if (rows.Count == 0) { <p class="yr-none">없음</p> }
+                        else
+                        {
+                            <ul>@foreach (var r in rows) { <li class="@(cur && r.Day == b.Today.Day ? "now" : "")"><i>@r.Day</i><span>@r.Name</span></li> }</ul>
+                        }
+                    </section>
+                }
+            </div>
         </div>
-        <button type="button" class="btn s sm bdy-print" onclick="window.print()">🖨 인쇄(A4 한 장)</button>
     }
     else
     {
