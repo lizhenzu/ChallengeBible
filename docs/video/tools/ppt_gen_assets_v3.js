@@ -9,7 +9,7 @@ const SHOTS = {
   '2-2': [['f06', '.mh-grid a.mh-m@0'], ['f07', P(1)], ['f07', P(2)]],
   '2-3': [['f07', P(2)], ['f07', '.picks'], ['z07', '.picks']],
   '2-4': [['f08', P(1)], ['f08', '.qopts'], ['f08', '.qgo']],
-  '2-5': [['g08', '.qopts > :nth-child(2)'], ['g08', P(3)], ['g08', 'p.msg.ok']],
+  '2-5': [['g08', '.qopts > :nth-child(2)'], ['g08', 'p.msg.ok'], ['g08', P(3)]],
   '2-6': [['b08', '.qopts > :nth-child(1)'], ['b08', '.qopts'], ['b08', '.warn']],
   '2-7': [['f09', '.s-ptext'], ['f09', '.s-ptext']],
   '2-8': [['f09', P(3)], ['f09', '.picks']],
@@ -33,7 +33,8 @@ const rectOf = (p, sel) => p.evaluate(sel => { let up = 0; while (sel.endsWith('
     const [h, sel] = steps[k], id = `${scene}-${k + 1}`;
     const p = await mkPage(b, fs.readFileSync(`${SC}/${H[h]}.html`, 'utf8'));
     let box = null;
-    if (sel) { box = await rectOf(p, sel); if (!box) console.log('선택자 없음', id, sel); else { await p.evaluate(y => window.scrollTo(0, Math.max(0, y)), box.y - 150); await p.waitForTimeout(250); box = await rectOf(p, sel); } }
+    const NOSCROLL = ['2-13-1', '2-13-2'];  // 맨 위 헤더부터 최근 7일 그래프까지 한 화면에
+    if (sel) { box = await rectOf(p, sel); if (!box) console.log('선택자 없음', id, sel); else if (!NOSCROLL.includes(id)) { await p.evaluate(y => window.scrollTo(0, Math.max(0, y)), box.y - 150); await p.waitForTimeout(250); box = await rectOf(p, sel); } }
     await p.screenshot({ path: `${OUT}/shot-${id}.png` }); await p.close();
     meta[id] = box ? [box] : [];
     const dp = await b.newPage({ viewport: { width: 520, height: 1020 }, deviceScaleFactor: 2 });

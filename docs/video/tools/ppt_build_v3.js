@@ -55,7 +55,8 @@ const SUBS = { 1: '읽고 버튼을 눌러요', 2: '문제를 읽고 알맞은 �
 const DESC = [['말씀', '읽고 버튼 누르기'], ['퀴즈', '문제 풀고 해설 보기'], ['기도', '기도하고 버튼 누르기'], ['암송', '외우고 암송했어요 누르기']];
 const note = (u, extra) => `장면 ${u.id}\n나레이션(문장 순서):\n${u.lines.map((l, i) => `${i + 1}) ${l}`).join('\n')}\n${extra || ''}`;
 const LIGHT = 'Pretendard Light';
-const frame = (s) => s.addShape(pres.ShapeType.roundRect, { x: 0.19, y: 0.19, w: 12.95, h: 7.12, rectRadius: 0.04, fill: { color: 'FFFFFF', transparency: 100 }, line: { color: 'DBC8C6', width: 1 }, objectName: '액자' });
+const frame = (s) => {};  // 가장자리 얇은 액자 선은 쓰지 않음(2026-12-02 사용자)
+const frameOld = (s) => s.addShape(pres.ShapeType.roundRect, { x: 0.19, y: 0.19, w: 12.95, h: 7.12, rectRadius: 0.04, fill: { color: 'FFFFFF', transparency: 100 }, line: { color: 'DBC8C6', width: 1 }, objectName: '액자' });
 const progressC = (s, n) => { for (let i = 1; i <= 4; i++) s.addShape(pres.ShapeType.roundRect, { x: 3.35 + (i - 1) * 1.68, y: 7.0, w: 1.58, h: 0.06, rectRadius: 0.03, fill: { color: (n >= 5 || i <= n) ? G : 'E8DDCB' }, line: { type: 'none' }, objectName: `진행 ${i}` }); };
 const tagNow = (s, x, y, w, h) => { s.addShape(pres.ShapeType.roundRect, { x, y, w, h, rectRadius: 0.05, fill: { color: 'FFFFFF', transparency: 100 }, line: { color: OR, width: 1 } }); s.addText('지금', { x, y, w, h, align: 'center', valign: 'middle', fontFace: FONT, fontSize: 11, bold: true, color: OR, margin: 0, isTextBox: true }); };
 const panelRight = (s) => s.addShape(pres.ShapeType.rect, { x: 7.9, y: 0, w: 5.43, h: 7.5, fill: { color: PANEL }, line: { type: 'none' }, objectName: '오른쪽 면' });
@@ -64,7 +65,7 @@ U.forEach((u, i) => {
   if (k !== 'shot') CNT++;
   if (k === 'title') {
     const s = pres.addSlide({ masterName: 'CARDS' }); panelRight(s); logo(s, false); tag(s, u, i, false);
-    s.addText('처음이라면 이렇게 시작해요', { x: 0.7, y: 2.3, w: 6.8, h: 0.5, fontFace: FONT, fontSize: 20, color: GRAY, margin: 0, isTextBox: true });
+    s.addText('"거룩한 습관 만들기" 프로그램에 오심을 환영해요.', { x: 0.7, y: 2.3, w: 7.0, h: 0.5, fontFace: FONT, fontSize: 18, color: GRAY, margin: 0, isTextBox: true });
     brandShapes(s, 0.7, 2.85, 56, false);
     s.addText('4가지 미션 자세히 알아봐요', { x: 0.7, y: 4.15, w: 6.8, h: 0.55, fontFace: FONT, fontSize: 24, color: '5A474C', margin: 0, isTextBox: true });
     narrBox(s, u, 0.7, 6.6, false);
@@ -73,8 +74,8 @@ U.forEach((u, i) => {
     s.addNotes(note(u, '연출: 제목이 아래에서 올라오며 나타남. 음성에서는 「도전 성경미션」으로 읽음'));
   } else if (k === 'toc') {
     const s = pres.addSlide({ masterName: 'CARDS' }); logo(s, false); tag(s, u, i);
-    s.addText('처음이라면 이렇게 시작해요', { x: 0.7, y: 1.0, w: 8, h: 0.4, fontFace: FONT, fontSize: 16, color: GRAY, margin: 0, isTextBox: true });
-    s.addText([{ text: '오늘 알아볼 ', options: { color: INK } }, { text: '4가지 미션', options: { color: G } }], { x: 0.7, y: 1.4, w: 11.9, h: 0.9, fontFace: FONT, fontSize: 40, bold: true, margin: 0, isTextBox: true });
+    s.addText('"거룩한 습관 만들기" 프로그램에 오심을 환영해요.', { x: 0.7, y: 1.0, w: 9, h: 0.4, fontFace: FONT, fontSize: 16, color: GRAY, margin: 0, isTextBox: true });
+    s.addText([{ text: '4가지 미션', options: { color: G } }], { x: 0.7, y: 1.4, w: 11.9, h: 0.9, fontFace: FONT, fontSize: 40, bold: true, margin: 0, isTextBox: true });
     DESC.forEach(([a2, b2], n) => {
       const x = 0.7 + n * 3.05; s.addShape(pres.ShapeType.roundRect, { x, y: 2.65, w: 2.85, h: 3.05, rectRadius: 0.08, fill: { color: 'FFFFFF' }, line: { color: 'E8DDCB', width: 1 }, shadow: SHD(), objectName: `카드 ${n + 1}` });
       s.addText(`0${n + 1}`, { x: x + 0.3, y: 2.9, w: 2.2, h: 0.9, valign: 'middle', fontFace: LIGHT, fontSize: 46, color: G, margin: 0, isTextBox: true });
