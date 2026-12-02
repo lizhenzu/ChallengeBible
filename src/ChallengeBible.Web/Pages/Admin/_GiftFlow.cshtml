@@ -1,4 +1,4 @@
-@model ChallengeBible.Web.Pages.Admin.GiftsModel
+﻿@model ChallengeBible.Web.Pages.Admin.GiftsModel
 @using ChallengeBible.Infrastructure.Data
 @using ChallengeBible.Web.Pages.Admin
 @using ChallengeBible.Web.Services
@@ -70,87 +70,21 @@
     }
     else
     {
-        <ul class="cf-list">
+        <ul class="gcard-list">
             @if (step == GiftOrderService.Pick)
             {
                 @* 전도한 아이를 정하지 못한 새친구(확정 시안 전도-선물 ①) *@
                 foreach (var pd in Model.Pending)
                 {
-                    <li class="cf-row@(hit is not null ? " dim" : "")" id="n@(pd.NewcomerId)">
-                        <div class="cf-line"><span class="cf-who">새친구 @pd.NewcomerName</span></div>
-                        <div class="cf-meta"><span class="cf-k per">전도 선물</span><span class="cf-gn pending">전도한 아이를 골라 주세요</span></div>
-                        <div class="cf-ln"><span class="cf-cond">적힌 이름 "@pd.Written" · @(pd.Same == 0 ? "명부에 같은 이름의 학생이 없어요" : $"명부에 같은 이름이 {pd.Same}명이에요")</span></div>
-                        <div class="cf-acts"><a class="cf-b p" href="@self?s=pick&pick=@pd.NewcomerId#n@(pd.NewcomerId)">전도한 아이 고르기</a></div>
-                    </li>
+                    var (pItem, pCtx) = Model.PendingCard(pd);
+                    <partial name="_CareGiftCard" model="(pItem, 0, Model.Today, Model.Tz, pCtx)" />
                 }
             }
             @foreach (var o in Model.Orders)
             {
-                var isHit = hit?.Id == o.Id;
-                var badge = CareFmt.Badge(o.Kind);
-                var expired = o.State == GiftStates.Expired;
-                var linkKind = BirthdayGiftService.LinkKinds.Contains(o.Kind);
-                var gone = o.State is GiftStates.Cancelled or GiftStates.Skipped;
-                var cost = o.State is GiftStates.Open or GiftStates.Expired ? o.MaxAmount : o.Price;
-                var gn = step == GiftOrderService.Pick ? CareFmt.PickStatus(o.Kind, Model.LinkSent(o), expired) : o.ItemName.Length > 0 ? o.ItemName : CareFmt.BadgeText(o.Kind);
-                var cancelAt = gone ? Model.LogsOf(o).Where(l => l.Action is GiftActions.Cancel or GiftActions.Skip).OrderByDescending(l => l.AtUtc).FirstOrDefault() : null;
-                var tail = o.State switch
-                {
-                    GiftStates.Picked => o.PickedUtc is { } pu ? $"{CareFmt.Md(Model.LocalDate(pu))} 고름" : null,
-                    GiftStates.Purchased => o.PurchasedUtc is { } bu ? $"{CareFmt.Md(Model.LocalDate(bu))} 구매" : null,
-                    GiftStates.Delivered => o.DeliveredUtc is { } du ? $"{CareFmt.Md(Model.LocalDate(du))} 전달" : null,
-                    _ => null,
-                };
-                (string Text, bool Late)? pill = o.State switch
-                {
-                    GiftStates.Open or GiftStates.Expired => CareFmt.PickPill(o.OpenUntil, expired, Model.Today),
-                    GiftStates.Purchased => (CareFmt.GivePill(Model.Today), false),
-                    GiftStates.Delivered => ("전달함", false),
-                    GiftStates.Cancelled => ("취소" + (cancelAt is { } ca ? " · " + CareFmt.Md(Model.LocalDate(ca.AtUtc)) : ""), false),
-                    GiftStates.Skipped => ("건너뜀" + (cancelAt is { } sa ? " · " + CareFmt.Md(Model.LocalDate(sa.AtUtc)) : ""), false),
-                    _ => null,
-                };
-                <li class="cf-row@(isHit ? " hit" : hit is not null ? " dim" : "")@(gone ? " gone" : "")" id="g@(o.Id)">
-                    @if (isHit) { <span class="cf-flag">여기로 왔어요</span> }
-                    <div class="cf-line"><a class="cf-who" href="@self/@o.Id">@(o.Unassigned ? $"{o.Who}(새친구)를 데려온 아이" : o.Who)</a>@if (cost > 0) { <span class="cf-cost">@GiftsModel.N(cost)원</span> }</div>
-                    <div class="cf-meta"><span class="cf-k@(badge.Cls.Length > 0 ? " " + badge.Cls : "")">@badge.Text@if (badge.Paren is { } bp) {<i>@bp</i>}</span><span class="cf-gn@(step == GiftOrderService.Pick ? " pending" : "")">@gn</span></div>
-                    <div class="cf-ln"><span class="cf-cond">@CareFmt.Cond(o, Model.NewcomerVisits, tail)</span>@if (pill is { } pl) { <span class="cf-st@(pl.Late ? " late" : "")">@pl.Text</span> }</div>
-                    @if (isHit) { <partial name="_CareTimeline" model="CareFmt.Timeline(Model.StepsOf(o), Model.Today, Model.Tz, o.OpenUntil)" /> }
-                    @switch (o.State)
-                    {
-                        case GiftStates.Open when linkKind:
-                            <form method="post" asp-page-handler="Link" asp-route-slug="@slug" class="cf-acts">
-                                <input type="hidden" name="id" value="@o.Id" /><input type="hidden" name="s" value="@step" />
-                                <button type="submit" class="cf-b">@(o.NoAccount ? "부모님께 안내글" : "링크 복사")</button>
-                                <button type="submit" class="cf-b k">@Html.Raw(kakao)@(Model.LinkSent(o) ? "카톡으로 다시 보내기" : "카톡으로 보내기")</button>
-                            </form>
-                            break;
-                        case GiftStates.Expired:
-                            <form method="post" asp-page-handler="Reopen" asp-route-slug="@slug" class="cf-acts">
-                                <input type="hidden" name="id" value="@o.Id" /><button type="submit" class="cf-b">다시 열기(7일)</button>
-                            </form>
-                            break;
-                        case GiftStates.Picked:
-                            <form method="post" asp-page-handler="Move" asp-route-slug="@slug" class="cf-acts">
-                                <input type="hidden" name="id" value="@o.Id" /><input type="hidden" name="s" value="@step" />
-                                @if (!string.IsNullOrEmpty(o.CoupangUrl)) { <a class="cf-b" href="@o.CoupangUrl" target="_blank" rel="noopener noreferrer">쿠팡에서 보기</a> }
-                                <button type="submit" name="act" value="@GiftActions.Purchase" class="cf-b p">구매 완료</button>
-                            </form>
-                            break;
-                        case GiftStates.Purchased:
-                            <form method="post" asp-page-handler="Move" asp-route-slug="@slug" class="cf-acts">
-                                <input type="hidden" name="id" value="@o.Id" /><input type="hidden" name="s" value="@step" />
-                                <button type="submit" name="act" value="@GiftActions.Deliver" class="cf-b p">전달 완료</button>
-                            </form>
-                            break;
-                        case GiftStates.Delivered:
-                            <form method="post" asp-page-handler="Move" asp-route-slug="@slug" class="cf-acts">
-                                <input type="hidden" name="id" value="@o.Id" /><input type="hidden" name="s" value="@step" />
-                                <button type="submit" name="act" value="@GiftActions.Undo" class="cf-b g">전달 완료 취소</button>
-                            </form>
-                            break;
-                    }
-                </li>
+                @* 선물별 통합 카드(Pages/Shared/_CareGiftCard, 2026-12-02 확정 2안): 챙길 아이와 같은 카드 *@
+                var (item, ctx) = Model.CardOf(o);
+                <partial name="_CareGiftCard" model="(item, 0, Model.Today, Model.Tz, ctx)" />
             }
         </ul>
     }

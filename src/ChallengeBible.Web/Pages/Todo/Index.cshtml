@@ -42,7 +42,7 @@
         <h2 class="cf-sec" id="s-@key">@title <b>@(items.Count + leaves.Count)</b></h2>
         <ul class="gcard-list">
             @if (leaves.Count > 0) { <partial name="_TodoLeave" model="leaves" /> }
-            @foreach (var it in items) { <partial name="_CareGiftCard" model="(it, no++, Model.Today, tz)" /> }
+            @foreach (var it in items) { <partial name="_CareGiftCard" model="(it, no++, Model.Today, tz, CareCtx.Todo)" /> }
         </ul>
     }
     <p class="cf-foot">아이 기준으로 묶었습니다. 카드마다 어디까지 왔고 다음이 무엇인지 남습니다.</p>

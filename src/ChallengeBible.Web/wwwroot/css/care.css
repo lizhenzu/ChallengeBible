@@ -159,3 +159,9 @@
 .gcard-bd { padding: 12px 16px 14px; }
 .gcard-bd .cf-acts { margin-top: 8px; }
 .gcard-bd .cf-lock { flex-basis: 100%; }
+.gcard.hit { border-color: var(--pt); }
+.gcard.hit .gcard-bd { background: var(--card-on); }
+.gcard.dim { opacity: .42; }
+.gcard.dim .cf-acts { display: none; }
+.gcard-who a { color: inherit; }
+.gcard-bd .cf-flag { margin-bottom: 8px; }

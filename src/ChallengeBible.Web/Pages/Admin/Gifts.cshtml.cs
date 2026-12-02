@@ -65,6 +65,60 @@ public class GiftsModel(DeptGiftService gifts, GiftCatalogService catalog, GiftO
     /// <summary>도착한 건(?hit=, 챙길 아이에서 왔어요).</summary>
     public GiftOrderRow? HitRow => Hit is long h ? Orders.FirstOrDefault(o => o.Id == h) : null;
     public int Left => OrderCounts.Pick + OrderCounts.Buy + OrderCounts.Give;
+
+    /// <summary>
+    /// 선물 한 건 → 통합 카드(_CareGiftCard, 2026-12-02 확정 2안)의 값. 헤더 색: 기한 지남 · 3일 넘게 안 산 건 빨강, 끝난 건(전달 · 취소) 회색, 나머지 청록.
+    /// 도착한 건(?hit=)은 펼치고 같은 칸의 다른 건은 흐리게.
+    /// </summary>
+    public (TodoItem Item, CareCtx Ctx) CardOf(GiftOrderRow o)
+    {
+        var expired = o.State == GiftStates.Expired;
+        var gone = o.State is GiftStates.Cancelled or GiftStates.Skipped;
+        var cancelAt = gone ? LogsOf(o).Where(l => l.Action is GiftActions.Cancel or GiftActions.Skip).OrderByDescending(l => l.AtUtc).FirstOrDefault() : null;
+        var tail = o.State switch
+        {
+            GiftStates.Picked => o.PickedUtc is { } pu ? $"{CareFmt.Md(LocalDate(pu))} 고름" : null,
+            GiftStates.Purchased => o.PurchasedUtc is { } bu ? $"{CareFmt.Md(LocalDate(bu))} 구매" : null,
+            GiftStates.Delivered => o.DeliveredUtc is { } du ? $"{CareFmt.Md(LocalDate(du))} 전달" : null,
+            _ => null,
+        };
+        (string Text, bool Late)? pill = o.State switch
+        {
+            GiftStates.Open or GiftStates.Expired => CareFmt.PickPill(o.OpenUntil, expired, Today),
+            GiftStates.Purchased => (CareFmt.GivePill(Today), false),
+            GiftStates.Delivered => ("전달함", false),
+            GiftStates.Cancelled => ("취소" + (cancelAt is { } ca ? " · " + CareFmt.Md(LocalDate(ca.AtUtc)) : ""), false),
+            GiftStates.Skipped => ("건너뜀" + (cancelAt is { } sa ? " · " + CareFmt.Md(LocalDate(sa.AtUtc)) : ""), false),
+            _ => null,
+        };
+        var stale = o.State == GiftStates.Picked && o.PickedUtc is { } pk && (time.GetUtcNow().UtcDateTime - pk).TotalDays >= TodoService.LateDays;
+        var late = stale || pill?.Late == true;
+        var name = o.Unassigned ? $"{o.Who}(새친구)를 데려온 아이" : o.Who;
+        var isHit = Hit == o.Id;
+        var item = new TodoItem(TodoKinds.Gift, "gift", "", name, null)
+        {
+            Headline = name, GiftKind = o.Kind, Step = CareFmt.StepOf(o.State), ItemName = o.ItemName,
+            Price = o.State is GiftStates.Open or GiftStates.Expired ? o.MaxAmount : o.Price, OpenUntil = o.OpenUntil, Expired = expired, NoAccount = o.NoAccount,
+            Cond = CareFmt.Cond(o, NewcomerVisits, tail), CoupangUrl = o.CoupangUrl, Steps = gone ? [] : StepsOf(o), GiftId = o.Id, Status = late ? "late" : null,
+        };
+        var ctx = new CareCtx("process", Slug, Step ?? GiftOrderService.Pick, $"g{o.Id}", isHit, Hit is not null && !isHit,
+            Doing: o.State switch { GiftStates.Delivered => $"{o.ItemName} · 전달함", GiftStates.Cancelled or GiftStates.Skipped => o.ItemName.Length > 0 ? o.ItemName : CareFmt.BadgeText(o.Kind), _ => null },
+            Pill: pill?.Text, PillLate: pill?.Late == true, Tone: gone || o.State == GiftStates.Delivered ? "wait" : late ? "late" : "go",
+            DetailHref: $"/{Slug}/admin/gifts/{o.Id}", State: o.State);
+        return (item, ctx);
+    }
+
+    /// <summary>전도한 아이를 정하지 못한 새친구 → 같은 틀의 카드(확정 시안 전도-선물 ①).</summary>
+    public (TodoItem Item, CareCtx Ctx) PendingCard(InvitePending pd)
+    {
+        var item = new TodoItem(TodoKinds.Newcomer, "gift", "", $"새친구 {pd.NewcomerName}", null)
+        {
+            Headline = $"새친구 {pd.NewcomerName}", Sub = "전도한 아이를 골라 주세요",
+            Info = [("적힌 이름", $"\"{pd.Written}\" · {(pd.Same == 0 ? "명부에 같은 이름의 학생이 없어요" : $"명부에 같은 이름이 {pd.Same}명이에요")}")],
+            Href = $"/{Slug}/admin/gifts?s=pick&pick={pd.NewcomerId}#n{pd.NewcomerId}", HrefLabel = "전도한 아이 고르기",
+        };
+        return (item, new CareCtx("process", Slug, GiftOrderService.Pick, $"n{pd.NewcomerId}", Dim: Hit is not null, Doing: "전도한 아이를 골라 주세요"));
+    }
     public GiftOrderCounts OrderCounts { get; private set; } = new(0, 0, 0, 0);
 
     /// <summary>총비용 탭: 기간 year · month · last · custom(from ~ to, yyyy-MM-dd).</summary>
