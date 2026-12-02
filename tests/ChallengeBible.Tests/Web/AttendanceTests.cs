@@ -551,7 +551,7 @@ public partial class AttendanceFlowTests : IClassFixture<WebApplicationFactory<P
 
         // 주일 출결 보고서(PC) · 주일 출석 명단(휴대폰): 관리자만, 더보기에 있다
         Assert.Contains("href=\"/jamsil-kids/attendance/report?sunday=", more);   // 유년부 더보기와 같은 항목 · 순서
-        Assert.True(more.IndexOf("주일 출석 보고서") < more.IndexOf("최근 전체 출석현황(4주)") && more.IndexOf("아이별 주별 출석표(52주)") < more.IndexOf("교사 · 반 배정"));
+        Assert.True(more.IndexOf("주일 출석 보고서") < more.IndexOf("최근 출석현황(4주)") && more.IndexOf("아이별 주별 출석표(52주)") < more.IndexOf("교사 · 반 배정"));
         Assert.DoesNotContain("attendance/dashboard/all", more);
         Assert.DoesNotContain("attendance/stats", more);
         var rep = await a.GetStringAsync("/jamsil-kids/attendance/report");
@@ -601,7 +601,7 @@ public partial class AttendanceFlowTests : IClassFixture<WebApplicationFactory<P
 
         // 출석 대시보드(반 하나 / 전체 반)
         var today = await a.GetStringAsync("/jamsil-kids/attendance");
-        Assert.Contains("attendance/dashboard/all", today);   // 유년부처럼 출석 체크 화면에서 들어간다
+        Assert.Contains("attendance/trend", today);   // 상단 「최근 출석현황(4주)」 카드로 들어간다
         Assert.Contains("class=\"tdTile\" href=\"/jamsil-kids/attendance/report?sunday=", today);   // 유년부처럼 보고서 띠(관리자만)
         Assert.Contains("미출석/미체크 아이", today);
         // 주일 이동은 전주 · 보는 주 · 차주 3칸(확정 시안 2026-11-13): 이번 주일에서는 차주를 누를 수 없고, 지난 주일에서는 차주가 링크
