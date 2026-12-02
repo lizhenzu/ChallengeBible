@@ -66,6 +66,27 @@ public class IndexModel(BirthdayListService birthdays, BirthdayGiftService gifts
         return Page();
     }
 
+    /// <summary>월별 달력의 달이 어느 해인가: 달 칩은 이번 달부터 12개월이라 이번 달보다 앞선 달은 내년이다.</summary>
+    public int YearOf(int month) => month >= Board.Today.Month ? Board.Today.Year : Board.Today.Year + 1;
+
+    /// <summary>
+    /// 달력 이름 배지 색(디자인 확정 2026-12-02): late = 선물 기한 지남 · go = 진행 중(링크 · 구매 · 전달) · wait = 선물 아직 없음 · 끝남.
+    /// 일반 사용자는 선물 상태를 모르므로 모두 go(R-352).
+    /// </summary>
+    public string MonthTone(BirthdayRow r)
+    {
+        if (!Staff) return "go";
+        var g = r.Detail?.Gift;
+        if (g is null) return "wait";
+        return g.State switch
+        {
+            GiftStates.Expired => "late",
+            GiftStates.Open => g.OpenUntil is { } u && u < Board.Today ? "late" : "go",
+            GiftStates.Picked or GiftStates.Purchased => "go",
+            _ => "wait",
+        };
+    }
+
     public TimeZoneInfo Tz => TimeZoneInfo.FindSystemTimeZoneById(tenant.Current.TimeZoneId);
 
     /// <summary>
