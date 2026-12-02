@@ -32,7 +32,9 @@ public static class TodoRoles
     /// <summary>공통 규칙의 기본값(확정 시안 오늘할일 ④): 줄이 없으면 이 값.</summary>
     public static IReadOnlyList<string> Default(string kind) => kind switch
     {
-        TodoKinds.Gift or TodoKinds.Notice or TodoKinds.Newcomer => [Admin, Officer, Director, Gift],
+        TodoKinds.Gift or TodoKinds.Newcomer => [Admin, Officer, Director, Gift],
+        // 담임도 선물 대상 알림을 본다 — 담임에게는 우리 반(새친구반 포함) 아이 것만(2026-12-02 사용자, R-371)
+        TodoKinds.Notice => [Admin, Officer, Director, Gift, Homeroom],
         TodoKinds.Birthday => [Homeroom],
         TodoKinds.Approve => [Admin],
         TodoKinds.Attendance => [Admin, Homeroom],
@@ -153,8 +155,21 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
         var uid = await ctx.Users.Where(u => u.UserName == Me).Select(u => u.Id).FirstOrDefaultAsync(ct);
         if (uid is not null && await ctx.MemberTags.AnyAsync(t => t.UserId == uid && t.Tag == TodoRoles.GiftTag, ct)) roles.Add(TodoRoles.Gift);
         var sc = await attendance.ScopeAsync(Me, ct);
-        if (sc.Classes.Count > 0) roles.Add(TodoRoles.Homeroom);
+        if (sc.Classes.Count > 0 || sc.NewcomerStaff) roles.Add(TodoRoles.Homeroom);   // 새친구반 담당도 담임(2026-12-02 사용자)
         return (roles, sc);
+    }
+
+    /// <summary>선물 대상 알림을 부서 전체로 보나: 담임 말고 다른 역할(관리자 · 임원 · 지도 · 선물 담당)로 보면 전체, 담임으로만 보면 우리 반 아이 것만(R-371).</summary>
+    private static bool NoticeAll(IReadOnlyDictionary<string, IReadOnlyList<string>> rules, HashSet<string> roles) =>
+        rules[TodoKinds.Notice].Any(r => r != TodoRoles.Homeroom && roles.Contains(r));
+
+    /// <summary>내가 가르치는 반(일반 반 + 새친구반)의 아이 PersonId.</summary>
+    private async Task<HashSet<int>> MyKidsAsync(AppDbContext ctx, CancellationToken ct)
+    {
+        var me = await (from u in ctx.Users join p in ctx.People on u.Id equals p.UserId where u.UserName == Me select (int?)p.Id).FirstOrDefaultAsync(ct);
+        if (me is null) return [];
+        var classIds = await ctx.ClassMembers.AsNoTracking().Where(m => m.PersonId == me && m.IsTeacher).Select(m => m.ClassId).ToListAsync(ct);
+        return (await ctx.ClassMembers.AsNoTracking().Where(m => !m.IsTeacher && classIds.Contains(m.ClassId)).Select(m => m.PersonId).ToListAsync(ct)).ToHashSet();
     }
 
     /// <summary>내가 볼 수 있는 할 일 종류.</summary>
@@ -233,6 +248,17 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
         if (See(TodoKinds.Notice))
         {
             var pick = await orders.ListAsync(GiftOrderService.Pick, 100, ct);
+            if (!NoticeAll(rules, roles))
+            {
+                // 담임으로만 보면: 우리 반 아이 것만, 생일 선물은 「생일」 묶음에서 따로 보여서 뺀다(R-371)
+                var kids = await MyKidsAsync(ctx, ct);
+                var ids = pick.Select(g => g.Id).ToList();
+                var owner = await ctx.Gifts.AsNoTracking().Where(g => ids.Contains(g.Id)).Select(g => new { g.Id, g.PersonId }).ToDictionaryAsync(g => g.Id, g => g.PersonId, ct);
+                pick = pick.Where(g => g.Kind != GiftKinds.Birthday && owner.GetValueOrDefault(g.Id) is int pid && kids.Contains(pid)).ToList();
+            }
+            // 전체로 보는 사람(관리자 · 선물 담당 …)이 담임이기도 하면 「담임이라 보여요」가 아니라 그 역할로 적는다
+            var noticeVia = NoticeAll(rules, roles) ? new[] { TodoRoles.Gift, TodoRoles.Director, TodoRoles.Officer, TodoRoles.Admin }
+                .Where(r => roles.Contains(r) && rules[TodoKinds.Notice].Contains(r)).Select(r => TodoRoles.Label(r)).FirstOrDefault() is { } nl ? nl + Ira(nl) + " 보여요" : null : Via(TodoKinds.Notice);
             var logs = await GiftTimeline.LogsAsync(ctx, pick.Select(g => g.Id).ToList(), ct);
             foreach (var g in pick)
             {
@@ -244,7 +270,7 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
                     why: expired ? "고르는 기한이 지났어요. 부서 관리자가 다시 열면 또 고를 수 있어요."
                         : g.NoAccount ? "계정이 없는 아이예요. 부모님께 안내글을 보내 주세요. 부모님이 링크를 눌러 아이와 함께 골라요(로그인 없이)."
                         : "아이 계정에서 직접 고를 수 있어요(계정 연결됨). 혼자 고르기 어려우면 부모님께 안내글을 보내 주세요. 고르면 \"사 주세요\"로 바뀌어요.",
-                    shareId: !expired && BirthdayGiftService.LinkKinds.Contains(g.Kind) ? g.Id : null, tone: expired ? "late" : "", via: Via(TodoKinds.Notice)));
+                    shareId: !expired && BirthdayGiftService.LinkKinds.Contains(g.Kind) ? g.Id : null, tone: expired ? "late" : "", via: noticeVia));
             }
         }
         if (See(TodoKinds.Newcomer))
@@ -337,12 +363,13 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
         {
             var g = await ctx.Gifts.AsNoTracking().SingleOrDefaultAsync(x => x.Id == giftId, ct);
             if (g is null || !BirthdayGiftService.LinkKinds.Contains(g.Kind)) return (TodoError.NotFound, null);
-            var ok = kinds.Contains(TodoKinds.Notice) || kinds.Contains(TodoKinds.Gift);
+            var (_, rules) = await RulesAsync(ct);
+            var (roles, sc) = await MineAsync(ctx, ct);
+            var ok = kinds.Contains(TodoKinds.Gift) || (kinds.Contains(TodoKinds.Notice) && NoticeAll(rules, roles));
+            if (!ok && kinds.Contains(TodoKinds.Notice) && g.Kind != GiftKinds.Birthday && g.PersonId is int kid)
+                ok = (await MyKidsAsync(ctx, ct)).Contains(kid);   // 담임: 우리 반 아이 것만(R-371)
             if (!ok && kinds.Contains(TodoKinds.Birthday) && g.Kind == GiftKinds.Birthday && g.PersonId is int pid)
-            {
-                var (_, sc) = await MineAsync(ctx, ct);
                 ok = await ctx.ClassMembers.AnyAsync(m => m.PersonId == pid && !m.IsTeacher && sc.Classes.Contains(m.ClassId), ct);
-            }
             if (!ok) return (TodoError.NotYours, null);
         }
         var token = await birthdays.LinkAsync(Me, giftId, fresh: false, ct);

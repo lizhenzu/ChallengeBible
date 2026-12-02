@@ -201,6 +201,70 @@ public partial class TodoTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
+    public async Task R382_담임은_우리_반_아이의_선물_대상_알림만_보고_링크를_보낸다()
+    {
+        // 2026-12-02 사용자: 새친구 4주 선물 · 전도 선물 알림을 담임에게도. 담임으로만 보면 우리 반(새친구반 포함) 아이 것만, 「데려온 사람 정하기」는 안 보임
+        var nc = InMemoryDb.SeedAccount(_db, "newcomer-t@example.com", "최새반");
+        InMemoryDb.SeedMembership(_db, _kids.Id, nc.UserName!, MembershipStatus.Approved, Roles.Teacher);
+        var ot = InMemoryDb.SeedAccount(_db, "other-t@example.com", "이다른");
+        InMemoryDb.SeedMembership(_db, _kids.Id, ot.UserName!, MembershipStatus.Approved, Roles.Teacher);
+        long mine, other, fresh;
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            foreach (var u in raw.Users) u.PasswordHash = new PasswordHasher<AppUser>().HashPassword(u, "1234");
+            var term = new ClassTerm { TenantId = _kids.Id, Year = 2027, StartDate = new DateOnly(2027, 1, 1), CreatedUtc = DateTime.UtcNow };
+            raw.ClassTerms.Add(term); raw.SaveChanges();
+            var c1 = new SchoolClass { TenantId = _kids.Id, TermId = term.Id, Name = "1반", CreatedUtc = DateTime.UtcNow };
+            var c2 = new SchoolClass { TenantId = _kids.Id, TermId = term.Id, Name = "2반", CreatedUtc = DateTime.UtcNow };
+            var cn = new SchoolClass { TenantId = _kids.Id, TermId = term.Id, Name = ClassService.NewcomerName, IsNewcomer = true, CreatedUtc = DateTime.UtcNow };
+            raw.Classes.AddRange(c1, c2, cn); raw.SaveChanges();
+            var tId = raw.Users.Single(u => u.Email == "teacher@example.com").Id;
+            var t1 = new Person { TenantId = _kids.Id, Name = "김선생", UserId = tId, CreatedUtc = DateTime.UtcNow };
+            var t2 = new Person { TenantId = _kids.Id, Name = "이다른", UserId = ot.Id, CreatedUtc = DateTime.UtcNow };
+            var tn = new Person { TenantId = _kids.Id, Name = "최새반", UserId = nc.Id, CreatedUtc = DateTime.UtcNow };
+            var a = new Person { TenantId = _kids.Id, Name = "우리반아이", CreatedUtc = DateTime.UtcNow };
+            var b = new Person { TenantId = _kids.Id, Name = "다른반아이", CreatedUtc = DateTime.UtcNow };
+            var n = new Person { TenantId = _kids.Id, Name = "새친구아이", CreatedUtc = DateTime.UtcNow };
+            raw.People.AddRange(t1, t2, tn, a, b, n); raw.SaveChanges();
+            void M(SchoolClass c, Person p, bool teacher) => raw.ClassMembers.Add(new ClassMember { TenantId = _kids.Id, TermId = term.Id, ClassId = c.Id, PersonId = p.Id, IsTeacher = teacher, CreatedUtc = DateTime.UtcNow });
+            M(c1, t1, true); M(c2, t2, true); M(cn, tn, true); M(c1, a, false); M(c2, b, false); M(cn, n, false);
+            Gift G(Person p, string kind, string key) => new() { TenantId = _kids.Id, Kind = kind, Year = 2027, PersonId = p.Id, SourceKey = key, MaxAmount = 10000, ItemName = "", State = GiftStates.Open,
+                OpenUntil = new DateOnly(2027, 2, 28), CreatedUtc = new DateTime(2027, 1, 3) };
+            var ga = G(a, GiftKinds.Invite, "I-a"); var gb = G(b, GiftKinds.Invite, "I-b"); var gn = G(n, GiftKinds.Newcomer, "N-n");
+            raw.Gifts.AddRange(ga, gb, gn); raw.SaveChanges();
+            (mine, other, fresh) = (ga.Id, gb.Id, gn.Id);
+        }
+
+        var teacher = await Login("teacher@example.com");   // 1반 담임
+        var page = await teacher.GetStringAsync("/kids/todo");
+        Assert.Contains("우리반아이", page);
+        Assert.DoesNotContain("다른반아이", page);                                    // 다른 반 아이는 안 보임
+        Assert.DoesNotContain("새친구아이", page);
+        Assert.Contains("data-share=\"open\"", page);                               // 카톡으로 보내기
+        Assert.DoesNotContain("선물 처리로 이동", page);                               // 관리자 버튼 없음
+        Assert.DoesNotContain("데려온 사람 정하기", page);
+        Assert.DoesNotContain("레고 블록", page);                                      // 선물 사기 · 전하기는 여전히 선물 그룹만
+        Assert.Equal(HttpStatusCode.OK, (await Post(teacher, "Share", new() { ["id"] = mine.ToString() })).StatusCode);
+        Assert.NotEqual(HttpStatusCode.OK, (await Post(teacher, "Share", new() { ["id"] = other.ToString() })).StatusCode);   // 다른 반 링크는 못 만든다
+
+        var ncTeacher = await Login("newcomer-t@example.com");   // 새친구반 담당도 담임
+        var ncPage = await ncTeacher.GetStringAsync("/kids/todo");
+        Assert.Contains("새친구아이", ncPage);
+        Assert.DoesNotContain("우리반아이", ncPage);
+        Assert.Equal(HttpStatusCode.OK, (await Post(ncTeacher, "Share", new() { ["id"] = fresh.ToString() })).StatusCode);
+
+        // 아이가 고르면 담임에게서 사라진다
+        using (var raw = InMemoryDb.Raw(_db)) { var g = raw.Gifts.Single(x => x.Id == mine); g.State = GiftStates.Picked; g.PickedUtc = DateTime.UtcNow; raw.SaveChanges(); }
+        Assert.DoesNotContain("우리반아이", await teacher.GetStringAsync("/kids/todo"));
+
+        // 선물 그룹(부장)은 여전히 부서 전체
+        var boo = await Login("boo@example.com");
+        var all = await boo.GetStringAsync("/kids/todo");
+        Assert.Contains("다른반아이", all);
+        Assert.Contains("새친구아이", all);
+    }
+
+    [Fact]
     public async Task R311_교사에게_선물_담당_업무를_맡기면_선물_일이_뜨고_관리자가_된다()
     {
         var admin = await Login("admin@example.com");
