@@ -2,6 +2,17 @@ using ChallengeBible.Infrastructure.Data;
 
 namespace ChallengeBible.Web.Services;
 
+/// <summary>
+/// 통합 카드(_CareGiftCard)를 어느 화면에서 어떻게 그리나(2026-12-02): Mode = todo(챙길 아이: 링크 · 카톡 · 구매 · 전달을 JS · 챙길 아이 핸들러로) · process(선물 처리: 선물 처리 핸들러로).
+/// Hit = 챙길 아이에서 온 카드(펼침 + 「여기로 왔어요」), Dim = 같은 칸의 다른 카드(흐리게). Pill · Doing 은 화면이 직접 정할 때만(없으면 카드가 칸에서 계산).
+/// </summary>
+public sealed record CareCtx(string Mode = "todo", string Slug = "", string Step = "", string? Anchor = null, bool Hit = false, bool Dim = false,
+    string? Doing = null, string? Pill = null, bool PillLate = false, string? Tone = null, string? DetailHref = null, string State = "")
+{
+    public static readonly CareCtx Todo = new();
+    public bool Process => Mode == "process";
+}
+
 /// <summary>세로 타임라인 한 줄(대지 01 · 02): Kind = done · now · late · shut · bar(「지금 · 11/30 월」 띠).</summary>
 public sealed record CareTlRow(string Kind, string Date, string Title, string? Who);
 

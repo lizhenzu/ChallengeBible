@@ -153,6 +153,32 @@ public partial class TodoTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
+    public async Task R310_선물_처리는_챙길_아이와_같은_카드로_그리고_hit_카드만_펼친다()
+    {
+        // 2026-12-02: 선물 처리 화면도 통합 카드(Pages/Shared/_CareGiftCard). 챙길 아이에서 ?s=&hit= 로 오면 그 카드만 펼치고 돌아갈 띠를 보인다
+        var admin = await Login("admin@example.com");
+        var id = GiftId();
+        var list = await admin.GetStringAsync("/kids/admin/gifts?s=buy");
+        Assert.Contains("<ul class=\"gcard-list\">", list);
+        Assert.Contains($"id=\"g{id}\"", list);                                                   // #g{id} 로 스크롤
+        Assert.DoesNotContain("class=\"gcard late hit\"", list);                                    // hit 가 없으면 펼치지 않는다
+        Assert.DoesNotContain("<details class=\"cf-more\" open", list);                              // 타임라인은 접힘이 기본
+        Assert.Matches("<a href=\"/kids/admin/gifts/" + id + "\">권동석</a>", list);                // 이름 = 자세히로 가는 링크
+        Assert.Contains("name=\"act\" value=\"Purchase\" class=\"cf-b p\">구매 완료</button>", list);
+
+        var hit = await admin.GetStringAsync($"/kids/admin/gifts?s=buy&hit={id}");
+        Assert.Contains("<p>챙길 아이에서 왔어요 · 권동석</p>", hit);                                    // 돌아갈 길
+        Assert.Matches($"class=\"gcard (late|go) hit\" id=\"g{id}\"", hit);                        // 그 카드만 강조
+        Assert.Contains("<span class=\"cf-flag\">여기로 왔어요</span>", hit);
+        Assert.Matches("<details class=\"cf-more\" open", hit);                                       // 도착한 카드는 타임라인이 펼쳐짐
+        Assert.Contains("class=\"cf-tl\"", hit);
+
+        // 다른 칸을 보면 hit 없는 카드는 흐리게 + 버튼 숨김(같은 칸의 다른 건)
+        var other = await admin.GetStringAsync($"/kids/admin/gifts?s=give&hit={id}");
+        Assert.DoesNotContain("class=\"gcard late hit\"", other);
+    }
+
+    [Fact]
     public async Task R310_챙길_아이_처리는_선물_일을_볼_수_있는_사람만()
     {
         var teacher = await Login("teacher@example.com");   // 업무 없는 교사: 선물 일이 안 보임 → 처리도 못 함
