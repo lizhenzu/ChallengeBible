@@ -15,7 +15,7 @@ namespace ChallengeBible.Web.Pages.Admin;
 [TenantRoles(Roles.TenantAdmin)]
 public class GiftsModel(DeptGiftService gifts, GiftCatalogService catalog, GiftOrderService orders, TeamGiftService teamGifts, GiftCostService cost, BirthdayGiftService birthdays, NewcomerGiftService newcomers, ReadingGiftService readings, TenantContext tenant, CopyGiftService copies, RuleService ruleSet, TimeProvider time) : PageModel, ITitled
 {
-    public string Title => Tab switch { "list" => "공통 상품", "ours" => "부서 상품", "money" => "금액 · 점수", "cost" => "총비용", _ => "선물 처리" };
+    public string Title => Tab switch { "list" => "공통 상품", "ours" => "부서 상품", "money" => "금액 · 점수", "cost" => "총비용", _ => "선물 처리(구매)" };
 
     /// <summary>
     /// 선물 설정 화면 4개(2026-11-21 사용자, 확정 시안 선물분리): `/admin/gifts/common` · `/ours` · `/money` · `/cost` — 관리 ☰ "선물 설정".
