@@ -138,18 +138,25 @@
     }
     else
     {
-        <p class="bdy-hint">생일이 빈 사람이에요. 월 · 일을 골라 바로 넣어요(연도는 받지 않아요).</p>
-        @if (b.Missing.Count == 0) { <p class="bdy-empty">✓ 모두 생일이 있어요.</p> }
-        @foreach (var p in b.Missing)
-        {
-            <form method="post" asp-page-handler="Birthday" asp-route-slug="@slug" class="bdy-miss">
-                <input type="hidden" name="pid" value="@p.PersonId" />
-                <div class="who"><b>@p.Name</b>@if (p.ClassText is { } c) { <em>@c</em> }<small>@p.RoleLabel</small></div>
-                <select class="sel" name="month" aria-label="@(p.Name) 생일 월"><option value="">월</option>@for (var i = 1; i <= 12; i++) { <option value="@i">@(i)월</option> }</select>
-                <select class="sel" name="day" aria-label="@(p.Name) 생일 일"><option value="">일</option>@for (var i = 1; i <= 31; i++) { <option value="@i">@(i)일</option> }</select>
-                <button type="submit" class="btn p sm">저장</button>
-            </form>
-        }
+        @* 생일 없음(디자인 확정 2026-12-02): 빈 사람마다 카드 하나 — 월 · 일 고르고 저장(휴대폰 한 줄 · 넓은 화면 2열) *@
+        <div class="ds nm">
+            <p class="nm-hint">생일이 빈 사람이에요. 월 · 일을 골라 바로 넣어요(연도는 받지 않아요).</p>
+            @if (b.Missing.Count == 0) { <p class="nm-empty">✓ 모두 생일이 있어요.</p> }
+            <div class="nm-list">
+            @foreach (var p in b.Missing)
+            {
+                <form method="post" asp-page-handler="Birthday" asp-route-slug="@slug" class="nm-card">
+                    <input type="hidden" name="pid" value="@p.PersonId" />
+                    <div class="nm-who"><b>@p.Name</b>@if (p.ClassText is { } c) { <em>@c</em> }<small>@p.RoleLabel</small></div>
+                    <div class="nm-ctl">
+                        <select name="month" aria-label="@(p.Name) 생일 월"><option value="">월</option>@for (var i = 1; i <= 12; i++) { <option value="@i">@(i)월</option> }</select>
+                        <select name="day" aria-label="@(p.Name) 생일 일"><option value="">일</option>@for (var i = 1; i <= 31; i++) { <option value="@i">@(i)일</option> }</select>
+                        <button type="submit" class="ds-btn ds-btn--primary">저장</button>
+                    </div>
+                </form>
+            }
+            </div>
+        </div>
     }
     @if (Model.PickGift is { } pgft)
     {
