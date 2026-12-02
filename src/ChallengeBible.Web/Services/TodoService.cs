@@ -90,6 +90,8 @@ public sealed record TodoItem(string Kind, string Section, string Icon, string T
     public bool NoAccount { get; init; }
     /// <summary>조건 · 기한 설명(「생일 11/28 · 믿음반」).</summary>
     public string? Cond { get; init; }
+    /// <summary>쿠팡 상품 주소(있으면 「쿠팡에서 보기」, 7장 ①).</summary>
+    public string? CoupangUrl { get; init; }
 }
 
 /// <summary>세로 시간표 한 줄. Kind: d(한 일) · mark(지금 줄) · late · now · plan(예정).</summary>
@@ -207,7 +209,7 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
                 Detail = TodoCardFmt.Detail(g, newcomerVisits), Status = status, Rows = rows, DoneRows = d, TodoRows = t,
                 GiftId = g.Id, Tone = tone ?? "", Href = href, HrefLabel = hrefLabel, Why = why, ShareId = shareId, Steps = steps,
                 GiftKind = g.Kind, Step = CareFmt.StepOf(g.State), ItemName = g.ItemName, Price = g.State is GiftStates.Open or GiftStates.Expired ? g.MaxAmount : g.Price,
-                OpenUntil = g.OpenUntil, Expired = g.State == GiftStates.Expired, NoAccount = g.NoAccount, Cond = CareFmt.Cond(g, newcomerVisits),
+                OpenUntil = g.OpenUntil, Expired = g.State == GiftStates.Expired, NoAccount = g.NoAccount, Cond = CareFmt.Cond(g, newcomerVisits), CoupangUrl = g.CoupangUrl,
             };
         }
         if (See(TodoKinds.Gift))

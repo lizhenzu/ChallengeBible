@@ -129,7 +129,7 @@ public partial class LeaveTests : IClassFixture<WebApplicationFactory<Program>>
         await Requested();
         var kadmin = await Login("kadmin@example.com");
         var todo = WebUtility.HtmlDecode(await kadmin.GetStringAsync("/kids/todo"));
-        Assert.Contains("<span class=\"cf-who\">홍길동(", todo);
+        Assert.Contains("<span class=\"gcard-who\">홍길동(", todo);
         Assert.Contains("탈퇴 신청 · ", todo);
         Assert.Contains("탈퇴 승인(모두 지우기)", todo);
         var sa = await Login("superadmin@example.com");
