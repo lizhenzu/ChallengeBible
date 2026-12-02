@@ -196,9 +196,21 @@
         cf.querySelector('[data-cf-yes]').addEventListener('click', () => { f.querySelectorAll('[data-pick]').forEach(x => x.removeAttribute('name')); hid.name = 'item'; f.submit(); });
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cf.hidden) { cf.hidden = true; hid.value = ''; } });
     })();
-    // 복사 버튼(선물 처리와 같다): 누르면 "복사했어요"
+    // 복사 버튼: 누르면 「복사했어요」(2초 뒤 원래 글자). 클립보드 권한이 막힌 폰(홈 화면 앱 등)은 숨은 입력칸 복사로 한 번 더 시도하고,
+    // 그래도 안 되면 링크 칸을 골라 두고 「길게 눌러 복사하세요」(2026-12-02 사용자: 복사 눌러도 반응이 없음)
+    const copyText = async (t) => {
+        try { await navigator.clipboard.writeText(t); return true; } catch { }
+        try {
+            const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', '');
+            ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+            document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+            const ok = document.execCommand('copy'); ta.remove(); return ok;
+        } catch { return false; }
+    };
     document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '복사했어요'; b.classList.add('go-done'); }
-        catch { prompt('복사해 주세요', b.dataset.copy); }
+        const label = b.dataset.label ?? (b.dataset.label = b.textContent);
+        if (await copyText(b.dataset.copy)) { b.textContent = '복사했어요'; b.classList.add('go-done'); }
+        else { b.closest('[data-go-modal]')?.querySelector('input')?.select(); b.textContent = '길게 눌러 복사하세요'; }
+        clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = label; b.classList.remove('go-done'); }, 2500);
     }));
 </script>
