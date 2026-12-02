@@ -22,26 +22,38 @@
 <link rel="stylesheet" href="~/css/care.css" asp-append-version="true" />
 <partial name="_GenTop" model="(Model.Tenant, Model.Title)" />   @* 2026-11-21 사용자(확정 시안 생일메뉴): 일반 ☰ 메뉴판 그대로 *@
 <main class="admin gut w760 bdy"><div class="wrap">
-    <h1 class="bdy-h">생일자 보기 @if (Model.Staff) { <small>명부 @(b.People)명 · 생일 있음 @(b.All.Count)명</small> }</h1>
-    @if (Model.Msg is { } msg) { <p class="bdy-toast" role="status">✓ @msg</p> }
-
-    <nav class="bdy-tabs" aria-label="생일 보기">
-        <a href="@U(IndexModel.Up)" aria-current="@(Model.Current == IndexModel.Up ? "page" : "false")">다가오는</a>
-        <a href="@U(IndexModel.MonthTab)" aria-current="@(Model.Current == IndexModel.MonthTab ? "page" : "false")">월별</a>
-        <a href="@U(IndexModel.YearTab)" aria-current="@(Model.Current == IndexModel.YearTab ? "page" : "false")">연간</a>
-        @if (Model.Staff) { <a href="@U(IndexModel.None)" aria-current="@(Model.Current == IndexModel.None ? "page" : "false")">생일 없음 <b class="num">@b.Missing.Count</b></a> }
-    </nav>
+    @* 위쪽 틀(다가오는 탭 최종 시안, 2026-12-02): 민트 히어로 · 탭 칩 · (다가오는) 기간 칩. 값은 theme.css(.ds) · care.css *@
+    @{
+        var thisWeekEnd = 6 - (int)b.Today.DayOfWeek;
+        var thisWeek = b.All.Count(r => r.DaysLeft <= thisWeekEnd);
+    }
+    <div class="ds bd-top">
+        <div class="cf-hero">
+            <div><h1>생일자 보기</h1>@if (Model.Staff) { <p>명부 @(b.People)명 · 생일 있음 @(b.All.Count)명</p> }</div>
+            <div class="cf-hs"><b>@thisWeek</b><span>명 이번 주</span></div>
+        </div>
+        @if (Model.Msg is { } msg) { <p class="cf-msg" role="status">@msg</p> }
+        <nav class="bd-chips" aria-label="생일 보기">
+            <a class="ds-chip@(Model.Current == IndexModel.Up ? " is-selected" : "")" href="@U(IndexModel.Up)" aria-current="@(Model.Current == IndexModel.Up ? "page" : "false")">다가오는</a>
+            <a class="ds-chip@(Model.Current == IndexModel.MonthTab ? " is-selected" : "")" href="@U(IndexModel.MonthTab)" aria-current="@(Model.Current == IndexModel.MonthTab ? "page" : "false")">월별</a>
+            <a class="ds-chip@(Model.Current == IndexModel.YearTab ? " is-selected" : "")" href="@U(IndexModel.YearTab)" aria-current="@(Model.Current == IndexModel.YearTab ? "page" : "false")">연간</a>
+            @if (Model.Staff) { <a class="ds-chip@(Model.Current == IndexModel.None ? " is-selected" : "")" href="@U(IndexModel.None)" aria-current="@(Model.Current == IndexModel.None ? "page" : "false")">생일 없음 <b class="bd-n">@b.Missing.Count</b></a> }
+        </nav>
+        @if (Model.Current == IndexModel.Up)
+        {
+            <div class="bd-chips bd-days">
+                @foreach (var d in BirthdayListService.DayChoices) { <a class="ds-chip@(d == Model.Days ? " is-selected" : "")" href="@U(IndexModel.Up, days: d)" aria-current="@(d == Model.Days ? "page" : "false")">@(d)일</a> }
+            </div>
+        }
+    </div>
 
     @if (Model.Current == IndexModel.Up)
     {
         var list = BirthdayListService.Upcoming(b, Model.Days);
-        <div class="bdy-chips">
-            @foreach (var d in BirthdayListService.DayChoices) { <a href="@U(IndexModel.Up, days: d)" aria-current="@(d == Model.Days ? "page" : "false")">@(d)일</a> }
-        </div>
         var weekEnd = 6 - (int)b.Today.DayOfWeek;   // 이번 주 = 오늘부터 토요일까지
         var groups = new (string Title, Func<BirthdayRow, bool> In)[]
         {
-            ("🎂 오늘", r => r.DaysLeft == 0),
+            ("오늘", r => r.DaysLeft == 0),
             ("이번 주", r => r.DaysLeft > 0 && r.DaysLeft <= weekEnd),
             ($"{Model.Days}일 안", r => r.DaysLeft > Math.Max(weekEnd, 0)),
         };
@@ -50,10 +62,10 @@
         {
             var rows = list.Where(isIn).ToList();
             if (rows.Count == 0) { continue; }
-            <div class="bdy-sec"><b>@title</b><span>@(title.StartsWith("🎂") ? b.Today.ToString("M월 d일", ko) + " · " : "")@(rows.Count)명</span></div>
+            <div class="ds bd-sec"><b>@title</b>@if (title == "오늘") { <small>@(b.Today.Month)월 @(b.Today.Day)일</small> }<span>@(rows.Count)명</span></div>
             <ul class="gcard-list ds">@foreach (var r in rows) { <partial name="_BirthdayCard" model="(r, false, Model)" /> }</ul>
         }
-        @if (Model.Tenant.IsAdmin) { <a class="bdy-go" href="/@slug/admin/gifts">선물 사기 · 전하기는 선물 처리 →</a> }
+        @if (Model.Tenant.IsAdmin) { <a class="ds bd-go" href="/@slug/admin/gifts">선물 사기 · 전하기는 선물 처리(구매) ›</a> }
     }
     else if (Model.Current == IndexModel.MonthTab)
     {

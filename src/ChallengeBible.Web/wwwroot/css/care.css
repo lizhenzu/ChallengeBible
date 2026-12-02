@@ -172,3 +172,19 @@
 .gcard-kv dd { margin: 0; overflow-wrap: anywhere; }
 .gcard-bd .cf-cond { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.5; }   /* 조건 글이 길면(출석 · 담임 등) 줄을 바꿔 다 보인다 */
 .gcard-bd .cf-acts .cf-b.k { flex: 1 1 auto; }   /* 노란 버튼 하나는 줄을 넓게 */
+
+/* 생일자 보기 위쪽 틀(다가오는 탭 최종 시안, 2026-12-02): 히어로 · 탭 칩 · 기간 칩 · 구간 제목 · 아래 링크 */
+.bd-top { background: none; margin-top: 8px; }
+.bd-top .cf-hero { margin-top: 4px; }
+.bd-top .cf-msg { margin-top: 10px; }
+.bd-chips { display: flex; gap: 6px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; }
+.bd-chips::-webkit-scrollbar { display: none; }
+.bd-chips .ds-chip { min-height: 44px; flex: 0 0 auto; padding: 0 18px; }
+.bd-days { margin-top: 8px; }
+.bd-n { margin-left: 4px; font-family: var(--mono); font-size: var(--fs-cap); color: var(--err); }
+.ds-chip.is-selected .bd-n { color: var(--card); }
+.bd-sec { display: flex; align-items: baseline; gap: 8px; margin: 22px 0 10px; background: none; font-size: var(--fs-label); font-weight: 700; color: var(--sub); }
+.bd-sec small { font-size: var(--fs-cap); font-weight: 600; color: var(--mut); }
+.bd-sec span { margin-left: auto; font-family: var(--mono); font-size: var(--fs-mono); color: var(--ptd); }
+.bd-go { display: flex; align-items: center; min-height: 44px; margin-top: 14px; background: none; font-size: var(--fs-label); font-weight: 600; color: var(--sub); }
+.bd-sec + .gcard-list { margin-top: 0; }
