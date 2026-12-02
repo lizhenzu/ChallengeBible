@@ -200,6 +200,8 @@ public partial class BirthdayListTests : IClassFixture<WebApplicationFactory<Pro
         Assert.Contains("선생님이 대신 고르기", text);
         Assert.DoesNotContain("링크 복사", text);   // 카드에는 노란 버튼 하나(2026-12-02 사용자), 복사는 팝업에서
         Assert.Contains("카톡으로 선물선택링크보내기", text);
+        Assert.Contains("진행 보기", text);   // 통합 카드 타임라인(접힘): 선물 대상이 된 때부터 보인다(2026-12-02)
+        Assert.Contains("대상이 됐어요", text);
         Assert.DoesNotContain("선물 안 주기", text);   // [선물 안 주기] · [새 링크] · [다시 주기]는 없앴다
         Assert.DoesNotContain("새 링크", text);
         Assert.DoesNotContain("건너뛰기", text);

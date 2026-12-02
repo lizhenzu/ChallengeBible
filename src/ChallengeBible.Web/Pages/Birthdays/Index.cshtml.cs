@@ -141,7 +141,7 @@ public class IndexModel(BirthdayListService birthdays, BirthdayGiftService gifts
         {
             Headline = r.Name, Sub = null, GiftKind = GiftKinds.Birthday, Step = g is null ? null : step, ItemName = g?.ItemName,
             Price = g is null ? 0 : g.State is GiftStates.Open or GiftStates.Expired ? g.MaxAmount : g.ItemPrice ?? 0, OpenUntil = g?.OpenUntil, Expired = g?.State == GiftStates.Expired,
-            NoAccount = !r.Linked, Cond = cond, CoupangUrl = g?.CoupangUrl, GiftId = g?.Id,
+            NoAccount = !r.Linked, Cond = cond, CoupangUrl = g?.CoupangUrl, GiftId = g?.Id, Steps = g?.Steps ?? [],
         };
         var ctx = new CareCtx("birthday", Slug, step, anchor, Doing: doing, Pill: pill, PillLate: pillLate, Tone: tone, State: g?.State ?? "")
         {
