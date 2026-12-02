@@ -243,7 +243,7 @@ public partial class TodoTests : IClassFixture<WebApplicationFactory<Program>>
         var care = await boo.GetStringAsync("/css/care.css");
         Assert.DoesNotMatch("#[0-9A-Fa-f]{3,8}\\b|rgba?\\(", care);
         Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(care, "box-shadow: var\\(--sh-(btn|modal)\\)").Count);
-        Assert.Contains(".gcard { position: relative; overflow: hidden; border: 1px solid var(--mut); border-radius: 0;", care);   // 통합 카드: 회색 테두리 · 모서리 0
+        Assert.Contains(".gcard { position: relative; overflow: hidden; border: 1px solid var(--mut); border-radius: 5px;", care);   // 통합 카드: 회색 테두리 · 모서리 5px
         Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(care, "\\.cf-(b\\.k|m-kk) \\{[^}]*background: var\\(--kk\\)").Count);   // 카톡 버튼(카드 · 팝업)에만
         Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(care, "var\\(--kk\\)").Count);
         var theme = await boo.GetStringAsync("/css/theme.css");

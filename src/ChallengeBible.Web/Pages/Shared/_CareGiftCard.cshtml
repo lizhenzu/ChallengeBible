@@ -31,11 +31,14 @@
 <li class="gcard @tone@(cx.Hit ? " hit" : cx.Dim ? " dim" : "")" id="@(cx.Anchor ?? $"t{Model.No}")" @(i.ShareId is long sid ? Html.Raw($"data-td-share=\"{sid}\"") : null)>
     <div class="gcard-hd"><span class="gcard-who">@if (gift) {<span class="cf-k@(badge.Cls.Length > 0 ? " " + badge.Cls : "")">@badge.Text@if (badge.Paren is { } bp) {<i>@bp</i>}</span>}@if (cx.DetailHref is { } dh) { <a href="@dh">@(i.Headline ?? i.Title)</a> } else { @(i.Headline ?? i.Title) }</span>@if (cx.HeaderRight is { } hr) { <span class="gcard-cost">@hr</span> } else if (gift && i.Price > 0) { <span class="gcard-cost">@i.Price.ToString("N0")원</span> }</div>
     <div class="gcard-bd">
+        @* 늦은 건(기한 지남 · 마감 · 오래 안 삼)은 헤더 색 대신 오른쪽 위 빨간 뱃지로 알린다(2026-12-02 확정) *@
+        @if (pill is { Late: true } lp) { <span class="gcard-rb">@lp.Text</span> }
+        else if (tone == "late") { <span class="gcard-rb">지연</span> }
         @if (cx.Hit) { <span class="cf-flag">여기로 왔어요</span> }
         @if (!string.IsNullOrEmpty(doing)) { <div class="cf-meta"><span class="cf-gn@(i.Step == GiftOrderService.Pick ? " pending" : "")">@doing</span></div> }
         @if (!string.IsNullOrEmpty(cond) || pill is not null)
         {
-            <div class="cf-ln"><span class="cf-cond">@cond@if (cx.Attend is { } at) { <text> · </text><span class="@(cx.AttendWarn ? "warn" : "")">@at</span> }</span>@if (pill is { } pl) { <span class="cf-st@(pl.Late ? " late" : "")">@pl.Text</span> }</div>
+            <div class="cf-ln"><span class="cf-cond">@cond@if (cx.Attend is { } at) { <text> · </text><span class="@(cx.AttendWarn ? "warn" : "")">@at</span> }</span>@if (pill is { Late: false } pl) { <span class="cf-st">@pl.Text</span> }</div>
         }
         @if (tl.Count > 0)
         {
