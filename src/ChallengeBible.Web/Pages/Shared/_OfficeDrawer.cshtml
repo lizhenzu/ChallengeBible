@@ -1,4 +1,4 @@
-@model (ChallengeBible.Web.Tenancy.TenantContext Tenant, string? Photo)
+﻿@model (ChallengeBible.Web.Tenancy.TenantContext Tenant, string? Photo)
 @using ChallengeBible.Web.Auth
 @inject ChallengeBible.Web.Services.PhotoService Photos
 @using ChallengeBible.Web.Services
@@ -40,10 +40,11 @@
 
             <h2 class="tdr2-g">행정업무</h2>
             @if (t.IsStaff || t.IsAdmin) { @DrawerUi.Line($"/{s}/todo", "todo", "오늘 할 일", Cur($"/{s}/todo")) }
+            @DrawerUi.Line($"/{s}/birthdays", "cake", "생일자 보기", Cur($"/{s}/birthdays"))
+            @if (t.IsAdmin) { @DrawerUi.Line($"/{s}/admin/gifts", "gift", "선물 처리(구매)", Cur($"/{s}/admin/gifts"), badge: DrawerUi.Admin) }   @* 용어 2026-12-02: 생일자 보기 · 선물 처리(구매) *@
             @if (t.IsStaff) { @DrawerUi.Line($"/{s}/attendance", "att", "출석", Cur($"/{s}/attendance")) }
             @if (ChallengeBible.Web.Pages.ClassBook.IndexModel.CanUse(t)) { @DrawerUi.Line($"/{s}/classbook", "book", "교적부", Cur($"/{s}/classbook")) }
             @if (ChallengeBible.Web.Pages.People.IndexModel.CanUse(t)) { @DrawerUi.Line($"/{s}/people", "search", "인명 검색", Cur($"/{s}/people")) }
-            @DrawerUi.Line($"/{s}/birthdays", "cake", "생일자 관리", Cur($"/{s}/birthdays"))
             @if (t.IsAdmin || teacher) { @DrawerUi.Line($"/{s}/admin/members", "people", "명부 관리", Cur($"/{s}/admin/members")) }
 
             <h2 class="tdr2-g">바로가기</h2>

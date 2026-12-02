@@ -1,4 +1,4 @@
-using ChallengeBible.Domain.Time;
+﻿using ChallengeBible.Domain.Time;
 using ChallengeBible.Infrastructure.Data;
 using ChallengeBible.Web.Auth;
 using ChallengeBible.Web.Services;
@@ -13,7 +13,7 @@ public sealed record OfficeItem(string No, string Href, string Label, string Des
 
 /// <summary>
 /// `/{slug}/office` 행정업무 메인(2026-11-25 사용자 시안 「행정업무 HTML」): 도전!!! 성경말씀과 따로, 교사 · 관리자가 쓰는 일
-/// (오늘 할 일 · 출석 · 교적부 · 인명 검색 · 생일자 관리 · 명부 관리)을 한곳에. 이 사람이 볼 수 있는 것만 보인다. 모든 부서가 같다.
+/// (오늘 할 일 · 생일자 보기 · 선물 처리(구매) · 출석 · 교적부 · 인명 검색 · 명부 관리)을 한곳에. 이 사람이 볼 수 있는 것만 보인다. 모든 부서가 같다.
 /// </summary>
 public class IndexModel(TenantContext tenant, TodoService todo, MemberAdminService members, TimeProvider time) : PageModel, ITitled
 {
@@ -45,9 +45,10 @@ public class IndexModel(TenantContext tenant, TodoService todo, MemberAdminServi
 
         var list = new List<(string Href, string Label, string Desc, string C, string S, string I, string? Badge)>();
 
-        // 순서(2026-11-27 새 퍼블리시본): 오늘 할 일 · 생일자 관리 · 출석 관리 · 주보 관리 · 교적부 · 인명 검색 · 명부 관리
+        // 순서(2026-12-02 사용자): 오늘 할 일 · 생일자 보기 · 선물 처리(구매, 부서 관리자만) · 출석 관리 · 주보 관리 · 교적부 · 인명 검색 · 명부 관리
         if (HasTodo) list.Add(($"/{s}/todo", "오늘 할 일", "", "#1f9d55", "#e8f6ee", "", TodoCount > 0 ? $"{TodoCount}건" : null));
-        list.Add(($"/{s}/birthdays", "생일자 관리", "", "#7b57d6", "#f0ebfc", "", null));
+        list.Add(($"/{s}/birthdays", "생일자 보기", "", "#7b57d6", "#f0ebfc", "", null));
+        if (tenant.IsAdmin) list.Add(($"/{s}/admin/gifts", "선물 처리(구매)", "", "#7a9a14", "#f2f7dc", "", null));
         if (tenant.IsStaff) list.Add(($"/{s}/attendance", "출석 관리", "", "#2f6fe4", "#eaf1fd", "", null));
         if (tenant.IsStaff) list.Add(($"/{s}/bulletin", "주보 관리", "", "#c78a00", "#fcf4de", "", null));
         if (ClassBook.IndexModel.CanUse(tenant)) list.Add(($"/{s}/classbook", "교적부", "", "#ea6a1c", "#fdf0e6", "", null));

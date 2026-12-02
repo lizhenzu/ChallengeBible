@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Text.RegularExpressions;
 using ChallengeBible.Infrastructure.Data;
 using ChallengeBible.Infrastructure.Tenancy;
@@ -57,12 +57,13 @@ public partial class OfficeTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task 관리자는_일곱_가지가_번호_순서로_보이고_도전_성경말씀_링크가_있다()
+    public async Task 관리자는_여덟_가지가_번호_순서로_보이고_도전_성경말씀_링크가_있다()
     {
         var html = await (await Login("admin")).GetStringAsync("/kids/office");
         Assert.Contains("<h1>행정업무</h1>", html);
-        foreach (var (no, label) in new[] { ("01", "오늘 할 일"), ("02", "생일자 관리"), ("03", "출석 관리"), ("04", "주보 관리"), ("05", "교적부"), ("06", "인명 검색"), ("07", "명부 관리") })
+        foreach (var (no, label) in new[] { ("01", "오늘 할 일"), ("02", "생일자 보기"), ("03", "선물 처리(구매)"), ("04", "출석 관리"), ("05", "주보 관리"), ("06", "교적부"), ("07", "인명 검색"), ("08", "명부 관리") })   // 용어 2026-12-02: 생일자 보기 · 선물 처리(구매)
             Assert.Contains($"<span class=\"of-no\">{no}</span>{label}", html);
+        Assert.Contains("href=\"/kids/admin/gifts\"", html);
         Assert.Contains("href=\"/kids/bulletin\"", html);
         Assert.Contains("href=\"/kids/todo\"", html);
         Assert.Contains("href=\"/kids/admin/members\"", html);
