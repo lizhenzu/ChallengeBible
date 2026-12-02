@@ -98,7 +98,7 @@ public partial class BirthdayListTests : IClassFixture<WebApplicationFactory<Pro
         var html = await t.GetStringAsync("/kids/birthdays");
         var text = Text(html);
         Assert.Contains("aria-current=\"page\">30일", html);   // 기본 30일
-        Assert.Contains("🎂 오늘", text);
+        Assert.Contains("오늘", text);   // 구간 제목(이모지 없음, 2026-12-02 최종 시안)
         Assert.True(text.IndexOf("김하늘", StringComparison.Ordinal) < text.IndexOf("이바다", StringComparison.Ordinal));
         Assert.True(text.IndexOf("이바다", StringComparison.Ordinal) < text.IndexOf("가나다", StringComparison.Ordinal));   // 같은 D-2 — 내 반 먼저
         Assert.Contains("내 반", text);
@@ -185,6 +185,7 @@ public partial class BirthdayListTests : IClassFixture<WebApplicationFactory<Pro
         var t = await Login("teacher@example.com");
         var html = await t.GetStringAsync("/kids/birthdays");
         if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is not null) await ScreenDump.Write(html, "bday-staff-dump");   // 화면 저장(시안과 나란히 보기)
+        if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is not null) await ScreenDump.Write(await t.GetStringAsync("/kids/birthdays?Tab=month"), "bday-month-dump");
         var text = Text(html);
         Assert.Contains("010-1111-2222", text);   // 전화
         Assert.Contains("박선생 선생님", text);      // 담임(이바다 1반)
