@@ -26,6 +26,9 @@
 - 유년부 365축복기도 화면: https://www.jamsilkids.com/Prayer365?view=user
 - 유년부 소스(Git): https://github.com/lizhenzu/YuYunBu.git
 
+## 확인 대기(빌드 · 시험 못 돌린 변경) — 다른 개발 때 같이 돌리고, 통과하면 이 줄을 지운다
+- 2026-12-03 「오늘 할 일에서 출석 종류 정리」(커밋 c415c93: `TodoService.cs` 의 `TodoKinds.Attendance` 삭제 · `TodoRules.cshtml` 설명 · 03 문서 R-312). 이 환경에 닷넷이 없어 **빌드와 `TodoTests` 시험을 아직 못 돌렸다**. 다음에 닷넷이 있는 환경에서 작업할 때 먼저 `dotnet build` · `dotnet test --filter Todo` 를 돌려 달라(실패하면 이 변경부터 본다). 남은 이야기: `DeptTodoStatus` 의 「출석 n/m반」은 뺄지 사용자와 정하는 중.
+
 ## 기술
 - ASP.NET Core (.NET 9), EF Core, SQL Server 2019 이상, PWA
 - 호스팅: SmarterASP(site4now) 새 사이트 + 새 DB(2019 이상)
