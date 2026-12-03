@@ -9,12 +9,12 @@ namespace ChallengeBible.Web.Services;
 /// <summary>할 일 종류(ADR 0100). "누가 보나" 규칙의 줄 단위.</summary>
 public static class TodoKinds
 {
-    public const string Gift = "gift", Notice = "notice", Birthday = "birthday", Newcomer = "newcomer", Approve = "approve", Attendance = "attendance";
-    public static readonly string[] All = [Gift, Notice, Birthday, Newcomer, Approve, Attendance];
+    public const string Gift = "gift", Notice = "notice", Birthday = "birthday", Newcomer = "newcomer", Approve = "approve";   // 출석 할 일은 없다(2026-11-28 · 2026-12-03 사용자)
+    public static readonly string[] All = [Gift, Notice, Birthday, Newcomer, Approve];
     public static string Label(string k) => k switch
     {
         Gift => "선물 사기 · 전하기", Notice => "선물 대상 알림 · 링크", Birthday => "생일 링크 보내기",
-        Newcomer => "데려온 사람 정하기", Approve => "승인 · 진급", Attendance => "출석(주일)", _ => k,
+        Newcomer => "데려온 사람 정하기", Approve => "승인 · 진급", _ => k,
     };
 }
 
@@ -37,7 +37,6 @@ public static class TodoRoles
         TodoKinds.Notice => [Admin, Officer, Director, Gift, Homeroom],
         TodoKinds.Birthday => [Homeroom],
         TodoKinds.Approve => [Admin],
-        TodoKinds.Attendance => [Admin, Homeroom],
         _ => [],
     };
 }
@@ -109,8 +108,8 @@ public static class TodoTabs
 
 public sealed record TodoBoard(string Name, IReadOnlyList<TodoItem> Items, DateOnly? SnoozedUntil)
 {
-    /// <summary>화면에 보이는 할 일(출석은 빼고, 2026-11-28 사용자).</summary>
-    public IReadOnlyList<TodoItem> Shown => Items.Where(i => i.Section != "attendance").ToList();
+    /// <summary>화면에 보이는 할 일(출석 할 일은 만들지 않는다, 2026-11-28 사용자).</summary>
+    public IReadOnlyList<TodoItem> Shown => Items;
 }
 
 public enum TodoError { None, NotFound, NotYours, BadState }
@@ -323,7 +322,7 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
                 });
             }
         }
-        return new(name, items.OrderByDescending(i => i.Tone == "late").ThenBy(i => Array.IndexOf(new[] { "gift", "approve", "attendance", "birthday" }, i.Section)).ToList(),
+        return new(name, items.OrderByDescending(i => i.Tone == "late").ThenBy(i => Array.IndexOf(new[] { "gift", "approve", "birthday" }, i.Section)).ToList(),
             snooze is { } s && s > today ? s : null);
     }
 
@@ -391,6 +390,5 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
     {
         if (tenant.IsLobby) return false;
         var board = await BoardAsync(ct);
-        return board.Shown.Count > 0 && board.SnoozedUntil is null;   // 출석 할 일은 화면에 없어서 세지 않는다(2026-11-28)
-    }
+        return board.Shown.Count > 0 && board.SnoozedUntil is null;    }
 }
