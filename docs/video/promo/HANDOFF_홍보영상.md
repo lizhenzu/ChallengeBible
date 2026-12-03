@@ -49,3 +49,23 @@
 2. `tools/build_*.js`로 PPT(컷 + 발표자 노트) → `SendUserFile`로 전달
 3. 확정 후 `tools/render.js`(30fps 전체 프레임) → `ffmpeg -framerate 30 -i %05d.jpg -c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart out.mp4`
 - 환경: `apt-get install fonts-noto-cjk`(PDF 변환용), 닷넷은 `docs/video/tools/HANDOFF.md` 5장 참고. PPT · mp4 같은 큰 파일은 저장소에 올리지 않고 채팅으로 전달.
+
+## 6. 나레이션 영상 1차본(2026-12-03) — 인수 인계
+### 상태
+- 학부모용 전체 영상(14장면) + 나레이션 38문장을 합친 **1차본 mp4 를 사용자에게 전달함**(2분 13초, 1920×1080, 30fps, 무음 BGM 없음). mp4 · mp3 는 저장소에 없음(용량). 사용자 PC 의 `out_promo.zip`(Typecast 결과 38개 `mNN_k.mp3`)이 원본.
+- **사용자 확인 답을 아직 못 받음**: ① 「삼백육십오 축복기도」 · 「하루 오 분」 발음 ② 화면과 문장이 어긋난 곳 ③ 1.2배 속도 적당한지 ④ 배경음악 파일 유무. 사용자가 「몇 초쯤, 어느 장면」으로 알려 주면 그 장면만 고친다.
+### 속도 결정
+- 음성은 Typecast `--tempo 0.9` 로 잘못 만들어짐(사용자 실수 인정). **다시 만들지 않는다.** 1.0 기준 1.2배가 목표 → ffmpeg `atempo = 1.2/0.9 = 1.3333`. 느리거나 빠르면 `mux_audio.py` 의 `SP` 만 바꿔 다시 합성(Typecast 크레딧 안 씀).
+### 만드는 법(`narrated/`)
+1. `plan.py` — `dur.json`(문장 길이)과 `starts`(원본 장면 시작: 0,6,11,16,21,24,27.4,33.4,39.7,46,52.3,58.6,64.6,70.6,83.1)로 장면별 새 길이 계산 → `plan.json`(segs: 원본 구간 src0~src1 → 출력 구간 out0~out1, play=애니메이션이 도는 길이(최대 1.6배 늘림, 남는 구간은 마지막 화면 정지), sent: 문장별 시작 시각). 앞 0.5초 · 문장 사이 0.3초 · 뒤 0.7초 여유.
+2. `render2.js <abs index.html> <outDir> plan.json <시작프레임> <끝프레임>` — 시간 변환 후 프레임 캡처. 4개 프로세스로 나눠 돌리면 약 2분(총 3993프레임). `NODE_PATH=/opt/node-tools/node_modules:<npm폴더>`.
+3. `mux_audio.py` → `narr.m4a`.
+4. `ffmpeg -framerate 30 -i vf/%05d.jpg -i narr.m4a -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a copy -shortest -movflags +faststart out.mp4`
+- 입력 HTML 은 `docs/video/promo/full/index.html`(`assemble_full.py` 결과, 83.1초 14장면). 폰트 `PretendardVariable.woff2` · `gsap.min.js` · `pp_*.png` 를 HTML 옆에 둔다(폰트 · gsap 은 저장소에 없음, npm 에서 받음).
+### 주의(함정)
+- `page.evaluate(t => master.seek(t,false))` 처럼 화살표 함수가 timeline 을 돌려주면 Playwright 가 직렬화하다 멈춘다 → 반드시 `{ master.seek(...); }` 중괄호로.
+- 장면 안 세부 동기화(문장 ↔ 화면 단계)는 장면 전체 균일 늘림이라 대략적. 특히 S4(4가지 도전, 2배), S5, S9, S10, S12(엔딩 20초)는 어긋날 수 있음 → 필요하면 장면 함수 안 시각을 문장 시작에 맞게 조정.
+### 남은 일
+1. 위 확인 답 받기 → 어긋난 장면 보정 → 2차본.
+2. 배경음악 받으면 `amix`(−18 dB 안팎) + 끝 `afade`.
+3. QR 주소, 철학 5장(P5) 옛 문구(공동체 · 사명), 아이용(1-B) 영상, 표어 CLAUDE.md · 용어집 반영(사용자 합의 후), 큰 제목 「도전!!!」 3색 vs 흰색(질문만 해 둠).
