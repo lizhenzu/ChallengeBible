@@ -44,4 +44,5 @@ for i,((n,e),c) in enumerate(zip(gens,cols)):
     H+=f'<div class="abs" style="left:{x-d/2}px;top:{866-d/2}px;width:{d}px;height:{d}px;border-radius:50%;border:4px solid {c};overflow:hidden;background:#E6FAF0">{av(e,d-8)}</div><div class="gn" style="left:{x}px;top:{866+d/2+3}px;font-size:19px">{n}</div>'
 H+='''<div class="abs" style="left:0;right:0;top:948px;text-align:center;font-size:72px;font-weight:900;letter-spacing:-0.04em;line-height:1.1;text-shadow:0 0 30px rgba(61,242,166,.3)">하나의 <span class="neon">말씀</span> · 하나의 <span class="neon">팀</span> · 하나의 <span class="neon">도전</span></div>
 <div class="abs" style="left:0;right:0;top:1036px;text-align:center;font-size:24px;font-weight:800;letter-spacing:.32em;color:#8FD9B6">ONE WORD · ONE TEAM · ONE CHALLENGE</div></body></html>'''
+H=H.replace('도전!!!','도전<span class="ex"><i></i><i></i><i></i></span>')  # EX3: 느낌표 3색
 open('poster_G.html','w',encoding='utf-8').write(H)
