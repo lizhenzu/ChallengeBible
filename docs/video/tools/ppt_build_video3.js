@@ -51,10 +51,10 @@ const phone = (s, id, boxes) => {
     s.addShape(pres.ShapeType.roundRect, { x: x2, y: y2, w: r - x2, h: bt - y2, rectRadius: 0.04, fill: { color: 'FFFFFF', transparency: 100 }, line: { color: OR, width: 3 }, objectName: `강조 ${i + 1}` });
   });
 };
-const TNAMES = ['팀 만들기', '팀원 초대하기', '초대 받고 들어가기', '팀보기', '친구팀'];
-const TSHORT = ['팀 만들기', '팀원 초대', '초대 받기', '팀보기', '친구팀'];
-const SUBS = { 1: '이름을 짓고 가족팀 · 친구팀을 만들어요', 2: '같이할 사람을 찾아 초대해요', 3: '초대를 받거나 신청해서 들어가요', 4: '우리 팀의 모습을 보고 서로 응원해요', 5: '친구 한 명과 둘이서 함께해요' };
-const DESC = [['팀 만들기', '가족팀 · 친구팀 만들기'], ['팀원 초대하기', '이름으로 찾아 초대하기'], ['초대 받고 들어가기', '참여하기 · 합류 신청'], ['팀보기', '기록 · 응원 · 다른 팀'], ['친구팀', '학생 둘이서 함께하기']];
+const TNAMES = ['팀 만들기', '팀원 초대하기', '초대 받고 들어가기', '가족팀 화면', '친구팀'];
+const TSHORT = ['팀 만들기', '팀원 초대', '초대 받기', '가족팀 화면', '친구팀'];
+const SUBS = { 1: '이름을 짓고 가족팀 · 친구팀을 만들어요', 2: '같이할 사람을 찾아 초대해요', 3: '초대를 받거나 신청해서 들어가요', 4: '우리 팀의 모습을 보고 순위도 구경해요', 5: '친구 한 명과 둘이서 함께해요' };
+const DESC = [['팀 만들기', '가족팀 · 친구팀 만들기'], ['팀원 초대하기', '이름으로 찾아 초대하기'], ['초대 받고 들어가기', '수락 · 합류 신청'], ['가족팀 화면 보기', '구성원 · 순위 · 방장'], ['친구팀', '학생 둘이서 함께하기']];
 const note = (u, extra) => `장면 ${u.id}\n나레이션(문장 순서):\n${u.lines.map((l, i) => `${i + 1}) ${l}`).join('\n')}\n${extra || ''}`;
 const LIGHT = 'Pretendard Light';
 const frame = (s) => {};  // 가장자리 얇은 액자 선은 쓰지 않음(2026-12-02 사용자)
@@ -73,7 +73,7 @@ U.forEach((u, i) => {
     narrBox(s, u, 0.7, 6.6, false);
     const H = 7.0, W = H * 520 / 1020; s.addImage({ path: `${process.env.OUT}/phone-home-1.png`, x: 7.9 + (5.43 - W) / 2, y: 0.25, w: W, h: H, altText: '앱 화면: 미션홈' });
     frame(s);
-    s.addNotes(note(u, '연출: 제목이 아래에서 올라오며 나타남. 음성에서는 「도전 성경미션」으로 읽음'));
+    s.addNotes(note(u, '연출: 제목이 아래에서 올라오며 나타남. 음성에서는 「도전!!!성경미션」으로 읽음(앞 단계에서 정식 이름으로 확정)'));
   } else if (k === 'toc') {
     const s = pres.addSlide({ masterName: 'CARDS' }); logo(s, false); tag(s, u, i);
     s.addText('"거룩한 습관 만들기" 프로그램에 오심을 환영해요.', { x: 0.7, y: 1.0, w: 9, h: 0.4, fontFace: FONT, fontSize: 16, color: GRAY, margin: 0, isTextBox: true });
@@ -114,7 +114,7 @@ U.forEach((u, i) => {
     const s = pres.addSlide({ masterName: 'CARDS' }); logo(s, false); tag(s, u, i);
     s.addText('팀에 들어가는 길', { x: 0.7, y: 1.0, w: 10, h: 0.9, fontFace: FONT, fontSize: 40, bold: true, color: INK, margin: 0, isTextBox: true });
     s.addText('두 가지 중 하나로 팀원이 돼요', { x: 0.7, y: 1.85, w: 11, h: 0.4, fontFace: FONT, fontSize: 16, color: GRAY, margin: 0, isTextBox: true });
-    const PATHS = [['길 1', '내가 새 팀 만들기', ['새 팀 만들기', '내가 방장', '팀원 초대하기', '상대가 수락하면 팀원']], ['길 2', '초대받거나 신청하기', ['초대받기 또는 팀 찾기', '「참여하기」 또는 「합류 신청」', '팀원이 수락하면 팀원']]];
+    const PATHS = [['길 1', '내가 새 팀 만들기', ['새 팀 만들기', '내가 방장', '팀원 초대하기', '상대가 수락하면 팀원']], ['길 2', '초대받거나 신청하기', ['초대받기 또는 팀 찾기', '「수락」 또는 「합류 신청」', '팀원이 수락하면 팀원']]];
     PATHS.forEach(([lab, ttl, st], q) => {
       const y = 2.55 + q * 2.05;
       s.addShape(pres.ShapeType.roundRect, { x: 0.7, y, w: 11.9, h: 1.85, rectRadius: 0.08, fill: { color: 'FFFFFF' }, line: { color: 'E8DDCB', width: 1 }, shadow: SHD(), objectName: `${lab} 카드` });

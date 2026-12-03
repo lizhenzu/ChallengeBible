@@ -100,6 +100,7 @@ public partial class VideoDump(WebApplicationFactory<Program> factory) : IClassF
 
         // ── 1. 팀 만들기 (철수: 팀 없음) ──
         var cs = await Login("cheolsu");
+        await VideoDumpIO.Save(cs, S + "/word-mission", "t00-미션홈");
         await VideoDumpIO.Save(cs, S + "/family-team", "t01-팀찾기");
         await VideoDumpIO.Save(cs, S + "/family-team?New=true", "t02-새가족팀", Val("fmt-in big", "철수네 가족"));
         await VideoDumpIO.Save(cs, S + "/family-team?Kind=friend", "t03-친구팀찾기");
@@ -112,42 +113,39 @@ public partial class VideoDump(WebApplicationFactory<Program> factory) : IClassF
         var htid = (await Mine("haneul")).TeamId;
         await VideoDumpIO.Save(ms, S + $"/family-team?Join={htid}", "t31-합류신청");
         Assert.Equal(FamilyError.None, await As("minji").RequestAsync(htid, FamilyRelation.Student));
-        await VideoDumpIO.Save(ms, S + "/family-join/sent", "t32-신청보냈어요");
-        await VideoDumpIO.Save(hs, S + "/family-team", "t33-합류신청알림");
+        await VideoDumpIO.Save(ms, S + "/family-team", "t32-신청대기");
+        await VideoDumpIO.Save(hs, S + "/family-team", "t33-합류신청받음");
 
         // 철수가 팀을 만든다
         Assert.Equal(FamilyError.None, await As("cheolsu").CreateAsync("철수네 가족", FamilyRelation.Student));
-        await VideoDumpIO.Save(cs, S + "/family-team", "t05-팀보기-처음");
+        await VideoDumpIO.Save(cs, S + "/family-team", "t05-가족팀-처음");
         await VideoDumpIO.Save(cs, S + "/family-team?Add=true", "t06-초대찾기");
-        await VideoDumpIO.Save(cs, S + "/family-team?Add=true&Q=영희", "t07-초대찾기-결과");
+        await VideoDumpIO.Save(cs, S + "/family-team?Add=true&Q=영희", "t07-초대찾기-결과", h => h.Replace("name=\"relation\" value=\"Student\" checked=\"checked\"", "name=\"relation\" value=\"Student\"").Replace("name=\"relation\" value=\"Mother\"", "name=\"relation\" value=\"Mother\" checked=\"checked\""));
         Assert.Equal(FamilyError.None, await As("cheolsu").InviteAsync(U("younghee"), FamilyRelation.Mother));
-        await VideoDumpIO.Save(cs, S + "/family-team/manage", "t08-구성원관리-보낸초대");
+        await VideoDumpIO.Save(cs, S + "/family-team", "t08-가족팀-보낸초대");
 
         // ── 2. 초대 받기 (영희) ──
         var ys = await Login("younghee");
-        await VideoDumpIO.Save(ys, S + "/word-mission", "t09-초대배너");
+        await VideoDumpIO.Save(ys, "/?home=1", "t09-홈-초대띠");
+        await VideoDumpIO.Save(ys, S + "/family-team", "t10-받은초대");
         var inv = (await As("younghee").StateAsync()).Invites[0].InviteId;
-        await VideoDumpIO.Save(ys, S + $"/family-invite/{inv}", "t10-초대화면");
-        var r = await Post(ys, S + $"/family-invite/{inv}", S + $"/family-invite/{inv}?handler=Accept", new() { ["relation"] = FamilyRelation.Mother });
-        await VideoDumpIO.Save(ys, S + $"/family-invite/{inv}", "t11-참여했어요");
+        var r = await Post(ys, S + "/family-team", S + "/family-team?handler=InviteAccept", new() { ["invite"] = inv.ToString(), ["relation"] = FamilyRelation.Mother });
+        var loc = r.Headers.Location?.OriginalString ?? S + "/family-team";
+        await VideoDumpIO.Save(ys, loc, "t11-들어갔어요");
 
-        // ── 3. 팀 화면 ──
+        await VideoDumpIO.Save(ys, S + "/family-team", "t18-영희-가족팀");
+        // ── 3. 가족팀 화면 ──
         Pts("cheolsu", 400); Pts("younghee", 300);
-        // 철수는 오늘 미션을 하나 한 사람으로(영희는 아직 안 함 → 응원하기)
-        using (var raw = InMemoryDb.Raw(_db)) { raw.MissionActivities.Add(new MissionActivity { TenantId = _kids.Id, UserName = U("cheolsu"), MissionDate = jan[4], MissionItem = "Word.Me", Points = 0, PerformedAt = DateTime.UtcNow }); raw.SaveChanges(); }
-        await VideoDumpIO.Save(cs, S + "/family-team", "t15-팀보기");
-        await VideoDumpIO.Save(cs, S + "/family-team/others", "t16-다른팀");
-        await VideoDumpIO.Save(cs, S + "/family-team/manage", "t17-구성원관리");
+        await VideoDumpIO.Save(cs, S + "/family-team", "t15-가족팀");
+        await VideoDumpIO.Save(cs, S + "/ranking?t=team", "t16-순위-가족팀");
 
-        // ── 5. 친구팀 ──
+        // ── 4. 친구팀 ──
         Assert.Equal(FamilyError.None, await As("seojun").CreateAsync("말씀 단짝", "", friend: true));
         var ss = await Login("seojun");
         await VideoDumpIO.Save(ss, S + "/family-team?Add=true&Q=지호", "t21-친구초대");
         Assert.Equal(FamilyError.None, await As("seojun").InviteAsync(U("jiho"), ""));
-        var jinv = (await As("jiho").StateAsync()).Invites[0].InviteId;
         var js = await Login("jiho");
-        await VideoDumpIO.Save(js, S + $"/family-invite/{jinv}", "t22-친구초대화면");
-        Assert.Equal(FamilyError.None, await As("jiho").AcceptInviteAsync(jinv, ""));
+        await VideoDumpIO.Save(js, S + "/family-team?Kind=friend", "t22-친구받은초대");
     }
 }
 
@@ -156,6 +154,7 @@ internal static class VideoDumpIO
     public static async Task Save(HttpClient c, string url, string name, Func<string, string>? tweak = null)
     {
         var res = await c.GetAsync(url);
+        for (var n = 0; n < 3 && (int)res.StatusCode is >= 300 and < 400 && res.Headers.Location is { } l; n++) res = await c.GetAsync(l.OriginalString);
         var html = await res.Content.ReadAsStringAsync();
         if (tweak is not null) html = tweak(html);
         var dir = Environment.GetEnvironmentVariable("CB_SCREENS_DIR")!;

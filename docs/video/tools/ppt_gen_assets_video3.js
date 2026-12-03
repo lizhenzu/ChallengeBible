@@ -2,33 +2,30 @@
 // 환경 변수: SC(화면 HTML 폴더) · WWW(wwwroot) · OUT(출력)
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const SC = process.env.SC, WWW = process.env.WWW, OUT = process.env.OUT; fs.mkdirSync(OUT, { recursive: true });
-const H = { t01: 't01-팀찾기', t02: 't02-새가족팀', t03: 't03-친구팀찾기', t04: 't04-새친구팀', t05: 't05-팀보기-처음', t06: 't06-초대찾기', t07: 't07-초대찾기-결과', t08: 't08-구성원관리-보낸초대', t09: 't09-초대배너', t10: 't10-초대화면', t11: 't11-참여했어요',
-  t15: 't15-팀보기', t16: 't16-다른팀', t17: 't17-구성원관리', t21: 't21-친구초대', t22: 't22-친구초대화면',
-  t30: 't30-찾기결과', t31: 't31-합류신청', t32: 't32-신청보냈어요', t33: 't33-합류신청알림' };
-// 선택자 규칙: 'css' · 'css@N'(N번째) · 'css^'(부모로 한 번) · 배열이면 여러 칸을 함께 강조
-const LINK_MANAGE = 'a.tv-link[href$="/family-team/manage"]', GIFTCARD = 'section[aria-label="선물 고르기"]';
+const H = { t00: 't00-미션홈', t01: 't01-팀찾기', t02: 't02-새가족팀', t03: 't03-친구팀찾기', t04: 't04-새친구팀', t05: 't05-가족팀-처음', t06: 't06-초대찾기', t07: 't07-초대찾기-결과', t08: 't08-가족팀-보낸초대', t09: 't09-홈-초대띠', t10: 't10-받은초대', t11: 't11-들어갔어요', t15: 't15-가족팀', t16: 't16-순위-가족팀', t18: 't18-영희-가족팀',
+  t21: 't21-친구초대', t22: 't22-친구받은초대', t30: 't30-찾기결과', t31: 't31-합류신청', t32: 't32-신청대기', t33: 't33-합류신청받음' };
+// 선택자 규칙: 'css' · 'css@N'(N번째) · 'css^'(부모로 한 번) · 배열이면 여러 칸을 함께 강조.  세 번째 값 = 화면 조작(실제 앱 화면 상태): 'drawer' = ☰ 메뉴 열기, 'open' = 접힌 칸(details) 펼치기
 const SHOTS = {
-  '1-1': [['t01', '.mh-tab a@2'], ['t01', '.fmt-kind'], ['t01', '.fmt-or a']],
-  '1-2': [['t02', '.fmt-in'], ['t02', '.fmt-who'], ['t02', 'form .fmt-btn']],
+  '1-1': [['t00', '#pnav a[href$="/family-team"]', 'drawer'], ['t01', '.fmt-kind'], ['t01', '.fmt-or a']],
+  '1-2': [['t02', '.fmt-in'], ['t02', ['.fmt-who', 'h2']], ['t02', 'form .fmt-btn']],
   '1-3': [['t03', '.fmt-kind a@1'], ['t03', '.fmt-or a'], ['t04', ['.fmt-in', 'form .fmt-btn']]],
-  '2-1': [['t05', '.tv-link@0'], ['t06', '.fmt-search'], ['t07', '.fmt-pick']],
-  '2-2': [['t07', '.fmt-who'], ['t07', 'form .fmt-btn'], ['t08', '.fmt-sent']],
-  '3-1': [['t09', '.jb-inv'], ['t09', '.jb-p'], ['t09', '.jb-g']],
-  '3-2': [['t10', '.mi-top'], ['t10', '.mi-members'], ['t10', '.mi-p']],
-  '3-3': [['t11', '.mi-done h2'], ['t11', '.mi-p']],
-  '3-4': [['t30', '.fmt-team'], ['t31', '.fmt-btn'], ['t32', '.jb-steps']],
-  '3-5': [['t33', '.jb-req'], ['t33', '.jb-acc']],
-  '4-1': [['t15', '.tv-sum-r'], ['t15', '.tv-pts'], ['t15', '.tv-list@0^']],
-  '4-2': [['t15', '.tv-cheer^^'], ['t15', '.tv-cheer']],
-  '4-3': [['t15', 'a[href$="/family-team/others"]'], ['t16', '.tv-sort'], ['t16', '.tv-mine']],
-  '4-4': [['t15', LINK_MANAGE], ['t17', '.fmt-mem li@0'], ['t17', '.fmt-off']],
+  '2-1': [['t05', 'a.fmt-btn.line'], ['t06', '.fmt-search'], ['t07', '.fmt-pick']],
+  '2-2': [['t07', ['form h2', '.fmt-who']], ['t07', 'form .fmt-btn'], ['t08', '.fmt-sent']],
+  '3-1': [['t09', '.hmx-inv'], ['t09', '.hmx-inv a.go'], ['t09', '.hmx-inv .later']],
+  '3-2': [['t10', ['.fmt-inv .h', '.fmt-inv p']], ['t10', ['.fmt-inv .q', '.fmt-inv .fmt-who']], ['t10', '.fmt-inv .a .fmt-btn@0']],
+  '3-3': [['t11', '.okmsg'], ['t11', 'a.hb']],
+  '3-4': [['t30', '.fmt-team .fmt-btn'], ['t31', ['.fmt-who', 'form .fmt-btn']], ['t32', '.fmt-card']],
+  '3-5': [['t33', '.fmt-rq'], ['t33', '.fmt-rq .fmt-btn@0']],
+  '4-1': [['t15', '.fmt-hero'], ['t15', '.fmt-mem']],
+  '4-2': [['t16', '.rk-tabs a@1'], ['t16', 'nav.sort'], ['t16', '.rk-team@1']],
+  '4-3': [['t15', '.fmt-mem'], ['t15', '.fmt-crown'], ['t15', '.fmt-off']],
+  '4-4': [['t18', 'details.fmt-ask@0', 'open'], ['t18', 'details.leave', 'open'], ['t05', 'details.leave', 'open']],
   '5-1': [['t21', '.fmt-search'], ['t21', '.fmt-pick'], ['t21', 'form .fmt-btn']],
-  '5-2': [['t22', '.mi-top'], ['t22', '.mi-p']],
+  '5-2': [['t22', '.fmt-inv'], ['t22', '.fmt-inv .a .fmt-btn@0']],
   'home': [['t15', null]],
 };
-// 화면 HTML 에만 손대는 것(앱 코드는 그대로): ① 링크 모양 「합류 신청」 글자색이 어두워 안 보이는 것을 흰색으로 ② 초대 대상 역할을 엄마로
+// 화면 HTML 에만 손대는 것(앱 코드는 그대로): 초대 대상 역할을 엄마로 골라 둔다. (2026-12-03: 앱 버전은 11-27 22:14 이전 — 민트 팀보기 이전의 「가족팀」 화면)
 const tweak = (name, html) => {
-  html = html.replace('</head>', '<style>a.fmt-btn:not(.line){color:#fff!important}</style></head>');
   if (name === 't07') html = html.replace(/(name="relation" value="Student") checked="checked"/, '$1').replace(/(name="relation" value="Mother")/, '$1 checked="checked"');
   return html;
 };
@@ -42,8 +39,11 @@ const rectOf = (p, sel) => p.evaluate(sel => { let up = 0; while (sel.endsWith('
 (async () => {
   const b = await chromium.launch(); const meta = {};
   for (const [scene, steps] of Object.entries(SHOTS)) for (let k = 0; k < steps.length; k++) {
-    const [h, selAny] = steps[k], id = `${scene}-${k + 1}`;
-    const p = await mkPage(b, h); const sels = selAny == null ? [] : Array.isArray(selAny) ? selAny : [selAny];
+    const [h, selAny, op] = steps[k], id = `${scene}-${k + 1}`;
+    const p = await mkPage(b, h);
+    if (op === 'drawer') await p.evaluate(() => { const d = document.getElementById('pnav'); d.hidden = false; d.classList.add('open'); });
+    if (op === 'open') await p.evaluate(() => document.querySelectorAll('details.fmt-ask').forEach(d => d.open = true));
+    await p.waitForTimeout(300); const sels = selAny == null ? [] : Array.isArray(selAny) ? selAny : [selAny];
     let boxes = [];
     for (const s of sels) { const bx = await rectOf(p, s); if (!bx) console.log('선택자 없음', id, s); else boxes.push(bx); }
     if (boxes.length) { const y0 = boxes[0].y; await p.evaluate(y => window.scrollTo(0, Math.max(0, y)), y0 - 150); await p.waitForTimeout(250); boxes = []; for (const s of sels) { const bx = await rectOf(p, s); if (bx) boxes.push(bx); } }
