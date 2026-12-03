@@ -96,6 +96,14 @@ public partial class VideoDump(WebApplicationFactory<Program> factory) : IClassF
         var newbie = await SignUp("minji", "김민지");
         await Save(newbie, "/join?code=JSKIDS", "04-참여신청");
 
+        var fresh = await SignUp("fresh", "김철수");
+        InMemoryDb.SeedMembership(db, kids.Id, Acc("fresh"), MembershipStatus.Approved, Roles.Participant);
+        using (var raw2 = InMemoryDb.Raw(db)) { raw2.SaveChanges(); }
+        await Save(fresh, "/jamsil-kids/word-mission", "f06-미션홈");
+        await Save(fresh, "/jamsil-kids/word", "f07-말씀");
+        await Save(fresh, "/jamsil-kids/quiz", "f08-퀴즈");
+        await Save(fresh, "/jamsil-kids/prayer", "f09-기도", Cheolsu);
+        await Save(fresh, "/jamsil-kids/recite", "f10-암송");
         // 김철수: 3 · 4일 미션 + 오늘 말씀 하나
         var token = TokenRx().Match(await kid.GetStringAsync("/jamsil-kids/word")).Groups[1].Value;
         async Task Post(string path, object body)
@@ -134,15 +142,21 @@ public partial class VideoDump(WebApplicationFactory<Program> factory) : IClassF
         await Save(kid, "/jamsil-kids/read?from=word", "07b-성경읽기");
         await Save(kid, "/jamsil-kids/read?from=word&tr=ALL&unit=1", "07c-성경읽기-번역모두");
         await Save(kid, "/jamsil-kids/quiz", "08-퀴즈");
-        await Save(kid, "/jamsil-kids/prayer", "09-기도");
+        await Save(kid, "/jamsil-kids/prayer", "09-기도", Cheolsu);
         await Save(kid, "/jamsil-kids/recite", "10-암송");
         await Post("prayer", new { date = jan[4], items = new[] { "Prayer.Me" } });
         await Post("recite", new { date = jan[4] });
         await Post("quiz/attempts", new { date = jan[4], choiceId = Correct(jan[4]) });
         await Save(kid, "/jamsil-kids/quiz", "08b-퀴즈-정답");
-        await Save(kid, "/jamsil-kids/prayer", "09b-기도-완료");
+        await Save(kid, "/jamsil-kids/prayer", "09b-기도-완료", Cheolsu);
         await Save(kid, "/jamsil-kids/recite", "10b-암송-완료");
+        await Save(kid, "/jamsil-kids/word-mission", "06z-미션홈-오늘완료");
+        await Save(kid, "/jamsil-kids/word", "07z-말씀-완료");
     }
+
+    // 영상용: 기도문의 이름 자리 「○○(이)」 → 「철수」(앱 코드는 그대로 두고 화면 HTML 만 바꿈)
+    private static string Cheolsu(string h) => Regex.Replace(h, "<b class=\"nm\"><i>○○</i>(?:\\([^()]{1,3}\\))?</b>(이\\(가\\)|은\\(는\\)|을\\(를\\)|와\\(과\\))?",
+        m => "<b class=\"nm\"><i>철수</i></b>" + m.Groups[1].Value switch { "이(가)" => "가", "은(는)" => "는", "을(를)" => "를", "와(과)" => "와", _ => "" });
 
     private static async Task Save(HttpClient c, string url, string name, Func<string, string>? tweak = null)
     {
@@ -165,11 +179,6 @@ public partial class VideoDump(WebApplicationFactory<Program> factory) : IClassF
     {
         var dir = Environment.GetEnvironmentVariable("CB_SCREENS_DIR")!;
         // 배포 때는 파일 이름에 지문이 붙는다(/css/site.css?v=…) — 화면이 쓰는 스타일 파일(site · reading)을 그대로 안에 넣는다
-        foreach (var name2 in new[] { "site", "reading-b2", "reading", "home", "landing", "mission-old", "todo", "messages", "copy", "prayer365", "bulletin", "welcome", "deptlogin" })
-        {
-            var css = await File.ReadAllTextAsync(Path.Combine(FindWeb(), "wwwroot", "css", name2 + ".css"));
-            html = Regex.Replace(html, $"<link rel=\"stylesheet\" href=\"/css/{name2}[^\"]*\\.css[^\"]*\" />", _ => $"<style>{css}</style>");
-        }
         html = Regex.Replace(html, "<script src=\"/js/(mission|reading|landing)[^\"]*\"></script>", "");
         await File.WriteAllTextAsync(Path.Combine(dir, name + ".html"), html);
     }
