@@ -56,7 +56,7 @@ function pt(tl, t) { begin('T', t); wrap(tl, t, '#pt', 3);
   soft(tl, words($('#ptt'), '그래서, 오늘부터 [시작합니다]'), t + .3, .12); mk(1.9, '전환 한 줄 → 슬로건으로 터져요'); return t + 3; }
 function pe(tl, t) { begin('E', t); const s = $('#pe'); tl.set(s, { visibility: 'visible' }, t).fromTo(s, { opacity: 0 }, { opacity: 1, duration: .5 }, t);
   tl.fromTo($$('#pel .w'), { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'power4.out', stagger: .15 }, t + .3);
-  soft(tl, words($('#pet'), '하나의 말씀으로, 하나의 공동체가 되어, [하나의 사명을 [향해.]'), t + 1.1, .08);
+  soft(tl, words($('#pet'), '하나의 말씀으로, 하나의 공동체가 되어, 하나의 사명을 [향해.]'), t + 1.1, .08);
   rise(tl, '#pes', t + 2.0, 20);
   soft(tl, words($('#pec'), '오늘부터, 여기서 [도전하세요]'), t + 2.6, .08); rise(tl, '#peo', t + 3.3, 20);
   P.pulse(tl, t + 3.0); mk(4.6, '로고 · 하나의 말씀으로… · 오늘부터, 여기서 도전하세요'); return t + 6; }
