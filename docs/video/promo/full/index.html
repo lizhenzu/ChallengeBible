@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>도전!!! 성경말씀 — 홍보영상 1-A 학부모용 (전체)</title>
+<style>
+@font-face { font-family: 'PretendardV'; font-weight: 100 900; font-display: block;
+  src: url('PretendardVariable.woff2') format('woff2'),
+       url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2'); }
+:root { --bg0:#04201A; --bg1:#0B4A3B; --tile:#0E5A48; --mint:#8FD9B6; --neon:#3DF2A6; --wh:#FBFBF8; --sub:#CFE6DD;
+        --g:#22B35E; --b:#6FA0FF; --p:#FF6FAE; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:100%; height:100%; overflow:hidden; background:#000; }
+#view { width:100vw; height:100vh; display:flex; align-items:center; justify-content:center; }
+#stage { width:1920px; height:1080px; position:relative; overflow:hidden; flex:none; transform-origin:center center;
+  font-family:'PretendardV','Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif; color:var(--wh); }
+#cam { position:absolute; inset:0; }
+.bg { position:absolute; inset:-60px; background:radial-gradient(ellipse at 50% 45%, var(--bg1) 0%, var(--bg0) 70%); }
+.glow { position:absolute; left:960px; top:540px; width:10px; height:10px; margin:-5px; border-radius:50%;
+  background:radial-gradient(circle, rgba(61,242,166,.55) 0%, rgba(143,217,182,.18) 40%, rgba(11,74,59,0) 70%); }
+.grid { position:absolute; inset:0; opacity:.10;
+  background-image:linear-gradient(var(--mint) 1px, transparent 1px), linear-gradient(90deg, var(--mint) 1px, transparent 1px);
+  background-size:120px 120px; }
+.scene { position:absolute; inset:0; visibility:hidden; }
+.center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.w { display:inline-block; will-change:transform; }
+.h1 { font-size:110px; font-weight:900; letter-spacing:-0.04em; text-align:center; line-height:1.15; }
+.h2 { font-size:64px; font-weight:800; letter-spacing:-0.03em; text-align:center; }
+.sub { font-size:44px; font-weight:600; color:var(--sub); }
+.neon { color:var(--neon); text-shadow:0 0 24px rgba(61,242,166,.55); }
+.ex { display:inline-flex; gap:.09em; margin:0 .06em; vertical-align:-0.02em; }
+.ex i { position:relative; display:inline-block; width:.2em; height:.78em; }
+.ex i::before { content:''; position:absolute; left:0; top:0; width:.2em; height:.54em; border-radius:.1em; background:currentColor; }
+.ex i::after { content:''; position:absolute; left:0; bottom:0; width:.2em; height:.2em; border-radius:50%; background:currentColor; }
+.ex i:nth-child(1){ color:var(--g); } .ex i:nth-child(2){ color:var(--b); } .ex i:nth-child(3){ color:var(--p); }
+/* S1 */
+.big { position:absolute; left:0; right:0; top:420px; display:flex; justify-content:center; align-items:center; font-size:340px; font-weight:900; letter-spacing:-0.05em; line-height:1; }
+.big .ch, .big .bar { display:inline-block; }
+.big .bar { position:relative; width:70px; height:270px; margin:0 14px; }
+.big .bar b { position:absolute; left:0; top:0; width:70px; height:180px; border-radius:35px; background:currentColor; }
+.big .bar u { position:absolute; left:0; bottom:0; width:70px; height:70px; border-radius:50%; background:currentColor; }
+/* S2 */
+.worries { margin-top:70px; display:flex; flex-direction:column; align-items:center; gap:30px; }
+.wr { padding:28px 56px; border-radius:26px; background:linear-gradient(160deg,#136B55,var(--tile)); border:3px solid rgba(143,217,182,.5); font-size:54px; font-weight:800; letter-spacing:-0.03em; box-shadow:0 20px 50px rgba(0,0,0,.35); }
+/* S4 */
+.cards { position:absolute; left:120px; right:120px; top:300px; display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:40px; }
+.card { height:470px; border-radius:36px; background:linear-gradient(160deg, #136B55, var(--tile)); border:3px solid rgba(143,217,182,.5);
+  padding:44px 36px; display:flex; flex-direction:column; align-items:flex-start; box-shadow:0 20px 50px rgba(0,0,0,.35); }
+.card .no { font-size:36px; font-weight:800; color:var(--mint); }
+.card svg { margin:30px 0 26px; }
+.card .pre { font-size:30px; font-weight:700; color:var(--sub); }
+.card .nm { font-size:58px; font-weight:900; letter-spacing:-0.03em; line-height:1.1; white-space:nowrap; }
+.card .tag { margin-top:auto; padding:10px 20px; border-radius:999px; background:rgba(143,217,182,.16); color:var(--mint); font-size:26px; font-weight:700; }
+.foot { position:absolute; left:0; right:0; bottom:110px; text-align:center; font-size:52px; font-weight:800; }
+/* 상세 장면 */
+.det { position:absolute; inset:0; background:linear-gradient(135deg, #0D5C49 0%, #062F26 100%); }
+.left { position:absolute; left:140px; top:210px; width:900px; }
+.kick { display:inline-block; padding:14px 30px; border-radius:14px; background:var(--wh); color:#0B4A3B; font-size:36px; font-weight:900; }
+.dscene .h1 { text-align:left; margin-top:40px; font-size:88px; }
+.dscene .sub { margin-top:40px; line-height:1.5; }
+.parentonly { display:inline-block; margin-left:16px; padding:14px 26px; border-radius:14px; border:3px solid var(--neon); color:var(--neon); font-size:32px; font-weight:800; }
+.phone { position:absolute; left:1160px; top:110px; width:560px; height:860px; border-radius:64px; background:#0b0d11; padding:18px; box-shadow:0 30px 80px rgba(0,0,0,.5); }
+.screen { width:100%; height:100%; border-radius:48px; background:#F2F6F4; padding:80px 30px 30px; position:relative; overflow:hidden; color:#14231E; }
+.screen .t { font-size:34px; font-weight:900; margin-bottom:24px; display:flex; justify-content:space-between; }
+.screen .t span { font-size:26px; color:#4A5A53; font-weight:700; }
+.mg { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.mt { height:280px; border-radius:22px; background:#0F7A62; color:#fff; padding:24px; position:relative; }
+.mt .n { width:52px; height:52px; border-radius:50%; background:#fff; color:#0F7A62; font-size:24px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+.mt .k { margin-top:60px; font-size:42px; font-weight:900; }
+.stamp { position:absolute; right:18px; top:18px; width:96px; height:96px; border-radius:50%; border:5px solid #FFE66D; color:#FFE66D; font-size:26px; font-weight:900;
+  display:flex; align-items:center; justify-content:center; transform:rotate(-14deg); background:rgba(0,0,0,.12); }
+.ptbar { margin-top:26px; height:22px; border-radius:11px; background:#D6E5DF; overflow:hidden; }
+.ptbar i { display:block; height:100%; width:0; background:linear-gradient(90deg, #22B35E, #3DF2A6); border-radius:11px; }
+.ptxt { margin-top:14px; font-size:28px; font-weight:800; color:#0F7A62; }
+/* 오른쪽 카드(통독·필사·365) */
+.panel { position:absolute; left:1100px; top:130px; width:680px; height:820px; border-radius:48px; background:#F2F6F4; color:#14231E; padding:56px 50px; box-shadow:0 30px 80px rgba(0,0,0,.5); }
+.panel .pt { font-size:40px; font-weight:900; display:flex; justify-content:space-between; align-items:baseline; }
+.panel .pt span { font-size:30px; color:#0F7A62; font-weight:800; }
+.chs { margin-top:40px; display:grid; grid-template-columns:repeat(6,1fr); gap:16px; }
+.chc { aspect-ratio:1; border-radius:50%; background:#DCE9E3; color:#6C7E76; font-size:26px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+.chc.on { background:#0F7A62; color:#fff; }
+.lbar { margin-top:36px; height:26px; border-radius:13px; background:#D6E5DF; overflow:hidden; }
+.lbar i { display:block; height:100%; width:0; background:linear-gradient(90deg, #22B35E, #3DF2A6); border-radius:13px; }
+.lbl { margin-top:16px; font-size:32px; font-weight:800; color:#0F7A62; }
+.paper { margin-top:44px; padding:30px 10px; border-radius:24px; background:#fff; border:3px solid #DCE9E3; }
+.pl { position:relative; font-size:54px; font-weight:800; letter-spacing:-0.03em; line-height:1.5; padding:6px 24px; border-bottom:3px solid #DCE9E3; }
+.pl .gh { color:#C9D6D0; }
+.pl .wr2 { position:absolute; left:24px; top:6px; color:#0B4A3B; white-space:nowrap; clip-path:inset(0 100% 0 0); }
+.verses { margin-top:40px; display:flex; gap:14px; }
+.vs { flex:1; height:40px; border-radius:12px; background:#DCE9E3; }
+.vs.on { background:#0F7A62; }
+.dark { background:linear-gradient(160deg,#136B55,var(--tile)); color:#fff; border:3px solid rgba(143,217,182,.5); }
+.dark .pt span { color:var(--mint); }
+.cal { margin-top:30px; display:grid; grid-template-columns:repeat(12,1fr); gap:10px; }
+.cd { aspect-ratio:1; border-radius:8px; background:rgba(255,255,255,.12); }
+.cd.on { background:var(--neon); box-shadow:0 0 14px rgba(61,242,166,.7); }
+.big365 { margin-top:30px; font-size:150px; font-weight:900; letter-spacing:-0.05em; line-height:1; color:var(--neon); }
+.heart { display:inline-block; vertical-align:middle; margin-left:14px; }
+/* S9 연계 */
+.node { position:absolute; width:260px; height:260px; border-radius:50%; background:linear-gradient(160deg,#136B55,var(--tile)); border:5px solid var(--mint); display:flex; align-items:center; justify-content:center; font-size:56px; font-weight:900; box-shadow:0 20px 50px rgba(0,0,0,.35); }
+.nlab { position:absolute; width:340px; text-align:center; font-size:36px; font-weight:700; color:var(--sub); }
+#s9svg { position:absolute; inset:0; }
+/* S10 */
+.steps { margin-top:50px; display:flex; flex-direction:column; gap:26px; }
+.st { display:flex; align-items:center; gap:34px; padding:30px 44px; border-radius:24px; background:#FBFBF8; color:#14231E; }
+.st .n { font-size:56px; font-weight:900; color:#157A50; width:90px; }
+.st .x { font-size:50px; font-weight:800; letter-spacing:-0.03em; }
+.qr { position:absolute; left:1240px; top:260px; width:460px; height:460px; border-radius:28px; border:6px dashed var(--mint); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:46px; font-weight:800; color:var(--mint); text-align:center; line-height:1.4; }
+.qrcap { position:absolute; left:1240px; top:750px; width:460px; text-align:center; font-size:36px; font-weight:700; color:var(--sub); }
+/* 엔딩 */
+.logo { font-size:150px; font-weight:900; letter-spacing:-0.04em; }
+#flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:50; }
+#ring { position:absolute; inset:0; z-index:40; pointer-events:none; }
+.pk { display:inline-block; padding:12px 30px; border-radius:999px; border:3px solid var(--mint); color:var(--mint); font-size:34px; font-weight:800; letter-spacing:.06em; }
+.pleft { position:absolute; left:140px; top:250px; width:860px; }
+.pleft .h1 { text-align:left; margin-top:36px; font-size:104px; }
+.pq { margin-top:50px; font-size:50px; font-weight:700; line-height:1.5; color:var(--sub); letter-spacing:-0.02em; }
+.pq b { color:var(--neon); font-weight:800; }
+.art { position:absolute; left:1000px; top:130px; width:800px; height:820px; }
+.calm .bg2 { position:absolute; inset:0; background:radial-gradient(ellipse at 50% 50%, rgba(18,104,79,.55) 0%, rgba(4,32,26,0) 70%); }
+.keyline { position:absolute; left:0; right:0; bottom:110px; text-align:center; font-size:58px; font-weight:800; letter-spacing:-0.03em; }
+.row4 { margin-top:56px; display:flex; flex-direction:column; gap:22px; }
+.r4 { display:flex; align-items:center; gap:30px; padding:26px 44px; border-radius:22px; background:linear-gradient(160deg,#136B55,var(--tile)); border:3px solid rgba(143,217,182,.45); font-size:46px; font-weight:700; letter-spacing:-0.02em; }
+.r4 i { font-style:normal; font-size:36px; font-weight:900; color:var(--neon); width:60px; }
+.trio { margin-top:60px; display:grid; grid-template-columns:repeat(3,1fr); gap:40px; padding:0 130px; }
+.tc { padding:48px 40px; border-radius:30px; background:linear-gradient(160deg,#136B55,var(--tile)); border:3px solid rgba(143,217,182,.5); box-shadow:0 20px 50px rgba(0,0,0,.35); }
+.tc .k { font-size:34px; font-weight:800; color:var(--neon); letter-spacing:.05em; }
+.tc .n { margin-top:22px; font-size:70px; font-weight:900; letter-spacing:-0.04em; }
+.tc .d { margin-top:22px; font-size:38px; font-weight:600; line-height:1.45; color:var(--sub); }
+
+.pgabs{position:absolute}
+.pggrid{position:absolute;inset:0;opacity:.07;background-image:linear-gradient(#8FD9B6 1px,transparent 1px),linear-gradient(90deg,#8FD9B6 1px,transparent 1px);background-size:120px 120px}
+.pgqr{position:absolute;width:170px;height:170px;border-radius:18px;border:4px dashed #8FD9B6;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:27px;font-weight:800;color:#8FD9B6;text-align:center;line-height:1.3;background:rgba(4,32,26,.5)}
+.pgtag{position:absolute;display:flex;align-items:center;gap:10px;padding:8px 24px 8px 12px;border-radius:44px;font-weight:900;letter-spacing:-0.03em;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.45);transform:translateX(-50%);font-size:35px}
+.pgtag small{display:block;font-size:17px;font-weight:700;opacity:.92;margin-bottom:-4px}
+.pggn{position:absolute;text-align:center;font-weight:800;transform:translateX(-50%)}
+.pgds{position:absolute;transform:translateX(-50%);font-size:25px;font-weight:600;color:#d8efe5;white-space:nowrap}
+#pg .pgabs{position:absolute} #pg{overflow:hidden}
+.pgG{position:absolute;inset:0}
+#pgcta{position:absolute;left:0;right:0;top:360px;height:230px;background:linear-gradient(90deg,rgba(2,15,12,0),rgba(2,15,12,.9) 12%,rgba(2,15,12,.9) 88%,rgba(2,15,12,0));display:flex;align-items:center;justify-content:center;opacity:0;z-index:30}
+#pgcta .h1{font-size:92px;font-weight:900;letter-spacing:-0.04em}
+
+.steps{margin-top:34px!important;gap:16px!important}.st{padding:18px 40px!important}.st .n{font-size:46px!important}.st .x{font-size:42px!important}.st small{font-size:30px;font-weight:600;color:#4A5A53}.mt{height:236px!important}.mt .k{margin-top:36px!important}
+</style>
+</head>
+<body>
+<div id="view"><div id="stage"><div id="cam">
+  <div class="bg" id="bg"></div><div class="grid" id="grid"></div><div class="glow" id="glow"></div>
+<!-- P1 왜 -->
+<section class="scene calm" id="p1">
+  <div class="bg2"></div>
+  <div class="center" style="justify-content:flex-start;padding-top:90px"><span class="pk" id="p1k">함께 말씀을 읽는 이유</span><div class="h1" id="p1t" style="margin-top:34px;font-size:92px"></div></div>
+  <svg id="p1svg" style="position:absolute;inset:0" viewBox="0 0 1920 1080"></svg>
+  <div class="keyline" id="p1q">신앙은 교회에서 배우고, <span class="neon">가정에서 함께 이어갑니다.</span></div>
+</section>
+<!-- P2 One Point -->
+<section class="scene calm" id="p2"><div class="bg2"></div>
+  <div class="pleft"><span class="pk" id="p2k">ONE WORD</span><div class="h1" id="p2t"></div>
+  <div class="pq" id="p2q">교회와 가정이 하나의 말씀을 바라볼 때,<br>신앙은 더욱 <b>단단해집니다.</b></div></div>
+  <svg class="art" id="p2svg" viewBox="0 0 800 820"></svg>
+</section>
+<!-- P3 One Team -->
+<section class="scene calm" id="p3"><div class="bg2"></div>
+  <div class="pleft"><span class="pk" id="p3k">ONE TEAM</span><div class="h1" id="p3t"></div>
+  <div class="pq" id="p3q">부모와 자녀가 함께 읽고,<br>교사와 가정이 함께 <b>세워갑니다.</b></div></div>
+  <svg class="art" id="p3svg" viewBox="0 0 800 820"></svg>
+</section>
+<!-- P4 One Mission -->
+<section class="scene calm" id="p4"><div class="bg2"></div>
+  <div class="pleft"><span class="pk" id="p4k">ONE CHALLENGE</span><div class="h1" id="p4t"></div>
+  <div class="pq" id="p4q">오늘 하루, 가족과 친구와 함께<br>말씀 앞에 한 걸음씩 <b>나아갑니다.</b></div></div>
+  <svg class="art" id="p4svg" viewBox="0 0 800 820"></svg>
+</section>
+<!-- P5 우리가 만들어 갈 모습 -->
+<section class="scene calm" id="p5"><div class="bg2"></div>
+  <div class="pleft" style="width:1640px;top:110px"><span class="pk" id="p5k">우리가 만들어 갈 모습</span>
+  <div class="row4" id="p5r">
+    <div class="r4"><i>01</i>아이들이 매일 말씀을 읽는 습관을 갖습니다.</div>
+    <div class="r4"><i>02</i>부모와 자녀가 말씀으로 신앙의 대화를 나눕니다.</div>
+    <div class="r4"><i>03</i>가정과 교회가 같은 말씀 안에서 연결됩니다.</div>
+    <div class="r4"><i>04</i>다음 세대가 하나님의 말씀 안에서 성장합니다.</div>
+  </div></div>
+  <div class="keyline" id="p5q" style="bottom:90px;font-size:54px">하나의 말씀으로, 하나의 공동체가 되어, <span class="neon">하나의 사명을 향해.</span></div>
+</section>
+<!-- PS 세 가지 요약(압축) -->
+<section class="scene calm" id="ps"><div class="bg2"></div>
+  <div class="center" style="justify-content:flex-start;padding-top:130px"><span class="pk" id="psk">함께 말씀을 읽는 세 가지 마음</span><div class="h1" id="pst" style="margin-top:30px;font-size:84px"></div></div>
+  <div class="trio" id="pstrio" style="position:absolute;left:0;right:0;top:470px">
+    <div class="tc"><div class="k">ONE WORD</div><div class="n">하나의 말씀</div><div class="d">교회와 가정이<br>같은 말씀을 바라봐요</div></div>
+    <div class="tc"><div class="k">ONE TEAM</div><div class="n">하나의 공동체</div><div class="d">교사 · 부모 · 자녀가<br>함께 읽고 나눠요</div></div>
+    <div class="tc"><div class="k">ONE CHALLENGE</div><div class="n">하나의 사명</div><div class="d">매일 읽는 작은 실천이<br>다음 세대를 세워요</div></div>
+  </div>
+</section>
+<!-- T 전환 -->
+<section class="scene calm" id="pt"><div class="bg2"></div>
+  <div class="center"><div class="h1" id="ptt" style="font-size:112px"></div></div>
+</section>
+<!-- E 엔딩(철학 문구) -->
+<section class="scene" id="pe">
+  <div class="det" style="background:radial-gradient(ellipse at 50% 50%, #12684F 0%, #04201A 75%)"></div>
+  <div class="center">
+    <div class="logo" id="pel" style="font-size:130px"><span class="w">도전<span class="ex"><i></i><i></i><i></i></span></span> <span class="w">성경말씀</span></div>
+    <div class="h2" id="pet" style="margin-top:56px;font-size:58px"></div>
+    <div class="sub" id="pes" style="margin-top:26px;font-size:38px;letter-spacing:.12em;color:var(--mint)">ONE WORD · ONE TEAM · ONE CHALLENGE</div>
+    <div class="h2" id="pec" style="margin-top:60px;font-size:68px"></div>
+    <div class="sub" id="peo" style="margin-top:34px;font-size:38px">잠실새내교회</div>
+  </div>
+</section>
+
+
+  <!-- S1 훅 -->
+  <section class="scene" id="s1">
+    <div class="center" style="justify-content:flex-start;padding-top:200px"><div class="h2" id="s1q" style="font-size:76px"></div></div>
+    <div class="big" id="s1big">
+      <span class="ch">도</span><span class="ch">전</span>
+      <span class="bar" style="color:var(--g)"><b></b><u></u></span><span class="bar" style="color:var(--b)"><b></b><u></u></span><span class="bar" style="color:var(--p)"><b></b><u></u></span>
+    </div>
+  </section>
+
+  <!-- S2 공감 -->
+  <section class="scene" id="s2">
+    <div class="center" style="justify-content:flex-start;padding-top:150px">
+      <div class="h1" id="s2q" style="font-size:96px"></div>
+      <div class="worries" id="s2w">
+        <div class="wr">책이 두껍고 많아요</div>
+        <div class="wr">혼자 읽으면 금방 지쳐요</div>
+        <div class="wr">아이와 함께 어떻게 시작할지 막막해요</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S3 슬로건 -->
+  <section class="scene" id="s3">
+    <div class="center">
+      <div class="h1" id="s3t" style="font-size:170px"><span class="w">도전<span class="ex"><i></i><i></i><i></i></span></span> <span class="w neon">성경말씀</span></div>
+      <div class="sub" id="s3s" style="margin-top:56px;font-size:52px">아이와 부모가, 하루에 하나씩, 함께 도전해요</div>
+    </div>
+  </section>
+
+  <!-- S4 4가지 도전 -->
+  <section class="scene" id="s4">
+    <div class="center" style="justify-content:flex-start;padding-top:120px"><div class="h2" id="s4t"></div></div>
+    <div class="cards">
+      <div class="card"><span class="no">01</span>
+        <svg width="110" height="110" viewBox="0 0 110 110"><rect x="12" y="8" width="86" height="94" rx="14" fill="none" stroke="#8FD9B6" stroke-width="7"/><path d="M32 56 l16 16 l30 -34" fill="none" stroke="#3DF2A6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="pre">도전!!!</span><span class="nm">성경미션</span><span class="tag">말씀 · 퀴즈 · 기도 · 암송</span></div>
+      <div class="card"><span class="no">02</span>
+        <svg width="110" height="110" viewBox="0 0 110 110"><path d="M55 28 C40 18 22 18 8 22 V92 C22 88 40 88 55 98 C70 88 88 88 102 92 V22 C88 18 70 18 55 28 Z" fill="none" stroke="#8FD9B6" stroke-width="7" stroke-linejoin="round"/><path d="M55 28 V98" stroke="#3DF2A6" stroke-width="7"/></svg>
+        <span class="pre">도전!!!</span><span class="nm">성경통독</span><span class="tag">함께 읽고 장 체크</span></div>
+      <div class="card"><span class="no">03</span>
+        <svg width="110" height="110" viewBox="0 0 110 110"><path d="M14 30 H70 M14 52 H58 M14 74 H44" stroke="#8FD9B6" stroke-width="7" stroke-linecap="round"/><path d="M60 92 L66 72 L94 44 L104 54 L76 82 Z" fill="#3DF2A6"/></svg>
+        <span class="pre">도전!!!</span><span class="nm">성경필사</span><span class="tag">한 절씩 따라 쓰기</span></div>
+      <div class="card"><span class="no">04</span>
+        <svg width="110" height="110" viewBox="0 0 110 110"><rect x="10" y="18" width="90" height="82" rx="14" fill="none" stroke="#8FD9B6" stroke-width="7"/><path d="M10 40 H100 M34 8 V26 M76 8 V26" stroke="#8FD9B6" stroke-width="7" stroke-linecap="round"/><path d="M55 88 C38 76 32 68 32 60 C32 53 38 49 44 49 C49 49 53 52 55 56 C57 52 61 49 66 49 C72 49 78 53 78 60 C78 68 72 76 55 88 Z" fill="#FF6FAE"/></svg>
+        <span class="pre">자녀를 위한</span><span class="nm" style="font-size:50px">365축복기도</span><span class="tag">부모님의 도전</span></div>
+    </div>
+    <div class="foot" id="s4f">우리 아이 성경 도전, <span class="neon">이렇게 시작해요</span></div>
+  </section>
+
+  <!-- S5 미션 -->
+  <section class="scene dscene" id="s5">
+    <div class="det"></div>
+    <div class="left">
+      <span class="kick" id="s5k">도전!!!성경미션</span>
+      <div class="h1" id="s5t"></div>
+      <div class="sub" id="s5s">말씀 읽고, 퀴즈 풀고, 기도하고, 외워요.<br>하나씩 끝낼 때마다 도장이 찍혀요.</div>
+    </div>
+    <div class="phone" id="s5p"><div class="screen">
+      <div class="t">오늘의 미션 <span id="cnt">0 / 4 완료</span></div>
+      <div class="mg">
+        <div class="mt"><div class="n">01</div><div class="k">말씀</div><div class="stamp">완료</div></div>
+        <div class="mt"><div class="n">02</div><div class="k">퀴즈</div><div class="stamp">완료</div></div>
+        <div class="mt"><div class="n">03</div><div class="k">기도</div><div class="stamp">완료</div></div>
+        <div class="mt"><div class="n">04</div><div class="k">암송</div><div class="stamp">완료</div></div>
+      </div>
+      <div class="ptbar"><i id="pt"></i></div><div class="ptxt">점수가 쌓여요<br>성장 단계가 올라가요</div>
+    </div></div>
+  </section>
+
+  <!-- S6 통독 -->
+  <section class="scene dscene" id="s6">
+    <div class="det"></div>
+    <div class="left">
+      <span class="kick" id="s6k">도전!!!성경통독</span>
+      <div class="h1" id="s6t"></div>
+      <div class="sub" id="s6s">장마다 체크하고,<br>진도율로 기록이 남아요.</div>
+    </div>
+    <div class="panel" id="s6p">
+      <div class="pt">오늘까지 읽은 장 <span id="rd">진도율 0%</span></div>
+      <div class="chs" id="chs"></div>
+      <div class="lbar"><i id="rbar"></i></div>
+      <div class="lbl">함께 읽으면 더 즐거워요</div>
+    </div>
+  </section>
+
+  <!-- S7 필사 -->
+  <section class="scene dscene" id="s7">
+    <div class="det"></div>
+    <div class="left">
+      <span class="kick" id="s7k">도전!!!성경필사</span>
+      <div class="h1" id="s7t"></div>
+      <div class="sub" id="s7s">본문을 따라 쓰며 마음에 새겨요.<br>절 진도가 차곡차곡 쌓여요.</div>
+    </div>
+    <div class="panel" id="s7p" style="top:200px;height:680px">
+      <div class="pt">오늘의 필사 <span>요한복음 3:16</span></div>
+      <div class="paper">
+        <div class="pl"><span class="gh">하나님이 세상을</span><span class="wr2" id="wl1">하나님이 세상을</span></div>
+        <div class="pl"><span class="gh">이처럼 사랑하사</span><span class="wr2" id="wl2">이처럼 사랑하사</span></div>
+      </div>
+      <div class="verses" id="vss"><i class="vs"></i><i class="vs"></i><i class="vs"></i><i class="vs"></i><i class="vs"></i></div>
+      <div class="lbl">절 진도가 차올라요</div>
+    </div>
+  </section>
+
+  <!-- S8 365축복기도 -->
+  <section class="scene dscene" id="s8">
+    <div class="det"></div>
+    <div class="left">
+      <span class="kick" id="s8k">자녀를 위한 365축복기도</span><span class="parentonly" id="s8o">부모님의 도전</span>
+      <div class="h1" id="s8t"></div>
+      <div class="sub" id="s8s">부모님이 매일 자녀를 위한<br>축복 기도문을 읽고 기도해요.</div>
+    </div>
+    <div class="panel dark" id="s8p">
+      <div class="pt">나의 365일 <span id="dn">0일</span></div>
+      <div class="cal" id="cal"></div>
+      <div class="big365" id="b365">365<svg class="heart" width="120" height="120" viewBox="0 0 110 110"><path d="M55 96 C30 76 16 62 16 44 C16 31 26 22 38 22 C46 22 52 26 55 33 C58 26 64 22 72 22 C84 22 94 31 94 44 C94 62 80 76 55 96 Z" fill="#FF6FAE"/></svg></div>
+    </div>
+  </section>
+
+  <!-- S9 연계 -->
+  <section class="scene" id="s9">
+    <div class="det" style="background:radial-gradient(ellipse at 50% 55%, #12684F 0%, #04201A 78%)"></div>
+    <div class="center" style="justify-content:flex-start;padding-top:110px"><div class="h1" id="s9t" style="font-size:92px"></div></div>
+    <svg id="s9svg" viewBox="0 0 1920 1080">
+      <line id="ln1" x1="620" y1="560" x2="830" y2="560" stroke="#8FD9B6" stroke-width="10" stroke-linecap="round" stroke-dasharray="210" stroke-dashoffset="210"/>
+      <line id="ln2" x1="1090" y1="560" x2="1300" y2="560" stroke="#8FD9B6" stroke-width="10" stroke-linecap="round" stroke-dasharray="210" stroke-dashoffset="210"/>
+    </svg>
+    <div class="node" id="n1" style="left:360px;top:430px">아이</div><div class="nlab" id="l1" style="left:320px;top:720px">함께 도전해요</div>
+    <div class="node" id="n2" style="left:830px;top:430px">부모님</div><div class="nlab" id="l2" style="left:790px;top:720px">곁에서 응원해요</div>
+    <div class="node" id="n3" style="left:1300px;top:430px">교회</div><div class="nlab" id="l3" style="left:1260px;top:720px">주일학교가 함께해요</div>
+    <div class="center" style="justify-content:flex-end;padding-bottom:80px"><div class="sub" id="s9s" style="font-size:54px">하루 5분이면 충분해요. <span class="neon">폰에 바로가기를 만들어 언제 어디서나.</span></div></div>
+  </section>
+
+  <!-- S10 참여 방법 -->
+  <section class="scene dscene" id="s10">
+    <div class="det"></div>
+    <div class="left" style="width:1000px">
+      <div class="h1" id="s10t" style="margin-top:0"></div>
+      <div class="steps">
+        <div class="st"><span class="n">01</span><span class="x">회원가입</span></div>
+        <div class="st"><span class="n">02</span><span class="x">폰에 바로가기 설치 <small>(크롬 · 사파리)</small></span></div>
+        <div class="st"><span class="n">03</span><span class="x">자녀가 속한 부서에 참여</span></div>
+        <div class="st"><span class="n">04</span><span class="x">오늘 첫 미션 시작</span></div>
+        <div class="st"><span class="n">05</span><span class="x">자녀와 가족팀 만들기</span></div>
+      </div>
+    </div>
+    <div class="qr" id="qr"><span>QR</span><span>넣을 자리</span></div>
+    <div class="qrcap" id="qrc">휴대폰으로 찍어서 시작해요</div>
+  </section>
+
+  <section class="scene" id="pg"><style>.tag{position:absolute;display:flex;align-items:center;gap:10px;padding:8px 24px 8px 12px;border-radius:44px;font-weight:900;letter-spacing:-0.03em;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.45);transform:translateX(-50%);font-size:35px}
+.tag small{display:block;font-size:17px;font-weight:700;opacity:.92;margin-bottom:-4px}.gn{position:absolute;text-align:center;font-weight:800;transform:translateX(-50%)}
+.ds{position:absolute;transform:translateX(-50%);font-size:25px;font-weight:600;color:#d8efe5;white-space:nowrap}</style>
+<div class="pgabs" style="inset:0;background:radial-gradient(ellipse at 50% 42%,#0E6B52 0%,#07382B 40%,#020F0C 100%)"></div><div class="pggrid"></div><div class="pgG" id="pg_stars"><div class="pgabs" style="left:936px;top:961px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.55;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1212px;top:396px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.73;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:984px;top:389px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.52;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:300px;top:193px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.74;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:1430px;top:93px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.84;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:937px;top:330px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.26;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:1092px;top:137px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.27;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1811px;top:503px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.27;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:960px;top:676px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.60;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:410px;top:486px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.55;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1366px;top:182px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.64;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:843px;top:178px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.44;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:480px;top:1058px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.27;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1163px;top:229px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.31;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:605px;top:799px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.82;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1745px;top:9px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.38;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1874px;top:115px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.48;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1461px;top:821px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.29;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1299px;top:414px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.45;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:647px;top:689px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.83;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1562px;top:249px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.40;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:216px;top:30px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.53;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1007px;top:371px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.36;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:1052px;top:398px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.50;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:795px;top:246px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.50;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:445px;top:8px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.77;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1655px;top:630px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.38;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:817px;top:213px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.84;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:446px;top:912px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.26;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1259px;top:681px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.48;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:162px;top:192px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.60;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:507px;top:39px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.47;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:1284px;top:936px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.83;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1000px;top:285px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.36;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:325px;top:644px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.74;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:520px;top:396px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.69;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1144px;top:410px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.78;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1246px;top:168px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.28;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:233px;top:87px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.83;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:498px;top:810px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.50;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1863px;top:1013px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.56;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1485px;top:148px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.39;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1155px;top:159px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.38;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1883px;top:425px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.29;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:852px;top:920px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.29;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:370px;top:585px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.57;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:279px;top:196px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.33;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:932px;top:685px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.60;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:297px;top:79px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.53;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:742px;top:646px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.26;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1312px;top:161px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.29;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:647px;top:661px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.85;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:164px;top:935px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.47;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:101px;top:273px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.46;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1413px;top:977px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.77;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:864px;top:69px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.59;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1289px;top:791px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.60;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1256px;top:155px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.30;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:246px;top:534px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.69;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:805px;top:945px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.53;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1118px;top:179px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.70;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:71px;top:643px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.30;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:55px;top:479px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.55;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1268px;top:1003px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.79;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:763px;top:624px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.66;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:424px;top:1069px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.70;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:711px;top:913px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.79;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:679px;top:836px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.37;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:892px;top:418px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.48;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1204px;top:656px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.33;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1026px;top:726px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.68;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:576px;top:354px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.52;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:573px;top:446px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.48;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1074px;top:1019px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.68;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1734px;top:934px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.29;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:74px;top:577px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.27;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:1461px;top:583px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.46;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:1339px;top:47px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.49;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:398px;top:58px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.39;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:298px;top:104px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.52;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1300px;top:763px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.66;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:418px;top:981px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.36;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:32px;top:975px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.68;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:376px;top:471px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.72;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1115px;top:1032px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.85;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:336px;top:813px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.30;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1838px;top:802px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.52;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:413px;top:21px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.58;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1346px;top:1037px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.53;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1343px;top:427px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.68;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1685px;top:260px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.40;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:809px;top:187px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.57;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1629px;top:664px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.80;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1762px;top:40px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.55;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:86px;top:910px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.58;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1583px;top:571px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.80;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:457px;top:139px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.73;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:364px;top:694px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.53;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1067px;top:1069px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.82;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1018px;top:184px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.51;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1154px;top:602px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.63;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:1080px;top:1061px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.40;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:1384px;top:788px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.37;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:1752px;top:297px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.56;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:1183px;top:1027px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.50;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:244px;top:1038px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.61;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:66px;top:98px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.80;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:1124px;top:257px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.31;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:351px;top:142px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.53;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:1895px;top:835px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.40;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1019px;top:268px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.51;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1680px;top:983px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.44;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:402px;top:867px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.27;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:542px;top:273px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.27;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:328px;top:473px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.66;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:669px;top:735px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.62;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:224px;top:1031px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.32;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:1055px;top:521px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.67;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1809px;top:902px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.48;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:856px;top:335px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.37;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:1302px;top:455px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.38;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:1121px;top:287px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.80;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1295px;top:719px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.44;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:655px;top:406px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.72;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:408px;top:206px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.78;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:281px;top:188px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.48;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:900px;top:871px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.72;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:268px;top:418px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.63;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1646px;top:44px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.37;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1407px;top:740px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.32;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1045px;top:711px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.85;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:1715px;top:395px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.54;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:59px;top:84px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.62;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:1863px;top:993px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.36;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:245px;top:425px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.75;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:589px;top:203px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.29;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:1404px;top:954px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.71;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:679px;top:808px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.51;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:736px;top:888px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.61;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:37px;top:91px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.36;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:939px;top:744px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.49;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:409px;top:346px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.56;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:41px;top:670px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.73;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:1453px;top:836px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.61;box-shadow:0 0 16px #3DF2A6"></div><div class="pgabs" style="left:1042px;top:706px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.42;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:248px;top:335px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.33;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:685px;top:765px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.71;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:840px;top:431px;width:4px;height:4px;border-radius:50%;background:#C9FFE5;opacity:0.29;box-shadow:0 0 8px #3DF2A6"></div><div class="pgabs" style="left:709px;top:625px;width:6px;height:6px;border-radius:50%;background:#C9FFE5;opacity:0.31;box-shadow:0 0 12px #3DF2A6"></div><div class="pgabs" style="left:1828px;top:736px;width:8px;height:8px;border-radius:50%;background:#C9FFE5;opacity:0.28;box-shadow:0 0 16px #3DF2A6"></div></div><div class="pgG" id="pg_svg"><svg class="pgabs" style="inset:0" width="1920" height="1080" viewBox="0 0 1920 1080"><defs><radialGradient id="gl"><stop offset="0" stop-color="#3DF2A6" stop-opacity=".6"/><stop offset="1" stop-color="#3DF2A6" stop-opacity="0"/></radialGradient><radialGradient id="mn"><stop offset="0" stop-color="#FFF3C4" stop-opacity=".7"/><stop offset="1" stop-color="#FFF3C4" stop-opacity="0"/></radialGradient><linearGradient id="bm" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3DF2A6" stop-opacity=".0"/><stop offset=".6" stop-color="#9DFFD3" stop-opacity=".28"/><stop offset="1" stop-color="#9DFFD3" stop-opacity="0"/></linearGradient></defs><circle cx="1500" cy="110" r="300" fill="url(#mn)"/><path d="M225 740 L135 200 L435 200 L345 740Z" fill="url(#bm)"/><circle cx="285" cy="522" r="330" fill="url(#gl)"/><path d="M675 740 L585 200 L885 200 L795 740Z" fill="url(#bm)"/><circle cx="735" cy="522" r="330" fill="url(#gl)"/><path d="M1125 740 L1035 200 L1335 200 L1245 740Z" fill="url(#bm)"/><circle cx="1185" cy="522" r="330" fill="url(#gl)"/><path d="M1575 740 L1485 200 L1785 200 L1695 740Z" fill="url(#bm)"/><circle cx="1635" cy="522" r="330" fill="url(#gl)"/><line x1="285" y1="190" x2="1635" y2="190" stroke="#C9FFE5" stroke-width="3" stroke-dasharray="3 12" stroke-linecap="round" opacity=".6"/><g transform="translate(70,330)" opacity="0.9"><circle r="26.0" fill="#3DF2A6" opacity=".22"/><path d="M0 -32.0 L4.4 -4.4 L32.0 0 L4.4 4.4 L0 32.0 L-4.4 4.4 L-32.0 0 L-4.4 -4.4Z" fill="#fff"/></g><g transform="translate(500,230)" opacity="0.9"><circle r="16.900000000000002" fill="#3DF2A6" opacity=".22"/><path d="M0 -20.8 L2.86 -2.86 L20.8 0 L2.86 2.86 L0 20.8 L-2.86 2.86 L-20.8 0 L-2.86 -2.86Z" fill="#fff"/></g><g transform="translate(960,240)" opacity="0.9"><circle r="20.8" fill="#3DF2A6" opacity=".22"/><path d="M0 -25.6 L3.52 -3.52 L25.6 0 L3.52 3.52 L0 25.6 L-3.52 3.52 L-25.6 0 L-3.52 -3.52Z" fill="#fff"/></g><g transform="translate(1410,235)" opacity="0.9"><circle r="16.900000000000002" fill="#3DF2A6" opacity=".22"/><path d="M0 -20.8 L2.86 -2.86 L20.8 0 L2.86 2.86 L0 20.8 L-2.86 2.86 L-20.8 0 L-2.86 -2.86Z" fill="#fff"/></g><g transform="translate(1850,330)" opacity="0.9"><circle r="28.6" fill="#3DF2A6" opacity=".22"/><path d="M0 -35.2 L4.84 -4.84 L35.2 0 L4.84 4.84 L0 35.2 L-4.84 4.84 L-35.2 0 L-4.84 -4.84Z" fill="#fff"/></g><g transform="translate(60,640)" opacity="0.9"><circle r="20.8" fill="#3DF2A6" opacity=".22"/><path d="M0 -25.6 L3.52 -3.52 L25.6 0 L3.52 3.52 L0 25.6 L-3.52 3.52 L-25.6 0 L-3.52 -3.52Z" fill="#fff"/></g><g transform="translate(1860,640)" opacity="0.9"><circle r="18.2" fill="#3DF2A6" opacity=".22"/><path d="M0 -22.400000000000002 L3.08 -3.08 L22.400000000000002 0 L3.08 3.08 L0 22.400000000000002 L-3.08 3.08 L-22.400000000000002 0 L-3.08 -3.08Z" fill="#fff"/></g><g transform="translate(960,720)" opacity="0.9"><circle r="15.600000000000001" fill="#3DF2A6" opacity=".22"/><path d="M0 -19.200000000000003 L2.64 -2.64 L19.200000000000003 0 L2.64 2.64 L0 19.200000000000003 L-2.64 2.64 L-19.200000000000003 0 L-2.64 -2.64Z" fill="#fff"/></g><g transform="translate(200,150)" opacity="0.9"><circle r="15.600000000000001" fill="#3DF2A6" opacity=".22"/><path d="M0 -19.200000000000003 L2.64 -2.64 L19.200000000000003 0 L2.64 2.64 L0 19.200000000000003 L-2.64 2.64 L-19.200000000000003 0 L-2.64 -2.64Z" fill="#fff"/></g><g transform="translate(1760,175)" opacity="0.9"><circle r="15.600000000000001" fill="#3DF2A6" opacity=".22"/><path d="M0 -19.200000000000003 L2.64 -2.64 L19.200000000000003 0 L2.64 2.64 L0 19.200000000000003 L-2.64 2.64 L-19.200000000000003 0 L-2.64 -2.64Z" fill="#fff"/></g><g transform="translate(1080,120)" opacity="0.9"><circle r="13.0" fill="#3DF2A6" opacity=".22"/><path d="M0 -16.0 L2.2 -2.2 L16.0 0 L2.2 2.2 L0 16.0 L-2.2 2.2 L-16.0 0 L-2.2 -2.2Z" fill="#fff"/></g><path d="M1250 40 L1100 130" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/><path d="M330 70 L230 130" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".4"/></svg></div><div class="pgG" id="pg_ph0"><div class="pgtag" style="left:285px;top:156px;background:#F59E0B"><span style="display:flex;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.22);align-items:center;justify-content:center"><svg width="36" height="36" viewBox="0 0 100 100"><rect x="14" y="8" width="72" height="84" rx="12" fill="none" stroke="#8FD9B6" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M32 52 l14 14 l26 -30" fill="none" stroke="#3DF2A6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>도전!!!성경미션</span></div><div class="pgds" style="left:285px;top:234px">말씀 · 퀴즈 · 기도 · 암송</div><div class="pgabs" style="left:85.0px;top:282px;width:400px;height:440px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent 100%);mask-image:linear-gradient(#000 70%,transparent 100%)"><img src="pp_m.png" style="width:400px;display:block;filter:drop-shadow(0 20px 28px rgba(0,0,0,.5))"></div></div><div class="pgG" id="pg_ph1"><div class="pgtag" style="left:735px;top:156px;background:#3B82F6"><span style="display:flex;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.22);align-items:center;justify-content:center"><svg width="36" height="36" viewBox="0 0 100 100"><path d="M50 24 C38 15 22 15 10 19 V84 C22 80 38 80 50 90 C62 80 78 80 90 84 V19 C78 15 62 15 50 24 Z" fill="none" stroke="#8FD9B6" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 24 V90" stroke="#3DF2A6" stroke-width="7"/></svg></span><span>도전!!!성경통독</span></div><div class="pgds" style="left:735px;top:234px">장마다 체크 · 진도율</div><div class="pgabs" style="left:535.0px;top:282px;width:400px;height:440px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent 100%);mask-image:linear-gradient(#000 70%,transparent 100%)"><img src="pp_r.png" style="width:400px;display:block;filter:drop-shadow(0 20px 28px rgba(0,0,0,.5))"></div></div><div class="pgG" id="pg_ph2"><div class="pgtag" style="left:1185px;top:156px;background:#B7791F"><span style="display:flex;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.22);align-items:center;justify-content:center"><svg width="36" height="36" viewBox="0 0 100 100"><path d="M14 28 H62 M14 48 H52 M14 68 H40" stroke="#8FD9B6" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M56 88 L62 68 L86 44 L96 54 L72 78 Z" fill="#3DF2A6"/></svg></span><span>도전!!!성경필사</span></div><div class="pgds" style="left:1185px;top:234px">본문 따라 쓰기 · 절 진도</div><div class="pgabs" style="left:985.0px;top:282px;width:400px;height:440px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent 100%);mask-image:linear-gradient(#000 70%,transparent 100%)"><img src="pp_w.png" style="width:400px;display:block;filter:drop-shadow(0 20px 28px rgba(0,0,0,.5))"></div></div><div class="pgG" id="pg_ph3"><div class="pgtag" style="left:1635px;top:146px;background:#8B5CF6"><span style="display:flex;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.22);align-items:center;justify-content:center"><svg width="36" height="36" viewBox="0 0 100 100"><rect x="10" y="16" width="80" height="76" rx="12" fill="none" stroke="#8FD9B6" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 38 H90 M32 8 V24 M68 8 V24" stroke="#8FD9B6" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 82 C35 72 28 64 28 57 C28 50 34 47 39 47 C44 47 48 50 50 53 C52 50 56 47 61 47 C66 47 72 50 72 57 C72 64 65 72 50 82 Z" fill="#FF6FAE"/></svg></span><span><small>자녀를 위한</small>365축복기도</span></div><div class="pgds" style="left:1635px;top:234px">부모님의 도전 · 하루 한 편</div><div class="pgabs" style="left:1435.0px;top:282px;width:400px;height:440px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent 100%);mask-image:linear-gradient(#000 70%,transparent 100%)"><img src="pp_p.png" style="width:400px;display:block;filter:drop-shadow(0 20px 28px rgba(0,0,0,.5))"></div></div><div class="pgG" id="pg_title"><div class="pgabs" style="left:62px;top:30px;font-size:19px;font-weight:700;letter-spacing:.08em;color:#cfe5db">대한예수교장로회</div>
+<div class="pgabs" style="left:60px;top:56px;font-size:30px;font-weight:800;letter-spacing:.14em;color:#F6C453">잠실새내교회</div>
+<div class="pgabs" style="left:0;right:0;top:20px;text-align:center;font-size:104px;font-weight:900;letter-spacing:-0.05em;line-height:1.1">도전<span class="ex"><i></i><i></i><i></i></span> <span class="neon">성경말씀</span> 플랫폼</div>
+<div class="pgqr" style="right:50px;top:18px;width:112px;height:112px;font-size:18px;background:rgba(3,26,20,.55)">QR<br>넣을 자리</div></div><div class="pgG" id="pg_team"><div class="pgabs" style="left:50%;top:730px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:6px 32px;border-radius:50px;background:rgba(61,242,166,.12);border:3px solid #3DF2A6;box-shadow:0 0 36px rgba(61,242,166,.35);white-space:nowrap"><span style="display:flex"><svg width="50" height="50" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#E6FAF0"/><clipPath id="cf"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#cf)"><path d="M2 104 C4 78 18 72 32 72 C46 72 56 78 58 104Z" fill="#3E8E6B"/><circle cx="32" cy="52" r="15" fill="#FFD9B8"/><path d="M17 50 C16 32 48 32 47 50 C42 42 24 42 17 50Z" fill="#3B2A1E"/><path d="M44 104 C46 84 56 80 66 80 C80 80 92 86 94 104Z" fill="#F59E0B"/><circle cx="72" cy="66" r="12" fill="#FFD9B8"/><path d="M60 64 C59 52 85 52 84 64 C80 58 66 58 60 64Z" fill="#222"/><circle cx="27" cy="53" r="1.8" fill="#2B2B2B"/><circle cx="38" cy="53" r="1.8" fill="#2B2B2B"/><path d="M28 59 Q33 63 38 59" fill="none" stroke="#2B2B2B" stroke-width="1.8" stroke-linecap="round"/><circle cx="68" cy="67" r="1.6" fill="#2B2B2B"/><circle cx="76" cy="67" r="1.6" fill="#2B2B2B"/><path d="M68 72 Q72 75 76 72" fill="none" stroke="#2B2B2B" stroke-width="1.6" stroke-linecap="round"/></g></svg></span><b style="font-size:34px;letter-spacing:-0.03em">가족팀</b><span style="font-size:28px;color:#8FD9B6">·</span><span style="display:flex"><svg width="50" height="50" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#E6FAF0"/><clipPath id="cg"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#cg)"><path d="M0 104 C2 80 16 74 30 74 C44 74 54 80 56 104Z" fill="#5BB98C"/><circle cx="30" cy="54" r="15" fill="#FFD9B8"/><path d="M15 52 C14 34 46 34 45 52 C40 44 22 44 15 52Z" fill="#5A3A22"/><path d="M46 104 C48 80 60 74 74 74 C88 74 98 80 100 104Z" fill="#EF6B6B"/><circle cx="72" cy="54" r="15" fill="#FFD9B8"/><path d="M57 52 C56 34 88 34 87 52 C82 44 64 44 57 52Z" fill="#222"/><circle cx="25" cy="55" r="1.8" fill="#2B2B2B"/><circle cx="36" cy="55" r="1.8" fill="#2B2B2B"/><path d="M26 61 Q31 65 36 61" fill="none" stroke="#2B2B2B" stroke-width="1.8" stroke-linecap="round"/><circle cx="67" cy="55" r="1.8" fill="#2B2B2B"/><circle cx="78" cy="55" r="1.8" fill="#2B2B2B"/><path d="M68 61 Q73 65 78 61" fill="none" stroke="#2B2B2B" stroke-width="1.8" stroke-linecap="round"/></g></svg></span><b style="font-size:34px;letter-spacing:-0.03em">친구팀</b><span style="font-size:26px;font-weight:600;color:#cfe5db;margin-left:8px">직접 만들어 함께 모아요</span></div></div><div class="pgG" id="pg_gens"><div class="pgabs" style="left:0;right:0;top:806px;text-align:center;font-size:26px;font-weight:900;letter-spacing:-0.03em">영아부터 장년까지, <span style="color:#F6C453">누구나 함께</span></div><svg class="pgabs" style="inset:0" width="1920" height="1080"><defs><linearGradient id="lg"><stop offset="0" stop-color="#F6C453"/><stop offset=".5" stop-color="#C94BA0"/><stop offset="1" stop-color="#22B35E"/></linearGradient></defs><line x1="300" y1="866" x2="1620" y2="866" stroke="url(#lg)" stroke-width="5" opacity=".9"/></svg><div class="pgabs" style="left:273.0px;top:839.0px;width:54px;height:54px;border-radius:50%;border:4px solid #F6C453;overflow:hidden;background:#E6FAF0"><svg width="46" height="46" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#E6FAF0"/><clipPath id="cbaby"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#cbaby)"><path d="M12 104 C14 76 32 70 50 70 C68 70 86 76 88 104Z" fill="#9BD7FF"/><rect x="43" y="62" width="14" height="12" fill="#FFD9B8"/><circle cx="50" cy="52" r="26" fill="#FFD9B8"/><path d="M50 25 C40 14 56 12 54 21 C52 18 48 22 50 25Z" fill="#6B4A2B" stroke="#6B4A2B" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="54" r="2.6" fill="#2B2B2B"/><circle cx="58" cy="54" r="2.6" fill="#2B2B2B"/><path d="M43 62 Q50 69 57 62" fill="none" stroke="#2B2B2B" stroke-width="2.4" stroke-linecap="round"/><circle cx="36" cy="61" r="3.6" fill="#FF9FB2" opacity=".7"/><circle cx="64" cy="61" r="3.6" fill="#FF9FB2" opacity=".7"/><path d="M36 74 Q50 86 64 74" fill="#fff" opacity=".9"/></g></svg></div><div class="pggn" style="left:300px;top:896.0px;font-size:19px">영아부</div><div class="pgabs" style="left:438.0px;top:839.0px;width:54px;height:54px;border-radius:50%;border:4px solid #F59E0B;overflow:hidden;background:#E6FAF0"><svg width="46" height="46" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#E6FAF0"/><clipPath id="ctoddler"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#ctoddler)"><path d="M12 104 C14 76 32 70 50 70 C68 70 86 76 88 104Z" fill="#FFB6C9"/><rect x="43" y="62" width="14" height="12" fill="#FFD9B8"/><circle cx="26" cy="40" r="9" fill="#3B2A1E"/><circle cx="74" cy="40" r="9" fill="#3B2A1E"/><circle cx="50" cy="50" r="22" fill="#FFD9B8"/><path d="M28 46 C26 24 74 24 72 46 C64 34 40 36 28 46Z" fill="#3B2A1E"/><circle cx="42" cy="52" r="2.6" fill="#2B2B2B"/><circle cx="58" cy="52" r="2.6" fill="#2B2B2B"/><path d="M43 60 Q50 67 57 60" fill="none" stroke="#2B2B2B" stroke-width="2.4" stroke-linecap="round"/><circle cx="36" cy="59" r="3.6" fill="#FF9FB2" opacity=".7"/><circle cx="64" cy="59" r="3.6" fill="#FF9FB2" opacity=".7"/><path d="M24 36 l-8 -6 l2 12z M76 36 l8 -6 l-2 12z" fill="#FF7BAC"/></g></svg></div><div class="pggn" style="left:465px;top:896.0px;font-size:19px">유아부</div><div class="pgabs" style="left:603.0px;top:839.0px;width:54px;height:54px;border-radius:50%;border:4px solid #F2784B;overflow:hidden;background:#E6FAF0"><svg width="46" height="46" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#E6FAF0"/><clipPath id="cpre"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#cpre)"><path d="M12 104 C14 76 32 70 50 70 C68 70 86 76 88 104Z" fill="#FFD166"/><rect x="43" y="62" width="14" height="12" fill="#FFD9B8"/><circle cx="50" cy="50" r="22" fill="#FFD9B8"/><path d="M28 46 C26 24 74 24 72 46 C64 34 40 36 28 46Z" fill="#7A4B2A"/><circle cx="42" cy="52" r="2.6" fill="#2B2B2B"/><circle cx="58" cy="52" r="2.6" fill="#2B2B2B"/><path d="M43 60 Q50 67 57 60" fill="none" stroke="#2B2B2B" stroke-width="2.4" stroke-linecap="round"/><circle cx="36" cy="59" r="3.6" fill="#FF9FB2" opacity=".7"/><circle cx="64" cy="59" r="3.6" fill="#FF9FB2" opacity=".7"/><line x1="80" y1="60" x2="86" y2="92" stroke="#aaa" stroke-width="1.8"/><ellipse cx="80" cy="46" rx="11" ry="14" fill="#FF4D6D"/></g></svg></div><div class="pggn" style="left:630px;top:896.0px;font-size:19px">유치부</div><div class="pgabs" style="left:768.0px;top:839.0px;width:54px;height:54px;border-radius:50%;border:4px solid #EF4444;overflow:hidden;background:#E6FAF0"><svg width="46" height="46" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#E6FAF0"/><clipPath id="ckid"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#ckid)"><path d="M12 104 C14 76 32 70 50 70 C68 70 86 76 88 104Z" fill="#EF6B6B"/><rect x="43" y="62" width="14" height="12" fill="#FFD9B8"/><circle cx="50" cy="50" r="22" fill="#FFD9B8"/><path d="M28 46 C26 24 74 24 72 46 C64 34 40 36 28 46Z" fill="#222"/><circle cx="42" cy="52" r="2.6" fill="#2B2B2B"/><circle cx="58" cy="52" r="2.6" fill="#2B2B2B"/><path d="M43 60 Q50 67 57 60" fill="none" stroke="#2B2B2B" stroke-width="2.4" stroke-linecap="round"/><circle cx="36" cy="59" r="3.6" fill="#FF9FB2" opacity=".7"/><circle cx="64" cy="59" r="3.6" fill="#FF9FB2" opacity=".7"/><path d="M30 72 L34 100 M70 72 L66 100" stroke="#B83232" stroke-width="5" stroke-linecap="round"/></g></svg></div><div class="pggn" style="left:795px;top:896.0px;font-size:19px">유년부</div><div class="pgabs" style="left:933.0px;top:839.0px;width:54px;height:54px;border-radius:50%;border:4px solid #C94BA0;overflow:hidden;background:#E6FAF0"><svg width="46" height="46" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#E6FAF0"/><clipPath id="cele"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#cele)"><path d="M12 104 C14 76 32 70 50 70 C68 70 86 76 88 104Z" fill="#5BB98C"/><rect x="43" y="62" width="14" height="12" fill="#FFD9B8"/><circle cx="50" cy="50" r="22" fill="#FFD9B8"/><path d="M28 46 C26 24 74 24 72 46 C64 34 40 36 28 46Z" fill="#5A3A22"/><circle cx="42" cy="52" r="2.6" fill="#2B2B2B"/><circle cx="58" cy="52" r="2.6" fill="#2B2B2B"/><path d="M43 60 Q50 67 57 60" fill="none" stroke="#2B2B2B" stroke-width="2.4" stroke-linecap="round"/><circle cx="36" cy="59" r="3.6" fill="#FF9FB2" opacity=".7"/><circle cx="64" cy="59" r="3.6" fill="#FF9FB2" opacity=".7"/><rect x="30" y="80" width="40" height="22" rx="3" fill="#2F6F55"/><rect x="34" y="83" width="32" height="16" fill="#F7F3E3"/><line x1="50" y1="83" x2="50" y2="99" stroke="#2F6F55" stroke-width="2"/></g></svg></div><div class="pggn" style="left:960px;top:896.0px;font-size:19px">초등부</div><div class="pgabs" style="left:1098.0px;top:839.0px;width:54px;height:54px;border-radius:50%;border:4px solid #8B5CF6;overflow:hidden;background:#E6FAF0"><svg width="46" height="46" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#E6FAF0"/><clipPath id="cmid"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#cmid)"><path d="M12 104 C14 76 32 70 50 70 C68 70 86 76 88 104Z" fill="#F59E0B"/><rect x="43" y="62" width="14" height="12" fill="#FFD9B8"/><circle cx="50" cy="50" r="22" fill="#FFD9B8"/><path d="M28 46 C26 24 74 24 72 46 C64 34 40 36 28 46Z" fill="#222"/><circle cx="42" cy="52" r="2.6" fill="#2B2B2B"/><circle cx="58" cy="52" r="2.6" fill="#2B2B2B"/><path d="M43 60 Q50 67 57 60" fill="none" stroke="#2B2B2B" stroke-width="2.4" stroke-linecap="round"/><circle cx="36" cy="59" r="3.6" fill="#FF9FB2" opacity=".7"/><circle cx="64" cy="59" r="3.6" fill="#FF9FB2" opacity=".7"/><circle cx="76" cy="86" r="12" fill="#F28C28"/><path d="M64 86 H88 M76 74 V98 M67 77 Q76 86 67 95 M85 77 Q76 86 85 95" stroke="#5B2F0B" stroke-width="1.6" fill="none"/></g></svg></div><div class="pggn" style="left:1125px;top:896.0px;font-size:19px">중등부</div><div class="pgabs" style="left:1263.0px;top:839.0px;width:54px;height:54px;border-radius:50%;border:4px solid #4F7BE8;overflow:hidden;background:#E6FAF0"><svg width="46" height="46" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#E6FAF0"/><clipPath id="chigh"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#chigh)"><path d="M12 104 C14 76 32 70 50 70 C68 70 86 76 88 104Z" fill="#4F7BE8"/><rect x="43" y="62" width="14" height="12" fill="#FFD9B8"/><circle cx="50" cy="50" r="22" fill="#FFD9B8"/><path d="M28 46 C26 24 74 24 72 46 C64 34 40 36 28 46Z" fill="#3B2A1E"/><circle cx="42" cy="52" r="2.6" fill="#2B2B2B"/><circle cx="58" cy="52" r="2.6" fill="#2B2B2B"/><path d="M43 60 Q50 67 57 60" fill="none" stroke="#2B2B2B" stroke-width="2.4" stroke-linecap="round"/><circle cx="36" cy="59" r="3.6" fill="#FF9FB2" opacity=".7"/><circle cx="64" cy="59" r="3.6" fill="#FF9FB2" opacity=".7"/><path d="M26 34 L50 16 L74 34 L50 42Z" fill="#1F2937"/><path d="M36 38 V48 Q50 54 64 48 V38" fill="#1F2937"/><line x1="74" y1="34" x2="78" y2="50" stroke="#F6C453" stroke-width="2"/><circle cx="78" cy="52" r="2.6" fill="#F6C453"/></g></svg></div><div class="pggn" style="left:1290px;top:896.0px;font-size:19px">고등부</div><div class="pgabs" style="left:1428.0px;top:839.0px;width:54px;height:54px;border-radius:50%;border:4px solid #2BA3C9;overflow:hidden;background:#E6FAF0"><svg width="46" height="46" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#E6FAF0"/><clipPath id="cyoung"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#cyoung)"><path d="M12 104 C14 76 32 70 50 70 C68 70 86 76 88 104Z" fill="#8B5CF6"/><rect x="43" y="62" width="14" height="12" fill="#FFD9B8"/><path d="M26 44 C22 70 30 78 36 74 L40 48Z M74 44 C78 70 70 78 64 74 L60 48Z" fill="#6B3E26"/><circle cx="50" cy="50" r="22" fill="#FFD9B8"/><path d="M27 48 C25 24 75 24 73 48 C66 36 50 40 44 33 C42 42 34 44 27 48Z" fill="#6B3E26"/><circle cx="42" cy="52" r="2.6" fill="#2B2B2B"/><circle cx="58" cy="52" r="2.6" fill="#2B2B2B"/><path d="M43 60 Q50 67 57 60" fill="none" stroke="#2B2B2B" stroke-width="2.4" stroke-linecap="round"/><circle cx="36" cy="59" r="3.6" fill="#FF9FB2" opacity=".7"/><circle cx="64" cy="59" r="3.6" fill="#FF9FB2" opacity=".7"/><path d="M25 46 C25 20 75 20 75 46" fill="none" stroke="#222" stroke-width="4"/><rect x="20" y="42" width="9" height="16" rx="4" fill="#222"/><rect x="71" y="42" width="9" height="16" rx="4" fill="#222"/></g></svg></div><div class="pggn" style="left:1455px;top:896.0px;font-size:19px">청년부</div><div class="pgabs" style="left:1593.0px;top:839.0px;width:54px;height:54px;border-radius:50%;border:4px solid #22B35E;overflow:hidden;background:#E6FAF0"><svg width="46" height="46" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#E6FAF0"/><clipPath id="cadult"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#cadult)"><path d="M12 104 C14 76 32 70 50 70 C68 70 86 76 88 104Z" fill="#3E8E6B"/><rect x="43" y="62" width="14" height="12" fill="#FFD9B8"/><circle cx="50" cy="50" r="22" fill="#FFD9B8"/><path d="M28 46 C28 28 72 28 72 46 C66 38 34 38 28 46Z" fill="#B9BEC4"/><circle cx="42" cy="52" r="2.6" fill="#2B2B2B"/><circle cx="58" cy="52" r="2.6" fill="#2B2B2B"/><path d="M43 60 Q50 67 57 60" fill="none" stroke="#2B2B2B" stroke-width="2.4" stroke-linecap="round"/><circle cx="36" cy="59" r="3.6" fill="#FF9FB2" opacity=".7"/><circle cx="64" cy="59" r="3.6" fill="#FF9FB2" opacity=".7"/><circle cx="42" cy="52" r="7" fill="none" stroke="#2B2B2B" stroke-width="2"/><circle cx="58" cy="52" r="7" fill="none" stroke="#2B2B2B" stroke-width="2"/><line x1="49" y1="52" x2="51" y2="52" stroke="#2B2B2B" stroke-width="2"/></g></svg></div><div class="pggn" style="left:1620px;top:896.0px;font-size:19px">장년부</div></div><div class="pgG" id="pg_slogan"><div class="pgabs" style="left:0;right:0;top:948px;text-align:center;font-size:72px;font-weight:900;letter-spacing:-0.04em;line-height:1.1;text-shadow:0 0 30px rgba(61,242,166,.3)">하나의 <span class="neon">말씀</span> · 하나의 <span class="neon">팀</span> · 하나의 <span class="neon">도전</span></div>
+<div class="pgabs" style="left:0;right:0;top:1036px;text-align:center;font-size:24px;font-weight:800;letter-spacing:.32em;color:#8FD9B6">ONE WORD · ONE TEAM · ONE CHALLENGE</div></div><div id="pgcta"><div class="h1" id="pgct"></div></div></section>
+
+  <svg id="ring" viewBox="0 0 1920 1080"><circle id="ringc" cx="960" cy="540" r="0" fill="none" stroke="#3DF2A6" stroke-width="8"/><circle id="pulsec" cx="960" cy="540" r="0" fill="none" stroke="#3DF2A6" stroke-width="8" opacity="0"/></svg>
+  <div id="flash"></div>
+</div></div></div>
+
+<script src="gsap.min.js"></script>
+<script>
+if (!window.gsap) document.write('<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"><\/script>');
+</script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+const R = (a, b) => a + (b - a) * rnd();
+function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); $('#stage').style.transform = `scale(${k})`; }
+addEventListener('resize', fit); fit();
+// [단어] → 강조색
+function words(el, txt) { el.innerHTML = txt.split(' ').map(w => { const n = /^\[(.*)\](.*)$/.exec(w); return n ? `<span class="w"><span class="neon">${n[1]}</span>${n[2]}</span>` : `<span class="w">${w}</span>`; }).join(' '); return el.querySelectorAll('.w'); }
+// 동적 요소
+for (let i = 1; i <= 30; i++) { const d = document.createElement('div'); d.className = 'chc'; d.textContent = i; $('#chs').appendChild(d); }
+for (let i = 0; i < 72; i++) { const d = document.createElement('div'); d.className = 'cd'; $('#cal').appendChild(d); }
+
+const cam = $('#cam'), flash = $('#flash');
+const P = {
+  fly(tl, els, at, o = {}) {
+    els = gsap.utils.toArray(els);
+    els.forEach((el, i) => {
+      const side = o.from || ['l', 'r', 't', 'b'][Math.floor(R(0, 4))];
+      const x = side === 'l' ? -1200 : side === 'r' ? 1200 : R(-300, 300), y = side === 't' ? -800 : side === 'b' ? 800 : R(-200, 200);
+      tl.fromTo(el, { x, y, rotation: R(-12, 12), opacity: 0, scale: .8 }, { x: 0, y: 0, rotation: 0, opacity: 1, scale: 1, duration: o.d || R(.6, .9), ease: 'back.out(1.7)' }, at + i * (o.stagger || .12));
+    });
+    const land = at + (els.length - 1) * (o.stagger || .12) + (o.d || .75);
+    if (o.flash !== false) P.flash(tl, land - .05);
+    return land;
+  },
+  flash(tl, at, a = .12) { tl.fromTo(flash, { opacity: 0 }, { opacity: a, duration: .05, yoyo: true, repeat: 1, ease: 'none' }, at); tl.fromTo(cam, { x: 6 }, { x: 0, duration: .05, repeat: 2, ease: 'none' }, at); },
+  zoom(tl, el, at, k = 1.35) {
+    tl.to(el, { scale: k, duration: .1, ease: 'power4.out' }, at).to(el, { scale: 1, duration: .4, ease: 'power4.out' }, at + .1);
+    tl.to('#bg', { scale: .95, duration: .1, ease: 'power4.out' }, at).to('#bg', { scale: 1, duration: .4, ease: 'power4.out' }, at + .1);
+    tl.to(cam, { rotation: 1.5, duration: .1, ease: 'power4.out' }, at).to(cam, { rotation: 0, duration: .4, ease: 'power4.out' }, at + .1);
+  },
+  type(tl, ws, at, st = .05) { tl.fromTo(ws, { y: 120, scale: 1.6, skewY: 15, opacity: 0 }, { y: 0, scale: 1, skewY: 0, opacity: 1, duration: .55, ease: 'power4.out', stagger: st }, at); return at + .55 + st * (ws.length - 1); },
+  swipe(tl, el, at, dir = 1) { tl.fromTo(el, { x: 700 * dir, opacity: 0 }, { x: 0, opacity: 1, duration: .4, ease: 'power4.out' }, at); },
+  shake(tl, at) { tl.fromTo(cam, { x: -8 }, { x: 0, duration: .05, repeat: 7, yoyo: true, ease: 'none' }, at).set(cam, { x: 0 }, at + .42); },
+  // 꽃가루 대신: 민트 원형 링이 퍼짐
+  pulse(tl, at) { const c = $('#pulsec'); tl.set(c, { attr: { r: 0 }, opacity: .9 }, at).to(c, { attr: { r: 1300 }, opacity: 0, duration: 1.1, ease: 'power2.out' }, at); },
+  wipe(tl, from, to, at, d = .9) {
+    const sc = $(to), old = $(from), ring = $('#ringc'), o = { r: 0 }, MAX = 2030;
+    tl.set(sc, { visibility: 'visible', zIndex: 20, clipPath: 'circle(0px at 960px 540px)' }, at)
+      .set(ring, { attr: { r: 0 }, opacity: 1 }, at)
+      .to(o, { r: MAX, duration: d, ease: 'power2.inOut', onUpdate() {
+          sc.style.clipPath = `circle(${o.r}px at 960px 540px)`;
+          const c = 2 * Math.PI * o.r, p = this.progress();
+          ring.setAttribute('r', o.r); ring.style.strokeDasharray = c; ring.style.strokeDashoffset = c * (1 - Math.min(1, p * 1.25));
+        } }, at)
+      .to(sc, { opacity: .55, duration: .01 }, at + d - .2).to(sc, { opacity: 1, duration: .18 }, at + d - .19)
+      .to(old, { opacity: .4, duration: .18 }, at + d - .2)
+      .set(old, { visibility: 'hidden', opacity: 1 }, at + d)
+      .set(sc, { zIndex: 1, clipPath: 'none' }, at + d)
+      .set(ring, { opacity: 0 }, at + d);
+    return at + d;
+  },
+};
+
+// ── 장면 기록(PPT 검토용) ──
+const SC = [];
+const begin = (id, t) => SC.push({ id, start: t, marks: [] });
+const mk = (off, cap) => { const s = SC[SC.length - 1]; s.marks.push({ t: s.start + off, cap }); };
+const done = (t, dur) => { const s = SC[SC.length - 1]; s.end = Math.max(t, s.start + dur); return s.end; };
+const hold = (tl, from, to) => tl.set({}, {}, to);
+// ── 아이콘 ──
+const ST = 'stroke="#8FD9B6" stroke-width="6" stroke-linejoin="round"';
+const church = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})"><rect x="-90" y="-170" width="180" height="170" rx="10" fill="#0E5A48" ${ST}/><polygon points="-102,-170 0,-250 102,-170" fill="#0E5A48" ${ST}/><rect x="-16" y="-330" width="32" height="90" fill="#0E5A48" ${ST}/><path d="M0 -405 v75 M-26 -378 h52" stroke="#3DF2A6" stroke-width="10" stroke-linecap="round"/><rect x="-26" y="-85" width="52" height="85" rx="26" fill="#0B3A2E" ${ST}/></g>`;
+const house = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})"><rect x="-82" y="-130" width="164" height="130" rx="8" fill="#0E5A48" ${ST}/><polygon points="-98,-130 0,-212 98,-130" fill="#0E5A48" ${ST}/><rect x="-20" y="-72" width="40" height="72" rx="6" fill="#0B3A2E" ${ST}/><rect x="-62" y="-108" width="30" height="30" rx="4" fill="#FFE66D"/><rect x="32" y="-108" width="30" height="30" rx="4" fill="#FFE66D"/></g>`;
+const book = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})"><path d="M0 -40 C-80 -80 -190 -85 -280 -60 V190 C-190 170 -80 175 0 215 Z" fill="#F2F6F4" ${ST}/><path d="M0 -40 C80 -80 190 -85 280 -60 V190 C190 170 80 175 0 215 Z" fill="#F2F6F4" ${ST}/>${[0,1,2,3,4].map(i => `<path d="M-235 ${-10 + i * 36} H-45 M45 ${-10 + i * 36} H235" stroke="#C9D6D0" stroke-width="6" stroke-linecap="round"/>`).join('')}<path d="M0 -40 V215" stroke="#8FD9B6" stroke-width="6"/></g>`;
+const person = (x, y, label, col) => `<g transform="translate(${x},${y})"><circle r="82" fill="#0E5A48" stroke="${col}" stroke-width="7"/><circle cy="-18" r="24" fill="${col}"/><path d="M-42 42 C-42 12 42 12 42 42" fill="${col}"/><text y="138" text-anchor="middle" font-size="40" font-weight="800" fill="#FBFBF8" font-family="inherit">${label}</text></g>`;
+const glow = (x, y, r) => `<defs><radialGradient id="gl${x}${y}"><stop offset="0" stop-color="#3DF2A6" stop-opacity=".55"/><stop offset="1" stop-color="#3DF2A6" stop-opacity="0"/></radialGradient></defs><circle cx="${x}" cy="${y}" r="${r}" fill="url(#gl${x}${y})"/>`;
+
+$('#p1svg').innerHTML = `<g id="ch1">${church(560, 790, .95)}</g><g id="hs1">${house(1360, 790, 1.2)}</g>
+  <path id="br1" d="M680 745 C 840 700 1080 700 1250 745" fill="none" stroke="#3DF2A6" stroke-width="9" stroke-linecap="round" stroke-dasharray="14 18"/>
+  <path id="br2" d="M680 745 C 840 700 1080 700 1250 745" fill="none" stroke="#3DF2A6" stroke-width="12" stroke-linecap="round" stroke-dasharray="700" stroke-dashoffset="700"/>
+  <path d="M300 792 H1620" stroke="#8FD9B6" stroke-width="5" stroke-linecap="round" opacity=".5"/>`;
+$('#p2svg').innerHTML = `${glow(400, 470, 330)}<g id="a2c">${church(120, 330, .45)}</g><g id="a2h">${house(680, 320, .6)}</g>
+  <path id="a2l1" d="M175 230 C 250 300 300 360 330 410" fill="none" stroke="#8FD9B6" stroke-width="7" stroke-dasharray="320" stroke-dashoffset="320" stroke-linecap="round"/>
+  <path id="a2l2" d="M625 230 C 560 300 500 360 470 410" fill="none" stroke="#8FD9B6" stroke-width="7" stroke-dasharray="320" stroke-dashoffset="320" stroke-linecap="round"/>
+  <g id="a2b">${book(400, 520, 1)}</g>`;
+$('#p3svg').innerHTML = `${glow(400, 430, 330)}<g id="a3b">${book(400, 430, .62)}</g>
+  <path id="a3l" d="M400 150 L170 560 H630 Z" fill="none" stroke="#8FD9B6" stroke-width="7" stroke-dasharray="1500" stroke-dashoffset="1500" stroke-linejoin="round"/>
+  <g id="a3p1">${person(400, 150, '교사', '#8FD9B6')}</g><g id="a3p2">${person(170, 560, '부모님', '#3DF2A6')}</g><g id="a3p3">${person(630, 560, '아이', '#FF6FAE')}</g>`;
+
+const FAM = `<svg width="250" height="250" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#E6FAF0"/><clipPath id="cf4"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#cf4)"><path d="M2 104 C4 78 18 72 32 72 C46 72 56 78 58 104Z" fill="#3E8E6B"/><circle cx="32" cy="52" r="15" fill="#FFD9B8"/><path d="M17 50 C16 32 48 32 47 50 C42 42 24 42 17 50Z" fill="#3B2A1E"/><path d="M44 104 C46 84 56 80 66 80 C80 80 92 86 94 104Z" fill="#F59E0B"/><circle cx="72" cy="66" r="12" fill="#FFD9B8"/><path d="M60 64 C59 52 85 52 84 64 C80 58 66 58 60 64Z" fill="#222"/><circle cx="27" cy="53" r="1.8" fill="#2B2B2B"/><circle cx="38" cy="53" r="1.8" fill="#2B2B2B"/><path d="M28 59 Q33 63 38 59" fill="none" stroke="#2B2B2B" stroke-width="1.8" stroke-linecap="round"/><circle cx="68" cy="67" r="1.6" fill="#2B2B2B"/><circle cx="76" cy="67" r="1.6" fill="#2B2B2B"/><path d="M68 72 Q72 75 76 72" fill="none" stroke="#2B2B2B" stroke-width="1.6" stroke-linecap="round"/></g></svg>`, FRD = `<svg width="250" height="250" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#E6FAF0"/><clipPath id="cg4"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#cg4)"><path d="M0 104 C2 80 16 74 30 74 C44 74 54 80 56 104Z" fill="#5BB98C"/><circle cx="30" cy="54" r="15" fill="#FFD9B8"/><path d="M15 52 C14 34 46 34 45 52 C40 44 22 44 15 52Z" fill="#5A3A22"/><path d="M46 104 C48 80 60 74 74 74 C88 74 98 80 100 104Z" fill="#EF6B6B"/><circle cx="72" cy="54" r="15" fill="#FFD9B8"/><path d="M57 52 C56 34 88 34 87 52 C82 44 64 44 57 52Z" fill="#222"/><circle cx="25" cy="55" r="1.8" fill="#2B2B2B"/><circle cx="36" cy="55" r="1.8" fill="#2B2B2B"/><path d="M26 61 Q31 65 36 61" fill="none" stroke="#2B2B2B" stroke-width="1.8" stroke-linecap="round"/><circle cx="67" cy="55" r="1.8" fill="#2B2B2B"/><circle cx="78" cy="55" r="1.8" fill="#2B2B2B"/><path d="M68 61 Q73 65 78 61" fill="none" stroke="#2B2B2B" stroke-width="1.8" stroke-linecap="round"/></g></svg>`;
+let stairs = '';
+for (let i = 0; i < 5; i++) { const h = 80 + i * 62; stairs += `<rect class="stp s5" x="${70 + i * 128}" y="${780 - h}" width="122" height="${h}" rx="14" fill="${['#0E5A48','#12684F','#157A5D','#1A8C6A','#22B35E'][i]}" stroke="#8FD9B6" stroke-width="4" style="transform-origin:${70 + i * 128 + 61}px 780px;transform-box:view-box"/>`; }
+$('#p4svg').innerHTML = `${glow(400, 420, 330)}<path d="M40 790 H760" stroke="#8FD9B6" stroke-width="6" stroke-linecap="round" opacity=".6"/>${stairs}
+  <g id="a4f" transform="translate(150,230)">${FAM}</g><g id="a4g" transform="translate(440,130)">${FRD}</g>
+  <text id="a4fl" x="275" y="520" text-anchor="middle" font-size="40" font-weight="800" fill="#FBFBF8" font-family="inherit">가족팀</text>
+  <text id="a4gl" x="565" y="420" text-anchor="middle" font-size="40" font-weight="800" fill="#FBFBF8" font-family="inherit">친구팀</text>
+  <path id="a4ar" d="M120 740 L690 250" fill="none" stroke="#3DF2A6" stroke-width="7" stroke-dasharray="14 18" stroke-linecap="round" opacity="0"/>`;
+const rise = (tl, el, at, y = 40, d = .9) => tl.fromTo(el, { y, opacity: 0 }, { y: 0, opacity: 1, duration: d, ease: 'power2.out' }, at);
+function wrap(tl, t, id, dur) { const s = $(id); tl.set(s, { visibility: 'visible' }, t).fromTo(s, { opacity: 0 }, { opacity: 1, duration: .5 }, t).to(s, { opacity: 0, duration: .4 }, t + dur - .4).set(s, { visibility: 'hidden' }, t + dur); return t + dur; }
+const soft = (tl, ws, at, st = .08) => tl.fromTo(ws, { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'power2.out', stagger: st }, at);
+function p1(tl, t) { begin('P1', t); wrap(tl, t, '#p1', 6);
+  rise(tl, '#p1k', t + .3, 20);
+  soft(tl, words($('#p1t'), '아이의 신앙, 교회에서만 [머물고] 있지 않나요?'), t + .6, .07);
+  rise(tl, '#ch1', t + 1.4, 40); rise(tl, '#hs1', t + 1.7, 40);
+  tl.fromTo('#br1', { opacity: 0 }, { opacity: 1, duration: .5 }, t + 2.2);
+  tl.to('#br2', { strokeDashoffset: 0, duration: 1.4, ease: 'power2.inOut' }, t + 3.0);
+  tl.fromTo('#p1q', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'power2.out' }, t + 3.6);
+  mk(4.8, '교회와 가정이 말씀으로 이어져요'); return t + 6; }
+function pv(tl, t, id, no, title, parts, dur = 5) { begin(id.toUpperCase(), t); wrap(tl, t, '#' + id, dur);
+  rise(tl, `#${id}k`, t + .3, 20); soft(tl, words($(`#${id}t`), title), t + .6, .1); rise(tl, `#${id}q`, t + 1.6, 30); parts(t); mk(3.8, no); return t + dur; }
+function p2(tl, t) { return pv(tl, t, 'p2', 'One Word · 교회와 가정이 같은 말씀을 바라봐요', '[하나의] 말씀', t => { rise(tl, '#a2b', t + 1.0, 40); rise(tl, '#a2c', t + 1.5, 30); rise(tl, '#a2h', t + 1.8, 30); tl.to('#a2l1', { strokeDashoffset: 0, duration: .8 }, t + 2.4); tl.to('#a2l2', { strokeDashoffset: 0, duration: .8 }, t + 2.6); }); }
+function p3(tl, t) { return pv(tl, t, 'p3', 'One Team · 교사 · 부모 · 자녀가 한 팀이에요', '[하나의] 팀', t => { rise(tl, '#a3b', t + 1.0, 30); ['#a3p1', '#a3p2', '#a3p3'].forEach((p, i) => rise(tl, p, t + 1.4 + i * .4, 30)); tl.to('#a3l', { strokeDashoffset: 0, duration: 1.2, ease: 'power2.inOut' }, t + 2.6); }); }
+function p4(tl, t) { return pv(tl, t, 'p4', 'One Challenge · 가족팀 · 친구팀과 함께 한 걸음씩', '[하나의] 도전', t => {
+  $$('#p4svg .s5').forEach((r, i) => tl.fromTo(r, { scaleY: .02, opacity: 0 }, { scaleY: 1, opacity: 1, duration: .5, ease: 'back.out(1.5)' }, t + 1.0 + i * .22));
+  rise(tl, '#a4f', t + 2.0, 40); rise(tl, '#a4g', t + 2.5, 40);
+  tl.fromTo('#a4fl', { opacity: 0 }, { opacity: 1, duration: .4 }, t + 2.4); tl.fromTo('#a4gl', { opacity: 0 }, { opacity: 1, duration: .4 }, t + 2.9);
+  tl.to('#a4ar', { opacity: .7, duration: .5 }, t + 3.2); }); }
+function pt(tl, t) { begin('T', t); wrap(tl, t, '#pt', 3);
+  soft(tl, words($('#ptt'), '그래서, 오늘부터 [시작합니다]'), t + .3, .12); mk(1.9, '전환 한 줄 → 슬로건으로 터져요'); return t + 3; }
+function scene12(tl, t) {
+  begin('S12', t);
+  const e = P.wipe(tl, '#s10', '#pg', t);
+  const ST = (sel, vars, at) => tl.fromTo(sel, vars[0], vars[1], at);
+  ST('#pg_stars', [{ opacity: 0 }, { opacity: 1, duration: .8 }], e);
+  ST('#pg_svg', [{ opacity: 0 }, { opacity: 1, duration: 1 }], e + .2);
+  for (let i = 0; i < 4; i++) {
+    const g = '#pg_ph' + i, a = e + .6 + i * .5;
+    ST(g + ' .pgtag', [{ y: -70, opacity: 0, scale: .6 }, { y: 0, opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.7)' }], a);
+    ST(g + ' .pgds', [{ opacity: 0 }, { opacity: 1, duration: .4 }], a + .35);
+    ST(g + ' > div:last-child', [{ y: 520, opacity: 0 }, { y: 0, opacity: 1, duration: .9, ease: 'power3.out' }], a + .15);
+  }
+  P.flash(tl, e + 2.7, .1);
+  ST('#pg_team > div', [{ scale: .3, opacity: 0 }, { scale: 1, opacity: 1, duration: .6, ease: 'back.out(1.8)' }], e + 2.9);
+  P.pulse(tl, e + 3.0);
+  ST('#pg_gens > svg', [{ opacity: 0 }, { opacity: 1, duration: .5 }], e + 3.7);
+  ST('#pg_gens > div:first-child', [{ opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .5 }], e + 3.7);
+  const gc = $$('#pg_gens > div:not(:first-child)');
+  const circles = gc.filter(c => !c.classList.contains('pggn')), labs = gc.filter(c => c.classList.contains('pggn'));
+  tl.fromTo(circles, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: .45, ease: 'back.out(2)', stagger: .09 }, e + 3.9);
+  tl.fromTo(labs, { opacity: 0 }, { opacity: 1, duration: .35, stagger: .09 }, e + 4.0);
+  ST('#pg_title', [{ y: -140, opacity: 0, scale: 1.25 }, { y: 0, opacity: 1, scale: 1, duration: .5, ease: 'power4.out' }], e + 5.0);
+  P.shake(tl, e + 5.45); P.flash(tl, e + 5.45, .14); P.pulse(tl, e + 5.5);
+  ST('#pg_slogan', [{ y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'power4.out' }], e + 6.3);
+  P.pulse(tl, e + 6.7);
+  tl.to('#pg_ph0,#pg_ph1,#pg_ph2,#pg_ph3,#pg_team,#pg_gens', { opacity: .28, duration: .5 }, e + 8.4);
+  words($('#pgct'), '오늘부터, 여기서 [도전하세요]');
+  tl.fromTo('#pgcta', { opacity: 0 }, { opacity: 1, duration: .4 }, e + 8.5);
+  tl.fromTo($$('#pgct .w'), { y: 70, opacity: 0, scale: 1.4 }, { y: 0, opacity: 1, scale: 1, duration: .5, ease: 'power4.out', stagger: .12 }, e + 8.6);
+  P.pulse(tl, e + 9.0);
+  const off = x => e - t + x;
+  mk(off(2.6), '엔딩 ① 별빛 속에 도전별 폰 4대가 날아와요');
+  mk(off(4.9), '엔딩 ② 가족팀 · 친구팀 + 영아부~장년부');
+  mk(off(5.9), '엔딩 ③ 「도전!!! 성경말씀 플랫폼」 터져 나와요');
+  mk(off(7.4), '엔딩 ④ 하나의 말씀 · 하나의 팀 · 하나의 도전');
+  mk(off(9.7), '엔딩 ⑤ 「오늘부터, 여기서 도전하세요」');
+  return done(e + 11.2, 12.5);
+}
+
+
+function scene1(tl, t) {
+  begin('S1', t);
+  tl.set('#s1', { visibility: 'visible' }, t);
+  const q = words($('#s1q'), '아이에게 성경, [왜] 어려울까?');
+  P.type(tl, q, t + .2, .08);
+  const chs = $$('#s1big .ch'), bars = $$('#s1big .bar');
+  tl.set([...chs, ...bars], { opacity: 0 }, t);
+  const t2 = t + 1.5;
+  tl.fromTo(chs[0], { x: -1300, rotation: -14, opacity: 0 }, { x: 0, rotation: 0, opacity: 1, duration: .6, ease: 'back.out(1.7)' }, t2);
+  tl.fromTo(chs[1], { y: -900, rotation: 12, opacity: 0 }, { y: 0, rotation: 0, opacity: 1, duration: .6, ease: 'back.out(1.7)' }, t2 + .08);
+  bars.forEach((b, i) => tl.fromTo(b, { x: 1300, y: (i - 1) * 260, rotation: 40, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: .6, ease: 'back.out(1.7)' }, t2 + .16 + i * .06));
+  const hit = t2 + .72;
+  P.flash(tl, hit, .5); P.shake(tl, hit);
+  tl.to('#glow', { scale: 260, duration: 1.0, ease: 'power2.out' }, hit);
+  tl.to('#s1q', { y: -60, opacity: .35, duration: .5 }, hit);
+  P.zoom(tl, '#s1big', hit + .45, 1.3);
+  P.pulse(tl, hit + .05);
+  mk(.9, '질문이 단어씩 튀어나와요'); mk(2.95, '「도전!!!」 충돌 · 번쩍임 · 흔들림');
+  return done(hit + 1.6, 4.8);
+}
+function scene2(tl, t) {
+  begin('S2', t);
+  tl.to('#s1', { scale: 1.4, opacity: 0, duration: .35, ease: 'power2.in' }, t);
+  tl.set('#s1', { visibility: 'hidden' }, t + .35);
+  tl.set('#s2', { visibility: 'visible' }, t + .3);
+  const q = words($('#s2q'), '성경, 아이에게 [어려울까요?]');
+  const e = P.type(tl, q, t + .35, .1);
+  const w = $$('#s2w .wr'), from = ['l', 'r', 'l'];
+  w.forEach((el, i) => { P.fly(tl, el, e + .1 + i * .75, { from: from[i], d: .55, flash: true }); });
+  mk(1.1, '질문 등장'); mk(3.0, '고민 3가지가 날아들어요');
+  const out = e + .1 + 3 * .75 + .5;
+  tl.to(w, { x: i => (i % 2 ? 1500 : -1500), y: i => -300 + i * 200, rotation: i => (i % 2 ? 25 : -25), opacity: 0, duration: .5, ease: 'power3.in', stagger: .06 }, out);
+  tl.to('#s2q', { opacity: 0, y: -80, duration: .4, ease: 'power2.in' }, out + .15);
+  return done(out + .8, 4.8);
+}
+function scene3(tl, t) {
+  begin('S3', t);
+  tl.set('#s2', { visibility: 'hidden' }, t + .1);
+  tl.set('#s3', { visibility: 'visible' }, t);
+  const ws = $$('#s3t .w');
+  const e = P.type(tl, ws, t + .1, .14);
+  P.zoom(tl, ws[1], e + .05, 1.35); P.shake(tl, e + .05); P.pulse(tl, e + .05);
+  P.swipe(tl, '#s3s', e + .35, -1);
+  tl.to('#s3t', { scale: 1.06, duration: 1.6, ease: 'none' }, e);
+  mk(1.6, '「도전!!! 성경말씀」 파워줌 · 부제');
+  return done(e + 1.7, 3.4);
+}
+function scene4(tl, t) {
+  begin('S4', t);
+  tl.to('#s3', { y: -1100, duration: .45, ease: 'power3.in' }, t);
+  tl.set('#s3', { visibility: 'hidden' }, t + .45);
+  tl.set('#s4', { visibility: 'visible' }, t + .2);
+  const tw = words($('#s4t'), '[4가지] 성경 도전');
+  P.type(tl, tw, t + .25, .07);
+  const cards = $$('#s4 .card'), from = ['l', 't', 'b', 'r'];
+  let at = t + .6;
+  cards.forEach((c, i) => {
+    P.fly(tl, c, at, { from: from[i], d: .6, flash: true });
+    cards.slice(0, i).forEach(p => tl.to(p, { x: -20, y: i % 2 ? 20 : -20, duration: .08, yoyo: true, repeat: 1, ease: 'power2.out' }, at + .55));
+    P.zoom(tl, c.querySelector('.nm'), at + .65, 1.35);
+    at += .55;
+  });
+  tl.fromTo('#s4f', { y: 140, opacity: 0, scale: 1.4 }, { y: 0, opacity: 1, scale: 1, duration: .5, ease: 'power4.out' }, at + .3);
+  P.shake(tl, at + .5);
+  mk(1.9, '카드가 하나씩 날아들어요'); mk(4.6, '4장 완성 · 마무리 문구');
+  return done(at + 1.5, 6.0);
+}
+function scene5(tl, t) {
+  begin('S5', t);
+  const e = P.wipe(tl, '#s4', '#s5', t);
+  P.fly(tl, '#s5k', e, { from: 'l', d: .5, flash: false });
+  const tw = words($('#s5t'), '매일 새로운 [미션] [도착!]');
+  const te = P.type(tl, tw, e + .1, .08);
+  P.zoom(tl, tw[2], te, 1.35);
+  P.fly(tl, '#s5p', e + .05, { from: 'r', d: .8 });
+  P.swipe(tl, '#s5s', te + .2, 1);
+  $$('#s5 .stamp').forEach((s, i) => {
+    const a = e + 1.4 + i * .42;
+    tl.fromTo(s, { scale: 3, opacity: 0, rotation: -40 }, { scale: 1, opacity: 1, rotation: -14, duration: .3, ease: 'back.out(1.7)' }, a);
+    P.flash(tl, a + .25, .08);
+    tl.call(() => { $('#cnt').textContent = `${i + 1} / 4 완료`; }, null, a + .2);
+    tl.to('#pt', { width: `${(i + 1) * 25}%`, duration: .3, ease: 'power2.out' }, a + .15);
+  });
+  tl.call(() => { $('#cnt').textContent = '0 / 4 완료'; }, null, e + 1.3);
+  const end = e + 1.4 + 4 * .42 + .2;
+  P.shake(tl, end); P.pulse(tl, end);
+  mk(1.3, '원형 확장 전환 · 미션 카드 등장'); mk(2.6, '도장이 찍혀요'); mk(4.4, '4개 완료 · 점수가 쌓여요');
+  return done(end + 1.4, 6.3);
+}
+function scene6(tl, t) {
+  begin('S6', t);
+  const e = P.wipe(tl, '#s5', '#s6', t);
+  P.fly(tl, '#s6k', e, { from: 'l', d: .5, flash: false });
+  const tw = words($('#s6t'), '각자 읽고, [함께] 격려하는 성경');
+  const te = P.type(tl, tw, e + .1, .09);
+  P.zoom(tl, tw[2], te, 1.35);
+  P.fly(tl, '#s6p', e + .05, { from: 'r', d: .8 });
+  P.swipe(tl, '#s6s', te + .2, 1);
+  const chs = $$('#chs .chc');
+  tl.call(() => { $('#rd').textContent = '진도율 0%'; }, null, e + .9);
+  chs.slice(0, 19).forEach((c, i) => {
+    const a = e + 1.2 + i * .13;
+    tl.to(c, { backgroundColor: '#0F7A62', color: '#fff', scale: 1.25, duration: .08, ease: 'power2.out' }, a).to(c, { scale: 1, duration: .15 }, a + .08);
+    tl.call(() => { $('#rd').textContent = `진도율 ${Math.round((i + 1) / 30 * 100)}%`; }, null, a + .05);
+  });
+  tl.to('#rbar', { width: '63%', duration: 19 * .13, ease: 'none' }, e + 1.2);
+  const end = e + 1.2 + 19 * .13 + .1;
+  P.shake(tl, end); P.pulse(tl, end);
+  mk(2.6, '장마다 체크가 켜져요'); mk(4.6, '진도율이 차올라요');
+  return done(end + 1.0, 6.3);
+}
+function scene7(tl, t) {
+  begin('S7', t);
+  const e = P.wipe(tl, '#s6', '#s7', t);
+  P.fly(tl, '#s7k', e, { from: 'l', d: .5, flash: false });
+  const tw = words($('#s7t'), '한 구절, 한 글자씩 [직접] 쓰는 말씀');
+  const te = P.type(tl, tw, e + .1, .08);
+  P.zoom(tl, tw[4], te, 1.3);
+  P.fly(tl, '#s7p', e + .05, { from: 'r', d: .8 });
+  P.swipe(tl, '#s7s', te + .2, 1);
+  tl.set('#wl1,#wl2', { clipPath: 'inset(0 100% 0 0)' }, e);
+  tl.to('#wl1', { clipPath: 'inset(0 0% 0 0)', duration: 1.1, ease: 'none' }, e + 1.4);
+  tl.to('#wl2', { clipPath: 'inset(0 0% 0 0)', duration: 1.1, ease: 'none' }, e + 2.6);
+  $$('#vss .vs').forEach((v, i) => tl.to(v, { backgroundColor: '#0F7A62', duration: .2 }, e + 2.4 + i * .3));
+  const end = e + 3.9;
+  P.shake(tl, end); P.pulse(tl, end);
+  mk(2.4, '본문을 따라 써요'); mk(4.6, '절 진도가 차올라요');
+  return done(end + 1.2, 6.3);
+}
+function scene8(tl, t) {
+  begin('S8', t);
+  const e = P.wipe(tl, '#s7', '#s8', t);
+  P.fly(tl, '#s8k', e, { from: 'l', d: .5, flash: false });
+  P.fly(tl, '#s8o', e + .1, { from: 't', d: .5, flash: false });
+  const tw = words($('#s8t'), '365일, 부모의 [축복] 기도');
+  const te = P.type(tl, tw, e + .15, .09);
+  P.zoom(tl, tw[2], te, 1.35);
+  P.fly(tl, '#s8p', e + .05, { from: 'r', d: .8 });
+  P.swipe(tl, '#s8s', te + .2, 1);
+  const cd = $$('#cal .cd');
+  tl.call(() => { $('#dn').textContent = '0일'; }, null, e + .9);
+  cd.forEach((c, i) => {
+    const a = e + 1.2 + i * .035;
+    tl.to(c, { backgroundColor: '#3DF2A6', boxShadow: '0 0 14px rgba(61,242,166,.7)', duration: .06 }, a);
+    if (i % 6 === 5) tl.call(() => { $('#dn').textContent = `${Math.round((i + 1) / 72 * 365)}일`; }, null, a);
+  });
+  tl.call(() => { $('#dn').textContent = '365일'; }, null, e + 1.2 + 72 * .035);
+  tl.fromTo('#b365', { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: 'back.out(1.7)' }, e + 1.2 + 72 * .035);
+  const end = e + 1.2 + 72 * .035 + .3;
+  P.shake(tl, end); P.pulse(tl, end);
+  mk(2.4, '날마다 칸이 채워져요'); mk(4.8, '365일 완성');
+  return done(end + 1.2, 6.3);
+}
+function scene9(tl, t) {
+  begin('S9', t);
+  const e = P.wipe(tl, '#s8', '#s9', t);
+  const tw = words($('#s9t'), '아이와 부모님과 [교회]가 하나로');
+  const te = P.type(tl, tw, e + .1, .08);
+  P.fly(tl, '#n1', e + .4, { from: 'l', d: .6, flash: false });
+  P.fly(tl, '#n2', e + .9, { from: 'b', d: .6, flash: false });
+  P.fly(tl, '#n3', e + 1.4, { from: 'r', d: .6, flash: true });
+  tl.to('#ln1', { strokeDashoffset: 0, duration: .5, ease: 'power2.out' }, e + 1.0);
+  tl.to('#ln2', { strokeDashoffset: 0, duration: .5, ease: 'power2.out' }, e + 1.5);
+  ['#l1', '#l2', '#l3'].forEach((l, i) => tl.fromTo(l, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .4, ease: 'power4.out' }, e + .8 + i * .5));
+  P.zoom(tl, '#n2', e + 2.3, 1.2);
+  P.swipe(tl, '#s9s', e + 2.7, -1);
+  P.shake(tl, e + 2.9);
+  mk(4.7, '아이 → 부모님 → 교회가 이어져요 · 하루 5분');
+  return done(e + 3.9, 6.0);
+}
+function scene10(tl, t) {
+  begin('S10', t);
+  const e = P.wipe(tl, '#s9', '#s10', t);
+  const tw = words($('#s10t'), '시작은 [이렇게] 쉬워요');
+  const te = P.type(tl, tw, e + .1, .09);
+  const st = $$('#s10 .st');
+  st.forEach((s, i) => P.fly(tl, s, e + .6 + i * .5, { from: 'l', d: .55, flash: i === 4 }));
+  P.fly(tl, '#qr', e + .5, { from: 'r', d: .8, flash: false });
+  P.swipe(tl, '#qrc', e + 1.7, 1);
+  P.zoom(tl, '#qr', e + 2.3, 1.12);
+  P.shake(tl, e + 2.5);
+  mk(5.0, '참여 방법 5단계 · QR 자리');
+  return done(e + 3.8, 6.0);
+}
+function scene11(tl, t) {
+  begin('S11', t);
+  const e = P.wipe(tl, '#s10', '#s11', t);
+  const lw = $$('#s11l .w');
+  const le = P.type(tl, lw, e, .15);
+  P.zoom(tl, '#s11l', le, 1.3); P.shake(tl, le); P.pulse(tl, le); P.pulse(tl, le + .5);
+  const tw = words($('#s11t'), '오늘부터, 여기서 [도전하세요]');
+  P.type(tl, tw, le + .3, .07);
+  tl.fromTo('#s11c', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .4 }, le + .8);
+  mk(3.2, '로고 · 「오늘부터, 여기서 도전하세요」');
+  return done(le + .8 + .4 + 2.0, 5.5);
+}
+
+const master = gsap.timeline({ paused: true });
+let T = 0;
+[p1, p2, p3, p4, pt, scene3, scene4, scene5, scene6, scene7, scene8, scene9, scene10, scene12].forEach(f => { T = f(master, T); });
+master.set({}, {}, T);
+window.master = master; window.TOTAL = T; window.SCENES = SC;
+document.fonts.ready.then(() => { if (!/render/.test(location.hash)) { master.repeat(-1); master.play(0); } window.READY = true; });
+</script>
+</body>
+</html>
