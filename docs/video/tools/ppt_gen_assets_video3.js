@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const SC = process.env.SC, WWW = process.env.WWW, OUT = process.env.OUT; fs.mkdirSync(OUT, { recursive: true });
 const H = { t01: 't01-팀찾기', t02: 't02-새가족팀', t03: 't03-친구팀찾기', t04: 't04-새친구팀', t05: 't05-팀보기-처음', t06: 't06-초대찾기', t07: 't07-초대찾기-결과', t08: 't08-구성원관리-보낸초대', t09: 't09-초대배너', t10: 't10-초대화면', t11: 't11-참여했어요',
-  t15: 't15-팀보기', t16: 't16-다른팀', t17: 't17-구성원관리', t18: 't18-팀선물고르기', t19: 't19-고른뒤', t20: 't20-팀보기-선물함', t21: 't21-친구초대', t22: 't22-친구초대화면', t23: 't23-친구팀보기', t24: 't24-친구팀선물',
+  t15: 't15-팀보기', t16: 't16-다른팀', t17: 't17-구성원관리', t21: 't21-친구초대', t22: 't22-친구초대화면',
   t30: 't30-찾기결과', t31: 't31-합류신청', t32: 't32-신청보냈어요', t33: 't33-합류신청알림' };
 // 선택자 규칙: 'css' · 'css@N'(N번째) · 'css^'(부모로 한 번) · 배열이면 여러 칸을 함께 강조
 const LINK_MANAGE = 'a.tv-link[href$="/family-team/manage"]', GIFTCARD = 'section[aria-label="선물 고르기"]';
@@ -22,13 +22,8 @@ const SHOTS = {
   '4-2': [['t15', '.tv-cheer^^'], ['t15', '.tv-cheer']],
   '4-3': [['t15', 'a[href$="/family-team/others"]'], ['t16', '.tv-sort'], ['t16', '.tv-mine']],
   '4-4': [['t15', LINK_MANAGE], ['t17', '.fmt-mem li@0'], ['t17', '.fmt-off']],
-  '5-1': [['t15', GIFTCARD], ['t15', '.tv-gift .tv-btn']],
-  '5-2': [['t18', '.gk-sub'], ['t18', '.gk-grid'], ['t18', '.gk-mem']],
-  '5-3': [['t19', '.gk-done h1'], ['t19', '.gk-steps'], ['t19', '.gk-plain']],
-  '5-4': [['t20', '#box'], ['t20', '[data-tvpane="picked"]'], ['t20', '[data-tvtab="got"]']],
-  '6-1': [['t21', '.fmt-search'], ['t21', '.fmt-pick'], ['t21', 'form .fmt-btn']],
-  '6-2': [['t22', '.mi-top'], ['t22', '.mi-p']],
-  '6-3': [['t23', GIFTCARD], ['t24', ['.gk-mine', '.gk-grid']], ['t24', '.gk-mem']],
+  '5-1': [['t21', '.fmt-search'], ['t21', '.fmt-pick'], ['t21', 'form .fmt-btn']],
+  '5-2': [['t22', '.mi-top'], ['t22', '.mi-p']],
   'home': [['t15', null]],
 };
 // 화면 HTML 에만 손대는 것(앱 코드는 그대로): ① 링크 모양 「합류 신청」 글자색이 어두워 안 보이는 것을 흰색으로 ② 초대 대상 역할을 엄마로

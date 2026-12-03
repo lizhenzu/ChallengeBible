@@ -132,25 +132,14 @@ public partial class VideoDump(WebApplicationFactory<Program> factory) : IClassF
         await VideoDumpIO.Save(ys, S + $"/family-invite/{inv}", "t11-참여했어요");
 
         // ── 3. 팀 화면 ──
-        Pts("cheolsu", 700); Pts("younghee", 400);
+        Pts("cheolsu", 400); Pts("younghee", 300);
         // 철수는 오늘 미션을 하나 한 사람으로(영희는 아직 안 함 → 응원하기)
         using (var raw = InMemoryDb.Raw(_db)) { raw.MissionActivities.Add(new MissionActivity { TenantId = _kids.Id, UserName = U("cheolsu"), MissionDate = jan[4], MissionItem = "Word.Me", Points = 0, PerformedAt = DateTime.UtcNow }); raw.SaveChanges(); }
-        Item("젠가 클래식", 8000); Item("가족 퍼즐", 9500); Item("보드게임 우노", 9000);
-        await cs.GetStringAsync(S + "/word-mission");   // 선물이 생긴다
         await VideoDumpIO.Save(cs, S + "/family-team", "t15-팀보기");
         await VideoDumpIO.Save(cs, S + "/family-team/others", "t16-다른팀");
         await VideoDumpIO.Save(cs, S + "/family-team/manage", "t17-구성원관리");
 
-        // ── 4. 팀 선물 ──
-        long gid; using (var raw = InMemoryDb.Raw(_db)) gid = raw.Gifts.First(g => g.Kind == GiftKinds.Family).Id;
-        await VideoDumpIO.Save(cs, S + $"/gifts/team/{gid}", "t18-팀선물고르기");
-        int pick; using (var raw = InMemoryDb.Raw(_db)) pick = raw.GiftItems.First(i => i.Name == "가족 퍼즐").Id;
-        await Post(ys, S + $"/gifts/team/{gid}", S + $"/gifts/team/{gid}", new() { ["item"] = pick.ToString() });
-        await VideoDumpIO.Save(cs, S + $"/gifts/team/{gid}", "t19-고른뒤");
-        await VideoDumpIO.Save(cs, S + "/family-team", "t20-팀보기-선물함");
-
         // ── 5. 친구팀 ──
-        Item("색연필 세트", 4000); Item("스티커 북", 4500);
         Assert.Equal(FamilyError.None, await As("seojun").CreateAsync("말씀 단짝", "", friend: true));
         var ss = await Login("seojun");
         await VideoDumpIO.Save(ss, S + "/family-team?Add=true&Q=지호", "t21-친구초대");
@@ -159,12 +148,6 @@ public partial class VideoDump(WebApplicationFactory<Program> factory) : IClassF
         var js = await Login("jiho");
         await VideoDumpIO.Save(js, S + $"/family-invite/{jinv}", "t22-친구초대화면");
         Assert.Equal(FamilyError.None, await As("jiho").AcceptInviteAsync(jinv, ""));
-        Pts("seojun", 600); Pts("jiho", 500);
-        await ss.GetStringAsync(S + "/word-mission");
-        await js.GetStringAsync(S + "/word-mission");
-        await VideoDumpIO.Save(ss, S + "/family-team", "t23-친구팀보기");
-        long fid; using (var raw = InMemoryDb.Raw(_db)) fid = raw.Gifts.First(g => g.Kind == GiftKinds.Friend && g.UserName == U("seojun")).Id;
-        await VideoDumpIO.Save(ss, S + $"/gifts/team/{fid}", "t24-친구팀선물");
     }
 }
 
