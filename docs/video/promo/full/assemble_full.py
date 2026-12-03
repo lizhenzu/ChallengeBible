@@ -84,9 +84,5 @@ R('<div class="st"><span class="n">03</span><span class="x">오늘 첫 미션 �
 R('<div class="st"><span class="n">04</span><span class="x">자녀와 가족팀 만들기</span></div>','<div class="st"><span class="n">05</span><span class="x">자녀와 가족팀 만들기</span></div>')
 R("mk(3.4, '참여 방법 3단계 · QR 자리')","mk(5.0, '참여 방법 5단계 · QR 자리')")
 html=html.replace('</style>','.steps{margin-top:34px!important;gap:16px!important}.st{padding:18px 40px!important}.st .n{font-size:46px!important}.st .x{font-size:42px!important}.st small{font-size:30px;font-weight:600;color:#4A5A53}.mt{height:236px!important}.mt .k{margin-top:36px!important}\n</style>',1)
-_h,_b=html.split('<body>',1)
-_b,_sc=_b.split('<script src=',1)
-_b=_b.replace('도전!!!','도전<span class="ex"><i></i><i></i><i></i></span>')  # EX3
-html=_h+'<body>'+_b+'<script src='+_sc
 open(S+'/full/index.html','w',encoding='utf-8').write(html)
 print('ok',len(html))
