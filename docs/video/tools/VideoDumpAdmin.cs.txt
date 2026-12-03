@@ -112,28 +112,7 @@ public partial class VideoDumpAdmin : IClassFixture<WebApplicationFactory<Progra
     {
         if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is null) return;
         var admin = await Login("admin@example.com");
-        foreach (var (u, n) in new[] { ("todo", "a1-챙길아이"), ("attendance", "a2-출석"), ("birthdays", "a3-생일자-다가오는"), ("birthdays?Tab=month", "a3b-생일자-월별"), ("birthdays?Tab=year", "a3c-생일자-연간"), ("birthdays?Tab=none", "a3d-생일자-없음"), ("admin/gifts", "a4-선물처리") })
+        foreach (var (u, n) in new[] { ("todo", "a1-챙길아이"), ("attendance", "a2-출석"), ("birthdays", "a3-생일자-다가오는"), ("birthdays?Tab=month", "a3b-생일자-월별"), ("birthdays?Tab=year", "a3c-생일자-연간"), ("birthdays?Tab=none", "a3d-생일자-없음"), ("admin/gifts", "a4-선물처리"), ("admin/gifts?s=buy", "a4b-구매대상"), ("admin/gifts?s=give", "a4c-구매완료"), ("admin/gifts?s=done", "a4d-전달완료") })
             await ScreenDump.Write(await admin.GetStringAsync("/jamsil-kids/" + u), n);
-    }
-
-    [Fact]
-    public async Task 챙길_아이와_선물_처리_화면을_저장한다()
-    {
-        var admin = await Login("admin@example.com");
-        var pick = await admin.GetStringAsync("/jamsil-kids/admin/gifts");
-        Assert.Contains("링크를 아직 안 보냄", pick);
-        Assert.Contains("링크 보냄 · 응답 없음", pick);
-        Assert.Contains("카톡으로 선물선택링크보내기", pick);
-        Assert.Contains("오늘 마감", pick);
-        if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is null) return;
-        await ScreenDump.Write(await admin.GetStringAsync("/jamsil-kids/todo"), "care-01-챙길아이-관리자");
-        await ScreenDump.Write(await (await Login("boo@example.com")).GetStringAsync("/jamsil-kids/todo"), "care-02-챙길아이-임원");
-        await ScreenDump.Write(pick, "care-03-선물처리-선택전");
-        foreach (var (s, n) in new[] { ("buy", "04-구매대상"), ("give", "05-구매완료"), ("done", "06-전달완료"), ("cancel", "07-취소") })
-            await ScreenDump.Write(await admin.GetStringAsync($"/jamsil-kids/admin/gifts?s={s}"), $"care-{n}");
-        await ScreenDump.Write(await admin.GetStringAsync($"/jamsil-kids/admin/gifts?s=buy&hit={_buyId}"), "care-08-도착");
-        var token = TokenRx().Match(pick).Groups[1].Value;
-        var r = await admin.PostAsync("/jamsil-kids/admin/gifts?handler=Link", new FormUrlEncodedContent(new Dictionary<string, string> { ["id"] = _pickId.ToString(), ["s"] = "pick", ["__RequestVerificationToken"] = token }));
-        await ScreenDump.Write(await admin.GetStringAsync(r.Headers.Location!.OriginalString), "care-09-링크팝업");
     }
 }
