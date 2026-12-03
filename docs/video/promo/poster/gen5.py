@@ -5,7 +5,7 @@ BASE=re.search(r"BASE='''(.*?)'''",src,re.S).group(1)
 exec(src[src.index("ST='stroke"):src.index("PROG=")])
 random.seed(11)
 TITLE='도전<span class="ex"><i></i><i></i><i></i></span> 성경말씀'
-progs=[('m','#F59E0B','도전!!!성경미션','pp_m','','말씀 · 퀴즈 · 기도 · 암송'),('r','#3B82F6','성경통독','pp_r','','장마다 체크 · 진도율'),('w','#B7791F','성경필사','pp_w','','본문 따라 쓰기 · 절 진도'),('p','#8B5CF6','365축복기도','pp_p','자녀를 위한','부모님의 도전 · 하루 한 편')]
+progs=[('m','#F59E0B','도전!!!성경미션','pp_m','','말씀 · 퀴즈 · 기도 · 암송'),('r','#3B82F6','도전!!!성경통독','pp_r','','장마다 체크 · 진도율'),('w','#B7791F','도전!!!성경필사','pp_w','','본문 따라 쓰기 · 절 진도'),('p','#8B5CF6','365축복기도','pp_p','자녀를 위한','부모님의 도전 · 하루 한 편')]
 cx=[285,735,1185,1635]
 PT=282; VIS=440; PW=400   # 폰 윗면 y, 보이는 높이, 폭
 H=BASE+'''<style>.tag{position:absolute;display:flex;align-items:center;gap:10px;padding:8px 24px 8px 12px;border-radius:44px;font-weight:900;letter-spacing:-0.03em;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.45);transform:translateX(-50%);font-size:35px}
