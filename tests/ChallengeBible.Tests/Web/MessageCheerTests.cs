@@ -93,6 +93,12 @@ public partial class MessageTests
         // 답장 응원: 쓰기 창(기본 문구) → 보내기 → 응원함 ✓
         var write = await mj.GetStringAsync($"/messages/c/{id}?re={id}");
         Assert.Contains(CheerTopics.DefaultText(CheerTopics.Reading), write);
+        Assert.Contains("답장 응원 중 ↓", write);                          // 시안 답장응원 ①: 쓰는 동안 칩은 회색
+        Assert.DoesNotContain(">답장 응원<", write);
+        Assert.Contains("class=\"mt-cheerx\"", write);                    // ② 닫기
+        Assert.DoesNotContain("data-ms-body", write);                      // ③ 응원을 쓰는 동안 일반 답장 칸은 숨김
+        Assert.Contains("data-ms-body", await mj.GetStringAsync($"/messages/c/{id}"));   // 평소에는 있다
+        if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is { Length: > 0 }) await ScreenDump.Write(write, "msg-답장응원");   // 화면 확인용
         var r = await Post(mj, $"/messages/c/{id}?re={id}", $"/messages/c/{id}?handler=Cheer", new() { ["re"] = id.ToString(), ["Body"] = "고마워요, 철수도 힘내!" });
         Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
         using (var raw = InMemoryDb.Raw(_db))

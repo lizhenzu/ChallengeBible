@@ -33,6 +33,7 @@
             @if (b.Cheer && !b.Mine && !b.Canceled)
             {
                 @if (Model.CheeredToday) { <span class="mt-cheer sent" aria-disabled="true">응원함 ✓</span> }
+                else if (Model.ReplyTo?.Id == b.Id) { <span class="mt-cheer sent" aria-current="true">답장 응원 중 ↓</span> }   @* 시안 답장응원 ①: 쓰는 동안 회색 *@
                 else { <a class="mt-cheer" href="@here?re=@b.Id#reply">답장 응원</a> }
             }
         </div>
@@ -40,19 +41,23 @@
     @if (Model.ReplyTo is { } rb)
     {
         <form method="post" asp-page-handler="Cheer" asp-route-key="@t.Key" id="reply" class="mt-cheerbox">
-            <p class="mt-cheerh">@(t.With.Name)에게 답장 응원 <span class="mt-em">@rb.Emoji</span></p>
+            <p class="mt-cheerh">@(t.With.Name)에게 답장 응원 <span class="mt-em">@rb.Emoji</span><a class="mt-cheerx" href="@here">닫기 ✕</a></p>
             <input type="hidden" name="re" value="@rb.Id" />
             <textarea name="Body" class="mt-reply" rows="3" maxlength="@MessageService.MaxLength" aria-label="응원 글">@(Model.Body ?? ChallengeBible.Infrastructure.Data.CheerTopics.DefaultText(rb.Topic ?? ""))</textarea>
             <button type="submit" class="mt-b mt-pri">응원 보내기</button>
-            <p class="mt-bm">고쳐서 보낼 수 있어요. 같은 사람에게 하루 1번만 보내요.</p>
+            @if (Model.Error is { } ce) { <p class="mt-err" role="alert">@ce</p> }   @* 일반 답장 칸이 숨겨져 있으니 오류는 여기서 *@
+            <p class="mt-bm">고쳐서 보낼 수 있어요 · 같은 사람에게 하루 1번만 보내요.</p>
         </form>
     }
     <span id="end"></span>
 </main>
+@if (Model.ReplyTo is null)   @* 시안 답장응원 ③: 응원을 쓰는 동안은 일반 답장 칸을 숨긴다(입력 칸이 둘이라 헷갈림) *@
+{
 <form method="post" asp-page-handler="Send" asp-route-key="@t.Key" class="mt-fixbar mt-replybar" novalidate>
     <textarea name="Body" class="mt-reply@(Model.Error is null ? null : " mt-bad")" rows="1" maxlength="@MessageService.MaxLength" placeholder="답장을 써 주세요" aria-label="답장 내용" data-ms-body>@Model.Body</textarea>
     <button type="submit" class="mt-b mt-pri">보내기</button>
     @if (Model.Error is { } er) { <p class="mt-err" role="alert">@er</p> }
 </form>
+}
 @if (Model.AskBubble is { } ab) { <partial name="_MsgAsk" model='(Model.Ask == "cancel" ? "cancel1" : "delete", ab.Id, "in", here)' /> }
 </div>
