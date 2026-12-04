@@ -570,6 +570,31 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
         return MsgError.None;
     }
 
+    /// <summary>쪽지를 남겨 두는 날수(R-387). 이보다 오래된 쪽지는 모든 종류가 사라진다.</summary>
+    public const int RetentionDays = 30;
+    private const int PurgeBatch = 1000;
+
+    /// <summary>
+    /// 30일이 지난 쪽지를 모두 지운다(R-387): 개인 · 응원 · 단체 · 개선 · 알림 전부, 받는 사람 · 읽음 기록까지.
+    /// 한 번에 1,000통씩 나눠 지워 표를 오래 잠그지 않는다. 지운 통수를 돌려준다.
+    /// </summary>
+    public async Task<int> PurgeExpiredAsync(CancellationToken ct = default)
+    {
+        var cutoff = Now.AddDays(-RetentionDays);
+        var total = 0;
+        while (true)
+        {
+            await using var ctx = systemDb.Create("purge");
+            var ids = await ctx.Messages.Where(m => m.SentUtc < cutoff).OrderBy(m => m.Id).Select(m => m.Id).Take(PurgeBatch).ToListAsync(ct);
+            if (ids.Count == 0) return total;
+            ctx.MessageTargets.RemoveRange(await ctx.MessageTargets.Where(t => ids.Contains(t.MessageId)).ToListAsync(ct));
+            ctx.MessageReceipts.RemoveRange(await ctx.MessageReceipts.Where(r => ids.Contains(r.MessageId)).ToListAsync(ct));
+            ctx.Messages.RemoveRange(await ctx.Messages.Where(m => ids.Contains(m.Id)).ToListAsync(ct));
+            await ctx.SaveChangesAsync(ct);
+            total += ids.Count;
+        }
+    }
+
     /// <summary>지우기(R-325): 내 쪽지함에서만. 상대 쪽지함에는 남는다. 전체 쪽지는 내 받은 기록에 지운 때를 남긴다.</summary>
     public async Task<MsgError> DeleteAsync(string userName, long id, CancellationToken ct = default)
     {

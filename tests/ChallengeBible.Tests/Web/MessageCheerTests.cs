@@ -172,3 +172,52 @@ public partial class MessageTests
         Assert.Equal(HttpStatusCode.NotFound, (await (await Login("cheolsu@example.com")).GetAsync("/kids/prayer365/participants")).StatusCode);   // 학생에게는 없는 화면(R-316)
     }
 }
+
+public partial class MessageTests
+{
+    [Fact]
+    public async Task R387_30일_지난_쪽지는_모든_종류가_사라지고_30일_안_것은_남는다()
+    {
+        var now = Clock.Now.UtcDateTime;
+        long oldDirect, oldBroadcast, newDirect;
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            Message M(string kind, DateTime at, string? to) => new() { Kind = kind, SenderUserName = _u["cheolsu"], RecipientUserName = to, Body = "x", SentUtc = at };
+            var a = M(MessageKinds.Direct, now.AddDays(-31), _u["eunhye"]);
+            var b = M(MessageKinds.Broadcast, now.AddDays(-45), null);
+            var c = M(MessageKinds.Direct, now.AddDays(-29), _u["eunhye"]);
+            var d = M(MessageKinds.Cheer, now.AddDays(-40), _u["minji"]);
+            var e = M(MessageKinds.System, now.AddDays(-100), _u["minji"]);
+            raw.Messages.AddRange(a, b, c, d, e);
+            raw.SaveChanges();
+            raw.MessageTargets.Add(new MessageTarget { MessageId = b.Id, TenantId = raw.Tenants.First().Id });
+            raw.MessageReceipts.Add(new MessageReceipt { MessageId = b.Id, UserName = _u["eunhye"], ReadUtc = now });
+            raw.SaveChanges();
+            (oldDirect, oldBroadcast, newDirect) = (a.Id, b.Id, c.Id);
+        }
+        using (var scope = _app.Services.CreateScope()) Assert.Equal(4, await Svc(scope).PurgeExpiredAsync());
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            Assert.Equal(new[] { newDirect }, raw.Messages.Select(m => m.Id).ToArray());
+            Assert.Empty(raw.MessageTargets);                       // 받는 부서 · 읽음 기록도 함께 지운다
+            Assert.Empty(raw.MessageReceipts);
+        }
+        using (var scope = _app.Services.CreateScope()) Assert.Equal(0, await Svc(scope).PurgeExpiredAsync());   // 다시 해도 그대로
+    }
+
+    [Fact]
+    public async Task R387_쪽지함을_열면_30일_지난_쪽지를_지우고_1000통씩_나눠_모두_지운다()
+    {
+        var now = Clock.Now.UtcDateTime;
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            for (var i = 0; i < 2300; i++) raw.Messages.Add(new Message { Kind = MessageKinds.Direct, SenderUserName = _u["cheolsu"], RecipientUserName = _u["eunhye"], Body = "x", SentUtc = now.AddDays(-31).AddMinutes(-i) });
+            raw.Messages.Add(new Message { Kind = MessageKinds.Direct, SenderUserName = _u["cheolsu"], RecipientUserName = _u["eunhye"], Body = "최근", SentUtc = now.AddDays(-1) });
+            raw.SaveChanges();
+        }
+        var c = await Login("eunhye@example.com");
+        Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/messages")).StatusCode);
+        using var after = InMemoryDb.Raw(_db);
+        Assert.Equal("최근", after.Messages.Single().Body);
+    }
+}

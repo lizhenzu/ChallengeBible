@@ -41,6 +41,7 @@ public class IndexModel(MessageService messages, TenantResolver resolver, Tenant
 
     public async Task OnGetAsync(CancellationToken ct)
     {
+        try { await messages.PurgeExpiredAsync(ct); } catch (Exception) { }   // R-387: 쪽지함을 열 때도 30일 지난 쪽지를 지운다(실패해도 화면은 연다)
         HasDept = await MsgDept.UseAsync(HttpContext, messages, resolver, ct);
         Unread = await messages.UnreadAsync(Me, ct);
         Staff = IsPlatformAdmin || (await messages.GroupDeptsAsync(Me, ct)).Count > 0;
