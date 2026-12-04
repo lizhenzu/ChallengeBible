@@ -174,6 +174,16 @@ public partial class MessageTests
         Assert.Contains(">응원하기<", page);                 // 엄마에게는 응원 버튼
         Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(page, "name=\"target\"").Count);   // 나(이은혜)는 버튼이 없다
         Assert.DoesNotContain("김철수", page);               // 기도하지 않은 사람 · 학생은 나오지 않는다
+        Assert.Contains("class=\"mt-bar\"", page);           // 쪽지함과 같은 머리띠(십자가 › 참여자 · 홈으로)
+        Assert.Contains("참여자</h1>", page);
+        Assert.DoesNotContain("aria-label=\"돌아가기\"", page);   // 글자 없는 「‹」는 없다
+        Assert.Contains("함께 기도한 사람 2명", page);         // 요약(나 포함)
+        Assert.Contains("오늘 2명 · 응원 안 한 사람 1명", page);
+        Assert.Contains("오늘 기도 2", page);
+        var nc = await teacher.GetStringAsync("/kids/prayer365/participants?f=nocheer");   // 응원 안 함 칩: 나는 빠진다
+        Assert.Contains("엄마", nc);
+        Assert.DoesNotContain("이은혜", nc.Substring(nc.IndexOf("chp-list", StringComparison.Ordinal)));
+        if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is { Length: > 0 }) await ScreenDump.Write(page, "p365-참여자");   // 화면 확인용
 
         Assert.Equal(HttpStatusCode.NotFound, (await (await Login("cheolsu@example.com")).GetAsync("/kids/prayer365/participants")).StatusCode);   // 학생에게는 없는 화면(R-316)
     }

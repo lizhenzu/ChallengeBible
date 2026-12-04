@@ -15,15 +15,28 @@ public class ParticipantsModel(Prayer365Service prayers, TenantContext tenant, C
 {
     public string Title => "365축복기도 참여자";
     public string Slug => tenant.Current.Slug;
+    /// <summary>거르기 칩(시안 365참여자-화면정리 ③): null = 전체 · today = 오늘 기도 · nocheer = 오늘 아직 응원 안 한 사람(나 빼고).</summary>
+    [BindProperty(SupportsGet = true)] public string? F { get; set; }
+    public IReadOnlyList<Prayer365Participant> All { get; private set; } = [];
     public IReadOnlyList<Prayer365Participant> Rows { get; private set; } = [];
+    public int TodayCount => All.Count(p => p.DaysAgo == 0);
+    public int NoCheerCount => All.Count(p => !IsMe(p) && !CheeredToday.Contains(p.UserName));
+    public bool IsMe(Prayer365Participant p) => string.Equals(p.UserName, Me, StringComparison.OrdinalIgnoreCase);
     public IReadOnlySet<string> CheeredToday { get; private set; } = new HashSet<string>();
     public string Me => User.UserName() ?? "";
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         if (!prayers.CanSee(User.IsPlatformAdmin()) || tenant.IsLobby) return NotFound();
-        Rows = await prayers.ParticipantsAsync("recent", ct);
+        All = await prayers.ParticipantsAsync("recent", ct);
         CheeredToday = await cheer.SentTodayAsync(ct);
+        F = F is "today" or "nocheer" ? F : null;
+        Rows = F switch
+        {
+            "today" => All.Where(p => p.DaysAgo == 0).ToList(),
+            "nocheer" => All.Where(p => !IsMe(p) && !CheeredToday.Contains(p.UserName)).ToList(),
+            _ => All,
+        };
         return Page();
     }
 
