@@ -416,6 +416,15 @@ public partial class CrossFamilyTests : IClassFixture<WebApplicationFactory<Prog
         }
         var two = await mom.GetStringAsync("/x-kids/prayer365");
         Assert.Contains("함께 기도한 사람 1명", two);
-        if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is { Length: > 0 }) await ScreenDump.Write(two, "p365-카드");   // 화면 확인용
+        if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is { Length: > 0 })   // 화면 확인용: 시안처럼 5명이 함께 기도한 모습
+        {
+            using (var raw = InMemoryDb.Raw(_db))
+            {
+                foreach (var (who, d) in new[] { ("gildong", 4), ("minsu", 3), ("hyung", 4), ("baby", 2) })
+                    raw.Prayer365Logs.Add(new Prayer365Log { TenantId = _kids.Id, UserName = U(who), PrayDate = new DateOnly(2027, 1, d), MonthDay = $"01-0{d}", PrayedUtc = new DateTime(2027, 1, d, 1, 0, 0, DateTimeKind.Utc) });
+                raw.SaveChanges();
+            }
+            await ScreenDump.Write(await mom.GetStringAsync("/x-kids/prayer365"), "p365-카드");
+        }
     }
 }
