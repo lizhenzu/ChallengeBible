@@ -65,7 +65,7 @@
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4 22c0-4.6 3.6-7.5 8-7.5s8 2.9 8 7.5z"/></svg>
                 </div>
                 <div class="tv-m">
-                    <div class="tv-m1"><span class="n">@m.Name <i>@Role(m)</i>@if (m.Me) { <em>나</em> }</span><b class="num">@m.Points.ToString("N0")점</b></div>
+                    <div class="tv-m1"><span class="n">@if (m.Hero) { <span class="tv-hero">★주인공</span> }@m.Name <i>@Role(m)</i>@if (m.Dept is { } dept) { <span class="tv-dept">@dept</span> }@if (m.Me) { <em>나</em> }</span><b class="num">@m.Points.ToString("N0")점</b></div>
                     <div class="tv-m2">
                         <div class="tv-wk">
                             @for (var i = 0; i < b.Days.Count; i++)
@@ -94,7 +94,7 @@
                         @if (m.HasPhoto) { <img src="/@slug/photo/@Uri.EscapeDataString(m.UserName)" alt="" loading="lazy" onerror="this.remove()" /> }
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4 22c0-4.6 3.6-7.5 8-7.5s8 2.9 8 7.5z"/></svg>
                     </div>
-                    <div class="tv-m"><div class="n">@m.Name</div><small>@Role(m) · 마지막 수행 @FamilyTeamModel.LastText(m.LastDay, b.Today)@(m.TodayDone ? " · 오늘 완료" : "")</small></div>
+                    <div class="tv-m"><div class="n">@m.Name@if (m.Dept is { } dept) { <span class="tv-dept">@dept</span> }</div><small>@Role(m) · 마지막 수행 @FamilyTeamModel.LastText(m.LastDay, b.Today)@(m.TodayDone ? " · 오늘 완료" : "")</small></div>
                     <form method="post" asp-page="/Cheer" asp-route-slug="@slug">
                         <input type="hidden" name="target" value="@m.UserName" />
                         <input type="hidden" name="topic" value="mission" />
@@ -107,6 +107,31 @@
         </div>
         <p class="tv-note">@(sentN > 0 ? $"응원 {sentN}명에게 보냈어요" : "응원은 하루에 한 번 보낼 수 있어요")</p>
     </section>
+}
+
+@if (s.IAmCreator && Model.HeroChoices.Count > 1)
+{
+    @* R-390 · 결정 22: 같은 부서 아이가 둘 이상이면 방장이 주인공(시상 받는 아이)을 고른다 *@
+    <section class="tv-card" id="hero">
+        <div class="tv-h"><h2>주인공 정하기</h2><span>시상을 받는 아이</span></div>
+        <div class="tv-list">
+            @foreach (var m in b.Members.Where(x => Model.HeroChoices.Contains(x.UserName)))
+            {
+                var mid = s.Members.FirstOrDefault(x => x.UserName == m.UserName)?.MemberId;
+                <div class="tv-row">
+                    <div class="tv-m"><div class="n">@m.Name@if (m.Hero) { <span class="tv-hero">★주인공</span> }</div></div>
+                    @if (!m.Hero && mid is int id)
+                    {
+                        <form method="post" asp-page-handler="Hero" asp-route-slug="@slug"><input type="hidden" name="member" value="@id" /><button type="submit" class="tv-cheer">주인공으로</button></form>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+}
+@if (Model.Hero is null && !b.Friend)
+{
+    <p class="tv-note l">아이가 들어오면 주인공이 생겨요. 시상은 주인공 아이가 받아요.</p>
 }
 
 <section class="tv-card" id="box">
@@ -139,7 +164,9 @@
 </section>
 
 <section class="tv-card">
+    @if (!Model.Guest) {
     <a class="tv-link" href="/@slug/family-team/others"><span>다른 팀 보기 <small>팀 랭킹 · 정렬</small></span><i aria-hidden="true">›</i></a>
+    }
 </section>
 
 <section class="tv-card">

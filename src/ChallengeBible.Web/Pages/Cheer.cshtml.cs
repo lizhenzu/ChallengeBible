@@ -11,7 +11,7 @@ namespace ChallengeBible.Web.Pages;
 /// 도전별 기본 문구가 채워진 쓰기 창 → 고쳐서 [응원 보내기] → 「응원을 보냈어요」. 같은 사람에게 하루 1번(이미 보냈으면 쓰기 창 없이 안내).
 /// scope = dept(같은 부서 참여자 목록) · team(우리 팀 팀원). 임시 부서에서는 응원이 없다(R-383).
 /// </summary>
-public class CheerModel(CheerService cheer, FamilyTeamService teams, IAppDb appDb, TenantContext tenant) : PageModel, ITitled
+public class CheerModel(CheerService cheer, FamilyTeamService teams, IAppDb appDb, TenantContext tenant) : PageModel, ITitled, IFamilyGuestPage
 {
     public string Title => "응원하기";
     public string Slug => tenant.Current.Slug;
@@ -36,6 +36,7 @@ public class CheerModel(CheerService cheer, FamilyTeamService teams, IAppDb appD
         if (tenant.IsLobby) return NotFound();   // 임시 부서에서는 응원이 없다
         Topic = CheerTopics.All.Contains(topic ?? "") ? topic! : CheerTopics.Mission;
         Scope = scope == "team" ? "team" : "dept";
+        if (Scope == "dept" && !tenant.IsApproved) return NotFound();   // 다른 부서 팀원(손님)은 팀 응원만
         Target = target ?? "";
         Back = back is { Length: > 1 } b && b[0] == '/' && b[1] != '/' && !b.Contains('\\') ? b : $"/{Slug}";
         var name = await NameOfAsync(Target, ct);

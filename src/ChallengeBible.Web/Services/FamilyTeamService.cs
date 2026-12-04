@@ -55,7 +55,13 @@ public sealed record FamilyCelebration(string Team, int Points, string Emoji, st
     IReadOnlyList<FamilyCelebrationMember> Members, string? By = null);
 public sealed record FamilyCelebrationMember(string Name, int Points);
 /// <summary>팀보기 멤버 한 줄(2026-11-27 민트 시안 TeamB): 최근 7일 수행 점(Week[6] = 오늘) · 연속 수행일 · 마지막 수행일 · 오늘 했나 · 사진.</summary>
-public sealed record TeamMemberBoard(string UserName, string Name, string Relation, int Points, IReadOnlyList<bool> Week, int Streak, DateOnly? LastDay, bool TodayDone, bool Me, bool HasPhoto);
+public sealed record TeamMemberBoard(string UserName, string Name, string Relation, int Points, IReadOnlyList<bool> Week, int Streak, DateOnly? LastDay, bool TodayDone, bool Me, bool HasPhoto)
+{
+    /// <summary>다른 부서 팀원이면 그 부서(짧은 이름, ADR 0154). 이 부서 사람은 null.</summary>
+    public string? Dept { get; init; }
+    /// <summary>시상을 받는 주인공(R-390).</summary>
+    public bool Hero { get; init; }
+}
 /// <summary>팀보기 위쪽 자료. Days = 최근 7일 날짜(오래된 날 먼저, 마지막 = 오늘).</summary>
 public sealed record TeamBoard(int TeamId, string Name, bool Friend, int Total, int? NextStage, int Rank, DateOnly Today, IReadOnlyList<DateOnly> Days, IReadOnlyList<TeamMemberBoard> Members);
 /// <summary>순위 "가족팀" 탭의 팀 카드(R-94). Last = 구성원 중 가장 최근 점수일.</summary>
@@ -83,8 +89,14 @@ public enum FamilyError
 /// 팀 점수 = 활성 구성원 시즌 점수의 합(R-92). 기본 규칙 "가족팀" 스위치가 꺼지면 모든 동작을 막는다(0012).
 /// 가족이 직접 하는 만들기 · 합류는 FamilyJoinService.
 /// </summary>
-public sealed class FamilyTeamService(IAppDb db, RequestScope scope, TenantContext tenant, TenantClock clock, RuleService rules)
+public sealed class FamilyTeamService(IAppDb db, RequestScope scope, TenantContext tenant, TenantClock clock, RuleService rules, CrossFamilyService? cross = null)
 {
+    /// <summary>
+    /// 마지막 LoadTeamsAsync 에서 찾은 다른 부서 팀원(ADR 0154): 아이디 → 이름 · 부서. 팀보기방은 부서명을 보이고,
+    /// 순위 · 다른 팀 보기에서는 그 사람의 점수를 따로 보이지 않는다(팀 합계에만 들어간다, R-388).
+    /// </summary>
+    internal IReadOnlyDictionary<string, ForeignPerson> Foreign { get; private set; } = new Dictionary<string, ForeignPerson>();
+
     /// <summary>팀 활성 구성원 이름(가족이면 "이름(엄마)", 친구팀이면 이름만) — 팀 선물 고르기 화면(ADR 0094 F).</summary>
     public async Task<IReadOnlyList<string>> MemberNamesAsync(int teamId, CancellationToken ct = default)
     {
@@ -152,7 +164,7 @@ public sealed class FamilyTeamService(IAppDb db, RequestScope scope, TenantConte
         var people = (await PeopleAsync(ctx, ct)).Select(p => new { Id = p.UserName, UserName = p.UserName, DisplayName = p.Name, Kind = UserRole.KindOf(p.RoleCode) }).ToList();
         var points = await SeasonPointsAsync(ctx, people.Select(p => p.Id).ToList(), today, ct);
 
-        var teams = await ctx.FamilyTeams.AsNoTracking().Include(t => t.Members).OrderBy(t => t.Id).ToListAsync(ct);
+        var teams = await ctx.FamilyTeams.AsNoTracking().Include(t => t.Members).Where(t => t.MovedUtc == null).OrderBy(t => t.Id).ToListAsync(ct);   // 이사 간 옛 줄은 빼고(R-392)
         var byId = people.ToDictionary(p => p.Id);
         var locks = await LockStagesAsync(ctx, teams, ct);
 
@@ -406,22 +418,45 @@ public sealed class FamilyTeamService(IAppDb db, RequestScope scope, TenantConte
 
     // ── 보기(홈 "우리 가족팀" · 순위 "가족팀" 탭) ──
 
-    /// <summary>활성 팀과 구성원(이 부서 승인 · 활성 참여자만), 구성원 시즌 점수 · 오늘 점수 · 마지막 점수일.</summary>
+    /// <summary>
+    /// 활성 팀과 구성원(이 부서 소속 + 다른 부서 팀원, ADR 0154), 구성원 팀 점수(시즌 · 팀의 CountFrom 부터) · 오늘 점수 · 마지막 점수일.
+    /// 다른 부서 팀원의 기록은 CrossFamilyService 로 읽어 팀 합계 · 팀보기방에만 쓴다.
+    /// </summary>
     internal async Task<(List<(FamilyTeam Team, List<(FamilyMember M, string Name, string Pid)> Members)> Teams,
         Dictionary<string, int> Season, Dictionary<string, int> Today, Dictionary<string, DateOnly> Last)> LoadTeamsAsync(AppDbContext ctx, DateOnly today, CancellationToken ct)
     {
-        var names = (await PeopleAsync(ctx, ct)).ToDictionary(x => x.UserName, x => new { DisplayName = x.Name });
-        var teams = (await ctx.FamilyTeams.AsNoTracking().Include(t => t.Members).Where(t => t.IsActive).OrderBy(t => t.Id).ToListAsync(ct))
-            .Select(t => (Team: t, Members: t.Members.Where(m => m.IsActive && names.ContainsKey(m.UserName)).OrderBy(m => m.SortOrder).ThenBy(m => m.Id)
-                .Select(m => (M: m, Name: names[m.UserName].DisplayName, Pid: m.UserName)).ToList()))
+        var names = (await PeopleAsync(ctx, ct)).ToDictionary(x => x.UserName, x => x.Name);
+        var raw = await ctx.FamilyTeams.AsNoTracking().Include(t => t.Members).Where(t => t.IsActive).OrderBy(t => t.Id).ToListAsync(ct);
+        var outside = raw.SelectMany(t => t.Members).Where(m => m.IsActive && !names.ContainsKey(m.UserName)).Select(m => m.UserName).Distinct().ToList();
+        Foreign = cross is null || outside.Count == 0 || tenant.Tenant is null ? new Dictionary<string, ForeignPerson>() : await cross.ForeignAsync(tenant.Current.Id, outside, ct);
+        string? NameOf(string u) => names.TryGetValue(u, out var n) ? n : Foreign.TryGetValue(u, out var f) ? f.Name : null;
+        var teams = raw
+            .Select(t => (Team: t, Members: t.Members.Where(m => m.IsActive && NameOf(m.UserName) is not null).OrderBy(m => m.SortOrder).ThenBy(m => m.Id)
+                .Select(m => (M: m, Name: NameOf(m.UserName)!, Pid: m.UserName)).ToList()))
             .Where(t => t.Members.Count > 0).ToList();
-        var ids = teams.SelectMany(t => t.Members.Select(m => m.Pid)).Distinct().ToList();
-        var season = await SeasonPointsAsync(ctx, ids, today, ct);
-        var todayPts = await ctx.MissionActivities.Where(l => ids.Contains(l.UserName) && l.MissionDate == today)
-            .GroupBy(l => l.UserName).Select(g => new { g.Key, P = g.Sum(x => x.Points) }).ToDictionaryAsync(x => x.Key, x => x.P, ct);
-        var last = await ctx.MissionActivities.Where(l => ids.Contains(l.UserName) && l.MissionDate <= today && l.Points > 0)
-            .GroupBy(l => l.UserName).Select(g => new { g.Key, D = g.Max(x => x.MissionDate) }).ToDictionaryAsync(x => x.Key, x => x.D, ct);
+
+        var start = await ctx.TenantSeasons.Where(x => x.Year == today.Year).Select(x => (DateOnly?)x.StartDate).SingleOrDefaultAsync(ct);
+        var (from, to) = (start is { } d ? Season.Create(today.Year, d) : Season.DefaultFor(today.Year)).ScoringRange(today);
+        var countFrom = teams.SelectMany(t => t.Members.Select(m => (m.Pid, t.Team.CountFrom))).ToDictionary(x => x.Pid, x => x.CountFrom);
+        var acts = await ActsAsync(ctx, countFrom.Keys.ToList(), today.AddYears(-1) < from ? today.AddYears(-1) : from, today, ct);
+        var season = acts.Where(a => a.Date >= from && a.Date <= to && (countFrom[a.UserName] is not { } cf || a.Date >= cf))
+            .GroupBy(a => a.UserName).ToDictionary(g => g.Key, g => g.Sum(a => a.Points));
+        var todayPts = acts.Where(a => a.Date == today).GroupBy(a => a.UserName).ToDictionary(g => g.Key, g => g.Sum(a => a.Points));
+        var last = acts.Where(a => a.Points > 0).GroupBy(a => a.UserName).ToDictionary(g => g.Key, g => g.Max(a => a.Date));
         return (teams, season, todayPts, last);
+    }
+
+    /// <summary>팀원들의 미션 기록: 이 부서 사람은 이 부서 연결로, 다른 부서 팀원은 CrossFamilyService 로(ADR 0154).</summary>
+    internal async Task<List<CrossAct>> ActsAsync(AppDbContext ctx, IReadOnlyCollection<string> pids, DateOnly from, DateOnly to, CancellationToken ct)
+    {
+        if (pids.Count == 0 || from > to) return [];
+        var local = pids.Where(p => !Foreign.ContainsKey(p)).ToList();
+        var rows = (await ctx.MissionActivities.AsNoTracking().Where(a => local.Contains(a.UserName) && a.MissionDate >= from && a.MissionDate <= to)
+                .Select(a => new { a.UserName, a.MissionDate, a.Points, a.MissionItem }).ToListAsync(ct))
+            .Select(a => new CrossAct(a.UserName, a.MissionDate, a.Points, a.MissionItem)).ToList();
+        var outside = pids.Where(Foreign.ContainsKey).ToList();
+        if (cross is not null && outside.Count > 0) rows.AddRange(await cross.ActsAsync(outside, from, to, ct));
+        return rows;
     }
 
     internal static int? Next(IReadOnlyList<FamilyMilestoneRule> stages, int total) =>
@@ -441,9 +476,8 @@ public sealed class FamilyTeamService(IAppDb db, RequestScope scope, TenantConte
         // 오늘 한 미션 수: 말씀 · 퀴즈 · 기도는 오늘, 암송은 이번 주(일요일 시작) — 관리 홈과 같은 셈
         var pids = mine.Members.Select(m => m.Pid).ToList();
         var weekStart = today.AddDays(-(int)today.DayOfWeek);
-        var acts = (await ctx.MissionActivities.AsNoTracking().Where(a => pids.Contains(a.UserName) && a.MissionDate >= weekStart && a.MissionDate <= today)
-                .Select(a => new { a.UserName, a.MissionDate, a.MissionItem }).ToListAsync(ct))
-            .Select(a => (a.UserName, a.MissionDate, Mission: MissionItemCodes.Parse(a.MissionItem).Mission())).ToList();
+        var acts = (await ActsAsync(ctx, pids, weekStart, today, ct))
+            .Select(a => (a.UserName, MissionDate: a.Date, Mission: MissionItemCodes.Parse(a.MissionItem).Mission())).ToList();
         int Done(string pid) => acts.Where(a => a.UserName == pid && (a.MissionDate == today || a.Mission == Mission.Recite)).Select(a => a.Mission).Distinct().Count();
 
         var withPhoto = (await ctx.UserSettings.AsNoTracking().Where(s => pids.Contains(s.UserName) && s.PhotoPath != null).Select(s => s.UserName).ToListAsync(ct)).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -482,18 +516,20 @@ public sealed class FamilyTeamService(IAppDb db, RequestScope scope, TenantConte
         if (mine.Team is null) return null;
         var pids = mine.Members.Select(m => m.Pid).ToList();
         var from = today.AddDays(-60);
-        var acts = (await ctx.MissionActivities.AsNoTracking().Where(a => pids.Contains(a.UserName) && a.MissionDate >= from && a.MissionDate <= today && a.Points > 0)
-            .Select(a => new { a.UserName, a.MissionDate }).Distinct().ToListAsync(ct)).GroupBy(a => a.UserName).ToDictionary(g => g.Key, g => g.Select(a => a.MissionDate).ToHashSet());
+        var acts = (await ActsAsync(ctx, pids, from, today, ct)).Where(a => a.Points > 0)
+            .GroupBy(a => a.UserName).ToDictionary(g => g.Key, g => g.Select(a => a.Date).ToHashSet());
         var photos = (await ctx.UserSettings.AsNoTracking().Where(s => pids.Contains(s.UserName) && s.PhotoPath != null).Select(s => s.UserName).ToListAsync(ct)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var days = Enumerable.Range(0, 7).Select(i => today.AddDays(i - 6)).ToList();
+        var hero = cross is null || mine.Team.TeamType == TeamTypes.Friend ? null : (await cross.HeroAsync(mine.Team.Id, ct)).Hero;
         var rows = mine.Members.Select(m =>
         {
             var set = acts.GetValueOrDefault(m.Pid) ?? [];
             var streak = 0;
             for (var d = set.Contains(today) ? today : today.AddDays(-1); set.Contains(d); d = d.AddDays(-1)) streak++;
             return new TeamMemberBoard(m.Pid, m.Name, m.M.Relation, season.GetValueOrDefault(m.Pid), days.Select(set.Contains).ToList(), streak,
-                lastDays.TryGetValue(m.Pid, out var ld) ? ld : null, todayPts.GetValueOrDefault(m.Pid) > 0, m.Pid == myPid, photos.Contains(m.Pid));
-        }).OrderByDescending(x => x.Me).ThenByDescending(x => x.Points).ToList();
+                lastDays.TryGetValue(m.Pid, out var ld) ? ld : null, todayPts.GetValueOrDefault(m.Pid) > 0, m.Pid == myPid, photos.Contains(m.Pid))
+            { Dept = Foreign.TryGetValue(m.Pid, out var f) ? f.Dept : null, Hero = hero == m.Pid };
+        }).OrderByDescending(x => x.Hero).ThenByDescending(x => x.Me).ThenByDescending(x => x.Points).ToList();   // ★주인공 맨 위(시안 ⑦)
         var total = rows.Sum(x => x.Points);
         var ko = StringComparer.Create(new System.Globalization.CultureInfo("ko-KR"), false);
         var order = teams.Select(x => (x.Team.Id, Name: DisplayName(x.Team.Name, x.Members.Select(m => (m.Name, m.M.Relation)).ToList()), Pts: x.Members.Sum(m => season.GetValueOrDefault(m.Pid))))
@@ -545,7 +581,8 @@ public sealed class FamilyTeamService(IAppDb db, RequestScope scope, TenantConte
                 var name = DisplayName(t.Team.Name, t.Members.Select(m => (m.Name, m.M.Relation)).ToList());
                 var pts = t.Members.Sum(m => season.GetValueOrDefault(m.Pid));
                 var lastDay = t.Members.Select(m => last.TryGetValue(m.Pid, out var d) ? (DateOnly?)d : null).Max();
-                var members = t.Members.Select(m => (m.Name, m.M.Relation, season.GetValueOrDefault(m.Pid), todayPts.GetValueOrDefault(m.Pid) > 0, m.Pid == myPid)).ToList();
+                var members = t.Members.Where(m => !Foreign.ContainsKey(m.Pid))   // 다른 부서 팀원의 점수는 팀보기방에서만(R-388), 순위에는 팀 합계로만
+                    .Select(m => (m.Name, m.M.Relation, season.GetValueOrDefault(m.Pid), todayPts.GetValueOrDefault(m.Pid) > 0, m.Pid == myPid)).ToList();
                 return (name, pts, lastDay, mine: t.Members.Any(m => m.Pid == myPid), members);
             })
             .OrderByDescending(x => x.pts).ThenBy(x => x.name, ko)
@@ -560,7 +597,9 @@ public sealed class FamilyTeamService(IAppDb db, RequestScope scope, TenantConte
         var t = await ctx.FamilyTeams.Include(x => x.Members).SingleOrDefaultAsync(x => x.Id == teamId, ct);
         if (t is null) return FamilyError.NotFound;
         var e = await work(ctx, t);
-        if (e == FamilyError.None) await ctx.SaveChangesAsync(ct);
+        if (e != FamilyError.None) return e;
+        await ctx.SaveChangesAsync(ct);
+        if (cross is not null) await cross.SettleAsync(teamId, scope.UserName ?? "admin", ct);   // 관리자가 넣고 빼도 주인공 · 이사(R-390 · R-392)
         return e;
     }
 

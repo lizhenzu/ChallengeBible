@@ -1,5 +1,6 @@
 using ChallengeBible.Infrastructure.Data;
 using ChallengeBible.Web.Services;
+using ChallengeBible.Web.Auth;
 using ChallengeBible.Web.Tenancy;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -10,7 +11,7 @@ namespace ChallengeBible.Web.Pages.Mission;
 /// `/{slug}/family-team` 가족이 스스로 꾸리는 가족팀(확정 시안: family-team-self, ADR 0083, R-204 ~ R-210). 이 부서 승인 소속원.
 /// 팀이 있으면 "우리 가족팀" · 가족 초대(`?Add=true`, 시안 family-invite, ADR 0084), 없으면 받은 초대 · 찾기 · 새 팀(`?New=true`) · 합류 신청(`?Join=팀`). 기본 규칙 스위치가 꺼졌거나 임시 부서면 404. JS 없이 폼마다 서버가 다시 그린다.
 /// </summary>
-public class FamilyTeamModel(FamilyJoinService join, TenantContext tenant, TeamGiftService teamGifts, FamilyTeamService teams, CheerService cheers) : PageModel, ITitled
+public class FamilyTeamModel(FamilyJoinService join, TenantContext tenant, TeamGiftService teamGifts, FamilyTeamService teams, CheerService cheers, CrossFamilyService cross) : PageModel, ITitled, IFamilyGuestPage
 {
     /// <summary>팀 선물 카드(확정 시안 가족팀-선물고르기 ①, 가족팀 화면 위).</summary>
     public IReadOnlyList<TeamGiftView> TeamGifts { get; private set; } = [];
@@ -96,6 +97,7 @@ public class FamilyTeamModel(FamilyJoinService join, TenantContext tenant, TeamG
         "inviterejected" => "초대를 거절했어요",
         "cheered" => "응원을 보냈어요",
         "cheersent" => "오늘은 이미 응원을 보냈어요",
+        "hero" => "주인공을 정했어요",
         _ => "",
     };
 
@@ -127,6 +129,15 @@ public class FamilyTeamModel(FamilyJoinService join, TenantContext tenant, TeamG
     }
 
     public Task<IActionResult> OnPostTransferAsync(int member, CancellationToken ct) => Act(join.TransferAsync(member, ct), "transferred", ct);
+
+    /// <summary>방장의 [주인공 정하기](R-390 · 결정 22): 같은 부서 아이가 둘 이상일 때.</summary>
+    public Task<IActionResult> OnPostHeroAsync(int member, CancellationToken ct) => Act(join.ChooseHeroAsync(member, ct), "hero", ct);
+
+    /// <summary>우리 팀 주인공(★)과 방장이 고를 수 있는 아이들(계정). 팀보기 · 팀 관리에서 쓴다.</summary>
+    public string? Hero { get; private set; }
+    public IReadOnlyList<string> HeroChoices { get; private set; } = [];
+    /// <summary>다른 부서 팀원으로 들어온 손님(ADR 0154): 팀보기방만 — 다른 팀 랭킹은 이 부서 사람만.</summary>
+    public bool Guest => tenant.IsFamilyGuest;
 
     public async Task<IActionResult> OnPostRequestAsync(int team, string? relation, CancellationToken ct)
     {
@@ -181,7 +192,10 @@ public class FamilyTeamModel(FamilyJoinService join, TenantContext tenant, TeamG
 
     private async Task<IActionResult> ShowAsync(CancellationToken ct)
     {
+        if (Guest && View == "others") return Redirect($"/{Slug}/family-team");   // 다른 팀 랭킹은 이 부서 사람만(결정 25)
         State = await join.StateAsync(ct);
+        if (State.Mine is null && !Guest && User.Identity?.IsAuthenticated == true && await cross.TeamHomeAsync(User.UserName()!, ct) is { } home && home.TenantId != tenant.Current.Id)
+            return Redirect($"/{home.Slug}/family-team");   // 내 팀이 다른 부서에 있으면 그 팀보기방으로(R-388)
         await teamGifts.EnsureAsync(ct);
         TeamGifts = await teamGifts.MineAsync(ct);
         if (!State.Enabled) return NotFound();
@@ -197,6 +211,7 @@ public class FamilyTeamModel(FamilyJoinService join, TenantContext tenant, TeamG
         if (State.Mine is not null && (View is null || View == "others") && !Add && !New && Join is null)
         {
             Board = await teams.BoardAsync(ct);
+            (Hero, HeroChoices) = await cross.HeroAsync(State.Mine.TeamId, ct);
             if (Board is not null)
             {
                 CheeredToday = await cheers.SentTodayAsync(ct);

@@ -86,7 +86,8 @@ builder.Services.AddScoped<OpsService>();
 builder.Services.AddScoped<GiftCatalogService>();
 builder.Services.AddScoped<DeptGiftService>();   // 부서 선물 설정(ADR 0094)   // 선물 상품 관리(ADR 0094 A)
 builder.Services.AddScoped<PersonalGiftService>();   // 개인 선물 고르기(ADR 0094 B)
-builder.Services.AddScoped<CheerService>();   // 응원하기(2026-11-27 팀보기 → ADR 0154 4가지 도전 공통)
+builder.Services.AddScoped<CheerService>();
+builder.Services.AddScoped<CrossFamilyService>();   // 부서를 넘는 가족팀(ADR 0154) — 시스템 연결은 여기만   // 응원하기(2026-11-27 팀보기 → ADR 0154 4가지 도전 공통)
 builder.Services.AddHostedService<MessagePurgeService>();   // 30일 지난 쪽지 자동 삭제(R-387)
 builder.Services.AddScoped<GiftBoxService>();   // 선물함(2026-11-27 민트 시안)
 builder.Services.AddScoped<TeamGiftService>();   // 가족팀 · 친구팀 선물(ADR 0094 F)

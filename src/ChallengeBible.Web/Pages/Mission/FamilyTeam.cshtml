@@ -59,7 +59,7 @@ else { @await Html.PartialAsync("_MissionBar", (Model.Slug, true, "팀보기")) 
                     @foreach (var c in Model.Candidates)
                     {
                         var cn = Model.Split(c.Name);
-                        <label class="fmt-pick"><input type="radio" name="participant" value="@c.UserName" checked="@(c == Model.Candidates[0])" data-name="@c.Name" /><span>@cn.Before@if (cn.Hit != "") {<mark>@cn.Hit</mark>}@cn.After</span><b aria-hidden="true"></b></label>
+                        <label class="fmt-pick"><input type="radio" name="participant" value="@c.UserName" checked="@(c == Model.Candidates[0])" data-name="@c.Name" /><span>@cn.Before@if (cn.Hit != "") {<mark>@cn.Hit</mark>}@cn.After@if (c.Dept is { } cd) {<small class="fmt-dept"> · @cd</small>}</span><b aria-hidden="true"></b></label>
                     }
                 </div>
                 @if (am.Friend)
@@ -234,7 +234,7 @@ else { @await Html.PartialAsync("_MissionBar", (Model.Slug, true, "팀보기")) 
         {
             <form method="post" asp-page-handler="InviteAccept" asp-route-slug="@Model.Slug" class="fmt-rq fmt-inv" data-fmt-form>
                 <input type="hidden" name="invite" value="@i.InviteId" />
-                <div class="h">@i.TeamName@if (i.Friend) {<small> · 친구팀</small>}</div>
+                <div class="h">@i.TeamName@if (i.Friend) {<small> · 친구팀</small>}@if (i.Dept is { } idept) {<small> · @idept</small>}</div>
                 @if (i.Friend)
                 {
                     <p>@Ui.Nim(i.InvitedBy)이 친구팀에 초대했어요.</p>

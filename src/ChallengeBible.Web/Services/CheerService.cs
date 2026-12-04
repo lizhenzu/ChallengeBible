@@ -22,6 +22,7 @@ public sealed class CheerService(FamilyTeamService teams, MessageService message
     {
         if (scope.UserName is not { } me || string.IsNullOrWhiteSpace(target)) return CheerResult.NotMember;
         if (tenant.IsLobby) return CheerResult.Lobby;
+        if (!tenant.IsApproved) return CheerResult.NotMember;   // 부서 목록 응원은 그 부서 사람만(다른 부서 팀원 손님은 팀 응원만, 결정 25)
         await using var ctx = appDb.Create();
         var people = await DeptMembership.PeopleAsync(ctx, ct);
         if (!people.Any(p => string.Equals(p.UserName, target, StringComparison.OrdinalIgnoreCase)) || string.Equals(me, target, StringComparison.OrdinalIgnoreCase))

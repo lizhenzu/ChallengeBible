@@ -9,7 +9,10 @@ namespace ChallengeBible.Web.Services;
 public sealed record FamilySearchMember(string Name, string Relation, bool IsCreator = false);
 /// <summary>찾기 결과(R-205): 팀 이름과 구성원 이름 · 역할만. 점수는 보이지 않는다. Seats = 친구팀의 남은 자리.</summary>
 public sealed record FamilySearchHit(int TeamId, string Name, IReadOnlyList<FamilySearchMember> Members, bool Friend = false, int Seats = 0);
-public sealed record FamilyMineMember(int MemberId, string Name, string Relation, int Points, bool Me, bool IsCreator = false);
+public sealed record FamilyMineMember(int MemberId, string Name, string Relation, int Points, bool Me, bool IsCreator = false)
+{
+    public string UserName { get; init; } = "";
+}
 public sealed record FamilyJoinRow(int RequestId, string Name, string Relation);
 /// <summary>우리 팀. RawName = 사람이 지은 이름(비었으면 null). Pct = 지난 단계에서 다음 단계까지 온 정도.
 /// Friend = 친구팀, IAmCreator = 내가 방장, Locked = 선물을 받은 팀(0093).</summary>
@@ -43,9 +46,15 @@ public sealed record FamilyReceivedInvite(int InviteId, string TeamName, string 
 {
     /// <summary>이번 시즌 팀 점수(초대 화면 「팀 점수」).</summary>
     public int Points { get; init; }
+    /// <summary>다른 부서 팀의 초대면 그 부서(ADR 0154, R-388).</summary>
+    public string? Dept { get; init; }
 }
 /// <summary>초대할 수 있는 사람(R-211). 이름만 보인다.</summary>
-public sealed record FamilyCandidate(string UserName, string Name);
+public sealed record FamilyCandidate(string UserName, string Name)
+{
+    /// <summary>다른 부서 사람이면 「영아부 · 교사」(R-389, 이름이 정확히 같을 때만 나온다).</summary>
+    public string? Dept { get; init; }
+}
 /// <summary>IsStudent = 친구팀을 만들고 들어갈 수 있다(R-221).</summary>
 public sealed record FamilyState(bool Enabled, string? UserName, bool IsGuardian, FamilyMine? Mine, FamilyPending? Pending, IReadOnlyList<FamilyReceivedInvite> Invites, bool IsStudent = false);
 /// <summary>미션 홈 입구. Name 이 null 이면 팀 없음(PendingTeam = 신청 중인 팀). 받은 초대는 여기에 싣지 않는다(부서 홈 배너, ADR 0084).</summary>
@@ -57,7 +66,7 @@ public sealed record FamilyEntry(string? Name, int Total, int? Next, double Pct,
 /// 받은 초대의 수락 · 거절은 초대받은 본인만 한다. 친구팀은 학생만 · 2명까지 · 관계 없음. 선물을 받은 팀은 넣기 · 빼기 · 나가기가 막힌다.
 /// 다른 부서 가족팀 확인(R-210)만 시스템 연결로 읽는다.
 /// </summary>
-public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScope scope, TenantContext tenant, FamilyTeamService teams, TimeProvider time)
+public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScope scope, TenantContext tenant, FamilyTeamService teams, TimeProvider time, CrossFamilyService? cross = null)
 {
     private const int SearchMax = 20;
     private sealed record Me(string UserName, UserRoleKind Kind) { public bool IsGuardian => Kind != UserRoleKind.Student; }   // 교사 · 임원도 부모로(결정 24)
@@ -67,7 +76,7 @@ public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScop
 
     private Task<Me?> MeAsync(AppDbContext ctx, CancellationToken ct)
     {
-        if (!tenant.IsApproved || scope.UserName is not { } me) return Task.FromResult<Me?>(null);
+        if ((!tenant.IsApproved && !tenant.IsFamilyGuest) || scope.UserName is not { } me) return Task.FromResult<Me?>(null);   // 손님 = 다른 부서 팀원(R-388)
         return Task.FromResult<Me?>(new Me(me, UserRole.KindOf(tenant.RoleCode)));
     }
 
@@ -151,7 +160,7 @@ public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScop
         if (team.Team is not null)
         {
             var creator = team.Team.CreatorUserName;
-            var members = team.Members.Select(m => new FamilyMineMember(m.M.Id, m.Name, m.M.Relation, season.GetValueOrDefault(m.Pid), m.Pid == me.UserName, m.Pid == creator)).ToList();
+            var members = team.Members.Select(m => new FamilyMineMember(m.M.Id, m.Name, m.M.Relation, season.GetValueOrDefault(m.Pid), m.Pid == me.UserName, m.Pid == creator) { UserName = m.Pid }).ToList();
             var total = members.Sum(m => m.Points);   // R-92
             var pendingRows = await ctx.FamilyRequests.AsNoTracking().Where(q => q.FamilyTeamId == team.Team.Id).OrderBy(q => q.Id).ToListAsync(ct);
             var who = await NamesAsync(ctx, pendingRows.Select(q => q.TargetUserName).ToList(), ct);
@@ -179,6 +188,10 @@ public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScop
                     snoozedAt is { } at && TenantClock.ToTenantDate(new DateTimeOffset(DateTime.SpecifyKind(at, DateTimeKind.Utc)), tenant.Current.TimeZoneId) == today && row.CreatedAt <= at, friend) { Points = t.Members.Sum(m => season.GetValueOrDefault(m.Pid)) });
             }
         }
+
+        if (mine is null && cross is not null)
+            foreach (var x in await cross.InvitesForAsync(me.UserName, tenant.Current.Id, ct))
+                invites.Add(new FamilyReceivedInvite(x.InviteId, x.TeamName, x.InvitedBy, x.Relation, x.Members, false, x.Friend) { Dept = x.Dept });
 
         FamilyPending? pending = null;
         var own = await ctx.FamilyRequests.AsNoTracking().SingleOrDefaultAsync(q => q.TargetUserName == me.UserName && q.Kind == FamilyRequest.Join, ct);
@@ -327,7 +340,28 @@ public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScop
         await DropInvitesToAsync(ctx, person, ct);   // R-213
         FamilyTeamService.AddNotice(ctx, team!.TenantId, person, team, now, "ACCEPTED");   // 신청자 홈 띠 「합류했어요」
         await FamilyTeamService.ClearIfFullAsync(ctx, team, ct);
-        return await SaveAsync(ctx, FamilyError.AlreadyInTeam, ct);
+        return await SettledAsync(await SaveAsync(ctx, FamilyError.AlreadyInTeam, ct), team.Id, ct);
+    }
+
+    /// <summary>구성원이 바뀌어 저장했으면 주인공 · 이사를 정한다(R-390 · R-392). 다른 부서 기능이 없으면(시험의 옛 조립) 그대로.</summary>
+    private async Task<FamilyError> SettledAsync(FamilyError e, int teamId, CancellationToken ct)
+    {
+        if (e == FamilyError.None && cross is not null) await cross.SettleAsync(teamId, scope.UserName ?? "family", ct);
+        return e;
+    }
+
+    /// <summary>R-390 · 결정 22: 방장이 같은 부서 아이들 중 주인공을 고른다.</summary>
+    public async Task<FamilyError> ChooseHeroAsync(int memberId, CancellationToken ct = default)
+    {
+        if (!await EnabledAsync(ct)) return FamilyError.Disabled;
+        await using var ctx = db.Create();
+        if (await MeAsync(ctx, ct) is not { } me) return FamilyError.NotParticipant;
+        var team = await MyTeamAsync(ctx, me, ct);
+        if (team is null) return FamilyError.NotMember;
+        if (team.CreatorUserName != me.UserName) return FamilyError.NotCreator;
+        var m = team.Members.SingleOrDefault(x => x.Id == memberId && x.IsActive);
+        if (m is null || cross is null) return FamilyError.NotFound;
+        return await cross.ChooseHeroAsync(me.UserName, team.Id, m.UserName, ct);
     }
 
     /// <summary>팀에 자리를 준다. 예전에 멈춘 자리가 있으면 되살린다.</summary>
@@ -463,7 +497,11 @@ public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScop
                 && (friend ? UserRole.CanJoinFriend(UserRole.KindOf(p.RoleCode)) : UserRole.CanJoinFamily(UserRole.KindOf(p.RoleCode))))
             .OrderBy(p => p.Name).Take(SearchMax * 2).ToList();
         var elsewhere = await InOtherDeptAsync(rows.Select(x => x.UserName).ToList(), ct);
-        return rows.Where(x => !elsewhere.Contains(x.UserName)).Take(SearchMax).Select(x => new FamilyCandidate(x.UserName, x.Name)).ToList();
+        var list = rows.Where(x => !elsewhere.Contains(x.UserName)).Take(SearchMax).Select(x => new FamilyCandidate(x.UserName, x.Name)).ToList();
+        if (!friend && cross is not null)   // R-389: 가족팀은 다른 부서 사람도 — 이름이 정확히 같을 때만, 부서 · 역할과 함께
+            list.AddRange((await cross.ExactAsync(word, tenant.Current.Id, ct)).Where(p => !skip.Contains(p.UserName))
+                .Select(p => new FamilyCandidate(p.UserName, p.Name) { Dept = $"{p.Dept} · {p.Role}" }));
+        return list;
     }
 
     /// <summary>R-211: 팀 구성원이 역할을 골라 초대한다(친구팀은 관계 없이 학생만). 상대가 수락해야 합류된다. 선물을 받은 팀 · 다 찬 친구팀은 초대할 수 없다.</summary>
@@ -477,8 +515,10 @@ public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScop
         if (friend) relation = FamilyRelation.Student;
         else if (!FamilyRelation.All.Contains(relation)) return FamilyError.BadRelation;
         if (friend && ActiveCount(team) >= FamilyTeamService.FriendCapacity) return FamilyError.FriendFull;
-        if (!await IsMemberAsync(ctx, target, ct)) return FamilyError.NotFound;
-        var kind = await UserRole.KindAsync(ctx, target, ct);
+        UserRoleKind kind;
+        if (await IsMemberAsync(ctx, target, ct)) kind = await UserRole.KindAsync(ctx, target, ct);
+        else if (!friend && cross is not null && await cross.KindAsync(target, ct) is { } k) kind = k;   // R-388: 가족팀은 다른 부서 사람도 초대(친구팀은 부서 안만)
+        else return FamilyError.NotFound;
         if (friend && !UserRole.CanJoinFriend(kind)) return FamilyError.TargetNotStudent;
         if (!friend && !UserRole.CanJoinFamily(kind)) return FamilyError.NotAllowed;
         if (!friend && !UserRole.RelationAllowed(kind, FamilyRelation.ToRole(relation))) return FamilyError.WrongRelation;
@@ -512,7 +552,8 @@ public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScop
         await using var ctx = db.Create();
         if (await MeAsync(ctx, ct) is not { } me) return FamilyError.NotParticipant;
         var invite = await ctx.FamilyRequests.SingleOrDefaultAsync(i => i.Id == inviteId && i.TargetUserName == me.UserName && i.Kind == FamilyRequest.Invite, ct);
-        if (invite is null) return FamilyError.NotFound;
+        if (invite is null)   // 다른 부서 팀의 초대(R-388)
+            return cross is null ? FamilyError.NotFound : await cross.AcceptInviteAsync(me.UserName, me.Kind, inviteId, relation, ct);
         var team = await ctx.FamilyTeams.Include(t => t.Members).SingleOrDefaultAsync(t => t.Id == invite.FamilyTeamId && t.IsActive && t.Members.Any(m => m.IsActive), ct);
         if (team is null) return FamilyError.NotFound;
         var friend = IsFriend(team);
@@ -534,7 +575,7 @@ public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScop
         await DropInvitesToAsync(ctx, me.UserName, ct);
         ctx.FamilyRequests.RemoveRange(await ctx.FamilyRequests.Where(q => q.TargetUserName == me.UserName && q.Kind == FamilyRequest.Join).ToListAsync(ct));
         await FamilyTeamService.ClearIfFullAsync(ctx, team, ct);
-        return await SaveAsync(ctx, FamilyError.AlreadyInTeam, ct);
+        return await SettledAsync(await SaveAsync(ctx, FamilyError.AlreadyInTeam, ct), team.Id, ct);
     }
 
     /// <summary>R-212: 초대받은 본인이 거절한다. 기록을 남기지 않는다.</summary>
@@ -543,7 +584,7 @@ public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScop
         await using var ctx = db.Create();
         if (await MeAsync(ctx, ct) is not { } me) return FamilyError.NotParticipant;
         var invite = await ctx.FamilyRequests.SingleOrDefaultAsync(i => i.Id == inviteId && i.TargetUserName == me.UserName && i.Kind == FamilyRequest.Invite, ct);
-        if (invite is null) return FamilyError.NotFound;
+        if (invite is null) return cross is null ? FamilyError.NotFound : await cross.RejectInviteAsync(me.UserName, inviteId, ct);
         ctx.FamilyRequests.Remove(invite);
         await ctx.SaveChangesAsync(ct);
         return FamilyError.None;
@@ -576,6 +617,7 @@ public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScop
         if (team.CreatorUserName == me.UserName && ActiveCount(team) > 1) return (FamilyError.CreatorStays, false);
         var gone = await FamilyTeamService.DropMemberAsync(ctx, team, team.Members.Single(m => m.UserName == me.UserName), ct);
         await ctx.SaveChangesAsync(ct);
+        if (!gone) await SettledAsync(FamilyError.None, team.Id, ct);
         return (FamilyError.None, gone);
     }
 
@@ -590,9 +632,9 @@ public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScop
         var m = team.Members.SingleOrDefault(x => x.Id == memberId && x.IsActive);
         if (m is null || m.UserName == me.UserName) return FamilyError.NotFound;
         if (await FamilyTeamService.HasAwardRecordAsync(ctx, tenant.Current.Id, team, ct)) return FamilyError.AwardLocked;
-        await FamilyTeamService.DropMemberAsync(ctx, team, m, ct);
+        var gone = await FamilyTeamService.DropMemberAsync(ctx, team, m, ct);
         await ctx.SaveChangesAsync(ct);
-        return FamilyError.None;
+        return gone ? FamilyError.None : await SettledAsync(FamilyError.None, team.Id, ct);
     }
 
     /// <summary>R-222: 방장이 다른 구성원에게 방장을 넘긴다.</summary>
