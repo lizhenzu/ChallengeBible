@@ -221,3 +221,11 @@ body:has(.mtw) { background: #EDF7F5; padding-top: 0; }
 .mt-pnrow h1 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35; color: var(--mt-t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mt-pnrow .mt-chip { flex: none; margin: 0; }
 .mt-fchip .mt-chip { margin: 0 0 0 6px; }
+
+/* 응원(ADR 0154 시안 ④): 대화 맨 위 30일 안내 · 말풍선 앞 도전 이모지 · [답장 응원] 알약 */
+.mt-notice{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:#FFF8E6;border:1px solid #F1DDA6;color:#7A5C10;font-size:12px;text-align:center}
+.mt-em{margin-right:6px;font-size:15px}
+.mt-cheer{display:inline-block;margin:2px 0 8px 2px;border:1.5px solid #0D7A68;color:#0D7A68;background:#fff;border-radius:99px;padding:6px 14px;min-height:36px;font-size:13px;font-weight:800;text-decoration:none}
+.mt-cheer.sent{border-color:#C9D6D2;color:#8A9893;background:#F4F7F6}
+.mt-cheerbox{margin:8px 0;padding:10px;border:1.5px solid #0F6B5E;border-radius:14px;background:#fff}
+.mt-cheerh{margin:0 0 6px;font-size:14px;font-weight:900}

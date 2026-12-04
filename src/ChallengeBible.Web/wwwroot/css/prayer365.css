@@ -92,3 +92,6 @@ a.tpRow:hover .tpTx b { color: #1f55c0; }
 /* 기도문 고치기 /platform/prayer365/edit — 머리말 · 본문을 760px 로 맞춤(2026-11-17 사용자 "헤더 폭과 밑에가 안 맞는다") */
 body:has(main.p3e) .admintop .wrap.hd { max-width: 760px; }
 main.p3e > .wrap { max-width: 760px; }
+
+.p365-more{margin:6px 0 0;text-align:center;font-size:13px}
+.p365-more a{color:#0D7A68;font-weight:800;text-decoration:none}

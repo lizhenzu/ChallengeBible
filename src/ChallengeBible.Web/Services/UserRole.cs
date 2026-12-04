@@ -84,14 +84,15 @@ public static class UserRole
 
     // 팀 규칙
 
-    public static bool CanJoinFamily(UserRoleKind k) => k is UserRoleKind.Student or UserRoleKind.Parent or UserRoleKind.Etc;
+    /// <summary>가족팀: 모두 들어갈 수 있다 — 교사 · 임원도 부모로(ADR 0154 결정 24). 친구팀은 학생만.</summary>
+    public static bool CanJoinFamily(UserRoleKind k) => k is UserRoleKind.Student or UserRoleKind.Parent or UserRoleKind.Etc or UserRoleKind.Teacher or UserRoleKind.Officer;
 
     public static bool CanJoinFriend(UserRoleKind k) => k == UserRoleKind.Student;
 
     public static bool RelationAllowed(UserRoleKind k, int relRole) => k switch
     {
         UserRoleKind.Student => relRole == RelStudent,
-        UserRoleKind.Parent or UserRoleKind.Etc => relRole is >= 1 and <= 4,
+        UserRoleKind.Parent or UserRoleKind.Etc or UserRoleKind.Teacher or UserRoleKind.Officer => relRole is >= 1 and <= 4,   // 교사 · 임원은 학부모와 같게(결정 24)
         _ => false,
     };
 

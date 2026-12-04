@@ -26,6 +26,18 @@ public sealed class TenantContext
     public string AppName => Tenant?.AppName ?? Services.BrandingService.DefaultName;   // 0038 — 비어 있으면 기본 이름
     public string AppShortName => Tenant?.AppShortName ?? Services.BrandingService.DefaultShortName;
 
+    /// <summary>
+    /// 가족팀 손님(ADR 0154, R-388): 이 부서에 소속은 없지만 이 부서 가족팀의 구성원. 팀보기방(IFamilyGuestPage)만 쓴다.
+    /// RoleCode 는 자기 부서의 역할 코드(팀 규칙에만 쓴다). 화면 권한(Roles)은 없다.
+    /// </summary>
+    public bool IsFamilyGuest { get; private set; }
+
+    internal void SetFamilyGuest(string? roleCode)
+    {
+        IsFamilyGuest = true;
+        RoleCode = roleCode;
+    }
+
     internal void Set(Tenant tenant, DeptRoleUserAssoc? me, bool isAdmin = false)
     {
         Tenant = tenant;
@@ -35,6 +47,9 @@ public sealed class TenantContext
         Roles = me is null ? new HashSet<string>() : UserRole.ScreenRoles(me.RoleCode, isAdmin).ToHashSet();
     }
 }
+
+/// <summary>가족팀 손님(다른 부서 팀원)도 GET · POST 로 쓰는 화면(팀보기방 · 팀 응원, ADR 0154).</summary>
+public interface IFamilyGuestPage;
 
 /// <summary>이 화면을 쓸 수 있는 역할(하나라도 있으면 통과). 붙이지 않으면 승인된 소속이면 된다(R-130).</summary>
 [AttributeUsage(AttributeTargets.Class)]

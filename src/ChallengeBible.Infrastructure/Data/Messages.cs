@@ -14,6 +14,37 @@ public static class MessageKinds
     public const string Broadcast = "broadcast";
     /// <summary>자동 알림 → superadmin(회원 가입 · 부서 참여 신청, 2026-11-17 사용자). 보낸 사람 "도전!!! 알림", 답장 없음.</summary>
     public const string System = "system";
+    /// <summary>응원(ADR 0154, R-383 ~ R-386): 4가지 도전 화면에서 보내는 1:1 쪽지. 같은 사람에게 하루 1번(CheerDay).</summary>
+    public const string Cheer = "cheer";
+}
+
+/// <summary>응원이 속한 도전(Message.Topic, ADR 0154).</summary>
+public static class CheerTopics
+{
+    public const string Mission = "mission";
+    public const string Reading = "reading";
+    public const string Copy = "copy";
+    public const string Prayer365 = "prayer365";
+    public static readonly string[] All = [Mission, Reading, Copy, Prayer365];
+
+    /// <summary>도전별 기본 문구(시안 확정 — 보내는 사람이 고쳐서 보낸다).</summary>
+    public static string DefaultText(string topic) => topic switch
+    {
+        Reading => "오늘도 말씀 통독을 함께해요! 힘내요.",
+        Copy => "오늘도 한 절씩 따라 써요! 응원해요.",
+        Prayer365 => "오늘도 함께 기도해요! 응원해요.",
+        _ => "오늘도 말씀 미션을 함께해요! 응원해요.",
+    };
+
+    /// <summary>대화창 말풍선 앞에 붙이는 도전 이모지(시안 확정).</summary>
+    public static string Emoji(string? topic) => topic switch
+    {
+        Reading => "📚",
+        Copy => "✍️",
+        Prayer365 => "🙏",
+        Mission => "📖",
+        _ => "",
+    };
 }
 
 /// <summary>
@@ -43,6 +74,10 @@ public sealed class Message
     public bool RecipientDeleted { get; set; }
     /// <summary>전체 쪽지 [보내기 취소] — 모두에게서 사라진다.</summary>
     public DateTime? CanceledUtc { get; set; }
+    /// <summary>응원의 도전(CheerTopics). 응원만.</summary>
+    public string? Topic { get; set; }
+    /// <summary>응원을 보낸 날(보낸 사람 부서 날짜) — 같은 사람에게 하루 1번을 DB 가 지킨다(R-385). 응원만.</summary>
+    public DateOnly? CheerDay { get; set; }
 }
 
 /// <summary>전체 쪽지의 대상 부서. 한 줄도 없으면 모든 사용자.</summary>
@@ -78,6 +113,9 @@ internal sealed class MessageConfig : IEntityTypeConfiguration<Message>
         e.HasIndex(x => new { x.RecipientUserName, x.SentUtc });
         e.HasIndex(x => new { x.SenderUserName, x.SentUtc });
         e.HasIndex(x => new { x.Kind, x.SentUtc });
+        e.Property(x => x.Topic).HasMaxLength(16).IsUnicode(false);
+        e.HasIndex(x => new { x.SenderUserName, x.RecipientUserName, x.CheerDay }).IsUnique()
+            .HasFilter("[Kind] = 'cheer'").HasDatabaseName("UX_Message_Cheer");
     }
 }
 

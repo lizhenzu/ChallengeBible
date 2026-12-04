@@ -48,8 +48,8 @@ public partial class LeaveTests : IClassFixture<WebApplicationFactory<Program>>
         var pid = raw.People.Single(p => p.UserId == kid.Id).Id;
         raw.AttendanceChecks.Add(new AttendanceCheck { TenantId = _kids.Id, PersonId = pid, Sunday = new DateOnly(2027, 1, 3), CreatedUtc = DateTime.UtcNow });
         raw.MissionActivities.Add(new MissionActivity { TenantId = _kids.Id, UserName = kid.UserName!, MissionItem = "word" });
-        raw.Messages.Add(new Message { Kind = MessageKinds.Direct, SenderUserName = kid.UserName, RecipientUserName = _u["friend"].UserName, Body = "안녕", SentUtc = DateTime.UtcNow });
-        raw.Messages.Add(new Message { Kind = MessageKinds.Direct, SenderUserName = _u["friend"].UserName, RecipientUserName = _u["kadmin"].UserName, Body = "남는 쪽지", SentUtc = DateTime.UtcNow });
+        raw.Messages.Add(new Message { Kind = MessageKinds.Direct, SenderUserName = kid.UserName, RecipientUserName = _u["friend"].UserName, Body = "안녕", SentUtc = FixedTime.SeoulMorning().GetUtcNow().UtcDateTime });
+        raw.Messages.Add(new Message { Kind = MessageKinds.Direct, SenderUserName = _u["friend"].UserName, RecipientUserName = _u["kadmin"].UserName, Body = "남는 쪽지", SentUtc = FixedTime.SeoulMorning().GetUtcNow().UtcDateTime });
         raw.Albums.Add(new Album { TenantId = _kids.Id, Title = "여름성경학교", CreatedUtc = DateTime.UtcNow, UpdatedUtc = DateTime.UtcNow });
         raw.SaveChanges();
         raw.Photos.Add(new Photo { TenantId = _kids.Id, AlbumId = raw.Albums.Single().Id, FileName = "a.jpg", StoredName = "a.jpg", ThumbName = "t_a.jpg", ContentType = "image/jpeg", Hash = "h", UploadedByUserName = kid.UserName, UploadedUtc = DateTime.UtcNow });

@@ -1,4 +1,4 @@
-﻿namespace ChallengeBible.Infrastructure.Data;
+namespace ChallengeBible.Infrastructure.Data;
 
 // 표 하나에 클래스 하나. 열 이름 · 형식은 물리 설계 참조 DDL 과 맞춘다.
 
@@ -36,8 +36,25 @@ public sealed class Tenant
     public bool IsLobby { get; set; }
     /// <summary>이 부서의 축하 단계(0077, R-100): "1000,2000,3000"(오름차순). null = 플랫폼 기본 규칙 값.</summary>
     public string? Milestones { get; set; }
+    /// <summary>부서 순서 번호(ADR 0154). 작을수록 어린 부서 — 가족팀 주인공을 정할 때 쓴다. 기본값은 이름으로 채우고 플랫폼 관리자가 고친다.</summary>
+    public int SortOrder { get; set; } = TenantOrder.Unknown;
     public string Status { get; set; } = TenantStatus.Active;
     public DateTime CreatedUtc { get; set; }
+}
+
+/// <summary>부서 순서 기본값(ADR 0154, R-390): 이름에 든 연령 낱말로 정한다(영아부 1 · 유아부 2 · 유치부 3 · 유년부 4 · 초등부 5 · 중등부 6 · 고등부 7 · 청년부 8 · 장년부 9, 맞는 이름이 없으면 맨 뒤).</summary>
+public static class TenantOrder
+{
+    public const int Unknown = 999;
+    private static readonly string[] Ages = ["영아부", "유아부", "유치부", "유년부", "초등부", "중등부", "고등부", "청년부", "장년부"];   // 플랫폼 부서 카드 순서(DeptOrder)와 같은 목록
+
+    public static int FromName(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return Unknown;
+        for (var i = 0; i < Ages.Length; i++)
+            if (name.Contains(Ages[i], StringComparison.Ordinal)) return i + 1;
+        return Unknown;
+    }
 }
 
 public static class TenantStatus

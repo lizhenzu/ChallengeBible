@@ -9,6 +9,8 @@ public sealed record TenantRow(int Id, string Name, string Slug, string JoinCode
     string Status, int MemberCount, IReadOnlyList<(string UserName, string Name, string Email)> Admins, DateTime CreatedUtc, string TimeZoneId)
 {
     public bool JoinListed { get; init; }
+    /// <summary>부서 순서 번호(작을수록 앞, 응원 가족팀의 주인공 정하기에 쓴다 · ADR 0154). 영아부1 … 장년부9, 모르면 999.</summary>
+    public int SortOrder { get; init; } = TenantOrder.Unknown;
     /// <summary>도전!!!성경필사를 켰는가(ADR 0099).</summary>
     public bool CopyEnabled { get; init; }
     /// <summary>메인화면의 「부모님과 함께하는 미션북」 칸 보이기(ADR 0142).</summary>
@@ -52,7 +54,7 @@ public sealed partial class PlatformTenantService(ISystemDb systemDb, TimeProvid
     {
         await using var ctx = await OpenAsync(actor, ct);
         var tenants = (await ctx.Tenants.AsNoTracking().OrderBy(t => t.Name).ToListAsync(ct))
-            .OrderBy(t => DeptOrder.AgeLastKey(t.Name)).ThenBy(t => t.Name, StringComparer.Ordinal).ToList();   // 연령별, 고등부 맨 나중(2026-11-16 사용자)
+            .OrderBy(t => t.SortOrder).ThenBy(t => DeptOrder.AgeLastKey(t.Name)).ThenBy(t => t.Name, StringComparer.Ordinal).ToList();   // 연령별, 고등부 맨 나중(2026-11-16 사용자)
         var counts = await ctx.DeptRoles
             .GroupBy(m => m.TenantId).Select(g => new { g.Key, N = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.N, ct);
         var adminIds = await DeptMembership.AdminIdsAsync(ctx, ct);
@@ -63,7 +65,7 @@ public sealed partial class PlatformTenantService(ISystemDb systemDb, TimeProvid
             .Select(a => new { a.TenantId, a.Id, DisplayName = AppUser.FullName(a.LastName, a.FirstName), a.Email }).ToList();
         return tenants.Select(t => new TenantRow(t.Id, t.Name, t.Slug, t.JoinCode.Trim(), t.ThemeColor, t.MissionEnabled, t.ReadingEnabled, t.Status,
                 counts.GetValueOrDefault(t.Id),
-                admins.Where(a => a.TenantId == t.Id).Select(a => (a.Id, a.DisplayName, a.Email)).ToList(), t.CreatedUtc, t.TimeZoneId) { JoinListed = t.JoinListed, CopyEnabled = t.CopyEnabled, MissionBookEnabled = t.MissionBookEnabled })
+                admins.Where(a => a.TenantId == t.Id).Select(a => (a.Id, a.DisplayName, a.Email)).ToList(), t.CreatedUtc, t.TimeZoneId) { SortOrder = t.SortOrder, JoinListed = t.JoinListed, CopyEnabled = t.CopyEnabled, MissionBookEnabled = t.MissionBookEnabled })
             .ToList();
     }
 
@@ -100,7 +102,7 @@ public sealed partial class PlatformTenantService(ISystemDb systemDb, TimeProvid
         var t = new Tenant
         {
             Name = name, Slug = slug, JoinCode = await UniqueCodeAsync(ctx, ct), TimeZoneId = input.TimeZoneId, ThemeColor = input.ThemeColor,
-            MissionEnabled = input.Mission, ReadingEnabled = input.Reading, CopyEnabled = input.Copy, JoinListed = true, CreatedUtc = time.GetUtcNow().UtcDateTime,
+            MissionEnabled = input.Mission, ReadingEnabled = input.Reading, CopyEnabled = input.Copy, JoinListed = true, SortOrder = TenantOrder.FromName(name), CreatedUtc = time.GetUtcNow().UtcDateTime,
         };
         ctx.Tenants.Add(t);
         await ctx.SaveChangesAsync(ct);
@@ -167,6 +169,30 @@ public sealed partial class PlatformTenantService(ISystemDb systemDb, TimeProvid
     }
 
     /// <summary>참여 신청 화면의 부서 목록에 보이기 켜기 · 끄기(0059).</summary>
+    public const string OrderAction = "TenantOrderSet";
+
+    /// <summary>
+    /// 부서 순서 번호 저장(ADR 0154, R-389). 1 ~ 999 의 정수만, 바뀐 부서만 감사 로그로 남긴다.
+    /// 이미 만든 가족팀의 주인공 · 집 부서는 이 번호를 바꿔도 따라 움직이지 않는다(새로 정할 때부터 적용).
+    /// </summary>
+    public async Task<int> SetOrdersAsync(string actor, IReadOnlyDictionary<int, int> orders, CancellationToken ct = default)
+    {
+        if (orders.Values.Any(v => v is < 1 or > TenantOrder.Unknown)) throw new ArgumentOutOfRangeException(nameof(orders), "순서는 1 ~ 999 예요.");
+        await using var ctx = await OpenAsync(actor, ct);
+        var ids = orders.Keys.ToList();
+        var changed = 0;
+        foreach (var t in await ctx.Tenants.Where(x => ids.Contains(x.Id)).ToListAsync(ct))
+        {
+            var to = orders[t.Id];
+            if (t.SortOrder == to) continue;
+            ctx.AuditLogs.Add(new AuditLog { OccurredUtc = time.GetUtcNow().UtcDateTime, ActorUserName = actor, Action = OrderAction, TenantId = t.Id, Detail = $"부서 순서 {t.SortOrder} → {to}" });
+            t.SortOrder = to;
+            changed++;
+        }
+        await ctx.SaveChangesAsync(ct);
+        return changed;
+    }
+
     public async Task SetJoinListedAsync(string actor, int tenantId, bool listed, CancellationToken ct = default)
     {
         await using var ctx = await OpenAsync(actor, ct);

@@ -103,15 +103,18 @@ public class MembershipRulesTests
     public void 역할_코드로_사람_종류를_정한다(string? code, UserRoleKind kind) => Assert.Equal(kind, UserRole.KindOf(code));
 
     [Fact]
-    public void 가족팀_관계_규칙_학생은_학생만_학부모와_기타는_부모쪽만_교사와_임원은_불가()
+    public void 가족팀_관계_규칙_학생은_학생만_학부모_기타_교사_임원은_부모쪽만_결정24()
     {
         Assert.True(UserRole.RelationAllowed(UserRoleKind.Student, 0));
         Assert.False(UserRole.RelationAllowed(UserRoleKind.Student, 1));
         Assert.True(UserRole.RelationAllowed(UserRoleKind.Parent, 1));
         Assert.False(UserRole.RelationAllowed(UserRoleKind.Parent, 0));
         Assert.True(UserRole.RelationAllowed(UserRoleKind.Etc, 4));
-        Assert.False(UserRole.CanJoinFamily(UserRoleKind.Teacher));
-        Assert.False(UserRole.CanJoinFamily(UserRoleKind.Officer));
+        Assert.True(UserRole.CanJoinFamily(UserRoleKind.Teacher));      // ADR 0154 결정 24
+        Assert.True(UserRole.CanJoinFamily(UserRoleKind.Officer));
+        Assert.True(UserRole.RelationAllowed(UserRoleKind.Teacher, 1));
+        Assert.False(UserRole.RelationAllowed(UserRoleKind.Teacher, 0));
+        Assert.False(UserRole.CanJoinFriend(UserRoleKind.Teacher));
         Assert.True(UserRole.CanJoinFriend(UserRoleKind.Student));
         Assert.False(UserRole.CanJoinFriend(UserRoleKind.Parent));
     }

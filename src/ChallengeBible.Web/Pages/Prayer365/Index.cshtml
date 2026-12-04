@@ -1,4 +1,4 @@
-﻿@page "/{slug}/prayer365"
+@page "/{slug}/prayer365"
 @model ChallengeBible.Web.Pages.Prayer365.IndexModel
 @using ChallengeBible.Web.Services
 @* 확정 시안 365축복기도 ①(2026-11-16, ADR 0106): 유년부 Prayer365 일반 보기(?view=user)와 같은 구성 — 원 진행 · 제목 · 말씀 · 본문(호칭 줄 · 아멘) · [오늘 기도 했어요] · 함께 기도 · 나의 기도 기록 · 출처 *@
@@ -40,6 +40,7 @@
         @if (s.PrayedToday) { <button type="button" class="done" disabled>✓ 오늘 기도했어요</button> }
         else { <button type="submit">오늘 기도 했어요</button> }
         <div class="p365-tog">@if (Model.Together > 0) { <text>우리 부서 <b>@Model.Together</b>명이 오늘 함께 기도했어요</text> } else { <text>오늘 우리 부서에서 처음으로 기도해 보세요</text> }</div>
+        @if (!Model.IsLobbyDept) { <p class="p365-more"><a href="/@Model.Slug/prayer365/participants">함께 기도한 사람 보기 · 응원하기 ›</a></p> }
     </form>
 
     <section class="p365-ps" aria-label="나의 기도 기록">

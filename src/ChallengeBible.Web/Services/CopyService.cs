@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using ChallengeBible.Domain.Time;
 using ChallengeBible.Infrastructure.Data;
 using ChallengeBible.Infrastructure.Tenancy;
@@ -234,7 +234,7 @@ public sealed class CopyService(IAppDb db, RequestScope scope, TenantContext ten
             var days = mine.Select(r => Local(r.WrittenAt)).ToHashSet();
             var chapters = mine.Select(r => (Book: r.BookId, r.Chapter)).Distinct().ToList();   // 한 절이라도 쓴 장
             var (kind, meta) = profile[m.UserName];
-            result.Add(new BoardEntry(m.Name, kind, meta, chapters.Count(k => !IsNew(k.Book)), chapters.Count(k => IsNew(k.Book)), days.Max(), BoardStreak.Of(days, today), m.UserName == me));
+            result.Add(new BoardEntry(m.Name, kind, meta, chapters.Count(k => !IsNew(k.Book)), chapters.Count(k => IsNew(k.Book)), days.Max(), BoardStreak.Of(days, today), m.UserName == me, m.UserName));
         }
         return result.OrderByDescending(r => r.Done).ThenBy(r => r.Name).ToList();
     }

@@ -1,0 +1,192 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>응원 · 부서를 넘는 가족팀 시안 (ADR 0154)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:26px 28px 40px;background:#fff;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#1B1F24;font-size:14px;line-height:1.5;width:1480px}
+h1{margin:0 0 4px;font-size:26px;font-weight:900}
+.lead{margin:0 0 22px;color:#5B6470;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,320px);gap:30px 34px}
+.lbl{font-size:15px;font-weight:800;margin:0 0 8px}
+.ph{width:320px;border-radius:26px;border:2px solid #BFE0D8;background:#F1F8F6;overflow:hidden;position:relative;display:flex;flex-direction:column;min-height:560px}
+.hd{background:#0F6B5C;color:#fff;padding:14px 16px;font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+.hd small{margin-left:auto;font-size:12px;font-weight:700;opacity:.9}
+.bd{padding:12px 14px;flex:1}
+.tabs{display:flex;background:#fff;border-bottom:1px solid #D5E6E1}
+.tabs a{flex:1;text-align:center;padding:9px 0;font-size:13px;font-weight:800;color:#6B7280}
+.tabs .on{color:#0D7A68;box-shadow:inset 0 -3px 0 #0D7A68}
+.card{background:#fff;border:1px solid #D5E6E1;border-radius:14px;padding:4px 12px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid #EEF3F1}
+.row:first-child{border-top:0}
+.av{flex:none;width:34px;height:34px;border-radius:50%;background:#CDE9E2;color:#0D5F51;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px}
+.nm{flex:1;min-width:0}
+.nm>b{display:block;font-size:14px}
+.nm>span{display:block;font-size:11.5px;color:#6B7280}
+.chip{display:inline-block;padding:0 7px;border-radius:99px;background:#E3F3EE;color:#0D5F51;font-size:11px;font-weight:800;margin-left:4px;vertical-align:1px}
+.chip.o{background:#FFF1DE;color:#9A5B0B}
+.chip.hero{background:#FFE9A8;color:#7A5200}
+.cheer{flex:none;border:1.5px solid #0D7A68;background:#fff;color:#0D7A68;border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:800;min-height:32px}
+.cheer.sent{border-color:#C9D6D2;color:#8A9893;background:#F4F7F6}
+.me{font-size:11.5px;color:#9AA3AE;padding:0 8px}
+.bar{height:6px;border-radius:9px;background:#E3EAE8;margin-top:3px;overflow:hidden}.bar i{display:block;height:100%;background:#0D7A68}
+.sh{margin-top:auto;background:#fff;border-radius:20px 20px 0 0;border-top:1px solid #D5E6E1;padding:14px;box-shadow:0 -6px 18px rgba(0,0,0,.08)}
+.sh h4{margin:0 0 8px;font-size:15px;font-weight:900}
+.ta{border:1.5px solid #0F6B5E;border-radius:12px;padding:10px 12px;min-height:84px;font-size:14px;background:#fff;box-shadow:0 0 0 2px rgba(15,107,94,.18)}
+.cnt{text-align:right;font-size:11.5px;color:#6B7280;margin:3px 2px 8px}
+.btn{display:block;text-align:center;background:#0F6B5C;color:#fff;border-radius:12px;padding:12px;font-weight:900;font-size:15px}
+.btn.g{background:#fff;color:#0F6B5C;border:1.5px solid #0F6B5C;padding:9px}
+.note{font-size:11.5px;color:#6B7280;margin:6px 2px 0}
+.date{text-align:center;font-size:11.5px;color:#6B7280;margin:8px 0 6px}
+.bub{max-width:82%;padding:9px 12px;border-radius:14px;font-size:13.5px;margin-bottom:4px;background:#fff;border:1px solid #D5E6E1}
+.bub.me2{margin-left:auto;background:#CDE9E2;border-color:#CDE9E2}
+.em{margin-right:6px;font-size:15px}
+.tag{display:block;font-size:11px;font-weight:800;color:#0D7A68;margin-bottom:2px}
+.meta{font-size:11px;color:#6B7280;margin:0 4px 8px}.meta.r{text-align:right}
+.ntc{background:#FFF8E6;border:1px solid #F1DDA6;color:#7A5C10;border-radius:10px;padding:6px 10px;font-size:12px;text-align:center;margin-bottom:6px}
+.reply{display:inline-block;margin:2px 0 8px 2px;border:1.5px solid #0D7A68;color:#0D7A68;background:#fff;border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:800}
+.inp{margin:8px 0 0;border:1.5px solid #C5D3CF;background:#fff;border-radius:12px;padding:10px 12px;color:#9AA3AE;font-size:14px}
+.sum{background:#fff;border:1px solid #D5E6E1;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.sum h3{margin:0;font-size:17px;font-weight:900}.sum .p{font-size:25px;font-weight:900;color:#0D7A68}.sum small{font-size:12px;color:#6B7280;font-weight:700}
+.srch{border:1.5px solid #C5D3CF;background:#fff;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:6px}
+.pick{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #0D7A68;border-radius:12px;padding:9px 11px;margin-bottom:8px}
+.sel{margin-left:auto;font-weight:900;color:#0D7A68}
+.num{font-variant-numeric:tabular-nums}
+.ord{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #EEF3F1}
+.ord:first-child{border-top:0}
+.ord .n{margin-left:auto;display:flex;align-items:center;gap:6px}
+.ord .n b{min-width:38px;text-align:center;border:1.5px solid #C5D3CF;border-radius:9px;padding:3px 0;background:#fff}
+.chg{outline:3px dashed #F0642C;outline-offset:2px;border-radius:12px}
+.no{position:absolute;z-index:3;width:24px;height:24px;border-radius:50%;background:#C2185B;color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff}
+ol.exp{margin:8px 0 0;padding:0;list-style:none;font-size:12.5px;color:#374151}
+ol.exp li{display:flex;gap:7px;margin-bottom:3px}
+ol.exp li i{flex:none;width:19px;height:19px;border-radius:50%;background:#C2185B;color:#fff;font-style:normal;font-weight:900;font-size:11.5px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.legend{display:inline-block;margin-left:10px;padding:1px 8px;outline:2px dashed #F0642C;border-radius:8px;font-size:12px}
+</style></head><body>
+<h1>응원 · 부서를 넘는 가족팀 시안</h1>
+<p class="lead">시안만(개발 아님). ADR 0154 · R-383 ~ R-392. <span class="legend">주황 점선 = 바뀌는 곳</span> 번호 = 설명할 곳. 1인 참여자 목록은 부서 안만, 성경미션 팀보기방만 부서를 넘음. 청록 테마(쪽지함 · 팀보기와 같음), 버튼 44px 이상은 구현 때 맞춤.</p>
+
+<div class="grid">
+
+<!-- ① 성경통독 참여자 -->
+<section><p class="lbl">① 성경통독 · 참여자 현황 (부서 안만)</p>
+<div class="ph"><div class="hd">‹ 통독 참여자<small>유년부</small></div>
+<div class="bd"><div class="card">
+ <div class="row"><div class="av">김</div><div class="nm"><b>김하준 <span class="chip">학생</span></b><span>창세기 12장 · 오늘</span><div class="bar"><i style="width:34%"></i></div></div><button class="cheer chg">응원하기</button></div>
+ <div class="row"><div class="av">이</div><div class="nm"><b>이서연 <span class="chip">학생</span></b><span>출애굽기 3장 · 어제</span><div class="bar"><i style="width:52%"></i></div></div><button class="cheer sent chg">응원함 ✓</button></div>
+ <div class="row"><div class="av">박</div><div class="nm"><b>박지우 <span class="chip">학생</span></b><span>시편 23편 · 3일 전</span><div class="bar"><i style="width:21%"></i></div></div><button class="cheer chg">응원하기</button></div>
+ <div class="row"><div class="av">최</div><div class="nm"><b>최민지 <span class="chip o">학부모</span></b><span>마태복음 5장 · 오늘</span><div class="bar"><i style="width:60%"></i></div></div><button class="cheer chg">응원하기</button></div>
+ <div class="row"><div class="av" style="background:#E8EBEE;color:#555">나</div><div class="nm"><b>나 <span class="chip">교사</span></b><span>요한복음 3장 · 오늘</span></div><span class="me">나는 없음</span></div>
+</div></div>
+<div class="no" style="left:272px;top:98px">1</div><div class="no" style="left:272px;top:168px">2</div><div class="no" style="left:136px;top:480px">3</div>
+</div>
+<ol class="exp"><li><i>1</i>이름 옆 [응원하기] (성경미션 · 성경통독 · 성경필사 같은 모양)</li><li><i>2</i>오늘 이미 보냈으면 「응원함 ✓」(회색) — 같은 사람 하루 1번, 4가지 합쳐서</li><li><i>3</i>목록은 이 부서 사람만. 내 줄에는 버튼 없음</li></ol></section>
+
+<!-- ② 365축복기도 새 목록 -->
+<section><p class="lbl">② 365축복기도 · 참여자 (새로 만듦)</p>
+<div class="ph"><div class="hd">‹ 365축복기도 참여자<small>유년부</small></div>
+<div class="bd">
+ <div class="card chg" style="border-color:#F0642C">
+ <div class="row"><div class="av">최</div><div class="nm"><b>최민지 <span class="chip o">학부모</span></b><span>오늘 기도 · 연속 12일</span></div><button class="cheer">응원하기</button></div>
+ <div class="row"><div class="av">정</div><div class="nm"><b>정수아 <span class="chip o">학부모</span></b><span>어제 기도 · 연속 3일</span></div><button class="cheer">응원하기</button></div>
+ <div class="row"><div class="av">한</div><div class="nm"><b>한도윤 <span class="chip">교사</span></b><span>오늘 기도 · 연속 40일</span></div><button class="cheer sent">응원함 ✓</button></div>
+ <div class="row"><div class="av" style="background:#E8EBEE;color:#555">나</div><div class="nm"><b>나 <span class="chip">교사</span></b><span>오늘 기도 · 연속 7일</span></div><span class="me">나는 없음</span></div>
+ </div>
+ <p class="note">365축복기도는 어른만 보는 화면이라(R-316) 목록도 어른만, <b>한 번이라도 기도한 사람만</b>(성경필사 현황 R-310과 같음).</p>
+</div>
+<div class="no" style="left:12px;top:70px">1</div>
+</div>
+<ol class="exp"><li><i>1</i>지금은 목록이 없어 새로 만듦. 이름 · 역할 · 오늘 기도 · 연속일 + [응원하기]. 부서 안만</li></ol></section>
+
+<!-- ③ 응원 쓰기 -->
+<section><p class="lbl">③ 응원 쓰기 (바닥 창)</p>
+<div class="ph" style="background:#C9D3D0"><div class="hd" style="opacity:.55">‹ 통독 참여자<small>유년부</small></div>
+<div class="bd" style="opacity:.35"></div>
+<div class="sh">
+ <h4>김하준에게 응원 <span class="chip">성경통독</span></h4>
+ <div class="ta chg">오늘도 말씀 통독을 함께해요! 힘내요 💪</div>
+ <div class="cnt num">22 / 1,000</div>
+ <span class="btn">응원 보내기</span>
+ <p class="note">고쳐서 보낼 수 있어요. 같은 사람에게 하루 1번만 보내요. 받은 사람은 쪽지함에서 봐요.</p>
+ <span class="btn g" style="margin-top:8px">닫기</span>
+</div>
+<div class="no" style="left:276px;top:296px">1</div><div class="no" style="left:276px;top:350px">2</div>
+</div>
+<ol class="exp"><li><i>1</i>도전별 기본 문구가 채워져 있고 고쳐서 보냄(글만, 1,000자)</li><li><i>2</i>보내기 → 쪽지(응원)로 전달. 이미 보냈으면 이 창이 안 열리고 「오늘은 이미 응원했어요」</li></ol>
+<p style="font-size:12px;color:#5B6470;margin:6px 0 0"><b>도전별 기본 문구 안</b><br>성경미션: 오늘도 말씀 미션을 함께해요! 응원해요.<br>성경통독: 오늘도 말씀 통독을 함께해요! 힘내요.<br>성경필사: 오늘도 한 절씩 따라 써요! 응원해요.<br>365축복기도: 오늘도 함께 기도해요! 응원해요.</p></section>
+
+<!-- ④ 대화창 -->
+<section><p class="lbl">④ 쪽지함 대화 (응원 말풍선)</p>
+<div class="ph"><div class="hd">‹ 이서연 · 학생</div>
+<div class="bd">
+ <div class="ntc chg">메시지는 30일 후 자동으로 지워져요</div>
+ <p class="date">12월 3일</p>
+ <div class="bub chg"><span class="em">📚</span>오늘도 말씀 통독을 함께해요! 힘내요.</div>
+ <p class="meta">오전 9:12</p>
+ <div><span class="reply chg">답장 응원</span></div>
+ <p class="date">오늘</p>
+ <div class="bub me2"><span class="em">📖</span>오늘 퀴즈 같이 풀어요 😊</div>
+ <p class="meta r">오전 8:40 · 읽음</p>
+ <div class="bub">네, 고마워요 선생님!</div><p class="meta">오전 9:02</p>
+</div>
+<div style="padding:10px 14px;border-top:1px solid #D5E6E1;background:#fff"><div class="inp" style="margin:0">답장을 써 주세요</div></div>
+<div class="no" style="left:272px;top:64px">1</div><div class="no" style="left:262px;top:128px">2</div><div class="no" style="left:126px;top:176px">3</div>
+</div>
+<ol class="exp"><li><i>1</i>대화 맨 위 안내 한 줄(모든 쪽지 30일 뒤 삭제)</li><li><i>2</i>응원은 말풍선 앞에 도전 이모지(📖 성경미션 · 📚 성경통독 · ✍️ 성경필사 · 🙏 365축복기도)</li><li><i>3</i>받은 응원 아래 [답장 응원] → 쓰기 창(③). 하루 1번 제한 그대로</li></ol></section>
+
+<!-- ⑤ 성경미션 팀보기방 -->
+<section><p class="lbl">⑤ 성경미션 · 팀보기방 (부서를 넘음)</p>
+<div class="ph"><div class="hd">‹ 팀보기<small>유년부</small></div>
+<div class="bd">
+ <div class="sum"><span class="chip">우리 가족팀</span><h3>홍길동 가족</h3><div class="p num">1,240<small> 점 · 목표 2,000</small></div>
+ <small>시상은 주인공 <b>홍길동</b>(유년부)에게 · 부모 점수가 함께 모여요</small></div>
+ <div class="card">
+ <div class="row"><div class="av">홍</div><div class="nm"><b>홍길동 <span class="chip hero chg">★ 주인공</span></b><span>학생 · 유년부 · 오늘 완료 · 이번 주 5/7</span></div><span class="me">나</span></div>
+ <div class="row"><div class="av">김</div><div class="nm"><b>김영희 <span class="chip o chg">영아부</span></b><span>엄마 · 이번 주 6/7 · 연속 9일</span></div><button class="cheer chg">응원하기</button></div>
+ <div class="row"><div class="av">홍</div><div class="nm"><b>홍철수</b><span>아빠 · 유년부 · 오늘 아직 · 이번 주 3/7</span></div><button class="cheer">응원하기</button></div>
+ </div>
+ <div class="note" style="background:#FFF8E6;border:1px solid #F1DDA6;border-radius:10px;padding:7px 10px">다른 부서 팀원도 같은 모양으로 보여요(점수 · 이번 주 · 연속일). 이 방에서만 부서를 넘어요.</div>
+</div>
+<div class="no" style="left:150px;top:172px">1</div><div class="no" style="left:150px;top:214px">2</div><div class="no" style="left:272px;top:230px">3</div>
+</div>
+<ol class="exp"><li><i>1</i>시상 받는 <b>주인공</b> 표시(가장 어린 부서 아이)</li><li><i>2</i>다른 부서 팀원은 이름 옆에 부서명 칩</li><li><i>3</i>팀원 각각 [응원하기](다른 부서도 됨). 지금은 오늘 안 한 사람에게만 → <b>모든 팀원</b>으로 넓힘(확정). 주인공이 맨 위</li></ol></section>
+
+<!-- ⑥ 가족팀 관리 -->
+<section><p class="lbl">⑥ 가족팀 · 다른 부서 사람 찾기 · 주인공 정하기</p>
+<div class="ph"><div class="hd">‹ 가족팀 초대</div>
+<div class="bd">
+ <p style="margin:0 0 4px;font-weight:800">이름을 정확히 입력하세요</p>
+ <div class="srch chg">김영희</div>
+ <p class="note" style="margin:0 0 8px">다른 부서 사람도 찾을 수 있어요. 이름이 정확히 같은 사람만 나와요.</p>
+ <div class="pick chg"><div class="av">김</div><div class="nm"><b>김영희</b><span>영아부 · 교사</span></div><span class="sel">✓</span></div>
+ <div class="pick" style="border-color:#C5D3CF"><div class="av">김</div><div class="nm"><b>김영희</b><span>유치부 · 학부모</span></div></div>
+ <p style="margin:12px 0 4px;font-weight:800">관계</p>
+ <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="padding:5px 12px;font-size:13px">엄마</span><span class="chip" style="padding:5px 12px;font-size:13px;background:#fff;border:1px solid #C5D3CF;color:#6B7280">아빠</span><span class="chip" style="padding:5px 12px;font-size:13px;background:#fff;border:1px solid #C5D3CF;color:#6B7280">할머니</span></div>
+ <span class="btn" style="margin-top:14px">초대 보내기</span>
+ <p class="note" style="text-align:center">상대가 수락해야 합류돼요.</p>
+ <hr style="border:0;border-top:1px solid #D5E6E1;margin:12px 0">
+ <p style="margin:0 0 4px;font-weight:800">주인공 정하기 <span class="chip hero">방장만</span></p>
+ <div class="card chg" style="padding:8px 12px"><div class="row" style="border:0;padding:3px 0"><div class="av">홍</div><div class="nm"><b>홍길동</b><span>유년부 · 현재 주인공</span></div><button class="cheer">바꾸기</button></div>
+ <div class="row" style="padding:3px 0"><div class="av">홍</div><div class="nm"><b>홍길순</b><span>유년부</span></div><button class="cheer">주인공으로</button></div></div>
+</div>
+<div class="no" style="left:276px;top:72px">1</div><div class="no" style="left:276px;top:150px">2</div><div class="no" style="left:276px;top:412px">3</div>
+</div>
+<ol class="exp"><li><i>1</i>부서가 달라도 이름을 정확히 쓰면 찾아짐(자동 나열 없음, 임시 부서 제외)</li><li><i>2</i>결과마다 부서명 · 역할. 교사 · 임원도 가족팀에 들 수 있음</li><li><i>3</i>같은 부서에 아이가 여럿이면 방장이 주인공을 정함(처음엔 무작위)</li></ol></section>
+
+<!-- ⑦ 플랫폼 부서 순서 -->
+<section><p class="lbl">⑦ 플랫폼 · 부서 목록 (순서 번호)</p>
+<div class="ph"><div class="hd">‹ 부서 목록<small>플랫폼</small></div>
+<div class="bd">
+ <p class="note" style="margin:0 0 8px">번호가 작을수록 어린 부서예요. 가족팀 주인공을 정할 때 써요.</p>
+ <div class="card chg" style="padding:4px 12px">
+ <div class="ord"><b>잠실새내교회 영아부</b><span class="n"><span class="note" style="margin:0">순서</span><b class="num">1</b></span></div>
+ <div class="ord"><b>잠실새내교회 유치부</b><span class="n"><span class="note" style="margin:0">순서</span><b class="num">2</b></span></div>
+ <div class="ord"><b>잠실새내교회 유년부</b><span class="n"><span class="note" style="margin:0">순서</span><b class="num">3</b></span></div>
+ <div class="ord"><b>잠실새내교회 초등부</b><span class="n"><span class="note" style="margin:0">순서</span><b class="num">4</b></span></div>
+ <div class="ord"><b>잠실새내교회 청소년부</b><span class="n"><span class="note" style="margin:0">순서</span><b class="num" style="color:#9AA3AE">999</b></span></div>
+ </div>
+ <span class="btn" style="margin-top:10px">순서 저장</span>
+ <p class="note" style="text-align:center">이름으로 기본값을 채웠어요. 맞는 이름이 없으면 맨 뒤(999). 고치면 감사 기록이 남아요.</p>
+</div>
+<div class="no" style="left:12px;top:132px">1</div>
+</div>
+<ol class="exp"><li><i>1</i>부서마다 순서 번호(기본값은 이름으로, 플랫폼 관리자만 고침)</li></ol></section>
+
+</div></body></html>

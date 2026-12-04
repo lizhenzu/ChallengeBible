@@ -30,6 +30,7 @@ public class TenantsModel(PlatformTenantService platform) : PageModel, ITitled
     public FieldErrors CreateErrors { get; private set; } = new();
     public bool ShowCreate { get; private set; }
     public string? RowError { get; private set; }
+    public string? OrderError { get; private set; }
 
     private string Me => User.UserName()!;
 
@@ -40,6 +41,7 @@ public class TenantsModel(PlatformTenantService platform) : PageModel, ITitled
     {
         "created" => "부서를 만들었어요. 참여 코드를 선생님께 알려 주세요.",
         "saved" => "저장했어요.",
+        "order" => "부서 순서를 저장했어요.",
         "info" => "기본 정보를 저장했어요.",
         "code" => "새 참여 코드를 만들었어요. 예전 코드로는 신청할 수 없어요.",
         "admin" => "부서 관리자를 바꿨어요.",
@@ -83,6 +85,20 @@ public class TenantsModel(PlatformTenantService platform) : PageModel, ITitled
     {
         var err = await platform.SetProgramsAsync(Me, id, mission, reading, ct, copy);
         return err is null ? Back(id, "saved") : await RowFail(id, err, ct);
+    }
+
+    /// <summary>부서 순서 번호 저장(칸 이름 o_부서번호). 숫자가 아니거나 1 ~ 999 밖이면 저장하지 않고 안내한다.</summary>
+    public async Task<IActionResult> OnPostOrderAsync(CancellationToken ct)
+    {
+        var orders = new Dictionary<int, int>();
+        foreach (var (k, v) in Request.Form.Where(f => f.Key.StartsWith("o_")))
+        {
+            if (!int.TryParse(k[2..], out var id) || !int.TryParse(v.ToString().Trim(), out var n) || n is < 1 or > TenantOrder.Unknown)
+            { OrderError = "순서는 1 ~ 999 숫자로 적어 주세요."; await LoadAsync(ct); return Page(); }
+            orders[id] = n;
+        }
+        await platform.SetOrdersAsync(Me, orders, ct);
+        return Redirect("/platform/tenants?ok=order");
     }
 
     public async Task<IActionResult> OnPostCodeAsync(int id, CancellationToken ct)

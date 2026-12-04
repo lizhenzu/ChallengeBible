@@ -109,7 +109,7 @@ public class SearchModel(ReadingService reading, TenantContext tenant, BibleSear
 }
 
 /// <summary>`/{slug}/reading/participants` 참여자 현황(확정 시안 「통독 참여자 현황」 PC · 모바일, 2026-11-28, R-159). 한 장이라도 읽은 사람만 · 진도율 % 만. 점수 없음(R-157). 본문은 공통 부품 _ParticipantBoard.</summary>
-public class ParticipantsModel(ReadingService reading, TenantContext tenant, ReadingBoardService board, BoardProfileService profiles) : ReadingPageBase(reading, tenant)
+public class ParticipantsModel(ReadingService reading, TenantContext tenant, ReadingBoardService board, BoardProfileService profiles, CheerService cheer) : ReadingPageBase(reading, tenant)
 {
     public override string Title => "참여자 현황";
     /// <summary>부서가 공개를 껐고 보는 사람이 관리자 · 교사가 아니면 false(R-159).</summary>
@@ -124,7 +124,7 @@ public class ParticipantsModel(ReadingService reading, TenantContext tenant, Rea
         Board = new BoardView(rows, ReadingSummary.OtTotal, ReadingSummary.NtTotal, today,
             new BoardTexts("최근에 읽은 순서예요.", "한 장이라도 읽은 사람만 보여요.", "오늘 통독", "1장 이상 시작", "최근 통독 순", "통독 참여자 목록",
                 "아직 한 장도 읽지 않은 사람은 보이지 않아요. 한 장이라도 읽으면 목록에 나타나요.", "통독홈", "아직 읽은 사람이 없어요."),
-            $"/{Slug}/reading", $"/{Slug}");
+            $"/{Slug}/reading", $"/{Slug}") { Cheer = new CheerLink(CheerTopics.Reading, Slug, await cheer.SentTodayAsync(ct)) };
         return Page();
     }
 }

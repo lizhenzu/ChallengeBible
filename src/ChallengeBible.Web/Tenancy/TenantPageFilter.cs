@@ -29,6 +29,8 @@ public sealed class TenantPageFilter(TenantResolver resolver, TenantContext tena
                 break;   // 로그인 안 한 사람의 부서 홈 둘러보기(R-336) — 개인 정보 없는 화면은 TenantHomeModel 이 고른다
             case TenantResolution.NotMember when context.HandlerInstance is IPublicTenantPage && HttpMethods.IsGet(context.HttpContext.Request.Method):
                 break;   // 누구나 보는 부서 화면(주보 보기 · 파일, ADR 0117) — 그 부서 데이터만 보인다(RLS + 전역 필터)
+            case TenantResolution.NotMember when tenant.IsFamilyGuest && context.HandlerInstance is IFamilyGuestPage:
+                break;   // 다른 부서 가족팀원은 팀보기방만(ADR 0154 결정 25)
             case TenantResolution.NotMember:
                 context.Result = new RedirectResult($"/join?code={tenant.Current.JoinCode.Trim()}");
                 return;

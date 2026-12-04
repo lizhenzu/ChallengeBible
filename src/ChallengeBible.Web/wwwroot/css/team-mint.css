@@ -126,3 +126,30 @@ body:has(main.fmt) .fmt-search input { border-color: #B4DFD4; }
 body:has(main.fmt) .fmt-pick:has(input:checked) { background: #E3F3EE; border-color: #0D7A68; color: #0D7A68; }
 body:has(main.fmt) .fmt-who input:checked + span { background: #E3F3EE; box-shadow: inset 0 0 0 2px #0D7A68; color: #0D7A68; }
 .tv .tv-body > .tv-sub:first-child { margin-top: 16px; }
+
+/* 부서를 넘는 가족팀(ADR 0154 시안 ⑦): 다른 부서 팀원의 부서 · ★주인공 */
+.tv-dept { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: #EEF2F7; color: #475569; font-size: 11px; font-weight: 700; font-style: normal; vertical-align: 1px; }
+.tv-hero { display: inline-block; margin-right: 4px; padding: 1px 6px; border-radius: 999px; background: #FFF4D6; color: #9A6700; font-size: 11px; font-weight: 800; vertical-align: 1px; }
+.tv-herol { margin: 6px 0 0; font-size: 13px; color: #475569; }
+.tv-herol b { color: #0D7A68; }
+.fmt-pick .fmt-dept { display: block; font-size: 12px; font-weight: 500; color: #64748B; }
+
+/* 팀보기 멤버 줄의 응원하기(확정 시안 ⑤) */
+.tv-cheer-f { display: flex; justify-content: flex-end; margin-top: 8px !important; }
+.tv-cheer-f .tv-cheer { min-height: 36px; border-radius: 999px; padding: 0 14px; background: #fff; color: #0D7A68; border: 1.5px solid #0D7A68; }
+.tv-cheer-f .tv-cheer.sent, .tv-cheer-f .tv-cheer:disabled { background: #F4F7F6; color: #8A9893; border-color: #C9D6D2; }
+.tv-cheer:focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--ring); }
+
+/* 초대 화면 주인공 정하기(확정 시안 ⑥) */
+.fmt-heros { margin-top: 24px; padding-top: 16px; border-top: 1px solid #E5ECEA; }
+.fmt-heros h2 { margin: 0 0 8px; font-size: 16px; font-weight: 900; }
+.fmt-only { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #FFF4D6; color: #9A6700; font-size: 11px; font-weight: 800; vertical-align: 2px; }
+.fmt-heros ul { list-style: none; margin: 0; padding: 4px 12px; border: 1px solid #D5E6E1; border-radius: 14px; background: #fff; }
+.fmt-heros li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #EEF3F1; }
+.fmt-heros li:first-child { border-top: 0; }
+.fmt-heros .av { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #CDE9E2; color: #0D5F51; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+.fmt-heros .nm { flex: 1; min-width: 0; } .fmt-heros .nm b { display: block; font-size: 14.5px; } .fmt-heros .nm small { display: block; font-size: 12px; color: #6B7280; }
+.fmt-heros form { margin: 0; }
+.fmt-heros button, .fmt-heros .cur { min-height: 36px; border-radius: 999px; padding: 0 14px; font: inherit; font-size: 13px; font-weight: 800; border: 1.5px solid #0D7A68; background: #fff; color: #0D7A68; cursor: pointer; display: inline-flex; align-items: center; }
+.fmt-heros .cur { border-color: #F2D27A; background: #FFF4D6; color: #9A6700; cursor: default; }
+.fmt-heros button:focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--ring); }

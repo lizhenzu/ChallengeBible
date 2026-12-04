@@ -11,7 +11,7 @@ public enum TenantResolution { Ok, NotFound, NotMember }
 /// 주소의 부서 코드로 이 요청의 부서와 내 소속을 정한다(API 계약 1-2). 화면(TenantPageFilter)과
 /// JSON API(TenantEndpointFilter)가 같이 쓴다.
 /// </summary>
-public sealed class TenantResolver(IAppDb db, RequestScope scope, TenantContext tenant)
+public sealed class TenantResolver(IAppDb db, RequestScope scope, TenantContext tenant, Services.CrossFamilyService cross)
 {
     public async Task<TenantResolution> ResolveAsync(HttpContext http, string slug)
     {
@@ -35,6 +35,11 @@ public sealed class TenantResolver(IAppDb db, RequestScope scope, TenantContext 
                                  select ur).AnyAsync(ct);
         }
         tenant.Set(t, me, isAdmin);
+        if (!tenant.IsApproved && !t.IsLobby && http.User.UserName() is { } un)
+        {
+            var (guest, roleCode) = await cross.GuestAsync(un, t.Id, ct);   // 다른 부서 가족팀원(R-388)
+            if (guest) tenant.SetFamilyGuest(roleCode);
+        }
         return tenant.IsApproved ? TenantResolution.Ok : TenantResolution.NotMember;
     }
 }

@@ -1,0 +1,38 @@
+@page "/{slug}/cheer"
+@model CheerModel
+@using ChallengeBible.Infrastructure.Data
+@using ChallengeBible.Web.Services
+@* 응원 쓰기(ADR 0154, 확정 시안 ③): 받는 사람 · 도전 이모지 · 기본 문구가 채워진 글 칸(고쳐 보냄, 1,000자) → [응원 보내기]. 하루 1번. 청록(쪽지함과 같은 톤). *@
+<link rel="stylesheet" href="~/css/cheer.css" asp-append-version="true" />
+<main class="chr">
+    <header class="chr-hd"><a href="@Model.Back" aria-label="돌아가기">‹</a><h1>응원하기</h1></header>
+    <div class="chr-bd">
+    @if (Model.Step == "done")
+    {
+        <section class="chr-done" role="status"><div class="e" aria-hidden="true">@Model.Emoji</div><h2>@(Model.TargetName)에게 응원을 보냈어요</h2><p>쪽지함 대화에서 볼 수 있어요.</p></section>
+        <a class="chr-btn" href="@Model.Back">돌아가기</a>
+    }
+    else if (Model.Step == "already")
+    {
+        <section class="chr-done" role="status"><div class="e" aria-hidden="true">✓</div><h2>오늘은 이미 @(Model.TargetName)에게 응원했어요</h2><p>응원은 같은 사람에게 하루에 한 번 보낼 수 있어요.</p></section>
+        <a class="chr-btn" href="@Model.Back">돌아가기</a>
+    }
+    else
+    {
+        <form method="post" class="chr-form" asp-page="Cheer" asp-route-slug="@Model.Slug">
+            <h2>@(Model.TargetName)에게 응원 <span class="chr-chip">@Model.Emoji @Model.TopicLabel</span></h2>
+            @if (Model.Error is not null) { <p class="chr-err" role="alert">@Model.Error</p> }
+            <input type="hidden" name="target" value="@Model.Target" />
+            <input type="hidden" name="topic" value="@Model.Topic" />
+            <input type="hidden" name="scope" value="@Model.Scope" />
+            <input type="hidden" name="back" value="@Model.Back" />
+            <label class="chr-sr" for="chr-body">응원 글</label>
+            <textarea id="chr-body" name="body" maxlength="1000" rows="4" class="chr-ta">@Model.Body</textarea>
+            <p class="chr-cnt" data-chr-cnt>@Model.Body.Length.ToString("N0") / @MessageService.MaxLength.ToString("N0")</p>
+            <button type="submit" name="send" value="1" class="chr-btn">응원 보내기</button>
+            <p class="chr-note">고쳐서 보낼 수 있어요. 같은 사람에게 하루 1번만 보내요. 받은 사람은 쪽지함에서 봐요.</p>
+            <a class="chr-btn g" href="@Model.Back">닫기</a>
+        </form>
+    }
+    </div>
+</main>

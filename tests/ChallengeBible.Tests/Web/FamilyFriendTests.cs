@@ -232,7 +232,7 @@ public partial class FamilyFriendTests : IClassFixture<WebApplicationFactory<Pro
     // ── R-225 선물 받은 팀 잠금 ──
 
     [Fact]
-    public async Task R225_선물을_받은_팀은_누구도_넣거나_빼거나_지울_수_없다()
+    public async Task R225_R391_선물을_받은_팀도_새_구성원은_들어오지만_빼거나_지울_수는_없다()
     {
         Assert.Equal(FamilyError.None, await As("dad").CreateAsync("민호네", FamilyRelation.Father));
         var id = (await Mine("dad")).TeamId;
@@ -241,19 +241,19 @@ public partial class FamilyFriendTests : IClassFixture<WebApplicationFactory<Pro
         Award(id);
 
         Assert.True((await Mine("dad")).Locked);
-        Assert.Empty(await As("haneul").SearchAsync("민호"));
-        Assert.Equal(FamilyError.TeamLocked, await As("haneul").RequestAsync(id, FamilyRelation.Student));
-        Assert.Equal(FamilyError.TeamLocked, await As("dad").InviteAsync(U("haneul"), FamilyRelation.Student));
+        Assert.Single(await As("haneul").SearchAsync("민호"));                                        // R-391: 선물을 받은 팀도 찾고 들어올 수 있다
+        Assert.Equal(FamilyError.None, await As("dad").InviteAsync(U("haneul"), FamilyRelation.Student));
         Assert.Equal(FamilyError.AwardLocked, await As("dad").KickAsync((await Mine("dad")).Members.Single(x => !x.Me).MemberId));
         Assert.Equal(FamilyError.AwardLocked, await As("cheolsu").LeaveAsync());
 
         var admin = Admin();
         var view = (await admin.GetAsync()).Teams.Single();
         Assert.Equal((true, 1000), (view.Locked, view.LockedStage!.Value));
-        Assert.Equal(FamilyError.TeamLocked, await admin.AddMemberAsync(id, U("haneul"), FamilyRelation.Student));
-        Assert.Equal(FamilyError.AwardLocked, await admin.RemoveMemberAsync(id, view.Members.Single(m => !m.IsCreator).MemberId));
+        Assert.Equal(FamilyError.None, await As("haneul").AcceptInviteAsync((await As("haneul").StateAsync()).Invites.Single().InviteId, FamilyRelation.Student));
+        view = (await admin.GetAsync()).Teams.Single();
+        Assert.Equal(FamilyError.AwardLocked, await admin.RemoveMemberAsync(id, view.Members.First(m => !m.IsCreator).MemberId));
         Assert.Equal(FamilyError.AwardLocked, await admin.DeleteTeamAsync(id));
-        Assert.Equal(FamilyError.None, await admin.SetCreatorAsync(id, view.Members.Single(m => !m.IsCreator).MemberId));   // 방장은 바꿀 수 있다
+        Assert.Equal(FamilyError.None, await admin.SetCreatorAsync(id, view.Members.First(m => !m.IsCreator).MemberId));   // 방장은 바꿀 수 있다
     }
 
     // ── 화면 ──
