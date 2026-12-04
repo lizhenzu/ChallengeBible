@@ -97,7 +97,7 @@ public sealed class PersonalGiftService(IAppDb db, RequestScope scope, TenantCon
         var hidden = await ctx.GiftItemsHidden.Select(h => h.GiftItemId).ToListAsync(ct);
         var items = await ctx.GiftItems.AsNoTracking()
             .Where(i => i.Status == GiftItemStatus.Active && (i.TenantId == T || (i.TenantId == null && !hidden.Contains(i.Id))))
-            .OrderBy(i => i.CreatedUtc).ThenBy(i => i.Id)
+            .OrderByDescending(i => i.CreatedUtc).ThenByDescending(i => i.Id)
             .Select(i => new { i.Id, i.Name, i.Description, i.HasImage, i.UpdatedUtc, i.Price }).ToListAsync(ct);
         var rates = await ctx.GiftCreditRates.AsNoTracking().ToDictionaryAsync(x => x.Credits, x => x.Amount, ct);
         return items.Select(i =>
