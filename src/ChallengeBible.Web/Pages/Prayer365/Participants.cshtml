@@ -1,24 +1,60 @@
 @page "/{slug}/prayer365/participants"
 @model ChallengeBible.Web.Pages.Prayer365.ParticipantsModel
 @using ChallengeBible.Infrastructure.Data
-@* 365축복기도 참여자(ADR 0154, 확정 시안 ②): 한 번이라도 기도한 어른만 — 이름 · 역할 · 마지막 기도 · 연속일 · [응원하기](나는 없음, 오늘 보냈으면 「응원함 ✓」). *@
+@* 365축복기도 참여자(ADR 0154 · 시안 365참여자-화면정리, 2026-12-04): 쪽지함과 같은 머리띠(십자가 › 참여자 · 홈으로) · 요약 · 거르기 칩 · 카드 줄.
+   한 번이라도 기도한 어른만 — 이름 · 어른 칩 · 마지막 기도 · 연속일 · [응원하기](나는 없음, 오늘 보냈으면 「응원함 ✓」). 응원은 아래 창(cheer-sheet.js). *@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" />
+<link rel="stylesheet" href="~/css/msg-new.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/cheer.css" asp-append-version="true" />
-<main class="chr">
-    <header class="chr-hd"><a href="/@Model.Slug/prayer365" aria-label="돌아가기">‹</a><h1>365축복기도 참여자</h1></header>
-    <div class="chr-bd">
+@{
+    string Fl(string? f) => f is null ? $"/{Model.Slug}/prayer365/participants" : $"/{Model.Slug}/prayer365/participants?f={f}";
+}
+<div class="mtw">
+<div class="mt-sticky">
+<header class="mt-bar"><div class="mt-bar-in">
+    <nav class="mt-crumb" aria-label="현재 위치">
+        <a class="mt-c1" href="/@Model.Slug/prayer365"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M6 9h12"/></svg><span>365축복기도</span></a>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D2ECE6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        <h1 class="mt-cur" aria-current="page">참여자</h1>
+    </nav>
+    <a class="mt-bh-r" href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg><span>홈으로</span></a>
+</div></header>
+</div>
+<main class="mt-main">
+    @if (Model.All.Count == 0)
+    {
+        <div class="mt-empty">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M6 9h12"/></svg>
+            <b>아직 기도한 사람이 없어요</b>
+            <p>한 번이라도 기도하면 목록에 나타나요.</p>
+        </div>
+    }
+    else
+    {
+        <section class="p365-sum" aria-label="요약">
+            <div><b>함께 기도한 사람 @(Model.All.Count)명</b><small>오늘 @(Model.TodayCount)명 · 응원 안 한 사람 @(Model.NoCheerCount)명</small></div>
+        </section>
+        <div class="mt-chips" role="group" aria-label="참여자 거르기">
+            <a class="mt-fchip" href="@Fl(null)" aria-current="@(Model.F is null ? "true" : "false")">전체 @Model.All.Count</a>
+            <a class="mt-fchip" href="@Fl("today")" aria-current="@(Model.F == "today" ? "true" : "false")">오늘 기도 @Model.TodayCount</a>
+            <a class="mt-fchip" href="@Fl("nocheer")" aria-current="@(Model.F == "nocheer" ? "true" : "false")">응원 안 함 @Model.NoCheerCount</a>
+        </div>
         @if (Model.Rows.Count == 0)
         {
-            <p class="chr-note">아직 기도한 사람이 없어요. 한 번이라도 기도하면 목록에 나타나요.</p>
+            <div class="mt-empty"><b>이 조건의 사람이 없어요</b><p>다른 칩을 눌러 보세요.</p></div>
         }
         else
         {
-            <ul class="chp-list">
+            <ul class="mt-list chp-list">
                 @foreach (var p in Model.Rows)
                 {
-                    var me = string.Equals(p.UserName, Model.Me, StringComparison.OrdinalIgnoreCase);
-                    <li class="chp-row">
+                    var me = Model.IsMe(p);
+                    <li class="mt-row chp-row">
                         <span class="chp-av" aria-hidden="true">@(p.Name.Length > 1 ? p.Name[..1] : p.Name)</span>
-                        <div class="chp-nm"><b>@p.Name@if (me) { <span class="chr-chip">나</span> }</b><small>@p.Role · @ParticipantsModel.LastText(p.DaysAgo)@(p.Streak >= 2 ? $" · 연속 {p.Streak}일" : "")</small></div>
+                        <div class="chp-nm">
+                            <div class="chp-r1"><b>@p.Name</b>@if (me) { <span class="mt-chip">나</span> } @if (p.Role.Length > 0) { <span class="mt-chip">@p.Role</span> } @if (p.Streak >= 2) { <span class="mt-chip chp-st">🔥 연속 @(p.Streak)일</span> }</div>
+                            <small>@ParticipantsModel.LastText(p.DaysAgo)</small>
+                        </div>
                         @if (!me)
                         {
                             var did = Model.CheeredToday.Contains(p.UserName);
@@ -31,6 +67,7 @@
                 }
             </ul>
         }
-        <p class="chr-note">365축복기도는 어른만 보는 화면이에요. 이 부서에서 한 번이라도 기도한 사람이 나와요.</p>
-    </div>
+        <p class="chp-foot">어른만 보는 화면이에요</p>
+    }
 </main>
+</div>

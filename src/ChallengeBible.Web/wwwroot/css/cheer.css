@@ -19,13 +19,6 @@
 .chr-sr{position:absolute;left:-9999px}
 
 /* 365축복기도 참여자 목록(시안 ②) */
-.chp-list{list-style:none;margin:0;padding:4px 12px;background:#fff;border:1px solid #D5E6E1;border-radius:14px}
-.chp-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #EEF3F1}
-.chp-row:first-child{border-top:0}
-.chp-av{flex:none;width:36px;height:36px;border-radius:50%;background:#CDE9E2;color:#0D5F51;font-weight:900;display:flex;align-items:center;justify-content:center}
-.chp-nm{flex:1;min-width:0}.chp-nm b{display:block;font-size:14.5px}.chp-nm small{display:block;font-size:12px;color:#6B7280}
-.chp-btn{border:1.5px solid #0D7A68;background:#fff;color:#0D7A68;border-radius:99px;padding:5px 12px;min-height:36px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
-.chp-btn.sent{border-color:#C9D6D2;color:#8A9893;background:#F4F7F6;cursor:default}
 
 /* 응원 쓰기 글자 수 · 아래 창(시안 ③) */
 .chr-cnt{margin:4px 2px 0;text-align:right;font-size:12px;color:#8A9893}
@@ -37,3 +30,14 @@
 @media (prefers-reduced-motion:reduce){.chs-sheet{animation:none}}
 .chs .chr-done{padding:18px 8px 4px}
 .chr-btn:focus-visible,.chr-btn.g:focus-visible{outline:0;box-shadow:0 0 0 2px var(--ring)}
+/* 365축복기도 참여자(시안 365참여자-화면정리): 쪽지함 카드 줄 + 요약 + 응원 버튼 44px */
+.p365-sum{background:#fff;border:1px solid #BCDCD4;border-radius:12px;padding:12px 14px}
+.p365-sum b{display:block;font-size:15px;font-weight:700}.p365-sum small{display:block;margin-top:2px;font-size:12px;color:#4E6862}
+.chp-row{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.chp-av{flex:none;width:36px;height:36px;border-radius:50%;background:#D2ECE6;color:#0B4F45;font-weight:700;display:flex;align-items:center;justify-content:center}
+.chp-nm{flex:1;min-width:0}.chp-r1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.chp-r1 b{font-size:15px;font-weight:700}
+.chp-nm small{display:block;margin-top:2px;font-size:12px;color:#4E6862}
+.chp-st{background:#FFF1D6;color:#8A5A00;font-weight:500}
+.chp-btn{flex:none;min-width:84px;min-height:44px;padding:0 14px;border:1px solid #0F6B5E;border-radius:22px;background:#0F6B5E;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.chp-btn.sent{background:#F1F5F4;border-color:#D5E3DF;color:#8A9893;cursor:default}
+.chp-foot{margin:4px 0 0;text-align:center;font-size:12px;color:#4E6862}
