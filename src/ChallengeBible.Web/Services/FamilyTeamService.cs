@@ -169,7 +169,7 @@ public sealed class FamilyTeamService(IAppDb db, RequestScope scope, TenantConte
 
         var inTeam = teams.Where(t => t.IsActive).SelectMany(t => t.Members).Where(m => m.IsActive).Select(m => m.UserName).ToHashSet();
         var ko = StringComparer.Create(new System.Globalization.CultureInfo("ko-KR"), false);
-        var solo = people.Where(p => !inTeam.Contains(p.Id) && UserRole.CanJoinFamily(p.Kind))
+        var solo = people.Where(p => !inTeam.Contains(p.Id) && UserRole.CanJoinFamily(p.Kind) && p.Kind is not (UserRoleKind.Teacher or UserRoleKind.Officer))   // 교사 · 임원은 들 수 있지만(결정 24) 「팀 없는 사람」 목록에는 넣지 않는다
             .Select(p => new FamilySolo(p.Id, p.DisplayName, p.Kind == UserRoleKind.Parent, points.GetValueOrDefault(p.Id), UserRole.CanJoinFriend(p.Kind)))
             .OrderBy(s => s.Name, ko).ToList();
         return new FamilyBoard(true, today.Year, views, solo);
@@ -230,12 +230,11 @@ public sealed class FamilyTeamService(IAppDb db, RequestScope scope, TenantConte
         return (FamilyError.None, t.Id);
     }
 
-    /// <summary>R-223: 관리자가 팀 없는 사람을 바로 넣는다(동의 없이, 들어감 알림 한 번). 선물을 받은 팀 · 다 찬 친구팀은 넣을 수 없다.</summary>
+    /// <summary>R-223: 관리자가 팀 없는 사람을 바로 넣는다(동의 없이, 들어감 알림 한 번). 다 찬 친구팀은 넣을 수 없다. 선물을 받은 팀에도 넣을 수 있다(R-225 고침, ADR 0154).</summary>
     public Task<FamilyError> AddMemberAsync(int teamId, string? userName, string? relation, CancellationToken ct = default) =>
         WithTeamAsync(teamId, async (ctx, t) =>
         {
             var friend = t.TeamType == TeamTypes.Friend;
-            if (await HasAwardRecordAsync(ctx, tenant.Current.Id, t, ct)) return FamilyError.TeamLocked;
             if (friend && t.Members.Count(m => m.IsActive) >= FriendCapacity) return FamilyError.FriendFull;
             var (e, rel) = await CheckSeatAsync(ctx, userName, friend, relation, ct);
             if (e != FamilyError.None) return e;

@@ -60,7 +60,7 @@ public sealed record FamilyEntry(string? Name, int Total, int? Next, double Pct,
 public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScope scope, TenantContext tenant, FamilyTeamService teams, TimeProvider time)
 {
     private const int SearchMax = 20;
-    private sealed record Me(string UserName, UserRoleKind Kind) { public bool IsGuardian => Kind == UserRoleKind.Parent; }
+    private sealed record Me(string UserName, UserRoleKind Kind) { public bool IsGuardian => Kind != UserRoleKind.Student; }   // 교사 · 임원도 부모로(결정 24)
 
     private async Task<bool> EnabledAsync(CancellationToken ct) =>
         !tenant.IsLobby && tenant.Current.MissionEnabled && await teams.EnabledAsync(ct);   // R-172 · 0012
@@ -140,7 +140,7 @@ public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScop
         if (!await EnabledAsync(ct)) return new FamilyState(false, null, false, null, null, []);
         await using var ctx = db.Create();
         var me = await MeAsync(ctx, ct);
-        if (me is null || !UserRole.CanJoinFamily(me.Kind)) return new FamilyState(true, null, false, null, null, []);   // 교사 · 임원은 팀 대상이 아니다
+        if (me is null || !UserRole.CanJoinFamily(me.Kind)) return new FamilyState(true, null, false, null, null, []);   
         var (r, today) = await teams.RulesAsync(ct);
         var (all, season, _, _) = await teams.LoadTeamsAsync(ctx, today, ct);
         var locks = await FamilyTeamService.LockStagesAsync(ctx, all.Select(t => t.Team).ToList(), ct);
@@ -223,8 +223,7 @@ public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScop
         await using var ctx = db.Create();
         var (_, today) = await teams.RulesAsync(ct);
         var (all, _, _, _) = await teams.LoadTeamsAsync(ctx, today, ct);
-        var locks = await FamilyTeamService.LockStagesAsync(ctx, all.Select(t => t.Team).ToList(), ct);
-        return all.Where(t => IsFriend(t.Team) == friend && !locks.ContainsKey(t.Team.Id) && (!friend || t.Members.Count < FamilyTeamService.FriendCapacity))
+        return all.Where(t => IsFriend(t.Team) == friend && (!friend || t.Members.Count < FamilyTeamService.FriendCapacity))
             .Select(t => Hit(t.Team, t.Members.Select(m => (m.Name, m.M.Relation, m.Pid)).ToList()))
             .Where(h => h.Name.Contains(word, StringComparison.OrdinalIgnoreCase) || h.Members.Any(m => m.Name.Contains(word, StringComparison.OrdinalIgnoreCase)))
             .Take(SearchMax).ToList();
@@ -280,7 +279,6 @@ public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScop
         if (t is null || ActiveCount(t) == 0) return me is null ? FamilyError.NotParticipant : FamilyError.NotFound;
         var (e, rel) = await CheckFreeAsync(ctx, me, relation, IsFriend(t), ct);
         if (e != FamilyError.None) return e;
-        if (await FamilyTeamService.HasAwardRecordAsync(ctx, tenant.Current.Id, t, ct)) return FamilyError.TeamLocked;
         if (IsFriend(t) && ActiveCount(t) >= FamilyTeamService.FriendCapacity) return FamilyError.FriendFull;
         ctx.FamilyNotices.RemoveRange(await ctx.FamilyNotices.Where(n => n.UserName == me!.UserName && (n.Kind == "ACCEPTED" || n.Kind == "REJECTED" || n.Kind == "CANCELED")).ToListAsync(ct));   // 새 신청이면 지난 결과 띠는 지운다
         ctx.FamilyRequests.Add(new FamilyRequest { TenantId = tenant.Current.Id, FamilyTeamId = teamId, Kind = FamilyRequest.Join, TargetUserName = me!.UserName, FromUserName = me.UserName,
@@ -312,7 +310,6 @@ public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScop
         await using var ctx = db.Create();
         var (team, q, err) = await RequestOfMyTeamAsync(ctx, requestId, ct);
         if (err != FamilyError.None) return err;
-        if (await FamilyTeamService.HasAwardRecordAsync(ctx, tenant.Current.Id, team!, ct)) return FamilyError.TeamLocked;
         if (IsFriend(team!) && ActiveCount(team!) >= FamilyTeamService.FriendCapacity) return FamilyError.FriendFull;
 
         var person = q!.TargetUserName;
@@ -427,7 +424,7 @@ public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScop
             var inTeam = (await ctx.FamilyMembers.AsNoTracking().Where(f => users.Contains(f.UserName) && f.IsActive).Select(f => f.UserName).ToListAsync(ct)).ToHashSet();
             foreach (var q in rows)
             {
-                var block = inTeam.Contains(q.TargetUserName) ? JoinBlock.OtherTeam : m.Locked ? JoinBlock.Locked : m.Full ? JoinBlock.Full : JoinBlock.None;
+                var block = inTeam.Contains(q.TargetUserName) ? JoinBlock.OtherTeam : m.Full ? JoinBlock.Full : JoinBlock.None;
                 reqs.Add(new JoinBandRequest(q.Id, names.GetValueOrDefault(q.TargetUserName, q.TargetUserName), FamilyRelation.FromKey(q.RelationKey), RelTime(q.CreatedAt, now, tz), block));
             }
         }
@@ -479,7 +476,6 @@ public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScop
         var friend = IsFriend(team);
         if (friend) relation = FamilyRelation.Student;
         else if (!FamilyRelation.All.Contains(relation)) return FamilyError.BadRelation;
-        if (await FamilyTeamService.HasAwardRecordAsync(ctx, tenant.Current.Id, team, ct)) return FamilyError.TeamLocked;
         if (friend && ActiveCount(team) >= FamilyTeamService.FriendCapacity) return FamilyError.FriendFull;
         if (!await IsMemberAsync(ctx, target, ct)) return FamilyError.NotFound;
         var kind = await UserRole.KindAsync(ctx, target, ct);
@@ -533,7 +529,6 @@ public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScop
         }
         if (await ctx.FamilyMembers.AnyAsync(f => f.UserName == me.UserName && f.IsActive, ct)) return FamilyError.AlreadyInTeam;
         if (await InOtherDeptAsync(me.UserName, ct)) return FamilyError.InOtherDept;
-        if (await FamilyTeamService.HasAwardRecordAsync(ctx, tenant.Current.Id, team, ct)) return FamilyError.TeamLocked;
         if (friend && ActiveCount(team) >= FamilyTeamService.FriendCapacity) return FamilyError.FriendFull;
         Seat(team, me.UserName, relation, time.GetUtcNow().UtcDateTime);
         await DropInvitesToAsync(ctx, me.UserName, ct);

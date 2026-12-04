@@ -309,11 +309,13 @@ public partial class FamilyJoinTests : IClassFixture<WebApplicationFactory<Progr
     }
 
     [Fact]
-    public async Task 팀_규칙_학생은_학생만_학부모는_부모쪽만_교사는_불가()
+    public async Task 팀_규칙_학생은_학생만_학부모와_교사는_부모쪽만_결정24()
     {
         Assert.Equal(FamilyError.WrongRelation, await As("cheolsu").CreateAsync("가", FamilyRelation.Father));
         Assert.Equal(FamilyError.WrongRelation, await As("mom").CreateAsync("나", FamilyRelation.Student));
-        Assert.Equal(FamilyError.NotAllowed, await AsTeacher().CreateAsync("다", FamilyRelation.Student));
+        var teacher = AsTeacher();
+        Assert.Equal(FamilyError.WrongRelation, await teacher.CreateAsync("다", FamilyRelation.Student));   // 교사 · 임원은 부모로(ADR 0154 결정 24)
+        Assert.Equal(FamilyError.None, await teacher.CreateAsync("다", FamilyRelation.Mother));
         Assert.Equal(FamilyError.None, await As("cheolsu").CreateAsync("라", FamilyRelation.Student));
     }
 
@@ -978,13 +980,13 @@ public partial class FamilyJoinTests : IClassFixture<WebApplicationFactory<Progr
     }
 
     [Fact]
-    public async Task 화면_교사만이면_만들_수_없다는_안내만_보인다()
+    public async Task 화면_교사도_가족팀을_만들_수_있다_결정24()
     {
         var t = InMemoryDb.SeedAccount(_db, "teacher@example.com", "박선생");
         InMemoryDb.SeedMembership(_db, _kids.Id, t.UserName!, MembershipStatus.Approved, Roles.Teacher);
         var c = await LoggedIn("teacher@example.com");
         var page = await c.GetStringAsync("/jamsil-kids/family-team");
-        Assert.Contains("참여자가 되면", page);
-        Assert.DoesNotContain("새 가족팀 만들기", page);
+        Assert.DoesNotContain("참여자가 되면", page);
+        Assert.Contains("새 가족팀 만들기", page);
     }
 }
