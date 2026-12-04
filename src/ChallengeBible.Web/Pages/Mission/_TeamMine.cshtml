@@ -28,6 +28,10 @@
     <span class="tv-chip">우리 @label</span>
     <div class="tv-sum-r"><h1>@b.Name</h1><span>팀 랭킹 <b>@(b.Rank)위</b></span></div>
     <div class="tv-pts"><span class="num">@b.Total.ToString("N0")</span><small>점@(b.NextStage is { } nx ? $" · 목표 {nx:N0}" : " · 모든 단계를 넘었어요")</small></div>
+    @if (!b.Friend && b.Members.FirstOrDefault(m => m.Hero) is { } hm)
+    {
+        <p class="tv-herol">시상은 주인공 <b>@hm.Name@(hm.Dept is { } hd ? $"({hd})" : "")</b>에게 · @(b.Members.Any(m => m.Dept is not null) ? "다른 부서 팀원 점수도" : "가족 점수가") 함께 모여요</p>
+    }
 </section>
 
 @await Html.PartialAsync("_JoinBand", (Model.Band, slug, "team"))
@@ -49,7 +53,7 @@
 
 <section class="tv-card" aria-label="초대 · 구성원 관리">
     <div class="tv-links">
-        @if (!s.Locked && !s.Full) { <a class="tv-link" href="/@slug/family-team?Add=true"><span>팀원 초대하기 <small>이름으로 찾아 초대</small></span><i aria-hidden="true">›</i></a> }
+        @if (!s.Full) { <a class="tv-link" href="/@slug/family-team?Add=true"><span>팀원 초대하기 <small>이름으로 찾아 초대</small></span><i aria-hidden="true">›</i></a> }
         <a class="tv-link" href="/@slug/family-team/manage"><span>구성원 관리 <small>내보내기 · 방장 넘기기</small></span><i aria-hidden="true">›</i></a>
     </div>
 </section>

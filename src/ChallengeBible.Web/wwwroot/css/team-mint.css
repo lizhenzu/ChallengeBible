@@ -130,3 +130,6 @@ body:has(main.fmt) .fmt-who input:checked + span { background: #E3F3EE; box-shad
 /* 부서를 넘는 가족팀(ADR 0154 시안 ⑦): 다른 부서 팀원의 부서 · ★주인공 */
 .tv-dept { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: #EEF2F7; color: #475569; font-size: 11px; font-weight: 700; font-style: normal; vertical-align: 1px; }
 .tv-hero { display: inline-block; margin-right: 4px; padding: 1px 6px; border-radius: 999px; background: #FFF4D6; color: #9A6700; font-size: 11px; font-weight: 800; vertical-align: 1px; }
+.tv-herol { margin: 6px 0 0; font-size: 13px; color: #475569; }
+.tv-herol b { color: #0D7A68; }
+.fmt-pick .fmt-dept { display: block; font-size: 12px; font-weight: 500; color: #64748B; }

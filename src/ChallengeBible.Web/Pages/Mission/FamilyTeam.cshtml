@@ -44,7 +44,7 @@ else { @await Html.PartialAsync("_MissionBar", (Model.Slug, true, "팀보기")) 
         ViewData["WhoLabel"] = "이 가족의 누구인가요?";
         <div class="fmt-bar"><a href="@self">‹ 우리 @(am.Friend ? "친구팀" : "가족팀")</a></div>
         <h1>@(am.Friend ? "친구 초대하기" : "가족 초대하기")</h1>
-        <p class="fmt-sub">@(am.Friend ? "같은 부서 학생 중 아직 팀이 없는 친구를 찾을 수 있어요." : "같은 부서 참여자 중 아직 팀이 없는 분을 찾을 수 있어요.")</p>
+        <p class="fmt-sub">@(am.Friend ? "같은 부서 학생 중 아직 팀이 없는 친구를 찾을 수 있어요." : "아직 팀이 없는 분을 찾을 수 있어요. 다른 부서 사람도 찾을 수 있어요 — 이름이 정확히 같은 사람만 나와요.")</p>
         <form method="get" action="@self" class="fmt-search" role="search">
             <input type="hidden" name="Add" value="true" />
             <input type="search" name="Q" value="@Model.Q" placeholder="이름" aria-label="초대할 사람의 이름" />
@@ -59,7 +59,7 @@ else { @await Html.PartialAsync("_MissionBar", (Model.Slug, true, "팀보기")) 
                     @foreach (var c in Model.Candidates)
                     {
                         var cn = Model.Split(c.Name);
-                        <label class="fmt-pick"><input type="radio" name="participant" value="@c.UserName" checked="@(c == Model.Candidates[0])" data-name="@c.Name" /><span>@cn.Before@if (cn.Hit != "") {<mark>@cn.Hit</mark>}@cn.After@if (c.Dept is { } cd) {<small class="fmt-dept"> · @cd</small>}</span><b aria-hidden="true"></b></label>
+                        <label class="fmt-pick"><input type="radio" name="participant" value="@c.UserName" checked="@(c == Model.Candidates[0])" data-name="@c.Name" /><span>@cn.Before@if (cn.Hit != "") {<mark>@cn.Hit</mark>}@cn.After@if (c.Dept is { } cd) {<small class="fmt-dept">@cd</small>}</span><b aria-hidden="true"></b></label>
                     }
                 </div>
                 @if (am.Friend)
@@ -69,7 +69,7 @@ else { @await Html.PartialAsync("_MissionBar", (Model.Slug, true, "팀보기")) 
                 else
                 {
                     <h2 data-fmt-who="{n}님은 이 가족의 누구인가요?">이 가족의 누구인가요?</h2>
-                    <partial name="_FamilyWho" model="FamilyRelation.Student" />
+                    <partial name="_FamilyWho" model="@(Model.Candidates[0].Dept is { } fd && !fd.EndsWith("학생") ? FamilyRelation.Mother : FamilyRelation.Student)" />   @* 다른 부서 어른(교사 · 학부모)이 먼저 나오면 엄마부터 *@
                     <button type="submit" class="fmt-btn" data-fmt-go="{r} 초대 보내기">초대 보내기</button>
                 }
                 <p class="fmt-note c">상대가 수락해야 합류돼요.</p>

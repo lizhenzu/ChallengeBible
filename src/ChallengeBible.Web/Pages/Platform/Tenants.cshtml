@@ -36,19 +36,23 @@
         }
     </ul>
 
-    <details class="create tn-order" open="@(Model.OrderError is not null)">
-        <summary class="btn sm">부서 순서 정하기</summary>
-        <form method="post" asp-page-handler="Order" class="stack card" novalidate>
-            <p class="hint">작은 번호가 어린 부서예요(영아부 1 … 장년부 9). 가족팀의 주인공을 정할 때 쓰고, 이미 만든 가족팀은 그대로예요.</p>
-            @foreach (var t in Model.Rows)
-            {
-                <div class="f"><label for="o_@t.Id">@t.Name</label>
-                    <input class="in num" id="o_@t.Id" name="o_@t.Id" type="number" inputmode="numeric" min="1" max="999" value="@t.SortOrder" style="max-width:6rem" /></div>
-            }
-            <p class="hint bad">@Model.OrderError</p>
-            <button class="btn pf" type="submit">순서 저장</button>
+    @* 부서 순서(ADR 0154 확정 시안 ⑦): 번호가 작을수록 어린 부서 — 가족팀 주인공을 정할 때 쓴다 *@
+    <section class="tn-order" id="order" aria-labelledby="hOrder">
+        <h2 id="hOrder">부서 순서</h2>
+        <p class="tn-order-lead">번호가 작을수록 어린 부서예요. 가족팀 주인공을 정할 때 써요.</p>
+        <form method="post" asp-page-handler="Order" novalidate>
+            <div class="tn-order-card">
+                @foreach (var t in Model.Rows)
+                {
+                    <label class="tn-order-row" for="o_@t.Id"><b>@t.Name</b><span>순서</span>
+                        <input class="num" id="o_@t.Id" name="o_@t.Id" type="number" inputmode="numeric" min="1" max="999" value="@t.SortOrder" /></label>
+                }
+            </div>
+            @if (Model.OrderError is not null) { <p class="hint bad" role="alert">@Model.OrderError</p> }
+            <button class="btn pf tn-order-save" type="submit">순서 저장</button>
+            <p class="tn-order-note">이름으로 기본값을 채웠어요. 맞는 이름이 없으면 맨 뒤(999). 고치면 감사 기록이 남아요. 이미 만든 가족팀은 그대로예요.</p>
         </form>
-    </details>
+    </section>
 
     @* 확정 시안 플랫폼-부서-정리(2026-11-15 사용자): 여러 부서 만들기 · 찾기 칸을 지우고 새 부서 만들기를 목록 맨 아래 가운데로 *@
     <details class="create tn-new" open="@Model.ShowCreate">

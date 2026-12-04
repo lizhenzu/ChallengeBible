@@ -5061,3 +5061,17 @@ main.page.suf > .wrap { gap: 0; padding-block: 4px 26px; min-height: calc(100vh 
 .suf .dl-grid { gap: 6px; margin-top: 9px; }
 .suf .dl-grid .lp-adm { height: 38px; padding: 0; border: 1px solid #E4D6C6; border-radius: 12px; background: #fff; font-size: 10px; font-weight: 600; color: #5A4737; }
 .suf .sel { appearance: none; -webkit-appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23B9CCC3' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 15px center; padding-right: 34px; }
+
+/* 플랫폼 > 부서 순서(ADR 0154 시안 ⑦) */
+.tn-order { margin: 18px 0; }
+.tn-order h2 { font-size: 17px; margin: 0 0 4px; }
+.tn-order-lead { margin: 0 0 10px; font-size: 13px; color: var(--muted, #64748B); }
+.tn-order-card { background: #fff; border: 1px solid var(--rule); border-radius: 14px; padding: 4px 14px; }
+.tn-order-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.tn-order-row:first-child { border-top: 0; }
+.tn-order-row b { flex: 1; min-width: 0; font-size: 15px; }
+.tn-order-row span { font-size: 13px; color: var(--muted, #64748B); }
+.tn-order-row input { width: 4.2rem; padding: 7px 8px; border: 1px solid var(--rule); border-radius: 10px; text-align: center; font-size: 15px; font-weight: 700; }
+.tn-order-row input:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ring); }
+.tn-order-save { width: 100%; margin-top: 12px; }
+.tn-order-note { margin: 8px 0 0; font-size: 12.5px; color: var(--muted, #64748B); text-align: center; }
