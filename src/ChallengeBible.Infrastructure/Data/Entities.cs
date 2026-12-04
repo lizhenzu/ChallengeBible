@@ -36,8 +36,26 @@ public sealed class Tenant
     public bool IsLobby { get; set; }
     /// <summary>이 부서의 축하 단계(0077, R-100): "1000,2000,3000"(오름차순). null = 플랫폼 기본 규칙 값.</summary>
     public string? Milestones { get; set; }
+    /// <summary>부서 순서 번호(ADR 0154). 작을수록 어린 부서 — 가족팀 주인공을 정할 때 쓴다. 기본값은 이름으로 채우고 플랫폼 관리자가 고친다.</summary>
+    public int SortOrder { get; set; } = TenantOrder.Unknown;
     public string Status { get; set; } = TenantStatus.Active;
     public DateTime CreatedUtc { get; set; }
+}
+
+/// <summary>부서 순서 기본값(ADR 0154, R-390): 이름에 든 낱말로 정한다. 맞는 이름이 없으면 맨 뒤.</summary>
+public static class TenantOrder
+{
+    public const int Unknown = 999;
+
+    public static int FromName(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return Unknown;
+        if (name.Contains("영아부")) return 1;
+        if (name.Contains("유치부")) return 2;
+        if (name.Contains("유년부")) return 3;
+        if (name.Contains("초등부")) return 4;
+        return Unknown;
+    }
 }
 
 public static class TenantStatus

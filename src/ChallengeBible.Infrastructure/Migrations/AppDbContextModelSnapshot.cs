@@ -2145,9 +2145,16 @@ namespace ChallengeBible.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<DateOnly?>("CountFrom")
+                        .HasColumnType("date");
+
                     b.Property<string>("CreatorUserName")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("HeroUserName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<DateTime>("InsertDT")
                         .HasColumnType("datetime");
@@ -2160,6 +2167,12 @@ namespace ChallengeBible.Infrastructure.Migrations
                     b.Property<string>("Memo")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("MovedToTenantId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("MovedUtc")
+                        .HasColumnType("datetime");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -2740,6 +2753,9 @@ namespace ChallengeBible.Infrastructure.Migrations
                         .HasPrecision(3)
                         .HasColumnType("datetime2(3)");
 
+                    b.Property<DateOnly?>("CheerDay")
+                        .HasColumnType("date");
+
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -2778,6 +2794,11 @@ namespace ChallengeBible.Infrastructure.Migrations
                         .HasPrecision(3)
                         .HasColumnType("datetime2(3)");
 
+                    b.Property<string>("Topic")
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Kind", "SentUtc");
@@ -2785,6 +2806,11 @@ namespace ChallengeBible.Infrastructure.Migrations
                     b.HasIndex("RecipientUserName", "SentUtc");
 
                     b.HasIndex("SenderUserName", "SentUtc");
+
+                    b.HasIndex("SenderUserName", "RecipientUserName", "CheerDay")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Message_Cheer")
+                        .HasFilter("[Kind] = 'cheer'");
 
                     b.ToTable("Message", "app");
                 });
@@ -3789,6 +3815,11 @@ namespace ChallengeBible.Infrastructure.Migrations
                         .HasMaxLength(40)
                         .IsUnicode(false)
                         .HasColumnType("varchar(40)");
+
+                    b.Property<int>("SortOrder")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(999);
 
                     b.Property<string>("Status")
                         .IsRequired()

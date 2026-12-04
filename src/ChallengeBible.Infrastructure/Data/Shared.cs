@@ -237,6 +237,14 @@ public sealed class FamilyTeam : ITenantOwned
     public string? AwardKey { get; set; }
     public string? CreatorUserName { get; set; }
     public string TeamType { get; set; } = TeamTypes.Family;
+    /// <summary>같은 부서(가장 어린 부서)에 아이가 여럿일 때 방장이 고른 주인공(ADR 0154, R-390). 비면 계산으로 정한다.</summary>
+    public string? HeroUserName { get; set; }
+    /// <summary>이 부서에서 팀 점수를 세기 시작하는 날(부서 날짜) — 다른 부서에서 이사 온 날(R-392). 비면 시즌 처음부터.</summary>
+    public DateOnly? CountFrom { get; set; }
+    /// <summary>다른 부서로 이사해 끝난 줄이면 그때(UTC). 살아 있는 팀은 비어 있다.</summary>
+    public DateTime? MovedUtc { get; set; }
+    /// <summary>이사 간 부서(끝난 줄만).</summary>
+    public int? MovedToTenantId { get; set; }
 }
 
 public sealed class FamilyMember : ITenantOwned
@@ -621,6 +629,8 @@ internal sealed class FamilyTeamConfig : IEntityTypeConfiguration<FamilyTeam>
         e.Property(x => x.AwardKey).HasMaxLength(100);
         e.Property(x => x.CreatorUserName).HasMaxLength(200);
         e.Property(x => x.TeamType).Ascii(10).HasDefaultValue(TeamTypes.Family);
+        e.Property(x => x.HeroUserName).HasMaxLength(100);
+        e.Property(x => x.MovedUtc).HasColumnType("datetime");
         e.HasIndex(x => new { x.TenantId, x.IsActive }).HasDatabaseName("IX_DM2_FamilyTeam_IsActive");
         e.HasIndex(x => new { x.TenantId, x.AwardKey }).IsUnique().HasFilter("[AwardKey] IS NOT NULL").HasDatabaseName("UX_DM2_FamilyTeam_AwardKey");
         e.HasOne<Tenant>().WithMany().HasForeignKey(x => x.TenantId).HasConstraintName("FK_DM2_FamilyTeam_Tenant").OnDelete(DeleteBehavior.NoAction);
