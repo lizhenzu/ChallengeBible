@@ -7,7 +7,7 @@
     var s = Model.State.Mine!;
     var open = Model.TeamGifts.Where(g => g.State == "Open").OrderBy(g => g.Stage).ToList();
     var picked = Model.TeamGifts.Where(g => g.State is "Picked" or "Purchased").OrderByDescending(g => g.PickedUtc).ToList();
-    var todo = b.Members.Where(m => !m.Me && !m.TodayDone).ToList();
+    var todo = b.Members.Where(m => !m.Me).ToList();   // 응원하기는 모든 팀원에게(ADR 0154 R-386, 예전 「오늘 안 한 사람만」을 풂)
     var until = open.Where(g => g.OpenUntil is not null).Select(g => g.OpenUntil!.Value).DefaultIfEmpty().Min();
     var label = b.Friend ? "친구팀" : "가족팀";
     var wd = new[] { "일", "월", "화", "수", "목", "금", "토" };
@@ -84,7 +84,7 @@
 @if (todo.Count > 0)
 {
     <section class="tv-card">
-        <div class="tv-h"><h2>응원하기</h2><span>오늘 아직 안 한 사람</span></div>
+        <div class="tv-h"><h2>응원하기</h2><span>팀원에게 한마디</span></div>
         <div class="tv-list">
             @foreach (var m in todo)
             {
@@ -94,10 +94,13 @@
                         @if (m.HasPhoto) { <img src="/@slug/photo/@Uri.EscapeDataString(m.UserName)" alt="" loading="lazy" onerror="this.remove()" /> }
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4 22c0-4.6 3.6-7.5 8-7.5s8 2.9 8 7.5z"/></svg>
                     </div>
-                    <div class="tv-m"><div class="n">@m.Name</div><small>@Role(m) · 마지막 수행 @FamilyTeamModel.LastText(m.LastDay, b.Today)</small></div>
-                    <form method="post" asp-page-handler="Cheer" asp-route-slug="@slug">
+                    <div class="tv-m"><div class="n">@m.Name</div><small>@Role(m) · 마지막 수행 @FamilyTeamModel.LastText(m.LastDay, b.Today)@(m.TodayDone ? " · 오늘 완료" : "")</small></div>
+                    <form method="post" asp-page="/Cheer" asp-route-slug="@slug">
                         <input type="hidden" name="target" value="@m.UserName" />
-                        <button type="submit" class="tv-cheer@(sent ? " sent" : "")" disabled="@sent">@(sent ? "응원 보냈어요 ✓" : "응원하기")</button>
+                        <input type="hidden" name="topic" value="mission" />
+                        <input type="hidden" name="scope" value="team" />
+                        <input type="hidden" name="back" value="/@slug/family-team" />
+                        <button type="submit" class="tv-cheer@(sent ? " sent" : "")" disabled="@sent">@(sent ? "응원함 ✓" : "응원하기")</button>
                     </form>
                 </div>
             }

@@ -1,4 +1,4 @@
-﻿using ChallengeBible.Infrastructure.Data;
+using ChallengeBible.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace ChallengeBible.Web.Services;
@@ -16,7 +16,12 @@ public sealed record MsgCard(string UserName, string Name, string Role, string? 
 public sealed record MsgConv(long Key, string Name, string Role, string? Dept, string Last, DateTime LastUtc, bool LastMine, int Unread);
 
 /// <summary>대화 말풍선 하나.</summary>
-public sealed record MsgBubble(long Id, bool Mine, string Body, DateTime SentUtc, bool Read, bool Canceled, bool Cancelable, bool Direct = true);
+public sealed record MsgBubble(long Id, bool Mine, string Body, DateTime SentUtc, bool Read, bool Canceled, bool Cancelable, bool Direct = true, string? Topic = null)
+{
+    /// <summary>응원 말풍선인가(앞에 도전 이모지, 받은 응원에는 [답장 응원], ADR 0154).</summary>
+    public bool Cheer => Topic is not null;
+    public string Emoji => CheerTopics.Emoji(Topic);
+}
 
 /// <summary>대화 한 줄기: 상대(이름 · 역할 · 부서만) + 말풍선(오래된 것부터).</summary>
 public sealed record MsgThread(MsgCard With, long Key, IReadOnlyList<MsgBubble> Items);
@@ -48,7 +53,7 @@ public sealed record MsgRow(long Id, string Kind, string Who, string? Where, str
     public string? ReplyTo { get; init; }
 }
 
-public enum MsgError { None, Empty, TooLong, NoRecipient, NotFound, NotAllowed, AlreadyRead }
+public enum MsgError { None, Empty, TooLong, NoRecipient, NotFound, NotAllowed, AlreadyRead, AlreadyCheered }
 
 /// <summary>
 /// 쪽지(ADR 0112, R-325 ~ R-328): 계정끼리 1:1 · 개선 · 불편 접수(superadmin, 익명 가능) · 플랫폼 관리자 전체 쪽지(한 줄 + 대상 + 열거나 지울 때만 생기는 받은 기록).
@@ -244,6 +249,49 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
         return (MsgError.None, m.Id);
     }
 
+    /// <summary>
+    /// 응원 보내기(ADR 0154, R-383 ~ R-385): 1:1 쪽지의 한 종류. 같은 사람에게 보내는 사람 부서 날짜 기준 하루 1번(4가지 도전 합쳐서) —
+    /// 이미 보냈으면 AlreadyCheered. DB 유일 색인(UX_Message_Cheer)도 같은 일을 막는다(동시에 두 번 눌러도 한 통).
+    /// </summary>
+    public async Task<(MsgError Error, long Id)> SendCheerAsync(string userName, string? to, string? topic, string? body, long? replyTo = null, CancellationToken ct = default)
+    {
+        if (Check(body) is var e and not MsgError.None) return (e, 0);
+        if (string.IsNullOrWhiteSpace(to) || to == userName) return (MsgError.NoRecipient, 0);
+        topic = CheerTopics.All.Contains(topic ?? "") ? topic : CheerTopics.Mission;
+        await using var ctx = systemDb.Create(userName);
+        if (!await ctx.Users.AnyAsync(u => u.UserName == to, ct)) return (MsgError.NoRecipient, 0);
+        var me = (await WhoAsync(ctx, [userName], ct)).GetValueOrDefault(userName);
+        var day = await CheerDayAsync(ctx, me.TenantId, ct);
+        if (await ctx.Messages.AnyAsync(m => m.Kind == MessageKinds.Cheer && m.SenderUserName == userName && m.RecipientUserName == to && m.CheerDay == day, ct))
+            return (MsgError.AlreadyCheered, 0);
+        var m = new Message
+        {
+            Kind = MessageKinds.Cheer, Topic = topic, CheerDay = day, SenderUserName = userName, SenderTenantId = me.TenantId, SenderLabel = me.Where,
+            RecipientUserName = to, Body = body!.Trim(), SentUtc = Now, ReplyToId = replyTo,
+        };
+        ctx.Messages.Add(m);
+        try { await ctx.SaveChangesAsync(ct); }
+        catch (DbUpdateException) { return (MsgError.AlreadyCheered, 0); }
+        return (MsgError.None, m.Id);
+    }
+
+    /// <summary>오늘 내가 응원을 보낸 사람들(계정 이름). "오늘"은 내 소속 부서 시간대.</summary>
+    public async Task<HashSet<string>> CheeredTodayAsync(string userName, CancellationToken ct = default)
+    {
+        await using var ctx = systemDb.Create(userName);
+        var me = (await WhoAsync(ctx, [userName], ct)).GetValueOrDefault(userName);
+        var day = await CheerDayAsync(ctx, me.TenantId, ct);
+        return (await ctx.Messages.AsNoTracking().Where(m => m.Kind == MessageKinds.Cheer && m.SenderUserName == userName && m.CheerDay == day)
+            .Select(m => m.RecipientUserName).ToListAsync(ct)).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <summary>보내는 사람 부서 시간대의 오늘(부서가 없으면 한국 시간).</summary>
+    private async Task<DateOnly> CheerDayAsync(AppDbContext ctx, int? tenantId, CancellationToken ct)
+    {
+        var tz = tenantId is null ? null : await ctx.Tenants.AsNoTracking().Where(t => t.Id == tenantId).Select(t => t.TimeZoneId).FirstOrDefaultAsync(ct);
+        return ChallengeBible.Domain.Time.TenantClock.ToTenantDate(time.GetUtcNow(), tz ?? "Asia/Seoul");
+    }
+
     // ---- 대화형 쪽지함(ADR 0151, R-380) --------------------------------------------------------------
 
     /// <summary>
@@ -252,7 +300,7 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
     /// </summary>
     private static IQueryable<Message> ConvMessages(AppDbContext ctx, string me) =>
         ctx.Messages.Where(m => m.SenderUserName != null && m.RecipientUserName != null && m.SenderUserName != m.RecipientUserName && (
-            (m.Kind == MessageKinds.Direct && ((m.SenderUserName == me && !m.SenderDeleted) || (m.RecipientUserName == me && !m.RecipientDeleted && m.CanceledUtc == null)))
+            ((m.Kind == MessageKinds.Direct || m.Kind == MessageKinds.Cheer) && ((m.SenderUserName == me && !m.SenderDeleted) || (m.RecipientUserName == me && !m.RecipientDeleted && m.CanceledUtc == null)))
             || (m.Kind == MessageKinds.Feedback && m.SenderUserName == me && !m.SenderDeleted)));
 
     /// <summary>대화 목록(R-380): 상대별로 묶어 가장 최근 순. 안 읽은 수 = 상대가 보낸 것 중 내가 안 읽은 것.</summary>
@@ -291,7 +339,8 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
         {
             var mine = m.SenderUserName == me;
             return new MsgBubble(m.Id, mine, m.Body, m.SentUtc, m.ReadUtc is not null, m.CanceledUtc is not null,
-                mine && m.Kind == MessageKinds.Direct && m.CanceledUtc is null && m.ReadUtc is null, m.Kind == MessageKinds.Direct);
+                mine && m.Kind == MessageKinds.Direct && m.CanceledUtc is null && m.ReadUtc is null, m.Kind is MessageKinds.Direct or MessageKinds.Cheer,
+                m.Kind == MessageKinds.Cheer ? m.Topic ?? CheerTopics.Mission : null);
         }).ToList();
         var now = Now;
         foreach (var m in items.Where(m => m.RecipientUserName == me && m.ReadUtc == null)) m.ReadUtc = now;   // 열면 읽음
@@ -345,7 +394,7 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
     public async Task<(int Conv, int Group, int Alert)> BoxCountsAsync(string me, CancellationToken ct = default)
     {
         await using var ctx = systemDb.Create(me);
-        var conv = await ctx.Messages.CountAsync(m => m.Kind == MessageKinds.Direct && m.RecipientUserName == me && !m.RecipientDeleted && m.CanceledUtc == null && m.ReadUtc == null && m.SenderUserName != null, ct);
+        var conv = await ctx.Messages.CountAsync(m => (m.Kind == MessageKinds.Direct || m.Kind == MessageKinds.Cheer) && m.RecipientUserName == me && !m.RecipientDeleted && m.CanceledUtc == null && m.ReadUtc == null && m.SenderUserName != null, ct);
         var alert = await ctx.Messages.CountAsync(m => (m.Kind == MessageKinds.System || m.Kind == MessageKinds.Feedback) && m.RecipientUserName == me && !m.RecipientDeleted && m.CanceledUtc == null && m.ReadUtc == null, ct);
         var group = await Broadcasts(ctx, me).CountAsync(m => !ctx.MessageReceipts.Any(r => r.MessageId == m.Id && r.UserName == me && (r.ReadUtc != null || r.DeletedUtc != null)), ct);
         return (conv, group, alert);

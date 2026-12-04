@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using Microsoft.EntityFrameworkCore;
 using System.Text.RegularExpressions;
 using ChallengeBible.Domain.Rules;
@@ -106,21 +106,23 @@ public partial class FamilyJoinTests : IClassFixture<WebApplicationFactory<Progr
         Assert.Contains("href=\"/jamsil-kids/family-team/others\"", page);
         Assert.Contains("href=\"/jamsil-kids/family-team/manage\"", page);        // 팀 관리
         Assert.DoesNotContain("햇살가족", page);                                       // 다른 팀은 별도 화면
-        Assert.Contains("마지막 수행 1월 3일", page);                                    // 응원하기: 오늘 아직 안 한 팀원(철수)
+        Assert.Contains("마지막 수행 1월 3일", page);                                    // 응원하기: 모든 팀원에게(ADR 0154 R-386)
 
-        // 응원: 쪽지 한 통, 같은 사람에게 하루에 한 번
+        // 응원: 쓰기 창 → 고쳐서 보내기 → 쪽지 한 통, 같은 사람에게 하루에 한 번(R-383 ~ R-385)
         var kidAccount = _p["cheolsu"].UserName;
-        var r = await Post(dad, page, "Cheer", ("target", kidAccount));
-        Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
-        var after = await dad.GetStringAsync(r.Headers.Location!.OriginalString);
-        Assert.Contains("응원을 보냈어요", after);
-        Assert.Contains("응원 보냈어요 ✓", after);
-        using (var raw = InMemoryDb.Raw(_db)) Assert.Equal(1, raw.Messages.Count(m => m.RecipientUserName == kidAccount && m.Body == TeamCheerService.Body));
-        var r2 = await Post(dad, after, "Cheer", ("target", kidAccount));
-        Assert.Contains("오늘은 이미 응원을 보냈어요", await dad.GetStringAsync(r2.Headers.Location!.OriginalString));
-        using (var raw = InMemoryDb.Raw(_db)) Assert.Equal(1, raw.Messages.Count(m => m.RecipientUserName == kidAccount && m.Body == TeamCheerService.Body));
-        var self = await Post(dad, after, "Cheer", ("target", _p["dad"].UserName));   // 나에게는 보내지 않는다
-        using (var raw = InMemoryDb.Raw(_db)) Assert.Equal(0, raw.Messages.Count(m => m.RecipientUserName == _p["dad"].UserName && m.Body == TeamCheerService.Body));
+        var write = await (await CheerPost(dad, page, kidAccount)).Content.ReadAsStringAsync();
+        Assert.Contains("에게 응원", write);
+        Assert.Contains(CheerTopics.DefaultText(CheerTopics.Mission), write);   // 기본 문구가 채워져 있다
+        var sent = await (await CheerPost(dad, write, kidAccount, send: true, body: "철수야 오늘도 파이팅!")).Content.ReadAsStringAsync();
+        Assert.Contains("응원을 보냈어요", sent);
+        using (var raw = InMemoryDb.Raw(_db)) Assert.Equal(1, raw.Messages.Count(m => m.Kind == MessageKinds.Cheer && m.RecipientUserName == kidAccount && m.Body == "철수야 오늘도 파이팅!" && m.Topic == CheerTopics.Mission));
+        var again = await (await CheerPost(dad, write, kidAccount, send: true, body: "또 보내기")).Content.ReadAsStringAsync();
+        Assert.Contains("오늘은 이미", again);
+        using (var raw = InMemoryDb.Raw(_db)) Assert.Equal(1, raw.Messages.Count(m => m.Kind == MessageKinds.Cheer && m.RecipientUserName == kidAccount));
+        var self = await CheerPost(dad, write, _p["dad"].UserName, send: true);   // 나에게는 보내지 않는다
+        Assert.Equal(HttpStatusCode.NotFound, self.StatusCode);
+        using (var raw = InMemoryDb.Raw(_db)) Assert.Equal(0, raw.Messages.Count(m => m.Kind == MessageKinds.Cheer && m.RecipientUserName == _p["dad"].UserName));
+        Assert.Contains("응원함 ✓", await dad.GetStringAsync("/jamsil-kids/family-team"));
 
         // 다른 팀 랭킹: 우리 팀(순위)은 맨 위, 정렬 · 방향
         var others = await dad.GetStringAsync("/jamsil-kids/family-team/others");
@@ -480,6 +482,18 @@ public partial class FamilyJoinTests : IClassFixture<WebApplicationFactory<Progr
     {
         var fields = form.Select(f => new KeyValuePair<string, string>(f.K, f.V)).Prepend(new("__RequestVerificationToken", TokenRx().Match(page).Groups[1].Value));
         return c.PostAsync($"/jamsil-kids/family-join/result?handler={handler}", new FormUrlEncodedContent(fields));
+    }
+
+    /// <summary>응원 쓰기 화면(POST) — send 가 없으면 쓰기 창, 있으면 보내기. 팀보기방(scope team) 기준.</summary>
+    private static Task<HttpResponseMessage> CheerPost(HttpClient c, string page, string target, bool send = false, string? body = null)
+    {
+        var fields = new List<KeyValuePair<string, string>>
+        {
+            new("__RequestVerificationToken", TokenRx().Match(page).Groups[1].Value), new("target", target), new("topic", "mission"), new("scope", "team"), new("back", "/jamsil-kids/family-team"),
+        };
+        if (body is not null) fields.Add(new("body", body));
+        if (send) fields.Add(new("send", "1"));
+        return c.PostAsync("/jamsil-kids/cheer", new FormUrlEncodedContent(fields));
     }
 
     private static Task<HttpResponseMessage> Post(HttpClient c, string page, string handler, params (string K, string V)[] form)

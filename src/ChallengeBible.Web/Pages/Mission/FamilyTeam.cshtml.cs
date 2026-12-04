@@ -10,7 +10,7 @@ namespace ChallengeBible.Web.Pages.Mission;
 /// `/{slug}/family-team` 가족이 스스로 꾸리는 가족팀(확정 시안: family-team-self, ADR 0083, R-204 ~ R-210). 이 부서 승인 소속원.
 /// 팀이 있으면 "우리 가족팀" · 가족 초대(`?Add=true`, 시안 family-invite, ADR 0084), 없으면 받은 초대 · 찾기 · 새 팀(`?New=true`) · 합류 신청(`?Join=팀`). 기본 규칙 스위치가 꺼졌거나 임시 부서면 404. JS 없이 폼마다 서버가 다시 그린다.
 /// </summary>
-public class FamilyTeamModel(FamilyJoinService join, TenantContext tenant, TeamGiftService teamGifts, FamilyTeamService teams, TeamCheerService cheers) : PageModel, ITitled
+public class FamilyTeamModel(FamilyJoinService join, TenantContext tenant, TeamGiftService teamGifts, FamilyTeamService teams, CheerService cheers) : PageModel, ITitled
 {
     /// <summary>팀 선물 카드(확정 시안 가족팀-선물고르기 ①, 가족팀 화면 위).</summary>
     public IReadOnlyList<TeamGiftView> TeamGifts { get; private set; } = [];
@@ -95,7 +95,6 @@ public class FamilyTeamModel(FamilyJoinService join, TenantContext tenant, TeamG
         "inviteaccepted" => "팀에 합류했어요",
         "inviterejected" => "초대를 거절했어요",
         "cheered" => "응원을 보냈어요",
-        "cheerdone" => "그 팀원은 오늘 이미 미션을 했어요",
         "cheersent" => "오늘은 이미 응원을 보냈어요",
         _ => "",
     };
@@ -164,15 +163,6 @@ public class FamilyTeamModel(FamilyJoinService join, TenantContext tenant, TeamG
     public Task<IActionResult> OnPostInviteCancelAsync(int invite, CancellationToken ct) => Act(join.CancelInviteAsync(invite, ct), "invitecancelled", ct);
     public Task<IActionResult> OnPostInviteAcceptAsync(int invite, string? relation, CancellationToken ct) => Act(join.AcceptInviteAsync(invite, relation ?? "", ct), "inviteaccepted", ct);
     public Task<IActionResult> OnPostInviteRejectAsync(int invite, CancellationToken ct) => Act(join.RejectInviteAsync(invite, ct), "inviterejected", ct);
-
-    /// <summary>응원하기: 오늘 아직 안 한 팀원에게 쪽지 한 통(하루 한 번).</summary>
-    public async Task<IActionResult> OnPostCheerAsync(string? target, CancellationToken ct)
-    {
-        var r = await cheers.SendAsync(target, ct);
-        if (r == CheerResult.NoTeam) return NotFound();
-        var ok = r switch { CheerResult.Ok => "cheered", CheerResult.AlreadyDone => "cheerdone", CheerResult.AlreadySent => "cheersent", _ => "cheerdone" };
-        return RedirectToPage(new { slug = Slug, Ok = ok });
-    }
 
     private async Task<IActionResult> Act(Task<FamilyError> work, string ok, CancellationToken ct)
     {

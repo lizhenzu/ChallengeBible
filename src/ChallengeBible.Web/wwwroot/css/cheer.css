@@ -1,0 +1,19 @@
+/* 응원 쓰기(ADR 0154 시안 ③) — 쪽지함 청록 톤 */
+.chr{max-width:520px;margin:0 auto;min-height:100vh;background:#F1F8F6;color:#1B1F24;font-family:inherit}
+.chr-hd{display:flex;align-items:center;gap:8px;background:#0F6B5C;color:#fff;padding:14px 16px}
+.chr-hd a{color:#fff;text-decoration:none;font-size:24px;line-height:1;min-width:44px;min-height:44px;display:flex;align-items:center}
+.chr-hd h1{margin:0;font-size:17px;font-weight:800}
+.chr-bd{padding:16px}
+.chr-form h2{margin:0 0 10px;font-size:16px;font-weight:900}
+.chr-chip{display:inline-block;margin-left:4px;padding:1px 9px;border-radius:99px;background:#E3F3EE;color:#0D5F51;font-size:12px;font-weight:800;vertical-align:1px}
+.chr-ta{width:100%;box-sizing:border-box;border:1.5px solid #0F6B5E;border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;background:#fff;min-height:110px;resize:vertical}
+.chr-ta:focus-visible{outline:0;box-shadow:0 0 0 2px rgba(15,107,94,.2)}
+.chr-btn{display:block;box-sizing:border-box;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:12px;background:#0F6B5C;color:#fff;font:inherit;font-size:15px;font-weight:900;text-align:center;text-decoration:none;padding:13px;cursor:pointer}
+.chr-btn.g{background:#fff;color:#0F6B5C;border:1.5px solid #0F6B5C}
+.chr-note{margin:8px 2px 0;font-size:12px;color:#5B6470}
+.chr-err{margin:0 0 8px;padding:8px 12px;border-radius:10px;background:#FDECEC;color:#B42318;font-size:13px;font-weight:700}
+.chr-done{text-align:center;padding:36px 12px 8px}
+.chr-done .e{font-size:44px;line-height:1.2}
+.chr-done h2{margin:10px 0 4px;font-size:18px;font-weight:900}
+.chr-done p{margin:0;color:#5B6470;font-size:13.5px}
+.chr-sr{position:absolute;left:-9999px}
