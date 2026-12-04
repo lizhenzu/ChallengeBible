@@ -151,4 +151,31 @@ public class PlatformTenantServiceTests
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Svc.CreateAsync(_teacher.UserName!, Input()));
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Svc.UpdateInfoAsync(_teacher.UserName!, 1, "초등부", "Asia/Seoul", "blue"));
     }
+
+    [Fact]
+    public async Task R389_새_부서는_이름의_나이대로_순서가_정해지고_플랫폼_관리자가_바꾸면_감사_로그가_남는다()
+    {
+        var (kids, _) = await Svc.CreateAsync(_op.UserName!, Input("kids"));                                  // 유년부
+        var (infant, _) = await Svc.CreateAsync(_op.UserName!, Input("inf") with { Name = "잠실새내교회 영아부" });
+        var (misc, _) = await Svc.CreateAsync(_op.UserName!, Input("misc") with { Name = "청소년센터" });
+        Assert.Equal((TenantOrder.FromName("잠실새내교회 유년부"), 1, TenantOrder.Unknown), (kids!.SortOrder, infant!.SortOrder, misc!.SortOrder));
+        Assert.True(kids.SortOrder > infant.SortOrder);
+
+        Assert.Equal(1, await Svc.SetOrdersAsync(_op.UserName!, new Dictionary<int, int> { [kids.Id] = 2, [infant.Id] = 1 }));   // 바뀐 것만 센다
+        var rows = await Svc.ListAsync(_op.UserName!);
+        Assert.Equal(new[] { "inf", "kids", "misc" }, rows.Select(r => r.Slug).ToArray());                    // 순서 번호대로 보인다
+        using var raw = InMemoryDb.Raw(_db);
+        var log = raw.AuditLogs.Single(l => l.Action == PlatformTenantService.OrderAction);
+        Assert.Equal((kids.Id, _op.UserName), (log.TenantId, log.ActorUserName));
+        Assert.Contains("→ 2", log.Detail);
+    }
+
+    [Fact]
+    public async Task R389_부서_순서는_1에서_999만_플랫폼_관리자만()
+    {
+        var (t, _) = await Svc.CreateAsync(_op.UserName!, Input("kids"));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => Svc.SetOrdersAsync(_op.UserName!, new Dictionary<int, int> { [t!.Id] = 0 }));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => Svc.SetOrdersAsync(_op.UserName!, new Dictionary<int, int> { [t!.Id] = 1000 }));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Svc.SetOrdersAsync(_teacher.UserName!, new Dictionary<int, int> { [t!.Id] = 3 }));
+    }
 }

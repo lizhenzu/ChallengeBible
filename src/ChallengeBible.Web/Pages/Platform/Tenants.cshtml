@@ -36,6 +36,20 @@
         }
     </ul>
 
+    <details class="create tn-order" open="@(Model.OrderError is not null)">
+        <summary class="btn sm">부서 순서 정하기</summary>
+        <form method="post" asp-page-handler="Order" class="stack card" novalidate>
+            <p class="hint">작은 번호가 어린 부서예요(영아부 1 … 장년부 9). 가족팀의 주인공을 정할 때 쓰고, 이미 만든 가족팀은 그대로예요.</p>
+            @foreach (var t in Model.Rows)
+            {
+                <div class="f"><label for="o_@t.Id">@t.Name</label>
+                    <input class="in num" id="o_@t.Id" name="o_@t.Id" type="number" inputmode="numeric" min="1" max="999" value="@t.SortOrder" style="max-width:6rem" /></div>
+            }
+            <p class="hint bad">@Model.OrderError</p>
+            <button class="btn pf" type="submit">순서 저장</button>
+        </form>
+    </details>
+
     @* 확정 시안 플랫폼-부서-정리(2026-11-15 사용자): 여러 부서 만들기 · 찾기 칸을 지우고 새 부서 만들기를 목록 맨 아래 가운데로 *@
     <details class="create tn-new" open="@Model.ShowCreate">
         <summary class="btn pf sm">+ 새 부서 만들기</summary>
