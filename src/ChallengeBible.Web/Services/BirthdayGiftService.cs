@@ -270,13 +270,13 @@ public sealed class BirthdayGiftService(IAppDb db, ISystemDb systemDb, RequestSc
             ItemDescription = g.GiftItemId is int did && descs.GetValueOrDefault(did) is { } dsc && !string.IsNullOrWhiteSpace(dsc) ? dsc.Trim() : null }).ToList();
     }
 
-    /// <summary>금액 범위 안 상품(공통 − 그 부서가 숨긴 것 + 부서 상품, 판매 중), 싼 순. 링크 화면은 시스템 연결이라 부서를 직접 준다.</summary>
+    /// <summary>금액 범위 안 상품(공통 − 그 부서가 숨긴 것 + 부서 상품, 판매 중), 최근 등록순(나중에 등록한 것부터). 링크 화면은 시스템 연결이라 부서를 직접 준다.</summary>
     private static Task<List<TeamPickItem>> ItemsAsync(AppDbContext ctx, int tenantId, int min, int max, CancellationToken ct)
     {
         var hidden = ctx.GiftItemsHidden.Where(h => h.TenantId == tenantId).Select(h => h.GiftItemId);
         return ctx.GiftItems.AsNoTracking()
             .Where(i => i.Status == GiftItemStatus.Active && i.Price >= min && i.Price <= max && (i.TenantId == tenantId || (i.TenantId == null && !hidden.Contains(i.Id))))
-            .OrderBy(i => i.Price).ThenBy(i => i.Name)
+            .OrderByDescending(i => i.CreatedUtc).ThenByDescending(i => i.Id)
             .Select(i => new TeamPickItem(i.Id, i.Name, i.Description, i.HasImage, i.UpdatedUtc, i.Price)).ToListAsync(ct);
     }
 

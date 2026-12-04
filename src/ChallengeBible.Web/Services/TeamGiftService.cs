@@ -140,14 +140,14 @@ public sealed class TeamGiftService(IAppDb db, RequestScope scope, TenantContext
     /// <summary>한 건(내 것일 때만).</summary>
     public async Task<TeamGiftView?> GetAsync(long id, CancellationToken ct = default) => (await MineAsync(ct)).FirstOrDefault(g => g.Id == id);
 
-    /// <summary>그 선물의 금액 안 상품(공통 − 숨김 + 부서 상품, 판매 중), 싼 순.</summary>
+    /// <summary>그 선물의 금액 안 상품(공통 − 숨김 + 부서 상품, 판매 중), 최근 등록순.</summary>
     public async Task<IReadOnlyList<TeamPickItem>> ItemsAsync(int maxAmount, CancellationToken ct = default)
     {
         await using var ctx = db.Create();
         var hidden = await ctx.GiftItemsHidden.Select(h => h.GiftItemId).ToListAsync(ct);
         return await ctx.GiftItems.AsNoTracking()
             .Where(i => i.Status == GiftItemStatus.Active && i.Price <= maxAmount && (i.TenantId == T || (i.TenantId == null && !hidden.Contains(i.Id))))
-            .OrderBy(i => i.Price).ThenBy(i => i.Name)
+            .OrderByDescending(i => i.CreatedUtc).ThenByDescending(i => i.Id)
             .Select(i => new TeamPickItem(i.Id, i.Name, i.Description, i.HasImage, i.UpdatedUtc, i.Price)).ToListAsync(ct);
     }
 

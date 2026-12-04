@@ -91,7 +91,7 @@ public sealed class GiftCatalogService(ISystemDb systemDb, IConfiguration config
             reasons.OrderByDescending(x => x.N).Select(x => (x.Key, x.N)).ToList());
     }
 
-    /// <summary>목록(시안 B): 상태 · 찾기(이름 · 번호) · 가격대(min ~ max) · 까닭(삭제 대상). 번호 순, take 개까지(+ 더 있는지).</summary>
+    /// <summary>목록(시안 B): 상태 · 찾기(이름 · 번호) · 가격대(min ~ max) · 까닭(삭제 대상). 최근 등록순(나중에 등록한 것 먼저), take 개까지(+ 더 있는지).</summary>
     public async Task<(IReadOnlyList<GiftItemRow> Rows, bool More)> ListAsync(string actor, string status, string? q, int? min, int? max, string? reason, int take, CancellationToken ct = default)
     {
         await using var ctx = await OpenAsync(actor, ct);
@@ -107,7 +107,7 @@ public sealed class GiftCatalogService(ISystemDb systemDb, IConfiguration config
                           from t in tt.DefaultIfEmpty()
                           join s in ctx.Tenants on i.SharedByTenantId equals s.Id into ss
                           from s in ss.DefaultIfEmpty()
-                          orderby i.Id
+                          orderby i.CreatedUtc descending, i.Id descending
                           select new GiftItemRow(i.Id, i.Name, i.Price, i.Status, i.ReviewReason, i.CoupangUrl, i.HasImage, i.TenantId, t == null ? null : t.Name,
                               i.SharedByTenantId, s == null ? null : s.Name, ctx.Gifts.Count(g => g.GiftItemId == i.Id), i.UpdatedUtc))
                          .Take(take + 1).ToListAsync(ct);

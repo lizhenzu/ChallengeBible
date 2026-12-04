@@ -97,6 +97,7 @@ public sealed class PersonalGiftService(IAppDb db, RequestScope scope, TenantCon
         var hidden = await ctx.GiftItemsHidden.Select(h => h.GiftItemId).ToListAsync(ct);
         var items = await ctx.GiftItems.AsNoTracking()
             .Where(i => i.Status == GiftItemStatus.Active && (i.TenantId == T || (i.TenantId == null && !hidden.Contains(i.Id))))
+            .OrderByDescending(i => i.CreatedUtc).ThenByDescending(i => i.Id)
             .Select(i => new { i.Id, i.Name, i.Description, i.HasImage, i.UpdatedUtc, i.Price }).ToListAsync(ct);
         var rates = await ctx.GiftCreditRates.AsNoTracking().ToDictionaryAsync(x => x.Credits, x => x.Amount, ct);
         return items.Select(i =>
@@ -104,8 +105,7 @@ public sealed class PersonalGiftService(IAppDb db, RequestScope scope, TenantCon
                 var credits = GiftMath.CreditsForPrice(i.Price, rates);
                 return new PickItem(i.Id, i.Name, i.Description, i.HasImage, i.UpdatedUtc, GiftMath.PointsFor(credits, w.Rules), credits, i.Price);
             })
-            .Where(i => i.Need > 0 && i.Need <= w.CapPoints)
-            .OrderBy(i => i.Need).ThenBy(i => i.Name).ToList();
+            .Where(i => i.Need > 0 && i.Need <= w.CapPoints).ToList();
     }
 
     /// <summary>선물 고르기(R-281): 필요한 점수만 쓰고 남은 점수는 모두 남긴다(정한 것 9). 받기 전 선물이 있으면 못 고른다(정한 것 8).</summary>
