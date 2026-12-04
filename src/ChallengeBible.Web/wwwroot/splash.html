@@ -1,16 +1,29 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF"><title>도전!!! 성경말씀</title>
+<script>document.documentElement.className='go'</script>
 <style>
-html,body{margin:0;height:100%;background:#fff}
-main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
-img{width:150px;height:150px;display:block}
-.dots{display:flex;gap:14px;margin-top:26px;height:22px;align-items:center}
+html,body{margin:0;height:100%;background:#fff;overflow:hidden}
+main{position:fixed;inset:0;height:100dvh}
+svg{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;display:block}
+.nm{position:absolute;left:0;right:0;top:calc(50% + 92px);text-align:center;font:800 24px/1.2 system-ui,-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:1px;color:#15803d}
+.nm span{display:inline-block}
+.dots{position:absolute;left:0;right:0;bottom:max(90px,12dvh);display:flex;gap:14px;height:22px;align-items:center;justify-content:center}
 .dots i{display:block;width:16px;height:16px;border-radius:50%;opacity:.2;animation:b 1.2s ease-in-out infinite}
 .dots i:nth-child(1){background:#22b35e}.dots i:nth-child(2){background:#3b7cf0;animation-delay:.4s}.dots i:nth-child(3){background:#e8458f;animation-delay:.8s}
 @keyframes b{0%,100%{opacity:.2;transform:none}12%,30%{opacity:1;transform:scale(1.35)}45%{opacity:.2;transform:none}}
-@media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.7}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.go .r{animation:pop .22s ease-out both;animation-delay:var(--d,0s)}
+@media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.7}.go .r{animation:none}}
 </style></head>
-<body><main aria-label="불러오는 중"><img src="/icons/clover.svg" alt=""><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div></main>
-<script>location.replace('/?s=1');</script>
+<body><main aria-label="불러오는 중">
+<svg viewBox="0 0 512 512" aria-hidden="true"><g transform="translate(256 222) scale(0.95)"><g class="r"><path transform="rotate(45) translate(0 -16)" d="M0 0 C -70 -45 -92 -92 -64 -122 C -40 -146 -12 -134 0 -110 C 12 -134 40 -146 64 -122 C 92 -92 70 -45 0 0Z" fill="#22C55E"/></g><g class="r"><path transform="rotate(135) translate(0 -16)" d="M0 0 C -70 -45 -92 -92 -64 -122 C -40 -146 -12 -134 0 -110 C 12 -134 40 -146 64 -122 C 92 -92 70 -45 0 0Z" fill="#3B82F6"/></g><g class="r"><path transform="rotate(225) translate(0 -16)" d="M0 0 C -70 -45 -92 -92 -64 -122 C -40 -146 -12 -134 0 -110 C 12 -134 40 -146 64 -122 C 92 -92 70 -45 0 0Z" fill="#F97316"/></g><g class="r"><path transform="rotate(315) translate(0 -16)" d="M0 0 C -70 -45 -92 -92 -64 -122 C -40 -146 -12 -134 0 -110 C 12 -134 40 -146 64 -122 C 92 -92 70 -45 0 0Z" fill="#EC4899"/></g><g class="r"><path d="M0 6 Q 4 120 58 176" stroke="#fff" stroke-width="30" fill="none" stroke-linecap="round"/><path d="M0 6 Q 4 120 58 176" stroke="#16A34A" stroke-width="16" fill="none" stroke-linecap="round"/></g></g></svg>
+<div class="nm"><span class="r">잠</span><span class="r">실</span><span class="r">새</span><span class="r">내</span><span class="r">교</span><span class="r">회</span></div>
+<div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+</main>
+<script>
+// 클로버 잎 · 줄기 · 교회 이름 글자가 순서 없이 아무 때나 나타나 0.8초 안에 완성된다(빠르게 넘어가도 이름이 보이게)
+document.querySelectorAll('.r').forEach(function(e){e.style.setProperty('--d',(Math.random()*.55).toFixed(2)+'s')});
+location.replace('/?s=1');
+</script>
 </body></html>
