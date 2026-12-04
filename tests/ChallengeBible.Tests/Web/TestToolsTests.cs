@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace ChallengeBible.Tests.Web;
 
-/// <summary>임시 시험 도구(ADR 0095 · 0102): 설정으로 숨김, /test-tools/data 가짜 데이터 넣기는 플랫폼 관리자만, /test-tools/login 상황별 로그인은 가짜 계정(비밀번호 1234)만.</summary>
+/// <summary>임시 시험 도구(ADR 0095 · 0102, 2026-12-04): 설정으로 숨김, /test-tools/data 가짜 데이터 넣기는 플랫폼 관리자만, /account/test-login 테스트 로그인은 시나리오 표의 가짜 계정만 비밀번호 없이.</summary>
 public partial class TestToolsTests : IClassFixture<WebApplicationFactory<Program>>
 {
     private readonly WebApplicationFactory<Program> _factory;
@@ -52,7 +52,8 @@ public partial class TestToolsTests : IClassFixture<WebApplicationFactory<Progra
 
     private static async Task<HttpResponseMessage> Post(HttpClient c, string url, Dictionary<string, string> form)
     {
-        var tok = TokenRx().Match(await c.GetStringAsync("/test-tools/login")).Groups[1].Value;
+        var tok = TokenRx().Match(await c.GetStringAsync("/account/test-login")).Groups[1].Value;
+        if (tok == "") tok = TokenRx().Match(await c.GetStringAsync("/account/login")).Groups[1].Value;   // 시나리오 버튼이 없을 때
         form["__RequestVerificationToken"] = tok;
         return await c.PostAsync(url, new FormUrlEncodedContent(form));
     }
@@ -67,115 +68,138 @@ public partial class TestToolsTests : IClassFixture<WebApplicationFactory<Progra
         Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
     }
 
-    [Fact]
-    public async Task 설정이_꺼지면_플랫폼_관리자에게도_화면이_없다()
+    /// <summary>시나리오 표(app.TestScenario) 한 줄.</summary>
+    private int Scenario(int tenantId, int no, string userName, string title = "시험", string topic = "집중 주제")
     {
-        Seed("superadmin", "boss@example.com", platformAdmin: true);
-        var app = App(enabled: false);
-        var c = Client(app);
-        await Login(c, "superadmin");
-        foreach (var url in new[] { "/test-tools", "/test-tools/data", "/test-tools/login" })
-            Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync(url)).StatusCode);
-        await c.GetAsync("/platform");   // 로그인 직후 한 번은 오늘 할 일로 갈 수 있다(R-309)
-        Assert.DoesNotContain("/test-tools", await c.GetStringAsync("/platform"));
+        using var raw = InMemoryDb.Raw(_db);
+        var row = new TestScenario { No = no, TenantId = tenantId, Topic = topic, Title = title, UserName = userName, Who = "누구", Screen = "어느 화면", CheckText = "무엇을 확인" };
+        raw.TestScenarios.Add(row);
+        raw.SaveChanges();
+        return row.Id;
     }
 
     [Fact]
-    public async Task 플랫폼_관리자는_넣기와_상황별_로그인을_따로_보고_메뉴에도_둘_다_있다()
+    public async Task 설정이_꺼지면_플랫폼_관리자에게도_넣기_화면과_시나리오가_없다()
     {
         var t = InMemoryDb.SeedTenant(_db, "yb", "YB0001");
         Seed("superadmin", "boss@example.com", platformAdmin: true);
         Seed("yb-s01", "yb-s01" + TestToolsService.EmailDomain, tenantId: t.Id);
+        var id = Scenario(t.Id, 1, "yb-s01");
+        var app = App(enabled: false);
+        var c = Client(app);
+        await Login(c, "superadmin");
+        foreach (var url in new[] { "/test-tools", "/test-tools/data" })
+            Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync(url)).StatusCode);
+        Assert.DoesNotContain("tl-btn", await c.GetStringAsync("/account/test-login"));
+        Assert.Equal(HttpStatusCode.NotFound, (await Post(c, "/account/test-login", new() { ["id"] = id.ToString() })).StatusCode);
+        await c.GetAsync("/platform");   // 로그인 직후 한 번은 오늘 할 일로 갈 수 있다(R-309)
+        var menu = await c.GetStringAsync("/platform");
+        Assert.DoesNotContain("/test-tools", menu);
+        Assert.DoesNotContain("/account/test-login", menu);
+    }
+
+    [Fact]
+    public async Task 플랫폼_관리자는_넣기와_테스트_로그인을_따로_보고_메뉴에도_둘_다_있다()
+    {
+        var t = InMemoryDb.SeedTenant(_db, "yb", "YB0001");
+        Seed("superadmin", "boss@example.com", platformAdmin: true);
+        Seed("yb-s01", "yb-s01" + TestToolsService.EmailDomain, tenantId: t.Id);
+        var id = Scenario(t.Id, 7, "yb-s01", title: "쪽지 3통", topic: "쪽지");
         var c = Client(App(enabled: true));
         await Login(c, "superadmin");
         await c.GetAsync("/platform");
         var menu = await c.GetStringAsync("/platform");
         Assert.Contains("href=\"/test-tools/data\"", menu);
-        Assert.Contains("href=\"/test-tools/login\"", menu);
-        var old = await c.GetAsync("/test-tools");   // 옛 주소는 넣기로
-        Assert.Equal("/test-tools/data", old.Headers.Location!.OriginalString);
+        Assert.Contains("href=\"/account/test-login\"", menu);
+        Assert.Equal("/test-tools/data", (await c.GetAsync("/test-tools")).Headers.Location!.OriginalString);   // 옛 주소는 넣기로
+        Assert.Equal("/account/test-login", (await c.GetAsync("/test-tools/login")).Headers.Location!.OriginalString);   // 옛 상황별 로그인은 테스트 로그인으로
 
         var data = await c.GetStringAsync("/test-tools/data");
         Assert.Contains("가짜 데이터 넣기", data);
         Assert.Contains("href=\"/platform/reset\"", data);   // 지우기는 완전 초기화로
-        Assert.DoesNotContain("지우기</button>", data);
-        Assert.DoesNotContain("value=\"yb-s01\"", data);    // 로그인 버튼은 따로
-        Assert.DoesNotContain("케이스별 시험", data);
+        Assert.Contains("href=\"/account/test-login\"", data);
+        Assert.DoesNotContain("tl-btn", data);               // 로그인 버튼은 따로
 
-        var login = await c.GetStringAsync("/test-tools/login");
-        Assert.Contains("value=\"yb-s01\"", login);
-        Assert.Contains("gut tt w760\"", login);   // 머리말과 같은 760px(R-270, 2026-11-18)
-        Assert.Contains("gut tt w760\"", data);
-        Assert.Contains("2,350점 · 받은 선물 600점", login);   // s01 상황 이름(ADR 0104)
-        Assert.DoesNotContain("넣기</button>", login);
-        Assert.DoesNotContain("시험 관리자 만들기", login);   // 관리자는 지울 수 없어 만들지 않는다(2026-11-16)
+        var login = await c.GetStringAsync("/account/test-login");
+        Assert.Contains($"name=\"id\" value=\"{id}\"", login);
+        Assert.Contains("7 · 쪽지 3통", login);
+        Assert.Contains("누구 → 어느 화면 → 무엇을 확인", login);
+        Assert.Contains("· 쪽지</p>", login);                // 부서 집중 주제
+        Assert.Contains("yb-s01이름 · yb-s01", login);
     }
 
     [Fact]
-    public async Task 상황별_로그인은_가짜_계정으로_들어가고_가짜_계정은_넣기_지우기를_못_한다()
+    public async Task 시나리오를_누르면_로그인_없이도_가짜_계정으로_비밀번호_없이_들어가고_가짜_계정은_넣기를_못_한다()
     {
         var t = InMemoryDb.SeedTenant(_db, "yb", "YB0001");
-        Seed("superadmin", "boss@example.com", platformAdmin: true);
         Seed("yb-s01", "yb-s01" + TestToolsService.EmailDomain, tenantId: t.Id);
         Seed("yb-s05", "yb-s05" + TestToolsService.EmailDomain, tenantId: t.Id);
+        var s1 = Scenario(t.Id, 1, "yb-s01");
+        var s5 = Scenario(t.Id, 2, "yb-s05");
         var c = Client(App(enabled: true));
-        await Login(c, "superadmin");
 
-        var r = await Post(c, "/test-tools/login", new() { ["user"] = "yb-s01" });
+        var r = await Post(c, "/account/test-login", new() { ["id"] = s1.ToString() });   // 로그인 안 한 사람도
         Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
         Assert.Equal("/", r.Headers.Location!.OriginalString);
 
-        // 이제 가짜 계정: 로그인 화면은 보이지만 넣기 화면은 없고, 다른 가짜 계정으로 바꿀 수 있다
+        // 이제 가짜 계정: 넣기 화면은 없고, 테스트 로그인에서 다른 가짜 계정으로 바꿀 수 있다
         Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync("/test-tools/data")).StatusCode);
-        Assert.Equal("/test-tools/login", (await c.GetAsync("/test-tools")).Headers.Location!.OriginalString);
-        var page = await c.GetStringAsync("/test-tools/login");
-        Assert.Contains("value=\"yb-s05\"", page);
+        Assert.Equal("/account/test-login", (await c.GetAsync("/test-tools")).Headers.Location!.OriginalString);
         var run = await Post(c, "/test-tools/data", new() { ["confirm"] = "FAKE" });
         Assert.NotEqual(HttpStatusCode.OK, run.StatusCode);
-        Assert.Equal(HttpStatusCode.Redirect, (await Post(c, "/test-tools/login", new() { ["user"] = "yb-s05" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(c, "/account/test-login", new() { ["id"] = s5.ToString() })).StatusCode);
     }
 
     [Fact]
-    public async Task 비밀번호를_바꾼_가짜_관리자도_플랫폼_관리자는_버튼으로_들어가고_가짜_계정은_못_들어간다()
+    public async Task 부서_관리자_시나리오는_비밀번호를_묻고_플랫폼_관리자만_가장으로_바로_들어간다()
     {
         var t = InMemoryDb.SeedTenant(_db, "yb", "YB0001");
         Seed("superadmin", "boss@example.com", platformAdmin: true);
-        var adm = Seed("yb-admin", "yb-admin" + TestToolsService.EmailDomain, tenantId: t.Id, roleCode: "T1005");
+        Seed("yb-admin", "yb-admin@example.com", tenantId: t.Id, roleCode: UserRole.AdminCode);   // 진짜 부서 관리자 계정(가짜가 아님, R-315)
         Seed("yb-s01", "yb-s01" + TestToolsService.EmailDomain, tenantId: t.Id);
-        using (var raw = InMemoryDb.Raw(_db))   // 2026-11-15: 부서 관리자 비밀번호를 SQL 로 바꿈(1234 가 아님)
-        {
-            var row = raw.Users.Single(x => x.Id == adm.Id);
-            row.PasswordHash = new PasswordHasher<AppUser>().HashPassword(row, "다른비밀번호");
-            raw.SaveChanges();
-        }
-        var c = Client(App(enabled: true));
-        await Login(c, "superadmin");
-        var r = await Post(c, "/test-tools/login", new() { ["user"] = "yb-admin" });   // 플랫폼 관리자: 가장이라 비밀번호를 보지 않는다
-        Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
-        Assert.Contains("yb-admin이름", await c.GetStringAsync("/test-tools/login"));
+        var id = Scenario(t.Id, 1, "yb-admin", title: "생일자 보기");
 
-        var kid = Client(App(enabled: true));                                                  // 가짜 계정이 누르면 비밀번호 1234 로 확인 → 못 들어간다
+        var anon = Client(App(enabled: true));                               // 다른 사람: 비밀번호 화면으로 가는 링크만, 눌러 보내도 못 들어간다
+        var page = await anon.GetStringAsync("/account/test-login");
+        Assert.Contains("href=\"/account/dept-login/yb\"", page);
+        Assert.Contains("비밀번호 물음", page);
+        Assert.DoesNotContain($"name=\"id\" value=\"{id}\"", page);
+        Assert.Equal(HttpStatusCode.NotFound, (await Post(anon, "/account/test-login", new() { ["id"] = id.ToString() })).StatusCode);
+
+        var kid = Client(App(enabled: true));                                // 가짜 계정도 마찬가지
         await Login(kid, "yb-s01");
-        Assert.Equal(HttpStatusCode.NotFound, (await Post(kid, "/test-tools/login", new() { ["user"] = "yb-admin" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Post(kid, "/account/test-login", new() { ["id"] = id.ToString() })).StatusCode);
+
+        var c = Client(App(enabled: true));                                  // 플랫폼 관리자: 가장이라 비밀번호를 보지 않는다
+        await Login(c, "superadmin");
+        Assert.Contains($"name=\"id\" value=\"{id}\"", await c.GetStringAsync("/account/test-login"));
+        var r = await Post(c, "/account/test-login", new() { ["id"] = id.ToString() });
+        Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
+        Assert.Equal("/", r.Headers.Location!.OriginalString);
     }
 
     [Fact]
-    public async Task 가짜가_아닌_계정으로는_로그인_버튼이_통하지_않는다()
+    public async Task 가짜도_부서_관리자도_아닌_계정은_시나리오에_넣어도_보이지_않고_들어갈_수_없다()
     {
+        var t = InMemoryDb.SeedTenant(_db, "yb", "YB0001");
         Seed("superadmin", "boss@example.com", platformAdmin: true);
-        Seed("real", "real@example.com");
+        Seed("real", "real@example.com", tenantId: t.Id);
+        var a = Scenario(t.Id, 1, "real");
+        var b = Scenario(t.Id, 2, "superadmin");
         var c = Client(App(enabled: true));
         await Login(c, "superadmin");
-        Assert.Equal(HttpStatusCode.NotFound, (await Post(c, "/test-tools/login", new() { ["user"] = "real" })).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await Post(c, "/test-tools/login", new() { ["user"] = "superadmin" })).StatusCode);
+        Assert.DoesNotContain("tl-btn", await c.GetStringAsync("/account/test-login"));
+        Assert.Equal(HttpStatusCode.NotFound, (await Post(c, "/account/test-login", new() { ["id"] = a.ToString() })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Post(c, "/account/test-login", new() { ["id"] = b.ToString() })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Post(c, "/account/test-login", new() { ["id"] = "9999" })).StatusCode);
     }
 
     [Fact]
-    public async Task 일반_계정에게는_화면이_없고_로그인_안_하면_로그인_화면으로_간다()
+    public async Task 일반_계정에게는_넣기_화면이_없고_로그인_안_하면_로그인_화면으로_간다()
     {
         Seed("real", "real@example.com");
         var app = App(enabled: true);
-        foreach (var url in new[] { "/test-tools", "/test-tools/data", "/test-tools/login" })
+        foreach (var url in new[] { "/test-tools", "/test-tools/data" })
         {
             var anon = await Client(app).GetAsync(url);
             Assert.Equal(HttpStatusCode.Redirect, anon.StatusCode);
@@ -183,8 +207,7 @@ public partial class TestToolsTests : IClassFixture<WebApplicationFactory<Progra
         }
         var c = Client(app);
         await Login(c, "real");
-        foreach (var url in new[] { "/test-tools", "/test-tools/data", "/test-tools/login" })
-            Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync(url)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync("/test-tools/data")).StatusCode);
     }
 
     [Fact]
@@ -237,12 +260,70 @@ public partial class TestToolsTests : IClassFixture<WebApplicationFactory<Progra
     }
 
     [Fact]
-    public void 상황_코드는_틀에_있는_사람이다()
+    public void 부서마다_집중_시험_데이터를_넣고_관리자_계정은_만들지_않는다()
     {
-        var codes = new HashSet<string> { "admin" };
-        for (var i = 1; i <= 10; i++) { codes.Add($"t{i:00}"); codes.Add($"p{i:00}"); }
-        for (var i = 1; i <= 40; i++) codes.Add($"s{i:00}");
-        Assert.All(TestToolsService.Scenarios, s => Assert.Contains(s.Code, codes));
-        Assert.Equal(TestToolsService.Scenarios.Count, TestToolsService.Scenarios.Select(s => s.Code + s.Label).Distinct().Count());
+        var create = TestToolsService.Script("fake-create.sql");
+        Assert.Contains("'cheer'", create);                            // 영아부 · 청년부 응원
+        Assert.Contains("'broadcast'", create);                        // 영아부 부서 공지
+        Assert.Contains("INSERT app.MessageTarget", create);
+        Assert.Contains("INSERT dbo.SignupApplication", create);       // 고등부 참여 신청 대기
+        Assert.Contains("INSERT app.PromotionRequest", create);        // 고등부 진급 신청
+        Assert.Contains("INSERT app.CopyVerse", create);               // 유치부 신약 완필
+        Assert.Contains("INSERT app.Prayer365Log", create);            // 장년부 연속 기도
+        Assert.Contains("HeroUserName", create);                       // 부서를 넘는 가족팀
+        Assert.DoesNotContain("GETDATE", create.ToUpperInvariant());    // 현재 시각은 @pToday 로만
+        Assert.DoesNotContain("SYSUTCDATETIME", create.ToUpperInvariant());
+        Assert.Contains("(N't06', N'T',", create);                       // 담임은 최대 6
+        Assert.DoesNotContain("(N't07'", create);
+        Assert.Contains("(N's20', N'S',", create);
+        Assert.DoesNotContain("(N's21'", create);
+        Assert.DoesNotContain("N'admin'", create);                    // 부서 관리자는 진짜 계정을 쓴다(R-315)
+    }
+
+    [Fact]
+    public void 기본_시나리오_계정은_가짜_데이터_틀에_있는_사람이거나_부서_관리자다()
+    {
+        var sql = File.ReadAllText(Path.Combine(Root(), "tools", "sql", "migrate-test-scenario.sql"));
+        var create = TestToolsService.Script("fake-create.sql");
+        var codes = Regex.Matches(sql, @"\(\d, \d+, N''[^']*'', N''[^']*'', ''([a-z0-9]+)''").Select(m => m.Groups[1].Value).ToList();
+        Assert.True(codes.Count >= 20, $"시나리오 {codes.Count}개");
+        Assert.All(codes, c => Assert.True(c == "admin" || create.Contains($"(N'{c}', N'"), c));
+        var body = string.Join("\n", sql.Split('\n').Where(l => !l.TrimStart().StartsWith("--")));   // 설명 줄은 빼고
+        Assert.DoesNotContain("BEGIN TRAN", body);                     // SQL 실행 화면용
+        Assert.DoesNotContain("COMMIT", body);
+        Assert.DoesNotContain("\nGO", body);
+        Assert.Contains("IF NOT EXISTS (SELECT 1 FROM [app].[TestScenario])", sql);   // 고친 시나리오를 덮어쓰지 않는다
+    }
+
+    /// <summary>화면 확인용(CB_SCREENS_DIR 이 있을 때만): 시안 테스트로그인-시안과 나란히 볼 정식 로그인 · 테스트 로그인 HTML.</summary>
+    [Fact]
+    public async Task 화면_저장_로그인과_테스트_로그인()
+    {
+        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("CB_SCREENS_DIR"))) return;
+        var y = InMemoryDb.SeedTenant(_db, "jamsil-kids", "YB0004");
+        var a = InMemoryDb.SeedTenant(_db, "jamsil-infant", "YB0001");
+        using (var raw = InMemoryDb.Raw(_db)) { raw.Tenants.Single(t => t.Id == a.Id).Name = "잠실새내교회 영아부"; raw.SaveChanges(); }
+        Seed("jamsil-kids-admin", "kids-admin@example.com", tenantId: y.Id, roleCode: UserRole.AdminCode);
+        Seed("jamsil-kids-s05", "jamsil-kids-s05" + TestToolsService.EmailDomain, tenantId: y.Id);
+        Seed("jamsil-infant-s01", "jamsil-infant-s01" + TestToolsService.EmailDomain, tenantId: a.Id);
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            raw.TestScenarios.AddRange(
+                new TestScenario { No = 8, TenantId = y.Id, Topic = "생일 · 선물", Title = "생일자 보기", UserName = "jamsil-kids-admin", Who = "어드민", Screen = "생일자 보기", CheckText = "12월 생일 6명 · 지난 생일 · 생일 없음" },
+                new TestScenario { No = 9, TenantId = y.Id, Topic = "생일 · 선물", Title = "생일 선물 창", UserName = "jamsil-kids-s05", Who = "학생 s05(생일 3일 뒤)", Screen = "홈", CheckText = "생일 선물 고르기 창이 뜨나" },
+                new TestScenario { No = 10, TenantId = y.Id, Topic = "생일 · 선물", Title = "선물 처리(구매)", UserName = "jamsil-kids-admin", Who = "어드민", Screen = "선물 처리(구매)", CheckText = "고른 선물 3 · 구매 1 · 전달 1" },
+                new TestScenario { No = 1, TenantId = a.Id, Topic = "쪽지", Title = "안 읽은 쪽지 3통", UserName = "jamsil-infant-s01", Who = "학생 s01", Screen = "홈 › 쪽지함", CheckText = "빨간 숫자 3" });
+            raw.SaveChanges();
+        }
+        var c = Client(App(enabled: true));
+        await ScreenDump.Write(await c.GetStringAsync("/account/login"), "tl-1-로그인");
+        await ScreenDump.Write(await c.GetStringAsync($"/account/test-login?t={y.Id}"), "tl-2-테스트로그인");
+    }
+
+    private static string Root()
+    {
+        var d = new DirectoryInfo(AppContext.BaseDirectory);
+        while (d is not null && !File.Exists(Path.Combine(d.FullName, "ChallengeBible.sln"))) d = d.Parent;
+        return d!.FullName;
     }
 }

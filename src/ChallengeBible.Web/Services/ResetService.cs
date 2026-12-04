@@ -33,6 +33,7 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
         ("reading", Records, "성경통독"),
         ("copy", Records, "성경필사"),
         ("prayer", Records, "365축복기도 기록"),   // ADR 0106
+        ("messages", Records, "쪽지 · 응원(지울 계정이 주고받은 것)"),   // ADR 0112 · 0154, 2026-12-04
         ("requests", Records, "진급 · 참여 신청"),
         ("logs", Records, "검색 기록 · 감사 로그"),
         ("accounts", People, "가짜 계정(@fake-seed.test)"),
@@ -104,6 +105,22 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
         return ctx.TeamAwards.Select(a => a.AwardKey).Union(ctx.TeamAwardArchives.Select(a => a.AwardKey)).Where(k => !keepKeys.Contains(k));
     }
 
+    /// <summary>지울 쪽지: 지울 계정(가짜 계정 등)이 보냈거나 받은 쪽지 · 응원. 관리자 · 진짜 회원끼리 주고받은 것은 남긴다.</summary>
+    private IQueryable<Message> GoneMessages(AppDbContext ctx)
+    {
+        var gone = GoneUsers(ctx).Select(u => u.UserName);
+        return ctx.Messages.Where(m => (m.SenderUserName != null && gone.Contains(m.SenderUserName)) || (m.RecipientUserName != null && gone.Contains(m.RecipientUserName)));
+    }
+
+    private async Task DeleteMessagesAsync(AppDbContext ctx, CancellationToken ct)
+    {
+        var goneNames = GoneUsers(ctx).Select(u => u.UserName!);
+        var ids = GoneMessages(ctx).Select(m => m.Id);
+        await DeleteAsync(ctx, ctx.MessageReceipts.Where(r => goneNames.Contains(r.UserName) || ids.Contains(r.MessageId)), ct);
+        await DeleteAsync(ctx, ctx.MessageTargets.Where(t => ids.Contains(t.MessageId)), ct);
+        await DeleteAsync(ctx, GoneMessages(ctx), ct);
+    }
+
     private async Task<int> CountAsync(AppDbContext ctx, string key, CancellationToken ct)
     {
         var keep = KeepIds(ctx);
@@ -119,6 +136,7 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
             "reading" => await ctx.ReadingRounds.CountAsync(x => !names.Contains(x.UserName), ct),
             "copy" => await ctx.CopyVerses.CountAsync(x => !names.Contains(x.UserName), ct),
             "prayer" => await ctx.Prayer365Logs.CountAsync(x => !names.Contains(x.UserName), ct),
+            "messages" => await GoneMessages(ctx).CountAsync(ct),
             "requests" => await ctx.PromotionRequests.CountAsync(x => !names.Contains(x.UserName), ct) + await ctx.SignupApplications.CountAsync(s => !keep.Contains(s.UserId), ct),
             "logs" => await ctx.SearchLogs.CountAsync(ct) + await ctx.AuditLogs.CountAsync(a => a.Action != Action, ct),
             "accounts" => await GoneUsers(ctx).CountAsync(ct),
@@ -212,6 +230,7 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
             await DeleteAsync(ctx, ctx.Prayer365Logs.Where(x => !keepNames.Contains(x.UserName)), ct);
             if (!await ctx.Prayer365Logs.AnyAsync(ct)) await DeleteAsync(ctx, ctx.Prayer365Views, ct);   // 함께 본 수는 모두의 것 — 기도 기록이 하나도 안 남을 때만. 기도문(공용 콘텐츠)은 그대로
         }
+        if (on.Contains("messages")) await DeleteMessagesAsync(ctx, ct);
         if (on.Contains("requests"))
         {
             await DeleteAsync(ctx, ctx.PromotionRequests.Where(x => !keepNames.Contains(x.UserName)), ct);
@@ -245,11 +264,7 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
             await DeleteAsync(ctx, ctx.MemberTags.Where(t => !keep.Contains(t.UserId)), ct);
             await DeleteAsync(ctx, ctx.SignupApplications.Where(s => !keep.Contains(s.UserId)), ct);
             await DeleteAsync(ctx, ctx.UserSettings.Where(s => goneNames.Contains(s.UserName)), ct);
-            // 쪽지(ADR 0112): 쪽지 자체는 초기화에서 남기지만, 지우는 계정이 주고받은 쪽지 · 읽음 기록은 함께 지운다
-            var goneMsgs = ctx.Messages.Where(m => (m.SenderUserName != null && goneNames.Contains(m.SenderUserName)) || (m.RecipientUserName != null && goneNames.Contains(m.RecipientUserName))).Select(m => m.Id);
-            await DeleteAsync(ctx, ctx.MessageReceipts.Where(r => goneNames.Contains(r.UserName) || goneMsgs.Contains(r.MessageId)), ct);
-            await DeleteAsync(ctx, ctx.MessageTargets.Where(t => goneMsgs.Contains(t.MessageId)), ct);
-            await DeleteAsync(ctx, ctx.Messages.Where(m => (m.SenderUserName != null && goneNames.Contains(m.SenderUserName)) || (m.RecipientUserName != null && goneNames.Contains(m.RecipientUserName))), ct);
+            await DeleteMessagesAsync(ctx, ct);   // 쪽지(ADR 0112): 지우는 계정이 주고받은 쪽지 · 읽음 기록은 함께
             if (ctx.Database.IsRelational())
             {
                 const string keepSql = "SELECT ur.UserId FROM [Identity].[UserRoles] ur JOIN [Identity].[Role] r ON r.Id = ur.RoleId WHERE r.NormalizedName IN (N'ADMIN', N'SUPERADMIN')";
@@ -274,7 +289,7 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
     {
         var label = p[0] switch
         {
-            "missions" => "미션", "attend" => "출석", "gifts" => "선물", "awards" => "시상", "teams" => "팀", "reading" => "통독", "copy" => "필사", "prayer" => "365축복기도",
+            "missions" => "미션", "attend" => "출석", "gifts" => "선물", "awards" => "시상", "teams" => "팀", "reading" => "통독", "copy" => "필사", "prayer" => "365축복기도", "messages" => "쪽지",
             "requests" => "신청", "logs" => "로그", "audits" => "감사 로그", "accounts" => "계정", "members" => "회원", "people" or "roster" => "명부", _ => p[0],
         };
         return label + " " + (int.TryParse(p[1], out var n) ? n.ToString("N0") : p[1]);
