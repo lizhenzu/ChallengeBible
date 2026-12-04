@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800"><rect width="800" height="800" fill="#F3FAF7"/>
+<rect x="60" y="60" width="680" height="680" rx="44" fill="#fff" stroke="#0D7A68" stroke-width="6"/>
+<path d="M60 104a44 44 0 0 1 44-44h592a44 44 0 0 1 44 44v176H60z" fill="#0D7A68"/>
+<text x="400" y="190" text-anchor="middle" font-family="'WenQuanYi Zen Hei','Noto Sans KR',sans-serif" font-size="92" font-weight="700" fill="#fff" letter-spacing="6">문화상품권</text>
+<text x="400" y="248" text-anchor="middle" font-family="'WenQuanYi Zen Hei','Noto Sans KR',sans-serif" font-size="30" fill="#CFEFE6" letter-spacing="8">CULTURE GIFT CARD</text>
+<text x="400" y="545" text-anchor="middle" font-family="'WenQuanYi Zen Hei','Noto Sans KR',sans-serif" font-size="135" font-weight="700" fill="#0D7A68">5,000원</text>
+<text x="400" y="610" text-anchor="middle" font-family="'WenQuanYi Zen Hei','Noto Sans KR',sans-serif" font-size="40" fill="#5B6B66">오천원</text>
+<line x1="170" y1="650" x2="630" y2="650" stroke="#CFE3DD" stroke-width="3" stroke-dasharray="10 10"/>
+<text x="400" y="700" text-anchor="middle" font-family="'WenQuanYi Zen Hei','Noto Sans KR',sans-serif" font-size="32" fill="#0D7A68">도전!!! 성경말씀</text></svg>
