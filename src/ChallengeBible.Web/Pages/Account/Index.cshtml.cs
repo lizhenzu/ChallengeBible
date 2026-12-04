@@ -124,6 +124,6 @@ public class IndexModel(AccountService accounts, MyAccountService mine, PhotoSer
 
     public static string RoleLabel(string r) => r switch
     {
-        Roles.Participant => "참여자", Roles.Guardian => "보호자", Roles.Teacher => "교사", Roles.TenantAdmin => "관리자", _ => r,
+        Roles.Participant => "학생", Roles.Guardian => "학부모", Roles.Teacher => "교사", Roles.TenantAdmin => "관리자", _ => r,   // 2026-11-29 사용자: 내 계정 화면에서만 학생 · 학부모 (관리자 화면은 그대로)
     };
 }
