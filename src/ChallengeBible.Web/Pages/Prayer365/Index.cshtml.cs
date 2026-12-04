@@ -21,6 +21,10 @@ public class IndexModel(Prayer365Service prayers, TenantContext tenant) : PageMo
     public string MonthDay { get; private set; } = "";
     public DateOnly Today { get; private set; }
     public int Together { get; private set; }
+    /// <summary>함께 기도한 어른(나 빼고) 수와 카드에 보일 앞 사람 이름(최대 3명).</summary>
+    public int People { get; private set; }
+    public IReadOnlyList<string> PeopleShown { get; private set; } = [];
+    public int PeopleMore => Math.Max(0, People - PeopleShown.Count);
     public Prayer365Stats Stats { get; private set; } = null!;
     [TempData] public string? Msg { get; set; }
 
@@ -33,6 +37,13 @@ public class IndexModel(Prayer365Service prayers, TenantContext tenant) : PageMo
         if (!tenant.IsAdmin && !User.IsPlatformAdmin()) await prayers.AddViewAsync(MonthDay, ct);   // 관리자가 연 것은 세지 않는다
         Together = await prayers.TogetherTodayAsync(ct);
         Stats = await prayers.MyStatsAsync(ct);
+        if (!tenant.IsLobby)
+        {
+            var me = User.UserName();
+            var others = (await prayers.ParticipantsAsync("recent", ct)).Where(p => p.UserName != me).ToList();
+            People = others.Count;
+            PeopleShown = others.Take(3).Select(p => p.Name).Where(n => n.Length > 0).ToList();
+        }
         return Page();
     }
 

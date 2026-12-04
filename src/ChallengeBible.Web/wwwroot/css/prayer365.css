@@ -95,3 +95,14 @@ main.p3e > .wrap { max-width: 760px; }
 
 .p365-more{margin:6px 0 0;text-align:center;font-size:13px}
 .p365-more a{color:#0D7A68;font-weight:800;text-decoration:none}
+
+/* 함께 기도한 사람 · 응원하기 카드(시안 365참여자-진입 ①) */
+.p365-pp { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 12px; border: 1.5px solid #BBD3FA; background: #EEF4FF; border-radius: 14px; text-decoration: none; color: inherit; }
+.p365-pp .avs { display: flex; }
+.p365-pp .avs i { width: 30px; height: 30px; margin-left: -8px; border-radius: 50%; border: 2px solid #fff; background: #D6E4FA; font-style: normal; font-size: 12px; font-weight: 800; color: var(--p-acc-tx); display: grid; place-items: center; }
+.p365-pp .avs i:first-child { margin-left: 0; }
+.p365-pp .tx { flex: 1; min-width: 0; }
+.p365-pp .tx b { display: block; font-size: 14px; color: var(--p-acc-tx); }
+.p365-pp .tx small { font-size: 12px; color: var(--p-dim2); }
+.p365-pp .go { flex: none; padding: 8px 12px; border-radius: 99px; background: var(--p-acc); color: #fff; font-size: 12.5px; font-weight: 800; }
+.p365-pp:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
