@@ -22,7 +22,7 @@
                         @if (!me)
                         {
                             var did = Model.CheeredToday.Contains(p.UserName);
-                            <form method="post" action="/@Model.Slug/cheer">
+                            <form method="post" asp-page="/Cheer" asp-route-slug="@Model.Slug">
                                 <input type="hidden" name="target" value="@p.UserName" /><input type="hidden" name="topic" value="prayer365" /><input type="hidden" name="scope" value="dept" /><input type="hidden" name="back" value="/@Model.Slug/prayer365/participants" />
                                 <button type="submit" class="chp-btn@(did ? " sent" : "")" disabled="@did">@(did ? "응원함 ✓" : "응원하기")</button>
                             </form>

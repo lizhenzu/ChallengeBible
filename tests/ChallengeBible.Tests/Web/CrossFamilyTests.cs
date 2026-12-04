@@ -189,6 +189,29 @@ public partial class CrossFamilyTests : IClassFixture<WebApplicationFactory<Prog
     }
 
     [Fact]
+    public async Task R383_참여자_목록의_응원하기_버튼마다_위조_방지_값이_있어_실제로_보내진다()
+    {
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            foreach (var who in new[] { "minsu", "gildong" })
+                raw.ReadingChapterReads.Add(new ReadingChapterRead { UserName = U(who), RoundNo = 1, BookId = 1, Chapter = 1, ReadAt = new DateTime(2027, 1, 4, 1, 0, 0, DateTimeKind.Utc) });
+            raw.SaveChanges();
+        }
+        var g = await LoggedIn("gildong");
+        var page = await g.GetStringAsync("/x-kids/reading/participants");
+        var forms = Regex.Matches(page, "<form[^>]*cb-cheer-f[^>]*>(.*?)</form>", RegexOptions.Singleline);
+        Assert.NotEmpty(forms);
+        Assert.All(forms, f => Assert.Contains("__RequestVerificationToken", f.Groups[1].Value));   // 2026-12-04 게시 뒤 400: 버튼 폼에 값이 없었다
+
+        // 그 폼 그대로(다른 폼의 값을 빌리지 않고) 보내면 쓰기 창이 열린다
+        var f0 = forms[0].Groups[1].Value;
+        var fields = Regex.Matches(f0, "name=\"([^\"]+)\"[^>]*value=\"([^\"]*)\"").ToDictionary(m => m.Groups[1].Value, m => System.Net.WebUtility.HtmlDecode(m.Groups[2].Value));
+        var r = await g.PostAsync("/x-kids/cheer", new FormUrlEncodedContent(fields));
+        Assert.Equal(System.Net.HttpStatusCode.OK, r.StatusCode);
+        Assert.Contains("응원 보내기", await r.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task R389_친구팀은_다른_부서_사람을_초대할_수_없다()
     {
         Assert.Equal(FamilyError.None, await As("gildong").Join.CreateAsync("길동친구", FamilyRelation.Student, friend: true));

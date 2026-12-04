@@ -63,7 +63,7 @@
                     @if (ch is not null && !p.Me && p.UserName is not null)
                 {
                     var did = ch.Today.Contains(p.UserName);
-                    <form method="post" action="/@ch.Slug/cheer" class="cb-cheer-f">
+                    <form method="post" asp-page="/Cheer" asp-route-slug="@ch.Slug" class="cb-cheer-f">
                         <input type="hidden" name="target" value="@p.UserName" /><input type="hidden" name="topic" value="@ch.Topic" /><input type="hidden" name="scope" value="dept" /><input type="hidden" name="back" value="@Context.Request.Path" />
                         <button type="submit" class="cb-cheer@(did ? " sent" : "")" disabled="@did">@(did ? "응원함 ✓" : "응원하기")</button>
                     </form>
@@ -97,7 +97,7 @@
                 @if (ch is not null && !p.Me && p.UserName is not null)
                 {
                     var did = ch.Today.Contains(p.UserName);
-                    <form method="post" action="/@ch.Slug/cheer" class="cb-cheer-f">
+                    <form method="post" asp-page="/Cheer" asp-route-slug="@ch.Slug" class="cb-cheer-f">
                         <input type="hidden" name="target" value="@p.UserName" /><input type="hidden" name="topic" value="@ch.Topic" /><input type="hidden" name="scope" value="dept" /><input type="hidden" name="back" value="@Context.Request.Path" />
                         <button type="submit" class="cb-cheer@(did ? " sent" : "")" disabled="@did">@(did ? "응원함 ✓" : "응원하기")</button>
                     </form>
