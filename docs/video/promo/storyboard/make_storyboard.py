@@ -42,6 +42,24 @@ def row(x,y,w,l,r='',rc='#1f8f6b',h=18,fill='#fff'):
     return s
 def S(n, inner): return f'<svg viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard,sans-serif">{BG.format(n=n)}{STARS}{inner}</svg>'
 
+
+# ---- 사용자 제공 캐릭터 그림 사용(2026-12-04) ----
+import os as _os
+AV_IDS = {'할아버지':'av0','할머니':'av1','아빠':'av2','엄마':'av3','나':'av4','동생':'av5','친구':'av6','청소년':'av7','청년':'av8','어린이':'av9','영아':'av10'}
+_MAP = {'#3b82c4':'아빠','#e86a8a':'엄마','#f2a03d':'청년','#8b6fd6':'할머니','#2fbf8f':'어린이'}
+def avimg(name, cx, cy, r, rot=0):
+    k = 2*r/180
+    t = f'translate({cx-r:.1f},{cy-r:.1f})' + (f' rotate({rot} {r:.1f} {r:.1f})' if rot else '') + f' scale({k:.4f})'
+    return f'<use href="#{AV_IDS[name]}" transform="{t}"/>'
+def person(cx, cy, s=1.0, shirt='#2fbf8f', skin=None, hair=None, eyes='open', kind='adult', extra='', who=None):
+    name = who or _MAP.get(shirt, '어린이')
+    r = 32*s*(0.9 if kind=='kid' else 1.0); cyc = cy - r*0.95
+    o = f'<ellipse cx="{cx}" cy="{cyc+r+3:.1f}" rx="{r*0.8:.1f}" ry="{r*0.14:.1f}" fill="#000" opacity=".3"/>'
+    if eyes == 'wide':
+        o += f'<circle cx="{cx}" cy="{cyc:.1f}" r="{r+7:.1f}" fill="none" stroke="#ffd95a" stroke-width="4"/>' + ''.join(f'<line x1="{cx+(r+9)*__import__("math").cos(a):.1f}" y1="{cyc+(r+9)*__import__("math").sin(a):.1f}" x2="{cx+(r+19)*__import__("math").cos(a):.1f}" y2="{cyc+(r+19)*__import__("math").sin(a):.1f}" stroke="#ffd95a" stroke-width="3.5" stroke-linecap="round"/>' for a in (-2.2,-1.57,-0.94))
+    o += avimg(name, cx, cyc, r, -9 if eyes=='closed' else 0)
+    return o + extra
+
 family = lambda y=205, eyes='closed': (
     person(120,y,1.05,'#8b6fd6',SKIN[1],'#e8e8e8',eyes,'grand')+person(190,y,1,'#e86a8a',SKIN[0],'#2b1d15','open')+
     person(255,y,1.05,'#3b82c4',SKIN[2],'#2b1d15',eyes,'adult')+person(325,y,0.95,'#f2a03d',SKIN[3],'#1c1c1c','open')+person(385,y,1,'#2fbf8f',SKIN[4],'#4a2f1f','open','kid'))
@@ -54,7 +72,7 @@ def nid(): n[0]+=1; return n[0]
 
 # 1 오프닝
 add('0:00','0:20','오프닝 · 졸고 있는 가족','일요일 오후의 고요함',
- [('추상',S(nid(),family()+txt(240,60,'일요일에 들은 말씀,',18,'#fff')+txt(240,86,'월요일 아침에도 기억할까요?',18,'#6ee7b7')+txt(215,142,'쿨…',13,'#bff5dd',500)+txt(300,150,'쿨…',13,'#bff5dd',500)))],
+ [('추상',S(nid(),family()+txt(240,60,'일요일에 들은 말씀,',18,'#fff')+txt(240,86,'월요일 아침에도 기억할까요?',18,'#6ee7b7')+txt(215,116,'쿨…',13,'#bff5dd',500)+txt(300,124,'쿨…',13,'#bff5dd',500)))],
  '가족이 졸고 있고 「쿨…」 글자가 천천히 떠올랐다 사라진다. 화면 위쪽 문장이 한 글자씩 켜진다.',
  '일요일에 들은 말씀, 월요일 아침에도 기억하고 계신가요? 어른도 아이도, 말씀은 금방 졸음 속으로 흘러가곤 해요.','캐릭터(졸다 눈 뜨는 아빠)를 처음 소개')
 # 2 왜

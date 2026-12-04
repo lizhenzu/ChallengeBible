@@ -52,7 +52,7 @@ def mk(panels, effect, narr, note=''): return dict(panels=panels, effect=effect,
 # 0. 오프닝 훅
 HOOK = mk([
  ('추상 · 0~3초 미리보기', S_(nid(), '<rect width="480" height="270" fill="#050f0c"/>'+phone(185,24,110,222,'<rect x="196" y="60" width="88" height="40" rx="8" fill="#fff4cf" stroke="#e0b94a"/>'+txt(240,76,'성경통독 응원',7.5,'#8a6a12',700)+txt(240,92,'오늘도 한 장, 같이!',8,'#222',700))+star(95,60,10)+star(390,80,12)+star(70,170,7)+star(410,190,8)+txt(240,258,'응원이 도착했습니다.',15,'#ffd95a'))),
- ('추상 · 3~5초 되감기', S_(nid(), person(240,200,1.8,'#3b82c4',SKIN[2],'#2b1d15','wide')+txt(240,52,'무슨 일이 있었던 걸까요?',17,'#fff')+txt(240,78,'처음부터 이야기해 볼게요.',13,'#6ee7b7',600)+'<path d="M60 130 l-18 10 l18 10 z M100 130 l-18 10 l18 10 z" fill="#bff5dd" opacity=".8"/>'+'<path d="M420 130 l18 10 l-18 10 z" fill="none"/>'))],
+ ('추상 · 3~5초 되감기', S_(nid(), person(240,200,1.8,'#3b82c4',SKIN[2],'#2b1d15','wide')+txt(240,34,'무슨 일이 있었던 걸까요?',16,'#fff')+txt(240,58,'처음부터 이야기해 볼게요.',12,'#6ee7b7',600)+'<path d="M60 130 l-18 10 l18 10 z M100 130 l-18 10 l18 10 z" fill="#bff5dd" opacity=".8"/>'+'<path d="M420 130 l18 10 l-18 10 z" fill="none"/>'))],
  '검은 화면에서 폰이 「띠링」 울린다 → 졸던 아빠가 눈을 번쩍 뜨고 별이 터진다(3초). 곧바로 화면이 거꾸로 감기며(되감기 효과, 소리도 거꾸로) 「무슨 일이 있었던 걸까요? 처음부터 이야기해 볼게요.」가 켜지고 P1로 이어진다.',
  '응원이 도착했습니다. … 무슨 일이 있었던 걸까요? 처음부터 이야기해 볼게요.',
  '궁금증 + 대표 문구 예고편 · 이 장면은 절정(새 컷 F)에서 같은 모습으로 회수된다 · 첫 5초가 승부처')
@@ -101,8 +101,9 @@ RIP = mk([('추상 · 별이 번진다', S_(nid(), ''.join(f'<circle cx="240" cy
  '가운데 별에서 동그라미가 퍼지듯 가족 → 친구 → 부서 순으로 불이 켜진다. 불이 켜진 점들 사이로 작은 별이 오간다.',
  '응원은 한 번으로 끝나지 않아요. 한 사람에게 간 응원이 그 사람의 가족에게, 친구에게, 우리 모임 전체로 번져 가요.',
  '숫자 · 점수 없이 그림으로만 · 답장 응원 컷 바로 뒤')
-PAR = mk([('추상 · 세대 행진', S_(nid(), ''.join(person(30+i*52,200,0.78,c,SKIN[i%5],'#3a2a20','open','kid' if i<4 else 'adult')+txt(30+i*52,222,n,8.5,'#bff5dd',700) for i,(n,c) in enumerate([('영아부','#fbbf24'),('유아부','#f472b6'),('유치부','#fb7185'),('유년부','#ef4444'),('초등부','#8b5cf6'),('중등부','#6366f1'),('고등부','#3b82f6'),('청년부','#ec4899'),('장년부','#22c55e')]))+txt(240,70,'영아부부터 장년부까지',17)+txt(240,98,'누구나, 함께',20,'#ffd95a',800)))],
- '부서별 일러스트가 왼쪽에서 한 명씩 걸어 들어와 한 줄로 선다(귀엽게). 마지막에 「누구나, 함께」가 켜진다. 엔딩 포스터 G와 같은 얼굴이라 뒤에서 자연스럽게 이어진다.',
+avimg=ns['avimg']
+PAR = mk([('추상 · 세대 행진', S_(nid(), ''.join(avimg(n, 40+i*50, 190, 22 if n in ('영아',) else 24) + txt(40+i*50, 232, lab, 8.5, '#bff5dd', 700) for i,(n,lab) in enumerate([('영아','영아부'),('어린이','유아부'),('동생','유치부'),('어린이','유년부'),('동생','초등부'),('청소년','중등부'),('나','고등부'),('청년','청년부'),('아빠','장년부')]))+txt(240,70,'영아부부터 장년부까지',17)+txt(240,98,'누구나, 함께',20,'#ffd95a',800)))],
+ '부서별 인물이 왼쪽에서 한 명씩 걸어 들어와 한 줄로 선다(귀엽게). 마지막에 「누구나, 함께」가 켜진다. 엔딩 포스터 G와 같은 부서 구성이라 뒤에서 자연스럽게 이어진다.',
  '영아부부터 장년부까지, 누구나 함께할 수 있어요. 아이도, 청년도, 어른도, 우리 모임 모두가요.',
  '모든 교인 대상 · 엔딩 포스터 G와 겹치는 느낌이라 길이를 줄여야 하면 가장 먼저 압축할 컷')
 SOUND = ('<div class="card"><div class="tt">소리 지도 · 「띠링」 모티프</div><table class="sum">'
@@ -115,6 +116,13 @@ SOUND = ('<div class="card"><div class="tt">소리 지도 · 「띠링」 모티
  '<tr><td><b>음악 규칙</b></td><td>음성 − 18 dB 안팎, 음성을 덮지 않는다. 음악 파일은 사용자가 주면 합성</td></tr></table></div>')
 
 out = []
+import base64 as _b64, io as _io
+from PIL import Image as _Im
+def _uri(fn, w):
+    im=_Im.open(os.path.join(HERE,'chars',fn)).convert('RGBA'); im=im.resize((w,w),_Im.LANCZOS); b=_io.BytesIO(); im.save(b,'PNG',optimize=True); return 'data:image/png;base64,'+_b64.b64encode(b.getvalue()).decode()
+AVDEFS = '<svg width="0" height="0" style="position:absolute"><defs>' + ''.join(f'<image id="{i}" width="180" height="180" href="{_uri(n+".png",180)}"/>' for n,i in ns['AV_IDS'].items()) + '</defs></svg>'
+_sheet=_Im.open(os.path.join(HERE,'chars','원본_캐릭터시트.png')).convert('RGB'); _sheet=_sheet.resize((900,int(900*_sheet.height/_sheet.width))); _bb=_io.BytesIO(); _sheet.save(_bb,'JPEG',quality=78)
+SHEET = '<div class="card"><div class="tt">캐릭터 시트 (사용자 제공 그림 사용)</div><img src="data:image/jpeg;base64,'+_b64.b64encode(_bb.getvalue()).decode()+'" style="width:100%;border-radius:10px;margin-top:8px"><div class="note">할아버지 · 할머니 · 아빠 · 엄마 · 나 · 동생 · 친구 · 청소년 · 청년 · 어린이 · 영아(열한 명). 새 컷은 이 그림을 그대로 씁니다. 주의: 현재는 모두 웃는 표정뿐이라, 졸음 · 번쩍 컷은 웃는 얼굴에 효과(기울임 · 노란 테두리 · 별)를 얹은 <b>자리표시</b>입니다. 졸음 · 번쩍 표정 그림이 오면 교체합니다.</div></div>'
 CSS = CSS0 + '''
 .top{max-width:920px}.sec{max-width:920px;margin:26px 0 10px;padding:10px 14px;border-radius:10px;background:#12392d;border-left:6px solid #34d399}.st{font-size:17px;font-weight:800}.ss{font-size:12px;color:#9fd5c1;margin-top:3px}
 .row{max-width:920px;background:#10241d;border-radius:12px;padding:12px;margin:0 0 12px;border-left:6px solid #4b5f57}
@@ -126,7 +134,7 @@ figure{margin:0}figure img{width:100%;border-radius:8px;display:block}figcaption
 .edit{margin-top:8px;font-size:13px;line-height:1.6;padding:8px 10px;border-radius:8px;background:#0f2038;border:2px solid #60a5fa}.edit s{color:#8fa3b8}.small{font-size:11px;color:#8fa3b8;margin-top:2px}
 .sum td{padding:3px 10px 3px 0;font-size:13px;vertical-align:top}
 '''
-out.append('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>어른용 홍보영상 초안(기존 뼈대 + 함께하는 힘)</title><style>'+CSS+'</style></head><body>')
+out.append('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>어른용 홍보영상 초안(기존 뼈대 + 함께하는 힘)</title><style>'+CSS+'</style></head><body>'+AVDEFS)
 out.append('<div class="top"><h1>어른용 홍보영상 · 초안 (기존 뼈대 100% 유지 + 새 컷 삽입)</h1><div class="sub">기존 학부모용 2차 개선본(컷은 실제 캡처)에 협업 · 소통 · 응원을 얹은 초안입니다. 2026-12-04</div>')
 out.append('<div class="legend"><span class="lg" style="background:#2a3a34">회색 띠</span>기존 그대로 &nbsp; <span class="lg" style="background:#1d3a66">파란 띠</span>글만 다듬음(그림 구조 그대로) &nbsp; <span class="lg" style="background:#34d399;color:#04241a">초록 빛 띠</span>새로 넣는 컷 &nbsp; <span class="lg lg1">초록 실선</span>추상 &nbsp; <span class="lg lg2">주황 점선</span>구체(실화면 자리표시, 촬영 뒤 교체)</div>')
 out.append('<div class="card"><div class="tt">한눈에</div><table class="sum">'
@@ -136,6 +144,7 @@ out.append('<div class="card"><div class="tt">한눈에</div><table class="sum">
  '<tr><td><b>글만 다듬음</b></td><td>P1 · P3 · S9 · S10 (아이 · 부모 중심 → 가족 · 모임)</td></tr>'
  '<tr><td><b>길이</b></td><td>기존 화면 83초 + 새 컷 약 200초 → 나레이션 포함 약 5분 20초. 줄일 곳 우선순위: 세대 행진 → 파문</td></tr>'
  '<tr><td><b>대표 문구</b></td><td>한 줄: 멈춘 자리, 응원이 도착했습니다. 다시 한 걸음.</td></tr></table></div></div>')
+out.append(SHEET)
 out.append(SOUND)
 out.append(sec('0막 · 오프닝 훅','궁금증 먼저 · 되감기'))
 out.append(new_row(HOOK, '새 컷 0 · 오프닝 훅 — 응원이 도착했습니다(미리보기) → 되감기'))
