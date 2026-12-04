@@ -27,28 +27,12 @@
             <p class="err" role="alert">@Model.Error</p>
         }
         <button type="submit" class="btn p">로그인</button>
+        @* 2026-12-04 사용자: 시험 기간 임시 — 출시 때 이 한 줄만 지운다(데모 · 부서 대표 · 시나리오 로그인은 테스트 로그인 페이지에) *@
+        <a class="btn tst" href="/account/test-login">🧪 로그인(테스트)</a>
         <a class="btn s" href="/account/signup">회원가입</a>
     </form>
     @* 2026-11-20 사용자: 플랫폼 관리자 로그인(비밀번호만, AdminLogin) 바로 가기 *@
     <a class="suf-quiet" href="/account/admin-login">플랫폼 관리자로 로그인</a>
-    @* 2026-11-28 사용자: 영상 촬영용 임시 데모 로그인 버튼 2개(ADR 0143) — 데모 로그인이 켜져 있고 기한 안일 때만 보인다. 끝나면 이 블록을 지운다 *@
-    @if (Model.DemoUserLink is { } demoUser && Model.DemoAdminLink is { } demoAdmin)
-    {
-        <div class="suf-tmp login-demo">
-            <div class="suf-tmp-h"><b>TEMP</b><span>영상 촬영용 · 출시 전 삭제</span></div>
-            <p class="suf-tmp-n">누르면 데모 계정으로 바로 로그인돼요.</p>
-            <div class="suf-tmp-b">
-                <a href="@demoUser" rel="nofollow">데모 학생</a>
-                <a href="@demoAdmin" rel="nofollow">데모 관리자</a>
-            </div>
-            <div class="suf-tdiv"></div>
-            <partial name="_DeptLogins" />
-        </div>
-    }
-    else
-    {
-        <partial name="_DeptLogins" />
-    }
-    @* 2026-11-24 사용자: 부서 관리자 · 부서 대표 학생 로그인은 첫 화면 맨 아래에서 여기 [플랫폼 관리자 로그인] 아래로 옮김(R-364 · R-367) *@
+    @* 2026-12-04 사용자: TEMP 카드(데모 로그인 · 관리자 · 부서 대표 학생 로그인)는 테스트 로그인 페이지로 옮김 — 이 화면은 정식 기능만 *@
     <div class="foot"><div>비밀번호를 잊었으면 부서 선생님께 말해 주세요.</div></div>
 </div></main>

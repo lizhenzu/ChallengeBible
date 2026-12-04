@@ -102,6 +102,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, int? tenantId)
     public DbSet<TeamAwardArchive> TeamAwardArchives => Set<TeamAwardArchive>();
     public DbSet<GiftYearClose> GiftYearCloses => Set<GiftYearClose>();
     public DbSet<QuizAiPrompt> QuizAiPrompts => Set<QuizAiPrompt>();
+    public DbSet<TestScenario> TestScenarios => Set<TestScenario>();   // 시험 시나리오(테스트 로그인 페이지)
 
     protected override void OnModelCreating(ModelBuilder b)
     {

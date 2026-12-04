@@ -169,6 +169,8 @@ builder.Services.AddRazorPages(o =>
     o.Conventions.AllowAnonymousToPage("/Index");
     o.Conventions.AllowAnonymousToPage("/Account/Login");
     o.Conventions.AllowAnonymousToPage("/Account/AdminLogin");
+    o.Conventions.AllowAnonymousToPage("/Account/TestLogin");   // 테스트 로그인(2026-12-04, 시험 기간 임시) — 시나리오 버튼은 TestTools:Enabled · 가짜 계정만
+    o.Conventions.AllowAnonymousToPage("/TestTools/Login");   // 옛 상황별 로그인 주소 → 테스트 로그인으로
     o.Conventions.AllowAnonymousToPage("/Account/DeptLogin");   // 부서 관리자 로그인(R-364)
     o.Conventions.AllowAnonymousToPage("/Account/StudentLogin");   // 부서 대표 학생 로그인(R-367)
     o.Conventions.AllowAnonymousToPage("/Account/Signup");

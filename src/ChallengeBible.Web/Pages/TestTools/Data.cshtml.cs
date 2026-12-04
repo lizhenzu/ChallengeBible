@@ -22,7 +22,7 @@ public class DataModel(TestToolsService tools) : PageModel, ITitled
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         if (!await AllowedAsync(ct)) return NotFound();
-        FakeAccounts = (await tools.LoginsAsync(User.UserName()!, ct)).FakeAccounts;
+        FakeAccounts = await tools.FakeCountAsync(ct);
         return Page();
     }
 
@@ -34,7 +34,7 @@ public class DataModel(TestToolsService tools) : PageModel, ITitled
             Error = $"실행하려면 확인 칸에 {TestToolsService.ConfirmWord} 를 써야 해요.";
         else
             Result = await tools.RunAsync(me, commit: true, ct);
-        FakeAccounts = (await tools.LoginsAsync(me, ct)).FakeAccounts;
+        FakeAccounts = await tools.FakeCountAsync(ct);
         return Page();
     }
 }

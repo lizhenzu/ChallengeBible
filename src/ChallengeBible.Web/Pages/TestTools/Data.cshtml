@@ -21,7 +21,7 @@
             <label class="tt-confirm"><span>확인 글자</span><input class="in" name="confirm" autocomplete="off" placeholder="@TestToolsService.ConfirmWord" aria-label="실행 확인 글자 @TestToolsService.ConfirmWord" /></label>
             <button class="btn p" type="submit">넣기</button>
         </form>
-        <p class="tt-note">지울 때는 플랫폼 ☰ › 도구 › <a href="/platform/reset">완전 초기화</a> · 넣은 뒤 들어가 보기는 <a href="/test-tools/login">상황별 로그인</a></p>
+        <p class="tt-note">지울 때는 플랫폼 ☰ › 도구 › <a href="/platform/reset">완전 초기화</a> · 넣은 뒤 들어가 보기는 <a href="/account/test-login">테스트 로그인</a></p>
         @if (Model.Error is not null) { <p class="err" role="alert">@Model.Error</p> }
         @if (Model.Result is { } r)
         {

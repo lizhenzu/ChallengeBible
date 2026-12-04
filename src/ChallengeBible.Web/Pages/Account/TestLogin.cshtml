@@ -1,0 +1,71 @@
+@page "/account/test-login"
+@model ChallengeBible.Web.Pages.Account.TestLoginModel
+@* 테스트 로그인(2026-12-04 사용자, 확정 시안 docs/design/시안/테스트로그인-시안.png): ③ 시나리오(app.TestScenario) · ④ 데모 로그인 · 관리자 · 부서 대표 학생. 시험 기간 임시 화면. *@
+<partial name="_SufTop" />
+<link rel="stylesheet" href="~/css/test-login.css" asp-append-version="true" />
+<main class="page gut w760 suf tl"><div class="wrap">
+    <div class="tl-hd"><a href="/account/login" aria-label="로그인으로">‹</a><h1>테스트 로그인</h1><span class="tl-tag">시험 중에만</span></div>
+    <p class="tl-lead">가짜 계정은 비밀번호 없이, 🔒 관리자 계정은 비밀번호를 물어요. 시나리오는 시나리오 표에서 읽어요.</p>
+
+    @if (Model.ScenariosOn)
+    {
+        <section class="tl-sec" aria-label="시나리오">
+            <h2>시나리오</h2>
+            @if (Model.Depts.Count == 0)
+            {
+                <p class="tl-empty">시나리오 계정이 없어요. 플랫폼 › 도구 › 가짜 데이터 넣기를 먼저 해 주세요.</p>
+            }
+            else
+            {
+                <nav class="tl-chips" aria-label="부서">
+                    @foreach (var d in Model.Depts)
+                    {
+                        <a class="tl-chip@(d == Model.Dept ? " on" : "")" href="/account/test-login?t=@d.TenantId" aria-current="@(d == Model.Dept ? "page" : null)">@MessageService.ShortDept(d.Name, false)</a>
+                    }
+                </nav>
+                <p class="tl-focus">@MessageService.ShortDept(Model.Dept!.Name, false) · @Model.Dept.Topic</p>
+                <div class="tl-list">
+                    @foreach (var s in Model.Dept.Items)
+                    {
+                        var line = string.Join(" → ", new[] { s.Who ?? s.Name, s.Screen, s.CheckText }.Where(x => !string.IsNullOrWhiteSpace(x)));
+                        @if (s.Fake || Model.CanSwitch)
+                        {
+                            <form method="post" asp-page="/Account/TestLogin">
+                                <input type="hidden" name="id" value="@s.Id" />
+                                <button type="submit" class="tl-btn">
+                                    <b>@s.No · @s.Title</b>
+                                    <span>@line</span>
+                                    <small>@s.Name · @s.UserName@(s.Fake ? "" : " · 🔒")</small>
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="tl-btn" href="/account/dept-login/@s.Slug">
+                                <b>@s.No · @s.Title</b>
+                                <span>@line</span>
+                                <small>@s.Name · @s.UserName · 🔒 비밀번호 물음</small>
+                            </a>
+                        }
+                    }
+                </div>
+            }
+        </section>
+    }
+
+    @if (Model.DemoUserLink is { } demoUser && Model.DemoAdminLink is { } demoAdmin)
+    {
+        <section class="tl-sec" aria-label="데모 로그인">
+            <h2>데모 로그인</h2>
+            <div class="tl-two">
+                <a href="@demoUser" rel="nofollow">데모 학생</a>
+                <a href="@demoAdmin" rel="nofollow">데모 관리자</a>
+            </div>
+        </section>
+    }
+
+    <section class="tl-sec" aria-label="관리자 · 부서 대표 학생">
+        <h2>관리자 · 부서 대표 학생</h2>
+        <partial name="_DeptLogins" />
+    </section>
+</div></main>
