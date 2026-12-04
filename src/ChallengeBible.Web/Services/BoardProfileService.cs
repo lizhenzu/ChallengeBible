@@ -41,13 +41,20 @@ public sealed class BoardProfileService(ClassService classes)
 }
 
 /// <summary>참여자 현황 한 사람(필사 · 통독 공통). OtDone · NtDone = 구약 · 신약에서 필사 · 통독한 장 수.</summary>
-public sealed record BoardEntry(string Name, string Kind, string Meta, int OtDone, int NtDone, DateOnly LastOn, int Streak, bool Me)
+public sealed record BoardEntry(string Name, string Kind, string Meta, int OtDone, int NtDone, DateOnly LastOn, int Streak, bool Me, string? UserName = null)
 {
     public int Done => OtDone + NtDone;
 }
 
 /// <summary>참여자 현황 화면 부품(_ParticipantBoard)에 넘기는 값: 사람들 · 진도율 분모(장 수) · 오늘 · 프로그램별 문구와 주소.</summary>
-public sealed record BoardView(IReadOnlyList<BoardEntry> Rows, int OtTotal, int NtTotal, DateOnly Today, BoardTexts Texts, string HomeUrl, string AppHomeUrl);
+public sealed record BoardView(IReadOnlyList<BoardEntry> Rows, int OtTotal, int NtTotal, DateOnly Today, BoardTexts Texts, string HomeUrl, string AppHomeUrl)
+{
+    /// <summary>이름 옆 [응원하기](ADR 0154, R-383): 도전(CheerTopics) · 부서 주소 · 오늘 이미 응원한 사람. 비면 버튼이 없다.</summary>
+    public CheerLink? Cheer { get; init; }
+}
+
+/// <summary>참여자 목록의 응원 버튼 정보. Today = 오늘 이미 응원을 보낸 계정 이름들(「응원함 ✓」).</summary>
+public sealed record CheerLink(string Topic, string Slug, IReadOnlySet<string> Today);
 
 /// <summary>프로그램(필사 · 통독)마다 다른 문구.</summary>
 public sealed record BoardTexts(string RecentHint, string OnlyHint, string TodayLabel, string StartSub, string RecentSort, string ListLabel, string Foot, string HomeLabel, string Empty);

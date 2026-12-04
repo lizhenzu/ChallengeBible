@@ -91,3 +91,12 @@
 .cb-foot { margin-top: 24px; font-size: 13px; line-height: 1.6; color: var(--rh-dim); text-align: center; }
 .cb-btm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 480px; margin: 16px auto 0; padding-top: 16px; border-top: 1px solid var(--rh-line); }
 .cb-btm a { display: flex; align-items: center; justify-content: center; height: 44px; border: 1px solid var(--rh-card-bd); border-radius: var(--rh-r-btn); background: var(--rh-chip-bg); font-size: 14px; font-weight: 700; color: var(--rh-btn-tx); }
+
+/* 이름 옆 [응원하기](ADR 0154 시안 ①): 테두리 알약, 보낸 사람은 회색 「응원함 ✓」 */
+.cb-cheer-f{margin:6px 0 0}
+.cb-cheer{border:1.5px solid #0D7A68;background:#fff;color:#0D7A68;border-radius:99px;padding:5px 12px;min-height:36px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.cb-cheer.sent{border-color:#C9D6D2;color:#8A9893;background:#F4F7F6;cursor:default}
+.cb-cheer:focus-visible{outline:0;box-shadow:0 0 0 2px rgba(15,107,94,.25)}
+.pt-cheer-f{margin:6px 0 0;text-align:right}
+.pt-cheer{border:1.5px solid #0D7A68;background:#fff;color:#0D7A68;border-radius:99px;padding:5px 12px;min-height:36px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.pt-cheer.sent{border-color:#C9D6D2;color:#8A9893;background:#F4F7F6;cursor:default}

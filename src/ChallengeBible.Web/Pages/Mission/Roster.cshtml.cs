@@ -10,7 +10,7 @@ namespace ChallengeBible.Web.Pages.Mission;
 /// f = student · parent · teacher(구분, 기본 전체) · q = 이름 · 아이디 · s = score(점수순, 기본) · date(수행일자순) · name(이름순) · o = asc · desc.
 /// 같은 정렬 버튼을 다시 누르면 방향이 바뀐다. 점수가 같으면 이름 가나다순. 임시 부서 · 미션을 끈 부서는 404.
 /// </summary>
-public class RosterModel(RosterService roster, TenantContext tenant) : PageModel, ITitled
+public class RosterModel(RosterService roster, TenantContext tenant, CheerService cheer) : PageModel, ITitled
 {
     public string Title => "참여자";
     public TenantContext Tenant => tenant;
@@ -22,6 +22,8 @@ public class RosterModel(RosterService roster, TenantContext tenant) : PageModel
     [BindProperty(SupportsGet = true, Name = "o")] public string? Order { get; set; }
 
     public ParticipantBoard Data { get; private set; } = null!;
+    /// <summary>오늘 내가 응원을 보낸 사람들(R-385, 「응원함 ✓」).</summary>
+    public IReadOnlySet<string> CheeredToday { get; private set; } = new HashSet<string>();
     /// <summary>구분 버튼의 숫자 — 구분 · 찾기로 거르기 전 전체.</summary>
     public IReadOnlyList<ParticipantRow> All => Data.People;
     /// <summary>구분 · 찾기로 거르고 정렬한 사람.</summary>
@@ -35,6 +37,7 @@ public class RosterModel(RosterService roster, TenantContext tenant) : PageModel
     {
         if (tenant.IsLobby || !tenant.Current.MissionEnabled) return NotFound();
         Data = await roster.ParticipantsAsync(ct);
+        CheeredToday = await cheer.SentTodayAsync(ct);
         var q = Q?.Trim();
         var ko = StringComparer.Create(new System.Globalization.CultureInfo("ko-KR"), false);
         var list = Data.People.Where(p => KindOf(Kind) is not { } k || p.Kind == k)

@@ -23,6 +23,7 @@
     ];
     string[] roles = ["전체", "학생", "교사", "학부모"];
     int RoleN(string r) => r == "전체" ? rows.Count : rows.Count(x => x.Kind == r);
+    var ch = Model.Cheer;   // 이름 옆 [응원하기](ADR 0154 R-383): 이 부서 사람만, 나는 없음, 오늘 보냈으면 「응원함 ✓」
 }
 <main class="cb" data-cb data-hint-recent="@tx.RecentHint" data-empty="@tx.Empty">
     <p class="cb-hint"><span data-cb-hint>진도율이 높은 순서예요.</span> @tx.OnlyHint</p>
@@ -59,6 +60,14 @@
                     <div class="cb-top"><span class="cb-rank">@(i + 1)위</span><span class="cb-role @BoardFmt.RoleClass(p.Kind)">@p.Kind</span></div>
                     <div class="cb-nm"><span>@p.Name</span>@if (p.Me) { <span class="cb-mine">나</span> }</div>
                     <div class="cb-meta">@p.Meta</div>
+                    @if (ch is not null && !p.Me && p.UserName is not null)
+                {
+                    var did = ch.Today.Contains(p.UserName);
+                    <form method="post" action="/@ch.Slug/cheer" class="cb-cheer-f">
+                        <input type="hidden" name="target" value="@p.UserName" /><input type="hidden" name="topic" value="@ch.Topic" /><input type="hidden" name="scope" value="dept" /><input type="hidden" name="back" value="@Context.Request.Path" />
+                        <button type="submit" class="cb-cheer@(did ? " sent" : "")" disabled="@did">@(did ? "응원함 ✓" : "응원하기")</button>
+                    </form>
+                }
                 </div>
                 <div class="cb-rec">
                     <div class="cb-lbl">전체 진도율</div>
@@ -85,6 +94,14 @@
                 <span class="cb-av">@(p.Name.Length > 2 ? p.Name[^2..] : p.Name)</span>
                 <div class="cb-nm"><span>@p.Name</span>@if (p.Me) { <span class="cb-mine">나</span> }</div>
                 <div class="cb-meta">@p.Meta</div>
+                @if (ch is not null && !p.Me && p.UserName is not null)
+                {
+                    var did = ch.Today.Contains(p.UserName);
+                    <form method="post" action="/@ch.Slug/cheer" class="cb-cheer-f">
+                        <input type="hidden" name="target" value="@p.UserName" /><input type="hidden" name="topic" value="@ch.Topic" /><input type="hidden" name="scope" value="dept" /><input type="hidden" name="back" value="@Context.Request.Path" />
+                        <button type="submit" class="cb-cheer@(did ? " sent" : "")" disabled="@did">@(did ? "응원함 ✓" : "응원하기")</button>
+                    </form>
+                }
                 <div class="cb-lbl">전체 진도율</div>
                 <div class="cb-tot">@All(p).ToString("0.0", inv)%</div>
                 <div class="cb-gp">

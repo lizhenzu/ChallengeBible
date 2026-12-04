@@ -61,8 +61,9 @@ IF NOT EXISTS (
 )
 BEGIN
     UPDATE [app].[Tenant] SET [SortOrder] = CASE
-        WHEN [Name] LIKE N'%영아부%' THEN 1 WHEN [Name] LIKE N'%유치부%' THEN 2
-        WHEN [Name] LIKE N'%유년부%' THEN 3 WHEN [Name] LIKE N'%초등부%' THEN 4 ELSE 999 END;
+        WHEN [Name] LIKE N'%영아부%' THEN 1 WHEN [Name] LIKE N'%유아부%' THEN 2 WHEN [Name] LIKE N'%유치부%' THEN 3
+        WHEN [Name] LIKE N'%유년부%' THEN 4 WHEN [Name] LIKE N'%초등부%' THEN 5 WHEN [Name] LIKE N'%중등부%' THEN 6
+        WHEN [Name] LIKE N'%고등부%' THEN 7 WHEN [Name] LIKE N'%청년부%' THEN 8 WHEN [Name] LIKE N'%장년부%' THEN 9 ELSE 999 END;
 END;
 
 IF NOT EXISTS (

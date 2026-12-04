@@ -91,7 +91,7 @@ public sealed class ReadingBoardService(IAppDb db, TenantContext tenant, Infrast
             var chapters = all.Where(r => r.RoundNo == roundNo).Select(r => (r.BookId, r.Chapter)).Distinct().ToList();
             var days = all.Select(r => Local(r.ReadAt)).ToHashSet();
             var (kind, meta) = profile[m.UserName];
-            rows.Add(new BoardEntry(m.Name, kind, meta, chapters.Count(c => c.BookId <= 39), chapters.Count(c => c.BookId >= 40), days.Max(), BoardStreak.Of(days, today), m.UserName == me));
+            rows.Add(new BoardEntry(m.Name, kind, meta, chapters.Count(c => c.BookId <= 39), chapters.Count(c => c.BookId >= 40), days.Max(), BoardStreak.Of(days, today), m.UserName == me, m.UserName));
         }
         return (true, rows.OrderByDescending(r => r.Done).ThenBy(r => r.Name).ToList(), today);
     }

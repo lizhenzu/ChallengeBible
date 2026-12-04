@@ -1,0 +1,36 @@
+@page "/{slug}/prayer365/participants"
+@model ChallengeBible.Web.Pages.Prayer365.ParticipantsModel
+@using ChallengeBible.Infrastructure.Data
+@* 365축복기도 참여자(ADR 0154, 확정 시안 ②): 한 번이라도 기도한 어른만 — 이름 · 역할 · 마지막 기도 · 연속일 · [응원하기](나는 없음, 오늘 보냈으면 「응원함 ✓」). *@
+<link rel="stylesheet" href="~/css/cheer.css" asp-append-version="true" />
+<main class="chr">
+    <header class="chr-hd"><a href="/@Model.Slug/prayer365" aria-label="돌아가기">‹</a><h1>365축복기도 참여자</h1></header>
+    <div class="chr-bd">
+        @if (Model.Rows.Count == 0)
+        {
+            <p class="chr-note">아직 기도한 사람이 없어요. 한 번이라도 기도하면 목록에 나타나요.</p>
+        }
+        else
+        {
+            <ul class="chp-list">
+                @foreach (var p in Model.Rows)
+                {
+                    var me = string.Equals(p.UserName, Model.Me, StringComparison.OrdinalIgnoreCase);
+                    <li class="chp-row">
+                        <span class="chp-av" aria-hidden="true">@(p.Name.Length > 1 ? p.Name[..1] : p.Name)</span>
+                        <div class="chp-nm"><b>@p.Name@if (me) { <span class="chr-chip">나</span> }</b><small>@p.Role · @ParticipantsModel.LastText(p.DaysAgo)@(p.Streak >= 2 ? $" · 연속 {p.Streak}일" : "")</small></div>
+                        @if (!me)
+                        {
+                            var did = Model.CheeredToday.Contains(p.UserName);
+                            <form method="post" action="/@Model.Slug/cheer">
+                                <input type="hidden" name="target" value="@p.UserName" /><input type="hidden" name="topic" value="prayer365" /><input type="hidden" name="scope" value="dept" /><input type="hidden" name="back" value="/@Model.Slug/prayer365/participants" />
+                                <button type="submit" class="chp-btn@(did ? " sent" : "")" disabled="@did">@(did ? "응원함 ✓" : "응원하기")</button>
+                            </form>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+        <p class="chr-note">365축복기도는 어른만 보는 화면이에요. 이 부서에서 한 번이라도 기도한 사람이 나와요.</p>
+    </div>
+</main>

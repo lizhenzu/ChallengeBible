@@ -41,13 +41,6 @@ public sealed class CheerService(FamilyTeamService teams, MessageService message
         return await SendCoreAsync(me, row.UserName, CheerTopics.Mission, body, null, ct);
     }
 
-    /// <summary>받은 응원에 답장 응원(쪽지함 대화에서, R-384). 응원을 보낸 사람에게만 — 하루 1번 제한은 같다.</summary>
-    public async Task<CheerResult> ReplyAsync(string? target, string? topic, string? body, long? replyTo, CancellationToken ct = default)
-    {
-        if (scope.UserName is not { } me || string.IsNullOrWhiteSpace(target)) return CheerResult.NotMember;
-        return await SendCoreAsync(me, target, topic, body, replyTo, ct);
-    }
-
     private async Task<CheerResult> SendCoreAsync(string me, string target, string? topic, string? body, long? replyTo, CancellationToken ct)
     {
         var (e, _) = await messages.SendCheerAsync(me, target, topic, string.IsNullOrWhiteSpace(body) ? CheerTopics.DefaultText(topic ?? CheerTopics.Mission) : body, replyTo, ct);

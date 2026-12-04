@@ -73,6 +73,14 @@
                         <span class="s@(p.TodayDone ? " on" : "")">@(p.TodayDone ? "오늘 완료" : "아직 안 함")</span>
                     </div>
                     <div class="pt-pts num">@p.Points.ToString("N0")점</div>
+                    @if (!p.Me)
+                    {
+                        var did = Model.CheeredToday.Contains(p.UserName);
+                        <form method="post" action="/@slug/cheer" class="pt-cheer-f">
+                            <input type="hidden" name="target" value="@p.UserName" /><input type="hidden" name="topic" value="mission" /><input type="hidden" name="scope" value="dept" /><input type="hidden" name="back" value="/@slug/roster" />
+                            <button type="submit" class="pt-cheer@(did ? " sent" : "")" disabled="@did">@(did ? "응원함 ✓" : "응원하기")</button>
+                        </form>
+                    }
                 </div>
             }
         </section>

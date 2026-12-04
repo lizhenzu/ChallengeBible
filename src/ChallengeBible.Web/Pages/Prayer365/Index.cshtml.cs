@@ -15,6 +15,8 @@ public class IndexModel(Prayer365Service prayers, TenantContext tenant) : PageMo
 {
     public string Title => "자녀를 위한 365축복기도";
     public string Slug => tenant.Current.Slug;
+    /// <summary>임시 부서에는 참여자 목록 · 응원이 없다(R-383).</summary>
+    public bool IsLobbyDept => tenant.IsLobby;
     public ChallengeBible.Infrastructure.Data.Prayer365 Item { get; private set; } = null!;
     public string MonthDay { get; private set; } = "";
     public DateOnly Today { get; private set; }

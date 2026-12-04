@@ -66,8 +66,9 @@ namespace ChallengeBible.Infrastructure.Migrations
 
             // 부서 순서 기본값(ADR 0154, R-390): 이름으로 채운다. 맞는 이름이 없으면 999(맨 뒤). 플랫폼 관리자가 고친다.
             migrationBuilder.Sql(@"UPDATE [app].[Tenant] SET [SortOrder] = CASE
-    WHEN [Name] LIKE N'%영아부%' THEN 1 WHEN [Name] LIKE N'%유치부%' THEN 2
-    WHEN [Name] LIKE N'%유년부%' THEN 3 WHEN [Name] LIKE N'%초등부%' THEN 4 ELSE 999 END;");
+    WHEN [Name] LIKE N'%영아부%' THEN 1 WHEN [Name] LIKE N'%유아부%' THEN 2 WHEN [Name] LIKE N'%유치부%' THEN 3
+    WHEN [Name] LIKE N'%유년부%' THEN 4 WHEN [Name] LIKE N'%초등부%' THEN 5 WHEN [Name] LIKE N'%중등부%' THEN 6
+    WHEN [Name] LIKE N'%고등부%' THEN 7 WHEN [Name] LIKE N'%청년부%' THEN 8 WHEN [Name] LIKE N'%장년부%' THEN 9 ELSE 999 END;");
 
             migrationBuilder.CreateIndex(
                 name: "UX_Message_Cheer",
