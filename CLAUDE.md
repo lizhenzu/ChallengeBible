@@ -28,6 +28,7 @@
 
 ## 확인 대기(빌드 · 시험 못 돌린 변경) — 다른 개발 때 같이 돌리고, 통과하면 이 줄을 지운다
 - 2026-12-03 「오늘 할 일에서 출석 종류 정리」(커밋 c415c93: `TodoService.cs` 의 `TodoKinds.Attendance` 삭제 · `TodoRules.cshtml` 설명 · 03 문서 R-312). 이 환경에 닷넷이 없어 **빌드와 `TodoTests` 시험을 아직 못 돌렸다**. 다음에 닷넷이 있는 환경에서 작업할 때 먼저 `dotnet build` · `dotnet test --filter Todo` 를 돌려 달라(실패하면 이 변경부터 본다). 남은 이야기: `DeptTodoStatus` 의 「출석 n/m반」은 뺄지 사용자와 정하는 중.
+- 2026-12-04 「선물 상품 순서를 최근 등록순으로」(`PersonalGiftService` · `TeamGiftService` · `BirthdayGiftService` 의 `ItemsAsync`, `GiftCatalogService.ListAsync`, `DeptGiftService.ListAsync`: `CreatedUtc` 내림차순 → `Id` 내림차순). 닷넷이 없어 **빌드와 `dotnet test --filter Gift` 를 못 돌렸다**. 닷넷이 있는 환경에서 먼저 돌려 달라(상품 순서를 묻는 시험이 있으면 실패할 수 있다). 게시 후 폰에서 화면 순서는 사용자가 확인함. 같은 날 일회성 SQL `tools/sql/gift-hide-common-except-kids*.sql`(유년부 외 부서에서 오늘 등록 공통 상품 2개만 보이게)은 실행 · 확인 끝남.
 
 ## 기술
 - ASP.NET Core (.NET 9), EF Core, SQL Server 2019 이상, PWA
