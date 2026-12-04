@@ -1,6 +1,6 @@
 @model ChallengeBible.Web.Pages.Mission.FamilyTeamModel
 @using ChallengeBible.Web.Services
-@* 팀보기(2026-11-27 사용자 민트 시안 TeamB): 내 팀 정보만 — 요약 · 선물 · 멤버별 기록 · 응원하기 · 우리 팀 선물함 · 다른 팀 보기 · 초대 · 관리. *@
+@* 팀보기(2026-11-27 사용자 민트 시안 TeamB): 내 팀 정보만 — 요약 · 선물 · 멤버별 기록(줄마다 응원하기, 확정 시안 ⑤) · 우리 팀 선물함 · 다른 팀 보기 · 초대 · 관리. *@
 @{
     var b = Model.Board!;
     var slug = Model.Slug;
@@ -30,7 +30,7 @@
     <div class="tv-pts"><span class="num">@b.Total.ToString("N0")</span><small>점@(b.NextStage is { } nx ? $" · 목표 {nx:N0}" : " · 모든 단계를 넘었어요")</small></div>
     @if (!b.Friend && b.Members.FirstOrDefault(m => m.Hero) is { } hm)
     {
-        <p class="tv-herol">시상은 주인공 <b>@hm.Name@(hm.Dept is { } hd ? $"({hd})" : "")</b>에게 · @(b.Members.Any(m => m.Dept is not null) ? "다른 부서 팀원 점수도" : "가족 점수가") 함께 모여요</p>
+        <p class="tv-herol">시상은 주인공 <b>@hm.Name@(hm.Dept is { } hd ? $"({hd})" : b.Members.Any(x => x.Dept is not null) ? $"({MessageService.ShortDept(Model.DeptName, false)})" : "")</b>에게 · @(b.Members.Any(m => m.Dept is not null) ? "다른 부서 팀원 점수도" : "가족 점수가") 함께 모여요</p>
     }
 </section>
 
@@ -79,60 +79,21 @@
                         </div>
                         <small>연속 @(m.Streak)일</small>
                     </div>
+                    @if (!m.Me)
+                    {
+                        var sent = Model.CheeredToday.Contains(m.UserName);
+                        <form method="post" asp-page="/Cheer" asp-route-slug="@slug" class="tv-cheer-f">
+                            <input type="hidden" name="target" value="@m.UserName" /><input type="hidden" name="topic" value="mission" /><input type="hidden" name="scope" value="team" /><input type="hidden" name="back" value="/@slug/family-team" />
+                            <button type="submit" class="tv-cheer@(sent ? " sent" : "")" disabled="@sent">@(sent ? "응원함 ✓" : "응원하기")</button>
+                        </form>
+                    }
                 </div>
             </div>
         }
     </div>
 </section>
 
-@if (todo.Count > 0)
-{
-    <section class="tv-card">
-        <div class="tv-h"><h2>응원하기</h2><span>팀원에게 한마디</span></div>
-        <div class="tv-list">
-            @foreach (var m in todo)
-            {
-                var sent = Model.CheeredToday.Contains(m.UserName);
-                <div class="tv-row">
-                    <div class="tv-ava" role="img" aria-label="@m.Name 프로필 사진">
-                        @if (m.HasPhoto) { <img src="/@slug/photo/@Uri.EscapeDataString(m.UserName)" alt="" loading="lazy" onerror="this.remove()" /> }
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4 22c0-4.6 3.6-7.5 8-7.5s8 2.9 8 7.5z"/></svg>
-                    </div>
-                    <div class="tv-m"><div class="n">@m.Name@if (m.Dept is { } dept) { <span class="tv-dept">@dept</span> }</div><small>@Role(m) · 마지막 수행 @FamilyTeamModel.LastText(m.LastDay, b.Today)@(m.TodayDone ? " · 오늘 완료" : "")</small></div>
-                    <form method="post" asp-page="/Cheer" asp-route-slug="@slug">
-                        <input type="hidden" name="target" value="@m.UserName" />
-                        <input type="hidden" name="topic" value="mission" />
-                        <input type="hidden" name="scope" value="team" />
-                        <input type="hidden" name="back" value="/@slug/family-team" />
-                        <button type="submit" class="tv-cheer@(sent ? " sent" : "")" disabled="@sent">@(sent ? "응원함 ✓" : "응원하기")</button>
-                    </form>
-                </div>
-            }
-        </div>
-        <p class="tv-note">@(sentN > 0 ? $"응원 {sentN}명에게 보냈어요" : "응원은 하루에 한 번 보낼 수 있어요")</p>
-    </section>
-}
-
-@if (s.IAmCreator && Model.HeroChoices.Count > 1)
-{
-    @* R-390 · 결정 22: 같은 부서 아이가 둘 이상이면 방장이 주인공(시상 받는 아이)을 고른다 *@
-    <section class="tv-card" id="hero">
-        <div class="tv-h"><h2>주인공 정하기</h2><span>시상을 받는 아이</span></div>
-        <div class="tv-list">
-            @foreach (var m in b.Members.Where(x => Model.HeroChoices.Contains(x.UserName)))
-            {
-                var mid = s.Members.FirstOrDefault(x => x.UserName == m.UserName)?.MemberId;
-                <div class="tv-row">
-                    <div class="tv-m"><div class="n">@m.Name@if (m.Hero) { <span class="tv-hero">★주인공</span> }</div></div>
-                    @if (!m.Hero && mid is int id)
-                    {
-                        <form method="post" asp-page-handler="Hero" asp-route-slug="@slug"><input type="hidden" name="member" value="@id" /><button type="submit" class="tv-cheer">주인공으로</button></form>
-                    }
-                </div>
-            }
-        </div>
-    </section>
-}
+@if (todo.Count > 0) { <p class="tv-note l">@(sentN > 0 ? $"오늘 {sentN}명에게 응원했어요 · " : "")응원은 같은 사람에게 하루에 한 번 보낼 수 있어요</p> }
 @if (Model.Hero is null && !b.Friend)
 {
     <p class="tv-note l">아이가 들어오면 주인공이 생겨요. 시상은 주인공 아이가 받아요.</p>

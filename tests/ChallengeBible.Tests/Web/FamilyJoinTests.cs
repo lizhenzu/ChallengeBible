@@ -106,7 +106,8 @@ public partial class FamilyJoinTests : IClassFixture<WebApplicationFactory<Progr
         Assert.Contains("href=\"/jamsil-kids/family-team/others\"", page);
         Assert.Contains("href=\"/jamsil-kids/family-team/manage\"", page);        // 팀 관리
         Assert.DoesNotContain("햇살가족", page);                                       // 다른 팀은 별도 화면
-        Assert.Contains("마지막 수행 1월 3일", page);                                    // 응원하기: 모든 팀원에게(ADR 0154 R-386)
+        Assert.Contains("class=\"tv-cheer-f\"", page);                                // 응원하기: 멤버 줄마다 모든 팀원에게(ADR 0154 R-386, 확정 시안 ⑤)
+        Assert.DoesNotContain("<h2>응원하기</h2>", page);                                 // 따로 있던 응원하기 칸은 없앴다
 
         // 응원: 쓰기 창 → 고쳐서 보내기 → 쪽지 한 통, 같은 사람에게 하루에 한 번(R-383 ~ R-385)
         var kidAccount = _p["cheolsu"].UserName;

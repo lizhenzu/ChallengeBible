@@ -166,6 +166,29 @@ public partial class CrossFamilyTests : IClassFixture<WebApplicationFactory<Prog
     }
 
     [Fact]
+    public async Task R390_주인공_정하기는_초대_화면에_방장만_보이고_고르면_초대_화면으로_돌아온다()
+    {
+        Assert.Equal(FamilyError.None, await As("gildong").Join.CreateAsync("길동이네", FamilyRelation.Student));
+        await InviteAndAccept("gildong", "minsu", FamilyRelation.Student);   // 같은 부서 아이 둘 → 방장이 고른다(결정 22)
+        var g = await LoggedIn("gildong");
+        var page = await g.GetStringAsync("/x-kids/family-team?Add=true");
+        Assert.Contains("주인공 정하기", page);
+        Assert.Contains("현재 주인공", page);
+        Assert.DoesNotContain("주인공 정하기", await g.GetStringAsync("/x-kids/family-team"));   // 팀보기에서는 뺐다(확정 시안 ⑥)
+        Assert.DoesNotContain("주인공 정하기", await (await LoggedIn("minsu")).GetStringAsync("/x-kids/family-team?Add=true"));   // 방장만
+
+        var hero = ActiveTeam().HeroUserName;
+        var other = hero == U("gildong") ? "minsu" : "gildong";
+        int mid;
+        using (var raw = InMemoryDb.Raw(_db)) mid = raw.FamilyMembers.Single(x => x.UserName == U(other)).Id;
+        var token = TokenRx().Match(page).Groups[1].Value;
+        var r = await g.PostAsync("/x-kids/family-team?handler=Hero", new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = token, ["member"] = mid.ToString(), ["Add"] = "true" }));
+        Assert.Equal(System.Net.HttpStatusCode.Redirect, r.StatusCode);
+        Assert.Contains("Add=True", r.Headers.Location!.ToString(), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(U(other), ActiveTeam().HeroUserName);
+    }
+
+    [Fact]
     public async Task R389_친구팀은_다른_부서_사람을_초대할_수_없다()
     {
         Assert.Equal(FamilyError.None, await As("gildong").Join.CreateAsync("길동친구", FamilyRelation.Student, friend: true));
@@ -325,7 +348,12 @@ public partial class CrossFamilyTests : IClassFixture<WebApplicationFactory<Prog
             var key = await scope.ServiceProvider.GetRequiredService<MessageService>().ConvKeyAsync(U("gildong"), U("minsu"));
             await Save(g, $"/messages/c/{key}", "4-대화응원");
         }
+        await Post(g, "/x-kids/family-team", "/x-kids/cheer", new() { ["target"] = U("younghee"), ["topic"] = "mission", ["scope"] = "team", ["send"] = "1", ["body"] = "엄마 화이팅" });   // 「응원함 ✓」 상태
         await Save(g, "/x-kids/family-team", "5-팀보기");
+        await Post(g, "/x-kids/reading/participants", "/x-kids/cheer", new() { ["target"] = U("minsu"), ["topic"] = "reading", ["scope"] = "dept", ["send"] = "1", ["body"] = "민수야 화이팅" });
+        await Save(g, "/x-kids/reading/participants", "1b-통독참여자-응원함");
+        await InviteAndAccept("gildong", "minsu", FamilyRelation.Student);   // 같은 부서 아이 둘 → 주인공 정하기
+        await Save(g, "/x-kids/family-team?Add=true", "6b-주인공정하기");
         Add(_kids, "op", "운영자", Roles.Participant);
         using (var raw = InMemoryDb.Raw(_db)) { InMemoryDb.AddRole(_db, raw.Users.Single(a => a.UserName == U("op")).Id, IdentityRoles.SuperAdmin); raw.SaveChanges(); }
         await Write(await (await LoggedIn("op")).GetStringAsync("/platform/tenants"), dir, "7-부서목록");

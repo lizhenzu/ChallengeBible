@@ -62,6 +62,7 @@
     @await RenderSectionAsync("Scripts", required: false)
     <script src="~/js/pwa.js" asp-append-version="true" defer></script>
     <script src="~/js/wait.js" asp-append-version="true" defer></script>
+    <script src="~/js/cheer-sheet.js" asp-append-version="true" defer></script>   @* 응원 쓰기 아래 창(ADR 0154 시안 ③) *@
     @if (User.ImpersonatorId() is not null) { <script src="~/js/imp-switch.js" asp-append-version="true" defer></script> }
 </body>
 </html>

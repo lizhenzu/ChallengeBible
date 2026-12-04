@@ -75,6 +75,28 @@ else { @await Html.PartialAsync("_MissionBar", (Model.Slug, true, "팀보기")) 
                 <p class="fmt-note c">상대가 수락해야 합류돼요.</p>
             </form>
         }
+        @if (Model.HeroRows.Count > 1)
+        {
+            @* R-390 · 결정 22(확정 시안 ⑥): 같은 부서 아이가 둘 이상이면 방장이 주인공(시상 받는 아이)을 고른다 *@
+            <section class="fmt-heros" id="hero" aria-label="주인공 정하기">
+                <h2>주인공 정하기 <span class="fmt-only">방장만</span></h2>
+                <ul>
+                    @foreach (var h in Model.HeroRows)
+                    {
+                        <li>
+                            <span class="av" aria-hidden="true">@h.Name[..1]</span>
+                            <span class="nm"><b>@h.Name</b><small>@h.Dept@(h.Hero ? " · 현재 주인공" : "")</small></span>
+                            @if (h.Hero) { <span class="cur">★ 주인공</span> }
+                            else
+                            {
+                                <form method="post" asp-page-handler="Hero" asp-route-slug="@Model.Slug"><input type="hidden" name="Add" value="true" /><input type="hidden" name="member" value="@h.MemberId" /><button type="submit">주인공으로</button></form>
+                            }
+                        </li>
+                    }
+                </ul>
+                <p class="fmt-note">시상은 주인공 아이가 받아요.</p>
+            </section>
+        }
     }
     else if (s.Mine is { } m)
     {

@@ -136,8 +136,12 @@ public class FamilyTeamModel(FamilyJoinService join, TenantContext tenant, TeamG
     /// <summary>우리 팀 주인공(★)과 방장이 고를 수 있는 아이들(계정). 팀보기 · 팀 관리에서 쓴다.</summary>
     public string? Hero { get; private set; }
     public IReadOnlyList<string> HeroChoices { get; private set; } = [];
+    /// <summary>초대 화면 「주인공 정하기」 줄(확정 시안 ⑥, 방장만 · 고를 아이가 둘 이상일 때): 구성원 번호 · 이름 · 부서 · 지금 주인공인지.</summary>
+    public IReadOnlyList<(int MemberId, string Name, string Dept, bool Hero)> HeroRows { get; private set; } = [];
     /// <summary>다른 부서 팀원으로 들어온 손님(ADR 0154): 팀보기방만 — 다른 팀 랭킹은 이 부서 사람만.</summary>
     public bool Guest => tenant.IsFamilyGuest;
+    /// <summary>이 부서 이름(팀보기 주인공 줄 「(유년부)」).</summary>
+    public string DeptName => tenant.Current.Name;
 
     public async Task<IActionResult> OnPostRequestAsync(int team, string? relation, CancellationToken ct)
     {
@@ -182,7 +186,8 @@ public class FamilyTeamModel(FamilyJoinService join, TenantContext tenant, TeamG
         if (e == FamilyError.None)
         {
             var rv = new Microsoft.AspNetCore.Routing.RouteValueDictionary { ["slug"] = Slug, ["Ok"] = ok };
-            if (View == "manage") rv["view"] = "manage";   // 팀 관리 화면에서 한 일은 그 화면으로 돌아간다
+            if (View == "manage") rv["view"] = "manage";
+            if (Add) rv["Add"] = true;   // 초대 화면에서 한 일(주인공 정하기)은 초대 화면으로   // 팀 관리 화면에서 한 일은 그 화면으로 돌아간다
             if (State is null && Friend) rv["Kind"] = Kind;
             return RedirectToPage(null, rv);
         }
@@ -207,7 +212,21 @@ public class FamilyTeamModel(FamilyJoinService join, TenantContext tenant, TeamG
             Hits = await join.SearchAsync(Q, Friend, ct);
             if (Join is int id) JoinTeam = await join.TeamAsync(id, ct);
         }
-        else if (Add) Candidates = await join.CandidatesAsync(Q, ct);
+        else if (Add)
+        {
+            Candidates = await join.CandidatesAsync(Q, ct);
+            if (State.Mine is { IAmCreator: true, Friend: false } am)
+            {
+                (Hero, HeroChoices) = await cross.HeroAsync(am.TeamId, ct);
+                if (HeroChoices.Count > 1 && await teams.BoardAsync(ct) is { } hb)
+                {
+                    var here = MessageService.ShortDept(tenant.Current.Name, false);
+                    HeroRows = hb.Members.Where(x => HeroChoices.Contains(x.UserName))
+                        .Select(x => (am.Members.FirstOrDefault(y => y.UserName == x.UserName)?.MemberId ?? 0, x.Name, x.Dept ?? here, x.Hero))
+                        .Where(x => x.Item1 != 0).ToList();
+                }
+            }
+        }
         if (State.Mine is not null && (View is null || View == "others") && !Add && !New && Join is null)
         {
             Board = await teams.BoardAsync(ct);
