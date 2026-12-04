@@ -395,7 +395,7 @@ SELECT TOP 1 @TA = Id, @SA = LOWER(Slug) FROM app.Tenant WHERE IsLobby = 0 AND N
 SELECT TOP 1 @TY = Id, @SY = LOWER(Slug) FROM app.Tenant WHERE IsLobby = 0 AND Name LIKE CAST(0x250020C744B180BD2500 AS nvarchar(100)) ORDER BY Id;
 SELECT TOP 1 @TJ = Id, @SJ = LOWER(Slug) FROM app.Tenant WHERE IsLobby = 0 AND Name LIKE CAST(0x2500A5C744B180BD2500 AS nvarchar(100)) ORDER BY Id;
 IF @TA IS NOT NULL AND @TY IS NOT NULL AND @TJ IS NOT NULL
-   AND (SELECT COUNT(*) FROM [Identity].[User] WHERE UserName IN (@SJ + N'-p05', @SY + N'-s18', @SA + N'-s18')) = 3
+   AND (SELECT COUNT(*) FROM [Identity].[User] WHERE UserName IN (@SJ + N'-p05', @SY + N'-s18', @SA + N'-s18', @SA + N'-s17')) = 4
 BEGIN
     INSERT dbo.DM2_FamilyTeam (TenantId, TeamName, IsActive, Memo, InsertDT, UpdateDT, AwardKey, CreatorUserName, TeamType, HeroUserName)
     SELECT @TA, LEFT(u.FirstName + CAST(0x24B1200000AC71C8280080BD1CC1200018B194B2200000D32900 AS nvarchar(100)), 50), 1, NULL, '2026-02-01T00:00:00', '2026-02-01T00:00:00', NULL, u.UserName, 'FAMILY', @SA + N'-s18'
@@ -403,7 +403,7 @@ BEGIN
     SET @FT = SCOPE_IDENTITY();
     INSERT dbo.DM2_FamilyMember (TenantId, FamilyTeamId, UserName, RoleCode, SortNo, IsActive, InsertDT, UpdateDT, RelationCode, RelationLabel)
     SELECT @TA, @FT, x.UserName, x.Rel, x.SortNo, 1, '2026-02-01T00:00:00', '2026-02-01T00:00:00', 9, NULL
-    FROM (VALUES (@SJ + N'-p05', 1, 1), (@SA + N'-s18', 0, 2), (@SY + N'-s18', 0, 3)) x(UserName, Rel, SortNo);
+    FROM (VALUES (@SJ + N'-p05', 1, 1), (@SA + N'-s18', 0, 2), (@SY + N'-s18', 0, 3), (@SA + N'-s17', 0, 4)) x(UserName, Rel, SortNo);
 END;
 
 SET @Step = N'1 after insert';
