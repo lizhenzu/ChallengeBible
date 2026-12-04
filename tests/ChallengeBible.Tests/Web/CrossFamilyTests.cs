@@ -393,4 +393,38 @@ public partial class CrossFamilyTests : IClassFixture<WebApplicationFactory<Prog
         Directory.CreateDirectory(dir);
         await File.WriteAllTextAsync(Path.Combine(dir, name + ".html"), html);
     }
+
+    [Fact]
+    public async Task R383_365축복기도_화면은_기도_버튼_아래에_함께_기도한_사람_카드가_있고_나는_세지_않는다()
+    {
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            raw.Prayer365Logs.Add(new Prayer365Log { TenantId = _kids.Id, UserName = U("kidsmom"), PrayDate = new DateOnly(2027, 1, 4), MonthDay = "01-04", PrayedUtc = new DateTime(2027, 1, 4, 1, 0, 0, DateTimeKind.Utc) });
+            raw.SaveChanges();
+        }
+        var mom = await LoggedIn("kidsmom");
+        var own = await mom.GetStringAsync("/x-kids/prayer365");
+        Assert.Contains("class=\"p365-pp\" href=\"/x-kids/prayer365/participants\"", own);   // 시안 365참여자-진입 ①: 눈에 띄는 카드
+        Assert.Contains("함께 기도한 사람 보기", own);                                           // 나뿐이면 수는 쓰지 않는다
+        Assert.True(own.IndexOf("p365-pray", StringComparison.Ordinal) < own.IndexOf("p365-pp", StringComparison.Ordinal));   // 기도 버튼 아래
+        Assert.DoesNotContain("p365-more", own);                                                // 작은 글씨 링크는 없앴다
+
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            raw.Prayer365Logs.Add(new Prayer365Log { TenantId = _kids.Id, UserName = U("younghee"), PrayDate = new DateOnly(2027, 1, 3), MonthDay = "01-03", PrayedUtc = new DateTime(2027, 1, 3, 1, 0, 0, DateTimeKind.Utc) });
+            raw.SaveChanges();
+        }
+        var two = await mom.GetStringAsync("/x-kids/prayer365");
+        Assert.Contains("함께 기도한 사람 1명", two);
+        if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is { Length: > 0 })   // 화면 확인용: 시안처럼 5명이 함께 기도한 모습
+        {
+            using (var raw = InMemoryDb.Raw(_db))
+            {
+                foreach (var (who, d) in new[] { ("gildong", 4), ("minsu", 3), ("hyung", 4), ("baby", 2) })
+                    raw.Prayer365Logs.Add(new Prayer365Log { TenantId = _kids.Id, UserName = U(who), PrayDate = new DateOnly(2027, 1, d), MonthDay = $"01-0{d}", PrayedUtc = new DateTime(2027, 1, d, 1, 0, 0, DateTimeKind.Utc) });
+                raw.SaveChanges();
+            }
+            await ScreenDump.Write(await mom.GetStringAsync("/x-kids/prayer365"), "p365-카드");
+        }
+    }
 }
