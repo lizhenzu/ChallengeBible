@@ -74,7 +74,7 @@ public sealed class DeptGiftService(IAppDb db, TenantContext tenant, RuleService
         var rows = await (from i in items
                           join s in ctx.Tenants on i.SharedByTenantId equals s.Id into ss
                           from s in ss.DefaultIfEmpty()
-                          orderby i.Id
+                          orderby i.CreatedUtc descending, i.Id descending
                           select new { i.Id, i.Name, i.Price, i.HasImage, i.UpdatedUtc, i.TenantId, i.Status, Shared = s == null ? null : s.Name })
                          .Take(take + 1).ToListAsync(ct);
         return (rows.Take(take).Select(r => new DeptGiftRow(r.Id, r.Name, r.Price, r.HasImage, r.UpdatedUtc, r.TenantId == null, r.TenantId == null && hidden.Contains(r.Id), r.Shared, r.Status)).ToList(),
