@@ -17,6 +17,8 @@ function camScene(spec) {
     spec.cam.forEach(k => tl.to(cam, Object.assign(pose(k.cx, k.cy, k.z), { duration: k.d || 1.1, ease: 'power2.inOut' }), Math.max(0, LN(k.id).s + (k.off || 0) - .1)));
     (spec.rings || []).forEach(r => { const e = el('div', '', { position: 'absolute', left: r.r[0] + 'px', top: r.r[1] + 'px', width: r.r[2] + 'px', height: r.r[3] + 'px', border: '7px dashed #ffd95a', borderRadius: '30px', boxShadow: '0 0 40px rgba(255,217,90,.55)', opacity: 0 }); cam.appendChild(e);
       tl.fromTo(e, { opacity: 0, scale: .95 }, { opacity: 1, scale: 1, duration: .4, immediateRender: false }, LN(r.id).s + (r.off || 0)); tl.to(e, { opacity: 0, duration: .3 }, LN(r.id).e + (r.end || 0)); });
+    if (spec.banner) { const b = spec.banner, L = LN(b.id), bn = el('div', '', { position: 'absolute', left: '50%', top: '70px', transform: 'translateX(-50%)', padding: '22px 64px', borderRadius: '70px', background: 'rgba(6,32,26,.88)', border: '5px solid #3af0a8', color: '#fff', fontSize: '76px', fontWeight: 900, whiteSpace: 'nowrap', zIndex: 40, opacity: 0, boxShadow: '0 0 50px rgba(58,240,168,.45)' }, '<span style="color:#ffd95a">' + b.a + '</span> ' + b.b); S.appendChild(bn);
+      tl.fromTo(bn, { opacity: 0, y: -50, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(1.6)', immediateRender: false }, L.s); tl.to(bn, { opacity: 0, y: -30, duration: .4 }, L.e + .15); }
     ambient(S, tl, T);
   };
 }
@@ -28,7 +30,7 @@ const CAMS = {
   n04_t: { img: 'T.png', cam: [{ id: 'm04_1', cx: 960, cy: 540, z: 1.1, d: 3 }] },
   n05_s3: { img: 'S3.png', cam: [{ id: 'm05_1', cx: 800, cy: 540, z: 1.25 }, { id: 'm05_2', cx: 1450, cy: 540, z: 1.2 }] },
   n06_s4: { img: 'S4.png', cam: [{ id: 'm06_1', cx: 960, cy: 140, z: 1.4 }, { id: 'm06_2', off: 0, cx: 285, cy: 510, z: 1.55 }, { id: 'm06_2', off: 1.6, cx: 735, cy: 510, z: 1.55 }, { id: 'm06_2', off: 3.2, cx: 1185, cy: 510, z: 1.55 }, { id: 'm06_2', off: 4.9, cx: 1635, cy: 510, z: 1.55 }, { id: 'm06_3', cx: 960, cy: 980, z: 1.5 }], rings: [{ id: 'm06_2', off: 0, end: -5.4, r: [80, 200, 410, 620] }, { id: 'm06_2', off: 1.6, end: -3.8, r: [530, 200, 410, 620] }, { id: 'm06_2', off: 3.2, end: -2.2, r: [980, 200, 410, 620] }, { id: 'm06_2', off: 4.9, end: 0, r: [1430, 200, 410, 620] }] },
-  n07_s5: { img: 'S5_성경미션.png', z0: 1.0, cam: [{ id: 'm07_1', cx: 1350, cy: 400, z: 1.25 }, { id: 'm07_2', cx: 800, cy: 520, z: 1.2 }, { id: 'm07_3', cx: 760, cy: 470, z: 1.3 }] },
+  n07_s5: { img: 'S5_성경미션.png', z0: 1.0, banner: { id: 'm07_0', a: '첫 번째 도전', b: '성경미션' }, cam: [{ id: 'm07_0', cx: 960, cy: 540, z: 1.04, d: 3 }, { id: 'm07_1', cx: 1350, cy: 400, z: 1.25 }, { id: 'm07_2', cx: 800, cy: 520, z: 1.2 }, { id: 'm07_3', cx: 760, cy: 470, z: 1.3 }] },
   n08_s6: { img: 'S6_성경통독.png', z0: 1.0, cam: [{ id: 'm08_1', cx: 380, cy: 330, z: 1.35 }, { id: 'm08_2', cx: 1300, cy: 560, z: 1.25 }] },
   n09_s7: { img: 'S7_성경필사.png', z0: 1.0, cam: [{ id: 'm09_1', cx: 1400, cy: 330, z: 1.3 }, { id: 'm09_2', cx: 620, cy: 560, z: 1.25 }, { id: 'm09_3', cx: 1400, cy: 740, z: 1.3 }] },
   n10_s8: { img: 'S8_365축복기도.png', z0: 1.0, cam: [{ id: 'm10_1', cx: 410, cy: 290, z: 1.35 }, { id: 'm10_2', cx: 1320, cy: 560, z: 1.25 }] },
