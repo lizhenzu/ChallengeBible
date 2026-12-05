@@ -67,9 +67,9 @@ def rd(p):
     w = wave.open(p, 'rb'); d = w.readframes(w.getnframes()); w.close(); return d
 def sil(sec): return b'\x00' * (int(sec * 44100) * 4)
 def padimg(src, dst):
-    im = Image.open(src).convert('RGB'); canvas = Image.new('RGB', (1920, 1080), (6, 32, 26))
-    r = min(1920 / im.width, 1080 / im.height); nw, nh = int(im.width * r), int(im.height * r)
-    im = im.resize((nw, nh), Image.LANCZOS); canvas.paste(im, ((1920 - nw) // 2, (1080 - nh) // 2)); canvas.save(dst, quality=95)
+    im = Image.open(src).convert('RGB'); canvas = Image.new('RGB', (3840, 2160), (6, 32, 26))
+    r = min(3840 / im.width, 2160 / im.height); nw, nh = int(im.width * r), int(im.height * r)
+    im = im.resize((nw, nh), Image.LANCZOS); canvas.paste(im, ((3840 - nw) // 2, (2160 - nh) // 2)); canvas.save(dst, quality=95)
 
 t = 0.0; subs = []; clips = []; meta = []
 for n, (img, ids, o) in enumerate(SEG):
