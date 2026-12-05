@@ -10,6 +10,7 @@ exec(src, g)
 bg, T, av, MINT = (g[k] for k in ('bg', 'T', 'av', 'MINT'))
 import base64
 def b64(n):
+    n = dict(x.split('=') for x in os.environ.get('CB_SWAP', '').split(',') if x).get(n, n)
     return 'data:image/png;base64,' + base64.b64encode(open(os.path.join(HERE, 'chars', n + '.png'), 'rb').read()).decode()
 
 def left():
