@@ -1,43 +1,60 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
 <style>
-.church { left: 90px; top: 56px; font-size: 36px; font-weight: 800; }
-.church i { display: block; height: 6px; width: 190px; margin-top: 8px; background: #3af0a8; border-radius: 3px; transform-origin: left; }
-#lines { position: absolute; left: 90px; top: 150px; width: 1270px; display: flex; flex-direction: column; gap: 22px; }
-.ln { position: relative; padding: 16px 30px 16px 38px; font-size: 50px; font-weight: 700; line-height: 1.4; color: #8fc7b3; opacity: 0; border-radius: 22px; }
-.ln .hl { position: absolute; inset: 0; border-radius: 22px; background: rgba(58,240,168,.17); opacity: 0; }
-.ln .hl::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 10px; border-radius: 5px; background: #3af0a8; }
-.ln span.t { position: relative; }
-#clover { position: absolute; left: 1560px; top: 400px; }
-</style></head><body><div id="stage">
-<div class="abs church">잠실새내교회<i></i></div>
-<div id="lines"></div>
-<div id="right" class="abs" style="left:0;top:0;width:1920px;height:1080px"></div>
-</div>
+.kw { position: absolute; font-weight: 900; white-space: nowrap; color: #3af0a8; line-height: 1.25; text-shadow: 0 6px 30px rgba(0,0,0,.5), 0 0 40px rgba(58,240,168,.35); opacity: 0; }
+.kw.w { color: #fff; text-shadow: 0 6px 24px rgba(0,0,0,.5); }
+.grp { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: 0; }
+.curt { position: absolute; top: 0; height: 1080px; z-index: 20; }
+</style></head><body><div id="stage"><div id="fx"></div></div>
 <script src="timing.js"></script><script>window.SCENE='s01_greet'</script><script src="assets/gsap.min.js"></script><script src="common.js"></script>
 <script>
 function build(tl, T) {
-  const L = $('#lines'), R = $('#right');
-  // 오른쪽: 클로버 + 빛 + 나
-  const glow = el('div', '', { position: 'absolute', left: '1360px', top: '200px', width: '400px', height: '400px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(58,240,168,.35), rgba(58,240,168,0) 70%)', opacity: 0 }); R.appendChild(glow);
-  const cols = ['#f0508c', '#3ec46d', '#f39a2b', '#3d8bf0'], pos = [[-46, -46], [46, -46], [-46, 46], [46, 46]], petals = [];
-  const cl = el('div', '', { position: 'absolute', left: '1560px', top: '400px', width: 0, height: 0 }); R.appendChild(cl);
-  pos.forEach((p, i) => { const e = el('div', '', { position: 'absolute', left: (p[0] - 46) + 'px', top: (p[1] - 46) + 'px', width: '92px', height: '92px', borderRadius: '50%', background: cols[i], boxShadow: 'inset -10px -12px 0 rgba(0,0,0,.12), 0 0 26px ' + cols[i] + '88' }, '<i style="position:absolute;left:18px;top:14px;width:26px;height:20px;border-radius:50%;background:rgba(255,255,255,.55)"></i>'); cl.appendChild(e); petals.push(e); });
-  const me = av(R, '나', 1560, 800, 120); me.style.opacity = 0;
-  tl.to(glow, { opacity: 1, duration: 1.2 }, .2);
-  petals.forEach((p, i) => tl.from(p, { scale: 0, duration: .6, ease: 'back.out(2.2)' }, .25 + i * .3));
-  tl.fromTo(cl, { scale: 1, rotation: 0 }, { scale: 1.05, rotation: 4, duration: 3, yoyo: true, repeat: Math.ceil(T.total / 3), ease: 'sine.inOut' }, 1.4);
-  tl.fromTo(me, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .7, ease: 'back.out(1.6)' }, 1.0);
-  tl.fromTo(me, { y: 0 }, { y: -12, duration: 1.4, yoyo: true, repeat: Math.ceil(T.total / 1.4), ease: 'sine.inOut' }, 1.8);
-  twinkle(stars(R, [[1330, 130, 1.1], [1820, 200, .9], [1760, 640, 1], [1290, 560, .8], [1430, 930, .9]]));
-  tl.from('.church', { opacity: 0, x: -30, duration: .8 }, .1); tl.from('.church i', { scaleX: 0, duration: .8, ease: 'power2.out' }, .5);
-  // 왼쪽: 문장 6줄, 말하는 줄만 밝게
-  const rows = T.lines.map(l => { const d = el('div', 'ln', null, '<div class="hl"></div><span class="t">' + l.text + '</span>'); L.appendChild(d); return d; });
-  rows.forEach((d, i) => {
-    const l = T.lines[i], hl = d.querySelector('.hl');
-    tl.fromTo(d, { opacity: 0, y: 28 }, { opacity: .55, y: 0, duration: .5, ease: 'power2.out' }, Math.max(0, l.s - .2));
-    tl.to(hl, { opacity: 1, duration: .25 }, l.s - .05); tl.to(d, { opacity: 1, color: '#ffffff', fontWeight: 900, duration: .25 }, l.s - .05);
-    if (i < rows.length - 1) { tl.to(hl, { opacity: 0, duration: .3 }, l.e + .1); tl.to(d, { opacity: .5, color: '#8fc7b3', fontWeight: 700, duration: .3 }, l.e + .1); }
-  });
-  tl.to('#stage', { opacity: 0, duration: .6 }, T.total - .6);
+  const S = $('#stage'), L = T.lines, G = '#3af0a8';
+  const me = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); S.appendChild(me);
+  const glow = el('div', '', { position: 'absolute', left: '60px', top: '250px', width: '900px', height: '900px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(58,240,168,.4), rgba(58,240,168,0) 70%)', opacity: 0 }); me.appendChild(glow);
+  const ava = av(me, '나', 480, 610, 300); ava.style.opacity = 0;
+  twinkle(stars(S, [[1700, 140, 1.6], [130, 920, 1.3], [1000, 80, 1], [1790, 900, 1.2]]));
+  tl.to(glow, { opacity: 1, duration: 1 }, .1);
+  tl.fromTo(ava, { opacity: 0, x: -80, scale: .85 }, { opacity: 1, x: 0, scale: 1, duration: .8, ease: 'back.out(1.5)' }, .2);
+  tl.fromTo(ava, { y: 0 }, { y: -10, duration: 1.6, yoyo: true, repeat: Math.ceil(T.total / 1.6), ease: 'sine.inOut' }, 1.0);
+  const grp = L.map(() => { const g = el('div', 'grp'); S.appendChild(g); return g; });
+  const pop = (i, kids) => { const l = L[i], g = grp[i]; tl.set(g, { opacity: 1 }, l.s - .15);
+    kids.forEach(([k, d]) => tl.fromTo(k, { opacity: 0, y: 60, scale: .86 }, { opacity: 1, y: 0, scale: 1, duration: .55, ease: 'back.out(1.7)', immediateRender: false }, l.s - .1 + (d || 0)));
+    if (i < L.length - 1) { tl.to(kids.map(k => k[0]), { opacity: 0, y: -36, duration: .3, ease: 'power2.in' }, l.e + .02); tl.set(g, { opacity: 0 }, l.e + .35); } };
+  const kw = (g, x, y, size, txt, cls) => { const k = el('div', 'kw ' + (cls || ''), { left: x + 'px', top: y + 'px', fontSize: size + 'px' }, txt); g.appendChild(k); return k; };
+  // g01 한 가족 (+ 클로버 · 교회 이름)
+  { const g = grp[0], cols = ['#f0508c', '#3ec46d', '#f39a2b', '#3d8bf0'], pos = [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]], pet = [];
+    const cl = el('div', '', { position: 'absolute', left: '1340px', top: '190px', width: 0, height: 0 }); g.appendChild(cl);
+    pos.forEach((p, i) => { const e = el('div', '', { position: 'absolute', left: (p[0] * 80 - 40) + 'px', top: (p[1] * 80 - 40) + 'px', width: '80px', height: '80px', borderRadius: '50%', background: cols[i], boxShadow: 'inset -9px -10px 0 rgba(0,0,0,.12), 0 0 26px ' + cols[i] + '88', opacity: 0 }, '<i style="position:absolute;left:16px;top:12px;width:22px;height:16px;border-radius:50%;background:rgba(255,255,255,.55)"></i>'); cl.appendChild(e); pet.push(e); });
+    const ch = kw(g, 900, 300, 68, '잠실새내교회', 'w'), k = kw(g, 900, 390, 230, '한 가족');
+    pop(0, [[ch, 0], [k, .12]]); pet.forEach((p, i) => tl.fromTo(p, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: 'back.out(2.2)', immediateRender: false }, L[0].s + .1 + i * .18)); tl.to(pet, { opacity: 0, duration: .3 }, L[0].e + .02); }
+  // g02 여정 · 첫걸음 (+ 점선 길과 발자국)
+  { const g = grp[1], k1 = kw(g, 900, 270, 240, '여정'), k2 = kw(g, 900, 570, 90, '첫걸음', 'w');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('width', 900); svg.setAttribute('height', 300); svg.style.cssText = 'position:absolute;left:880px;top:700px';
+    svg.innerHTML = '<path d="M0 250 C200 250 300 120 520 140 C700 160 780 60 880 40" fill="none" stroke="#6ee7b7" stroke-width="10" stroke-dasharray="2 26" stroke-linecap="round"/>'; g.appendChild(svg);
+    const path = svg.firstChild, len = path.getTotalLength(); path.style.opacity = 0;
+    const fp = [[960, 870], [1100, 830], [1240, 790], [1400, 770], [1560, 740]].map(([x, y]) => { const d = el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', width: '34px', height: '56px', borderRadius: '50%', background: G, opacity: 0 }); g.appendChild(d); return d; });
+    pop(1, [[k1, 0], [k2, .25]]); tl.to(path, { opacity: 1, duration: .3 }, L[1].s);
+    fp.forEach((d, i) => tl.fromTo(d, { opacity: 0, scale: .4 }, { opacity: .85, scale: 1, duration: .35, immediateRender: false }, L[1].s + .5 + i * .55)); tl.to([path, ...fp], { opacity: 0, duration: .3 }, L[1].e + .02); }
+  // g03 모든 세대 (+ 얼굴 9명이 차례로)
+  { const g = grp[2], k = kw(g, 900, 230, 200, '모든 세대'), faces = ['영아부', '유아부', '유치부', '유년부', '초등부', '청소년', '나', '청년', '아빠'].map((n, i) => { const f = av(g, n, 970 + i * 108, 720, 48); f.style.opacity = 0; return f; });
+    pop(2, [[k, 0]]); faces.forEach((f, i) => tl.fromTo(f, { opacity: 0, y: 40, scale: .5 }, { opacity: 1, y: 0, scale: 1, duration: .4, ease: 'back.out(2)', immediateRender: false }, L[2].s + .5 + i * .28)); tl.to(faces, { opacity: 0, duration: .3 }, L[2].e + .02); }
+  // g04 폰 하나 (+ 작은 폰이 올라옴)
+  { const g = grp[3], k = kw(g, 900, 260, 220, '폰 하나'), ph = el('div', '', { position: 'absolute', left: '1560px', top: '560px', width: '200px', height: '360px', borderRadius: '40px', background: '#11171a', boxShadow: '0 0 0 6px #6ee7b7, 0 0 60px rgba(58,240,168,.4)', opacity: 0 }, '<div style="position:absolute;inset:12px;border-radius:30px;background:#fdfbf4"></div>'); g.appendChild(ph);
+    const cc = ['#f0508c', '#3ec46d', '#f39a2b', '#3d8bf0']; [[-26, -26], [26, -26], [-26, 26], [26, 26]].forEach((p, i) => ph.appendChild(el('div', '', { position: 'absolute', left: (100 + p[0] - 26) + 'px', top: (190 + p[1] - 26) + 'px', width: '52px', height: '52px', borderRadius: '50%', background: cc[i] })));
+    pop(3, [[k, 0]]); tl.fromTo(ph, { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: .7, ease: 'back.out(1.6)', immediateRender: false }, L[3].s + .3); tl.to(ph, { opacity: 0, duration: .3 }, L[3].e + .02); }
+  // g05 초대 (+ 문이 열리며 빛)
+  { const g = grp[4], k = kw(g, 900, 280, 240, '초대'), door = el('div', '', { position: 'absolute', left: '1400px', top: '560px', width: '240px', height: '360px', borderRadius: '120px 120px 0 0', background: 'linear-gradient(0deg,#ffe9a8,#fff6d5)', boxShadow: '0 0 140px #ffd95a99', opacity: 0, overflow: 'hidden' });
+    const leaf = el('div', '', { position: 'absolute', left: 0, top: 0, width: '240px', height: '360px', background: '#0a2f25', transformOrigin: 'left center' }); door.appendChild(leaf); g.appendChild(door);
+    pop(4, [[k, 0]]); tl.fromTo(door, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .5, immediateRender: false }, L[4].s + .15); tl.fromTo(leaf, { scaleX: 1 }, { scaleX: .12, duration: .9, ease: 'power2.inOut', immediateRender: false }, L[4].s + .55); tl.to(door, { opacity: 0, duration: .25 }, L[4].e + .02); }
+  // g06 막이 오릅니다 (+ 커튼이 열리고 가족이 모임)
+  { const g = grp[5], k = kw(g, 850, 250, 120, '막이 오릅니다'), fam = [['할머니', 960], ['엄마', 1130], ['아빠', 1300], ['청년', 1470], ['유년부', 1640]].map(([n, x]) => { const f = av(g, n, x, 760, 76); f.style.opacity = 0; return f; });
+    const cl = el('div', 'curt', { left: 0, width: '960px', background: 'linear-gradient(90deg,#0b3b2e,#0f5a45 85%,#12664d)', opacity: 0 }), cr = el('div', 'curt', { right: 0, width: '960px', background: 'linear-gradient(270deg,#0b3b2e,#0f5a45 85%,#12664d)', opacity: 0 });
+    S.appendChild(cl); S.appendChild(cr);
+    const t0 = L[4].e + .05;
+    tl.set([cl, cr], { opacity: 1 }, t0); tl.fromTo([cl, cr], { width: 0 }, { width: 960, duration: .35, ease: 'power2.in', immediateRender: false }, t0);
+    tl.set(grp[5], { opacity: 1 }, t0); tl.to([cl, cr], { width: 140, duration: 1.1, ease: 'power3.out' }, L[5].s - .05);
+    tl.fromTo(k, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: .55, ease: 'back.out(1.7)', immediateRender: false }, L[5].s + .5);
+    fam.forEach((f, i) => tl.fromTo(f, { opacity: 0, y: 50, scale: .5 }, { opacity: 1, y: 0, scale: 1, duration: .45, ease: 'back.out(2)', immediateRender: false }, L[5].s + 1.0 + i * .3)); }
+  tl.to(S, { opacity: 0, duration: .6 }, T.total - .6);
 }
 </script></body></html>
