@@ -1,0 +1,45 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+html, body { width: 1400px; height: auto; overflow: visible; background: #06201a; }
+h1 { font-size: 30px; text-align: center; padding: 22px 0 4px; } .sub { text-align: center; color: #9fd5c1; font-size: 15px; margin-bottom: 10px; }
+.row { margin: 0 40px 26px; } .row h2 { font-size: 24px; color: #ffd95a; margin: 8px 0 2px; } .row p { font-size: 14px; color: #bff5dd; margin-bottom: 8px; line-height: 1.5; }
+.fr { display: flex; gap: 14px; } .box { width: 424px; } .cap { font-size: 13px; color: #cfeee0; margin-top: 4px; }
+.win { width: 424px; height: 238px; overflow: hidden; border: 2px solid #2f6f59; position: relative; }
+.st { width: 1920px; height: 1080px; transform: scale(.2208); transform-origin: 0 0; position: absolute; left: 0; top: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 38%, #0f4a3a 0%, #0a2f25 48%, #04150f 100%); }
+.st::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(110,231,183,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(110,231,183,.06) 1px, transparent 1px); background-size: 120px 120px; }
+.t { position: absolute; font-weight: 900; line-height: 1.3; white-space: nowrap; text-shadow: 0 6px 24px rgba(0,0,0,.45); }
+.glow { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(58,240,168,.4), rgba(58,240,168,0) 70%); }
+.church { position: absolute; font-weight: 900; letter-spacing: 2px; } .church i { display: block; height: 10px; margin-top: 10px; border-radius: 5px; background: #3af0a8; }
+.band { position: absolute; left: 0; width: 1920px; background: linear-gradient(0deg, rgba(0,0,0,.72), rgba(0,0,0,.0)); }
+.pt { position: absolute; width: 22px; height: 22px; }
+</style></head><body>
+<h1>첫 인사 화면 시안 (A 한 문장씩 큰 글 + B 사람이 말하는 화면)</h1>
+<div class="sub">같은 6문장 · 세 가지 배치 · 각 시안마다 ① 첫 문장 ② 가운데 문장 ③ 마지막 문장 장면</div>
+<div id="out"></div>
+<script>
+const G = '#3af0a8', Y = '#ffd95a';
+function av(n, cx, cy, r, ex) { return `<div class="av" style="left:${cx - r}px;top:${cy - r}px;width:${2 * r}px;height:${2 * r}px;${ex || ''}"><img src="assets/${n}.png"></div>`; }
+function clover(cx, cy, s) { const c = ['#f0508c', '#3ec46d', '#f39a2b', '#3d8bf0'], p = [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]]; return p.map((q, i) => `<div style="position:absolute;left:${cx + q[0] * s - s / 2}px;top:${cy + q[1] * s - s / 2}px;width:${s}px;height:${s}px;border-radius:50%;background:${c[i]};box-shadow:inset -${s / 9}px -${s / 8}px 0 rgba(0,0,0,.12),0 0 ${s / 3}px ${c[i]}88"><i style="position:absolute;left:${s * .2}px;top:${s * .15}px;width:${s * .28}px;height:${s * .2}px;border-radius:50%;background:rgba(255,255,255,.55)"></i></div>`).join(''); }
+function T(x, y, size, html, o) { o = o || {}; return `<div class="t" style="left:${x}px;top:${y}px;font-size:${size}px;${o.c ? 'color:' + o.c + ';' : ''}${o.w ? 'width:' + o.w + 'px;' : ''}text-align:${o.a || 'left'}">${html}</div>`; }
+const g = s => `<span style="color:${G}">${s}</span>`;
+const stars = '<div class="pt" style="left:1700px;top:120px;background:#ffd95a;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);transform:scale(2)"></div><div class="pt" style="left:140px;top:900px;background:#ffd95a;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);transform:scale(1.6)"></div>';
+const family = (y, r) => [['할머니', 480], ['엄마', 720], ['아빠', 960], ['청년', 1200], ['유년부', 1440]].map(([n, x]) => av(n, x, y, r)).join('');
+const V = [
+ { t: '시안 1 · 왼쪽에 「나」, 오른쪽에 큰 글', d: '「나」가 왼쪽 큰 원에 서서 말하고, 문장이 한 번에 하나씩 오른쪽에 크게 나옵니다. 문장이 바뀌면 앞 문장은 사라집니다. 마지막에는 아래에 가족이 모입니다. 가장 안정적이고 읽기 쉽습니다.',
+   f: [
+    ['① 첫 문장 (g01) — 교회 이름이 크게', `<div class="glow" style="left:60px;top:240px;width:900px;height:900px"></div>${av('나', 480, 610, 300)}${clover(1320, 170, 90)}${T(960, 330, 150, '잠실새내교회', { c: '#fff' })}${T(960, 520, 96, '안녕하세요,<br>' + g('가족 여러분.'))}${stars}`],
+    ['② 가운데 문장 (g03) — 한 문장만 크게', `<div class="glow" style="left:60px;top:240px;width:900px;height:900px"></div>${av('나', 480, 610, 300)}${T(960, 260, 104, '아이도, 어른도,<br>우리 모두가 함께<br>성경을 읽는<br>' + g('말씀의 여정입니다.'))}${stars}`],
+    ['③ 마지막 문장 (g06) — 가족이 모임', `${av('나', 500, 420, 220)}${T(900, 270, 100, '먼저 어떤 모습인지,<br>' + g('천천히 보여 드릴게요.'))}${family(880, 120)}${stars}`] ] },
+ { t: '시안 2 · 큰 글 가운데, 「나」는 아래에서 받쳐 줌', d: '글이 화면 가운데 큼직하게 나오고, 「나」는 아래쪽에서 말하듯 올라옵니다. 첫 장면은 클로버와 교회 이름이 먼저 나와 「잠실새내교회」가 확실히 보입니다. 영상 같은 느낌이 강합니다.',
+   f: [
+    ['① 첫 문장 (g01) — 클로버 + 교회 이름', `<div class="glow" style="left:560px;top:60px;width:800px;height:800px"></div>${clover(960, 250, 130)}${T(0, 430, 150, '잠실새내교회', { a: 'center', w: 1920 })}${T(0, 640, 84, '안녕하세요, ' + g('가족 여러분.'), { a: 'center', w: 1920 })}${av('나', 960, 1070, 170)}${stars}`],
+    ['② 가운데 문장 (g03) — 큰 글 가운데', `${T(0, 190, 118, '아이도, 어른도,<br>우리 모두가 함께 읽는<br>' + g('말씀의 여정입니다.'), { a: 'center', w: 1920 })}${av('나', 1580, 930, 150)}${clover(340, 900, 80)}${stars}`],
+    ['③ 마지막 문장 (g06) — 가족이 모임', `${T(0, 150, 110, '먼저 어떤 모습인지,<br>' + g('천천히 보여 드릴게요.'), { a: 'center', w: 1920 })}${family(800, 130)}${av('나', 960, 960, 100, 'display:none')}${stars}`] ] },
+ { t: '시안 3 · 「나」가 화면 가득, 아래 띠에 큰 자막', d: '「나」가 화면 한가운데 크게 서서 시청자에게 직접 말하는 구성입니다. 문장은 아래 어두운 띠 위에 큰 글자로 나옵니다. 사람이 직접 인사하는 느낌이 가장 강합니다.',
+   f: [
+    ['① 첫 문장 (g01) — 교회 이름 위에, 인사 아래', `<div class="glow" style="left:360px;top:60px;width:1200px;height:1100px"></div>${av('나', 960, 520, 290)}${T(0, 40, 96, '잠실새내교회', { a: 'center', w: 1920, c: '#fff' })}<div class="band" style="top:700px;height:380px"></div>${T(0, 860, 112, '안녕하세요, ' + g('가족 여러분.'), { a: 'center', w: 1920 })}${stars}`],
+    ['② 가운데 문장 (g03) — 큰 자막 두 줄', `<div class="glow" style="left:360px;top:60px;width:1200px;height:1100px"></div>${av('나', 960, 420, 300)}<div class="band" style="top:640px;height:440px"></div>${T(0, 760, 100, '아이도, 어른도, 우리 모두가 함께<br>' + g('성경을 읽는 말씀의 여정입니다.'), { a: 'center', w: 1920 })}${stars}`],
+    ['③ 마지막 문장 (g06) — 가족이 뒤에 모임', `${family(210, 110)}${av('나', 960, 520, 240)}<div class="band" style="top:700px;height:380px"></div>${T(0, 840, 104, '먼저 어떤 모습인지, ' + g('천천히 보여 드릴게요.'), { a: 'center', w: 1920 })}${stars}`] ] }
+];
+document.getElementById('out').innerHTML = V.map(v => `<div class="row"><h2>${v.t}</h2><p>${v.d}</p><div class="fr">${v.f.map(f => `<div class="box"><div class="win"><div class="st">${f[1]}</div></div><div class="cap">${f[0]}</div></div>`).join('')}</div></div>`).join('');
+</script></body></html>
