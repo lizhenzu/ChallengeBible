@@ -88,11 +88,11 @@ BUILDERS.n20_wake = (tl, T) => {
 // 멈춘 자리에서, 응원이 도착했습니다. 다시 한 걸음. / 우리 가족. 우리 모임. 우리 말씀.
 BUILDERS.n27_endmsg = (tl, T) => {
   const S = $('#stage'), e1 = LN('e01'), e2 = LN('e02'), G = '#3af0a8';
-  const cl = [['#fd638d', -1, -1], ['#33b26c', 1, -1], ['#f89d26', -1, 1], ['#3589f5', 1, 1]].map(([c, dx, dy]) => { const d = el('div', '', { position: 'absolute', left: (960 + dx * 46 - 42) + 'px', top: (150 + dy * 46 - 42) + 'px', width: '84px', height: '84px', borderRadius: '50%', background: c, boxShadow: '0 0 22px rgba(255,255,255,.28)', opacity: 0 }); S.appendChild(d); return d; });
+  const clv = cloverEl(S, 960, 150, 200);
   const glow = el('div', '', { position: 'absolute', left: '610px', top: '-110px', width: '700px', height: '520px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(58,240,168,.35), rgba(58,240,168,0) 70%)', opacity: 0 }); S.insertBefore(glow, S.firstChild.nextSibling);
   const L1 = ['멈춘 자리에서,', '응원이 도착했습니다.', '다시 한 걸음.'].map((t, i) => { const d = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: (330 + i * 130) + 'px', textAlign: 'center', fontSize: i == 2 ? '120px' : '100px', fontWeight: 900, color: i == 1 ? '#ffd95a' : (i == 2 ? G : '#fff'), opacity: 0, textShadow: '0 6px 30px rgba(0,0,0,.5)' }, t); S.appendChild(d); return d; });
   const L2 = ['우리 가족.', '우리 모임.', '우리 말씀.'].map((t, i) => { const d = el('div', '', { position: 'absolute', left: (200 + i * 560) + 'px', width: '520px', top: '470px', textAlign: 'center', fontSize: '96px', fontWeight: 900, color: ['#fd638d', '#f89d26', '#3af0a8'][i], opacity: 0 }, t); S.appendChild(d); return d; });
-  tl.to(glow, { opacity: 1, duration: 1 }, .1); cl.forEach((c, i) => tl.fromTo(c, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: 'back.out(2)', immediateRender: false }, .2 + i * .15));
+  tl.to(glow, { opacity: 1, duration: 1 }, .1); bloomClover(tl, clv, .2, .15);
   const d1 = (e1.e - e1.s) / 3; L1.forEach((d, i) => tl.fromTo(d, { opacity: 0, y: 40, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: .55, ease: 'power3.out', immediateRender: false }, e1.s + i * d1 - .05));
   tl.to(L1, { opacity: 0, y: -30, duration: .4 }, e1.e + .15);
   L2.forEach((d, i) => tl.fromTo(d, { opacity: 0, y: 50, scale: .8 }, { opacity: 1, y: 0, scale: 1, duration: .5, ease: 'back.out(1.8)', immediateRender: false }, e2.s + i * ((e2.e - e2.s) / 3) - .05));
@@ -118,9 +118,9 @@ BUILDERS.n29_act = (tl, T) => {
 // 다음 영상에서 차근차근 알려 드릴게요
 BUILDERS.n30_next = (tl, T) => {
   const S = $('#stage'), n = LN('n01'), G = '#3af0a8';
-  const cl = [['#fd638d', -1, -1], ['#33b26c', 1, -1], ['#f89d26', -1, 1], ['#3589f5', 1, 1]].map(([c, dx, dy]) => { const d = el('div', '', { position: 'absolute', left: (960 + dx * 62 - 56) + 'px', top: (250 + dy * 62 - 56) + 'px', width: '112px', height: '112px', borderRadius: '50%', background: c, boxShadow: '0 0 26px rgba(255,255,255,.28)', opacity: 0 }); S.appendChild(d); return d; });
+  const clv = cloverEl(S, 960, 250, 300);
   const a = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '480px', textAlign: 'center', fontSize: '120px', fontWeight: 900, color: G, opacity: 0, textShadow: '0 0 40px rgba(58,240,168,.45)' }, '다음 영상'), b = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '650px', textAlign: 'center', fontSize: '86px', fontWeight: 900, color: '#fff', opacity: 0 }, '차근차근 알려 드릴게요'); S.appendChild(a); S.appendChild(b);
-  cl.forEach((c, i) => tl.fromTo(c, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: 'back.out(2)', immediateRender: false }, .2 + i * .15));
+  bloomClover(tl, clv, .2, .15);
   tl.fromTo(a, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .6, ease: 'power3.out', immediateRender: false }, n.s); tl.fromTo(b, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .6, ease: 'power3.out', immediateRender: false }, n.s + 1.1);
   twinkle(stars(S, [[260, 200, 1.5], [1650, 240, 1.7], [200, 860, 1.3], [1740, 840, 1.5]])); tl.to(S, { opacity: 0, duration: .8 }, T.total - .8);
 };
@@ -128,13 +128,13 @@ BUILDERS.n30_next = (tl, T) => {
 // INTRO: 검은 화면 → 맑은 색 네 원(클로버)이 차례로 피어남 → 빛 + 반짝임 → 「잠실새내교회」 → 어두운 초록 배경으로 전환 (4초, 소리 없음)
 BUILDERS.s00_intro = (tl, T) => {
   const S = $('#stage'); S.style.background = '#000'; S.style.overflow = 'hidden';
-  const cols = ['#fd638d', '#33b26c', '#f89d26', '#3589f5'], pos = [[-1, -1], [1, -1], [-1, 1], [1, 1]], R = 210, G = 18, CX = 960, CY = 430;
+  const CX = 960, CY = 430;
   const content = el('div', '', { position: 'absolute', inset: 0 }); S.appendChild(content);
   const halo = el('div', '', { position: 'absolute', left: (CX - 520) + 'px', top: (CY - 520) + 'px', width: '1040px', height: '1040px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(58,240,168,.34), rgba(58,240,168,0) 68%)', opacity: 0 }); content.appendChild(halo);
-  const pet = pos.map((p, i) => { const e = el('div', '', { position: 'absolute', left: (CX + p[0] * (R / 2 + G / 2) - R / 2) + 'px', top: (CY + p[1] * (R / 2 + G / 2) - R / 2) + 'px', width: R + 'px', height: R + 'px', borderRadius: '50%', background: cols[i], boxShadow: '0 0 36px rgba(255,255,255,.3)', opacity: 0 }); content.appendChild(e); return e; });
+  const clv = cloverEl(content, CX, CY, 560);
   const name = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '790px', textAlign: 'center', fontSize: '110px', fontWeight: 900, letterSpacing: '6px', color: '#fff', opacity: 0, textShadow: '0 0 30px rgba(58,240,168,.5)' }, '잠실새내교회');
   const bar = el('div', '', { position: 'absolute', left: '780px', top: '925px', width: '360px', height: '10px', borderRadius: '5px', background: '#3af0a8', transformOrigin: 'center', opacity: 0 }); content.appendChild(name); content.appendChild(bar);
-  pet.forEach((p, i) => tl.fromTo(p, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: .6, ease: 'back.out(2.2)', immediateRender: false }, .1 + i * .3));
+  bloomClover(tl, clv, .1, .3);
   tl.fromTo(content, { rotation: -6, transformOrigin: CX + 'px ' + CY + 'px' }, { rotation: 0, duration: 1.4, ease: 'power2.out', immediateRender: false }, .1);
   tl.fromTo(halo, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .9, ease: 'power2.out', immediateRender: false }, 1.2);
   const sp = stars(content, [[560, 170, 1.6], [1380, 150, 1.9], [440, 520, 1.3], [1500, 560, 1.6], [820, 80, 1.1], [1130, 700, 1.2]]);

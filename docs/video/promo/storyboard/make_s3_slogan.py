@@ -13,11 +13,13 @@ def title(x, y, s, anchor='middle'):
 def sub(x, y, s=26, anchor='middle'):
     return f'<text x="{x}" y="{y}" font-size="{s}" font-weight="800" fill="#cfeee0" text-anchor="{anchor}">하루에 하나씩, 함께</text>'
 def clover(cx, cy, r=1.0):
-    cols = ['#fd638d', '#33b26c', '#f89d26', '#3589f5']
-    o = f'<g transform="translate({cx},{cy}) scale({r})">'
-    for (dx, dy), c in zip(((-15, -15), (15, -15), (-15, 15), (15, 15)), cols):
-        o += f'<circle cx="{dx}" cy="{dy}" r="15" fill="{c}"/><circle cx="{dx-4}" cy="{dy-5}" r="5" fill="#fff" opacity=".45"/>'
-    return o + '</g>'
+    P = 'M20 38C6 28 0 20 0 12C0 5 5 0 11 0C15 0 18 2 20 6C22 2 25 0 29 0C35 0 40 5 40 12C40 20 34 28 20 38Z'
+    cols = ['#fd638d', '#33b26c', '#f89d26', '#3589f5']; pos = [('47 47', -45), ('53 47', 45), ('47 53', -135), ('53 53', 135)]
+    s = r * 0.62
+    o = f'<g transform="translate({cx-50*s:.1f} {cy-50*s:.1f}) scale({s:.3f})">'
+    for (t, rot), c in zip(pos, cols):
+        o += f'<g transform="translate({t}) rotate({rot}) scale(.95) translate(-20 -38)"><path d="{P}" fill="{c}"/><path d="M20 34C9 26 4 19 4 12C4 8 7 4 11 4" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></g>'
+    return o + '<path d="M49.5 50Q50 74 61 92" fill="none" stroke="#2fbf8f" stroke-width="3.4" stroke-linecap="round"/></g>'
 
 def s1():  # 클로버가 피고 그 아래로 제목이 커지며 들어옴(파워줌 직전 프레임)
     o = [bg('1')]
