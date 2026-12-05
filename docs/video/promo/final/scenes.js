@@ -261,8 +261,21 @@ BUILDERS.n07_s5 = (tl, T) => {
   const S = $('#stage'), G = '#3af0a8', Y = '#ffd95a', L = id => LN(id), m0 = L('m07_0'), m2 = L('m07_2'), m3 = L('m07_3');
   // ---- A: 개론 이미지(처음 · 끝) ----
   const A = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); S.appendChild(A);
-  const img = el('img', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); img.src = 'stills/S5_성경미션.png'; A.appendChild(img);
+  const img = el('img', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); img.src = 'stills/S5_base.png'; A.appendChild(img);
+  const STAMPS = [[1134, 270, 181, 169], [1330, 250, 193, 173], [1130, 454, 185, 173], [1358, 438, 177, 177]];
   gsap.set(A, pose(960, 540, 1.0));
+  // 미션 종류를 말할 때 도장이 팍팍 찍힌다: 말씀 · 퀴즈 · 기도 · 암송
+  const ST_T = [.28, .98, 1.78, 2.5];
+  STAMPS.forEach((r, i) => {
+    const cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2, im = el('img', '', { position: 'absolute', left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px', opacity: 0, zIndex: 8 }); im.src = 'stills/S5_stamp' + (i + 1) + '.png'; A.appendChild(im);
+    const t = m2.s + ST_T[i];
+    tl.fromTo(im, { opacity: 0, scale: 2.6, rotation: -14, svgOrigin: cx + ' ' + cy, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, rotation: 0, duration: .22, ease: 'power4.in', immediateRender: false }, t);
+    tl.fromTo(im, { scale: 1 }, { scale: 1.12, duration: .09, yoyo: true, repeat: 1, ease: 'power2.out', immediateRender: false }, t + .22);
+    const ring = el('div', '', { position: 'absolute', left: (cx - 70) + 'px', top: (cy - 70) + 'px', width: '140px', height: '140px', borderRadius: '50%', border: '9px solid #ffd95a', opacity: 0, zIndex: 9, boxShadow: '0 0 30px rgba(255,217,90,.8)' }); A.appendChild(ring);
+    tl.fromTo(ring, { opacity: .95, scale: .6 }, { opacity: 0, scale: 2.8, duration: .55, ease: 'power2.out', immediateRender: false }, t + .2);
+    for (let k = 0; k < 8; k++) { const sp = el('div', 'star', { left: (cx - 11) + 'px', top: (cy - 11) + 'px', opacity: 0, zIndex: 9 }); A.appendChild(sp); const a = k / 8 * Math.PI * 2; tl.fromTo(sp, { x: 0, y: 0, scale: .4, opacity: 1 }, { x: Math.cos(a) * 120, y: Math.sin(a) * 120, scale: 1.2, opacity: 0, duration: .5, ease: 'power2.out', immediateRender: false }, t + .22); }
+    tl.fromTo(A, { x: '+=0' }, { x: '+=6', duration: .04, yoyo: true, repeat: 3, immediateRender: false }, t + .2);
+  });
   const bn = el('div', '', { position: 'absolute', left: 0, width: '1920px', bottom: '60px', textAlign: 'center', zIndex: 40, opacity: 0 }, '<span style="display:inline-block;padding:22px 64px;border-radius:70px;background:rgba(6,32,26,.9);border:5px solid #3af0a8;color:#fff;font-size:76px;font-weight:900;white-space:nowrap;box-shadow:0 0 50px rgba(58,240,168,.45)"><span style="color:#ffd95a">첫 번째 도전</span> 성경미션</span>'); S.appendChild(bn);
   tl.fromTo(bn, { opacity: 0, y: 50, scale: .92 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(1.6)', immediateRender: false }, m0.s); tl.to(bn, { opacity: 0, y: 30, duration: .4 }, m0.e + .15);
   programFx(Object.assign({ id: 'm07_0', t0: 1.15, tb: 2.15 }, TITLE_C))(tl, A, S, T);
