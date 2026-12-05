@@ -8,7 +8,7 @@ g = {'__file__': os.path.join(HERE, 'make_s11_cheer.py'), '__name__': 'x'}
 sys.argv = ['x', os.devnull]
 exec(src, g)
 bg, T, av, church_node, pill, star = (g[k] for k in ('bg', 'T', 'av', 'church_node', 'pill', 'star'))
-PEOPLE = [('영아', '영아부'), ('어린이', '유아부'), ('유치부', '유치부'), ('유년부', '유년부'), ('초등부', '초등부'), ('청소년', '중등부'), ('나', '고등부'), ('청년', '청년부'), ('아빠', '장년부')]
+PEOPLE = [('영아부', '영아부'), ('유아부', '유아부'), ('유치부', '유치부'), ('유년부', '유년부'), ('초등부', '초등부'), ('청소년', '중등부'), ('나', '고등부'), ('청년', '청년부'), ('아빠', '장년부')]
 
 def title(x, y1, y2, anchor='middle', s1=34, s2=44):
     return (f'<text x="{x}" y="{y1}" font-size="{s1}" font-weight="900" fill="#fff" text-anchor="{anchor}">영아부부터 장년부까지</text>'
@@ -62,7 +62,7 @@ TITLES = [('시안 1 · 계단 행진', '아홉 부서가 한 칸씩 올라가�
 W, H = 1400, 1960
 o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="Pretendard,sans-serif"><rect width="{W}" height="{H}" fill="#06201a"/>']
 o.append('<text x="700" y="52" font-size="34" font-weight="800" fill="#fff" text-anchor="middle">「영아부부터 장년부까지, 누구나 함께」 · 시안 3종</text>')
-o.append('<text x="700" y="84" font-size="18" fill="#9fd5c1" text-anchor="middle">세대 행진 컷 · P2 풍 · 새 사진(유치부 · 유년부 · 초등부) 사용 · 숫자 · 점수 없음 · v1</text>')
+o.append('<text x="700" y="84" font-size="18" fill="#9fd5c1" text-anchor="middle">세대 행진 컷 · P2 풍 · 새 사진(영아부 · 유아부 · 유치부 · 유년부 · 초등부) 사용, 영아 · 어린이 사진 뺌 · 숫자 · 점수 없음 · v2</text>')
 for i, (fn, (t, sub)) in enumerate(zip([g1, g2, g3], TITLES)):
     y = 110 + i * 616
     o.append(f'<text x="60" y="{y+28}" font-size="28" font-weight="800" fill="#ffd95a">{t}</text><text x="60" y="{y+56}" font-size="17" fill="#bff5dd">{sub}</text>')
