@@ -8,6 +8,10 @@ g = {'__file__': os.path.join(HERE, 'make_p3_team.py'), '__name__': 'x'}
 sys.argv = ['x', os.devnull]
 exec(src, g)
 bg, T, av, MINT, b64 = (g[k] for k in ('bg', 'T', 'av', 'MINT', 'b64'))
+# 인물 바꿔 쓰기(CB_SWAP='어린이=초등부,친구=청소년'): av 가 쓰는 b64 를 감싸서 이름을 바꿔 준다
+_SW = dict(x.split('=') for x in os.environ.get('CB_SWAP', '').split(',') if x)
+_ob = av.__globals__['b64']
+av.__globals__['b64'] = lambda n: _ob(_SW.get(n, n))
 
 def left():
     return ('<rect x="40" y="46" width="214" height="40" rx="20" fill="none" stroke="#e5fff3" stroke-width="2.4"/>'

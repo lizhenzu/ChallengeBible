@@ -37,7 +37,7 @@ add('C_가족팀_팀보기방', scene('가족팀 · 팀보기방', row('엄마',
     [cp(150, 140, who('유년부', '홍길동(유년부)', '오늘') + '<div class="msg" style="font-size:20px">오늘 완료</div>', 250)], L1, cap=capb(f'한 가족이, <span style="{GREEN}">한 팀으로</span>')))
 # D 친구팀 (왼쪽 폰)
 add('D_친구팀', scene('친구팀', row('친구', '바다와 사랑', '같은 부서') + '<div style="margin:22px 14px;text-align:center;font-size:14px;font-weight:900;color:#2b3a33;line-height:1.5">친구 둘이 같이<br>걸어요</div>',
-    [cp(-60, 150, '<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><img src="' + b64('친구') + '" style="width:44px;height:44px;border-radius:50%;border:2px solid #9fd5c1"><img src="' + b64('유년부') + '" style="width:44px;height:44px;border-radius:50%;border:2px solid #9fd5c1"></div><div class="msg" style="font-size:19px">친구 둘이 같이 걸어요</div>', 240)], L2,
+    [cp(-60, 150, '<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><img src="' + b64('청소년') + '" style="width:44px;height:44px;border-radius:50%;border:2px solid #9fd5c1"><img src="' + b64('초등부') + '" style="width:44px;height:44px;border-radius:50%;border:2px solid #9fd5c1"></div><div class="msg" style="font-size:19px">친구 둘이 같이 걸어요</div>', 240)], L2,
     cap=capb(f'부서가 달라도, <span style="{GREEN}">친구와 한 팀</span>', 560, 'width:360px;font-size:26px')))
 # E 쪽지 (가운데, 뒤 흐림)
 add('E_쪽지_1대1대화', scene('1:1 대화', '<div class="bub" style="background:#e8f3ee">오늘 말씀 같이 읽자</div><div class="bub" style="background:#0e8f66;color:#fff;margin-left:auto;margin-right:14px">좋아요, 지금 읽어요</div><div style="margin:18px 14px;font-size:10px;color:#8a9a92;font-weight:700">메시지는 30일 후 자동으로 지워져요</div>',
