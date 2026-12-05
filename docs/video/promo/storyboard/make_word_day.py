@@ -23,10 +23,11 @@ order = [3, 0, 1, 2]
 times = ['새벽', '아침', '낮', '밤']
 o.append('<circle cx="680" cy="70" r="120" fill="url(#g3)" opacity=".8"/>')
 for x in xs:
-    o.append(beam(680, 108, x, 152, (x-680)*.25))
+    o.append(beam(680, 108, x, 208, (x-680)*.25))
 o.append(f'<g transform="translate(680,64)"><rect x="-120" y="-44" width="240" height="88" rx="12" fill="#fffaf0" stroke="#e8c77a" stroke-width="3"/>'
          f'<text x="0" y="-14" font-size="15" font-weight="900" fill="#b9954f" text-anchor="middle">오늘의 말씀 · 시편 23:1</text>'
          f'<text x="0" y="16" font-size="20" font-weight="900" fill="#0e5a44" text-anchor="middle">{VERSE}</text><rect x="-60" y="28" width="120" height="4" rx="2" fill="{MINT}"/></g>')
+o.append('<g transform="translate(0,56)">')
 for i, (x, k) in enumerate(zip(xs, order)):
     c1, c2 = cols[i]
     o.append(f'<defs><linearGradient id="tp{i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c1}"/><stop offset="1" stop-color="{c2}" stop-opacity=".55"/></linearGradient></defs>')
@@ -38,8 +39,9 @@ for i, (x, k) in enumerate(zip(xs, order)):
     o.append(f'<line x1="{x}" y1="304" x2="{x}" y2="318" stroke="#d9fff0" stroke-width="2" stroke-dasharray="2 6" opacity=".7"/>')
     o.append(av(x, 350, 28, who))
     o.append(T(x, 398, 0, who, fs=14))
-o.append(f'<path d="M446 436 H914" stroke="{MINT}" stroke-width="4" stroke-linecap="round"/>')
-o.append(T(680, 470, 0, '하루 종일, 같은 말씀 · 시편 23:1', '#ffe6a0', 18))
+o.append('</g>')
+o.append(f'<path d="M446 494 H914" stroke="{MINT}" stroke-width="4" stroke-linecap="round"/>')
+o.append(T(680, 526, 0, '하루 종일, 같은 말씀 · 시편 23:1', '#ffe6a0', 18))
 svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="1440" height="810" font-family="Pretendard,sans-serif">'
-       + ''.join(o) + '<text x="940" y="30" font-size="13" fill="#7fbfa8" text-anchor="end">v5</text></svg>')
+       + ''.join(o) + '<text x="940" y="30" font-size="13" fill="#7fbfa8" text-anchor="end">v6</text></svg>')
 open(OUT, 'w', encoding='utf-8').write(svg)
