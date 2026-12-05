@@ -21,12 +21,17 @@ function build(tl, T) {
     kids.forEach(([k, d]) => tl.fromTo(k, { opacity: 0, y: 60, scale: .86 }, { opacity: 1, y: 0, scale: 1, duration: .55, ease: 'back.out(1.7)', immediateRender: false }, l.s - .1 + (d || 0)));
     if (i < L.length - 1) { tl.to(kids.map(k => k[0]), { opacity: 0, y: -36, duration: .3, ease: 'power2.in' }, l.e + .02); tl.set(g, { opacity: 0 }, l.e + .35); } };
   const kw = (g, x, y, size, txt, cls) => { const k = el('div', 'kw ' + (cls || ''), { left: x + 'px', top: y + 'px', fontSize: size + 'px' }, txt); g.appendChild(k); return k; };
-  // g01 한 가족 (+ 클로버 · 교회 이름)
-  { const g = grp[0], cols = ['#fd638d', '#33b26c', '#f89d26', '#3589f5'], pos = [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]], pet = [];
-    const cl = el('div', '', { position: 'absolute', left: '1340px', top: '190px', width: 0, height: 0 }); g.appendChild(cl);
-    pos.forEach((p, i) => { const e = el('div', '', { position: 'absolute', left: (p[0] * 92 - 42) + 'px', top: (p[1] * 92 - 42) + 'px', width: '84px', height: '84px', borderRadius: '50%', background: cols[i], boxShadow: '0 0 22px rgba(255,255,255,.28)', opacity: 0 }); cl.appendChild(e); pet.push(e); });
+  // g01 한 가족 (+ 큰 네잎 클로버가 오른쪽에서 피어나고, 이어서 오른쪽 위 구석의 작은 마크로 이동)
+  { const g = grp[0], cols = ['#fd638d', '#33b26c', '#f89d26', '#3589f5'], pos = [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]], pet = [], R = 132, D = 270;
+    const cl = el('div', '', { position: 'absolute', left: '1660px', top: '215px', width: 0, height: 0, zIndex: 5 }); S.appendChild(cl);
+    const halo = el('div', '', { position: 'absolute', left: (-D) + 'px', top: (-D) + 'px', width: (2 * D) + 'px', height: (2 * D) + 'px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(58,240,168,.30), rgba(58,240,168,0) 70%)', opacity: 0 }); cl.appendChild(halo);
+    pos.forEach((p, i) => { const e = el('div', '', { position: 'absolute', left: (p[0] * (R + 10) - R / 2) + 'px', top: (p[1] * (R + 10) - R / 2) + 'px', width: R + 'px', height: R + 'px', borderRadius: '50%', background: cols[i], boxShadow: '0 0 28px rgba(255,255,255,.3)', opacity: 0 }); cl.appendChild(e); pet.push(e); });
     const ch = kw(g, 900, 300, 68, '잠실새내교회', 'w'), k = kw(g, 900, 390, 230, '한 가족');
-    pop(0, [[ch, 0], [k, .12]]); pet.forEach((p, i) => tl.fromTo(p, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: 'back.out(2.2)', immediateRender: false }, L[0].s + .1 + i * .18)); tl.to(pet, { opacity: 0, duration: .3 }, L[0].e + .02); }
+    pop(0, [[ch, 0], [k, .12]]);
+    tl.fromTo(halo, { opacity: 0 }, { opacity: 1, duration: .8, immediateRender: false }, .5);
+    pet.forEach((p, i) => tl.fromTo(p, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: .55, ease: 'back.out(2.2)', immediateRender: false }, .55 + i * .22));
+    tl.fromTo(cl, { rotation: -8 }, { rotation: 0, duration: 1.2, ease: 'power2.out', immediateRender: false }, .55);
+    tl.to(cl, { x: 110, y: -100, scale: .3, duration: 1.0, ease: 'power3.inOut' }, L[0].e + .4); tl.to(halo, { opacity: 0, duration: .6 }, L[0].e + .4); }
   // g02 여정 · 첫걸음 (+ 점선 길과 발자국)
   { const g = grp[1], k1 = kw(g, 900, 270, 240, '여정'), k2 = kw(g, 900, 570, 90, '첫걸음', 'w');
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('width', 900); svg.setAttribute('height', 300); svg.style.cssText = 'position:absolute;left:880px;top:700px';
