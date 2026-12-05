@@ -8,6 +8,8 @@ sys.argv = ['x', os.devnull]; exec(src, g)
 full = open(os.path.join(HERE, 'make_real_set.py'), encoding='utf-8').read()
 mc_line = [l for l in full.split('\n') if l.startswith('mc = lambda')][0]; exec(mc_line, g)
 scene, LAY, CSS, mc, stamp, title, EXC, g_ = (g[k] for k in ('scene', 'LAY', 'CSS', 'mc', 'stamp', 'title', 'EXC', 'g_'))
+def stamp(x, y, rot, d=54, t='완료'):   # 분홍 도장(흰 바탕 + 분홍 테두리 · 번짐 없음)
+    return (x, y, t, rot, f'width:{d}px;height:{d}px;border-radius:50%;border:5px solid #ff4fa3;background:#ffffffee;color:#d81b7a;font-weight:900;font-size:{d*.28:.0f}px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 14px #0006')
 ST = [(96, 144, -14), (218, 144, 10), (96, 252, 8), (218, 252, -10)]
 panels = []
 for n in range(5):
