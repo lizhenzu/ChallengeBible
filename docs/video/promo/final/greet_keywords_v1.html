@@ -1,0 +1,41 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+html, body { width: 1400px; height: auto; overflow: visible; background: #06201a; }
+h1 { font-size: 30px; text-align: center; padding: 22px 0 4px; } .sub { text-align: center; color: #9fd5c1; font-size: 15px; margin-bottom: 14px; line-height: 1.6; }
+#out { display: grid; grid-template-columns: repeat(2, 640px); gap: 22px 30px; justify-content: center; padding-bottom: 26px; }
+.box .cap { font-size: 15px; color: #ffd95a; font-weight: 800; margin-bottom: 4px; } .box .cap span { color: #cfeee0; font-weight: 600; font-size: 13px; }
+.win { width: 640px; height: 360px; overflow: hidden; border: 3px solid #3af0a8; position: relative; }
+.st { width: 1920px; height: 1080px; transform: scale(.3333); transform-origin: 0 0; position: absolute; left: 0; top: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 38%, #0f4a3a 0%, #0a2f25 48%, #04150f 100%); }
+.st::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(110,231,183,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(110,231,183,.06) 1px, transparent 1px); background-size: 120px 120px; }
+.t { position: absolute; font-weight: 900; line-height: 1.25; white-space: nowrap; text-shadow: 0 6px 24px rgba(0,0,0,.45); }
+.glow { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(58,240,168,.4), rgba(58,240,168,0) 70%); }
+.pt { position: absolute; width: 22px; height: 22px; background: #ffd95a; clip-path: polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); }
+.mark>.t { outline: 6px dashed #ffd95a; outline-offset: 14px; }
+</style></head><body>
+<h1>첫 인사 화면 · 키워드 장면 (시안 1 배치)</h1>
+<div class="sub">6문장 → 키워드 하나씩 · TTS는 그대로 · 노란 점선 = 이번에 새로 바뀐 곳(키워드와 연상 그림)</div>
+<div id="out"></div>
+<script>
+const G = '#3af0a8', Y = '#ffd95a';
+const av = (n, cx, cy, r, ex) => `<div class="av" style="left:${cx - r}px;top:${cy - r}px;width:${2 * r}px;height:${2 * r}px;${ex || ''}"><img src="assets/${n}.png"></div>`;
+function clover(cx, cy, s) { const c = ['#f0508c', '#3ec46d', '#f39a2b', '#3d8bf0'], p = [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]]; return p.map((q, i) => `<div style="position:absolute;left:${cx + q[0] * s - s / 2}px;top:${cy + q[1] * s - s / 2}px;width:${s}px;height:${s}px;border-radius:50%;background:${c[i]};box-shadow:inset -${s / 9}px -${s / 8}px 0 rgba(0,0,0,.12),0 0 ${s / 3}px ${c[i]}88"><i style="position:absolute;left:${s * .2}px;top:${s * .15}px;width:${s * .28}px;height:${s * .2}px;border-radius:50%;background:rgba(255,255,255,.55)"></i></div>`).join(''); }
+const T = (x, y, size, html, c) => `<div class="t" style="left:${x}px;top:${y}px;font-size:${size}px;${c ? 'color:' + c : ''}">${html}</div>`;
+const star = (x, y, s) => `<div class="pt" style="left:${x}px;top:${y}px;transform:scale(${s})"></div>`;
+const me = () => `<div class="glow" style="left:60px;top:250px;width:900px;height:900px"></div>${av('나', 480, 610, 300)}`;
+const KW = (t, y) => T(900, y, 190, t, G);
+const F = [
+ ['① g01 「안녕하세요, 잠실새내교회 가족 여러분」', '키워드 한 가족 · 교회 이름은 작은 표식으로',
+  `${me()}${clover(1340, 190, 80)}${T(900, 300, 68, '잠실새내교회', '#fff')}<div class="mark">${T(900, 400, 220, '한 가족', G)}</div>${star(1700, 140, 2)}${star(130, 920, 1.6)}`],
+ ['② g02 「말씀의 여정을 시작해 보면 어떨까요?」', '키워드 여정 · 첫걸음 — 점선 길과 발자국',
+  `${me()}<div class="mark">${T(900, 300, 230, '여정', G)}</div>${T(900, 590, 90, '첫걸음', '#fff')}<svg style="position:absolute;left:880px;top:700px" width="900" height="300"><path d="M0 250 C200 250 300 120 520 140 C700 160 780 60 880 40" fill="none" stroke="#6ee7b7" stroke-width="10" stroke-dasharray="2 26" stroke-linecap="round"/></svg>${[[960, 870], [1100, 830], [1240, 790], [1400, 770], [1560, 740]].map(([x, y]) => `<div style="position:absolute;left:${x}px;top:${y}px;width:34px;height:56px;border-radius:50%;background:${G};opacity:.85"></div>`).join('')}${star(1700, 200, 2)}`],
+ ['③ g03 「아이도, 어른도, 우리 모두가…」', '키워드 모든 세대 · 영아부~장년부 얼굴 줄',
+  `${me()}<div class="mark">${T(900, 250, 190, '모든 세대', G)}</div>${['영아부', '유아부', '유치부', '유년부', '초등부', '청소년', '나', '청년', '아빠'].map((n, i) => av(n, 970 + i * 108, 720, 48)).join('')}${star(1700, 140, 2)}`],
+ ['④ g04 「쉽게 걸으실 수 있도록, 플랫폼으로 준비」', '키워드 폰 하나 · 작은 폰 그림',
+  `${me()}<div class="mark">${T(900, 280, 210, '폰 하나', G)}</div><div style="position:absolute;left:1560px;top:560px;width:200px;height:360px;border-radius:40px;background:#11171a;box-shadow:0 0 0 6px #6ee7b7"><div style="position:absolute;inset:12px;border-radius:30px;background:#fdfbf4"></div>${clover(100, 190, 60)}</div>${star(1700, 140, 2)}`],
+ ['⑤ g05 「함께해 주시면 어떨까요?」', '키워드 초대 · 열린 문에서 빛이 나옴',
+  `${me()}<div class="mark">${T(900, 300, 230, '초대', G)}</div><div style="position:absolute;left:1400px;top:560px;width:240px;height:360px;border-radius:120px 120px 0 0;background:linear-gradient(0deg,#ffe9a8,#fff6d5);box-shadow:0 0 120px #ffd95a99"></div><div style="position:absolute;left:1400px;top:560px;width:120px;height:360px;border-radius:120px 0 0 0;background:#0a2f25;transform:skewY(6deg);transform-origin:left"></div>${star(1700, 200, 2)}`],
+ ['⑥ g06 「먼저 어떤 모습인지, 천천히 보여 드릴게요」', '키워드 막이 오릅니다 · 양쪽 커튼이 열림, 가족이 모임',
+  `<div style="position:absolute;left:0;top:0;width:260px;height:1080px;background:linear-gradient(90deg,#0b3b2e,#0f5a45 70%,transparent)"></div><div style="position:absolute;right:0;top:0;width:260px;height:1080px;background:linear-gradient(270deg,#0b3b2e,#0f5a45 70%,transparent)"></div>${av('나', 480, 520, 250)}<div class="mark">${T(850, 260, 120, '막이 오릅니다', G)}</div>${[['할머니', 960], ['엄마', 1130], ['아빠', 1300], ['청년', 1470], ['유년부', 1640]].map(([n, x]) => av(n, x, 760, 76)).join('')}${star(1700, 140, 2)}`]
+];
+document.getElementById('out').innerHTML = F.map(f => `<div class="box"><div class="cap">${f[0]} <span>${f[1]}</span></div><div class="win"><div class="st">${f[2]}</div></div></div>`).join('');
+</script></body></html>
