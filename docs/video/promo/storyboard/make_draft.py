@@ -1,0 +1,178 @@
+# -*- coding: utf-8 -*-
+# 어른용 개편 초안(HTML): 기존 1-A 2차 개선본 뼈대 100% 유지 + 새 컷만 삽입. 기존 컷은 full/cuts 의 실제 캡처.
+import sys, os, io, base64, json, html
+HERE = os.path.dirname(os.path.abspath(__file__))
+ns = {'__file__': os.path.join(HERE, 'make_storyboard.py')}
+sys.argv = ['x', os.devnull]
+exec(open(os.path.join(HERE, 'make_storyboard.py'), encoding='utf-8').read(), ns)
+SC = ns['scenes']; CSS0 = ns['CSS']
+from PIL import Image
+CUTS = os.path.join(HERE, '..', 'full', 'cuts')
+meta = json.load(open(os.path.join(CUTS, 'meta.json'), encoding='utf-8'))
+def img(fn):
+    im = Image.open(os.path.join(CUTS, fn)).convert('RGB'); im = im.resize((520, int(520*im.height/im.width)))
+    b = io.BytesIO(); im.save(b, 'JPEG', quality=70)
+    return 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode()
+byscene = {}
+for m in meta['marks']: byscene.setdefault(m['id'], []).append(m)
+E = html.escape
+NAMES = {'P1':'P1 · 왜 함께 읽을까','P2':'P2 · 하나의 말씀','P3':'P3 · 하나의 팀','P4':'P4 · 하나의 도전','T':'T · 전환','S3':'S3 · 슬로건','S4':'S4 · 4가지 도전','S5':'S5 · 성경미션','S6':'S6 · 성경통독','S7':'S7 · 성경필사','S8':'S8 · 365축복기도','S9':'S9 · 연계','S10':'S10 · 참여 방법 5단계','S12':'S12 · 엔딩(확정 포스터 G)'}
+# 글 다듬기: 장면 → (전, 후)
+EDIT = {
+ 'P1': ('교회와 가정이 말씀으로 이어져요', '교회와 가정, 우리 모임이 말씀으로 이어져요'),
+ 'P3': ('교사 · 부모 · 자녀가 한 팀이에요', '가족 · 친구 · 교사가 한 팀이에요'),
+ 'S9': ('아이 → 부모님 → 교회가 이어져요 · 하루 5분', '아이 · 어른 → 교회가 이어져요 · 하루 5분'),
+ 'S10': ('자녀가 속한 부서에 참여 · 자녀와 가족팀 만들기', '내가 속한 부서에 참여 · 가족과 가족팀 만들기'),
+}
+def keep_row(sid):
+    th = ''.join(f'<figure><img src="{img(m["file"])}"><figcaption>{E(m["cap"])}</figcaption></figure>' for m in byscene[sid])
+    ed = ''
+    if sid in EDIT:
+        a, b = EDIT[sid]
+        ed = f'<div class="edit"><span class="bd b-edit">글 다듬기</span> <s>{E(a)}</s> → <b>{E(b)}</b><div class="small">화면 속 글자와 나레이션만 바꾸고, 그림 구조는 그대로 둡니다.</div></div>'
+    cls = 'row edit-row' if sid in EDIT else 'row'
+    tag = '<span class="bd b-edit">글만 다듬기</span>' if sid in EDIT else '<span class="bd b-keep">그대로</span>'
+    return f'<div class="{cls}"><div class="rh"><span class="nm">{NAMES[sid]}</span>{tag}</div><div class="th n{len(byscene[sid])}">{th}</div>{ed}</div>'
+def new_row(sc, label, extra=''):
+    ps = ''.join(f'<div class="pn {"c" if p[0].startswith("구체") else "a"}"><span class="tag">{E(p[0])}</span>{p[1]}</div>' for p in sc['panels'])
+    return (f'<div class="row new"><div class="rh"><span class="nm">{E(label)}</span><span class="bd b-new">새로 넣는 컷</span></div>'
+            f'<div class="panels">{ps}</div><div class="eff"><b class="k">움직임</b> {E(sc["effect"])}</div><div class="narr"><b class="n">나레이션 초안</b> {E(sc["narr"])}</div>'
+            + (f'<div class="note">메모: {E(sc["note"])}</div>' if sc['note'] else '') + extra + '</div>')
+def sec(t, s=''): return f'<div class="sec"><div class="st">{E(t)}</div><div class="ss">{E(s)}</div></div>'
+CRISIS = dict(SC[7]); CRISIS['effect'] = '체크 달력이 7칸에서 멈춘 채 식어 간다. 졸고 있는 가족(복선에서 본 그 사람) 옆에서 폰 화면(참여자 목록)으로 전환, 이름 옆 「응원하기」 알약만 반짝인다.'
+CRISIS['narr'] = '그런데 사람은 누구나 멈추는 날이 있어요. 바쁘고, 지치고, 잠깐 놓치고. 혼자 걷던 길이 끊기는 건 마음이 약해서가 아니에요. 그럴 때 필요한 건 잔소리가 아니라, 곁의 사람이에요.'
+FORE = dict(SC[0]); FORE['effect'] = 'P1 첫 컷 뒤에 짧게 붙인다. 가족이 졸고 「쿨…」 글자가 떠올랐다 사라지고, 위 문장이 켜진다(이 가족이 마지막 응원 장면에서 다시 나온다).'
+FORE['narr'] = '일요일에 들은 말씀, 월요일 아침에도 기억하고 계신가요? 말씀은 금방 졸음 속으로 흘러가곤 해요.'; FORE['note'] = '복선 · 캐릭터 첫 등장(할머니 · 엄마 · 아빠 · 청년 · 아이)'
+END_NEW = dict(SC[12]); END_NEW['effect'] = '엔딩 ④(표어 3줄)와 ⑤(「오늘부터, 여기서 도전하세요」) 사이에 끼운다. 줄마다 한 번씩 쾅 쌓인다(핵심 순간이라 화면 흔들림 허용). ⑤ 맨 아래에 「다음 영상에서 차근차근 알려 드릴게요」 한 줄을 더한다.'
+END_NEW['panels'] = [(SC[12]['panels'][0][0], SC[12]['panels'][0][1])]
+END_NEW['note'] = '표어 · 포스터 G는 그대로 · 주소 · 시상 · 점수 숫자 없음'
+
+S_=ns['S']; person=ns['person']; txt=ns['txt']; star=ns['star']; phone=ns['phone']; bar=ns['bar']; rowf=ns['row']; family=ns['family']; nid=ns['nid']; SKIN=ns['SKIN']
+def mk(panels, effect, narr, note=''): return dict(panels=panels, effect=effect, narr=narr, note=note)
+# 0. 오프닝 훅
+HOOK = mk([
+ ('추상 · 0~3초 미리보기', S_(nid(), '<rect width="480" height="270" fill="#050f0c"/>'+phone(185,24,110,222,'<rect x="196" y="60" width="88" height="40" rx="8" fill="#fff4cf" stroke="#e0b94a"/>'+txt(240,76,'성경통독 응원',7.5,'#8a6a12',700)+txt(240,92,'오늘도 한 장, 같이!',8,'#222',700))+star(95,60,10)+star(390,80,12)+star(70,170,7)+star(410,190,8)+txt(240,258,'응원이 도착했습니다.',15,'#ffd95a'))),
+ ('추상 · 3~5초 되감기', S_(nid(), person(240,200,1.8,'#3b82c4',SKIN[2],'#2b1d15','wide')+txt(240,34,'무슨 일이 있었던 걸까요?',16,'#fff')+txt(240,58,'처음부터 이야기해 볼게요.',12,'#6ee7b7',600)+'<path d="M60 130 l-18 10 l18 10 z M100 130 l-18 10 l18 10 z" fill="#bff5dd" opacity=".8"/>'+'<path d="M420 130 l18 10 l-18 10 z" fill="none"/>'))],
+ '검은 화면에서 폰이 「띠링」 울린다 → 졸던 아빠가 눈을 번쩍 뜨고 별이 터진다(3초). 곧바로 화면이 거꾸로 감기며(되감기 효과, 소리도 거꾸로) 「무슨 일이 있었던 걸까요? 처음부터 이야기해 볼게요.」가 켜지고 P1로 이어진다.',
+ '응원이 도착했습니다. … 무슨 일이 있었던 걸까요? 처음부터 이야기해 볼게요.',
+ '궁금증 + 대표 문구 예고편 · 이 장면은 절정(새 컷 F)에서 같은 모습으로 회수된다 · 첫 5초가 승부처')
+# 공감 한 방
+EMP = mk([('추상', S_(nid(), ''.join(person(x,205,1.0,c,SKIN[i%5],'#2b1d15','open') for i,(x,c) in enumerate([(100,'#3b82c4'),(190,'#e86a8a'),(280,'#f2a03d'),(370,'#8b6fd6')]))+'<g>'+txt(100,100,'1일',13)+txt(190,100,'2일',13)+txt(280,100,'3일',13)+txt(370,100,'멈춤',13,'#ff9b9b')+'</g>'+txt(240,52,'작심삼일, 세 번쯤 해 보셨죠?',19,'#fff')+txt(240,252,'괜찮아요. 우리 모두 그랬어요.',13,'#6ee7b7',600)))],
+ '질문 글자가 켜지고, 서로 다른 어른 · 청년 네 명이 각자 3일째에 「멈춤」 글자가 뜬다. 고개를 끄덕이듯 가볍게 흔들린 뒤 「우리 모두 그랬어요」로 위로한다(공감).',
+ '작심삼일, 세 번쯤 해 보셨죠? 괜찮아요. 우리 모두 그랬어요. 혼자서는 누구나 그래요.',
+ '시청자가 「내 얘기다」 하고 느끼게 하는 컷 · 철학(P2~P4) 앞에서 마음을 연다')
+# 호기심 전환
+CURI = mk([('추상', S_(nid(), ''.join(f'<rect x="{x}" y="90" width="96" height="120" rx="10" fill="#0c2a22" stroke="#6ee7b7" stroke-dasharray="5 5"/>'+txt(x+48,150,'?',46,'#ffd95a',800)+txt(x+48,230,t,13,'#bff5dd',700) for x,t in [(50,'첫 번째 비밀'),(192,'두 번째 비밀'),(334,'세 번째 비밀')])+txt(240,48,'그런데, 이 도전의 진짜 힘은',17)+txt(240,72,'따로 있어요.',20,'#ffd95a',800)))],
+ '도전 4종을 다 보여 준 직후, 별빛이 잠깐 꺼진다. 「?」가 적힌 문 세 개가 차례로 떠오른다(아직 열지 않음) → 다음 컷부터 문이 하나씩 열리며 협업 · 소통 · 응원이 나온다.',
+ '그런데요, 이 도전의 진짜 힘은 따로 있어요. 세 가지 비밀을, 하나씩 열어 볼게요.',
+ '호기심 전환 컷(S8 뒤) · 세 개의 문 = 협업 · 소통 · 응원')
+# 절정 강화 (가족 모두 눈을 뜸)
+WAKE = mk([('추상 · 슬로모션 마지막 컷', S_(nid(), ''.join(star(x,y,r) for x,y,r in [(60,40,9),(150,70,7),(240,30,11),(330,70,8),(420,40,10),(90,120,6),(400,130,6)])+family(215,'wide')+txt(240,262,'함께 눈을 떴습니다',15,'#ffd95a')))],
+ '응원 말풍선이 폰에 닿는 순간 0.5배속(슬로모션). 별이 쏟아지고 아빠가 눈을 뜬 뒤, 옆의 가족이 차례로 눈을 뜬다. 박진감 있는 실화면(알림 · 빨간 점 · 말풍선)이 먼저 지나가고 마지막에 이 컷에서 숨을 고른다. 팡 하는 소리 한 번 + 짧은 정적.',
+ '한마디에 눈이 번쩍 뜨이고, 곁에 있던 가족도 함께 깨어나요.',
+ '절정 강화 · 오프닝 미리보기 장면의 회수')
+# 행동 유발 엔딩
+ACT = mk([('추상', S_(nid(), person(240,210,1.5,'#2fbf8f',SKIN[4],'#4a2f1f','open')+txt(240,48,'오늘,',20,'#fff')+txt(240,80,'누구에게 응원 한마디',22,'#ffd95a',800)+txt(240,108,'보낼까요?',20,'#fff')+'<rect x="175" y="226" width="130" height="26" rx="13" fill="none" stroke="#e07a1f"/>'+txt(240,244,'응원하기',12,'#e07a1f',800)))],
+ '표어 · 대표 문구 뒤, 잠시 멈추고 질문이 던져진다. 이름 하나가 떠올라 「응원하기」 알약이 반짝인다. 화면은 조용히, 말은 천천히.',
+ '오늘, 누구에게 응원 한마디 보낼까요? 떠오르는 그 사람이, 오늘의 첫 번째 도전이에요.',
+ '행동 유발 · 영상을 보고 바로 할 일을 하나 준다 · 끝에 「다음 영상」 안내가 따라온다')
+
+# ---- 2차 강화(7가지) ----
+CRISIS['effect'] += ' 화면 아래에 작게 「멈춰도 괜찮아요. 다시 한 걸음이면 돼요.」 한 줄이 켜진다(부담 덜기).'
+CRISIS['narr'] += ' 멈춰도 괜찮아요. 다시 한 걸음이면 돼요.'
+CRISIS['panels'] = [(CRISIS['panels'][0][0], CRISIS['panels'][0][1].replace('</svg>', txt(240,262,'멈춰도 괜찮아요. 다시 한 걸음이면 돼요.',11,'#6ee7b7',600)+'</svg>')), CRISIS['panels'][1]]
+EXA = mk([('추상 · 말풍선이 차례로', S_(nid(),
+  ''.join(f'<rect x="{x}" y="{y}" width="{w}" height="38" rx="14" fill="{c}"/>'+txt(x+w/2,y+24,t,11.5,'#1a1a1a',700) for x,y,w,c,t in [(30,50,240,'#fff4cf','오늘도 한 장, 같이 읽어요'),(190,110,260,'#e8f3ee','멈춰도 괜찮아요, 내일 같이 해요'),(50,170,230,'#fde7ef','당신이 자랑스럽습니다')])
+  +txt(240,252,'무슨 말을 보낼지 몰라도 괜찮아요',12,'#bff5dd',600)))],
+ '말풍선 세 개가 위에서 아래로 차례로 톡톡 올라온다(귀엽게). 마지막 줄 「무슨 말을 보낼지 몰라도 괜찮아요」가 켜진다.',
+ '무슨 말을 보낼지 몰라도 괜찮아요. 오늘도 한 장, 같이 읽어요. 멈춰도 괜찮아요, 내일 같이 해요. 당신이 자랑스럽습니다. 짧은 한마디면 충분해요.',
+ '실제 앱의 도전별 기본 문구는 시안에서 정하는 중이라 영상용 예시는 따로 다듬는다')
+SEND = mk([
+ ('추상 · 망설임', S_(nid(), person(170,215,1.6,'#e86a8a',SKIN[0],'#2b1d15','open')+phone(290,70,86,150,rowf(298,104,70,'이바다','응원하기','#e07a1f')+rowf(298,128,70,'오기쁨','응원하기','#e07a1f'))+txt(170,60,'보낼까…',16,'#bff5dd',600)+txt(250,40,'말까…',14,'#bff5dd',500)+'<circle cx="318" cy="112" r="9" fill="none" stroke="#ffd95a" stroke-width="2"/>'+txt(240,258,'한마디 보내는 데도 용기가 필요해요',11,'#6ee7b7',600))),
+ ('구체', S_(nid(), phone(165,16,150,248,bar(173,32,134,'응원하기 · 이바다')+'<rect x="178" y="58" width="124" height="64" rx="8" fill="#fff" stroke="#c8d6ce"/>'+txt(240,82,'오늘도 한 장,',9,'#222',700)+txt(240,98,'같이 읽어요',9,'#222',700)+'<rect x="206" y="136" width="96" height="24" rx="12" fill="#1f8f6b"/>'+txt(254,152,'보내기',10,'#fff',800))))],
+ '엄마가 폰 앞에서 「보낼까… 말까…」 망설이다가 엄지가 「응원하기」 알약을 누른다 → 같은 도형이 폰 화면(응원 쓰기 창)으로 커지고 기본 문구가 채워진 채 「보내기」를 누른다. 띠링 소리가 처음 작게 난다.',
+ '그 한마디를 보내는 쪽도 용기가 필요해요. 그래도 누군가를 떠올리고, 한 줄 적어 보내는 마음이 이 도전의 시작이에요.',
+ '실화면: 응원 쓰기 창(R-383, 도전별 기본 문구 채움) · 보내는 기쁨 컷')
+PAUSE = mk([('추상 · 2초 정지', S_(nid(), '<rect width="480" height="270" fill="#050f0c"/>'+txt(240,128,'지금,',20,'#fff')+txt(240,162,'떠오르는 사람이 있나요?',24,'#ffd95a',800)+'<rect x="150" y="204" width="180" height="4" rx="2" fill="#16382e"/><rect x="150" y="204" width="110" height="4" rx="2" fill="#6ee7b7"/>'))],
+ '음악이 한 박 쉬고 화면이 어두워지며 2초 정지. 질문 글자만 켜져 있고, 아래 가는 막대가 2초 동안 차오른다. 바로 이어 폰이 울린다(띠링).',
+ '지금, 떠오르는 사람이 있나요? (2초 쉼)',
+ '엔딩 「오늘, 누구에게 응원 한마디 보낼까요?」와 짝 · 질문 → 응원 도착 → 엔딩 질문')
+RIP = mk([('추상 · 별이 번진다', S_(nid(), ''.join(f'<circle cx="240" cy="140" r="{r}" fill="none" stroke="#6ee7b7" stroke-width="1.5" opacity="{o}"/>' for r,o in [(40,.9),(85,.65),(130,.4)])+star(240,140,16)+''.join(f'<circle cx="{x}" cy="{y}" r="7" fill="{c}"/>' for x,y,c in [(240,100,'#3b82c4'),(285,155,'#e86a8a'),(195,160,'#f2a03d'),(240,60,'#8b6fd6'),(330,100,'#2fbf8f'),(150,110,'#ffd95a'),(240,225,'#3b82c4'),(360,185,'#e86a8a'),(120,200,'#f2a03d')])+txt(240,152,'',10)+txt(240,25,'응원 한 통이 모임 전체로',15,'#fff')+txt(395,148,'가족',10,'#bff5dd',600)+txt(425,100,'친구',10,'#bff5dd',600)+txt(446,60,'부서',10,'#bff5dd',600)))],
+ '가운데 별에서 동그라미가 퍼지듯 가족 → 친구 → 부서 순으로 불이 켜진다. 불이 켜진 점들 사이로 작은 별이 오간다.',
+ '응원은 한 번으로 끝나지 않아요. 한 사람에게 간 응원이 그 사람의 가족에게, 친구에게, 우리 모임 전체로 번져 가요.',
+ '숫자 · 점수 없이 그림으로만 · 답장 응원 컷 바로 뒤')
+avimg=ns['avimg']
+PAR = mk([('추상 · 세대 행진', S_(nid(), ''.join(avimg(n, 40+i*50, 190, 22 if n in ('영아',) else 24) + txt(40+i*50, 232, lab, 8.5, '#bff5dd', 700) for i,(n,lab) in enumerate([('영아','영아부'),('어린이','유아부'),('동생','유치부'),('어린이','유년부'),('동생','초등부'),('청소년','중등부'),('나','고등부'),('청년','청년부'),('아빠','장년부')]))+txt(240,70,'영아부부터 장년부까지',17)+txt(240,98,'누구나, 함께',20,'#ffd95a',800)))],
+ '부서별 인물이 왼쪽에서 한 명씩 걸어 들어와 한 줄로 선다(귀엽게). 마지막에 「누구나, 함께」가 켜진다. 엔딩 포스터 G와 같은 부서 구성이라 뒤에서 자연스럽게 이어진다.',
+ '영아부부터 장년부까지, 누구나 함께할 수 있어요. 아이도, 청년도, 어른도, 우리 모임 모두가요.',
+ '모든 교인 대상 · 엔딩 포스터 G와 겹치는 느낌이라 길이를 줄여야 하면 가장 먼저 압축할 컷')
+SOUND = ('<div class="card"><div class="tt">소리 지도 · 「띠링」 모티프</div><table class="sum">'
+ '<tr><td><b>오프닝 훅</b></td><td>띠링(처음 울림) → 되감기 소리 → 정적</td></tr>'
+ '<tr><td><b>위기</b></td><td>소리가 사라진다(음악만 낮게). 멈춤 느낌</td></tr>'
+ '<tr><td><b>보내는 컷</b></td><td>띠링이 작게 한 번(누르는 순간)</td></tr>'
+ '<tr><td><b>정지 질문</b></td><td>음악이 한 박 쉼 → 2초 정적</td></tr>'
+ '<tr><td><b>절정</b></td><td>띠링 크게 → 피아노 한 음씩 쌓임 → 슬로모션에서 저음 한 번</td></tr>'
+ '<tr><td><b>엔딩</b></td><td>띠링 조용히 한 번 + 피아노 마무리(끝에 페이드)</td></tr>'
+ '<tr><td><b>음악 규칙</b></td><td>음성 − 18 dB 안팎, 음성을 덮지 않는다. 음악 파일은 사용자가 주면 합성</td></tr></table></div>')
+
+out = []
+import base64 as _b64, io as _io
+from PIL import Image as _Im
+def _uri(fn, w):
+    im=_Im.open(os.path.join(HERE,'chars',fn)).convert('RGBA'); im=im.resize((w,w),_Im.LANCZOS); b=_io.BytesIO(); im.save(b,'PNG',optimize=True); return 'data:image/png;base64,'+_b64.b64encode(b.getvalue()).decode()
+AVDEFS = '<svg width="0" height="0" style="position:absolute"><defs>' + ''.join(f'<image id="{i}" width="180" height="180" href="{_uri(n+".png",180)}"/>' for n,i in ns['AV_IDS'].items()) + '</defs></svg>'
+_sheet=_Im.open(os.path.join(HERE,'chars','원본_캐릭터시트.png')).convert('RGB'); _sheet=_sheet.resize((900,int(900*_sheet.height/_sheet.width))); _bb=_io.BytesIO(); _sheet.save(_bb,'JPEG',quality=78)
+SHEET = '<div class="card"><div class="tt">캐릭터 시트 (사용자 제공 그림 사용)</div><img src="data:image/jpeg;base64,'+_b64.b64encode(_bb.getvalue()).decode()+'" style="width:100%;border-radius:10px;margin-top:8px"><div class="note">할아버지 · 할머니 · 아빠 · 엄마 · 나 · 동생 · 친구 · 청소년 · 청년 · 어린이 · 영아(열한 명). 새 컷은 이 그림을 그대로 씁니다. 주의: 현재는 모두 웃는 표정뿐이라, 졸음 · 번쩍 컷은 웃는 얼굴에 효과(기울임 · 노란 테두리 · 별)를 얹은 <b>자리표시</b>입니다. 졸음 · 번쩍 표정 그림이 오면 교체합니다.</div></div>'
+CSS = CSS0 + '''
+.top{max-width:920px}.sec{max-width:920px;margin:26px 0 10px;padding:10px 14px;border-radius:10px;background:#12392d;border-left:6px solid #34d399}.st{font-size:17px;font-weight:800}.ss{font-size:12px;color:#9fd5c1;margin-top:3px}
+.row{max-width:920px;background:#10241d;border-radius:12px;padding:12px;margin:0 0 12px;border-left:6px solid #4b5f57}
+.row.edit-row{border-left-color:#60a5fa}.row.new{border-left-color:#34d399;box-shadow:0 0 0 2px #34d39955;background:#0e2d23}
+.rh{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}.nm{font-weight:800;font-size:15px}
+.bd{font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px;white-space:nowrap}.b-keep{background:#2a3a34;color:#bcd}.b-edit{background:#1d3a66;color:#bcd9ff}.b-new{background:#34d399;color:#04241a}
+.th{display:grid;gap:8px}.th.n1{grid-template-columns:1fr}.th.n2,.th.n3,.th.n4{grid-template-columns:repeat(2,1fr)}.th.n5{grid-template-columns:repeat(2,1fr)}
+figure{margin:0}figure img{width:100%;border-radius:8px;display:block}figcaption{font-size:11px;color:#9fd5c1;margin-top:3px}
+.edit{margin-top:8px;font-size:13px;line-height:1.6;padding:8px 10px;border-radius:8px;background:#0f2038;border:2px solid #60a5fa}.edit s{color:#8fa3b8}.small{font-size:11px;color:#8fa3b8;margin-top:2px}
+.sum td{padding:3px 10px 3px 0;font-size:13px;vertical-align:top}
+'''
+out.append('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>어른용 홍보영상 초안(기존 뼈대 + 함께하는 힘)</title><style>'+CSS+'</style></head><body>'+AVDEFS)
+out.append('<div class="top"><h1>어른용 홍보영상 · 초안 (기존 뼈대 100% 유지 + 새 컷 삽입)</h1><div class="sub">기존 학부모용 2차 개선본(컷은 실제 캡처)에 협업 · 소통 · 응원을 얹은 초안입니다. 2026-12-04</div>')
+out.append('<div class="legend"><span class="lg" style="background:#2a3a34">회색 띠</span>기존 그대로 &nbsp; <span class="lg" style="background:#1d3a66">파란 띠</span>글만 다듬음(그림 구조 그대로) &nbsp; <span class="lg" style="background:#34d399;color:#04241a">초록 빛 띠</span>새로 넣는 컷 &nbsp; <span class="lg lg1">초록 실선</span>추상 &nbsp; <span class="lg lg2">주황 점선</span>구체(실화면 자리표시, 촬영 뒤 교체)</div>')
+out.append('<div class="card"><div class="tt">한눈에</div><table class="sum">'
+ '<tr><td><b>이야기 곡선</b></td><td><b>훅(새)</b> → 발단(P1) + <b>공감(새)</b> → 약속(P2~S3) → 전개(S4~S8) → <b>호기심(새)</b> → <b>위기(새)</b> → <b>세 가지 비밀(새: 협업 · 소통 · 응원[문구 예시 → 보내는 마음 → 정지 질문 → 도착 → 파문])</b> → 결말(S9 · S10 · S12) → <b>행동(새)</b></td></tr><tr><td><b>강화 장치</b></td><td>① 오프닝 훅(되감기) ② 공감 한 방 ③ 호기심 전환(세 개의 문) ④ 세 가지 비밀 ⑤ 절정 슬로모션 ⑥ 행동 유발 질문 ⑦ 소리 모티프(띠링) ⑧ 보내는 마음 ⑨ 응원 문구 예시 ⑩ 정지 질문 ⑪ 파문 ⑫ 부담 덜기 ⑬ 세대 행진</td></tr>'
+ '<tr><td><b>그대로</b></td><td>기존 14장면 · 컷 24장의 그림과 순서. 새 컷은 끼워 넣기만 함</td></tr>'
+ '<tr><td><b>새로</b></td><td>오프닝 훅 1 · 복선 1 · 공감 1 · 호기심 전환 1 · 위기 1 · 협업 2 · 소통 1 · 응원 문구 예시 1 · 보내는 시점 1 · 정지 질문 1 · 응원 3 · 파문 1 · 세대 행진 1 · 엔딩 문구 1 · 행동 유발 1 = 컷 18장</td></tr>'
+ '<tr><td><b>글만 다듬음</b></td><td>P1 · P3 · S9 · S10 (아이 · 부모 중심 → 가족 · 모임)</td></tr>'
+ '<tr><td><b>길이</b></td><td>기존 화면 83초 + 새 컷 약 200초 → 나레이션 포함 약 5분 20초. 줄일 곳 우선순위: 세대 행진 → 파문</td></tr>'
+ '<tr><td><b>대표 문구</b></td><td>한 줄: 멈춘 자리, 응원이 도착했습니다. 다시 한 걸음.</td></tr></table></div></div>')
+out.append(SHEET)
+out.append(SOUND)
+out.append(sec('0막 · 오프닝 훅','궁금증 먼저 · 되감기'))
+out.append(new_row(HOOK, '새 컷 0 · 오프닝 훅 — 응원이 도착했습니다(미리보기) → 되감기'))
+out.append(sec('1막 · 발단 · 약속','왜 → 공감 → 하나의 말씀 · 팀 · 도전 → 슬로건'))
+out.append(keep_row('P1')); out.append(new_row(FORE, '새 컷 A · P1 뒤 복선(졸고 있는 가족)'))
+out.append(new_row(EMP, '새 컷 A2 · 공감 한 방 — 작심삼일, 세 번쯤 해 보셨죠?'))
+for s_ in ['P2','P3','P4','T','S3']: out.append(keep_row(s_))
+out.append(sec('2막 · 전개 · 도전 4종','기존 컷 그대로'))
+for s_ in ['S4','S5','S6','S7','S8']: out.append(keep_row(s_))
+out.append(sec('3막 · 위기와 세 가지 비밀 · 함께하는 힘 (새 블록)','S8 뒤, S9 앞. 호기심 → 위기 → 비밀 1 협업 → 비밀 2 소통 → 비밀 3 응원(절정)'))
+out.append(new_row(CURI, '새 컷 B0 · 호기심 전환 — 진짜 힘은 따로 있어요'))
+out.append(new_row(CRISIS, '새 컷 B · 위기 — 그래도 사람은 멈춥니다'))
+out.append(new_row(SC[4], '새 컷 C · 비밀 1 · 곁에 있어 줍니다(협업 1) — 가족팀'))
+out.append(new_row(SC[5], '새 컷 D · 비밀 1 · 곁에 있어 줍니다(협업 2) — 부서가 달라도 한 팀 · 친구팀'))
+out.append(new_row(SC[6], '새 컷 E · 비밀 2 · 말을 건넵니다(소통) — 쪽지'))
+out.append(new_row(EXA, '새 컷 X · 응원 문구 예시 — 무슨 말을 보낼지 몰라도 괜찮아요'))
+out.append(new_row(SEND, '새 컷 Y · 보내는 사람 시점 — 보내는 마음'))
+out.append(new_row(PAUSE, '새 컷 Z · 정지 질문 — 지금, 떠오르는 사람이 있나요?'))
+out.append(new_row(SC[8], '새 컷 F · 비밀 3 · 깨워 줍니다(응원 1) — 응원이 도착했습니다 (절정)'))
+out.append(new_row(WAKE, '새 컷 F2 · 절정 강화 — 함께 눈을 떴습니다(슬로모션)'))
+out.append(new_row(SC[9], '새 컷 G · 비밀 3 · 깨워 줍니다(응원 2) — 답장 응원'))
+out.append(new_row(RIP, '새 컷 R · 파문 — 응원이 모임 전체로 번집니다'))
+out.append(new_row(PAR, '새 컷 P · 세대 행진 — 영아부부터 장년부까지'))
+out.append(sec('4막 · 결말','연계 → 참여 5단계 → 엔딩 → 행동'))
+for s_ in ['S9','S10']: out.append(keep_row(s_))
+out.append(keep_row('S12'))
+out.append(new_row(END_NEW, '새 컷 H · 엔딩 ④와 ⑤ 사이 — 대표 문구'))
+out.append(new_row(ACT, '새 컷 I · 행동 유발 — 오늘, 누구에게 응원 한마디 보낼까요?'))
+out.append('<div class="card" style="margin-top:24px"><div class="tt">확인해 주실 것</div><div class="narr">1. 새 컷의 순서(위기 → 협업 → 소통 → 응원)와 위치가 맞는지<br>2. 글만 다듬은 4곳(P1 · P3 · S9 · S10)이 괜찮은지<br>3. 새 컷 그림(캐릭터 · 인포그래픽)의 느낌이 「최고의 작품」에 맞는지 — 확정 뒤에 더 정교하게 다듬습니다<br>4. 약 5분 20초가 적당한지(길면 세대 행진 · 파문부터 줄임)</div></div></body></html>')
+open(sys.argv[0] if False else os.path.join(HERE, '어른용_초안_기존뼈대+함께하는힘.html'), 'w', encoding='utf-8').write(''.join(out))
+print('ok')
