@@ -17,8 +17,8 @@ function camScene(spec) {
     spec.cam.forEach(k => tl.to(cam, Object.assign(pose(k.cx, k.cy, k.z), { duration: k.d || 1.1, ease: 'power2.inOut' }), Math.max(0, LN(k.id).s + (k.off || 0) - .1)));
     (spec.rings || []).forEach(r => { const e = el('div', '', { position: 'absolute', left: r.r[0] + 'px', top: r.r[1] + 'px', width: r.r[2] + 'px', height: r.r[3] + 'px', border: '7px dashed #ffd95a', borderRadius: '30px', boxShadow: '0 0 40px rgba(255,217,90,.55)', opacity: 0 }); cam.appendChild(e);
       tl.fromTo(e, { opacity: 0, scale: .95 }, { opacity: 1, scale: 1, duration: .4, immediateRender: false }, LN(r.id).s + (r.off || 0)); tl.to(e, { opacity: 0, duration: .3 }, LN(r.id).e + (r.end || 0)); });
-    if (spec.banner) { const b = spec.banner, L = LN(b.id), bn = el('div', '', { position: 'absolute', left: '50%', top: '70px', transform: 'translateX(-50%)', padding: '22px 64px', borderRadius: '70px', background: 'rgba(6,32,26,.88)', border: '5px solid #3af0a8', color: '#fff', fontSize: '76px', fontWeight: 900, whiteSpace: 'nowrap', zIndex: 40, opacity: 0, boxShadow: '0 0 50px rgba(58,240,168,.45)' }, '<span style="color:#ffd95a">' + b.a + '</span> ' + b.b); S.appendChild(bn);
-      tl.fromTo(bn, { opacity: 0, y: -50, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(1.6)', immediateRender: false }, L.s); tl.to(bn, { opacity: 0, y: -30, duration: .4 }, L.e + .15); }
+    if (spec.banner) { const b = spec.banner, L = LN(b.id), bn = el('div', '', { position: 'absolute', left: 0, width: '1920px', bottom: '60px', textAlign: 'center', zIndex: 40, opacity: 0 }, '<span style="display:inline-block;padding:22px 64px;border-radius:70px;background:rgba(6,32,26,.9);border:5px solid #3af0a8;color:#fff;font-size:76px;font-weight:900;white-space:nowrap;box-shadow:0 0 50px rgba(58,240,168,.45)"><span style="color:#ffd95a">' + b.a + '</span> ' + b.b + '</span>'); S.appendChild(bn);
+      tl.fromTo(bn, { opacity: 0, y: 50, scale: .92 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(1.6)', immediateRender: false }, L.s); tl.to(bn, { opacity: 0, y: 30, duration: .4 }, L.e + .15); }
     ambient(S, tl, T);
   };
 }
