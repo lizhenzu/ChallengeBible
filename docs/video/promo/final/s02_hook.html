@@ -1,0 +1,53 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+#stage { background: #050f0c; } #stage::before { display: none; }
+.phone { position: absolute; left: 470px; top: 80px; width: 440px; height: 800px; border-radius: 70px; background: #11171a; box-shadow: 0 0 0 8px #6ee7b7, 0 30px 80px rgba(0,0,0,.6); }
+.screen { position: absolute; left: 14px; top: 14px; right: 14px; bottom: 14px; border-radius: 58px; background: #fdfbf4; overflow: hidden; }
+.notch { position: absolute; left: 50%; top: 26px; width: 130px; height: 34px; margin-left: -65px; border-radius: 17px; background: #000; z-index: 3; }
+.card { position: absolute; left: 30px; right: 30px; top: 100px; padding: 24px; border-radius: 28px; background: #fff4cf; border: 4px solid #e0b94a; text-align: center; }
+.card b { display: block; font-size: 28px; color: #8a6a12; font-weight: 800; } .card span { display: block; margin-top: 12px; font-size: 38px; color: #222; font-weight: 900; }
+.ring { position: absolute; left: 690px; top: 230px; width: 200px; height: 200px; margin: -100px 0 0 -100px; border: 6px solid #ffd95a; border-radius: 50%; opacity: 0; }
+.t1 { position: absolute; left: 0; width: 1920px; text-align: center; top: 920px; font-size: 80px; font-weight: 900; color: #ffd95a; text-shadow: 0 0 30px rgba(255,217,90,.55); opacity: 0; }
+.rw { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 3px, transparent 3px 9px); opacity: 0; z-index: 8; }
+.rwi { position: absolute; right: 90px; top: 70px; font-size: 54px; font-weight: 900; color: #6ee7b7; opacity: 0; z-index: 9; letter-spacing: 6px; }
+.q { position: absolute; left: 0; width: 1920px; text-align: center; font-size: 96px; font-weight: 900; opacity: 0; }
+</style></head><body><div id="stage"><div id="bg"></div>
+<div class="phone" id="phone"><div class="screen"><div class="notch"></div><div class="card" id="card"><b>성경통독 응원</b><span>오늘도 한 장, 같이!</span></div></div></div>
+<div id="r"></div><div class="t1" id="t1">응원이 도착했습니다</div>
+<div class="rw" id="rw"></div><div class="rwi" id="rwi">◀◀ 되감기</div>
+<div class="q" id="q1" style="top:400px">무슨 일이 있었던 걸까요?</div><div class="q g" id="q2" style="top:540px">처음부터 이야기해 볼게요.</div>
+</div>
+<script src="timing.js"></script><script>window.SCENE='s02_hook'</script><script src="assets/gsap.min.js"></script><script src="common.js"></script>
+<script>
+function build(tl, T) {
+  const R = $('#r'), h1 = LN('h01'), h2 = LN('h02');
+  const sl = av(R, '나_졸음', 1400, 540, 230), aw = av(R, '나_번쩍', 1400, 540, 230);
+  gsap.set(aw, { opacity: 0 }); gsap.set(sl, { opacity: 0 });
+  twinkle(stars(R, [[160, 150, 1.4], [330, 820, 1], [1100, 110, 1.2], [1750, 160, 1.4], [1810, 900, 1.1], [1130, 900, .9]]));
+  // 1) 검은 화면 → 폰 + 졸고 있는 나
+  tl.fromTo('#phone', { y: 260, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out' }, .05);
+  tl.fromTo(sl, { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: .6 }, .15);
+  tl.to(sl, { y: 10, duration: 1.1, yoyo: true, repeat: 1, ease: 'sine.inOut' }, .8);
+  gsap.set('#card', { y: -260, opacity: 0 });
+  // 2) 띠링: 알림 카드가 떨어지고, 나가 번쩍 눈을 뜨며 별이 터짐
+  const dg = h1.s - .05;
+  tl.to('#card', { y: 0, opacity: 1, duration: .55, ease: 'bounce.out' }, dg);
+  tl.to('#phone', { x: 8, duration: .05, yoyo: true, repeat: 7 }, dg + .1);
+  for (let k = 0; k < 3; k++) { tl.fromTo('.ring', { scale: .4, opacity: .9 }, { scale: 2.6, opacity: 0, duration: .9, ease: 'power2.out' }, dg + .1 + k * .2); }
+  tl.set(sl, { opacity: 0 }, dg + .25); tl.set(aw, { opacity: 1 }, dg + .25);
+  tl.fromTo(aw, { scale: 1 }, { scale: 1.12, duration: .22, yoyo: true, repeat: 1, ease: 'power2.out' }, dg + .25);
+  const bursts = []; for (let k = 0; k < 14; k++) { const s = el('div', 'star', { left: '1390px', top: '530px', opacity: 0 }); R.appendChild(s); bursts.push(s); const a = k / 14 * Math.PI * 2, d = 330 + (k % 3) * 70; tl.fromTo(s, { x: 0, y: 0, scale: .4, opacity: 1 }, { x: Math.cos(a) * d, y: Math.sin(a) * d, scale: 1.6, rotation: 180, opacity: 0, duration: 1.1, ease: 'power2.out', immediateRender: false }, dg + .3); }
+  tl.fromTo('#t1', { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)' }, h1.s + .1);
+  // 3) 되감기: 모든 것이 거꾸로 돌아가고 화면이 지직거림
+  const rw = h1.e + 1.3;
+  tl.to('#rw', { opacity: 1, duration: .15 }, rw); tl.to('#rwi', { opacity: 1, duration: .15 }, rw);
+  tl.to('#rw', { backgroundPosition: '0 400px', duration: 1.1, ease: 'none' }, rw);
+  tl.to('#t1', { opacity: 0, y: 40, duration: .4 }, rw); tl.to('#card', { y: -260, opacity: 0, duration: .55, ease: 'power3.in' }, rw + .1);
+  tl.set(aw, { opacity: 0 }, rw + .45); tl.set(sl, { opacity: 1 }, rw + .45);
+  tl.to(['#phone', sl], { y: 300, opacity: 0, duration: .55, ease: 'power3.in' }, rw + .6);
+  tl.to('#rw', { opacity: 0, duration: .25 }, rw + 1.15); tl.to('#rwi', { opacity: 0, duration: .25 }, rw + 1.15);
+  // 4) 이어서 질문
+  tl.fromTo('#q1', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5 }, h2.s); tl.fromTo('#q2', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5 }, h2.s + 1.5);
+  tl.to(['#q1', '#q2'], { opacity: 0, duration: .5 }, T.total - .5);
+}
+</script></body></html>
