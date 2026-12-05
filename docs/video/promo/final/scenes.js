@@ -256,4 +256,60 @@ BUILDERS.n12_crisis = (tl, T) => {
   ambient(S, tl, T);
 };
 
+// 12번 성경미션 상세 설명(1분): 개론 이미지 → 말씀 · 퀴즈 · 기도 · 암송을 실제 앱 화면으로 설명 → 도장 마무리
+BUILDERS.n07_s5 = (tl, T) => {
+  const S = $('#stage'), G = '#3af0a8', Y = '#ffd95a', L = id => LN(id), m0 = L('m07_0'), m2 = L('m07_2'), m3 = L('m07_3');
+  // ---- A: 개론 이미지(처음 · 끝) ----
+  const A = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); S.appendChild(A);
+  const img = el('img', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); img.src = 'stills/S5_성경미션.png'; A.appendChild(img);
+  gsap.set(A, pose(960, 540, 1.0));
+  const bn = el('div', '', { position: 'absolute', left: 0, width: '1920px', bottom: '60px', textAlign: 'center', zIndex: 40, opacity: 0 }, '<span style="display:inline-block;padding:22px 64px;border-radius:70px;background:rgba(6,32,26,.9);border:5px solid #3af0a8;color:#fff;font-size:76px;font-weight:900;white-space:nowrap;box-shadow:0 0 50px rgba(58,240,168,.45)"><span style="color:#ffd95a">첫 번째 도전</span> 성경미션</span>'); S.appendChild(bn);
+  tl.fromTo(bn, { opacity: 0, y: 50, scale: .92 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(1.6)', immediateRender: false }, m0.s); tl.to(bn, { opacity: 0, y: 30, duration: .4 }, m0.e + .15);
+  programFx(Object.assign({ id: 'm07_0', t0: 1.15, tb: 2.15 }, TITLE_C))(tl, A, S, T);
+  tl.to(A, Object.assign(pose(960, 540, 1.04), { duration: 3, ease: 'sine.inOut' }), m0.s);
+  tl.to(A, Object.assign(pose(600, 330, 1.25), { duration: 1.1, ease: 'power2.inOut' }), L('m07_1').s - .1);
+  tl.to(A, Object.assign(pose(1300, 420, 1.3), { duration: 1.1, ease: 'power2.inOut' }), m2.s - .1);
+  // ---- B: 실제 앱 화면 설명 ----
+  const first = L('m07_4'), lastB = L('m07_9');
+  const B = el('div', '', { position: 'absolute', inset: 0, opacity: 0, zIndex: 4 }); S.appendChild(B);
+  tl.to(A, { opacity: 0, duration: .5 }, first.s - .3); tl.to(B, { opacity: 1, duration: .5 }, first.s - .3);
+  tl.to(B, { opacity: 0, duration: .5 }, lastB.e + .35); tl.fromTo(A, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, m3.s - .15);
+  tl.to(A, Object.assign(pose(1300, 430, 1.5), { duration: 1.4, ease: 'power2.inOut' }), m3.s);
+  // 폰(오른쪽): 베젤 + 앱 화면 4장
+  const PX = 1560, PY = 540, SW = 430, SH = 931, K = SW / 390;
+  const phone = el('div', '', { position: 'absolute', left: (PX - SW / 2 - 14) + 'px', top: (PY - SH / 2 - 14) + 'px', width: (SW + 28) + 'px', height: (SH + 28) + 'px', borderRadius: '66px', background: '#11171a', boxShadow: '0 0 0 5px #6ee7b7, 0 0 90px rgba(58,240,168,.45), 0 40px 80px rgba(0,0,0,.6)' }); B.appendChild(phone);
+  const scr = el('div', '', { position: 'absolute', left: '14px', top: '14px', width: SW + 'px', height: SH + 'px', borderRadius: '52px', overflow: 'hidden', background: '#fff' }); phone.appendChild(scr);
+  const shots = { word: 'app_word', quiz: 'app_quiz', prayer: 'app_prayer', recite: 'app_recite' }, im = {};
+  Object.keys(shots).forEach(k => { const e = el('img', '', { position: 'absolute', left: 0, top: 0, width: SW + 'px', height: SH + 'px', opacity: 0 }); e.src = 'stills/' + shots[k] + '.png'; scr.appendChild(e); im[k] = e; });
+  phone.appendChild(el('div', '', { position: 'absolute', left: '50%', top: '26px', width: '110px', height: '30px', marginLeft: '-55px', borderRadius: '15px', background: '#000', zIndex: 3 }));
+  tl.fromTo(phone, { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: .7, ease: 'power3.out', immediateRender: false }, first.s - .3);
+  // 강조 테두리(앱 화면 좌표 → 영상 좌표)
+  const hl = (x, y, w, h) => { const e = el('div', '', { position: 'absolute', left: (PX - SW / 2 + x * K - 6) + 'px', top: (PY - SH / 2 + y * K - 6) + 'px', width: (w * K + 12) + 'px', height: (h * K + 12) + 'px', border: '7px solid ' + Y, borderRadius: '24px', boxShadow: '0 0 36px rgba(255,217,90,.7)', opacity: 0, zIndex: 6 }); B.appendChild(e); return e; };
+  // 왼쪽 큰 글: 단계 번호 · 제목 · 부제
+  const SEC = { word: ['01', '말씀', '새벽기도 매일성경'], quiz: ['02', '퀴즈', '읽은 본문에서 출제'], prayer: ['03', '기도', '엠아이피 성품기도'], recite: ['04', '암송', '성경 전체의 대표 구절'] };
+  const grp = {};
+  Object.keys(SEC).forEach(k => { const g = el('div', '', { position: 'absolute', left: '90px', top: '190px', width: '1000px', opacity: 0 }, '<div style="display:inline-block;padding:10px 34px;border-radius:50px;border:5px solid ' + G + ';color:' + G + ';font-size:58px;font-weight:900">' + SEC[k][0] + '</div><div style="font-size:190px;font-weight:900;color:#fff;line-height:1.05;margin-top:14px;text-shadow:0 8px 30px rgba(0,0,0,.5)">' + SEC[k][1] + '</div><div style="font-size:60px;font-weight:800;color:' + G + ';margin-top:8px">' + SEC[k][2] + '</div>'); B.appendChild(g); grp[k] = g; });
+  const chipEl = txt => { const c = el('div', '', { position: 'absolute', left: '90px', top: '720px', width: '1000px', padding: '24px 40px', borderRadius: '30px', background: 'rgba(6,32,26,.88)', border: '4px solid rgba(58,240,168,.6)', fontSize: '58px', fontWeight: 900, color: '#fff', lineHeight: 1.3, opacity: 0 }, txt); B.appendChild(c); return c; };
+  const hi = t => '<span style="color:' + Y + '">' + t + '</span>';
+  // 문장별: [구역, 앱 화면, 강조 상자(앱 화면 좌표), 설명 칩]
+  const LINES = [
+    ['m07_4', 'word', 'word', [16, 112, 360, 90], '새벽기도에서 나누는 ' + hi('매일성경 본문')],
+    ['m07_5', 'word', 'word', [16, 308, 360, 152], hi('미션의 중심') + ' · 퀴즈도 이 본문에서'],
+    ['m07_6', 'quiz', 'quiz', [16, 216, 360, 78], '읽은 본문에서 ' + hi('문제') + '가 나와요'],
+    ['m07_7', 'quiz', 'quiz', [16, 322, 360, 232], hi('정답') + '을 맞히면 점수가 쌓여요'],
+    ['m07_8', 'prayer', 'prayer', [16, 122, 360, 76], hi('엠아이피 성품기도') + ' 중심'],
+    ['m07_9', 'recite', 'recite', [16, 246, 360, 108], '오늘 본문이 아닌 ' + hi('성경 전체의 대표 구절')]];
+  const secStart = { m07_4: 'word', m07_6: 'quiz', m07_8: 'prayer', m07_9: 'recite' };
+  LINES.forEach(([id, sec, shot, box, txt], i) => {
+    const l = L(id), h = hl.apply(null, box), c = chipEl(txt), prev = i > 0 ? LINES[i - 1] : null;
+    if (secStart[id]) { Object.keys(grp).forEach(k => tl.to(grp[k], { opacity: k === sec ? 1 : 0, y: k === sec ? 0 : -20, duration: .4 }, l.s - .15)); tl.fromTo(grp[sec], { y: 40 }, { y: 0, duration: .5, ease: 'power3.out', immediateRender: false }, l.s - .15); }
+    Object.keys(im).forEach(k => tl.set(im[k], { opacity: k === shot ? 1 : 0 }, l.s - .15));
+    tl.fromTo(c, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .45, ease: 'power3.out', immediateRender: false }, l.s); tl.to(c, { opacity: 0, y: -10, duration: .3 }, l.e + .05);
+    tl.fromTo(h, { opacity: 0, scale: .92 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)', immediateRender: false }, l.s + .15); tl.fromTo(h, { boxShadow: '0 0 20px rgba(255,217,90,.4)' }, { boxShadow: '0 0 54px rgba(255,217,90,.95)', duration: .7, yoyo: true, repeat: 3, immediateRender: false }, l.s + .6); tl.to(h, { opacity: 0, duration: .3 }, l.e + .05);
+  });
+  twinkle(stars(S, [[80, 70, 1.3], [1820, 90, 1.5], [60, 980, 1.2], [1840, 960, 1.4]]));
+  const v = el('div', '', { position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 62%, rgba(0,0,0,.38) 100%)', zIndex: 30 }); S.appendChild(v);
+  tl.fromTo(S, { opacity: 0 }, { opacity: 1, duration: .5 }, 0); tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
