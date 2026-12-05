@@ -1,0 +1,43 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+.church { left: 90px; top: 56px; font-size: 36px; font-weight: 800; }
+.church i { display: block; height: 6px; width: 190px; margin-top: 8px; background: #3af0a8; border-radius: 3px; transform-origin: left; }
+#lines { position: absolute; left: 90px; top: 150px; width: 1270px; display: flex; flex-direction: column; gap: 22px; }
+.ln { position: relative; padding: 16px 30px 16px 38px; font-size: 50px; font-weight: 700; line-height: 1.4; color: #8fc7b3; opacity: 0; border-radius: 22px; }
+.ln .hl { position: absolute; inset: 0; border-radius: 22px; background: rgba(58,240,168,.17); opacity: 0; }
+.ln .hl::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 10px; border-radius: 5px; background: #3af0a8; }
+.ln span.t { position: relative; }
+#clover { position: absolute; left: 1560px; top: 400px; }
+</style></head><body><div id="stage">
+<div class="abs church">잠실새내교회<i></i></div>
+<div id="lines"></div>
+<div id="right" class="abs" style="left:0;top:0;width:1920px;height:1080px"></div>
+</div>
+<script src="timing.js"></script><script>window.SCENE='s01_greet'</script><script src="assets/gsap.min.js"></script><script src="common.js"></script>
+<script>
+function build(tl, T) {
+  const L = $('#lines'), R = $('#right');
+  // 오른쪽: 클로버 + 빛 + 나
+  const glow = el('div', '', { position: 'absolute', left: '1360px', top: '200px', width: '400px', height: '400px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(58,240,168,.35), rgba(58,240,168,0) 70%)', opacity: 0 }); R.appendChild(glow);
+  const cols = ['#f0508c', '#3ec46d', '#f39a2b', '#3d8bf0'], pos = [[-46, -46], [46, -46], [-46, 46], [46, 46]], petals = [];
+  const cl = el('div', '', { position: 'absolute', left: '1560px', top: '400px', width: 0, height: 0 }); R.appendChild(cl);
+  pos.forEach((p, i) => { const e = el('div', '', { position: 'absolute', left: (p[0] - 46) + 'px', top: (p[1] - 46) + 'px', width: '92px', height: '92px', borderRadius: '50%', background: cols[i], boxShadow: 'inset -10px -12px 0 rgba(0,0,0,.12), 0 0 26px ' + cols[i] + '88' }, '<i style="position:absolute;left:18px;top:14px;width:26px;height:20px;border-radius:50%;background:rgba(255,255,255,.55)"></i>'); cl.appendChild(e); petals.push(e); });
+  const me = av(R, '나', 1560, 800, 120); me.style.opacity = 0;
+  tl.to(glow, { opacity: 1, duration: 1.2 }, .2);
+  petals.forEach((p, i) => tl.from(p, { scale: 0, duration: .6, ease: 'back.out(2.2)' }, .25 + i * .3));
+  tl.fromTo(cl, { scale: 1, rotation: 0 }, { scale: 1.05, rotation: 4, duration: 3, yoyo: true, repeat: Math.ceil(T.total / 3), ease: 'sine.inOut' }, 1.4);
+  tl.fromTo(me, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .7, ease: 'back.out(1.6)' }, 1.0);
+  tl.fromTo(me, { y: 0 }, { y: -12, duration: 1.4, yoyo: true, repeat: Math.ceil(T.total / 1.4), ease: 'sine.inOut' }, 1.8);
+  twinkle(stars(R, [[1330, 130, 1.1], [1820, 200, .9], [1760, 640, 1], [1290, 560, .8], [1430, 930, .9]]));
+  tl.from('.church', { opacity: 0, x: -30, duration: .8 }, .1); tl.from('.church i', { scaleX: 0, duration: .8, ease: 'power2.out' }, .5);
+  // 왼쪽: 문장 6줄, 말하는 줄만 밝게
+  const rows = T.lines.map(l => { const d = el('div', 'ln', null, '<div class="hl"></div><span class="t">' + l.text + '</span>'); L.appendChild(d); return d; });
+  rows.forEach((d, i) => {
+    const l = T.lines[i], hl = d.querySelector('.hl');
+    tl.fromTo(d, { opacity: 0, y: 28 }, { opacity: .55, y: 0, duration: .5, ease: 'power2.out' }, Math.max(0, l.s - .2));
+    tl.to(hl, { opacity: 1, duration: .25 }, l.s - .05); tl.to(d, { opacity: 1, color: '#ffffff', fontWeight: 900, duration: .25 }, l.s - .05);
+    if (i < rows.length - 1) { tl.to(hl, { opacity: 0, duration: .3 }, l.e + .1); tl.to(d, { opacity: .5, color: '#8fc7b3', fontWeight: 700, duration: .3 }, l.e + .1); }
+  });
+  tl.to('#stage', { opacity: 0, duration: .6 }, T.total - .6);
+}
+</script></body></html>

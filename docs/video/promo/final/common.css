@@ -1,0 +1,11 @@
+@font-face { font-family: 'Pretendard'; src: url('assets/PretendardVariable.woff2') format('woff2'); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #04150f; font-family: 'Pretendard', sans-serif; color: #fff; }
+#stage { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 38%, #0f4a3a 0%, #0a2f25 48%, #04150f 100%); }
+#stage::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(110,231,183,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(110,231,183,.06) 1px, transparent 1px); background-size: 120px 120px; }
+.abs { position: absolute; }
+.av { position: absolute; border-radius: 50%; box-shadow: 0 0 0 6px rgba(255,255,255,.9), 0 18px 30px rgba(0,0,0,.35); background: #fdfcf7; }
+.av img { width: 100%; height: 100%; display: block; border-radius: 50%; }
+.star { position: absolute; width: 22px; height: 22px; background: #ffd95a; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); filter: drop-shadow(0 0 8px #ffd95a99); }
+.dot { position: absolute; border-radius: 50%; background: rgba(159,229,196,.55); }
+.g { color: #3af0a8; }

@@ -1,0 +1,55 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+.pill { position: absolute; left: 50%; top: 56px; transform: translateX(-50%); padding: 12px 44px; font-size: 32px; font-weight: 700; border: 3px solid #cfeee0; border-radius: 40px; white-space: nowrap; }
+.h { position: absolute; left: 0; width: 1920px; top: 130px; text-align: center; font-size: 80px; font-weight: 900; white-space: nowrap; }
+.h span { display: inline-block; opacity: 0; }
+.lab { position: absolute; left: 0; width: 1920px; top: 770px; text-align: center; font-size: 36px; font-weight: 700; color: #ffe08a; opacity: 0; }
+.b { position: absolute; left: 0; width: 1920px; top: 985px; text-align: center; font-size: 60px; font-weight: 900; white-space: nowrap; }
+.b span { display: inline-block; opacity: 0; }
+.card { position: absolute; width: 230px; height: 130px; margin: -65px 0 0 -115px; background: #fff4cf; border: 4px solid #e0b94a; border-radius: 18px; text-align: center; opacity: 0; }
+.card b { display: block; margin-top: 18px; font-size: 26px; color: #8a6a12; font-weight: 700; } .card span { display: block; margin-top: 10px; font-size: 40px; color: #222; font-weight: 900; }
+svg { position: absolute; left: 0; top: 0; }
+</style></head><body><div id="stage">
+<div class="pill" id="pill">함께 말씀을 읽는 이유</div>
+<div class="h" id="h"></div>
+<svg width="1920" height="1080" viewBox="0 0 1920 1080">
+ <line id="ground" x1="220" y1="846" x2="1700" y2="846" stroke="#2fbf8f" stroke-width="6" stroke-linecap="round"/>
+ <g id="church"><rect x="440" y="560" width="120" height="290" fill="#cbbfa6"/><polygon points="420,570 500,430 580,570" fill="#2b3556"/><rect x="494" y="360" width="12" height="80" fill="#f0c44a"/><rect x="474" y="386" width="52" height="12" fill="#f0c44a"/><rect x="380" y="650" width="240" height="200" fill="#e8dcc0"/><rect x="380" y="650" width="240" height="14" fill="#cbbfa6"/><rect x="476" y="730" width="48" height="120" rx="24" fill="#8a5a3b"/><rect x="408" y="700" width="34" height="70" rx="17" fill="#f0c44a"/><rect x="558" y="700" width="34" height="70" rx="17" fill="#f0c44a"/><circle cx="500" cy="540" r="14" fill="#f0a02a"/></g>
+ <g id="house"><rect x="1300" y="690" width="240" height="158" fill="#e8dcc0"/><polygon points="1280,692 1420,584 1560,692" fill="#7a3b2b"/><rect x="1480" y="590" width="34" height="70" fill="#7a3b2b"/><rect x="1330" y="730" width="50" height="50" fill="#d9a441" id="win1"/><rect x="1470" y="730" width="50" height="50" fill="#b9a371" id="win2"/><rect x="1410" y="760" width="50" height="88" fill="#6b3b2b"/></g>
+ <path id="arc1" d="M 620 748 C 740 690 840 660 900 650" fill="none" stroke="#3af0a8" stroke-width="7" stroke-linecap="round"/>
+ <path id="arc2" d="M 1020 650 C 1120 656 1220 700 1300 748" fill="none" stroke="#6ee7b7" stroke-width="6" stroke-linecap="round" stroke-dasharray="12 16"/>
+</svg>
+<div class="lab" id="lab">말씀 한 장이 길을 잇습니다</div>
+<div class="card" id="card" style="left:620px;top:748px"><b>오늘의 말씀</b><span>시편 23:1</span></div>
+<div id="av"></div>
+<div class="b" id="b"></div>
+</div>
+<script src="timing.js"></script><script>window.SCENE='s03_p1'</script><script src="assets/gsap.min.js"></script><script src="common.js"></script>
+<script>
+function words(box, txt, cls) { return txt.split(' ').map((w, i, a) => { const s = el('span', '', { marginRight: i < a.length - 1 ? '.28em' : 0 }, w); if (cls && cls[w]) s.style.color = cls[w]; box.appendChild(s); return s; }); }
+function build(tl, T) {
+  const m1 = LN('m00_1'), m2 = LN('m00_2');
+  const hw = words($('#h'), '우리의 신앙, 교회에서만 머물고 있지 않나요?', { '머물고': '#3af0a8' });
+  tl.fromTo('#pill', { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: .5 }, .1);
+  hw.forEach((w, i) => tl.fromTo(w, { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: .4, ease: 'power3.out' }, m1.s - .1 + i * ((m1.e - m1.s - .4) / hw.length)));
+  tl.set('#ground', {}, 0); tl.from('#ground', { attr: { x2: 220 }, duration: 1, ease: 'power2.out' }, .4);
+  tl.from('#church', { scaleY: 0, transformOrigin: '500px 850px', duration: .7, ease: 'back.out(1.6)' }, .5);
+  tl.from('#house', { opacity: 0, y: 40, duration: .6 }, m1.e - .6);
+  // 교회에서 집으로 말씀 한 장이 건너간다
+  const arc1 = $('#arc1'), arc2 = $('#arc2'); const L1 = arc1.getTotalLength();
+  gsap.set(arc1, { strokeDasharray: L1, strokeDashoffset: L1 }); gsap.set(arc2, { opacity: 0 });
+  tl.to('#lab', { opacity: 1, duration: .5 }, m2.s);
+  tl.to('#card', { opacity: 1, duration: .3 }, m2.s); tl.to(arc1, { strokeDashoffset: 0, duration: 1.0, ease: 'power2.out' }, m2.s + .1);
+  tl.fromTo('#card', { left: 620, top: 748 }, { left: 960, top: 640, duration: 1.0, ease: 'power2.out' }, m2.s + .1);
+  tl.to(arc2, { opacity: 1, duration: .4 }, m2.s + 1.1);
+  tl.to('#card', { left: 1360, top: 748, duration: 1.1, ease: 'power2.inOut' }, m2.s + 1.2);
+  tl.to('#win2', { fill: '#ffd95a', duration: .4 }, m2.s + 2.3);
+  const sp = []; for (let k = 0; k < 8; k++) { const d = el('div', 'dot', { left: (1400 + k * 18) + 'px', top: '700px', width: '14px', height: '14px', opacity: 0 }); $('#stage').appendChild(d); sp.push(d); tl.fromTo(d, { opacity: 1, x: 0, y: 0 }, { opacity: 0, x: (k - 3.5) * 24, y: -90 - (k % 3) * 24, duration: .9, immediateRender: false }, m2.s + 2.3); }
+  tl.to('#card', { opacity: 0, scale: .7, duration: .4 }, m2.s + 2.7);
+  // 사람들
+  const A = $('#av'); [['유년부', 820], ['엄마', 1300], ['아빠', 1560]].forEach(([n, x], i) => { const d = av(A, n, x, 912, 46); gsap.set(d, { opacity: 0 }); tl.fromTo(d, { opacity: 0, y: 30, scale: .5 }, { opacity: 1, y: 0, scale: 1, duration: .5, ease: 'back.out(2)' }, m2.s + .6 + i * .35); });
+  const bw = words($('#b'), '교회에서 배우고, 가정에서 함께 이어갑니다', { '가정에서': '#3af0a8', '함께': '#3af0a8', '이어갑니다': '#3af0a8' });
+  bw.forEach((w, i) => tl.fromTo(w, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .35 }, m2.s + .3 + i * ((m2.e - m2.s - 1.0) / bw.length)));
+  tl.to('#stage', { opacity: 0, duration: .5 }, T.total - .5);
+}
+</script></body></html>
