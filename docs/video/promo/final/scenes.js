@@ -31,10 +31,6 @@ const CAMS = {
   n04_t: { img: 'T.png', cam: [{ id: 'm04_1', cx: 960, cy: 540, z: 1.1, d: 3 }] },
   n05_s3: { img: 'S3.png', cam: [{ id: 'm05_1', cx: 800, cy: 540, z: 1.25 }, { id: 'm05_2', cx: 1450, cy: 540, z: 1.2 }] },
   n06_s4: { img: 'S4.png', cam: [{ id: 'm06_1', cx: 960, cy: 140, z: 1.4 }, { id: 'm06_2', off: 0, cx: 285, cy: 510, z: 1.55 }, { id: 'm06_2', off: 1.6, cx: 735, cy: 510, z: 1.55 }, { id: 'm06_2', off: 3.2, cx: 1185, cy: 510, z: 1.55 }, { id: 'm06_2', off: 4.9, cx: 1635, cy: 510, z: 1.55 }, { id: 'm06_3', cx: 960, cy: 980, z: 1.5 }], rings: [{ id: 'm06_2', off: 0, end: -5.4, r: [80, 200, 410, 620] }, { id: 'm06_2', off: 1.6, end: -3.8, r: [530, 200, 410, 620] }, { id: 'm06_2', off: 3.2, end: -2.2, r: [980, 200, 410, 620] }, { id: 'm06_2', off: 4.9, end: 0, r: [1430, 200, 410, 620] }] },
-  n07_s5: { img: 'S5_성경미션.png', z0: 1.0, banner: { id: 'm07_0', a: '첫 번째 도전', b: '성경미션' }, cam: [{ id: 'm07_0', cx: 960, cy: 540, z: 1.04, d: 3 }, { id: 'm07_1', cx: 600, cy: 360, z: 1.2 }, { id: 'm07_2', cx: 1350, cy: 560, z: 1.2 }, { id: 'm07_3', cx: 1340, cy: 430, z: 1.3 }] },
-  n08_s6: { img: 'S6_성경통독.png', z0: 1.0, cam: [{ id: 'm08_1', cx: 380, cy: 330, z: 1.35 }, { id: 'm08_2', cx: 1300, cy: 560, z: 1.25 }] },
-  n09_s7: { img: 'S7_성경필사.png', z0: 1.0, cam: [{ id: 'm09_1', cx: 1400, cy: 330, z: 1.3 }, { id: 'm09_2', cx: 620, cy: 560, z: 1.25 }, { id: 'm09_3', cx: 1400, cy: 740, z: 1.3 }] },
-  n10_s8: { img: 'S8_365축복기도.png', z0: 1.0, cam: [{ id: 'm10_1', cx: 410, cy: 290, z: 1.35 }, { id: 'm10_2', cx: 1320, cy: 560, z: 1.25 }] },
   n11_b0: { img: 'B0.png', cam: [{ id: 'b01', cx: 960, cy: 160, z: 1.5 }, { id: 'b02', off: 0, cx: 429, cy: 560, z: 1.5 }, { id: 'b02', off: 1.1, cx: 960, cy: 560, z: 1.5 }, { id: 'b02', off: 2.0, cx: 1491, cy: 560, z: 1.5 }] },
   n12_crisis: { img: 'B_통독참여자_응원하기.png', z0: 1.0, cam: [{ id: 'k01', cx: 1150, cy: 520, z: 1.1 }, { id: 'k02', cx: 1200, cy: 560, z: 1.16 }, { id: 'k03', cx: 460, cy: 620, z: 1.25 }, { id: 'k04', cx: 1250, cy: 400, z: 1.3 }, { id: 'k05', cx: 380, cy: 960, z: 1.45 }], rings: [{ id: 'k04', r: [1130, 250, 470, 240] }] },
   n13_family: { img: 'C_가족팀_팀보기방.png', z0: 1.0, cam: [{ id: 's01', cx: 1400, cy: 520, z: 1.15 }, { id: 's02', off: 0.4, cx: 1520, cy: 390, z: 1.35 }], rings: [{ id: 's02', off: 0.4, r: [1290, 290, 470, 200] }] },
@@ -51,26 +47,43 @@ const CAMS = {
   n28_cta: { img: '23_S12_4.jpg', cam: [{ id: 'm13_6', cx: 960, cy: 540, z: 1.08, d: 2.4 }] }
 };
 
-// 12_S5: 「도전 성경미션」이 들릴 때 제목에 동그라미를 치고(마커), 「확~」 퍼지는 효과
-CAMS.n07_s5.fx = (tl, cam, S, T) => {
-  const NS = 'http://www.w3.org/2000/svg', CX = 470, CY = 285, svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('width', 1920); svg.setAttribute('height', 1080); svg.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:20'; cam.appendChild(svg);
-  const sv = (tag, at, st) => { const e = document.createElementNS(NS, tag); Object.keys(at).forEach(k => e.setAttribute(k, at[k])); if (st) e.style.cssText = st; svg.appendChild(e); return e; };
-  const ring = (rx, ry, rot, w, col) => sv('ellipse', { cx: CX, cy: CY, rx, ry, transform: 'rotate(' + rot + ' ' + CX + ' ' + CY + ')', fill: 'none', stroke: col, 'stroke-width': w, 'stroke-linecap': 'round', pathLength: 1 }, 'stroke-dasharray:1;stroke-dashoffset:1;');
-  const m1 = ring(470, 218, -3, 15, '#ff4d6d'), m2 = ring(458, 208, 2, 8, '#ffd95a');
-  const t0 = LN('m07_0').s + 1.15, tb = LN('m07_0').s + 2.15;    // 「도전인」 부터 동그라미, 「성경미션」 이 끝날 때 확 퍼짐
-  tl.to(m1, { strokeDashoffset: 0, duration: .85, ease: 'power2.inOut' }, t0); tl.to(m2, { strokeDashoffset: 0, duration: .8, ease: 'power2.inOut' }, t0 + .12);
-  tl.to([m1, m2], { opacity: 0, duration: .4 }, LN('m07_0').e + .3);
-  // 확 퍼지는 파동 3겹
-  for (let k = 0; k < 3; k++) { const c = sv('circle', { cx: CX, cy: CY, r: 300, fill: 'none', stroke: ['#3af0a8', '#ffd95a', '#ffffff'][k], 'stroke-width': 12 - k * 3 }, 'opacity:0;'); tl.fromTo(c, { opacity: .95, svgOrigin: CX + ' ' + CY, scale: .8 }, { opacity: 0, scale: 3.2, duration: 1.0, ease: 'power2.out', immediateRender: false }, tb + k * .12); }
-  // 사방으로 뻗는 선
-  for (let k = 0; k < 22; k++) { const a = k / 22 * 360, r0 = 330, ln = sv('line', { x1: CX + r0, y1: CY, x2: CX + r0 + 70, y2: CY, stroke: k % 2 ? '#ffd95a' : '#3af0a8', 'stroke-width': 9, 'stroke-linecap': 'round', transform: 'rotate(' + a + ' ' + CX + ' ' + CY + ')' }, 'opacity:0;'); tl.fromTo(ln, { opacity: 1, svgOrigin: CX + ' ' + CY, scale: .7 }, { opacity: 0, scale: 2.1, duration: .8, ease: 'power3.out', immediateRender: false }, tb + .05); }
-  // 별 가루
-  for (let k = 0; k < 16; k++) { const st = el('div', 'star', { left: (CX - 11) + 'px', top: (CY - 11) + 'px', opacity: 0, zIndex: 21 }); cam.appendChild(st); const a = k / 16 * Math.PI * 2, d = 520 + (k % 3) * 120; tl.fromTo(st, { x: 0, y: 0, scale: .4, opacity: 1 }, { x: Math.cos(a) * d * 1.3, y: Math.sin(a) * d * .85, scale: 1.7, rotation: 200, opacity: 0, duration: 1.0, ease: 'power2.out', immediateRender: false }, tb + .05); }
-  // 번쩍하는 빛
-  const fl = el('div', '', { position: 'absolute', left: (CX - 600) + 'px', top: (CY - 420) + 'px', width: '1200px', height: '840px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,.75), rgba(58,240,168,.25) 40%, rgba(58,240,168,0) 70%)', opacity: 0, zIndex: 19 }); cam.appendChild(fl);
-  tl.fromTo(fl, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1.05, duration: .18, ease: 'power2.out', immediateRender: false }, tb); tl.to(fl, { opacity: 0, scale: 1.3, duration: .6 }, tb + .18);
-};
+// 프로그램 4종(12~15번) 공통: 도입 문장에서 제목에 동그라미를 치고 「확~」 퍼지는 효과
+function programFx(o) {
+  return (tl, cam, S, T) => {
+    const NS = 'http://www.w3.org/2000/svg', CX = o.cx, CY = o.cy, svg = document.createElementNS(NS, 'svg'), L = LN(o.id);
+    svg.setAttribute('width', 1920); svg.setAttribute('height', 1080); svg.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:20'; cam.appendChild(svg);
+    const sv = (tag, at, st) => { const e = document.createElementNS(NS, tag); Object.keys(at).forEach(k => e.setAttribute(k, at[k])); if (st) e.style.cssText = st; svg.appendChild(e); return e; };
+    const ring = (rx, ry, rot, w, col) => sv('ellipse', { cx: CX, cy: CY, rx, ry, transform: 'rotate(' + rot + ' ' + CX + ' ' + CY + ')', fill: 'none', stroke: col, 'stroke-width': w, 'stroke-linecap': 'round', pathLength: 1 }, 'stroke-dasharray:1;stroke-dashoffset:1;');
+    const m1 = ring(o.rx, o.ry, -3, 15, '#ff4d6d'), m2 = ring(o.rx - 12, o.ry - 10, 2, 8, '#ffd95a');
+    const t0 = L.s + o.t0, tb = L.s + o.tb;
+    tl.to(m1, { strokeDashoffset: 0, duration: .85, ease: 'power2.inOut' }, t0); tl.to(m2, { strokeDashoffset: 0, duration: .8, ease: 'power2.inOut' }, t0 + .12);
+    tl.to([m1, m2], { opacity: 0, duration: .4 }, L.e + .3);
+    const R0 = Math.max(o.rx, o.ry) * .62;
+    for (let k = 0; k < 3; k++) { const c = sv('circle', { cx: CX, cy: CY, r: R0, fill: 'none', stroke: ['#3af0a8', '#ffd95a', '#ffffff'][k], 'stroke-width': 12 - k * 3 }, 'opacity:0;'); tl.fromTo(c, { opacity: .95, svgOrigin: CX + ' ' + CY, scale: .8 }, { opacity: 0, scale: 3.2, duration: 1.0, ease: 'power2.out', immediateRender: false }, tb + k * .12); }
+    for (let k = 0; k < 22; k++) { const a = k / 22 * 360, r0 = o.rx * .72, ln = sv('line', { x1: CX + r0, y1: CY, x2: CX + r0 + 70, y2: CY, stroke: k % 2 ? '#ffd95a' : '#3af0a8', 'stroke-width': 9, 'stroke-linecap': 'round', transform: 'rotate(' + a + ' ' + CX + ' ' + CY + ')' }, 'opacity:0;'); tl.fromTo(ln, { opacity: 1, svgOrigin: CX + ' ' + CY, scale: .7 }, { opacity: 0, scale: 2.1, duration: .8, ease: 'power3.out', immediateRender: false }, tb + .05); }
+    for (let k = 0; k < 16; k++) { const st = el('div', 'star', { left: (CX - 11) + 'px', top: (CY - 11) + 'px', opacity: 0, zIndex: 21 }); cam.appendChild(st); const a = k / 16 * Math.PI * 2, d = 520 + (k % 3) * 120; tl.fromTo(st, { x: 0, y: 0, scale: .4, opacity: 1 }, { x: Math.cos(a) * d * 1.3, y: Math.sin(a) * d * .85, scale: 1.7, rotation: 200, opacity: 0, duration: 1.0, ease: 'power2.out', immediateRender: false }, tb + .05); }
+    const fl = el('div', '', { position: 'absolute', left: (CX - 600) + 'px', top: (CY - 420) + 'px', width: '1200px', height: '840px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,.75), rgba(58,240,168,.25) 40%, rgba(58,240,168,0) 70%)', opacity: 0, zIndex: 19 }); cam.appendChild(fl);
+    tl.fromTo(fl, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1.05, duration: .18, ease: 'power2.out', immediateRender: false }, tb); tl.to(fl, { opacity: 0, scale: 1.3, duration: .6 }, tb + .18);
+  };
+}
+const TITLE_C = { cx: 350, cy: 196, rx: 330, ry: 150 };
+CAMS.n07_s5 = { img: 'S5_성경미션.png', z0: 1.0, banner: { id: 'm07_0', a: '첫 번째 도전', b: '성경미션' }, fx: programFx(Object.assign({ id: 'm07_0', t0: 1.15, tb: 2.15 }, TITLE_C)),
+  cam: [{ id: 'm07_0', cx: 960, cy: 540, z: 1.04, d: 3 }, { id: 'm07_1', cx: 600, cy: 330, z: 1.25 }, { id: 'm07_2', cx: 1300, cy: 420, z: 1.35 }, { id: 'm07_3', cx: 1300, cy: 430, z: 1.5 }] };
+CAMS.n08_s6 = { img: 'S6_성경통독.png', z0: 1.0, banner: { id: 'm08_0', a: '두 번째 도전', b: '성경통독' }, fx: programFx(Object.assign({ id: 'm08_0', t0: 1.5, tb: 2.45 }, TITLE_C)),
+  cam: [{ id: 'm08_0', cx: 960, cy: 540, z: 1.04, d: 3 }, { id: 'm08_1', cx: 600, cy: 330, z: 1.25 }, { id: 'm08_2', cx: 1300, cy: 480, z: 1.4 }] };
+CAMS.n10_s8 = { img: 'S8_365축복기도.png', z0: 1.0, banner: { id: 'm10_0', a: '네 번째 도전', b: '365축복기도' }, fx: programFx({ id: 'm10_0', t0: 1.8, tb: 3.55, cx: 420, cy: 196, rx: 430, ry: 150 }),
+  cam: [{ id: 'm10_0', cx: 960, cy: 540, z: 1.04, d: 4 }, { id: 'm10_1', cx: 600, cy: 330, z: 1.25 }, { id: 'm10_2', cx: 1300, cy: 520, z: 1.35 }] };
+// 14번 성경필사: 폰 화면에서 글자가 한 글자씩 써지고, 맞게 쓴 만큼 위 구절이 초록으로 바뀐다(상태 그림 13장을 차례로 바꿈)
+CAMS.n09_s7 = { img: 'S7_state00.png', z0: 1.0, banner: { id: 'm09_0', a: '세 번째 도전', b: '성경필사' }, fx: (tl, cam, S, T) => {
+    const imgs = [];
+    for (let i = 0; i < 13; i++) { const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', opacity: i == 0 ? 1 : 0 }); im.src = 'stills/S7_state' + String(i).padStart(2, '0') + '.png'; cam.appendChild(im); imgs.push(im); }
+    const show = (t, j) => imgs.forEach((im, i) => tl.set(im, { opacity: i == j ? 1 : 0 }, t));
+    const a = LN('m09_1').s + .3, b = LN('m09_2').e - .3, n = 10;   // 글자 수가 늘어나는 상태 1~10(4번째에서 한 번 틀렸다가 고침)
+    for (let i = 1; i <= n; i++) show(a + (b - a) * (i - 1) / (n - 1), i);
+    show(LN('m09_2').e - .2, 11); show(LN('m09_3').s + .2, 11); show(LN('m09_3').s + 1.6, 12);
+    programFx({ id: 'm09_0', t0: 1.45, tb: 2.35, cx: 350, cy: 196, rx: 330, ry: 150 })(tl, cam, S, T);
+  },
+  cam: [{ id: 'm09_0', cx: 960, cy: 540, z: 1.04, d: 3 }, { id: 'm09_1', cx: 600, cy: 330, z: 1.2 }, { id: 'm09_1', off: 1.5, cx: 1300, cy: 450, z: 1.3 }, { id: 'm09_2', cx: 1300, cy: 450, z: 1.4 }, { id: 'm09_3', cx: 1300, cy: 400, z: 1.4 }] };
 Object.keys(CAMS).forEach(k => BUILDERS[k] = camScene(CAMS[k]));
 
 // 엔딩 컷 연속(기존 엔딩 캡처 5장을 문장에 맞춰 이어 붙임)
