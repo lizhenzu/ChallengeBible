@@ -1,0 +1,128 @@
+// 2차 장면(P2 ~ 엔딩): 확정 그림(고해상도)을 바탕으로, 말하는 문장에 맞춰 카메라가 이동 · 확대하고 강조 테두리가 켜진다.
+// 좌표는 모두 1920×1080 그림 기준. 카메라 {id: 문장 ID, off: 문장 시작 후 몇 초, cx/cy: 보여 줄 중심, z: 확대, d: 이동 시간}
+const BUILDERS = {};
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const pose = (cx, cy, z) => ({ x: clamp(960 - cx * z, 1920 - 1920 * z, 0), y: clamp(540 - cy * z, 1080 - 1080 * z, 0), scale: z });
+function ambient(S, tl, T, list) {
+  twinkle(stars(S, list || [[80, 70, 1.3], [1820, 90, 1.5], [60, 980, 1.2], [1840, 960, 1.4]]));
+  const v = el('div', '', { position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 62%, rgba(0,0,0,.38) 100%)', zIndex: 30 }); S.appendChild(v);
+  tl.fromTo(S, { opacity: 0 }, { opacity: 1, duration: .5 }, 0);
+  tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
+}
+function camScene(spec) {
+  return (tl, T) => {
+    const S = $('#stage'), cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); S.appendChild(cam);
+    const img = el('img', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); img.src = 'stills/' + spec.img; cam.appendChild(img);
+    gsap.set(cam, pose(960, 540, spec.z0 || 1.03));
+    spec.cam.forEach(k => tl.to(cam, Object.assign(pose(k.cx, k.cy, k.z), { duration: k.d || 1.1, ease: 'power2.inOut' }), Math.max(0, LN(k.id).s + (k.off || 0) - .1)));
+    (spec.rings || []).forEach(r => { const e = el('div', '', { position: 'absolute', left: r.r[0] + 'px', top: r.r[1] + 'px', width: r.r[2] + 'px', height: r.r[3] + 'px', border: '7px dashed #ffd95a', borderRadius: '30px', boxShadow: '0 0 40px rgba(255,217,90,.55)', opacity: 0 }); cam.appendChild(e);
+      tl.fromTo(e, { opacity: 0, scale: .95 }, { opacity: 1, scale: 1, duration: .4, immediateRender: false }, LN(r.id).s + (r.off || 0)); tl.to(e, { opacity: 0, duration: .3 }, LN(r.id).e + (r.end || 0)); });
+    ambient(S, tl, T);
+  };
+}
+// 카메라 장면 정의
+const CAMS = {
+  n01_p2: { img: 'P2.png', cam: [{ id: 'm01_1', cx: 430, cy: 330, z: 1.4 }, { id: 'm01_2', off: 0, cx: 1360, cy: 520, z: 1.1 }, { id: 'm01_2', off: 1.6, cx: 1360, cy: 700, z: 1.4 }, { id: 'm01_2', off: 3.3, cx: 1360, cy: 160, z: 1.55 }], rings: [{ id: 'm01_1', r: [60, 220, 740, 320] }, { id: 'm01_2', off: 1.5, end: -1.2, r: [890, 410, 940, 520] }, { id: 'm01_2', off: 3.3, r: [1110, 30, 500, 190] }] },
+  n02_p3: { img: 'P3.png', cam: [{ id: 'm02_1', cx: 380, cy: 330, z: 1.4 }, { id: 'm02_2', cx: 1330, cy: 560, z: 1.15 }, { id: 'm02_2', off: 2.6, cx: 1740, cy: 520, z: 1.5 }], rings: [{ id: 'm02_1', r: [60, 220, 640, 270] }, { id: 'm02_2', off: 2.6, r: [1630, 410, 250, 200] }] },
+  n03_p4: { img: 'P4.png', cam: [{ id: 'm03_1', cx: 420, cy: 330, z: 1.4 }, { id: 'm03_2', cx: 1160, cy: 660, z: 1.3 }, { id: 'm03_2', off: 2.0, cx: 1470, cy: 480, z: 1.4 }, { id: 'm03_2', off: 3.6, cx: 1790, cy: 330, z: 1.6 }], rings: [{ id: 'm03_2', off: 0, end: -3.0, r: [1050, 560, 230, 200] }, { id: 'm03_2', off: 2.0, end: -1.6, r: [1370, 380, 210, 200] }] },
+  n04_t: { img: 'T.png', cam: [{ id: 'm04_1', cx: 960, cy: 540, z: 1.1, d: 3 }] },
+  n05_s3: { img: 'S3.png', cam: [{ id: 'm05_1', cx: 800, cy: 540, z: 1.25 }, { id: 'm05_2', cx: 1450, cy: 540, z: 1.2 }] },
+  n06_s4: { img: 'S4.png', cam: [{ id: 'm06_1', cx: 960, cy: 140, z: 1.4 }, { id: 'm06_2', off: 0, cx: 285, cy: 510, z: 1.55 }, { id: 'm06_2', off: 1.6, cx: 735, cy: 510, z: 1.55 }, { id: 'm06_2', off: 3.2, cx: 1185, cy: 510, z: 1.55 }, { id: 'm06_2', off: 4.9, cx: 1635, cy: 510, z: 1.55 }, { id: 'm06_3', cx: 960, cy: 980, z: 1.5 }], rings: [{ id: 'm06_2', off: 0, end: -5.4, r: [80, 200, 410, 620] }, { id: 'm06_2', off: 1.6, end: -3.8, r: [530, 200, 410, 620] }, { id: 'm06_2', off: 3.2, end: -2.2, r: [980, 200, 410, 620] }, { id: 'm06_2', off: 4.9, end: 0, r: [1430, 200, 410, 620] }] },
+  n07_s5: { img: 'S5_성경미션.png', z0: 1.0, cam: [{ id: 'm07_1', cx: 1350, cy: 400, z: 1.25 }, { id: 'm07_2', cx: 800, cy: 520, z: 1.2 }, { id: 'm07_3', cx: 760, cy: 470, z: 1.3 }] },
+  n08_s6: { img: 'S6_성경통독.png', z0: 1.0, cam: [{ id: 'm08_1', cx: 380, cy: 330, z: 1.35 }, { id: 'm08_2', cx: 1300, cy: 560, z: 1.25 }] },
+  n09_s7: { img: 'S7_성경필사.png', z0: 1.0, cam: [{ id: 'm09_1', cx: 1400, cy: 330, z: 1.3 }, { id: 'm09_2', cx: 620, cy: 560, z: 1.25 }, { id: 'm09_3', cx: 1400, cy: 740, z: 1.3 }] },
+  n10_s8: { img: 'S8_365축복기도.png', z0: 1.0, cam: [{ id: 'm10_1', cx: 410, cy: 290, z: 1.35 }, { id: 'm10_2', cx: 1320, cy: 560, z: 1.25 }] },
+  n11_b0: { img: 'B0.png', cam: [{ id: 'b01', cx: 960, cy: 160, z: 1.5 }, { id: 'b02', off: 0, cx: 429, cy: 560, z: 1.5 }, { id: 'b02', off: 1.1, cx: 960, cy: 560, z: 1.5 }, { id: 'b02', off: 2.0, cx: 1491, cy: 560, z: 1.5 }] },
+  n12_crisis: { img: 'B_통독참여자_응원하기.png', z0: 1.0, cam: [{ id: 'k01', cx: 1150, cy: 520, z: 1.1 }, { id: 'k02', cx: 1200, cy: 560, z: 1.16 }, { id: 'k03', cx: 460, cy: 620, z: 1.25 }, { id: 'k04', cx: 1250, cy: 400, z: 1.3 }, { id: 'k05', cx: 380, cy: 960, z: 1.45 }], rings: [{ id: 'k04', r: [1130, 250, 470, 240] }] },
+  n13_family: { img: 'C_가족팀_팀보기방.png', z0: 1.0, cam: [{ id: 's01', cx: 1400, cy: 520, z: 1.15 }, { id: 's02', off: 0.4, cx: 1520, cy: 390, z: 1.35 }], rings: [{ id: 's02', off: 0.4, r: [1290, 290, 470, 200] }] },
+  n14_friend: { img: 'D_친구팀.png', z0: 1.0, cam: [{ id: 's03', cx: 1440, cy: 990, z: 1.45 }, { id: 's04', cx: 430, cy: 410, z: 1.35 }], rings: [{ id: 's04', r: [190, 290, 450, 210] }] },
+  n15_note: { img: 'E_쪽지_1대1대화.png', z0: 1.0, cam: [{ id: 's05', cx: 380, cy: 980, z: 1.45 }, { id: 's06', cx: 1150, cy: 360, z: 1.3 }], rings: [{ id: 's06', r: [930, 230, 450, 220] }] },
+  n16_cheer: { img: 'S13.png', cam: [{ id: 'x01', cx: 410, cy: 330, z: 1.5 }, { id: 'x02', off: 0, cx: 1425, cy: 330, z: 1.5 }, { id: 'x02', off: 2.4, cx: 1425, cy: 560, z: 1.5 }, { id: 'x02', off: 4.8, cx: 1425, cy: 780, z: 1.5 }, { id: 'x03', cx: 480, cy: 720, z: 1.5 }] },
+  n17_send: { img: 'X_응원보내기.png', z0: 1.0, cam: [{ id: 'y01', cx: 1040, cy: 340, z: 1.3 }, { id: 'y02', cx: 330, cy: 950, z: 1.45 }], rings: [{ id: 'y01', r: [830, 230, 420, 190] }] },
+  n19_arrive: { img: 'F_응원도착_1대1대화.png', z0: 1.0, cam: [{ id: 'f01', cx: 1440, cy: 290, z: 1.35 }, { id: 'f02', cx: 560, cy: 370, z: 1.3 }, { id: 'f03', cx: 900, cy: 650, z: 1.05 }], rings: [{ id: 'f02', r: [330, 190, 460, 320] }] },
+  n21_reply: { img: 'G.png', z0: 1.0, cam: [{ id: 'r01', cx: 1300, cy: 380, z: 1.2 }, { id: 'r02', cx: 480, cy: 960, z: 1.2 }] },
+  n22_ripple: { img: 'S11.png', cam: [{ id: 'p01', off: 0, cx: 450, cy: 330, z: 1.4 }, { id: 'p01', off: 1.3, cx: 940, cy: 580, z: 1.5 }, { id: 'p02', off: 0, cx: 1275, cy: 600, z: 1.5 }, { id: 'p02', off: 1.8, cx: 1491, cy: 420, z: 1.5 }, { id: 'p02', off: 3.4, cx: 1719, cy: 640, z: 1.5 }, { id: 'p02', off: 5.0, cx: 1250, cy: 600, z: 1.05, d: 1.4 }] },
+  n23_gen: { img: 'S12g.png', cam: [{ id: 'q01', off: 0, cx: 960, cy: 560, z: 1.2 }, { id: 'q01', off: 1.3, cx: 400, cy: 800, z: 1.45 }, { id: 'q01', off: 2.6, cx: 960, cy: 420, z: 1.35 }, { id: 'q02', off: 0, cx: 1500, cy: 760, z: 1.4 }, { id: 'q02', off: 2.0, cx: 960, cy: 640, z: 1.1, d: 1.4 }] },
+  n24_s9: { img: 'S9.png', cam: [{ id: 'm11_1', off: 0, cx: 960, cy: 170, z: 1.4 }, { id: 'm11_1', off: 1.6, cx: 960, cy: 600, z: 1.3 }, { id: 'm11_2', off: 0, cx: 620, cy: 520, z: 1.5 }, { id: 'm11_2', off: 1.6, cx: 1320, cy: 520, z: 1.5 }, { id: 'm11_2', off: 3.1, cx: 1190, cy: 830, z: 1.5 }, { id: 'm11_3', cx: 960, cy: 995, z: 1.5 }], rings: [{ id: 'm11_3', r: [640, 950, 650, 100] }] },
+  n25_s10: { img: 'S10.png', cam: [{ id: 'm12_1', cx: 960, cy: 150, z: 1.3 }, { id: 'm12_2', off: 0, cx: 171, cy: 700, z: 1.6 }, { id: 'm12_2', off: 1.4, cx: 471, cy: 560, z: 1.6 }, { id: 'm12_3', cx: 771, cy: 700, z: 1.6 }, { id: 'm12_4', cx: 1071, cy: 560, z: 1.6 }, { id: 'm12_5', off: 0, cx: 1371, cy: 700, z: 1.6 }, { id: 'm12_5', off: 1.4, cx: 1725, cy: 470, z: 1.5 }] },
+  n28_cta: { img: '23_S12_4.jpg', cam: [{ id: 'm13_6', cx: 960, cy: 540, z: 1.08, d: 2.4 }] }
+};
+Object.keys(CAMS).forEach(k => BUILDERS[k] = camScene(CAMS[k]));
+
+// 엔딩 컷 연속(기존 엔딩 캡처 5장을 문장에 맞춰 이어 붙임)
+BUILDERS.n26_end = (tl, T) => {
+  const S = $('#stage'), map = [['m13_1', '19_S12_0'], ['m13_2', '20_S12_1'], ['m13_3', '20_S12_1'], ['m13_4', '21_S12_2'], ['m13_5', '22_S12_3']], seen = {};
+  map.forEach(([id, f]) => { if (seen[f]) { seen[f].ends = LN(id).e + .4; return; } const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', opacity: 0, transformOrigin: '50% 55%' }); im.src = 'stills/' + f + '.jpg'; S.appendChild(im); seen[f] = { im, s: LN(id).s, ends: LN(id).e + .4 }; });
+  Object.values(seen).forEach(o => { tl.fromTo(o.im, { opacity: 0, scale: 1.0 }, { opacity: 1, scale: 1.0, duration: .6, immediateRender: false }, o.s - .3); tl.fromTo(o.im, { scale: 1.0 }, { scale: 1.07, duration: o.ends - o.s + .6, ease: 'none', immediateRender: false }, o.s - .3); tl.to(o.im, { opacity: 0, duration: .5 }, o.ends); });
+  ambient(S, tl, T, [[80, 70, 1.3]]);
+};
+
+// 지금, 떠오르는 사람이 있나요? — 어두운 화면에 질문과 2초 차오르는 막대
+BUILDERS.n18_pause = (tl, T) => {
+  const S = $('#stage'), z = LN('z01'); S.style.background = '#050f0c';
+  const a = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '330px', textAlign: 'center', fontSize: '110px', fontWeight: 900, color: '#fff', opacity: 0 }, '지금,'), b = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '480px', textAlign: 'center', fontSize: '130px', fontWeight: 900, color: '#ffd95a', textShadow: '0 0 40px rgba(255,217,90,.5)', opacity: 0 }, '떠오르는 사람이 있나요?');
+  const track = el('div', '', { position: 'absolute', left: '660px', top: '780px', width: '600px', height: '10px', borderRadius: '5px', background: '#163b30', opacity: 0 }), bar = el('div', '', { position: 'absolute', left: 0, top: 0, width: '600px', height: '10px', borderRadius: '5px', background: '#3af0a8', transformOrigin: 'left' }); track.appendChild(bar);
+  S.appendChild(a); S.appendChild(b); S.appendChild(track);
+  twinkle(stars(S, [[300, 220, 1.5], [1600, 300, 1.8], [420, 800, 1.2], [1500, 780, 1.4], [960, 120, 1]]));
+  tl.fromTo(a, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5 }, z.s); tl.fromTo(b, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .6 }, z.s + .5);
+  tl.fromTo(track, { opacity: 0 }, { opacity: 1, duration: .4, immediateRender: false }, z.e); tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 2.0, ease: 'none', immediateRender: false }, z.e + .1);
+  tl.to([a, b, track], { opacity: 0, duration: .4 }, T.total - .45);
+};
+
+// 한마디에 눈이 번쩍 — 졸던 「나」가 눈을 뜨고, 곁의 가족이 차례로 깨어난다(천천히)
+BUILDERS.n20_wake = (tl, T) => {
+  const S = $('#stage'), w = LN('w01'), P = [['할머니', 420], ['엄마', 740], ['나_졸음', 1060], ['청년', 1380], ['유년부', 1700]], D = [];
+  S.style.background = 'radial-gradient(ellipse at 50% 55%, #0c3a2e, #04150f)';
+  twinkle(stars(S, [[260, 190, 1.4], [1650, 240, 1.6], [180, 790, 1.2], [1760, 820, 1.4], [1000, 90, 1]]));
+  const open = av(S, '나_번쩍', 1060, 560, 150); open.style.opacity = 0;
+  P.forEach(([n, x], i) => { const d = av(S, n, x, 560, i == 2 ? 150 : 124); D.push(d); gsap.set(d, { filter: 'brightness(.5) saturate(.5)', opacity: 0 }); tl.fromTo(d, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: .6, immediateRender: false }, .2 + i * .12); });
+  const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '800px', textAlign: 'center', fontSize: '96px', fontWeight: 900, color: '#ffd95a', textShadow: '0 0 40px rgba(255,217,90,.5)', opacity: 0 }, '함께 눈을 떴습니다'); S.appendChild(t1);
+  tl.to(D[2], { filter: 'brightness(1) saturate(1)', duration: .5 }, w.s + .3); tl.set(D[2], { opacity: 0 }, w.s + .55); tl.set(open, { opacity: 1 }, w.s + .55);
+  tl.fromTo(open, { scale: 1 }, { scale: 1.12, duration: .4, yoyo: true, repeat: 1, immediateRender: false }, w.s + .55);
+  for (let k = 0; k < 14; k++) { const s = el('div', 'star', { left: '1050px', top: '550px', opacity: 0 }); S.appendChild(s); const a = k / 14 * Math.PI * 2, d = 360 + (k % 3) * 90; tl.fromTo(s, { x: 0, y: 0, scale: .4, opacity: 1 }, { x: Math.cos(a) * d, y: Math.sin(a) * d, scale: 1.6, rotation: 160, opacity: 0, duration: 1.6, ease: 'power2.out', immediateRender: false }, w.s + .6); }
+  [0, 1, 3, 4].forEach((i, k) => tl.to(D[i], { filter: 'brightness(1) saturate(1)', duration: .9, ease: 'power1.inOut' }, w.s + 1.2 + k * .55));
+  tl.fromTo(t1, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .7 }, w.s + 2.6);
+  tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
+};
+
+// 멈춘 자리에서, 응원이 도착했습니다. 다시 한 걸음. / 우리 가족. 우리 모임. 우리 말씀.
+BUILDERS.n27_endmsg = (tl, T) => {
+  const S = $('#stage'), e1 = LN('e01'), e2 = LN('e02'), G = '#3af0a8';
+  const cl = [['#fd638d', -1, -1], ['#33b26c', 1, -1], ['#f89d26', -1, 1], ['#3589f5', 1, 1]].map(([c, dx, dy]) => { const d = el('div', '', { position: 'absolute', left: (960 + dx * 46 - 42) + 'px', top: (150 + dy * 46 - 42) + 'px', width: '84px', height: '84px', borderRadius: '50%', background: c, boxShadow: '0 0 22px rgba(255,255,255,.28)', opacity: 0 }); S.appendChild(d); return d; });
+  const glow = el('div', '', { position: 'absolute', left: '610px', top: '-110px', width: '700px', height: '520px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(58,240,168,.35), rgba(58,240,168,0) 70%)', opacity: 0 }); S.insertBefore(glow, S.firstChild.nextSibling);
+  const L1 = ['멈춘 자리에서,', '응원이 도착했습니다.', '다시 한 걸음.'].map((t, i) => { const d = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: (330 + i * 130) + 'px', textAlign: 'center', fontSize: i == 2 ? '120px' : '100px', fontWeight: 900, color: i == 1 ? '#ffd95a' : (i == 2 ? G : '#fff'), opacity: 0, textShadow: '0 6px 30px rgba(0,0,0,.5)' }, t); S.appendChild(d); return d; });
+  const L2 = ['우리 가족.', '우리 모임.', '우리 말씀.'].map((t, i) => { const d = el('div', '', { position: 'absolute', left: (200 + i * 560) + 'px', width: '520px', top: '470px', textAlign: 'center', fontSize: '96px', fontWeight: 900, color: ['#fd638d', '#f89d26', '#3af0a8'][i], opacity: 0 }, t); S.appendChild(d); return d; });
+  tl.to(glow, { opacity: 1, duration: 1 }, .1); cl.forEach((c, i) => tl.fromTo(c, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: 'back.out(2)', immediateRender: false }, .2 + i * .15));
+  const d1 = (e1.e - e1.s) / 3; L1.forEach((d, i) => tl.fromTo(d, { opacity: 0, y: 40, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: .55, ease: 'power3.out', immediateRender: false }, e1.s + i * d1 - .05));
+  tl.to(L1, { opacity: 0, y: -30, duration: .4 }, e1.e + .15);
+  L2.forEach((d, i) => tl.fromTo(d, { opacity: 0, y: 50, scale: .8 }, { opacity: 1, y: 0, scale: 1, duration: .5, ease: 'back.out(1.8)', immediateRender: false }, e2.s + i * ((e2.e - e2.s) / 3) - .05));
+  twinkle(stars(S, [[200, 120, 1.5], [1700, 160, 1.7], [160, 880, 1.3], [1760, 900, 1.5]])); tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
+};
+
+// 오늘, 누구에게 응원 한마디 보낼까요?
+BUILDERS.n29_act = (tl, T) => {
+  const S = $('#stage'), a = LN('i01'), b = LN('i02'), G = '#3af0a8';
+  const me = av(S, '나', 480, 600, 280); me.style.opacity = 0;
+  const glow = el('div', '', { position: 'absolute', left: '60px', top: '230px', width: '840px', height: '840px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(58,240,168,.4), rgba(58,240,168,0) 70%)' }); S.insertBefore(glow, S.firstChild.nextSibling);
+  const t = [['오늘,', '#fff', 100], ['누구에게', '#fff', 110], ['응원 한마디', '#ffd95a', 130], ['보낼까요?', '#fff', 110]].map(([x, c, f], i) => { const d = el('div', '', { position: 'absolute', left: '900px', top: (190 + i * 140) + 'px', fontSize: f + 'px', fontWeight: 900, color: c, opacity: 0, whiteSpace: 'nowrap', textShadow: '0 6px 30px rgba(0,0,0,.5)' }, x); S.appendChild(d); return d; });
+  const btn = el('div', '', { position: 'absolute', left: '900px', top: '790px', padding: '22px 60px', borderRadius: '60px', border: '6px solid #f89d26', color: '#f89d26', fontSize: '60px', fontWeight: 900, opacity: 0, background: 'rgba(248,157,38,.12)' }, '응원하기'); S.appendChild(btn);
+  const key = el('div', '', { position: 'absolute', left: '900px', top: '350px', fontSize: '130px', fontWeight: 900, color: G, opacity: 0, textShadow: '0 0 40px rgba(58,240,168,.5)' }, '오늘의 첫 도전'); S.appendChild(key);
+  tl.fromTo(me, { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: .7, ease: 'back.out(1.5)' }, .2); tl.fromTo(me, { y: 0 }, { y: -10, duration: 1.5, yoyo: true, repeat: Math.ceil(T.total / 1.5), ease: 'sine.inOut' }, 1.0);
+  const d = (a.e - a.s) / 4; t.forEach((x, i) => tl.fromTo(x, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .5, ease: 'power3.out', immediateRender: false }, a.s + i * d - .05));
+  tl.fromTo(btn, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', immediateRender: false }, a.s + .3 + 3 * d); tl.fromTo(btn, { scale: 1 }, { scale: 1.08, duration: .5, yoyo: true, repeat: 5, immediateRender: false }, a.e);
+  tl.to(t, { opacity: 0, y: -30, duration: .35 }, b.s - .1); tl.to(btn, { opacity: 0, duration: .3 }, b.s - .1);
+  tl.fromTo(key, { opacity: 0, y: 40, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(1.7)', immediateRender: false }, b.s + .3);
+  twinkle(stars(S, [[1700, 130, 1.5], [150, 140, 1.3], [1760, 900, 1.4], [980, 960, 1]])); tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
+};
+
+// 다음 영상에서 차근차근 알려 드릴게요
+BUILDERS.n30_next = (tl, T) => {
+  const S = $('#stage'), n = LN('n01'), G = '#3af0a8';
+  const cl = [['#fd638d', -1, -1], ['#33b26c', 1, -1], ['#f89d26', -1, 1], ['#3589f5', 1, 1]].map(([c, dx, dy]) => { const d = el('div', '', { position: 'absolute', left: (960 + dx * 62 - 56) + 'px', top: (250 + dy * 62 - 56) + 'px', width: '112px', height: '112px', borderRadius: '50%', background: c, boxShadow: '0 0 26px rgba(255,255,255,.28)', opacity: 0 }); S.appendChild(d); return d; });
+  const a = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '480px', textAlign: 'center', fontSize: '120px', fontWeight: 900, color: G, opacity: 0, textShadow: '0 0 40px rgba(58,240,168,.45)' }, '다음 영상'), b = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '650px', textAlign: 'center', fontSize: '86px', fontWeight: 900, color: '#fff', opacity: 0 }, '차근차근 알려 드릴게요'); S.appendChild(a); S.appendChild(b);
+  cl.forEach((c, i) => tl.fromTo(c, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: 'back.out(2)', immediateRender: false }, .2 + i * .15));
+  tl.fromTo(a, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .6, ease: 'power3.out', immediateRender: false }, n.s); tl.fromTo(b, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .6, ease: 'power3.out', immediateRender: false }, n.s + 1.1);
+  twinkle(stars(S, [[260, 200, 1.5], [1650, 240, 1.7], [200, 860, 1.3], [1740, 840, 1.5]])); tl.to(S, { opacity: 0, duration: .8 }, T.total - .8);
+};
+
+function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
