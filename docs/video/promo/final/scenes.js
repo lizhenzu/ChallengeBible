@@ -31,7 +31,6 @@ const CAMS = {
   n04_t: { img: 'T.png', cam: [{ id: 'm04_1', cx: 960, cy: 540, z: 1.1, d: 3 }] },
   n05_s3: { img: 'S3.png', cam: [{ id: 'm05_1', cx: 800, cy: 540, z: 1.25 }, { id: 'm05_2', cx: 1450, cy: 540, z: 1.2 }] },
   n06_s4: { img: 'S4.png', cam: [{ id: 'm06_1', cx: 960, cy: 140, z: 1.4 }, { id: 'm06_2', off: 0, cx: 285, cy: 510, z: 1.55 }, { id: 'm06_2', off: 1.6, cx: 735, cy: 510, z: 1.55 }, { id: 'm06_2', off: 3.2, cx: 1185, cy: 510, z: 1.55 }, { id: 'm06_2', off: 4.9, cx: 1635, cy: 510, z: 1.55 }, { id: 'm06_3', cx: 960, cy: 980, z: 1.5 }], rings: [{ id: 'm06_2', off: 0, end: -5.4, r: [80, 200, 410, 620] }, { id: 'm06_2', off: 1.6, end: -3.8, r: [530, 200, 410, 620] }, { id: 'm06_2', off: 3.2, end: -2.2, r: [980, 200, 410, 620] }, { id: 'm06_2', off: 4.9, end: 0, r: [1430, 200, 410, 620] }] },
-  n11_b0: { img: 'B0.png', cam: [{ id: 'b01', cx: 960, cy: 160, z: 1.5 }, { id: 'b02', off: 0, cx: 429, cy: 560, z: 1.5 }, { id: 'b02', off: 1.1, cx: 960, cy: 560, z: 1.5 }, { id: 'b02', off: 2.0, cx: 1491, cy: 560, z: 1.5 }] },
   n12_crisis: { img: 'B_통독참여자_응원하기.png', z0: 1.0, cam: [{ id: 'k01', cx: 1150, cy: 520, z: 1.1 }, { id: 'k02', cx: 1200, cy: 560, z: 1.16 }, { id: 'k03', cx: 460, cy: 620, z: 1.25 }, { id: 'k04', cx: 1250, cy: 400, z: 1.3 }, { id: 'k05', cx: 380, cy: 960, z: 1.45 }], rings: [{ id: 'k04', r: [1130, 250, 470, 240] }] },
   n13_family: { img: 'C_가족팀_팀보기방.png', z0: 1.0, cam: [{ id: 's01', cx: 1400, cy: 520, z: 1.15 }, { id: 's02', off: 0.4, cx: 1520, cy: 390, z: 1.35 }], rings: [{ id: 's02', off: 0.4, r: [1290, 290, 470, 200] }] },
   n14_friend: { img: 'D_친구팀.png', z0: 1.0, cam: [{ id: 's03', cx: 1440, cy: 990, z: 1.45 }, { id: 's04', cx: 430, cy: 410, z: 1.35 }], rings: [{ id: 's04', r: [190, 290, 450, 210] }] },
@@ -182,6 +181,44 @@ BUILDERS.s00_intro = (tl, T) => {
   // 3.5~4.0초: 어두운 초록 배경(다음 장면)으로 서서히 전환
   const green = el('div', '', { position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 38%, #0f4a3a 0%, #0a2f25 48%, #04150f 100%)', opacity: 0, zIndex: 1 }); S.insertBefore(green, content);
   tl.to(green, { opacity: 1, duration: .5 }, 3.5); tl.to(content, { opacity: 0, duration: .45 }, 3.55);
+};
+
+// 16번 B0 호기심(시안 v5-5): 큰 선물 상자 하나가 열리며 잠긴 초대장 카드 세 장이 차례로 솟아오른다
+BUILDERS.n11_b0 = (tl, T) => {
+  const S = $('#stage'), b1 = LN('b01'), b2 = LN('b02'), Y = '#ffd95a';
+  const LABS = ['첫 번째 비밀', '두 번째 비밀', '세 번째 비밀'];
+  const lock = (x, y, s) => '<g transform="translate(' + x + ',' + y + ') scale(' + s + ')" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><rect x="-15" y="-4" width="30" height="24" rx="6" fill="#fff" fill-opacity=".25"/><path d="M-10 -4 V-13 a10 10 0 0 1 20 0 V-4"/><circle cx="0" cy="9" r="3" fill="#fff"/></g>';
+  const CARDS = [[290, 272, -10], [480, 240, 0], [670, 272, 10]];
+  let h = '<svg viewBox="0 0 960 540" width="1920" height="1080" style="position:absolute;left:0;top:0;overflow:visible" font-family="Pretendard,sans-serif"><defs>'
+    + '<filter id="b3" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>'
+    + '<linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#27a07f"/><stop offset="1" stop-color="#0b5d49"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34c19a"/><stop offset="1" stop-color="#0f7d63"/></linearGradient><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#e0a92a"/></linearGradient><linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3b0" stop-opacity=".8"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient></defs>'
+    + '<ellipse cx="480" cy="512" rx="250" ry="18" fill="#000" opacity=".45"/>'
+    + '<path id="bm" d="M370 385 L340 170 H620 L590 385Z" fill="url(#beam)" opacity="0"/>';
+  CARDS.forEach(([cx, cy, r], i) => { h += '<g id="cd' + i + '" opacity="0"><g id="cm' + i + '" style="transform-box:fill-box;transform-origin:50% 100%"><g id="cb' + i + '"><g transform="rotate(' + r + ' ' + cx + ' ' + cy + ')"><rect x="' + (cx - 72) + '" y="' + (cy - 52) + '" width="144" height="104" rx="14" fill="#fffdf3" stroke="#e3c97a" stroke-width="4"/><path d="M' + (cx - 72) + ' ' + (cy - 40) + ' L' + cx + ' ' + (cy + 8) + ' L' + (cx + 72) + ' ' + (cy - 40) + '" fill="none" stroke="#e3c97a" stroke-width="3"/><circle cx="' + cx + '" cy="' + (cy + 6) + '" r="22" fill="#0f7d63"/>' + lock(cx, cy + 4, .7) + '</g>'
+    + '<text x="' + cx + '" y="' + (cy - 60) + '" font-size="38" font-weight="900" fill="' + Y + '" text-anchor="middle">?</text>'
+    + '<rect x="' + (cx - 58) + '" y="' + (cy + 61) + '" width="116" height="26" rx="13" fill="#10231d" opacity=".92"/><text x="' + cx + '" y="' + (cy + 79) + '" font-size="15" font-weight="900" fill="#ffe6a0" text-anchor="middle">' + LABS[i] + '</text></g></g></g>'; });
+  h += '<g id="box"><rect x="345" y="395" width="270" height="110" rx="16" fill="url(#gb)"/><rect x="345" y="395" width="270" height="12" fill="#000" opacity=".15"/><rect x="465" y="395" width="30" height="110" fill="url(#gd)"/></g>'
+    + '<g id="lid" transform="rotate(0 345 395)"><rect x="330" y="360" width="290" height="40" rx="14" fill="url(#gl)"/><rect x="334" y="363" width="282" height="8" rx="4" fill="#fff" opacity=".22"/><rect x="465" y="360" width="30" height="40" fill="url(#gd)"/></g></svg>';
+  const wrap = el('div', '', { position: 'absolute', inset: 0 }, h); S.appendChild(wrap);
+  const head = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '60px', textAlign: 'center', zIndex: 5 }, '<div style="font-size:78px;font-weight:900;color:#fff">그런데, 이 도전의 진짜 힘은</div><div style="font-size:108px;font-weight:900;color:#ffd95a;text-shadow:0 0 30px rgba(255,217,90,.5);margin-top:6px">따로 있어요.</div>'); S.appendChild(head);
+  const me = av(S, '나', 1720, 940, 72); me.style.opacity = 0;
+  twinkle(stars(S, [[230, 560, 1.4], [1700, 300, 1.6], [180, 880, 1.2], [1500, 820, 1.4]]));
+  const q = id => wrap.querySelector(id);
+  // b01: 제목이 먼저, 상자는 아래에서 올라와 살짝 흔들린다
+  tl.fromTo(head.children[0], { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5 }, b1.s); tl.fromTo(head.children[1], { opacity: 0, y: 30, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(1.7)' }, b1.s + 1.0);
+  tl.fromTo([q('#box'), q('#lid')], { y: 160, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'back.out(1.4)' }, b1.s + .2);
+  tl.fromTo(me, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)' }, b1.s + 1.4);
+  tl.to([q('#box'), q('#lid')], { x: 5, duration: .06, yoyo: true, repeat: 7 }, b1.e - 1.0);   // 안에서 두근두근
+  // b02: 뚜껑이 열리고 빛 → 카드가 차례로 솟아오른다
+  tl.to(q('#lid'), { rotation: -14, svgOrigin: '345 395', duration: .5, ease: 'back.out(2)' }, b2.s);
+  tl.fromTo(q('#bm'), { opacity: 0 }, { opacity: 1, duration: .5 }, b2.s + .1);
+  const step = (b2.e - b2.s - .6) / 3;
+  CARDS.forEach(([cx, cy], i) => { const d = q('#cd' + i), m = q('#cm' + i), t0 = b2.s + .35 + i * step;
+    tl.fromTo(d, { opacity: 0, y: 150 }, { opacity: 1, y: 0, duration: .7, ease: 'back.out(1.6)', immediateRender: false }, t0);
+    tl.fromTo(m, { scale: .5 }, { scale: 1, duration: .7, ease: 'back.out(1.6)', immediateRender: false }, t0);
+    tl.fromTo(q('#cb' + i), { y: 0 }, { y: -8, duration: 1.2, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, t0 + .9); });
+  for (let k = 0; k < 14; k++) { const s2 = el('div', 'star', { left: '960px', top: '700px', opacity: 0, zIndex: 6 }); S.appendChild(s2); const a = -Math.PI * (.15 + k / 14 * .7), d = 500 + (k % 3) * 120; tl.fromTo(s2, { x: 0, y: 0, scale: .4, opacity: 1 }, { x: Math.cos(a) * d, y: Math.sin(a) * d * .8, scale: 1.5, rotation: 180, opacity: 0, duration: 1.2, ease: 'power2.out', immediateRender: false }, b2.s + .2); }
+  tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
 };
 
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
