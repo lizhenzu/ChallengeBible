@@ -61,8 +61,9 @@ def synth(voice_id, text, model, tempo, out_path):
         return False
     return False
 
-def read_lines():
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "promo_lines.csv"), encoding="utf-8-sig", newline="") as f:
+def read_lines(csv_name="promo_lines.csv"):
+    p = csv_name if os.path.isabs(csv_name) else os.path.join(os.path.dirname(os.path.abspath(__file__)), csv_name)
+    with open(p, encoding="utf-8-sig", newline="") as f:
         return [(r["file"], r["text"]) for r in csv.DictReader(f)]
 
 def main():
@@ -72,25 +73,27 @@ def main():
     ap.add_argument("--tempo", type=float, default=1.0)
     ap.add_argument("--model", default="ssfm-v30")
     ap.add_argument("--only")
+    ap.add_argument("--csv", default="promo_lines.csv", help="대본 CSV 파일(기본 promo_lines.csv, 어른용은 promo_lines_adult_v1.csv)")
+    ap.add_argument("--out", default="out_promo", help="저장 폴더")
     a = ap.parse_args()
     if a.cmd == "voices":
         return list_voices()
     need_key()
     if not a.voice_id:
         sys.exit("VOICE_ID 를 적어 주세요. (python typecast_promo.py voices 로 확인)")
-    lines = read_lines()
+    lines = read_lines(a.csv)
     if a.cmd == "test":
         name, text = lines[0]
         print("시험 문장:", text)
         ok = synth(a.voice_id, text, a.model, a.tempo, "test.mp3")
         print("test.mp3 생성" if ok else "실패")
         return
-    os.makedirs("out_promo", exist_ok=True)
+    os.makedirs(a.out, exist_ok=True)
     done = fail = 0
     for name, text in lines:
         if a.only and a.only + ".mp3" != name and a.only != name:
             continue
-        path = os.path.join("out_promo", name)
+        path = os.path.join(a.out, name)
         if os.path.exists(path) and os.path.getsize(path) > 1000 and not a.only:
             continue
         print(name, "→", text)
