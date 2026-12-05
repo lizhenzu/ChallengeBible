@@ -31,7 +31,6 @@ const CAMS = {
   n04_t: { img: 'T.png', cam: [{ id: 'm04_1', cx: 960, cy: 540, z: 1.1, d: 3 }] },
   n05_s3: { img: 'S3.png', cam: [{ id: 'm05_1', cx: 800, cy: 540, z: 1.25 }, { id: 'm05_2', cx: 1450, cy: 540, z: 1.2 }] },
   n06_s4: { img: 'S4.png', cam: [{ id: 'm06_1', cx: 960, cy: 140, z: 1.4 }, { id: 'm06_2', off: 0, cx: 285, cy: 510, z: 1.55 }, { id: 'm06_2', off: 1.6, cx: 735, cy: 510, z: 1.55 }, { id: 'm06_2', off: 3.2, cx: 1185, cy: 510, z: 1.55 }, { id: 'm06_2', off: 4.9, cx: 1635, cy: 510, z: 1.55 }, { id: 'm06_3', cx: 960, cy: 980, z: 1.5 }], rings: [{ id: 'm06_2', off: 0, end: -5.4, r: [80, 200, 410, 620] }, { id: 'm06_2', off: 1.6, end: -3.8, r: [530, 200, 410, 620] }, { id: 'm06_2', off: 3.2, end: -2.2, r: [980, 200, 410, 620] }, { id: 'm06_2', off: 4.9, end: 0, r: [1430, 200, 410, 620] }] },
-  n12_crisis: { img: 'B_통독참여자_응원하기.png', z0: 1.0, cam: [{ id: 'k01', cx: 1150, cy: 520, z: 1.1 }, { id: 'k02', cx: 1200, cy: 560, z: 1.16 }, { id: 'k03', cx: 460, cy: 620, z: 1.25 }, { id: 'k04', cx: 1250, cy: 400, z: 1.3 }, { id: 'k05', cx: 380, cy: 960, z: 1.45 }], rings: [{ id: 'k04', r: [1130, 250, 470, 240] }] },
   n13_family: { img: 'C_가족팀_팀보기방.png', z0: 1.0, cam: [{ id: 's01', cx: 1400, cy: 520, z: 1.15 }, { id: 's02', off: 0.4, cx: 1520, cy: 390, z: 1.35 }], rings: [{ id: 's02', off: 0.4, r: [1290, 290, 470, 200] }] },
   n14_friend: { img: 'D_친구팀.png', z0: 1.0, cam: [{ id: 's03', cx: 1440, cy: 990, z: 1.45 }, { id: 's04', cx: 430, cy: 410, z: 1.35 }], rings: [{ id: 's04', r: [190, 290, 450, 210] }] },
   n15_note: { img: 'E_쪽지_1대1대화.png', z0: 1.0, cam: [{ id: 's05', cx: 380, cy: 980, z: 1.45 }, { id: 's06', cx: 1150, cy: 360, z: 1.3 }], rings: [{ id: 's06', r: [930, 230, 450, 220] }] },
@@ -219,6 +218,42 @@ BUILDERS.n11_b0 = (tl, T) => {
     tl.fromTo(q('#cb' + i), { y: 0 }, { y: -8, duration: 1.2, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, t0 + .9); });
   for (let k = 0; k < 14; k++) { const s2 = el('div', 'star', { left: '960px', top: '700px', opacity: 0, zIndex: 6 }); S.appendChild(s2); const a = -Math.PI * (.15 + k / 14 * .7), d = 500 + (k % 3) * 120; tl.fromTo(s2, { x: 0, y: 0, scale: .4, opacity: 1 }, { x: Math.cos(a) * d, y: Math.sin(a) * d * .8, scale: 1.5, rotation: 180, opacity: 0, duration: 1.2, ease: 'power2.out', immediateRender: false }, b2.s + .2); }
   tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
+};
+
+// 17번 위기(시안 C v2): 이어가던 날 → 멈춘 날 → 곁의 한마디 → 다시 한 걸음
+BUILDERS.n12_crisis = (tl, T) => {
+  const S = $('#stage'), L = id => LN(id), k1 = L('k01'), k2 = L('k02'), k3 = L('k03'), k4 = L('k04'), k5 = L('k05');
+  const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); S.appendChild(cam);
+  const mk = (f, op) => { const i = el('img', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', opacity: op }); i.src = 'stills/' + f + '.png'; cam.appendChild(i); return i; };
+  const c1 = mk('c1', 1), c2 = mk('c2', 0), c3a = mk('c3a', 0), c3 = mk('c3', 0), bub = mk('bubble', 0);
+  const pz = (cx, cy, z) => Object.assign(pose(cx, cy, z));
+  gsap.set(cam, pose(960, 540, 1.0));
+  // k01: 이어가던 날(밝고 반짝임)
+  tl.fromTo(c1, { opacity: 0 }, { opacity: 1, duration: .6 }, 0);
+  tl.to(cam, Object.assign(pose(960, 540, 1.0), { duration: k1.e - k1.s + .6, ease: 'sine.inOut' }), k1.s);
+  const sp = stars(S, [[1500, 250, 1.5], [1560, 360, 1.2], [1440, 160, 1.1]]); twinkle(sp);
+  // k02: 멈춘 날 — 화면이 어두워지며 c2 로 바뀐다
+  const dim = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 12 }); S.appendChild(dim);
+  tl.to(dim, { opacity: .55, duration: .35 }, k2.s - .05); tl.set(c2, { opacity: 1 }, k2.s + .3); tl.set(c1, { opacity: 0 }, k2.s + .3); tl.to(dim, { opacity: 0, duration: .5 }, k2.s + .3);
+  tl.set(sp.map(e => e), { opacity: 0 }, k2.s + .3);
+  tl.fromTo(cam, { x: -10 }, { x: 10, duration: .06, yoyo: true, repeat: 5 }, k2.s + .35);   // 툭 멈추는 흔들림
+  tl.to(cam, Object.assign(pose(960, 540, 1.0), { duration: k2.e - k2.s - .6, ease: 'sine.inOut' }), k2.s + .9);
+  // k03: 「나」에게 다가감(마음이 약해서가 아니에요)
+  tl.to(cam, Object.assign(pose(560, 560, 1.32), { duration: 1.4, ease: 'power2.inOut' }), k3.s);
+  tl.to(cam, Object.assign(pose(820, 540, 1.12), { duration: k3.e - k3.s - 1.4 }), k3.s + 1.4);
+  // k04: 곁의 한마디 — 엄마가 오고, 말풍선이 톡 올라온다
+  tl.to(cam, Object.assign(pose(960, 540, 1.0), { duration: .8, ease: 'power2.inOut' }), k4.s - .1);
+  tl.set(c3a, { opacity: 1 }, k4.s + .1); tl.set(c2, { opacity: 0 }, k4.s + .1);
+  tl.fromTo(bub, { opacity: 0, y: 40, scale: .7, svgOrigin: '1560 300' }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(2)', immediateRender: false }, k4.s + 1.0);
+  const flash = el('div', '', { position: 'absolute', inset: 0, background: 'radial-gradient(circle at 50% 50%, rgba(255,255,255,.7), rgba(255,217,90,.25) 50%, rgba(255,255,255,0) 75%)', opacity: 0, zIndex: 13 }); S.appendChild(flash);
+  tl.set(c3, { opacity: 1 }, k4.s + 3.3); tl.set(c3a, { opacity: 0 }, k4.s + 3.3);
+  tl.fromTo(flash, { opacity: 0 }, { opacity: 1, duration: .15 }, k4.s + 3.3); tl.to(flash, { opacity: 0, duration: .6 }, k4.s + 3.45);
+  tl.to(cam, Object.assign(pose(960, 520, 1.06), { duration: k4.e - k4.s - 2.2, ease: 'sine.inOut' }), k4.s + 1.8);
+  for (let k = 0; k < 16; k++) { const st = el('div', 'star', { left: '960px', top: '520px', opacity: 0, zIndex: 14 }); S.appendChild(st); const a = k / 16 * Math.PI * 2, d = 500 + (k % 3) * 120; tl.fromTo(st, { x: 0, y: 0, scale: .4, opacity: 1 }, { x: Math.cos(a) * d * 1.3, y: Math.sin(a) * d * .8, scale: 1.6, rotation: 200, opacity: 0, duration: 1.1, ease: 'power2.out', immediateRender: false }, k4.s + 3.35); }
+  // k05: 멈춰도 괜찮아요 · 다시 한 걸음 — 따뜻하게 천천히 가까이
+  tl.to(cam, Object.assign(pose(960, 520, 1.08), { duration: k5.e - k5.s + .8, ease: 'sine.inOut' }), k5.s);
+  tl.to(bub, { opacity: .0, duration: .5 }, k5.s + 1.6);
+  ambient(S, tl, T);
 };
 
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
