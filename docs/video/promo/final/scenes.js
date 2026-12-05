@@ -52,16 +52,13 @@ function programFx(o) {
     svg.setAttribute('width', 1920); svg.setAttribute('height', 1080); svg.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:20'; cam.appendChild(svg);
     const sv = (tag, at, st) => { const e = document.createElementNS(NS, tag); Object.keys(at).forEach(k => e.setAttribute(k, at[k])); if (st) e.style.cssText = st; svg.appendChild(e); return e; };
     const ring = (rx, ry, rot, w, col) => sv('ellipse', { cx: CX, cy: CY, rx, ry, transform: 'rotate(' + rot + ' ' + CX + ' ' + CY + ')', fill: 'none', stroke: col, 'stroke-width': w, 'stroke-linecap': 'round', pathLength: 1 }, 'stroke-dasharray:1;stroke-dashoffset:1;');
-    const m1 = ring(o.rx, o.ry, -3, 20, '#ff4fa3'), m2 = ring(o.rx - 12, o.ry - 10, 2, 7, '#ffffff');
+    const m1 = ring(o.rx + 14, o.ry + 12, -3, 10, '#ff4fa3');
     const t0 = L.s + o.t0, tb = L.s + o.tb;
-    tl.to(m1, { strokeDashoffset: 0, duration: .85, ease: 'power2.inOut' }, t0); tl.to(m2, { strokeDashoffset: 0, duration: .8, ease: 'power2.inOut' }, t0 + .12);
-    tl.to([m1, m2], { opacity: 0, duration: .4 }, L.e + .3);
+    tl.to(m1, { strokeDashoffset: 0, duration: 1.3, ease: 'power2.inOut' }, t0);
+    tl.to(m1, { opacity: 0, duration: .8 }, L.e + .3);
     const R0 = Math.max(o.rx, o.ry) * .62;
-    for (let k = 0; k < 3; k++) { const c = sv('circle', { cx: CX, cy: CY, r: R0, fill: 'none', stroke: ['#3af0a8', '#ff4fa3', '#ffffff'][k], 'stroke-width': 12 - k * 3 }, 'opacity:0;'); tl.fromTo(c, { opacity: .95, svgOrigin: CX + ' ' + CY, scale: .8 }, { opacity: 0, scale: 3.2, duration: 1.0, ease: 'power2.out', immediateRender: false }, tb + k * .12); }
-    for (let k = 0; k < 22; k++) { const a = k / 22 * 360, r0 = o.rx * .72, ln = sv('line', { x1: CX + r0, y1: CY, x2: CX + r0 + 70, y2: CY, stroke: k % 2 ? '#ff4fa3' : '#3af0a8', 'stroke-width': 9, 'stroke-linecap': 'round', transform: 'rotate(' + a + ' ' + CX + ' ' + CY + ')' }, 'opacity:0;'); tl.fromTo(ln, { opacity: 1, svgOrigin: CX + ' ' + CY, scale: .7 }, { opacity: 0, scale: 2.1, duration: .8, ease: 'power3.out', immediateRender: false }, tb + .05); }
-    for (let k = 0; k < 16; k++) { const st = el('div', 'star', { left: (CX - 11) + 'px', top: (CY - 11) + 'px', opacity: 0, zIndex: 21 }); cam.appendChild(st); const a = k / 16 * Math.PI * 2, d = 520 + (k % 3) * 120; tl.fromTo(st, { x: 0, y: 0, scale: .4, opacity: 1 }, { x: Math.cos(a) * d * 1.3, y: Math.sin(a) * d * .85, scale: 1.7, rotation: 200, opacity: 0, duration: 1.0, ease: 'power2.out', immediateRender: false }, tb + .05); }
-    const fl = el('div', '', { position: 'absolute', left: (CX - 600) + 'px', top: (CY - 420) + 'px', width: '1200px', height: '840px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,.75), rgba(58,240,168,.25) 40%, rgba(58,240,168,0) 70%)', opacity: 0, zIndex: 19 }); cam.appendChild(fl);
-    tl.fromTo(fl, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1.05, duration: .18, ease: 'power2.out', immediateRender: false }, tb); tl.to(fl, { opacity: 0, scale: 1.3, duration: .6 }, tb + .18);
+    for (let k = 0; k < 2; k++) { const c = sv('circle', { cx: CX, cy: CY, r: R0, fill: 'none', stroke: ['#ff4fa3', '#3af0a8'][k], 'stroke-width': 7 }, 'opacity:0;'); tl.fromTo(c, { opacity: .9, svgOrigin: CX + ' ' + CY, scale: .8 }, { opacity: 0, scale: 3.0, duration: 1.8, ease: 'power2.out', immediateRender: false }, tb + k * .3); }
+    for (let k = 0; k < 12; k++) { const a = k / 12 * 360, r0 = o.rx * .8, ln = sv('line', { x1: CX + r0, y1: CY, x2: CX + r0 + 60, y2: CY, stroke: k % 2 ? '#ff4fa3' : '#3af0a8', 'stroke-width': 7, 'stroke-linecap': 'round', transform: 'rotate(' + a + ' ' + CX + ' ' + CY + ')' }, 'opacity:0;'); tl.fromTo(ln, { opacity: 1, svgOrigin: CX + ' ' + CY, scale: .8 }, { opacity: 0, scale: 1.9, duration: 1.4, ease: 'power3.out', immediateRender: false }, tb + .1); }
   };
 }
 const TITLE_C = { cx: 350, cy: 196, rx: 330, ry: 150 };
@@ -262,32 +259,29 @@ BUILDERS.n07_s5 = (tl, T) => {
   // ---- A: 개론 이미지(처음 · 끝) ----
   const A = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); S.appendChild(A);
   const img = el('img', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); img.src = 'stills/S5_base.png'; A.appendChild(img);
-  const STAMPS = [[1134, 270, 181, 169], [1330, 250, 193, 173], [1130, 454, 185, 173], [1358, 438, 177, 177]];
+  const STAMPS = [[1146, 274, 149, 141], [1350, 250, 157, 149], [1146, 458, 145, 145], [1370, 438, 153, 149]];
   gsap.set(A, pose(960, 540, 1.0));
   // 미션 종류를 말할 때 도장이 팍팍 찍힌다: 말씀 · 퀴즈 · 기도 · 암송
-  const ST_T = [.28, .98, 1.78, 2.5];
+  const ST_T = [.2, .95, 1.75, 2.45];
   STAMPS.forEach((r, i) => {
     const cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2, im = el('img', '', { position: 'absolute', left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px', opacity: 0, zIndex: 8 }); im.src = 'stills/S5_stamp' + (i + 1) + '.png'; A.appendChild(im);
     const t = m2.s + ST_T[i];
-    tl.fromTo(im, { opacity: 0, scale: 2.6, rotation: -14, svgOrigin: cx + ' ' + cy, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, rotation: 0, duration: .22, ease: 'power4.in', immediateRender: false }, t);
-    tl.fromTo(im, { scale: 1 }, { scale: 1.12, duration: .09, yoyo: true, repeat: 1, ease: 'power2.out', immediateRender: false }, t + .22);
-    const ring = el('div', '', { position: 'absolute', left: (cx - 70) + 'px', top: (cy - 70) + 'px', width: '140px', height: '140px', borderRadius: '50%', border: '12px solid #ff4fa3', opacity: 0, zIndex: 9, boxShadow: '0 0 0 4px #fff inset, 0 0 24px rgba(255,79,163,.7)' }); A.appendChild(ring);
-    tl.fromTo(ring, { opacity: .95, scale: .6 }, { opacity: 0, scale: 2.8, duration: .55, ease: 'power2.out', immediateRender: false }, t + .2);
-    for (let k = 0; k < 8; k++) { const sp = el('div', 'star', { left: (cx - 11) + 'px', top: (cy - 11) + 'px', opacity: 0, zIndex: 9 }); A.appendChild(sp); const a = k / 8 * Math.PI * 2; tl.fromTo(sp, { x: 0, y: 0, scale: .4, opacity: 1 }, { x: Math.cos(a) * 120, y: Math.sin(a) * 120, scale: 1.2, opacity: 0, duration: .5, ease: 'power2.out', immediateRender: false }, t + .22); }
-    tl.fromTo(A, { x: '+=0' }, { x: '+=6', duration: .04, yoyo: true, repeat: 3, immediateRender: false }, t + .2);
+    tl.fromTo(im, { opacity: 0, scale: 1.9, rotation: -8, svgOrigin: cx + ' ' + cy, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, rotation: 0, duration: .65, ease: 'power3.out', immediateRender: false }, t);
+    const ring = el('div', '', { position: 'absolute', left: (cx - 72) + 'px', top: (cy - 72) + 'px', width: '144px', height: '144px', borderRadius: '50%', border: '6px solid #ff4fa3', opacity: 0, zIndex: 9 }); A.appendChild(ring);
+    tl.fromTo(ring, { opacity: .9, scale: .8 }, { opacity: 0, scale: 2.0, duration: 1.1, ease: 'power2.out', immediateRender: false }, t + .45);
   });
   const bn = el('div', '', { position: 'absolute', left: 0, width: '1920px', bottom: '60px', textAlign: 'center', zIndex: 40, opacity: 0 }, '<span style="display:inline-block;padding:22px 64px;border-radius:70px;background:rgba(6,32,26,.9);border:5px solid #3af0a8;color:#fff;font-size:76px;font-weight:900;white-space:nowrap;box-shadow:0 0 50px rgba(58,240,168,.45)"><span style="color:#ff4fa3">첫 번째 도전</span> 성경미션</span>'); S.appendChild(bn);
-  tl.fromTo(bn, { opacity: 0, y: 50, scale: .92 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(1.6)', immediateRender: false }, m0.s); tl.to(bn, { opacity: 0, y: 30, duration: .4 }, m0.e + .15);
+  tl.fromTo(bn, { opacity: 0, y: 50, scale: .92 }, { opacity: 1, y: 0, scale: 1, duration: .9, ease: 'power3.out', immediateRender: false }, m0.s); tl.to(bn, { opacity: 0, y: 30, duration: .6 }, m0.e + .15);
   programFx(Object.assign({ id: 'm07_0', t0: 1.15, tb: 2.15 }, TITLE_C))(tl, A, S, T);
   tl.to(A, Object.assign(pose(960, 540, 1.04), { duration: 3, ease: 'sine.inOut' }), m0.s);
-  tl.to(A, Object.assign(pose(600, 330, 1.25), { duration: 1.1, ease: 'power2.inOut' }), L('m07_1').s - .1);
-  tl.to(A, Object.assign(pose(1300, 420, 1.3), { duration: 1.1, ease: 'power2.inOut' }), m2.s - .1);
+  tl.to(A, Object.assign(pose(600, 330, 1.25), { duration: 1.7, ease: 'power2.inOut' }), L('m07_1').s - .3);
+  tl.to(A, Object.assign(pose(1300, 420, 1.3), { duration: 1.7, ease: 'power2.inOut' }), m2.s - .3);
   // ---- B: 실제 앱 화면 설명 ----
   const first = L('m07_4'), lastB = L('m07_9');
   const B = el('div', '', { position: 'absolute', inset: 0, opacity: 0, zIndex: 4 }); S.appendChild(B);
-  tl.to(A, { opacity: 0, duration: .5 }, first.s - .3); tl.to(B, { opacity: 1, duration: .5 }, first.s - .3);
-  tl.to(B, { opacity: 0, duration: .5 }, lastB.e + .35); tl.fromTo(A, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, m3.s - .15);
-  tl.to(A, Object.assign(pose(1300, 430, 1.5), { duration: 1.4, ease: 'power2.inOut' }), m3.s);
+  tl.to(A, { opacity: 0, duration: .8 }, first.s - .5); tl.to(B, { opacity: 1, duration: .8 }, first.s - .5);
+  tl.to(B, { opacity: 0, duration: .8 }, lastB.e + .2); tl.fromTo(A, { opacity: 0 }, { opacity: 1, duration: .9, immediateRender: false }, m3.s - .4);
+  tl.to(A, Object.assign(pose(1300, 430, 1.5), { duration: 2.2, ease: 'power2.inOut' }), m3.s);
   // 폰(오른쪽): 베젤 + 앱 화면 4장
   const PX = 1560, PY = 540, SW = 430, SH = 931, K = SW / 390;
   const phone = el('div', '', { position: 'absolute', left: (PX - SW / 2 - 14) + 'px', top: (PY - SH / 2 - 14) + 'px', width: (SW + 28) + 'px', height: (SH + 28) + 'px', borderRadius: '66px', background: '#11171a', boxShadow: '0 0 0 5px #6ee7b7, 0 0 90px rgba(58,240,168,.45), 0 40px 80px rgba(0,0,0,.6)' }); B.appendChild(phone);
@@ -295,9 +289,9 @@ BUILDERS.n07_s5 = (tl, T) => {
   const shots = { word: 'app_word', quiz: 'app_quiz', prayer: 'app_prayer', recite: 'app_recite' }, im = {};
   Object.keys(shots).forEach(k => { const e = el('img', '', { position: 'absolute', left: 0, top: 0, width: SW + 'px', height: SH + 'px', opacity: 0 }); e.src = 'stills/' + shots[k] + '.png'; scr.appendChild(e); im[k] = e; });
   phone.appendChild(el('div', '', { position: 'absolute', left: '50%', top: '26px', width: '110px', height: '30px', marginLeft: '-55px', borderRadius: '15px', background: '#000', zIndex: 3 }));
-  tl.fromTo(phone, { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: .7, ease: 'power3.out', immediateRender: false }, first.s - .3);
+  tl.fromTo(phone, { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: 1.0, ease: 'power3.out', immediateRender: false }, first.s - .5);
   // 강조 테두리(앱 화면 좌표 → 영상 좌표)
-  const hl = (x, y, w, h) => { const e = el('div', '', { position: 'absolute', left: (PX - SW / 2 + x * K - 6) + 'px', top: (PY - SH / 2 + y * K - 6) + 'px', width: (w * K + 12) + 'px', height: (h * K + 12) + 'px', border: '11px solid ' + Y, borderRadius: '26px', boxShadow: '0 0 0 4px #fff inset, 0 0 0 3px #1a0a14, 0 0 26px rgba(255,79,163,.55)', opacity: 0, zIndex: 6 }); B.appendChild(e); return e; };
+  const hl = (x, y, w, h) => { const e = el('div', '', { position: 'absolute', left: (PX - SW / 2 + x * K - 16) + 'px', top: (PY - SH / 2 + y * K - 16) + 'px', width: (w * K + 32) + 'px', height: (h * K + 32) + 'px', border: '5px solid ' + Y, borderRadius: '22px', opacity: 0, zIndex: 6 }); B.appendChild(e); return e; };
   // 왼쪽 큰 글: 단계 번호 · 제목 · 부제
   const SEC = { word: ['01', '말씀', '새벽기도 매일성경'], quiz: ['02', '퀴즈', '읽은 본문에서 출제'], prayer: ['03', '기도', '엠아이피 성품기도'], recite: ['04', '암송', '성경 전체의 대표 구절'] };
   const grp = {};
@@ -315,10 +309,10 @@ BUILDERS.n07_s5 = (tl, T) => {
   const secStart = { m07_4: 'word', m07_6: 'quiz', m07_8: 'prayer', m07_9: 'recite' };
   LINES.forEach(([id, sec, shot, box, txt], i) => {
     const l = L(id), h = hl.apply(null, box), c = chipEl(txt), prev = i > 0 ? LINES[i - 1] : null;
-    if (secStart[id]) { Object.keys(grp).forEach(k => tl.to(grp[k], { opacity: k === sec ? 1 : 0, y: k === sec ? 0 : -20, duration: .4 }, l.s - .15)); tl.fromTo(grp[sec], { y: 40 }, { y: 0, duration: .5, ease: 'power3.out', immediateRender: false }, l.s - .15); }
+    if (secStart[id]) { Object.keys(grp).forEach(k => tl.to(grp[k], { opacity: k === sec ? 1 : 0, y: k === sec ? 0 : -20, duration: .7 }, l.s - .3)); tl.fromTo(grp[sec], { y: 40 }, { y: 0, duration: .9, ease: 'power3.out', immediateRender: false }, l.s - .3); }
     Object.keys(im).forEach(k => tl.set(im[k], { opacity: k === shot ? 1 : 0 }, l.s - .15));
-    tl.fromTo(c, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .45, ease: 'power3.out', immediateRender: false }, l.s); tl.to(c, { opacity: 0, y: -10, duration: .3 }, l.e + .05);
-    tl.fromTo(h, { opacity: 0, scale: .92 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)', immediateRender: false }, l.s + .15); tl.fromTo(h, { boxShadow: '0 0 0 4px #fff inset, 0 0 0 3px #1a0a14, 0 0 14px rgba(255,79,163,.35)' }, { boxShadow: '0 0 0 4px #fff inset, 0 0 0 3px #1a0a14, 0 0 44px rgba(255,79,163,.9)', duration: .7, yoyo: true, repeat: 3, immediateRender: false }, l.s + .6); tl.to(h, { opacity: 0, duration: .3 }, l.e + .05);
+    tl.fromTo(c, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .8, ease: 'power3.out', immediateRender: false }, l.s); tl.to(c, { opacity: 0, y: -10, duration: .5 }, l.e);
+    tl.fromTo(h, { opacity: 0, scale: .96 }, { opacity: 1, scale: 1, duration: .9, ease: 'power2.out', immediateRender: false }, l.s + .3); tl.to(h, { opacity: 0, duration: .6 }, l.e);
   });
   twinkle(stars(S, [[80, 70, 1.3], [1820, 90, 1.5], [60, 980, 1.2], [1840, 960, 1.4]]));
   const v = el('div', '', { position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 62%, rgba(0,0,0,.38) 100%)', zIndex: 30 }); S.appendChild(v);
