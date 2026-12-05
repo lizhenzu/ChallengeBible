@@ -13,7 +13,7 @@ def title(x, y, s, anchor='middle'):
 def sub(x, y, s=26, anchor='middle'):
     return f'<text x="{x}" y="{y}" font-size="{s}" font-weight="800" fill="#cfeee0" text-anchor="{anchor}">하루에 하나씩, 함께</text>'
 def clover(cx, cy, r=1.0):
-    cols = ['#f0508c', '#3ec46d', '#f39a2b', '#3d8bf0']
+    cols = ['#fd638d', '#33b26c', '#f89d26', '#3589f5']
     o = f'<g transform="translate({cx},{cy}) scale({r})">'
     for (dx, dy), c in zip(((-15, -15), (15, -15), (-15, 15), (15, 15)), cols):
         o += f'<circle cx="{dx}" cy="{dy}" r="15" fill="{c}"/><circle cx="{dx-4}" cy="{dy-5}" r="5" fill="#fff" opacity=".45"/>'
