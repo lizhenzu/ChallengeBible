@@ -19,6 +19,7 @@ function camScene(spec) {
       tl.fromTo(e, { opacity: 0, scale: .95 }, { opacity: 1, scale: 1, duration: .4, immediateRender: false }, LN(r.id).s + (r.off || 0)); tl.to(e, { opacity: 0, duration: .3 }, LN(r.id).e + (r.end || 0)); });
     if (spec.banner) { const b = spec.banner, L = LN(b.id), bn = el('div', '', { position: 'absolute', left: 0, width: '1920px', bottom: '60px', textAlign: 'center', zIndex: 40, opacity: 0 }, '<span style="display:inline-block;padding:22px 64px;border-radius:70px;background:rgba(6,32,26,.9);border:5px solid #3af0a8;color:#fff;font-size:76px;font-weight:900;white-space:nowrap;box-shadow:0 0 50px rgba(58,240,168,.45)"><span style="color:#ffd95a">' + b.a + '</span> ' + b.b + '</span>'); S.appendChild(bn);
       tl.fromTo(bn, { opacity: 0, y: 50, scale: .92 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(1.6)', immediateRender: false }, L.s); tl.to(bn, { opacity: 0, y: 30, duration: .4 }, L.e + .15); }
+    if (spec.fx) spec.fx(tl, cam, S, T);
     ambient(S, tl, T);
   };
 }
@@ -48,6 +49,27 @@ const CAMS = {
   n24_s9: { img: 'S9.png', cam: [{ id: 'm11_1', off: 0, cx: 960, cy: 170, z: 1.4 }, { id: 'm11_1', off: 1.6, cx: 960, cy: 600, z: 1.3 }, { id: 'm11_2', off: 0, cx: 620, cy: 520, z: 1.5 }, { id: 'm11_2', off: 1.6, cx: 1320, cy: 520, z: 1.5 }, { id: 'm11_2', off: 3.1, cx: 1190, cy: 830, z: 1.5 }, { id: 'm11_3', cx: 960, cy: 995, z: 1.5 }], rings: [{ id: 'm11_3', r: [640, 950, 650, 100] }] },
   n25_s10: { img: 'S10.png', cam: [{ id: 'm12_1', cx: 960, cy: 150, z: 1.3 }, { id: 'm12_2', off: 0, cx: 171, cy: 700, z: 1.6 }, { id: 'm12_2', off: 1.4, cx: 471, cy: 560, z: 1.6 }, { id: 'm12_3', cx: 771, cy: 700, z: 1.6 }, { id: 'm12_4', cx: 1071, cy: 560, z: 1.6 }, { id: 'm12_5', off: 0, cx: 1371, cy: 700, z: 1.6 }, { id: 'm12_5', off: 1.4, cx: 1725, cy: 470, z: 1.5 }] },
   n28_cta: { img: '23_S12_4.jpg', cam: [{ id: 'm13_6', cx: 960, cy: 540, z: 1.08, d: 2.4 }] }
+};
+
+// 12_S5: 「도전 성경미션」이 들릴 때 제목에 동그라미를 치고(마커), 「확~」 퍼지는 효과
+CAMS.n07_s5.fx = (tl, cam, S, T) => {
+  const NS = 'http://www.w3.org/2000/svg', CX = 470, CY = 285, svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', 1920); svg.setAttribute('height', 1080); svg.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:20'; cam.appendChild(svg);
+  const sv = (tag, at, st) => { const e = document.createElementNS(NS, tag); Object.keys(at).forEach(k => e.setAttribute(k, at[k])); if (st) e.style.cssText = st; svg.appendChild(e); return e; };
+  const ring = (rx, ry, rot, w, col) => sv('ellipse', { cx: CX, cy: CY, rx, ry, transform: 'rotate(' + rot + ' ' + CX + ' ' + CY + ')', fill: 'none', stroke: col, 'stroke-width': w, 'stroke-linecap': 'round', pathLength: 1 }, 'stroke-dasharray:1;stroke-dashoffset:1;');
+  const m1 = ring(470, 218, -3, 15, '#ff4d6d'), m2 = ring(458, 208, 2, 8, '#ffd95a');
+  const t0 = LN('m07_0').s + 1.15, tb = LN('m07_0').s + 2.15;    // 「도전인」 부터 동그라미, 「성경미션」 이 끝날 때 확 퍼짐
+  tl.to(m1, { strokeDashoffset: 0, duration: .85, ease: 'power2.inOut' }, t0); tl.to(m2, { strokeDashoffset: 0, duration: .8, ease: 'power2.inOut' }, t0 + .12);
+  tl.to([m1, m2], { opacity: 0, duration: .4 }, LN('m07_0').e + .3);
+  // 확 퍼지는 파동 3겹
+  for (let k = 0; k < 3; k++) { const c = sv('circle', { cx: CX, cy: CY, r: 300, fill: 'none', stroke: ['#3af0a8', '#ffd95a', '#ffffff'][k], 'stroke-width': 12 - k * 3 }, 'opacity:0;'); tl.fromTo(c, { opacity: .95, svgOrigin: CX + ' ' + CY, scale: .8 }, { opacity: 0, scale: 3.2, duration: 1.0, ease: 'power2.out', immediateRender: false }, tb + k * .12); }
+  // 사방으로 뻗는 선
+  for (let k = 0; k < 22; k++) { const a = k / 22 * 360, r0 = 330, ln = sv('line', { x1: CX + r0, y1: CY, x2: CX + r0 + 70, y2: CY, stroke: k % 2 ? '#ffd95a' : '#3af0a8', 'stroke-width': 9, 'stroke-linecap': 'round', transform: 'rotate(' + a + ' ' + CX + ' ' + CY + ')' }, 'opacity:0;'); tl.fromTo(ln, { opacity: 1, svgOrigin: CX + ' ' + CY, scale: .7 }, { opacity: 0, scale: 2.1, duration: .8, ease: 'power3.out', immediateRender: false }, tb + .05); }
+  // 별 가루
+  for (let k = 0; k < 16; k++) { const st = el('div', 'star', { left: (CX - 11) + 'px', top: (CY - 11) + 'px', opacity: 0, zIndex: 21 }); cam.appendChild(st); const a = k / 16 * Math.PI * 2, d = 520 + (k % 3) * 120; tl.fromTo(st, { x: 0, y: 0, scale: .4, opacity: 1 }, { x: Math.cos(a) * d * 1.3, y: Math.sin(a) * d * .85, scale: 1.7, rotation: 200, opacity: 0, duration: 1.0, ease: 'power2.out', immediateRender: false }, tb + .05); }
+  // 번쩍하는 빛
+  const fl = el('div', '', { position: 'absolute', left: (CX - 600) + 'px', top: (CY - 420) + 'px', width: '1200px', height: '840px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,.75), rgba(58,240,168,.25) 40%, rgba(58,240,168,0) 70%)', opacity: 0, zIndex: 19 }); cam.appendChild(fl);
+  tl.fromTo(fl, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1.05, duration: .18, ease: 'power2.out', immediateRender: false }, tb); tl.to(fl, { opacity: 0, scale: 1.3, duration: .6 }, tb + .18);
 };
 Object.keys(CAMS).forEach(k => BUILDERS[k] = camScene(CAMS[k]));
 
