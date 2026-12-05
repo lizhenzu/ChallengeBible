@@ -13,8 +13,8 @@ def left():
     return ('<rect x="40" y="46" width="152" height="40" rx="20" fill="none" stroke="#e5fff3" stroke-width="2.4"/>'
             '<text x="116" y="73" font-size="19" font-weight="800" fill="#fff" text-anchor="middle" letter-spacing="1.5">ONE WORD</text>'
             '<text x="40" y="170" font-size="66" font-weight="900" fill="#fff"><tspan fill="#3ee7a8">하나의</tspan> 말씀</text>'
-            '<text x="40" y="226" font-size="26" font-weight="700" fill="#fff">새벽부터 밤까지,</text>'
-            '<text x="40" y="262" font-size="26" font-weight="700" fill="#fff"><tspan fill="#3ee7a8">같은 말씀으로</tspan></text>')
+            '<text x="40" y="226" font-size="26" font-weight="700" fill="#fff">교회도 가정도, <tspan fill="#3ee7a8">같은 말씀.</tspan></text>'
+            '<text x="40" y="262" font-size="26" font-weight="700" fill="#fff">새벽부터 밤까지.</text>')
 
 o = [bg('3', '#04241c', '#0e5a44'), left()]
 xs = [500, 620, 740, 860]
@@ -43,5 +43,5 @@ o.append('</g>')
 o.append(f'<path d="M446 494 H914" stroke="{MINT}" stroke-width="4" stroke-linecap="round"/>')
 o.append(T(680, 526, 0, '하루 종일, 같은 말씀 · 시편 23:1', '#ffe6a0', 18))
 svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="1440" height="810" font-family="Pretendard,sans-serif">'
-       + ''.join(o) + '<text x="940" y="30" font-size="13" fill="#7fbfa8" text-anchor="end">v6</text></svg>')
+       + ''.join(o) + '<text x="940" y="30" font-size="13" fill="#7fbfa8" text-anchor="end">v7</text></svg>')
 open(OUT, 'w', encoding='utf-8').write(svg)
