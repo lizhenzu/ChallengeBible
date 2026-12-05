@@ -10,7 +10,7 @@
   4) python typecast_promo.py test  VOICE_ID         # 첫 문장만 만들어 목소리 확인 (test.mp3)
   5) python typecast_promo.py make  VOICE_ID         # lines.csv 의 모든 문장을 out/ 폴더에 생성
   옵션:  --tempo 0.9      속도(기본 1.0, 보통의 90%면 0.9)
-         --only m02_1     그 파일 한 개만 다시 만들기
+         --only m02_1     그 파일 한 개만 다시 만들기 (여러 개는 쉼표로: --only m07_0,m07_1)
          --model ssfm-v30 모델 이름 바꾸기(기본 ssfm-v30)
 이미 만든 파일은 건너뜁니다. 오류가 나면 서버가 알려 준 글을 그대로 보여 줍니다.
 """
@@ -91,7 +91,8 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     done = fail = 0
     for name, text in lines:
-        if a.only and a.only + ".mp3" != name and a.only != name:
+        _only = [x.strip() for x in a.only.split(",")] if a.only else []
+        if _only and name not in _only and name.replace(".mp3", "") not in _only:
             continue
         path = os.path.join(a.out, name)
         if os.path.exists(path) and os.path.getsize(path) > 1000 and not a.only:
