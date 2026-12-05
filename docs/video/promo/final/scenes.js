@@ -125,4 +125,26 @@ BUILDERS.n30_next = (tl, T) => {
   twinkle(stars(S, [[260, 200, 1.5], [1650, 240, 1.7], [200, 860, 1.3], [1740, 840, 1.5]])); tl.to(S, { opacity: 0, duration: .8 }, T.total - .8);
 };
 
+// INTRO: 검은 화면 → 맑은 색 네 원(클로버)이 차례로 피어남 → 빛 + 반짝임 → 「잠실새내교회」 → 어두운 초록 배경으로 전환 (4초, 소리 없음)
+BUILDERS.s00_intro = (tl, T) => {
+  const S = $('#stage'); S.style.background = '#000'; S.style.overflow = 'hidden';
+  const cols = ['#fd638d', '#33b26c', '#f89d26', '#3589f5'], pos = [[-1, -1], [1, -1], [-1, 1], [1, 1]], R = 210, G = 18, CX = 960, CY = 430;
+  const content = el('div', '', { position: 'absolute', inset: 0 }); S.appendChild(content);
+  const halo = el('div', '', { position: 'absolute', left: (CX - 520) + 'px', top: (CY - 520) + 'px', width: '1040px', height: '1040px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(58,240,168,.34), rgba(58,240,168,0) 68%)', opacity: 0 }); content.appendChild(halo);
+  const pet = pos.map((p, i) => { const e = el('div', '', { position: 'absolute', left: (CX + p[0] * (R / 2 + G / 2) - R / 2) + 'px', top: (CY + p[1] * (R / 2 + G / 2) - R / 2) + 'px', width: R + 'px', height: R + 'px', borderRadius: '50%', background: cols[i], boxShadow: '0 0 36px rgba(255,255,255,.3)', opacity: 0 }); content.appendChild(e); return e; });
+  const name = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '790px', textAlign: 'center', fontSize: '110px', fontWeight: 900, letterSpacing: '6px', color: '#fff', opacity: 0, textShadow: '0 0 30px rgba(58,240,168,.5)' }, '잠실새내교회');
+  const bar = el('div', '', { position: 'absolute', left: '780px', top: '925px', width: '360px', height: '10px', borderRadius: '5px', background: '#3af0a8', transformOrigin: 'center', opacity: 0 }); content.appendChild(name); content.appendChild(bar);
+  pet.forEach((p, i) => tl.fromTo(p, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: .6, ease: 'back.out(2.2)', immediateRender: false }, .1 + i * .3));
+  tl.fromTo(content, { rotation: -6, transformOrigin: CX + 'px ' + CY + 'px' }, { rotation: 0, duration: 1.4, ease: 'power2.out', immediateRender: false }, .1);
+  tl.fromTo(halo, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .9, ease: 'power2.out', immediateRender: false }, 1.2);
+  const sp = stars(content, [[560, 170, 1.6], [1380, 150, 1.9], [440, 520, 1.3], [1500, 560, 1.6], [820, 80, 1.1], [1130, 700, 1.2]]);
+  sp.forEach(e => { e.style.opacity = 0; });
+  sp.forEach((e, i) => tl.fromTo(e, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1.2, duration: .35, yoyo: true, repeat: 1, immediateRender: false }, 1.2 + i * .13));
+  tl.fromTo(name, { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: .8, ease: 'power3.out', immediateRender: false }, 2.0);
+  tl.fromTo(bar, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: .6, ease: 'power2.out', immediateRender: false }, 2.5);
+  // 3.5~4.0초: 어두운 초록 배경(다음 장면)으로 서서히 전환
+  const green = el('div', '', { position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 38%, #0f4a3a 0%, #0a2f25 48%, #04150f 100%)', opacity: 0, zIndex: 1 }); S.insertBefore(green, content);
+  tl.to(green, { opacity: 1, duration: .5 }, 3.5); tl.to(content, { opacity: 0, duration: .45 }, 3.55);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
