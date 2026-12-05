@@ -10,7 +10,7 @@ G = '#3af0a8'
 def head(x=480, y1=92, y2=0, anchor='middle', s=46):
     return (f'<text x="{x}" y="{y1}" font-size="{s}" font-weight="900" fill="#fff" text-anchor="{anchor}">그래서, 오늘부터 <tspan fill="{G}" style="filter:drop-shadow(0 0 10px {G}88)">시작합니다</tspan></text>')
 def clover(cx, cy, r=1.0):
-    cols = ['#f0508c', '#3ec46d', '#f39a2b', '#3d8bf0']
+    cols = ['#fd638d', '#33b26c', '#f89d26', '#3589f5']
     o = f'<g transform="translate({cx},{cy}) scale({r})">'
     for (dx, dy), c in zip(((-15, -15), (15, -15), (-15, 15), (15, 15)), cols):
         o += f'<circle cx="{dx}" cy="{dy}" r="15" fill="{c}"/><circle cx="{dx-4}" cy="{dy-5}" r="5" fill="#fff" opacity=".45"/>'
