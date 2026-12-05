@@ -5,6 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1]
 g = {'__file__': os.path.join(HERE, 'make_crisis_v1.py'), '__name__': 'x'}
 sys.argv = ['x', os.devnull]; exec(open(os.path.join(HERE, 'make_crisis_v1.py'), encoding='utf-8').read().split('\nA = [')[0], g)
 BG, pic, cap, step, bubble, G, Y, W = (g[k] for k in ('BG', 'pic', 'cap', 'step', 'bubble', 'G', 'Y', 'W'))
+step = lambda n, t: ''
 DAYS = ['월', '화', '수', '목', '금', '토', '일']
 def phone(bar, chips, dim=False, glow=False, title='도전!!!성경통독', ex=''):
     x, y, w, h = 330, 30, 300, 470
@@ -38,7 +39,7 @@ PANELS = {
  'c3a': BG + phone(.38, ['on', 'on', 'on', 'on', 'miss', 'miss', 'miss'], glow=False) + pic('나', 170, 340, 66) + pic('엄마', 800, 380, 56) + '<text x="170" y="440" font-size="22" font-weight="900" fill="#fff" text-anchor="middle">다시 시작</text>',
  'c3': BG + phone(.5, ['on', 'on', 'on', 'on', 'miss', 'miss', 'cur'], glow=True) + pic('나', 170, 340, 66) + pic('엄마', 800, 380, 56) + '<text x="170" y="440" font-size="22" font-weight="900" fill="#fff" text-anchor="middle">다시 시작</text>',
 }
-bub = bubble(540, 100, 380, '오늘도 한 장, 같이 읽어요', '곁에서 도착한 응원')
+bub = bubble(640, 120, 300, '오늘도 한 장, 같이 읽어요', '곁에서 도착한 응원')
 import json
 for k, v in PANELS.items():
     open(os.path.join(os.path.dirname(OUT), k + '.svg'), 'w', encoding='utf-8').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" font-family="Pretendard,sans-serif">' + v + '</svg>')
