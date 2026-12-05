@@ -21,13 +21,13 @@ function build(tl, T) {
     kids.forEach(([k, d]) => tl.fromTo(k, { opacity: 0, y: 60, scale: .86 }, { opacity: 1, y: 0, scale: 1, duration: .55, ease: 'back.out(1.7)', immediateRender: false }, l.s - .1 + (d || 0)));
     if (i < L.length - 1) { tl.to(kids.map(k => k[0]), { opacity: 0, y: -36, duration: .3, ease: 'power2.in' }, l.e + .02); tl.set(g, { opacity: 0 }, l.e + .35); } };
   const kw = (g, x, y, size, txt, cls) => { const k = el('div', 'kw ' + (cls || ''), { left: x + 'px', top: y + 'px', fontSize: size + 'px' }, txt); g.appendChild(k); return k; };
-  // g01 한 가족 (+ 큰 네잎 클로버가 오른쪽 위에서 피어나고, 이어서 오른쪽 위 구석의 작은 마크로 이동)
+  // g01 안녕하세요 (+ 큰 네잎 클로버가 오른쪽 위에서 피어나고, 이어서 오른쪽 위 구석의 작은 마크로 이동)
   { const g = grp[0], clv = cloverEl(S, 1680, 260, 330); clv.root.style.zIndex = 5;
-    const ch = kw(g, 900, 300, 68, '잠실새내교회', 'w'), k = kw(g, 900, 390, 230, '한 가족');
+    const ch = kw(g, 900, 300, 68, '잠실새내교회', 'w'), k = kw(g, 900, 400, 190, '안녕하세요');
     pop(0, [[ch, 0], [k, .12]]); bloomClover(tl, clv, .55, .25);
     tl.to(clv.root, { x: 150, y: -140, scale: .3, duration: 1.0, ease: 'power3.inOut' }, L[0].e + .4); }
   // g02 여정 · 첫걸음 (+ 점선 길과 발자국)
-  { const g = grp[1], k1 = kw(g, 900, 270, 240, '여정'), k2 = kw(g, 900, 570, 90, '첫걸음', 'w');
+  { const g = grp[1], k1 = kw(g, 900, 290, 165, '말씀의 여정'), k2 = kw(g, 900, 520, 90, '첫걸음', 'w');
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('width', 900); svg.setAttribute('height', 300); svg.style.cssText = 'position:absolute;left:880px;top:700px';
     svg.innerHTML = '<path d="M0 250 C200 250 300 120 520 140 C700 160 780 60 880 40" fill="none" stroke="#6ee7b7" stroke-width="10" stroke-dasharray="2 26" stroke-linecap="round"/>'; g.appendChild(svg);
     const path = svg.firstChild, len = path.getTotalLength(); path.style.opacity = 0;
@@ -37,16 +37,26 @@ function build(tl, T) {
   // g03 모든 세대 (+ 얼굴 9명이 차례로)
   { const g = grp[2], k = kw(g, 900, 230, 200, '모든 세대'), faces = ['영아부', '유아부', '유치부', '유년부', '초등부', '청소년', '나', '청년', '아빠'].map((n, i) => { const f = av(g, n, 970 + i * 108, 720, 48); f.style.opacity = 0; return f; });
     pop(2, [[k, 0]]); faces.forEach((f, i) => tl.fromTo(f, { opacity: 0, y: 40, scale: .5 }, { opacity: 1, y: 0, scale: 1, duration: .4, ease: 'back.out(2)', immediateRender: false }, L[2].s + .5 + i * .28)); tl.to(faces, { opacity: 0, duration: .3 }, L[2].e + .02); }
-  // g04 폰 하나 (+ 작은 폰이 올라옴)
-  { const g = grp[3], k = kw(g, 900, 260, 220, '폰 하나'), ph = el('div', '', { position: 'absolute', left: '1560px', top: '560px', width: '200px', height: '360px', borderRadius: '40px', background: '#11171a', boxShadow: '0 0 0 6px #6ee7b7, 0 0 60px rgba(58,240,168,.4)', opacity: 0 }, '<div style="position:absolute;inset:12px;border-radius:30px;background:#fdfbf4"></div>'); g.appendChild(ph);
+  // g04 하나의 플랫폼 (+ 작은 폰이 올라옴)
+  { const g = grp[3], k = kw(g, 900, 260, 150, '하나의 플랫폼'), ph = el('div', '', { position: 'absolute', left: '1560px', top: '560px', width: '200px', height: '360px', borderRadius: '40px', background: '#11171a', boxShadow: '0 0 0 6px #6ee7b7, 0 0 60px rgba(58,240,168,.4)', opacity: 0 }, '<div style="position:absolute;inset:12px;border-radius:30px;background:#fdfbf4"></div>'); g.appendChild(ph);
     const lg = cloverEl(ph, 100, 190, 110); gsap.set(lg.leaves, { opacity: 1 }); gsap.set(lg.stem, { opacity: 1 });
     pop(3, [[k, 0]]); tl.fromTo(ph, { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: .7, ease: 'back.out(1.6)', immediateRender: false }, L[3].s + .3); tl.to(ph, { opacity: 0, duration: .3 }, L[3].e + .02); }
-  // g05 초대 (+ 문이 열리며 빛)
-  { const g = grp[4], k = kw(g, 900, 280, 240, '초대'), door = el('div', '', { position: 'absolute', left: '1400px', top: '560px', width: '240px', height: '360px', borderRadius: '120px 120px 0 0', background: 'linear-gradient(0deg,#ffe9a8,#fff6d5)', boxShadow: '0 0 140px #ffd95a99', opacity: 0, overflow: 'hidden' });
-    const leaf = el('div', '', { position: 'absolute', left: 0, top: 0, width: '240px', height: '360px', background: '#0a2f25', transformOrigin: 'left center' }); door.appendChild(leaf); g.appendChild(door);
-    pop(4, [[k, 0]]); tl.fromTo(door, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .5, immediateRender: false }, L[4].s + .15); tl.fromTo(leaf, { scaleX: 1 }, { scaleX: .12, duration: .9, ease: 'power2.inOut', immediateRender: false }, L[4].s + .55); tl.to(door, { opacity: 0, duration: .25 }, L[4].e + .02); }
-  // g06 막이 오릅니다 (+ 커튼이 열리고 가족이 모임)
-  { const g = grp[5], k = kw(g, 850, 250, 120, '막이 오릅니다'), fam = [['할머니', 960], ['엄마', 1130], ['아빠', 1300], ['청년', 1470], ['유년부', 1640]].map(([n, x]) => { const f = av(g, n, x, 760, 76); f.style.opacity = 0; return f; });
+  // g05 초대 (+ 클로버 리본이 달린 초대장 카드가 기울어진 채 나타남)
+  { const g = grp[4], k = kw(g, 900, 170, 220, '초대');
+    const card = el('div', '', { position: 'absolute', left: '1090px', top: '540px', width: '600px', height: '470px', borderRadius: '30px', background: '#fffdf3', border: '6px solid #e3c97a', boxShadow: '0 30px 60px rgba(0,0,0,.45)', overflow: 'hidden', opacity: 0, transformOrigin: '50% 100%' });
+    card.appendChild(el('div', '', { position: 'absolute', inset: '26px', borderRadius: '18px', border: '3px dashed #e8d79a' }));
+    card.appendChild(el('div', '', { position: 'absolute', left: 0, top: 0, width: '200px', height: '200px', background: '#fd638d', clipPath: 'polygon(0 0, 100% 0, 0 100%)' }));
+    card.appendChild(el('div', '', { position: 'absolute', left: 0, width: '100%', top: '286px', textAlign: 'center', fontSize: '74px', fontWeight: 900, color: '#0e5a44' }, '함께해요'));
+    card.appendChild(el('div', '', { position: 'absolute', left: 0, width: '100%', top: '382px', textAlign: 'center', fontSize: '32px', fontWeight: 700, color: '#6a8f80' }, '잠실새내교회'));
+    g.appendChild(card);
+    const cv = cloverEl(card, 300, 150, 190); gsap.set(cv.leaves, { opacity: 1 }); gsap.set(cv.stem, { opacity: 1 });
+    pop(4, [[k, 0]]);
+    tl.fromTo(card, { opacity: 0, y: 220, rotation: -16, scale: .7 }, { opacity: 1, y: 0, rotation: -5, scale: 1, duration: .8, ease: 'back.out(1.5)', immediateRender: false }, L[4].s + .2);
+    tl.fromTo(card, { rotation: -5 }, { rotation: -3, duration: 1.4, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, L[4].s + 1.1);
+    const sp = stars(g, [[1060, 520, 1.4], [1700, 560, 1.6], [1740, 980, 1.2]]); sp.forEach((e, i) => { e.style.opacity = 0; tl.fromTo(e, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1.3, duration: .4, yoyo: true, repeat: 1, immediateRender: false }, L[4].s + .9 + i * .2); });
+    tl.to(card, { opacity: 0, y: 60, duration: .3 }, L[4].e + .02); }
+  // g06 실제 화면 속으로 (+ 커튼이 열리고 가족이 모임)
+  { const g = grp[5], k = kw(g, 850, 250, 118, '실제 화면 속으로'), fam = [['할머니', 960], ['엄마', 1130], ['아빠', 1300], ['청년', 1470], ['유년부', 1640]].map(([n, x]) => { const f = av(g, n, x, 760, 76); f.style.opacity = 0; return f; });
     const cl = el('div', 'curt', { left: 0, width: '960px', background: 'linear-gradient(90deg,#0b3b2e,#0f5a45 85%,#12664d)', opacity: 0 }), cr = el('div', 'curt', { right: 0, width: '960px', background: 'linear-gradient(270deg,#0b3b2e,#0f5a45 85%,#12664d)', opacity: 0 });
     S.appendChild(cl); S.appendChild(cr);
     const t0 = L[4].e + .05;
