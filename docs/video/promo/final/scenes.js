@@ -1918,4 +1918,18 @@ BUILDERS.c09_bind = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
+BUILDERS.c10_slogan = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w10_01'), b = LN('w10_02');
+  const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 470, 700); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.6 }, 0); sfx(0, 'swell', .8);
+  const lg = brandTag(S, '성경말씀', 'L', 200); Object.assign(lg.style, { left: '0', right: 'auto', width: '1920px', textAlign: 'center', top: '330px' });
+  tl.fromTo(lg, { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .9, ease: 'back.out(1.4)', immediateRender: false }, a.s + .05); sfx(a.s + .05, 'stamp', 1);
+  const L1 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '650px', textAlign: 'center', font: '800 84px ' + F, color: '#fff', opacity: 0 }, '하루에 <span style="color:#ff4fa3">하나씩</span>'), L2 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '650px', textAlign: 'center', font: '800 84px ' + F, color: '#fff', opacity: 0 }, '함께 <span style="color:#ff4fa3">도전</span>해요');
+  cam.appendChild(L1); cam.appendChild(L2);
+  soft(tl, L1, b.s + .1, .6, 14); tl.to(L1, { opacity: 0, y: -12, duration: .35 }, b.s + 1.15);
+  soft(tl, L2, b.s + 1.3, .7, 14); sfx(b.s + 1.35, 'ding', .8);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
