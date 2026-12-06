@@ -1,6 +1,6 @@
 # 어른용 홍보영상 완성본(B) — 장면 단위 제작 방법
 
-- **결과물:** `final/out/00_INTRO.mp4` ~ `35_다음영상.mp4` (36개, 1920×1080 · 30fps · 해당 장면 음성 포함 · 자막 없음). 번호 순서가 영상 순서. 사용자가 직접 이어 붙인다.
+- **결과물:** `final/out/00_INTRO.mp4` ~ `34_행동유발.mp4` (35개, 1920×1080 · 30fps · 해당 장면 음성 포함 · 자막 없음). 번호 순서가 영상 순서. 사용자가 직접 이어 붙인다.
 - **음성:** `tts/audio/*.mp3` 89개(대본 `tts/promo_lines_adult_v1.csv` 의 한 줄 = 파일 하나, 파일 이름 = ID). 새 문장은 사용자가 Typecast 로 만든다(`tts/typecast_promo.py`, 속도 1.0, 목소리 ID `tc_600697fd8a8ea9b977284703`). **CSV 는 쉼표가 있는 문장에 반드시 따옴표 — csv 모듈로만 고친다.**
 - **장면 틀:** `final/scenes.js`(장면별 `BUILDERS` · `CAMS`), `scenes.html?s=<장면 이름>`, 개별 html(`s01_greet.html` ~ `s05_emp.html`), 공통 `common.js · common.css`, 그림 `final/stills/`, 인물 `final/assets/`.
 - **장면 이름 ↔ 번호:** `build_audio.py` 의 `SCENES` 순서(s00_intro, s01_greet … n30_next). 영상 번호 = 순서.
