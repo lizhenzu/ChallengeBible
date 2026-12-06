@@ -7,7 +7,7 @@ import os, sys, csv, wave, json, subprocess
 TTS, OUT = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEXT = {}
-for _c in ('promo_lines_adult_v1.csv', 'promo_lines_adult_v2.csv', 'promo_lines_adult_v2_12.csv', 'promo_lines_adult_v2_13.csv', 'promo_lines_adult_v2_14.csv', 'promo_lines_adult_v2_15.csv', 'promo_lines_adult_v2_16.csv', 'promo_lines_adult_v2_acts.csv', 'promo_lines_adult_v2_17.csv'):
+for _c in ('promo_lines_adult_v1.csv', 'promo_lines_adult_v2.csv', 'promo_lines_adult_v2_12.csv', 'promo_lines_adult_v2_13.csv', 'promo_lines_adult_v2_14.csv', 'promo_lines_adult_v2_15.csv', 'promo_lines_adult_v2_16.csv', 'promo_lines_adult_v2_acts.csv', 'promo_lines_adult_v2_17.csv', 'promo_lines_adult_v2_18.csv'):
     TEXT.update({r['file'][:-4]: r['text'] for r in csv.DictReader(open(os.path.join(HERE, '..', 'tts', _c), encoding='utf-8-sig'))})
 GAP = 0.35
 # 장면: (이름, 음성 ID, 앞 여백, 뒤 여백, 문장 뒤 쉼(초))
@@ -63,6 +63,7 @@ SCENES = [
     ('c_act1', ['act_1'], 1.0, 1.6, {}), ('c_act2', ['act_2'], 1.0, 1.6, {}), ('c_act3', ['act_3'], 1.0, 1.6, {}), ('c_act4', ['act_4'], 1.0, 1.6, {}),
     ('c16_together', ['w16_01', 'w16_02', 'w16_03'], 1.0, 2.0, {'w16_01': .7, 'w16_02': 1.0}),
     ('c17_pause', ['w17_01', 'w17_02', 'w17_03', 'w17_04', 'w17_05'], 1.0, 1.8, {'w17_01': .6, 'w17_02': .8, 'w17_03': .9, 'w17_04': .9}),
+    ('c18_family', ['w18_01', 'w18_02', 'w18_03', 'w18_04'], 1.0, 1.8, {'w18_01': .9, 'w18_02': .8, 'w18_03': .8}),
     ('c4_end', ['v4_1', 'v4_2', 'v4_3'], 1.2, 3.0, {'v4_1': .7, 'v4_2': 1.0}),
 ]
 SCENES = [x for x in SCENES if all(os.path.exists(f'{TTS}/{i}.mp3') for i in x[1])]
