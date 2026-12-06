@@ -148,22 +148,22 @@ BUILDERS.s00_intro = (tl, T) => {
 
 // 16번 B0 호기심(시안 v5-5): 큰 선물 상자 하나가 열리며 잠긴 초대장 카드 세 장이 차례로 솟아오른다
 BUILDERS.n11_b0 = (tl, T) => {
-  const S = $('#stage'), b1 = LN('b01'), b2 = LN('b02'), Y = '#ffd95a';
+  const S = $('#stage'), b1 = LN('b01'), b2 = LN('b02'), Y = '#ff4fa3';
   const LABS = ['첫 번째 비밀', '두 번째 비밀', '세 번째 비밀'];
   const lock = (x, y, s) => '<g transform="translate(' + x + ',' + y + ') scale(' + s + ')" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><rect x="-15" y="-4" width="30" height="24" rx="6" fill="#fff" fill-opacity=".25"/><path d="M-10 -4 V-13 a10 10 0 0 1 20 0 V-4"/><circle cx="0" cy="9" r="3" fill="#fff"/></g>';
   const CARDS = [[290, 272, -10], [480, 240, 0], [670, 272, 10]];
   let h = '<svg viewBox="0 0 960 540" width="1920" height="1080" style="position:absolute;left:0;top:0;overflow:visible" font-family="Pretendard,sans-serif"><defs>'
     + '<filter id="b3" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>'
-    + '<linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#27a07f"/><stop offset="1" stop-color="#0b5d49"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34c19a"/><stop offset="1" stop-color="#0f7d63"/></linearGradient><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#e0a92a"/></linearGradient><linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3b0" stop-opacity=".8"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient></defs>'
+    + '<linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#27a07f"/><stop offset="1" stop-color="#0b5d49"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34c19a"/><stop offset="1" stop-color="#0f7d63"/></linearGradient><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9fcf"/><stop offset="1" stop-color="#ff4fa3"/></linearGradient><linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffc2e0" stop-opacity=".8"/><stop offset="1" stop-color="#ffc2e0" stop-opacity="0"/></linearGradient></defs>'
     + '<ellipse cx="480" cy="512" rx="250" ry="18" fill="#000" opacity=".45"/>'
     + '<path id="bm" d="M370 385 L340 170 H620 L590 385Z" fill="url(#beam)" opacity="0"/>';
-  CARDS.forEach(([cx, cy, r], i) => { h += '<g id="cd' + i + '" opacity="0"><g id="cm' + i + '" style="transform-box:fill-box;transform-origin:50% 100%"><g id="cb' + i + '"><g transform="rotate(' + r + ' ' + cx + ' ' + cy + ')"><rect x="' + (cx - 72) + '" y="' + (cy - 52) + '" width="144" height="104" rx="14" fill="#fffdf3" stroke="#e3c97a" stroke-width="4"/><path d="M' + (cx - 72) + ' ' + (cy - 40) + ' L' + cx + ' ' + (cy + 8) + ' L' + (cx + 72) + ' ' + (cy - 40) + '" fill="none" stroke="#e3c97a" stroke-width="3"/><circle cx="' + cx + '" cy="' + (cy + 6) + '" r="22" fill="#0f7d63"/>' + lock(cx, cy + 4, .7) + '</g>'
+  CARDS.forEach(([cx, cy, r], i) => { h += '<g id="cd' + i + '" opacity="0"><g id="cm' + i + '" style="transform-box:fill-box;transform-origin:50% 100%"><g id="cb' + i + '"><g transform="rotate(' + r + ' ' + cx + ' ' + cy + ')"><rect x="' + (cx - 72) + '" y="' + (cy - 52) + '" width="144" height="104" rx="14" fill="#fffdf3" stroke="#ff9fcf" stroke-width="4"/><path d="M' + (cx - 72) + ' ' + (cy - 40) + ' L' + cx + ' ' + (cy + 8) + ' L' + (cx + 72) + ' ' + (cy - 40) + '" fill="none" stroke="#ff9fcf" stroke-width="3"/><circle cx="' + cx + '" cy="' + (cy + 6) + '" r="22" fill="#0f7d63"/>' + lock(cx, cy + 4, .7) + '</g>'
     + '<text x="' + cx + '" y="' + (cy - 60) + '" font-size="38" font-weight="900" fill="' + Y + '" text-anchor="middle">?</text>'
-    + '<rect x="' + (cx - 58) + '" y="' + (cy + 61) + '" width="116" height="26" rx="13" fill="#10231d" opacity=".92"/><text x="' + cx + '" y="' + (cy + 79) + '" font-size="15" font-weight="900" fill="#ffe6a0" text-anchor="middle">' + LABS[i] + '</text></g></g></g>'; });
+    + '<rect x="' + (cx - 58) + '" y="' + (cy + 61) + '" width="116" height="26" rx="13" fill="#10231d" opacity=".92"/><text x="' + cx + '" y="' + (cy + 79) + '" font-size="15" font-weight="900" fill="#ffc2e0" text-anchor="middle">' + LABS[i] + '</text></g></g></g>'; });
   h += '<g id="box"><rect x="345" y="395" width="270" height="110" rx="16" fill="url(#gb)"/><rect x="345" y="395" width="270" height="12" fill="#000" opacity=".15"/><rect x="465" y="395" width="30" height="110" fill="url(#gd)"/></g>'
     + '<g id="lid" transform="rotate(0 345 395)"><rect x="330" y="360" width="290" height="40" rx="14" fill="url(#gl)"/><rect x="334" y="363" width="282" height="8" rx="4" fill="#fff" opacity=".22"/><rect x="465" y="360" width="30" height="40" fill="url(#gd)"/></g></svg>';
   const wrap = el('div', '', { position: 'absolute', inset: 0 }, h); S.appendChild(wrap);
-  const head = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '60px', textAlign: 'center', zIndex: 5 }, '<div style="font-size:78px;font-weight:900;color:#fff">그런데, 이 도전의 진짜 힘은</div><div style="font-size:108px;font-weight:900;color:#ffd95a;text-shadow:0 0 30px rgba(255,217,90,.5);margin-top:6px">따로 있어요.</div>'); S.appendChild(head);
+  const head = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '60px', textAlign: 'center', zIndex: 5 }, '<div style="font-size:78px;font-weight:900;color:#fff">그런데, 이 도전의 진짜 힘은</div><div style="font-size:108px;font-weight:900;color:#ff4fa3;text-shadow:0 0 30px rgba(255,79,163,.5);margin-top:6px">따로 있어요.</div>'); S.appendChild(head);
   const me = av(S, '나', 1720, 940, 72); me.style.opacity = 0;
   twinkle(stars(S, [[230, 560, 1.4], [1700, 300, 1.6], [180, 880, 1.2], [1500, 820, 1.4]]));
   const q = id => wrap.querySelector(id);
@@ -209,7 +209,7 @@ BUILDERS.n12_crisis = (tl, T) => {
   tl.to(cam, Object.assign(pose(960, 540, 1.0), { duration: .8, ease: 'power2.inOut' }), k4.s - .1);
   tl.set(c3a, { opacity: 1 }, k4.s + .1); tl.set(c2, { opacity: 0 }, k4.s + .1);
   tl.fromTo(bub, { opacity: 0, y: 40, scale: .7, svgOrigin: '1560 300' }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(2)', immediateRender: false }, k4.s + 1.0);
-  const flash = el('div', '', { position: 'absolute', inset: 0, background: 'radial-gradient(circle at 50% 50%, rgba(255,255,255,.7), rgba(255,217,90,.25) 50%, rgba(255,255,255,0) 75%)', opacity: 0, zIndex: 13 }); S.appendChild(flash);
+  const flash = el('div', '', { position: 'absolute', inset: 0, background: 'radial-gradient(circle at 50% 50%, rgba(255,255,255,.7), rgba(255,79,163,.25) 50%, rgba(255,255,255,0) 75%)', opacity: 0, zIndex: 13 }); S.appendChild(flash);
   tl.set(c3, { opacity: 1 }, k4.s + 3.3); tl.set(c3a, { opacity: 0 }, k4.s + 3.3);
   tl.fromTo(flash, { opacity: 0 }, { opacity: 1, duration: .15 }, k4.s + 3.3); tl.to(flash, { opacity: 0, duration: .6 }, k4.s + 3.45);
   tl.to(cam, Object.assign(pose(960, 520, 1.06), { duration: k4.e - k4.s - 2.2, ease: 'sine.inOut' }), k4.s + 1.8);
