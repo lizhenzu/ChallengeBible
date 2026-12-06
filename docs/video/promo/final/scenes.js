@@ -345,7 +345,7 @@ BUILDERS.n13_family = (tl, T) => {
   tl.fromTo(bar, { scaleY: 0 }, { scaleY: 1, duration: .9, ease: 'power2.out', immediateRender: false }, .6);
   [t1, t2, t3].forEach((e, i) => tl.fromTo(e, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, .7 + i * .35));
   // 집중 표시(강화 A): 코너 괄호가 바깥에서 조여들며 살짝 튕기듯 멈추고, 이어 분홍 밑줄이 그어진다(번짐 · 이중선 없음)
-  focusA(tl, S, { box: [1280, 266, 1768, 514], t: s2.s + 2.2, tOut: s2.e - .4 });
+  focusA(tl, S, { box: [1280, 266, 1768, 514], t: s2.s + 2.2, tOut: LN('s02b').e - .5 });
   ambient(S, tl, T);
 };
 
