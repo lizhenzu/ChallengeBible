@@ -943,4 +943,42 @@ BUILDERS.c13_reading = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
+
+// 2차 14번 성경필사(B안, 실제 필사 화면 · 한 글자씩 쳐 가는 단계 그림)
+BUILDERS.c14_copy = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif';
+  const l1 = L('w14_01'), l2 = L('w14_02'), l6 = L('w14_06');
+  const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.4, ease: 'sine.inOut' }, 0); sfx(0, 'swell');
+  const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '360px', textAlign: 'center', font: '800 120px ' + F, color: '#fff', letterSpacing: '-2px', lineHeight: 1.25 }, '<div style="font:700 46px ' + F + ';color:' + CB.pk + ';letter-spacing:6px;margin-bottom:18px">세 번째 도전</div><div>성경필사</div>'); cam.appendChild(t1);
+  soft(tl, t1.children[0], l1.s - .1, 1.0); soft(tl, t1.children[1], l1.s + .7, 1.2);
+  tl.to(t1, { opacity: 0, y: -30, duration: .8 }, l2.s - .5);
+  const PX = 765, PY = 110, ph = el('div', '', { position: 'absolute', left: PX + 'px', top: PY + 'px', width: '390px', height: '845px', borderRadius: '56px', background: '#11171a', padding: '14px', boxSizing: 'border-box', boxShadow: '0 50px 90px rgba(0,0,0,.45)', opacity: 0 }); cam.appendChild(ph);
+  const scr = el('div', '', { position: 'relative', width: '100%', height: '100%', borderRadius: '44px', overflow: 'hidden', background: '#f7f3ea' }); ph.appendChild(scr);
+  const SH = {}; ['cw_s0', 'cw_s1', 'cw_s2', 'cw_s3', 'cw_s4', 'cw_s5', 'cw_s6', 'copy_books'].forEach((n, i) => { const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', opacity: i ? 0 : 1 }); im.src = 'stills/app_' + n + '.png'; scr.appendChild(im); SH[n] = im; });
+  tl.fromTo(ph, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: 1.6, ease: 'power3.out', immediateRender: false }, l2.s - .4); sfx(l2.s - .4, 'whoosh', .6);
+  let cur = 'cw_s0';
+  const go = (n, t, soft2) => { if (n === cur) return; if (soft2) { tl.to(SH[cur], { opacity: 0, duration: .45 }, t); tl.to(SH[n], { opacity: 1, duration: .45 }, t); sfx(t, 'page'); } else { tl.set(SH[n], { opacity: 1 }, t); tl.set(SH[cur], { opacity: 0 }, t + .02); sfx(t, 'tick', 1.5); } cur = n; };
+  const X = u => PX + 14 - 7.75 + u * .968, Y = v => PY + 14 + v * .968, BX = (u0, v0, u1, v1) => [X(u0) - 8, Y(v0) - 8, X(u1) + 8, Y(v1) + 8];
+  // [음성, 번호, 이름, 화면 순서[[화면, 문장 시작 뒤 초]], 짚을 곳, 오른쪽 글]
+  const ST = [['w14_02', '01', '따라 쓰기', [['cw_s1', 1.0], ['cw_s2', 2.4]], [30, 600, 360, 732], '한 글자씩<br>' + pkT('말씀을 따라')],
+    ['w14_03', '02', '빨간 글자', [['cw_s3', .2], ['cw_s4', 2.6]], [30, 452, 360, 562], '틀린 글자는<br>' + pkT('빨갛게 알려 줘요')],
+    ['w14_04', '03', '다음 절', [['cw_s5', .1], ['cw_s6', 1.9]], [28, 392, 362, 434], '다 맞게 쓰면<br>' + pkT('저절로 다음 절')],
+    ['w14_05', '04', '기록', [['copy_books', -.35]], [28, 528, 362, 752], '필사한 장이<br>' + pkT('차곡차곡')]];
+  ST.forEach(([id, no, name, seq, box, txt], i) => {
+    const l = L(id), next = ST[i + 1], endT = next ? L(next[0]).s - .35 : l6.s - .5;
+    const ttl = el('div', '', { position: 'absolute', left: '60px', top: '380px', width: '620px', textAlign: 'right' }, '<div style="font:700 44px ' + F + ';color:' + CB.pk + ';letter-spacing:4px">' + no + '</div><div style="font:800 ' + (name.length > 3 ? 112 : 140) + 'px ' + F + ';color:#fff;white-space:nowrap">' + name + '</div>'); cam.appendChild(ttl);
+    soft(tl, ttl, l.s - .3, .9); tl.to(ttl, { opacity: 0, y: -20, duration: .5 }, endT);
+    seq.forEach(([n, o]) => go(n, l.s + o, n === 'copy_books'));
+    const d = el('div', '', { position: 'absolute', left: '1240px', top: '430px', width: '620px', font: '600 50px ' + F, color: CB.sub, lineHeight: 1.45 }, txt); cam.appendChild(d);
+    soft(tl, d, l.s + .1, .8, 16); tl.to(d, { opacity: 0, duration: .45 }, endT);
+    focusA(tl, cam, { box: BX.apply(null, box), t: l.s + .1, tOut: l.e - .5, w: 11, L: 34, g: 60, fade: .6 });
+  });
+  sfx(L('w14_04').s + 1.9, 'ding', .7);
+  tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l6.s - .5);
+  const fin = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '400px', textAlign: 'center', font: '800 92px ' + F, color: '#fff', lineHeight: 1.3, letterSpacing: '-2px' }, '<div>천천히 쓴 말씀이,</div><div>' + pkT('마음') + '에 새겨집니다.</div>'); cam.appendChild(fin);
+  soft(tl, fin.children[0], l6.s - .1, 1.1); soft(tl, fin.children[1], l6.s + 1.1, 1.2); sfx(l6.s + 1.2, 'bell', .7);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.04, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
