@@ -1501,4 +1501,30 @@ BUILDERS.c28_gen = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
+// 29번 2차 S9 연계: 나 · 우리 가족 · 우리 모임 세 원이 차례로 떠올라 겹치고, 가운데 「하나로」(분홍 괄호 + 링), 끝에 알약 「하루 5분 · 폰에 바로가기」
+BUILDERS.c29_s9 = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), a = LN('w29_01'), b = LN('w29_02'), F = 'Pretendard, sans-serif', NS = 'http://www.w3.org/2000/svg';
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 560, 600); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.6 }, 0); sfx(0, 'swell', .7);
+  const R = 175, G = [['나', '나', 790, 400, '#38bdf8', [-70, -40], .3], ['우리 가족', '엄마', 1130, 400, '#818cf8', [70, -40], 1.75], ['우리 모임', '친구', 960, 645, '#34d399', [0, 90], 3.4]];
+  G.forEach(([lab, img, cx, cy, col, off, dt]) => {
+    const t = a.s + dt, c = el('div', '', { position: 'absolute', left: (cx - R) + 'px', top: (cy - R) + 'px', width: 2 * R + 'px', height: 2 * R + 'px', borderRadius: '50%', background: col, opacity: 0, mixBlendMode: 'screen' }); cam.appendChild(c);
+    tl.fromTo(c, { opacity: 0, scale: .6 }, { opacity: .42, scale: 1, duration: .8, ease: 'back.out(1.6)', immediateRender: false }, t);
+    const fx = cx + off[0], fy = cy + off[1], r = 62;
+    const f = el('div', '', { position: 'absolute', left: (fx - r) + 'px', top: (fy - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', overflow: 'hidden', border: '5px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 14px 28px rgba(0,0,0,.4)', opacity: 0 }, '<img src="assets/' + img + '.png" style="width:100%;height:100%;display:block">'); cam.appendChild(f);
+    tl.fromTo(f, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .55, ease: 'back.out(1.8)', immediateRender: false }, t + .1);
+    const tg = el('div', '', { position: 'absolute', left: (fx - 120) + 'px', top: (fy + r + 10) + 'px', width: '240px', textAlign: 'center', font: '800 40px ' + F, color: '#fff', textShadow: '0 3px 10px rgba(0,0,0,.5)', opacity: 0 }, lab); cam.appendChild(tg);
+    soft(tl, tg, t + .2, .5, 8); sfx(t, 'tick', 1.3); });
+  const cap = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '150px', textAlign: 'center', font: '700 56px ' + F, color: '#fff', opacity: 0 }, '도전 성경말씀 안에서'); cam.appendChild(cap); soft(tl, cap, a.s + 4.0, .8, 12);
+  const ctr = el('div', '', { position: 'absolute', left: '850px', top: '466px', width: '220px', height: '220px', borderRadius: '50%', background: '#fff', color: '#0b3a5e', font: '900 58px ' + F, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 30px rgba(0,0,0,.3)', opacity: 0, zIndex: 3 }, '하나로'); cam.appendChild(ctr);
+  tl.fromTo(ctr, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .7, ease: 'back.out(1.6)', immediateRender: false }, a.s + 5.55); sfx(a.s + 5.6, 'ding', .8);
+  [0, .35].forEach(d0 => { const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('width', 1920); sv.setAttribute('height', 1080); sv.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:6'; const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', 960); c.setAttribute('cy', 576); c.setAttribute('r', 150); c.setAttribute('fill', 'none'); c.setAttribute('stroke', CB.pk); c.setAttribute('stroke-width', 6); c.style.opacity = 0; sv.appendChild(c); cam.appendChild(sv);
+    tl.fromTo(c, { opacity: .7, svgOrigin: '960 576', scale: .8 }, { opacity: 0, scale: 1.7, duration: 1.8, ease: 'power2.out', immediateRender: false }, a.s + 5.7 + d0); });
+  focusA(tl, cam, { box: [836, 452, 1084, 700], w: 8, L: 34, g: 60, cap: 'butt', hr: .5, ul: 4, ulw: 6, t: a.s + 5.6, tOut: b.s + 1.6 });
+  const pill = el('div', '', { position: 'absolute', left: '620px', top: '884px', width: '680px', height: '92px', borderRadius: '46px', border: '6px solid #38bdf8', background: '#0f2f4d', font: '900 48px ' + F, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap', opacity: 0, zIndex: 5 }, '하루 5분 · <span style="margin-left:14px">' + pkT('폰에 바로가기') + '</span>'); cam.appendChild(pill);
+  tl.fromTo(pill, { opacity: 0, y: 30, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: .8, ease: 'back.out(1.5)', immediateRender: false }, b.s + 2.1); sfx(b.s + 2.2, 'bell', .7);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
