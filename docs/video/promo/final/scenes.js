@@ -680,7 +680,7 @@ BUILDERS.n26_end = (tl, T) => {
   const S = $('#stage'), m1 = LN('m13_1'), m2 = LN('m13_2'), m3 = LN('m13_3'), m4 = LN('m13_4'), m5 = LN('m13_5');
   S.style.background = '#020f0c';
   const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); S.appendChild(cam);
-  const lay = (k, x, y, w, h, css, par) => { const im = el('img', '', Object.assign({ position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: 0 }, css || {})); im.src = 'stills/poster/' + k + (k == 'bg' ? '.jpg' : '.png'); (par || cam).appendChild(im); return im; };
+  const lay = (k, x, y, w, h, css, par) => { const im = el('img', '', Object.assign({ position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: 0 }, css || {})); im.src = (window.POSTER_DIR || 'stills/poster/') + k + (k == 'bg' ? '.jpg' : '.png'); (par || cam).appendChild(im); return im; };
   const wrapT = (css) => { const d = el('div', '', Object.assign({ position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }, css)); cam.appendChild(d); return d; };
   const FADE = 'linear-gradient(#000 38%, transparent 56%)', PX4 = [285, 735, 1185, 1635];
   const bg = lay('bg', 0, 0, 1920, 1080), grid = lay('grid', 0, 0, 1920, 1080), stars = lay('stars', 0, 0, 1920, 1080), moon = lay('moon', 0, 0, 1920, 1080), beam = lay('beam', 0, 0, 1920, 1080), spark = lay('spark', 0, 0, 1920, 1080), meteor = lay('meteor', 0, 0, 1920, 1080);
