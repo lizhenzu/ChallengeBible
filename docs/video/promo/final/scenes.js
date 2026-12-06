@@ -611,4 +611,74 @@ BUILDERS.n25_s10 = (tl, T) => {
   ambient(S, tl, T);
 };
 
+// 31번 엔딩(포스터 레이어 연출 3종): stills/poster/ 의 레이어(폰 4 · 알약 4 · 배경 · 별빛 · 빛줄기 …)를 나레이션에 맞춰 쌓는다. v1 순차 점등 · v2 카메라 무빙 · v3 3D 회전
+const PX4 = [285, 735, 1185, 1635];
+function endScene(variant) {
+  return (tl, T) => {
+    const S = $('#stage'), m1 = LN('m13_1'), m2 = LN('m13_2'), m3 = LN('m13_3'), m4 = LN('m13_4'), m5 = LN('m13_5');
+    S.style.background = '#020f0c';
+    const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); S.appendChild(cam);
+    const lay = (k, x, y, w, h, css) => { const im = el('img', '', Object.assign({ position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: 0 }, css || {})); im.src = 'stills/poster/' + k + (k == 'bg' ? '.jpg' : '.png'); cam.appendChild(im); return im; };
+    const FADE = 'linear-gradient(#000 38%, transparent 56%)';
+    const bg = lay('bg', 0, 0, 1920, 1080), grid = lay('grid', 0, 0, 1920, 1080), stars = lay('stars', 0, 0, 1920, 1080), moon = lay('moon', 0, 0, 1920, 1080), beam = lay('beam', 0, 0, 1920, 1080), dots = lay('dots', 0, 0, 1920, 1080), spark = lay('spark', 0, 0, 1920, 1080), meteor = lay('meteor', 0, 0, 1920, 1080);
+    const ph = [], pl = [], ds = [];
+    for (let i = 0; i < 4; i++) { ph.push(lay('p' + (i + 1), PX4[i] - 200, 282, 400, 784, { transformOrigin: '50% 100%', webkitMaskImage: FADE, maskImage: FADE })); pl.push(lay('a' + (i + 1), PX4[i] - 158.5, 150, 317, 80, { transformOrigin: '50% 50%' })); ds.push(lay('d' + (i + 1), PX4[i] - 118, 230, 236, 38)); }
+    const band = lay('band', 586, 700, 748, 128), kids = lay('kids', 0, 0, 1920, 1080), title = lay('title', 517, 0, 892, 134, { transformOrigin: '50% 50%' }), church = lay('church', 60, 30, 192, 74), tag = lay('tag', 0, 0, 1920, 1080);
+    const to = (e, o, t, d) => tl.to(e, Object.assign({ duration: d || .8, ease: 'power2.out' }, o), t);
+    gsap.set(cam, { x: 0, y: 0, scale: 1 });
+    // 공통 배경: 어둠에서 별빛이 켜지고 유성이 흐른다
+    to(bg, { opacity: 1 }, 0, 1.2); to(grid, { opacity: .5 }, .4, 1.2); to(stars, { opacity: 1 }, .3, 1.5); to(moon, { opacity: 1 }, .8, 2.0);
+    tl.fromTo(meteor, { x: -240, y: 80, opacity: 0 }, { x: 260, y: -20, opacity: .9, duration: 2.2, ease: 'power1.out' }, .3); tl.to(meteor, { opacity: 0, duration: .8 }, 2.2);
+    tl.fromTo(meteor, { x: 300, y: 120, opacity: 0 }, { x: -200, y: 60, opacity: .8, duration: 2.0, ease: 'power1.out', immediateRender: false }, m3.s); tl.to(meteor, { opacity: 0, duration: .8 }, m3.s + 1.6);
+    tl.fromTo(spark, { scale: .9, transformOrigin: '50% 50%' }, { scale: 1.04, duration: 3, yoyo: true, repeat: 6, ease: 'sine.inOut' }, 0);
+    const tIn = [m1.s + .2, m1.s + 1.7, m1.s + 3.2, m1.s + 4.7];
+    to(beam, { opacity: 1 }, m1.s + .1, 1.4); to(spark, { opacity: 1 }, m1.s + 1.0, 1.2);
+    if (variant == 1) {
+      // 순차 점등: 편마다 알약이 터지듯 켜지고 폰이 아래에서 떠오른다
+      tIn.forEach((t, i) => {
+        tl.fromTo(pl[i], { opacity: 0, scale: .7, y: -30 }, { opacity: 1, scale: 1, y: 0, duration: .9, ease: 'back.out(1.8)', immediateRender: false }, t);
+        tl.fromTo(ds[i], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out', immediateRender: false }, t + .35);
+        tl.fromTo(ph[i], { opacity: 0, y: 110, scale: .92 }, { opacity: 1, y: 0, scale: 1, duration: 1.1, ease: 'power3.out', immediateRender: false }, t + .15);
+        tl.fromTo(ph[i], { filter: 'brightness(1.8)' }, { filter: 'brightness(1)', duration: .9, ease: 'power2.out', immediateRender: false }, t + .15);
+      });
+      tl.to(cam, { scale: 1.06, x: -57, y: -32, duration: m1.e - m1.s + 1.0, ease: 'sine.inOut' }, m1.s);
+      to(dots, { opacity: 1 }, m1.e - 1.3, 1.4);
+      tl.to(cam, { scale: 1, x: 0, y: 0, duration: 1.4, ease: 'power2.inOut' }, m1.e + .3);
+    } else if (variant == 2) {
+      // 카메라 무빙: 폰마다 바짝 다가갔다가 마지막에 크게 물러난다
+      const poseAt = (cx, cy, z) => ({ x: 960 - cx * z, y: 460 - cy * z, scale: z });
+      gsap.set(cam, poseAt(285, 560, 2.1));
+      tIn.forEach((t, i) => {
+        tl.fromTo(pl[i], { opacity: 0, scale: .75 }, { opacity: 1, scale: 1, duration: .9, ease: 'back.out(1.8)', immediateRender: false }, t);
+        tl.fromTo(ds[i], { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .7, immediateRender: false }, t + .35);
+        tl.fromTo(ph[i], { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 1.0, ease: 'power3.out', immediateRender: false }, t + .1);
+        if (i > 0) tl.to(cam, Object.assign(poseAt(PX4[i], 560, 2.1), { duration: 1.3, ease: 'power2.inOut' }), t - .5);
+      });
+      tl.to(cam, Object.assign(poseAt(960, 540, 1.0), { duration: 2.4, ease: 'power3.inOut' }), m1.e - .6);
+      to(dots, { opacity: 1 }, m1.e - .4, 1.4);
+    } else {
+      // 3D 회전: 옆으로 비스듬히 서 있던 폰이 차례로 정면으로 돌아선다
+      const wrap = (e, a) => { const w = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', perspective: '1500px', pointerEvents: 'none' }); return w; };
+      ph.forEach((p, i) => { gsap.set(p, { opacity: 0, rotationY: i < 2 ? -75 : 75, x: i < 2 ? -80 : 80, scale: .85, transformPerspective: 1300 }); });
+      tIn.forEach((t, i) => {
+        tl.to(ph[i], { opacity: 1, duration: .6 }, t - .6);
+        tl.to(ph[i], { rotationY: 0, x: 0, scale: 1, duration: 1.4, ease: 'power3.inOut' }, t);
+        tl.fromTo(pl[i], { opacity: 0, y: -60, scale: .8 }, { opacity: 1, y: 0, scale: 1, duration: .9, ease: 'back.out(1.6)', immediateRender: false }, t + .5);
+        tl.fromTo(ds[i], { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .7, immediateRender: false }, t + .8);
+      });
+      tl.to(cam, { scale: 1.04, x: -38, y: -22, duration: m1.e - m1.s, ease: 'sine.inOut' }, m1.s); tl.to(cam, { scale: 1, x: 0, y: 0, duration: 1.4, ease: 'power2.inOut' }, m1.e);
+      to(dots, { opacity: 1 }, m1.e - .6, 1.4);
+    }
+    // 이후 문장: 가족팀 · 친구팀 → 영아부~장년부 → 제목 → 표어
+    const rise = (e, t, d) => tl.fromTo(e, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: d || .9, ease: 'power3.out', immediateRender: false }, t);
+    rise(band, m2.s + .1); rise(kids, m3.s + .1, 1.1);
+    tl.fromTo(title, { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 1.1, ease: 'power3.out', immediateRender: false }, m4.s + .1); to(church, { opacity: 1 }, m4.s + .3, 1.0);
+    tl.fromTo(tag, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out', immediateRender: false }, m5.s + .1);
+    tl.fromTo(spark, { opacity: 1 }, { opacity: 1, duration: .1 }, m5.s);
+    tl.fromTo(cam, { scale: 1 }, { scale: 1.025, x: -24, y: 0, duration: 4.4, ease: 'sine.inOut', immediateRender: false }, m4.s);
+    ambient(S, tl, T, [[80, 70, 1.3]]);
+  };
+}
+BUILDERS.n26_end_v1 = endScene(1); BUILDERS.n26_end_v2 = endScene(2); BUILDERS.n26_end_v3 = endScene(3);
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
