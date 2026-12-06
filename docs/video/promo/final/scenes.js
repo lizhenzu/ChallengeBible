@@ -1846,4 +1846,31 @@ BUILDERS.c06_word = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
+BUILDERS.c07_team = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w07_01'), b = LN('w07_02');
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 520, 620); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.5 }, 0);
+  const circ = (img, cx, cy, r, bd) => el('div', '', { position: 'absolute', left: (cx - r) + 'px', top: (cy - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', overflow: 'hidden', border: (bd || 6) + 'px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 18px 40px rgba(0,0,0,.45)', opacity: 0 }, '<img src="assets/' + img + '.png" style="width:100%;height:100%;display:block">');
+  const card = el('div', '', { position: 'absolute', left: '810px', top: '230px', width: '300px', height: '200px', borderRadius: '30px', background: 'rgba(255,210,90,.16)', border: '4px solid #ffd25a', boxShadow: '0 0 60px rgba(255,210,90,.55)', boxSizing: 'border-box', textAlign: 'center', opacity: 0 }, '<div style="font:800 64px ' + F + ';color:#ffd25a;margin-top:56px">비밀 2</div>'); cam.appendChild(card);
+  tl.fromTo(card, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.6)', immediateRender: false }, a.s + .1); sfx(a.s + .1, 'ding', .8);
+  const H = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '540px', textAlign: 'center', font: '900 150px ' + F, color: '#fff', textShadow: '0 0 36px rgba(255,255,255,.35)', opacity: 0 }, '하나의 <span style="color:#ff4fa3">팀</span>'); cam.appendChild(H);
+  soft(tl, H, a.s + 1.5, .8, 18); sfx(a.s + 1.55, 'stamp', .8);
+  tl.to([card, H], { opacity: 0, duration: .5 }, b.s - .2);
+  const me = circ('나', 960, 400, 130, 8); cam.appendChild(me);
+  tl.fromTo(me, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.7)', immediateRender: false }, b.s + 2.45);
+  const lab = (t, x, y) => el('div', '', { position: 'absolute', left: (x - 120) + 'px', width: '240px', top: y + 'px', textAlign: 'center', font: '800 44px ' + F, color: '#ffe27a', opacity: 0 }, t);
+  const hp = [['엄마', '가족', 480, 420, .16], ['친구', '친구', 1440, 420, .5], ['청년', '교사', 960, 690, 1.3]], items = [];
+  hp.forEach(([img, t, x, y, d]) => { const f = circ(img, x, y, 100, 5), l = lab(t, x, y + 108); cam.appendChild(f); cam.appendChild(l); items.push(f, l);
+    tl.fromTo(f, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.8)', immediateRender: false }, b.s + d); soft(tl, l, b.s + d + .15, .5, 8); });
+  // 곁에서: 나와 이어지는 선
+  const ln = (x1, y1, x2, y2) => { const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), l = el('div', '', { position: 'absolute', left: x1 + 'px', top: y1 + 'px', width: len + 'px', height: '6px', borderRadius: '3px', background: 'linear-gradient(90deg,#ffd25a,#ff4fa3)', transformOrigin: '0 50%', transform: 'rotate(' + Math.atan2(dy, dx) + 'rad)', opacity: 0 }); cam.appendChild(l); return l; };
+  const ls = [ln(590, 417, 825, 417), ln(1350, 417, 1095, 417)];
+  const vl = el('div', '', { position: 'absolute', left: '957px', top: '545px', width: '6px', height: '45px', borderRadius: '3px', background: 'linear-gradient(180deg,#ffd25a,#ff4fa3)', transformOrigin: '50% 0', opacity: 0 }); cam.appendChild(vl);
+  tl.fromTo([ls[0], ls[1]], { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .5, immediateRender: false }, b.s + 2.65);
+  tl.fromTo(vl, { opacity: 1, scaleY: 0 }, { scaleY: 1, duration: .4, immediateRender: false }, b.s + 2.85);
+  const T1 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '880px', textAlign: 'center', font: '800 80px ' + F, color: '#fff', opacity: 0 }, '서로의 곁에서 <span style="color:#ff4fa3">힘</span>이 되어 줍니다'); cam.appendChild(T1); soft(tl, T1, b.s + 3.15, .8, 14); sfx(b.s + 3.2, 'swell', .7);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
