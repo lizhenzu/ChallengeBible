@@ -848,7 +848,7 @@ BUILDERS.c2_find = (tl, T) => {
 
 // 2차 12번 성경미션(B안: 가운데 폰 + 양옆 글 + 분홍 괄호·파랑 밑줄)
 BUILDERS.c12_mission = (tl, T) => {
-  const QV = new URLSearchParams(location.search).get('q') || 'a', S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif';
+  const QV = new URLSearchParams(location.search).get('q') || 'b', S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif';
   const l1 = L('w12_01'), l2 = L('w12_02'), l3 = L('w12_03'), l10 = L('w12_10'), l11 = L('w12_11');
   const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.4, ease: 'sine.inOut' }, 0); sfx(0, 'swell');
   // ---- 도입: 제목 → 미션 도착 → 네 가지 ----
@@ -873,7 +873,7 @@ BUILDERS.c12_mission = (tl, T) => {
     ['w12_06', '02', '퀴즈', 'app_quiz_v2' + QV + '0', [12, 222, 380, 290], '방금 읽은 본문에서<br>' + pkT('문제') + '가 나와요'],
     ['w12_07', '02', '퀴즈', 'app_quiz_v2' + QV, [12, 362, 380, QV == 'b' ? 548 : 486], '맞힐 때마다<br>' + pkT('점수') + '가 쌓여요'],
     ['w12_08', '03', '기도', 'app_prayer', [12, 328, 380, 452], pkT('MIP') + '<br>성품기도'],
-    ['w12_09', '04', '암송', 'app_recite_v2', [12, 290, 380, 372], '성경 전체의<br>' + pkT('대표 구절')]];
+    ['w12_09', '04', '암송', 'app_recite_v2', [12, 290, 380, 376], '성경 전체의<br>' + pkT('대표 구절')]];
   let curT = null, curShot = 'app_word_v2';
   ST.forEach(([id, no, name, shot, box, txt], i) => {
     const l = L(id), next = ST[i + 1], endT = next ? L(next[0]).s - .35 : l10.s - .5;
