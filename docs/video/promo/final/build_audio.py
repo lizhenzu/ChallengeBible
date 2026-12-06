@@ -7,7 +7,7 @@ import os, sys, csv, wave, json, subprocess
 TTS, OUT = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEXT = {}
-for _c in ('promo_lines_adult_v1.csv', 'promo_lines_adult_v2.csv'):
+for _c in ('promo_lines_adult_v1.csv', 'promo_lines_adult_v2.csv', 'promo_lines_adult_v2_12.csv'):
     TEXT.update({r['file'][:-4]: r['text'] for r in csv.DictReader(open(os.path.join(HERE, '..', 'tts', _c), encoding='utf-8-sig'))})
 GAP = 0.35
 # 장면: (이름, 음성 ID, 앞 여백, 뒤 여백, 문장 뒤 쉼(초))
@@ -56,6 +56,7 @@ SCENES = [
     ('c1_empathy', ['v1_1', 'v1_2', 'v1_3'], 1.2, 1.6, {'v1_1': .9, 'v1_2': .8}),
     ('c2_find', ['v2_1', 'v2_2', 'v2_3'], 1.0, 1.8, {'v2_1': .9, 'v2_2': .8}),
     ('c3_connect', ['v3_1', 'v3_2', 'v3_3'], 1.0, 1.8, {'v3_1': .8, 'v3_2': .8}),
+    ('c12_mission', ['w12_01', 'w12_02', 'w12_03', 'w12_04', 'w12_05', 'w12_06', 'w12_07', 'w12_08', 'w12_09', 'w12_10', 'w12_11'], 1.0, 1.8, {'w12_01': .8, 'w12_03': .9, 'w12_05': .8, 'w12_07': .8, 'w12_08': .7, 'w12_09': .9, 'w12_10': .9}),
     ('c4_end', ['v4_1', 'v4_2', 'v4_3'], 1.2, 3.0, {'v4_1': .7, 'v4_2': 1.0}),
 ]
 SCENES = [x for x in SCENES if all(os.path.exists(f'{TTS}/{i}.mp3') for i in x[1])]
