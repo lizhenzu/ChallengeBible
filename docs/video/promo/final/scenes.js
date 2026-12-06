@@ -927,7 +927,7 @@ BUILDERS.c13_reading = (tl, T) => {
     ['w13_06', '04', '함께', 'app_read_people', [24, 348, 110, 382], '진도를 보며<br>' + pkT('응원 한마디'), { L: 16, w: 9, ul: 7, g: 40 }]];
   let cur = 'app_read_list';
   ST.forEach(([id, no, name, shot, box, txt, fo], i) => {
-    const l = L(id), next = ST[i + 1], endT = next ? L(next[0]).s - .35 : l7.s - .5;
+    const l = L(id), next = ST[i + 1], endT = next ? L(next[0]).s - .8 : l7.s - .5;
     const ttl = el('div', '', { position: 'absolute', left: '60px', top: '380px', width: '620px', textAlign: 'right' }, '<div style="font:700 44px ' + F + ';color:' + CB.pk + ';letter-spacing:4px">' + no + '</div><div style="font:800 ' + (name.length > 3 ? 112 : 140) + 'px ' + F + ';color:#fff;white-space:nowrap">' + name + '</div>'); cam.appendChild(ttl);
     soft(tl, ttl, l.s - .3, .9); tl.to(ttl, { opacity: 0, y: -20, duration: .5 }, endT);
     if (shot !== cur) { tl.to(SH[cur], { opacity: 0, duration: .45 }, l.s - .35); tl.to(SH[shot], { opacity: 1, duration: .45 }, l.s - .35); sfx(l.s - .35, 'page'); cur = shot; }
@@ -965,7 +965,7 @@ BUILDERS.c14_copy = (tl, T) => {
     ['w14_04', '03', '다음 절', [['cw_s5', .1], ['cw_s6', 1.9]], [28, 392, 362, 434], '다 맞게 쓰면<br>' + pkT('저절로 다음 절')],
     ['w14_05', '04', '기록', [['copy_books', -.35]], [28, 528, 362, 752], '필사한 장이<br>' + pkT('차곡차곡')]];
   ST.forEach(([id, no, name, seq, box, txt], i) => {
-    const l = L(id), next = ST[i + 1], endT = next ? L(next[0]).s - .35 : l6.s - .5;
+    const l = L(id), next = ST[i + 1], endT = next ? L(next[0]).s - .8 : l6.s - .5;
     const ttl = el('div', '', { position: 'absolute', left: '60px', top: '380px', width: '620px', textAlign: 'right' }, '<div style="font:700 44px ' + F + ';color:' + CB.pk + ';letter-spacing:4px">' + no + '</div><div style="font:800 ' + (name.length > 3 ? 112 : 140) + 'px ' + F + ';color:#fff;white-space:nowrap">' + name + '</div>'); cam.appendChild(ttl);
     soft(tl, ttl, l.s - .3, .9); tl.to(ttl, { opacity: 0, y: -20, duration: .5 }, endT);
     seq.forEach(([n, o]) => go(n, l.s + o, n === 'copy_books'));
