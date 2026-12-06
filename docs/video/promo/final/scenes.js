@@ -1526,4 +1526,40 @@ BUILDERS.c29_s9 = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
+// 30번 2차 참여 5단계: 카드 다섯 장을 가로로 놓고, 말하는 걸음의 카드가 흰색으로 떠오르며 분홍 괄호 + 파랑 밑줄(12번 표준 집중 표시)
+BUILDERS.c30_steps = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', PK = CB.pk, L = id => LN(id), a = L('w30_01'), e5 = L('w30_05');
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 560, 600); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.6 }, 0); sfx(0, 'swell', .7);
+  const title = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '150px', textAlign: 'center', font: '800 84px ' + F, color: '#fff', opacity: 0 }, '시작은 ' + '<span style="color:#34d399">다섯 걸음</span>'); cam.appendChild(title); soft(tl, title, a.s + .2, .8, 12);
+  const ICON = [
+    '<circle cx="24" cy="19" r="8"/><path d="M9 42c1-9 7-13 15-13s14 4 15 13"/><path d="M38 9v10M33 14h10"/>',
+    '<rect x="14" y="5" width="20" height="38" rx="5"/><path d="M24 15v13M18 23l6 6 6-6"/><path d="M22 37h4"/>',
+    '<path d="M24 4v8M20 8h8"/><path d="M8 24l16-12 16 12"/><path d="M12 22v20h24V22"/><path d="M21 42V32h6v10"/>',
+    '<path d="M14 6v38"/><path d="M14 8h22l-5 8 5 8H14"/>',
+    '<circle cx="17" cy="17" r="7"/><circle cx="33" cy="19" r="6"/><path d="M4 42c1-8 6-12 13-12s12 4 13 12"/><path d="M30 31c6-1 12 2 14 11"/>'];
+  const NAMES = ['회원가입', '폰에 바로가기 설치', '내가 속한<br>부서에 참여', '오늘 첫<br>미션 시작', '가족과<br>가족팀 만들기'];
+  const W = 300, GAP = 60, X0 = (1920 - (5 * W + 4 * GAP)) / 2, TOP = 340, H = 400, cards = [];
+  NAMES.forEach((nm, i) => {
+    const x = X0 + i * (W + GAP);
+    const box = el('div', '', { position: 'absolute', left: x + 'px', top: TOP + 'px', width: W + 'px', height: H + 'px', borderRadius: '36px', background: 'rgba(255,255,255,.1)', border: '4px solid rgba(255,255,255,.3)', boxSizing: 'border-box', opacity: 0, zIndex: 3 });
+    const pill = el('div', '', { position: 'absolute', left: '26px', top: '24px', padding: '4px 22px', borderRadius: '26px', background: 'rgba(255,255,255,.18)', color: '#fff', fontWeight: 900, fontSize: '30px' }, '0' + (i + 1));
+    const tile = el('div', '', { position: 'absolute', left: ((W - 150) / 2) + 'px', top: '92px', width: '150px', height: '150px', borderRadius: '42px', background: 'linear-gradient(135deg,#38bdf8,#34d399)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 14px 28px rgba(0,0,0,.28)' }, '<svg width="92" height="92" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">' + ICON[i] + '</svg>');
+    const lab = el('div', '', { position: 'absolute', left: 0, top: '272px', width: W + 'px', textAlign: 'center', color: '#fff', fontWeight: 900, fontSize: '36px', lineHeight: 1.3, fontFamily: F }, nm + (i == 1 ? '<div style="font-size:24px;font-weight:700;opacity:.85;margin-top:4px">(크롬 · 사파리)</div>' : ''));
+    [pill, tile, lab].forEach(e => box.appendChild(e)); cam.appendChild(box); cards.push({ box, pill, lab, x });
+    tl.fromTo(box, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out', immediateRender: false }, a.e - .3 + i * .15); sfx(a.e - .3 + i * .15, 'tick', 1.1);
+  });
+  const t = [L('m12_2').s + .1, L('m12_2').s + 1.5, L('m12_3').s + .1, L('m12_4').s + .1, e5.s + .1], idx = [0, 1, 2, 3, 4];
+  t.forEach((t0, i) => {
+    const c = cards[i], tEnd = i < 4 ? t[i + 1] : T.total - .6;
+    tl.to(c.box, { backgroundColor: '#ffffff', borderColor: PK, y: -28, duration: .6, ease: 'power2.out' }, t0);
+    tl.to(c.pill, { backgroundColor: PK, duration: .6 }, t0); tl.to(c.lab, { color: '#0e3a5e', duration: .6 }, t0);
+    if (i < 4) { tl.to(c.box, { backgroundColor: 'rgba(255,255,255,.1)', borderColor: 'rgba(255,255,255,.3)', y: 0, duration: .6 }, tEnd + .1); tl.to(c.pill, { backgroundColor: 'rgba(255,255,255,.18)', duration: .6 }, tEnd + .1); tl.to(c.lab, { color: '#ffffff', duration: .6 }, tEnd + .1); }
+    focusA(tl, cam, { box: [c.x - 24, TOP - 76, c.x + W + 24, TOP + H + 28], w: 8, L: 34, g: 60, cap: 'butt', hr: .5, ul: 4, ulw: 6, dur: .9, fade: .5, t: t0, tOut: i < 4 ? tEnd - .1 : T.total - 1.2 });
+  });
+  const bt = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '850px', textAlign: 'center', font: '800 56px ' + F, color: PK, opacity: 0 }, '오늘부터, 한 걸음씩'); cam.appendChild(bt); soft(tl, bt, e5.s + 2.7, .8, 12); sfx(e5.s + 2.8, 'bell', .7);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
