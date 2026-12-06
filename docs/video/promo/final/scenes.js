@@ -841,6 +841,40 @@ BUILDERS.n28_cta = (tl, T) => {
   twinkle(stars(S, [[1800, 90, 1.4]]));
 };
 
+// 33번 2차 행동 안내: n28_cta 를 2차 표준(검은 띠)으로 옮긴 판. 큰 글씨 「지금, 여기서 도전하세요」
+BUILDERS.c33_cta = (tl, T) => {
+  const S = $('#stage'), c = LN('w33_01'), PX4 = [285, 735, 1185, 1635], FADE = 'linear-gradient(#000 38%, transparent 56%)';
+  S.style.background = '#020f0c';
+  const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 0', transform: 'translateY(72px) scale(.58)' }); S.appendChild(cam);
+  const lay = (k, x, y, w, h, css, par) => { const im = el('img', '', Object.assign({ position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }, css || {})); im.src = 'stills/poster/' + k + (k == 'bg' ? '.jpg' : '.png'); (par || cam).appendChild(im); return im; };
+  // 배경은 화면 전체(스케일 밖)에 깔고, 포스터 내용만 0.62배
+  const bgwrap = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); S.insertBefore(bgwrap, cam);
+  [['bg', 1], ['grid', .5], ['stars', 1], ['moon', 1], ['beam', 1], ['spark', 1]].forEach(([k, o]) => { const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', opacity: o }); im.src = 'stills/poster/' + k + (k == 'bg' ? '.jpg' : '.png'); bgwrap.appendChild(im); if (k == 'spark') tl.fromTo(im, { scale: .94, transformOrigin: '50% 50%' }, { scale: 1.04, duration: 3, yoyo: true, repeat: 2, ease: 'sine.inOut' }, 0); });
+  const grp = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 150px', transform: 'translateY(85px) scale(.54)' }); cam.appendChild(grp);
+  lay('dots', 0, 0, 1920, 1080, {}, grp);
+  for (let i = 0; i < 4; i++) { lay('p' + (i + 1), PX4[i] - 200, 282, 400, 784, { transformOrigin: '50% 100%', webkitMaskImage: FADE, maskImage: FADE }, grp); lay('a' + (i + 1), PX4[i] - 158.5, 150, 317, 80, {}, grp); lay('d' + (i + 1), PX4[i] - 118, 230, 236, 38, {}, grp); }
+  const mkCard = (x, names, label) => { const d = el('div', '', { position: 'absolute', left: x + 'px', top: '557px', width: '470px', height: '176px', borderRadius: '32px', border: '5px solid #3df2a6', background: 'rgba(6,50,40,.88)', boxSizing: 'border-box', zIndex: 6 }); const n = names.length, gap = 70, x0 = 235 - (n - 1) * gap / 2;
+    names.forEach((nm, i) => { const a = el('img', '', { position: 'absolute', left: (x0 + i * gap - 46) + 'px', top: '14px', width: '92px', height: '92px', borderRadius: '50%', border: '4px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', zIndex: i + 1 }); a.src = 'assets/' + nm + '.png'; d.appendChild(a); });
+    d.appendChild(el('div', '', { position: 'absolute', left: 0, width: '470px', top: '112px', textAlign: 'center', fontSize: '38px', fontWeight: 900, color: '#fbfbf8', whiteSpace: 'nowrap' }, label)); cam.appendChild(d); };
+  mkCard(430, ['엄마', '유년부', '아빠'], '가족팀'); mkCard(1020, ['친구', '초등부'], '친구팀');
+  const kw = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transform: 'translateY(-60.7px)' }); cam.appendChild(kw); lay('kids', 0, 0, 1920, 1080, {}, kw);
+  const tw = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 926px', transform: 'translateY(-56.7px) scale(1.2)' }); cam.appendChild(tw); lay('tag', 0, 0, 1920, 1080, {}, tw);
+  cam.appendChild(el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '70px', textAlign: 'center', fontWeight: 900, fontSize: '130px', lineHeight: 1.1, color: '#fbfbf8', whiteSpace: 'nowrap', zIndex: 8 }, '도전<span style="color:#22c55e">!</span><span style="color:#5b9bff">!</span><span style="color:#ff6fae">!</span> <span style="color:#3df2a6">성경말씀</span> 플랫폼'));
+  lay('church', 30, 24, 150, 58);
+  tl.fromTo(cam, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, 0); tl.fromTo(bgwrap, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, 0);
+  // 어두운 띠 + 문구(단어마다)
+  const band = el('div', '', { position: 'absolute', left: 0, top: '700px', width: '1920px', height: '300px', background: 'rgba(2,15,12,.82)', opacity: 0, zIndex: 20 }); S.appendChild(band);
+  tl.fromTo(band, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .6, ease: 'power3.out', immediateRender: false }, c.s - .2);
+  const words = [['지금,', '#fbfbf8'], ['여기서', '#fbfbf8'], ['도전하세요', '#3df2a6']], row = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '770px', textAlign: 'center', fontWeight: 900, fontSize: '150px', whiteSpace: 'nowrap', zIndex: 21 }); S.appendChild(row);
+  const ws = words.map(([t, col], i) => { const w = el('span', '', { color: col, display: 'inline-block', opacity: 0, marginRight: i < 2 ? '36px' : 0 }, t); row.appendChild(w); return w; });
+  const dd = (c.e - c.s) / 3;
+  ws.forEach((w, i) => tl.fromTo(w, { opacity: 0, y: 50, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(1.5)', immediateRender: false }, c.s + i * dd * .9));
+  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
+  sfx(c.s, 'whoosh', .7); [0, 1, 2].forEach(i => sfx(c.s + i * dd * .9, 'tick', 1.2)); sfx(c.s + 2 * dd * .9 + .2, 'ding', .8); sfx(c.e, 'bell', .7);
+  tl.to(S, { opacity: 0, duration: .8 }, T.total - .8);
+  twinkle(stars(S, [[1800, 90, 1.4]]));
+};
+
 // 34번 행동 유발(안 3): 질문이 한가운데 크게, 아래에 얼굴 다섯이 하나씩 떠오르고, 둘째 문장에서 한 얼굴이 커지며 「오늘의 첫 도전」이 된다. 밝은 남색 배경, 분홍 강조.
 BUILDERS.n29_act = (tl, T) => {
   const S = $('#stage'), a = LN('i01'), b = LN('i02'), PK = '#ff4fa3';
