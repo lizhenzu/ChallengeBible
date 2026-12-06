@@ -113,20 +113,6 @@ BUILDERS.n20_wake = (tl, T) => {
 // 멈춘 자리에서, 응원이 도착했습니다. 다시 한 걸음. / 우리 가족. 우리 모임. 우리 말씀.
 
 // 오늘, 누구에게 응원 한마디 보낼까요?
-BUILDERS.n29_act = (tl, T) => {
-  const S = $('#stage'), a = LN('i01'), b = LN('i02'), G = '#3af0a8';
-  const me = av(S, '나', 480, 600, 280); me.style.opacity = 0;
-  const glow = el('div', '', { position: 'absolute', left: '60px', top: '230px', width: '840px', height: '840px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(58,240,168,.4), rgba(58,240,168,0) 70%)' }); S.insertBefore(glow, S.firstChild.nextSibling);
-  const t = [['오늘,', '#fff', 100], ['누구에게', '#fff', 110], ['응원 한마디', '#ffd95a', 130], ['보낼까요?', '#fff', 110]].map(([x, c, f], i) => { const d = el('div', '', { position: 'absolute', left: '900px', top: (190 + i * 140) + 'px', fontSize: f + 'px', fontWeight: 900, color: c, opacity: 0, whiteSpace: 'nowrap', textShadow: '0 6px 30px rgba(0,0,0,.5)' }, x); S.appendChild(d); return d; });
-  const btn = el('div', '', { position: 'absolute', left: '900px', top: '790px', padding: '22px 60px', borderRadius: '60px', border: '6px solid #f89d26', color: '#f89d26', fontSize: '60px', fontWeight: 900, opacity: 0, background: 'rgba(248,157,38,.12)' }, '응원하기'); S.appendChild(btn);
-  const key = el('div', '', { position: 'absolute', left: '900px', top: '350px', fontSize: '130px', fontWeight: 900, color: G, opacity: 0, textShadow: '0 0 40px rgba(58,240,168,.5)' }, '오늘의 첫 도전'); S.appendChild(key);
-  tl.fromTo(me, { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: .7, ease: 'back.out(1.5)' }, .2); tl.fromTo(me, { y: 0 }, { y: -10, duration: 1.5, yoyo: true, repeat: Math.ceil(T.total / 1.5), ease: 'sine.inOut' }, 1.0);
-  const d = (a.e - a.s) / 4; t.forEach((x, i) => tl.fromTo(x, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .5, ease: 'power3.out', immediateRender: false }, a.s + i * d - .05));
-  tl.fromTo(btn, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', immediateRender: false }, a.s + .3 + 3 * d); tl.fromTo(btn, { scale: 1 }, { scale: 1.08, duration: .5, yoyo: true, repeat: 5, immediateRender: false }, a.e);
-  tl.to(t, { opacity: 0, y: -30, duration: .35 }, b.s - .1); tl.to(btn, { opacity: 0, duration: .3 }, b.s - .1);
-  tl.fromTo(key, { opacity: 0, y: 40, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(1.7)', immediateRender: false }, b.s + .3);
-  twinkle(stars(S, [[1700, 130, 1.5], [150, 140, 1.3], [1760, 900, 1.4], [980, 960, 1]])); tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
-};
 
 // 다음 영상에서 차근차근 알려 드릴게요
 BUILDERS.n30_next = (tl, T) => {
@@ -790,6 +776,28 @@ BUILDERS.n28_cta = (tl, T) => {
   ws.forEach((w, i) => tl.fromTo(w, { opacity: 0, y: 50, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(1.5)', immediateRender: false }, c.s + i * dd * .9));
   tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
   twinkle(stars(S, [[1800, 90, 1.4]]));
+};
+
+// 34번 행동 유발(안 3): 질문이 한가운데 크게, 아래에 얼굴 다섯이 하나씩 떠오르고, 둘째 문장에서 한 얼굴이 커지며 「오늘의 첫 도전」이 된다. 밝은 남색 배경, 분홍 강조.
+BUILDERS.n29_act = (tl, T) => {
+  const S = $('#stage'), a = LN('i01'), b = LN('i02'), PK = '#ff4fa3';
+  S.style.background = 'radial-gradient(ellipse at 50% 40%, #1a4a7c, #0a1e36 78%)';
+  S.appendChild(el('div', '', { position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,.04) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.04) 2px,transparent 2px)', backgroundSize: '96px 96px' }));
+  const TX = (txt, top, fs, col, extra) => { const d = el('div', '', Object.assign({ position: 'absolute', left: 0, width: '1920px', top: top + 'px', textAlign: 'center', fontSize: fs + 'px', fontWeight: 900, color: col, whiteSpace: 'nowrap', opacity: 0 }, extra || {}), txt); S.appendChild(d); return d; };
+  const q1 = TX('오늘, 누구에게', 130, 100, '#fff'), q2 = TX('응원 한마디', 250, 180, PK), q3 = TX('보낼까요?', 490, 100, '#fff');
+  const up = (e, t) => tl.fromTo(e, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .6, ease: 'power3.out', immediateRender: false }, t);
+  const d = (a.e - a.s) / 3; up(q1, a.s - .05); up(q2, a.s + d * .9); up(q3, a.s + d * 1.9);
+  const NM = ['엄마', '친구', '할머니', '청년', '유년부'], XS = [360, 660, 960, 1260, 1560], faces = [];
+  NM.forEach((n, i) => { const im = el('img', '', { position: 'absolute', left: (XS[i] - 104) + 'px', top: '756px', width: '208px', height: '208px', borderRadius: '50%', border: '8px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', opacity: 0 }); im.src = 'assets/' + n + '.png'; S.appendChild(im); faces.push(im);
+    tl.fromTo(im, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .7, ease: 'back.out(1.7)', immediateRender: false }, a.e - .2 + i * .22); });
+  // 둘째 문장: 질문이 사라지고 「오늘의 첫 도전」, 가운데 얼굴이 커지고 나머지는 흐려진다
+  tl.to([q1, q2, q3], { opacity: 0, y: -30, duration: .4 }, b.s - .1);
+  const k1 = TX('떠오르는 그 사람이', 120, 68, '#cfe3f5'), k2 = TX('오늘의 첫 도전', 220, 168, '#34d399'), k3 = TX('첫 번째 도전이에요', 905, 68, '#fff');
+  tl.fromTo(k1, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5, ease: 'power3.out', immediateRender: false }, b.s + .1);
+  tl.fromTo(k2, { opacity: 0, y: 40, scale: .92 }, { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'back.out(1.6)', immediateRender: false }, b.s + .5);
+  tl.fromTo(k3, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5, ease: 'power3.out', immediateRender: false }, b.s + 2.3);
+  faces.forEach((f, i) => { if (i == 0) { tl.to(f, { x: 600, y: -200, scale: 1.7, duration: .9, ease: 'power3.inOut' }, b.s + .9); } else tl.to(f, { opacity: 0, y: 40, duration: .6 }, b.s + .8); });
+  twinkle(stars(S, [[1700, 130, 1.5], [150, 140, 1.3], [1760, 900, 1.4], [980, 960, 1]])); tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
 };
 
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
