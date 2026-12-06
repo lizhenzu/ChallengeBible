@@ -1404,4 +1404,47 @@ BUILDERS.c25_wake = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
+
+// 2차 26번 답장 응원(실제 대화 화면: 받은 응원 → 답장 응원 → 응원함) → 두 사람 사이 응원이 커짐
+BUILDERS.c26_reply = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif', l1 = L('w26_01'), l2 = L('w26_02'), l3 = L('w26_03');
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.0 }, 0); sfx(0, 'swell', .7);
+  const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '380px', textAlign: 'center' }, '<div style="font:700 46px ' + F + ';color:' + CB.pk + ';letter-spacing:6px;margin-bottom:18px">함께 걷는 길</div><div style="font:800 120px ' + F + ';color:#fff;letter-spacing:-2px">답장 응원</div>'); cam.appendChild(t1);
+  soft(tl, t1.children[0], .3, .9); soft(tl, t1.children[1], .7, 1.0); tl.to(t1, { opacity: 0, y: -30, duration: .6 }, l1.s - .5);
+  const PX = 765, PY = 110, ph = el('div', '', { position: 'absolute', left: PX + 'px', top: PY + 'px', width: '390px', height: '845px', borderRadius: '56px', background: '#11171a', padding: '14px', boxSizing: 'border-box', boxShadow: '0 50px 90px rgba(0,0,0,.45)', opacity: 0 }); cam.appendChild(ph);
+  const scr = el('div', '', { position: 'relative', width: '100%', height: '100%', borderRadius: '44px', overflow: 'hidden', background: '#eef6f3' }); ph.appendChild(scr);
+  const SH = {}; ['1', '2', '3'].forEach((k, i) => { const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', opacity: i ? 0 : 1 }); im.src = 'stills/app_reply_' + k + '.png'; scr.appendChild(im); SH[k] = im; });
+  tl.fromTo(ph, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: 1.3, ease: 'power3.out', immediateRender: false }, l1.s - .4); sfx(l1.s - .4, 'whoosh', .6);
+  const X = u => PX + 14 - 7.75 + u * .968, Y = v => PY + 14 + v * .968, BX = (u0, v0, u1, v1) => [X(u0) - 8, Y(v0) - 8, X(u1) + 8, Y(v1) + 8];
+  const step = (no, name, t0, t1x, txt, box) => {
+    const ttl = el('div', '', { position: 'absolute', left: '60px', top: '380px', width: '620px', textAlign: 'right' }, '<div style="font:700 44px ' + F + ';color:' + CB.pk + ';letter-spacing:4px">' + no + '</div><div style="font:800 ' + (name.length > 3 ? 112 : 140) + 'px ' + F + ';color:#fff;white-space:nowrap">' + name + '</div>'); cam.appendChild(ttl);
+    soft(tl, ttl, t0 - .2, .9); tl.to(ttl, { opacity: 0, y: -20, duration: .45 }, t1x);
+    const it = indexTag(S, '함께 걷는 길', no, name); tl.to(it, { opacity: 1, duration: .5 }, t0 - .2); tl.to(it, { opacity: 0, duration: .4 }, t1x);
+    const d = el('div', '', { position: 'absolute', left: '1240px', top: '430px', width: '640px', font: '600 50px ' + F, color: CB.sub, lineHeight: 1.45 }, txt); cam.appendChild(d); soft(tl, d, t0 + .1, .8, 16); tl.to(d, { opacity: 0, duration: .45 }, t1x);
+    focusA(tl, cam, { box: BX.apply(null, box), t: t0 + .1, tOut: t1x - .1, w: 8, L: 34, g: 60, fade: .6, cap: 'butt', hr: .5, ul: 4, ulw: 6 });
+  };
+  // 01 받은 응원 → 답장 응원 버튼
+  step('01', '답장 응원', l1.s, l1.e + .2, '받은 응원을<br>' + pkT('바로 돌려줘요'), [12, 302, 96, 340]);
+  tl.set(SH['2'], { opacity: 1, zIndex: 5 }, l1.s + 2.2); sfx(l1.s + 2.2, 'tick', 1.6);
+  tl.set(SH['3'], { opacity: 1, zIndex: 6 }, l1.e - .2); sfx(l1.e - .2, 'ding', .8);
+  // 02 응원은 커진다: 폰을 내리고 두 사람 사이에 하트가 오가며 커짐
+  tl.to(ph, { opacity: 0, scale: .92, duration: .7, ease: 'power2.in' }, l2.s - .5);
+  const AV = (n, x) => { const d = el('div', '', { position: 'absolute', left: (x - 120) + 'px', top: '300px', width: '240px', height: '240px', borderRadius: '50%', overflow: 'hidden', border: '6px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 30px 60px rgba(0,0,0,.45)', opacity: 0 }, '<img src="assets/' + n + '.png" style="width:100%;height:100%">'); cam.appendChild(d); return d; };
+  const A1 = AV('엄마', 560), A2 = AV('나', 1360);
+  soft(tl, A1, l2.s - .2, .7, 0); soft(tl, A2, l2.s - .2, .7, 0);
+  const HP = 'M20 36C6 26 0 18 0 11C0 5 5 0 11 0C15 0 18 2 20 6C22 2 25 0 29 0C35 0 40 5 40 11C40 18 34 26 20 36Z';
+  [0, 1, 2, 3].forEach(k => { const h = el('div', '', { position: 'absolute', left: '940px', top: '400px', width: '40px', height: '36px', opacity: 0 }, '<svg viewBox="0 0 40 36" width="40" height="36"><path d="' + HP + '" fill="#ff4fa3"/></svg>'); cam.appendChild(h);
+    const t = l2.s + .3 + k * .75, dir = k % 2 ? -1 : 1, sc = 1 + k * .55;
+    tl.fromTo(h, { x: -320 * dir, opacity: 1, scale: sc }, { x: 320 * dir, scale: sc + .5, duration: .7, ease: 'sine.inOut', immediateRender: false }, t); tl.to(h, { opacity: 0, duration: .15 }, t + .7); sfx(t + .65, 'ding', .35 + k * .12);
+    tl.to(k % 2 ? A1 : A2, { scale: 1.08, duration: .15, yoyo: true, repeat: 1 }, t + .65); });
+  const t2 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '640px', textAlign: 'center', font: '800 76px ' + F, color: '#fff' }, '응원은 ' + pkT('주고받을수록') + ' 커져요'); cam.appendChild(t2); soft(tl, t2, l2.s + .1, .8, 12); tl.to(t2, { opacity: 0, duration: .4 }, l3.s - .3);
+  // 03 마무리 문장
+  const big = el('div', '', { position: 'absolute', left: '960px', top: '330px', width: '170px', height: '153px', marginLeft: '-85px', opacity: 0 }, '<svg viewBox="0 0 40 36" width="170" height="153"><path d="' + HP + '" fill="#ff4fa3"/></svg>'); cam.appendChild(big);
+  tl.fromTo(big, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .8, ease: 'back.out(1.8)', immediateRender: false }, l3.s); sfx(l3.s + .3, 'bell', .7);
+  const t3 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '640px', textAlign: 'center', font: '700 58px ' + F, color: '#fff', lineHeight: 1.4 }, '잘하는 사람은 ' + pkT('더 힘을') + ',<br>멈춘 사람은 ' + pkT('다시 일어나요')); cam.appendChild(t3); soft(tl, t3, l3.s + .1, .9, 12);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.04, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
