@@ -1244,4 +1244,39 @@ BUILDERS.c20_note = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
+
+// 2차 21번 응원 한마디(실제 응원하기 쓰기 화면: 기본 문구가 채워져 있음 → 고쳐 씀 → 보내기)
+BUILDERS.c21_cheerword = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif', l1 = L('w21_01'), l2 = L('w21_02'), l3 = L('w21_03'), l4 = L('w21_04'), l5 = L('w21_05');
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.0 }, 0); sfx(0, 'swell', .7);
+  const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '380px', textAlign: 'center' }, '<div style="font:700 46px ' + F + ';color:' + CB.pk + ';letter-spacing:6px;margin-bottom:18px">함께 걷는 길</div><div style="font:800 120px ' + F + ';color:#fff;letter-spacing:-2px">응원 한마디</div>'); cam.appendChild(t1);
+  soft(tl, t1.children[0], .3, .9); soft(tl, t1.children[1], .7, 1.0); tl.to(t1, { opacity: 0, y: -30, duration: .6 }, l1.s - .5);
+  const PX = 765, PY = 110, ph = el('div', '', { position: 'absolute', left: PX + 'px', top: PY + 'px', width: '390px', height: '845px', borderRadius: '56px', background: '#11171a', padding: '14px', boxSizing: 'border-box', boxShadow: '0 50px 90px rgba(0,0,0,.45)', opacity: 0 }); cam.appendChild(ph);
+  const scr = el('div', '', { position: 'relative', width: '100%', height: '100%', borderRadius: '44px', overflow: 'hidden', background: '#f1f7f5' }); ph.appendChild(scr);
+  const SH = {}; ['0', '1', '2', '3'].forEach((k, i) => { const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', opacity: i ? 0 : 1 }); im.src = 'stills/app_cheer_' + k + '.png'; scr.appendChild(im); SH[k] = im; });
+  tl.fromTo(ph, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: 1.3, ease: 'power3.out', immediateRender: false }, l1.s - .3); sfx(l1.s - .3, 'whoosh', .6);
+  const X = u => PX + 14 - 7.75 + u * .968, Y = v => PY + 14 + v * .968, BX = (u0, v0, u1, v1) => [X(u0) - 8, Y(v0) - 8, X(u1) + 8, Y(v1) + 8];
+  const step = (no, name, t0, t1x, txt, box, fo) => {
+    const ttl = el('div', '', { position: 'absolute', left: '60px', top: '380px', width: '620px', textAlign: 'right' }, '<div style="font:700 44px ' + F + ';color:' + CB.pk + ';letter-spacing:4px">' + no + '</div><div style="font:800 ' + (name.length > 3 ? 112 : 140) + 'px ' + F + ';color:#fff;white-space:nowrap">' + name + '</div>'); cam.appendChild(ttl);
+    soft(tl, ttl, t0 - .2, .9); tl.to(ttl, { opacity: 0, y: -20, duration: .45 }, t1x);
+    const it = indexTag(S, '함께 걷는 길', no, name); tl.to(it, { opacity: 1, duration: .5 }, t0 - .2); tl.to(it, { opacity: 0, duration: .4 }, t1x);
+    if (txt) { const d = el('div', '', { position: 'absolute', left: '1240px', top: '430px', width: '640px', font: '600 50px ' + F, color: CB.sub, lineHeight: 1.45 }, txt); cam.appendChild(d); soft(tl, d, t0 + .1, .8, 16); tl.to(d, { opacity: 0, duration: .45 }, t1x); }
+    if (box) focusA(tl, cam, Object.assign({ box: BX.apply(null, box), t: t0 + .1, tOut: t1x - .1, w: 8, L: 34, g: 60, fade: .6, cap: 'butt', hr: .5, ul: 4, ulw: 6 }, fo || {}));
+  };
+  const TA = [16, 124, 374, 236];
+  step('01', '기본 문구', l1.s, l2.s - .5, '몰라도 괜찮아요<br>' + pkT('기본 문구가 채워져 있어요'), TA);
+  // 02 고쳐 쓰기: 예시 문구 셋이 글 칸에 차례로 바뀌고, 오른쪽에 크게
+  step('02', '고쳐 쓰기', l2.s, l5.s - .5, null, TA);
+  [[l2, '1'], [l3, '2'], [l4, '3']].forEach(([l, k], i) => {
+    tl.set(SH[k], { opacity: 1, zIndex: 10 + i }, l.s); sfx(l.s, 'tick', 1.6);
+    const big = el('div', '', { position: 'absolute', left: '1230px', top: '440px', width: '660px', font: '800 58px ' + F, color: '#fff', lineHeight: 1.35 }, '<span style="color:' + CB.pk + '">“</span>' + LN('w21_0' + (i + 2)).text.replace(', ', ',<br>') + '<span style="color:' + CB.pk + '">”</span>'); cam.appendChild(big);
+    soft(tl, big, l.s + .05, .5, 12); tl.to(big, { opacity: 0, duration: .35 }, l.e + .15);
+  });
+  step('03', '보내기', l5.s, T.total - 1.0, '짧은 한마디면<br>' + pkT('충분해요'), [16, 282, 374, 334]);
+  sfx(l5.s + 1.2, 'ding', .7);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.04, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
