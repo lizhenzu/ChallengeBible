@@ -1562,4 +1562,41 @@ BUILDERS.c30_steps = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
+// 31번 2차 엔딩(1안): 12번 표준 남색 배경 + 위아래 검은 띠. 첫 문장 동안 폰 네 대가 순차 점등, 둘째 문장에서 제목 「도전!!! 성경말씀 플랫폼」이 한 번 더 커지며 빛난다. 왼쪽 위 표준 로고 · 오른쪽 표시 없음.
+BUILDERS.c31_end = (tl, T) => {
+  const S = $('#stage'), cam0 = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 540px' }), m1 = LN('m13_1'), m4 = LN('m13_4');
+  S.style.background = 'radial-gradient(ellipse at 50% 38%, #12284d 0%, #071226 60%, #030812 100%)'; S.appendChild(cam0);
+  const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); cam0.appendChild(cam); gsap.set(cam0, { scale: .9 });
+  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
+  const lay = (k, x, y, w, h, css, par) => { const im = el('img', '', Object.assign({ position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: 0 }, css || {})); im.src = (window.POSTER_DIR || 'stills/poster/') + k + (k == 'bg' ? '.jpg' : '.png'); (par || cam).appendChild(im); return im; };
+  const wrapT = css => { const d = el('div', '', Object.assign({ position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }, css)); cam.appendChild(d); return d; };
+  const FADE = 'linear-gradient(#000 38%, transparent 56%)', PX4 = [285, 735, 1185, 1635];
+  const stars = lay('stars', 0, 0, 1920, 1080), moon = lay('moon', 0, 0, 1920, 1080), beam = lay('beam', 0, 0, 1920, 1080), spark = lay('spark', 0, 0, 1920, 1080), meteor = lay('meteor', 0, 0, 1920, 1080);
+  beam.style.filter = 'hue-rotate(-125deg) saturate(.75) brightness(.95)';
+  const grp = wrapT({ transformOrigin: '960px 150px', transform: 'translateY(112px) scale(.82)' });
+  const dots = lay('dots', 0, 0, 1920, 1080, {}, grp), ph = [], pl = [], ds = [];
+  for (let i = 0; i < 4; i++) { ph.push(lay('p' + (i + 1), PX4[i] - 200, 282, 400, 784, { transformOrigin: '50% 100%', webkitMaskImage: FADE, maskImage: FADE }, grp)); pl.push(lay('a' + (i + 1), PX4[i] - 158.5, 150, 317, 80, {}, grp)); ds.push(lay('d' + (i + 1), PX4[i] - 118, 230, 236, 38, {}, grp)); }
+  const church = lay('church', 70, 90, 150, 58);
+  const title = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '70px', textAlign: 'center', fontWeight: 900, fontSize: '130px', lineHeight: 1.1, color: '#fbfbf8', whiteSpace: 'nowrap', opacity: 0, zIndex: 8 }, '도전<span style="color:#22c55e">!</span><span style="color:#5b9bff">!</span><span style="color:#ff6fae">!</span> <span style="color:#3df2a6">성경말씀</span> 플랫폼');
+  cam.appendChild(title);
+  const to = (e, o, t, d) => tl.to(e, Object.assign({ duration: d || .8, ease: 'power2.out' }, o), t);
+  const lp = pool(cam, 960, 440, 760); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.4 }, 0); sfx(0, 'swell', .7);
+  to(stars, { opacity: 1 }, .3, 1.5); to(moon, { opacity: 1 }, .8, 2.0);
+  tl.fromTo(meteor, { x: -240, y: 80, opacity: 0 }, { x: 260, y: -20, opacity: .9, duration: 2.2, ease: 'power1.out' }, .3); tl.to(meteor, { opacity: 0, duration: .8 }, 2.2);
+  tl.fromTo(spark, { scale: .9, transformOrigin: '50% 50%' }, { scale: 1.04, duration: 3, yoyo: true, repeat: 6, ease: 'sine.inOut' }, 0);
+  to(beam, { opacity: 1 }, m1.s + .1, 1.4); to(spark, { opacity: 1 }, m1.s + 1.0, 1.2);
+  tl.fromTo(title, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', immediateRender: false }, .5); to(church, { opacity: 1 }, .8, 1.0);
+  const step = (m1.e - m1.s - .6) / 4;
+  [0, 1, 2, 3].forEach(i => { const t = m1.s + .2 + i * step;
+    tl.fromTo(pl[i], { opacity: 0, scale: .7, y: -30 }, { opacity: 1, scale: 1, y: 0, duration: .9, ease: 'back.out(1.8)', immediateRender: false }, t);
+    tl.fromTo(ds[i], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out', immediateRender: false }, t + .35);
+    tl.fromTo(ph[i], { opacity: 0, y: 110, scale: .92 }, { opacity: 1, y: 0, scale: 1, duration: 1.1, ease: 'power3.out', immediateRender: false }, t + .15);
+    tl.fromTo(ph[i], { filter: 'brightness(1.8)' }, { filter: 'brightness(1)', duration: .9, ease: 'power2.out', immediateRender: false }, t + .15); sfx(t, 'tick', 1.2); });
+  to(dots, { opacity: 1 }, m1.e - 1.0, 1.4);
+  // 둘째 문장: 제목이 한 번 더 커지며 빛난다
+  tl.fromTo(title, { scale: 1, transformOrigin: '50% 50%' }, { scale: 1.1, duration: 1.4, ease: 'power2.out', immediateRender: false }, m4.s + .1); tl.to(title, { textShadow: '0 0 40px rgba(61,242,166,.7)', duration: 1.2 }, m4.s + .1); sfx(m4.s + .2, 'ding', .8); sfx(m4.e, 'bell', .7);
+  tl.fromTo(cam0, { scale: .9 }, { scale: .93, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
