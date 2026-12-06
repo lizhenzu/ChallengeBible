@@ -1376,4 +1376,32 @@ BUILDERS.c24_arrive = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
+
+// 2차 25번 절정: 어둠 속 가족 넷 — 「나」부터 차례로 빛을 받아 깨어나고, 넷이 함께 빛난다
+BUILDERS.c25_wake = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), a = LN('w25_01'), b = LN('w25_02'), F = 'Pretendard, sans-serif';
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  sfx(0, 'swell', .7);
+  const M = [['나_번쩍', 480], ['엄마', 800], ['아빠', 1120], ['할머니', 1440]], Y = 500, R = 130;
+  const lights = [], faces = M.map(([n, x], i) => {
+    const lp = pool(cam, x, Y, 260); lights.push(lp);
+    const d = el('div', '', { position: 'absolute', left: (x - R) + 'px', top: (Y - R) + 'px', width: 2 * R + 'px', height: 2 * R + 'px', borderRadius: '50%', overflow: 'hidden', border: '6px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 30px 60px rgba(0,0,0,.45)', filter: 'brightness(.25) saturate(.3)', opacity: 0 }, '<img src="assets/' + n + '.png" style="width:100%;height:100%">'); cam.appendChild(d); return d; });
+  tl.to(faces, { opacity: 1, duration: 1.2 }, .2);
+  // w25_01: 「나」부터 차례로 깨어남
+  const step = (a.e - a.s - .4) / 4;
+  faces.forEach((f, i) => { const t = a.s + .2 + i * step;
+    tl.to(f, { filter: 'brightness(1) saturate(1)', duration: .5 }, t); tl.fromTo(f, { scale: 1 }, { scale: 1.1, duration: .25, yoyo: true, repeat: 1, immediateRender: false }, t);
+    tl.fromTo(lights[i], { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, t); sfx(t, 'ding', .45 + i * .1); });
+  const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '780px', textAlign: 'center', font: '700 56px ' + F, color: '#fff' }, '한 사람이 깨어나면, 곁의 ' + pkT('가족도 함께')); cam.appendChild(t1);
+  soft(tl, t1, a.s + .1, .9, 12); tl.to(t1, { opacity: 0, duration: .4 }, b.s - .3);
+  // w25_02: 넷이 함께 빛나며 이어지는 민트 선
+  const line = el('div', '', { position: 'absolute', left: '480px', top: (Y + R + 30) + 'px', width: '960px', height: '8px', borderRadius: '4px', background: '#34d399', transformOrigin: '0 50%', opacity: 0 }); cam.appendChild(line);
+  tl.fromTo(line, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: 1.0, ease: 'power2.inOut', immediateRender: false }, b.s); sfx(b.s + .9, 'bell', .8);
+  tl.to(faces, { y: -14, duration: .6, yoyo: true, repeat: 1, ease: 'sine.inOut', stagger: .12 }, b.s + .2);
+  const t2 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '780px', textAlign: 'center', font: '800 72px ' + F, color: '#fff' }, pkT('함께라서') + ', 다시 걸을 수 있어요.'); cam.appendChild(t2);
+  soft(tl, t2, b.s + .1, 1.0, 12);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.05, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
