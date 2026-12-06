@@ -2008,4 +2008,26 @@ function c11x(tl, T, V) {
 BUILDERS.c11xa = (tl, T) => c11x(tl, T, 'a');
 BUILDERS.c11xb = (tl, T) => c11x(tl, T, 'b');
 
+BUILDERS.c11y = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('act_2'), b = LN('w11_01'), t0 = b.s;
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 520, 700); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.5 }, 0);
+  // 1) 표지
+  const small = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '440px', textAlign: 'center', font: '800 54px ' + F, color: '#ff4fa3', letterSpacing: '2px', opacity: 0 }, '도전!!! 성경말씀');
+  const big = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '520px', height: '180px', lineHeight: '180px', textAlign: 'center', font: '900 150px/180px ' + F, color: '#fff', textShadow: '0 0 36px rgba(255,255,255,.3)', opacity: 0, transformOrigin: '50% 50%' }, '네 가지 도전'); cam.appendChild(small); cam.appendChild(big);
+  soft(tl, small, a.s + .1, .6, 10); soft(tl, big, a.s + .3, .8, 18); sfx(a.s + .3, 'stamp', .9);
+  // 2) 작게 위로
+  const up = a.e + .15;
+  tl.to(small, { opacity: 0, duration: .4 }, up);
+  tl.to(big, { y: -420, scale: .5, duration: .9, ease: 'power3.inOut' }, up);
+  // 3) 카드 4장(조금 작게)
+  const defs = [['성경미션', '말씀 · 퀴즈 · 기도 · 암송', '#ffd25a', 'rgba(255,210,90,.16)', 0, 62], ['성경통독', '내 속도로 읽기', '#6fe0b8', 'rgba(111,224,184,.16)', 1.2, 62], ['성경필사', '말씀 따라 쓰기', '#6aa8ff', 'rgba(106,168,255,.16)', 2.5, 62], ['365축복기도', '자녀를 위한 기도', '#ff4fa3', 'rgba(255,79,163,.16)', 4.5, 54]], cards = [], SC = .86;
+  defs.forEach(([t, sub, c, bg, d, fs], i) => { const x = 300 + i * 440;
+    const e = el('div', '', { position: 'absolute', left: (x - 200) + 'px', top: '330px', width: '400px', height: '420px', borderRadius: '36px', background: bg, border: '5px solid ' + c, boxSizing: 'border-box', textAlign: 'center', boxShadow: '0 0 40px ' + bg, opacity: 0, transformOrigin: '50% 50%' }, '<div style="width:84px;height:84px;line-height:84px;margin:44px auto 0;border-radius:50%;background:' + c + ';color:#10161c;font:900 52px ' + F + '">' + (i + 1) + '</div><div style="height:80px;line-height:80px;font:900 ' + fs + 'px/80px ' + F + ';color:#fff;margin-top:36px;white-space:nowrap">' + t + '</div><div style="font:600 30px ' + F + ';color:#cfe3f5;margin-top:22px">' + sub + '</div>'); cam.appendChild(e); cards.push(e);
+    tl.fromTo(e, { opacity: 0, y: 40, scale: SC - .08 }, { opacity: 1, y: 0, scale: SC, duration: .55, ease: 'back.out(1.6)', immediateRender: false }, t0 + d + .05); sfx(t0 + d + .05, 'ding', .7); });
+  tl.to(cards, { boxShadow: '0 0 70px rgba(255,210,90,.55)', y: -8, duration: .6, stagger: .08 }, t0 + 6.0);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
