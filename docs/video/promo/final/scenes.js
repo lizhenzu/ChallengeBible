@@ -1447,4 +1447,32 @@ BUILDERS.c26_reply = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
+
+// 2차 27번 파문(3막 마무리): 가운데 한 사람 → 물결이 퍼지며 가족 · 친구 · 모임 얼굴이 고리마다 밝아짐
+BUILDERS.c27_ripple = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), a = LN('w27_01'), b = LN('w27_02'), c = LN('w27_03'), F = 'Pretendard, sans-serif';
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const CX = 960, CY = 500, lp = pool(cam, CX, CY, 420); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.6 }, 0); sfx(0, 'swell', .7);
+  const AV = (n, x, y, r) => { const d = el('div', '', { position: 'absolute', left: (x - r) + 'px', top: (y - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', overflow: 'hidden', border: '4px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 16px 30px rgba(0,0,0,.4)', opacity: 0 }, '<img src="assets/' + n + '.png" style="width:100%;height:100%">'); cam.appendChild(d); return d; };
+  const ring = (r, col) => { const d = el('div', '', { position: 'absolute', left: (CX - r) + 'px', top: (CY - r * .82) + 'px', width: 2 * r + 'px', height: 2 * r * .82 + 'px', borderRadius: '50%', border: '4px solid ' + col, boxSizing: 'border-box', opacity: 0 }); cam.appendChild(d); return d; };
+  const me = AV('나', CX, CY, 90); tl.fromTo(me, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .7, ease: 'back.out(1.8)', immediateRender: false }, a.s);
+  const heart = el('div', '', { position: 'absolute', left: (CX - 30) + 'px', top: (CY - 150) + 'px', width: '60px', height: '54px', opacity: 0 }, '<svg viewBox="0 0 40 36" width="60" height="54"><path d="M20 36C6 26 0 18 0 11C0 5 5 0 11 0C15 0 18 2 20 6C22 2 25 0 29 0C35 0 40 5 40 11C40 18 34 26 20 36Z" fill="#ff4fa3"/></svg>'); cam.appendChild(heart);
+  tl.fromTo(heart, { opacity: 0, y: -200 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out', immediateRender: false }, a.s + .6); sfx(a.s + 1.2, 'ding', .8);
+  const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '860px', textAlign: 'center', font: '700 56px ' + F, color: '#fff' }, '응원은, ' + pkT('한 번으로 끝나지 않아요')); cam.appendChild(t1); soft(tl, t1, a.s + .1, .8, 12); tl.to(t1, { opacity: 0, duration: .4 }, b.s - .3);
+  // w27_02: 고리 셋 — 가족 · 친구 · 모임
+  const RINGS = [[175, '#34d399', ['엄마', '아빠', '할머니'], '가족'], [275, '#38bdf8', ['친구', '청소년', '청년'], '친구'], [375, '#818cf8', ['영아부', '유아부', '유치부', '유년부', '초등부'], '모임']];
+  const seg = (b.e - b.s - .6) / 3;
+  RINGS.forEach(([r, col, ppl, lab], k) => { const t = b.s + .3 + k * seg, rg = ring(r, col);
+    tl.fromTo(rg, { opacity: 0, scale: .4 }, { opacity: .9, scale: 1, duration: .9, ease: 'power2.out', immediateRender: false }, t); sfx(t, 'whoosh', .4);
+    ppl.forEach((n, i) => { const ang = -Math.PI / 2 + (i + .5 + k * .3) / ppl.length * Math.PI * 2, x = CX + Math.cos(ang) * r, y = CY + Math.sin(ang) * r * .82;
+      const d = AV(n, x, y, 44 - k * 4); tl.fromTo(d, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.8)', immediateRender: false }, t + .3 + i * .08); });
+    const tg = el('div', '', { position: 'absolute', left: '1420px', top: (400 + k * 64) + 'px', font: '800 36px ' + F, color: col, opacity: 0 }, '<span style="display:inline-block;width:40px;height:6px;border-radius:3px;background:' + col + ';vertical-align:middle;margin-right:14px"></span>' + lab); cam.appendChild(tg); soft(tl, tg, t + .4, .5, 8); sfx(t + .5, 'ding', .35 + k * .12);
+  });
+  const t2 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '940px', textAlign: 'center', font: '700 44px ' + F, color: CB.sub }, '가족에게, 친구에게, ' + pkT('우리 모임 전체로')); cam.appendChild(t2); soft(tl, t2, b.s + .3, .8, 10); tl.to(t2, { opacity: 0, duration: .4 }, c.s - .3);
+  // w27_03: 3막 마무리 — 전체가 살짝 물러나며 문장
+  tl.to(cam, { scale: .9, duration: 1.6, ease: 'power2.inOut' }, c.s - .4);
+  const t3 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '900px', textAlign: 'center', font: '800 64px ' + F, color: '#fff' }, pkT('함께 걷는 길') + '은, 이렇게 넓어집니다.'); S.appendChild(t3); soft(tl, t3, c.s + .1, 1.0, 12); sfx(c.s + .8, 'bell', .8);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
