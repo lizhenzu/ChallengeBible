@@ -326,7 +326,7 @@ BUILDERS.n13_family = (tl, T) => {
   // 제목 카드
   const card = el('div', '', { position: 'absolute', left: '96px', top: '288px', width: '824px', height: '524px', borderRadius: '44px', background: 'rgba(11,42,34,.93)', border: '4px solid rgba(62,231,168,.35)', opacity: 0, zIndex: 8 });
   const bar = el('div', '', { position: 'absolute', left: '36px', top: '40px', width: '16px', height: '444px', borderRadius: '8px', background: Y, transformOrigin: '50% 0' });
-  const t1 = el('div', '', { position: 'absolute', left: '84px', top: '34px', fontSize: '44px', fontWeight: 900, color: '#ffd0e6', whiteSpace: 'nowrap' }, '협업 · 가족팀');
+  const t1 = el('div', '', { position: 'absolute', left: '84px', top: '34px', fontSize: '44px', fontWeight: 900, color: '#ffd0e6', whiteSpace: 'nowrap' }, '우리 팀 · 가족팀');
   const t2 = el('div', '', { position: 'absolute', left: '84px', top: '102px', fontSize: '128px', fontWeight: 900, color: '#3ee7a8', whiteSpace: 'nowrap', textShadow: '0 6px 20px rgba(0,0,0,.6)' }, '가족팀');
   const t3 = el('div', '', { position: 'absolute', left: '84px', top: '278px', fontSize: '56px', fontWeight: 900, color: '#fff', lineHeight: 1.35, whiteSpace: 'nowrap' }, '가족이 한 팀이 되어<br>서로의 오늘을 지켜봐요');
   [bar, t1, t2, t3].forEach(e => card.appendChild(e)); S.appendChild(card);
@@ -349,7 +349,7 @@ BUILDERS.n14_friend = (tl, T) => {
   const img = el('img', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); img.src = 'stills/D_친구팀_B.png'; cam.appendChild(img);
   const card = el('div', '', { position: 'absolute', left: '96px', top: '212px', width: '824px', height: '624px', borderRadius: '44px', background: 'rgba(11,42,34,.93)', border: '4px solid rgba(62,231,168,.35)', opacity: 0, zIndex: 8 });
   const bar = el('div', '', { position: 'absolute', left: '36px', top: '40px', width: '16px', height: '544px', borderRadius: '8px', background: Y, transformOrigin: '50% 0' });
-  const t1 = el('div', '', { position: 'absolute', left: '84px', top: '34px', fontSize: '44px', fontWeight: 900, color: '#ffd0e6', whiteSpace: 'nowrap' }, '협업 · 친구팀');
+  const t1 = el('div', '', { position: 'absolute', left: '84px', top: '34px', fontSize: '44px', fontWeight: 900, color: '#ffd0e6', whiteSpace: 'nowrap' }, '우리 팀 · 친구팀');
   const t2 = el('div', '', { position: 'absolute', left: '84px', top: '102px', fontSize: '128px', fontWeight: 900, color: '#3ee7a8', whiteSpace: 'nowrap', textShadow: '0 6px 20px rgba(0,0,0,.6)' }, '친구팀');
   const t3 = el('div', '', { position: 'absolute', left: '84px', top: '278px', fontSize: '56px', fontWeight: 900, color: '#fff', lineHeight: 1.35, whiteSpace: 'nowrap' }, '친구 둘이 짝이 되어<br>서로를 이끌어 줘요');
   const t4 = el('div', '', { position: 'absolute', left: '84px', top: '470px', fontSize: '56px', fontWeight: 900, color: '#ff7fbc', whiteSpace: 'nowrap' }, '같은 부서 안에서만 가능');
