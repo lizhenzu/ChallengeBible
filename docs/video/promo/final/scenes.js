@@ -787,7 +787,7 @@ BUILDERS.n29_act = (tl, T) => {
   const q1 = TX('오늘, 누구에게', 130, 100, '#fff'), q2 = TX('응원 한마디', 250, 180, PK), q3 = TX('보낼까요?', 490, 100, '#fff');
   const up = (e, t) => tl.fromTo(e, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .6, ease: 'power3.out', immediateRender: false }, t);
   const d = (a.e - a.s) / 3; up(q1, a.s - .05); up(q2, a.s + d * .9); up(q3, a.s + d * 1.9);
-  const NM = ['엄마', '친구', '할머니', '청년', '유년부'], XS = [360, 660, 960, 1260, 1560], faces = [];
+  const NM = ['나', '친구', '할머니', '청년', '유년부'], XS = [360, 660, 960, 1260, 1560], faces = [];
   NM.forEach((n, i) => { const im = el('img', '', { position: 'absolute', left: (XS[i] - 104) + 'px', top: '756px', width: '208px', height: '208px', borderRadius: '50%', border: '8px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', opacity: 0 }); im.src = 'assets/' + n + '.png'; S.appendChild(im); faces.push(im);
     tl.fromTo(im, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .7, ease: 'back.out(1.7)', immediateRender: false }, a.e - .2 + i * .22); });
   // 둘째 문장: 질문이 사라지고 「오늘의 첫 도전」, 가운데 얼굴이 커지고 나머지는 흐려진다
