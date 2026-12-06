@@ -1,0 +1,69 @@
+# -*- coding: utf-8 -*-
+"""장면별 음성 합성: Typecast 음성(out_adult/*.mp3) → 장면마다 wav 한 개 + timing.js(문장 시작 · 끝 시각).
+사용: python build_audio.py <음성폴더(out_adult)> <출력폴더>
+"""
+import os, sys, csv, wave, json, subprocess
+
+TTS, OUT = sys.argv[1], sys.argv[2]
+HERE = os.path.dirname(os.path.abspath(__file__))
+TEXT = {r['file'][:-4]: r['text'] for r in csv.DictReader(open(os.path.join(HERE, '..', 'tts', 'promo_lines_adult_v1.csv'), encoding='utf-8-sig'))}
+GAP = 0.35
+# 장면: (이름, 음성 ID, 앞 여백, 뒤 여백, 문장 뒤 쉼(초))
+SCENES = [
+    ('s00_intro', [], 0.0, 4.0, {}),
+    ('s01_greet', ['g01', 'g02', 'g03', 'g04', 'g05', 'g06'], 1.0, 1.0, {}),
+    ('s02_hook', ['h01', 'h02'], 0.6, 1.2, {'h01': 3.4}),
+    ('s03_p1', ['m00_1', 'm00_2'], 0.6, 1.0, {}),
+    ('s04_fore', ['a01', 'a02'], 0.6, 1.0, {}),
+    ('s05_emp', ['c01', 'c02', 'c03'], 0.6, 1.2, {}),
+    # 2차: P2 ~ 엔딩 (장면 단위)
+    ('n01_p2', ['m01_1', 'm01_2'], 0.6, 1.0, {}),
+    ('n02_p3', ['m02_1', 'm02_2'], 0.6, 1.0, {}),
+    ('n03_p4', ['m03_1', 'm03_2'], 0.6, 1.0, {}),
+    ('n04_t', ['m04_1'], 0.6, 1.0, {}),
+    ('n05_s3', ['m05_1', 'm05_2'], 0.6, 1.0, {}),
+    ('n06_s4', ['m06_1', 'm06_2', 'm06_3'], 0.6, 1.0, {}),
+    ('n07_s5', ['m07_0', 'm07_1', 'm07_2', 'm07_4', 'm07_5', 'm07_6', 'm07_7', 'm07_8', 'm07_9', 'm07_3'], 0.6, 1.0, {}),
+    ('n08_s6', ['m08_0', 'm08_1', 'm08_2'], 0.6, 1.0, {}),
+    ('n09_s7', ['m09_0', 'm09_1', 'm09_2', 'm09_3'], 0.6, 1.0, {}),
+    ('n10_s8', ['m10_0', 'm10_1', 'm10_2'], 0.6, 1.0, {}),
+    ('n11_b0', ['b01', 'b02'], 0.6, 1.0, {}),
+    ('n12_crisis', ['k01', 'k02', 'k03', 'k04', 'k05'], 0.6, 1.0, {}),
+    ('n13_family', ['s01', 's02', 's02b'], 0.6, 1.0, {}),
+    ('n14_friend', ['s03', 's04'], 0.6, 1.0, {}),
+    ('n15_note', ['s05', 's06'], 0.6, 1.0, {}),
+    ('n16_cheer', ['x01', 'x02', 'x03'], 0.6, 1.0, {}),
+    ('n17_send', ['y01', 'y02'], 0.6, 1.0, {}),
+    ('n18_pause', ['z01'], 0.8, 2.4, {}),
+    ('n19_arrive', ['f01', 'f02', 'f03'], 0.6, 1.0, {}),
+    ('n20_wake', ['w01'], 0.6, 1.4, {}),
+    ('n21_reply', ['r01', 'r02'], 0.6, 1.0, {}),
+    ('n22_ripple', ['p01', 'p02'], 0.6, 1.0, {}),
+    ('n23_gen', ['q01', 'q02'], 0.6, 1.0, {}),
+    ('n24_s9', ['m11_1', 'm11_2', 'm11_3'], 0.6, 1.0, {}),
+    ('n25_s10', ['m12_1', 'm12_2', 'm12_3', 'm12_4', 'm12_5'], 0.6, 1.0, {}),
+    ('n26_end', ['m13_1', 'm13_2', 'm13_3', 'm13_4', 'm13_5'], 0.6, 0.8, {}),
+    ('n27_endmsg', ['e01', 'e02'], 0.6, 1.0, {}),
+    ('n28_cta', ['m13_6'], 0.6, 1.2, {}),
+    ('n29_act', ['i01', 'i02'], 0.6, 1.2, {}),
+    ('n30_next', ['n01'], 0.6, 2.2, {}),
+]
+os.makedirs(OUT, exist_ok=True)
+def rd(p):
+    w = wave.open(p, 'rb'); d = w.readframes(w.getnframes()); w.close(); return d
+def sil(s): return b'\x00' * (int(s * 44100) * 4)
+tim = {}
+for name, ids, lead, tail, gaps in SCENES:
+    pcm = sil(lead); pos = lead; lines = []
+    for k, i in enumerate(ids):
+        wv = f'{OUT}/_{i}.wav'
+        if not os.path.exists(wv):
+            subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', f'{TTS}/{i}.mp3', '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', wv])
+        d = rd(wv); dur = len(d) / (44100 * 4)
+        lines.append(dict(id=i, text=TEXT[i], s=round(pos, 3), e=round(pos + dur, 3))); pcm += d; pos += dur
+        g = gaps.get(i, GAP if k < len(ids) - 1 else 0); pcm += sil(g); pos += g
+    pcm += sil(tail); pos += tail
+    w = wave.open(f'{OUT}/{name}.wav', 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(44100); w.writeframes(pcm); w.close()
+    tim[name] = dict(total=round(pos, 3), lines=lines)
+open(f'{OUT}/timing.js', 'w', encoding='utf-8').write('window.TIM = ' + json.dumps(tim, ensure_ascii=False) + ';')
+for n, v in tim.items(): print(n, v['total'], [(l['id'], l['s'], l['e']) for l in v['lines']])
