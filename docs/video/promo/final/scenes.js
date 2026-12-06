@@ -1779,4 +1779,22 @@ BUILDERS.c03_why = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
+BUILDERS.c04_secret = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w04_01'), b = LN('w04_02');
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 500, 600); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.5 }, 0);
+  const T0 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '170px', textAlign: 'center', font: '700 62px ' + F, color: '#cfe3f5', opacity: 0 }, '함께 읽는 데에는'); cam.appendChild(T0);
+  soft(tl, T0, a.s + .9, .7, 12);
+  const cards = [], XS = [480, 960, 1440];
+  XS.forEach((x, i) => { const c = el('div', '', { position: 'absolute', left: (x - 150) + 'px', top: '330px', width: '300px', height: '360px', borderRadius: '30px', background: 'rgba(150,180,210,.10)', border: '4px solid #9fb8d4', boxSizing: 'border-box', textAlign: 'center', opacity: 0 }, '<div style="font:700 40px ' + F + ';color:#9fb8d4;margin-top:50px">비밀 ' + (i + 1) + '</div><div class="q" style="font:900 150px ' + F + ';color:#fff;margin-top:20px">?</div>'); cam.appendChild(c); cards.push(c);
+    tl.fromTo(c, { opacity: 0, y: 30, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .5, ease: 'back.out(1.6)', immediateRender: false }, a.s + 2.4 + i * .3); sfx(a.s + 2.4 + i * .3, 'tick', .7); });
+  const T1 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '800px', textAlign: 'center', font: '800 80px ' + F, color: '#fff', opacity: 0 }, '세 가지 <span style="color:#ff4fa3">비밀</span>이 있어요'); cam.appendChild(T1); soft(tl, T1, a.s + 2.45, .7, 14);
+  // 둘째 문장: 열린다
+  tl.to(T1, { opacity: 0, duration: .4 }, b.s - .15);
+  cards.forEach((c, i) => { tl.to(c, { borderColor: '#ffd25a', backgroundColor: 'rgba(255,210,90,.16)', boxShadow: '0 0 60px rgba(255,210,90,.55)', duration: .5 }, b.s + .35 + i * .25); sfx(b.s + .35 + i * .25, 'ding', .6); });
+  const T2 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '800px', textAlign: 'center', font: '800 84px ' + F, color: '#ffe27a', textShadow: '0 0 24px rgba(255,210,80,.55)', opacity: 0 }, '하나씩 열어 볼게요'); cam.appendChild(T2); soft(tl, T2, b.s + .1, .6, 14);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
