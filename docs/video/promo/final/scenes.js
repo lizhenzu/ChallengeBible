@@ -781,7 +781,7 @@ BUILDERS.n28_cta = (tl, T) => {
 // 34번 행동 유발(안 3): 질문이 한가운데 크게, 아래에 얼굴 다섯이 하나씩 떠오르고, 둘째 문장에서 한 얼굴이 커지며 「오늘의 첫 도전」이 된다. 밝은 남색 배경, 분홍 강조.
 BUILDERS.n29_act = (tl, T) => {
   const S = $('#stage'), a = LN('i01'), b = LN('i02'), PK = '#ff4fa3';
-  S.style.background = 'radial-gradient(ellipse at 50% 40%, #1a4a7c, #0a1e36 78%)';
+  S.style.background = '#050d20';
   S.appendChild(el('div', '', { position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,.04) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.04) 2px,transparent 2px)', backgroundSize: '96px 96px' }));
   const TX = (txt, top, fs, col, extra) => { const d = el('div', '', Object.assign({ position: 'absolute', left: 0, width: '1920px', top: top + 'px', textAlign: 'center', fontSize: fs + 'px', fontWeight: 900, color: col, whiteSpace: 'nowrap', opacity: 0 }, extra || {}), txt); S.appendChild(d); return d; };
   const q1 = TX('오늘, 누구에게', 130, 100, '#fff'), q2 = TX('응원 한마디', 250, 180, PK), q3 = TX('보낼까요?', 490, 100, '#fff');
