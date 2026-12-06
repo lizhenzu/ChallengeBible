@@ -1706,4 +1706,28 @@ BUILDERS.c31_end = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
+// 01번 2차 첫인사: 「나」 얼굴이 왼쪽에서 인사하고 오른쪽에 큰 글씨. 둘째 문장에서 세대 얼굴이 한 줄로 늘어서고, 마지막 문장에서 「천천히 보여 드릴게요」.
+BUILDERS.c01_greet = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('g01'), b = LN('w01_02'), c = LN('g06');
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.8 }, 0); sfx(0, 'swell', .7);
+  const R = 190, me = el('div', '', { position: 'absolute', left: (520 - R) + 'px', top: (540 - R) + 'px', width: 2 * R + 'px', height: 2 * R + 'px', borderRadius: '50%', overflow: 'hidden', border: '8px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 22px 50px rgba(0,0,0,.45)', opacity: 0 }, '<img src="assets/나.png" style="width:100%;height:100%;display:block">'); cam.appendChild(me);
+  tl.fromTo(me, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .8, ease: 'back.out(1.7)', immediateRender: false }, a.s - .2); sfx(a.s - .2, 'ding', .7);
+  const T1 = el('div', '', { position: 'absolute', left: '860px', top: '380px', font: '800 120px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, '안녕하세요'), T2 = el('div', '', { position: 'absolute', left: '864px', top: '545px', font: '700 58px ' + F, color: '#34d399', whiteSpace: 'nowrap', opacity: 0 }, '잠실새내교회 가족 여러분'); cam.appendChild(T1); cam.appendChild(T2);
+  soft(tl, T1, a.s + .1, .8, 14); soft(tl, T2, a.s + 1.3, .8, 12);
+  // 둘째 문장
+  tl.to([T1, T2], { opacity: 0, y: -24, duration: .5 }, b.s - .15);
+  const U1 = el('div', '', { position: 'absolute', left: '860px', top: '350px', font: '700 62px ' + F, color: '#cfe3f5', whiteSpace: 'nowrap', opacity: 0 }, '우리 모두가 함께 읽는'), U2 = el('div', '', { position: 'absolute', left: '856px', top: '440px', font: '800 124px ' + F, color: CB.pk, whiteSpace: 'nowrap', opacity: 0 }, '말씀의 여정'); cam.appendChild(U1); cam.appendChild(U2);
+  soft(tl, U1, b.s + .1, .7, 12); soft(tl, U2, b.s + 1.3, .9, 14); sfx(b.s + 1.4, 'tick', 1.1);
+  const NM = ['영아부', '유아부', '유치부', '유년부', '초등부', '청소년', '청년', '엄마', '할머니'], XS = NM.map((_, i) => 790 + i * 130), faces = [];
+  NM.forEach((n, i) => { const f = el('div', '', { position: 'absolute', left: (XS[i] - 50) + 'px', top: '690px', width: '100px', height: '100px', borderRadius: '50%', overflow: 'hidden', border: '4px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 10px 22px rgba(0,0,0,.4)', opacity: 0 }, '<img src="assets/' + n + '.png" style="width:100%;height:100%;display:block">'); cam.appendChild(f); faces.push(f);
+    const t = b.s + .3 + i * ((b.e - b.s) * .8 / NM.length); tl.fromTo(f, { opacity: 0, scale: .6, y: 16 }, { opacity: 1, scale: 1, y: 0, duration: .45, ease: 'back.out(1.8)', immediateRender: false }, t); });
+  // 셋째 문장
+  tl.to([U1, U2, ...faces], { opacity: 0, y: -20, duration: .5 }, c.s - .2);
+  const V1 = el('div', '', { position: 'absolute', left: '860px', top: '380px', font: '700 64px ' + F, color: '#cfe3f5', whiteSpace: 'nowrap', opacity: 0 }, '먼저 어떤 모습인지'), V2 = el('div', '', { position: 'absolute', left: '856px', top: '470px', font: '800 108px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, '천천히 ' + pkT('보여 드릴게요')); cam.appendChild(V1); cam.appendChild(V2);
+  soft(tl, V1, c.s + .1, .7, 12); soft(tl, V2, c.s + 1.0, .9, 14); sfx(c.e, 'bell', .7);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
