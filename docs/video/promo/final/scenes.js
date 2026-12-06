@@ -318,7 +318,7 @@ BUILDERS.n07_s5 = (tl, T) => {
 
 // 강화 A 집중 표시: box=[x0,y0,x1,y1] (1920×1080 좌표)
 function focusA(tl, S, o) {
-  const NS = 'http://www.w3.org/2000/svg', C = '#ff4fa3', L = 52, W = 10, G = 92, [x0, y0, x1, y1] = o.box;
+  const NS = 'http://www.w3.org/2000/svg', C = '#ff4fa3', L = 52, W = 15, G = 92, [x0, y0, x1, y1] = o.box;
   const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', 1920); svg.setAttribute('height', 1080); svg.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:20'; S.appendChild(svg);
   const mk = (d, extra) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('stroke', C); e.setAttribute('stroke-width', W); e.setAttribute('stroke-linecap', 'round'); e.setAttribute('fill', 'none'); if (extra) Object.keys(extra).forEach(k => e.setAttribute(k, extra[k])); e.style.opacity = 0; svg.appendChild(e); return e; };
   const cs = [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].map(c => ({ e: mk('M' + c[0] + ' ' + (c[1] + c[3] * L) + ' L' + c[0] + ' ' + c[1] + ' L' + (c[0] + c[2] * L) + ' ' + c[1]), dx: c[2], dy: c[3] }));
