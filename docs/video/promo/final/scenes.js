@@ -675,7 +675,7 @@ function endScene(variant) {
     tl.fromTo(title, { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 1.1, ease: 'power3.out', immediateRender: false }, m4.s + .1); to(church, { opacity: 1 }, m4.s + .3, 1.0);
     tl.fromTo(tag, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out', immediateRender: false }, m5.s + .1);
     tl.fromTo(spark, { opacity: 1 }, { opacity: 1, duration: .1 }, m5.s);
-    tl.fromTo(cam, { scale: 1 }, { scale: 1.03, x: -29, y: -16, duration: 4.4, ease: 'sine.inOut', immediateRender: false }, m4.s);
+    tl.fromTo(cam, { scale: 1 }, { scale: 1.025, x: -24, y: 0, duration: 4.4, ease: 'sine.inOut', immediateRender: false }, m4.s);
     ambient(S, tl, T, [[80, 70, 1.3]]);
   };
 }
