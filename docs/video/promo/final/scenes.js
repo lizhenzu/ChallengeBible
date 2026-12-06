@@ -1279,4 +1279,37 @@ BUILDERS.c21_cheerword = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
+
+// 2차 22번 용기(감정 장면): 망설이는 「나」 → 떠오르는 얼굴 → 보내기, 봉투가 빛 속으로
+BUILDERS.c22_courage = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), a = LN('w22_01'), b = LN('w22_02'), c = LN('w22_03'), F = 'Pretendard, sans-serif';
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 1450, 420, 560); sfx(0, 'swell', .6);
+  const face = el('div', '', { position: 'absolute', left: '360px', top: '330px', width: '420px', height: '420px', borderRadius: '50%', overflow: 'hidden', boxShadow: '0 30px 60px rgba(0,0,0,.45)', opacity: 0 }, '<img src="assets/나.png" style="width:100%;height:100%">'); cam.appendChild(face);
+  const btn = el('div', '', { position: 'absolute', left: '440px', top: '800px', width: '260px', height: '76px', borderRadius: '16px', background: '#0d7a68', color: '#fff', font: '800 34px ' + F, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 16px 30px rgba(0,0,0,.35)', opacity: 0 }, '응원 보내기'); cam.appendChild(btn);
+  const txt = (h, top, sz) => { const d = el('div', '', { position: 'absolute', left: '960px', top: top + 'px', width: '900px', font: '800 ' + sz + 'px ' + F, color: '#fff', lineHeight: 1.35 }, h); cam.appendChild(d); return d; };
+  // w22_01: 망설임
+  tl.fromTo(face, { opacity: 0, scale: .94 }, { opacity: 1, scale: 1, duration: 1.0, immediateRender: false }, a.s - .5);
+  const t1 = txt('그 한마디를 보내는 데도,<br>' + pkT('용기') + '가 필요해요.', 380, 72); soft(tl, t1, a.s, 1.0);
+  tl.fromTo(btn, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .7, immediateRender: false }, a.s + .8);
+  tl.to(face, { x: -14, duration: .8, yoyo: true, repeat: 1, ease: 'sine.inOut' }, a.s + 1.4);   // 망설이며 살짝 기울기
+  tl.to(t1, { opacity: 0, y: -20, duration: .6 }, b.s - .4);
+  // w22_02: 떠오르는 얼굴들
+  const T2 = txt('누군가를 떠올리고,<br>한 줄 적어 보내는 ' + pkT('마음'), 380, 72); soft(tl, T2, b.s, 1.0);
+  const MEM = [['엄마', 1060, 220], ['친구', 1300, 170], ['할머니', 1540, 230]].map(([n, x, y], i) => { const d = el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', width: '110px', height: '110px', borderRadius: '50%', overflow: 'hidden', border: '4px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', opacity: 0 }, '<img src="assets/' + n + '.png" style="width:100%;height:100%">'); cam.appendChild(d); tl.fromTo(d, { opacity: 0, y: 20 }, { opacity: .95, y: 0, duration: .7, immediateRender: false }, b.s + .4 + i * .35); return d; });
+  tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.6, immediateRender: false }, b.s + .4);
+  tl.to(T2, { opacity: 0, y: -20, duration: .6 }, c.s - .4);
+  // w22_03: 보내기 → 봉투가 빛 속으로
+  tl.to(btn, { scale: .92, duration: .12, yoyo: true, repeat: 1 }, c.s - .2); sfx(c.s - .2, 'tick', 2);
+  const env = el('div', '', { position: 'absolute', left: '520px', top: '760px', width: '100px', height: '70px', opacity: 0 }, '<svg viewBox="0 0 100 70" width="100" height="70"><rect x="2" y="2" width="96" height="66" rx="8" fill="#fffdf7" stroke="#ff4fa3" stroke-width="4"/><path d="M4 6 L50 40 L96 6" fill="none" stroke="#ff4fa3" stroke-width="4"/></svg>'); cam.appendChild(env);
+  tl.set(env, { opacity: 1 }, c.s);
+  tl.to(env, { x: 820, y: -560, rotation: 14, scale: .6, duration: 1.6, ease: 'power2.in' }, c.s); sfx(c.s, 'whoosh', .7);
+  tl.to(env, { opacity: 0, duration: .3 }, c.s + 1.4); sfx(c.s + 1.5, 'ding', .7);
+  tl.to(lp, { scale: 1.25, duration: 1.2 }, c.s + 1.4);
+  const T3 = txt('그 마음이,<br>' + pkT('함께 걷는 길') + '의 시작이에요.', 480, 76); soft(tl, T3, c.s + .4, 1.0);
+  tl.to(MEM, { y: -10, duration: 1.2, yoyo: true, repeat: 1, ease: 'sine.inOut' }, c.s + 1.5);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.04, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
