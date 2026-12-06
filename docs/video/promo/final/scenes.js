@@ -800,4 +800,49 @@ BUILDERS.n29_act = (tl, T) => {
   twinkle(stars(S, [[1700, 130, 1.5], [150, 140, 1.3], [1760, 900, 1.4], [980, 960, 1]])); tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
 };
 
+
+// ===== 2차 시네마틱(색감 B · 깊은 밤의 빛) 공통 =====
+window.SFX = [];   // 효과음 [{t, k}] — sfx.py 가 읽어 음성에 섞는다
+const sfx = (t, k, v) => window.SFX.push({ t: +t.toFixed(3), k, v: v || 1 });
+const CB = { pk: '#ff4fa3', sub: '#e8eefc', light: 'rgba(255,190,120,.42)' };
+function cineBase(S) {   // 배경 + 따뜻한 빛 웅덩이 + 위아래 검은 띠. 반환: 카메라 층
+  S.style.background = 'radial-gradient(ellipse at 50% 38%, #12284d 0%, #071226 60%, #030812 100%)'; S.style.overflow = 'hidden';
+  const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '50% 50%' }); S.appendChild(cam);
+  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
+  return cam;
+}
+const pool = (P, x, y, r) => { const d = el('div', '', { position: 'absolute', left: (x - r) + 'px', top: (y - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', background: 'radial-gradient(circle, ' + CB.light + ' 0%, rgba(0,0,0,0) 70%)', opacity: 0 }); P.appendChild(d); return d; };
+const pkT = t => '<span style="color:' + CB.pk + '">' + t + '</span>';
+const soft = (tl, e, t, d, y) => tl.fromTo(e, { opacity: 0, y: y == null ? 24 : y }, { opacity: 1, y: 0, duration: d || 1.0, ease: 'power2.out', immediateRender: false }, t);
+
+// 2차 ② 발견: 하루의 시작을, 말씀으로
+BUILDERS.c2_find = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), a = LN('v2_1'), b = LN('v2_2'), c = LN('v2_3');
+  const lp = pool(cam, 1440, 520, 600);
+  // 폰(실제 앱 화면 4장)
+  const ph = el('div', '', { position: 'absolute', left: '1250px', top: '120px', width: '390px', height: '845px', borderRadius: '56px', background: '#11171a', padding: '14px', boxSizing: 'border-box', transform: 'rotate(6deg)', boxShadow: '0 50px 90px rgba(0,0,0,.45)', opacity: 0 }); cam.appendChild(ph);
+  const scr = el('div', '', { position: 'relative', width: '100%', height: '100%', borderRadius: '44px', overflow: 'hidden', background: '#fff' }); ph.appendChild(scr);
+  const shots = ['app_word', 'app_quiz', 'app_prayer', 'app_recite'].map((n, i) => { const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', opacity: i ? 0 : 1 }); im.src = 'stills/' + n + '.png'; scr.appendChild(im); return im; });
+  // 큰 제목
+  const h1 = el('div', '', { position: 'absolute', left: '184px', top: '300px', font: '800 112px Pretendard, sans-serif', color: '#fff', letterSpacing: '-2px', lineHeight: 1.2, whiteSpace: 'nowrap' }, '<div>하루의 시작을,</div><div style="color:' + CB.pk + '">말씀으로.</div>'); cam.appendChild(h1);
+  // 둘째 문장: 한 구절씩
+  const W = ['한 장 읽고,', '한 문제 풀고,', '한 줄 기도하고,', '한 구절 외우고.'], OFF = [.16, .8, 1.92, 3.66];
+  const lines = W.map((w, i) => { const d = el('div', '', { position: 'absolute', left: '188px', top: (650 + i * 66) + 'px', font: '600 46px Pretendard, sans-serif', color: CB.sub, opacity: 0, whiteSpace: 'nowrap' }, w); cam.appendChild(d); return d; });
+  // 셋째 문장 + 도장
+  const fin = el('div', '', { position: 'absolute', left: '184px', top: '640px', font: '700 58px Pretendard, sans-serif', color: '#fff', lineHeight: 1.35, opacity: 0, whiteSpace: 'nowrap' }, '작은 한 걸음이 매일 쌓여,<br>' + pkT('믿음') + '이 자랍니다.'); cam.appendChild(fin);
+  const stamps = [1, 2, 3, 4].map(i => { const im = el('img', '', { position: 'absolute', left: (188 + (i - 1) * 150) + 'px', top: '820px', width: '128px', height: '128px', objectFit: 'contain', opacity: 0 }); im.src = 'stills/S5_stamp' + i + '.png'; cam.appendChild(im); return im; });
+  // 흐름
+  tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.4, ease: 'sine.inOut' }, 0); sfx(0, 'swell');
+  soft(tl, h1.children[0], a.s - .1, 1.1); soft(tl, h1.children[1], a.s + .9, 1.1);
+  tl.fromTo(ph, { opacity: 0, x: 140, rotation: 10 }, { opacity: 1, x: 0, rotation: 6, duration: 1.8, ease: 'power3.out', immediateRender: false }, a.s + .3); sfx(a.s + .3, 'whoosh', .6);
+  lines.forEach((d, i) => { const t = b.s + OFF[i]; soft(tl, d, t - .05, .7, 16); if (i) { tl.to(shots[i - 1], { opacity: 0, duration: .45 }, t - .1); tl.to(shots[i], { opacity: 1, duration: .45 }, t - .1); sfx(t - .1, 'page'); } });
+  tl.to(lines, { opacity: 0, y: -12, duration: .6, stagger: .05 }, c.s - .7);
+  tl.to(h1, { opacity: .35, duration: 1.0 }, c.s - .4);
+  soft(tl, fin, c.s - .1, 1.0);
+  stamps.forEach((im, i) => { const t = c.s + 1.6 + i * .32; tl.fromTo(im, { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: .35, ease: 'power3.out', immediateRender: false }, t); sfx(t + .25, 'stamp'); });
+  tl.to(shots[3], { opacity: 0, duration: .5 }, c.s); tl.to(shots[0], { opacity: 1, duration: .5 }, c.s);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.045, duration: T.total, ease: 'none', immediateRender: false }, 0);   // 느린 카메라 밀기
+  tl.to(S, { opacity: 0, duration: .9 }, T.total - .9);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
