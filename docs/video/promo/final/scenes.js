@@ -2080,4 +2080,17 @@ function c35(tl, T, V) {
 }
 BUILDERS.c35a = (tl, T) => c35(tl, T, 'a'); BUILDERS.c35b = (tl, T) => c35(tl, T, 'b'); BUILDERS.c35c = (tl, T) => c35(tl, T, 'c');
 
+BUILDERS.c35f = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w35_01'), t0 = a.s;
+  const ct = churchTag(S), lg = brandTag(S, '성경말씀', 'L', 50); tl.to([ct, lg], { opacity: 1, duration: .8 }, .1);
+  const TXT = (html, top, css) => { const e = el('div', '', Object.assign({ position: 'absolute', left: '0', width: '1920px', top: top + 'px', textAlign: 'center', color: '#fff', opacity: 0 }, css), html); cam.appendChild(e); return e; };
+  const lp = pool(cam, 960, 500, 720); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.5 }, 0); sfx(0, 'swell', .8);
+  const halo = el('div', '', { position: 'absolute', left: '500px', top: '40px', width: '920px', height: '920px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(111,224,184,.26), rgba(111,224,184,0) 68%)', opacity: 0 }); cam.appendChild(halo); tl.fromTo(halo, { opacity: 0 }, { opacity: 1, duration: 1.2 }, .3);
+  const clv = cloverEl(cam, 960, 300, 330); bloomClover(tl, clv, .2, .25); [0, 1, 2, 3].forEach(i => sfx(.2 + i * .25, 'ding', .5 + i * .08));
+  const t1 = TXT('지금까지 시청해 주셔서', 520, { font: '700 64px ' + F, color: '#cfe3f5' }), t2 = TXT('감사합니다', 600, { font: '900 150px ' + F, textShadow: '0 0 36px rgba(255,255,255,.3)' }), t3 = TXT('잠실새내교회', 800, { font: '800 56px ' + F, color: '#6fe0b8', letterSpacing: '6px' });
+  soft(tl, t1, t0 + .05, .7, 14); soft(tl, t2, t0 + 1.2, .8, 18); sfx(t0 + 1.2, 'stamp', .8); soft(tl, t3, t0 + 2.6, .7, 12); sfx(t0 + 2.6, 'bell', .6);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.2 }, T.total - 1.2);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
