@@ -31,7 +31,6 @@ const CAMS = {
   n04_t: { img: 'T.png', cam: [{ id: 'm04_1', cx: 960, cy: 540, z: 1.1, d: 3 }] },
   n05_s3: { img: 'S3.png', cam: [{ id: 'm05_1', cx: 800, cy: 540, z: 1.25 }, { id: 'm05_2', cx: 1450, cy: 540, z: 1.2 }] },
   n06_s4: { img: 'S4.png', cam: [{ id: 'm06_1', cx: 960, cy: 140, z: 1.4 }, { id: 'm06_2', off: 0, cx: 285, cy: 510, z: 1.55 }, { id: 'm06_2', off: 1.6, cx: 735, cy: 510, z: 1.55 }, { id: 'm06_2', off: 3.2, cx: 1185, cy: 510, z: 1.55 }, { id: 'm06_2', off: 4.9, cx: 1635, cy: 510, z: 1.55 }, { id: 'm06_3', cx: 960, cy: 980, z: 1.5 }], rings: [{ id: 'm06_2', off: 0, end: -5.4, r: [80, 200, 410, 620] }, { id: 'm06_2', off: 1.6, end: -3.8, r: [530, 200, 410, 620] }, { id: 'm06_2', off: 3.2, end: -2.2, r: [980, 200, 410, 620] }, { id: 'm06_2', off: 4.9, end: 0, r: [1430, 200, 410, 620] }] },
-  n25_s10: { img: 'S10.png', cam: [{ id: 'm12_1', cx: 960, cy: 150, z: 1.3 }, { id: 'm12_2', off: 0, cx: 171, cy: 700, z: 1.6 }, { id: 'm12_2', off: 1.4, cx: 471, cy: 560, z: 1.6 }, { id: 'm12_3', cx: 771, cy: 700, z: 1.6 }, { id: 'm12_4', cx: 1071, cy: 560, z: 1.6 }, { id: 'm12_5', off: 0, cx: 1371, cy: 700, z: 1.6 }, { id: 'm12_5', off: 1.4, cx: 1725, cy: 470, z: 1.5 }] },
   n28_cta: { img: '23_S12_4.jpg', cam: [{ id: 'm13_6', cx: 960, cy: 540, z: 1.08, d: 2.4 }] }
 };
 
@@ -571,6 +570,44 @@ BUILDERS.n24_s9 = (tl, T) => {
   focusA(tl, S, { box: [820, 444, 1100, 724], w: 11, L: 46, g: 70, t: m1.e - .5, tOut: m2.s + 1.2 });
   const pill = el('div', '', { position: 'absolute', left: '620px', top: '936px', width: '680px', height: '104px', borderRadius: '52px', border: '6px solid #38bdf8', background: '#0f2f4d', color: '#fff', fontSize: '50px', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap', opacity: 0, zIndex: 5 }, '하루 5분 · <span style="color:' + PK + ';margin-left:12px">폰에 바로가기</span>');
   S.appendChild(pill); tl.fromTo(pill, { opacity: 0, y: 30, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: .8, ease: 'back.out(1.5)', immediateRender: false }, m3.s + .1);
+  ambient(S, tl, T);
+};
+
+// 30번 참여 5단계(시안 3 가로 카드 + 아이콘 시안 1): 다섯 카드를 화면 가득 균일하게 놓고, 말하는 걸음의 카드가 흰색으로 떠오르며 분홍 괄호 + 파랑 밑줄
+BUILDERS.n25_s10 = (tl, T) => {
+  const S = $('#stage'), PK = '#ff4fa3', L = id => LN(id);
+  S.style.background = 'radial-gradient(ellipse at 50% 45%, #16406b, #0a1e36 75%)';
+  S.appendChild(el('div', '', { position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,.04) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.04) 2px,transparent 2px)', backgroundSize: '96px 96px' }));
+  const title = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '96px', textAlign: 'center', fontSize: '104px', fontWeight: 900, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, '시작은 <span style="color:#34d399">이렇게</span> 쉬워요');
+  S.appendChild(title); tl.fromTo(title, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out', immediateRender: false }, L('m12_1').s);
+  const ICON = [
+    '<circle cx="24" cy="19" r="8"/><path d="M9 42c1-9 7-13 15-13s14 4 15 13"/><path d="M38 9v10M33 14h10"/>',
+    '<rect x="14" y="5" width="20" height="38" rx="5"/><path d="M24 15v13M18 23l6 6 6-6"/><path d="M22 37h4"/>',
+    '<path d="M24 4v8M20 8h8"/><path d="M8 24l16-12 16 12"/><path d="M12 22v20h24V22"/><path d="M21 42V32h6v10"/>',
+    '<path d="M14 6v38"/><path d="M14 8h22l-5 8 5 8H14"/>',
+    '<circle cx="17" cy="17" r="7"/><circle cx="33" cy="19" r="6"/><path d="M4 42c1-8 6-12 13-12s12 4 13 12"/><path d="M30 31c6-1 12 2 14 11"/>'];
+  const NAMES = ['회원가입', '폰에 바로가기 설치', '내가 속한<br>부서에 참여', '오늘 첫<br>미션 시작', '가족과<br>가족팀 만들기'];
+  const W = 300, GAP = 60, X0 = (1920 - (5 * W + 4 * GAP)) / 2, TOP = 352, H = 400, cards = [];
+  NAMES.forEach((nm, i) => {
+    const x = X0 + i * (W + GAP);
+    const box = el('div', '', { position: 'absolute', left: x + 'px', top: TOP + 'px', width: W + 'px', height: H + 'px', borderRadius: '36px', background: 'rgba(255,255,255,.1)', border: '4px solid rgba(255,255,255,.3)', boxSizing: 'border-box', opacity: 0, zIndex: 3 });
+    const pill = el('div', '', { position: 'absolute', left: '26px', top: '24px', padding: '4px 22px', borderRadius: '26px', background: 'rgba(255,255,255,.18)', color: '#fff', fontWeight: 900, fontSize: '30px' }, '0' + (i + 1));
+    const tile = el('div', '', { position: 'absolute', left: ((W - 150) / 2) + 'px', top: '92px', width: '150px', height: '150px', borderRadius: '42px', background: 'linear-gradient(135deg,#38bdf8,#34d399)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 14px 28px rgba(0,0,0,.28)' }, '<svg width="92" height="92" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">' + ICON[i] + '</svg>');
+    const lab = el('div', '', { position: 'absolute', left: 0, top: '272px', width: W + 'px', textAlign: 'center', color: '#fff', fontWeight: 900, fontSize: '36px', lineHeight: 1.3 }, nm + (i == 1 ? '<div style="font-size:24px;font-weight:700;opacity:.85;margin-top:4px">(크롬 · 사파리)</div>' : ''));
+    [pill, tile, lab].forEach(e => box.appendChild(e)); S.appendChild(box); cards.push({ box, pill, lab, x });
+    tl.fromTo(box, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out', immediateRender: false }, L('m12_1').e - .3 + i * .15);
+  });
+  // 걸음마다: [시작 시각, 끝 시각]
+  const t = [L('m12_2').s + .1, L('m12_2').s + 1.5, L('m12_3').s + .1, L('m12_4').s + .1, L('m12_5').s + .1];
+  t.forEach((t0, i) => {
+    const c = cards[i], tEnd = i < 4 ? t[i + 1] : T.total - .6;
+    tl.to(c.box, { backgroundColor: '#ffffff', borderColor: PK, y: -28, duration: .6, ease: 'power2.out' }, t0);
+    tl.to(c.pill, { backgroundColor: PK, duration: .6 }, t0); tl.to(c.lab, { color: '#0e3a5e', duration: .6 }, t0);
+    if (i < 4) { tl.to(c.box, { backgroundColor: 'rgba(255,255,255,.1)', borderColor: 'rgba(255,255,255,.3)', y: 0, duration: .6 }, tEnd + .1); tl.to(c.pill, { backgroundColor: 'rgba(255,255,255,.18)', duration: .6 }, tEnd + .1); tl.to(c.lab, { color: '#ffffff', duration: .6 }, tEnd + .1); }
+    focusA(tl, S, { box: [c.x - 24, TOP - 76, c.x + W + 24, TOP + H + 28], w: 12, L: 46, g: 70, dur: .9, fade: .5, t: t0, tOut: i < 4 ? tEnd - .1 : T.total - .9 });
+  });
+  const bt = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '900px', textAlign: 'center', fontSize: '52px', fontWeight: 900, color: PK, opacity: 0 }, '다섯 걸음이면, 오늘부터 도전');
+  S.appendChild(bt); tl.fromTo(bt, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, L('m12_5').s + 1.2);
   ambient(S, tl, T);
 };
 
