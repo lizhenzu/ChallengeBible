@@ -686,6 +686,7 @@ BUILDERS.n26_end = (tl, T) => {
     [cardF, cardP].forEach(c => { c.style.background = 'rgba(10,28,58,.88)'; c.style.borderColor = '#34d399'; });
     if (V31 === 'A') beam.style.filter = 'hue-rotate(-125deg) saturate(.75) brightness(.95)';
     if (V31 !== 'A') { beam.style.display = 'none'; const pl2 = pool(cam, 960, 420, 760); tl.fromTo(pl2, { opacity: 0 }, { opacity: 1, duration: 2.4 }, 0); spark.style.filter = 'hue-rotate(-125deg) saturate(.6)'; }
+    if (V31 === 'D') { const bl = brandTag(S, '성경말씀', 'L', 50); tl.to(bl, { opacity: 1, duration: .8 }, .3); church.remove(); const ch2 = el('img', '', { position: 'absolute', right: '64px', bottom: '92px', width: '210px', height: '81px', zIndex: 80, opacity: 0 }); ch2.src = (window.POSTER_DIR || 'stills/poster/') + 'church.png'; S.appendChild(ch2); tl.to(ch2, { opacity: 1, duration: 1.0 }, .8); }
     if (V31 === 'C') { church.style.left = '64px'; church.style.top = '84px'; title.style.fontSize = '112px'; title.style.top = '96px'; }
   }  const to = (e, o, t, d) => tl.to(e, Object.assign({ duration: d || .8, ease: 'power2.out' }, o), t);
   to(bg, { opacity: 1 }, 0, 1.2); to(grid, { opacity: .5 }, .4, 1.2); to(stars, { opacity: 1 }, .3, 1.5); to(moon, { opacity: 1 }, .8, 2.0);
