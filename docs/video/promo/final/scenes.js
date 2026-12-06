@@ -1797,4 +1797,27 @@ BUILDERS.c04_secret = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
+BUILDERS.c05_empathy = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w05_01'), b = LN('w05_02');
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 520, 620); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.5 }, 0);
+  const circ = (img, cx, cy, r, bd) => el('div', '', { position: 'absolute', left: (cx - r) + 'px', top: (cy - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', overflow: 'hidden', border: (bd || 6) + 'px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 18px 40px rgba(0,0,0,.45)', opacity: 0 }, '<img src="assets/' + img + '.png" style="width:100%;height:100%;display:block">');
+  const H = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '200px', textAlign: 'center', font: '800 130px ' + F, color: '#ffd25a', textShadow: '0 0 30px rgba(255,210,80,.45)', opacity: 0 }, '작심삼일'); cam.appendChild(H);
+  soft(tl, H, a.s + .15, .7, 16); sfx(a.s + .2, 'stamp', .8);
+  // 세 번쯤: 3일 칩 3줄
+  const chips = [];
+  for (let k = 0; k < 3; k++) { const row = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: (420 + k * 130) + 'px', textAlign: 'center', opacity: 0 }); let h = ''; for (let d = 0; d < 3; d++) h += '<span style="display:inline-block;width:150px;height:92px;line-height:92px;margin:0 14px;border-radius:20px;background:rgba(255,210,90,.16);border:3px solid #ffd25a;color:#fff;font:800 46px ' + F + '">' + (d + 1) + '일 ✓</span>'; h += '<span style="display:inline-block;width:150px;height:92px;line-height:92px;margin:0 14px;border-radius:20px;border:3px dashed #6b7a8c;color:#6b7a8c;font:800 46px ' + F + '">멈춤</span>'; row.innerHTML = h; cam.appendChild(row); chips.push(row);
+    tl.fromTo(row, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .45, immediateRender: false }, a.s + 1.45 + k * .5); sfx(a.s + 1.45 + k * .5, 'tick', .7); }
+  tl.to([H, ...chips], { opacity: 0, duration: .5 }, b.s - .2);
+  // 둘째 문장
+  const me = circ('나', 960, 470, 150); cam.appendChild(me);
+  tl.fromTo(me, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.6)', immediateRender: false }, b.s + .1);
+  const T1 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '700px', textAlign: 'center', font: '800 84px ' + F, color: '#fff', opacity: 0 }, '괜찮아요.'); cam.appendChild(T1); soft(tl, T1, b.s + .2, .6, 12);
+  const ring = [['엄마', 560, 470], ['아빠', 1360, 470], ['친구', 360, 560], ['할머니', 1560, 560], ['유년부', 700, 600], ['청년', 1220, 600]], fs = [];
+  ring.forEach(([n, x, y], i) => { const f = circ(n, x, y, 90, 5); cam.appendChild(f); fs.push(f); tl.fromTo(f, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(1.8)', immediateRender: false }, b.s + 1.4 + i * .15); });
+  const T2 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '850px', textAlign: 'center', font: '800 72px ' + F, color: '#fff', opacity: 0 }, '우리 <span style="color:#ff4fa3">모두</span> 그랬어요'); cam.appendChild(T2); soft(tl, T2, b.s + 1.5, .6, 12);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
