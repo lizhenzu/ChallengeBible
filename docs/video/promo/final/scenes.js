@@ -675,7 +675,19 @@ BUILDERS.n26_end = (tl, T) => {
   const kids = lay('kids', 0, 0, 1920, 1080, {}, kidsW), tag = lay('tag', 0, 0, 1920, 1080, {}, tagW), church = lay('church', 30, 24, 150, 58);
   const title = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '70px', textAlign: 'center', fontWeight: 900, fontSize: '130px', lineHeight: 1.1, color: '#fbfbf8', whiteSpace: 'nowrap', opacity: 0, zIndex: 8 }, '도전<span style="color:#22c55e">!</span><span style="color:#5b9bff">!</span><span style="color:#ff6fae">!</span> <span style="color:#3df2a6">성경말씀</span> 플랫폼');
   cam.appendChild(title);
-  const to = (e, o, t, d) => tl.to(e, Object.assign({ duration: d || .8, ease: 'power2.out' }, o), t);
+
+  // 2차 표준 시안(?v=A/B/C): 12번 남색 배경 · 위아래 검은 띠 · 내용 90% 축소. 값이 없으면 1차 그대로
+  const V31 = new URLSearchParams(location.search).get('v');
+  if (V31) {
+    S.style.background = 'radial-gradient(ellipse at 50% 38%, #12284d 0%, #071226 60%, #030812 100%)';
+    bg.style.display = 'none'; grid.style.display = 'none';
+    gsap.set(cam, { scale: .9, transformOrigin: '960px 540px' });
+    ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
+    [cardF, cardP].forEach(c => { c.style.background = 'rgba(10,28,58,.88)'; c.style.borderColor = '#34d399'; });
+    if (V31 === 'A') beam.style.filter = 'hue-rotate(-125deg) saturate(.75) brightness(.95)';
+    if (V31 !== 'A') { beam.style.display = 'none'; const pl2 = pool(cam, 960, 420, 760); tl.fromTo(pl2, { opacity: 0 }, { opacity: 1, duration: 2.4 }, 0); spark.style.filter = 'hue-rotate(-125deg) saturate(.6)'; }
+    if (V31 === 'C') { church.style.left = '64px'; church.style.top = '84px'; title.style.fontSize = '112px'; title.style.top = '96px'; }
+  }  const to = (e, o, t, d) => tl.to(e, Object.assign({ duration: d || .8, ease: 'power2.out' }, o), t);
   to(bg, { opacity: 1 }, 0, 1.2); to(grid, { opacity: .5 }, .4, 1.2); to(stars, { opacity: 1 }, .3, 1.5); to(moon, { opacity: 1 }, .8, 2.0);
   tl.fromTo(meteor, { x: -240, y: 80, opacity: 0 }, { x: 260, y: -20, opacity: .9, duration: 2.2, ease: 'power1.out' }, .3); tl.to(meteor, { opacity: 0, duration: .8 }, 2.2);
   tl.fromTo(meteor, { x: 300, y: 120, opacity: 0 }, { x: -200, y: 60, opacity: .8, duration: 2.0, ease: 'power1.out', immediateRender: false }, m3.s); tl.to(meteor, { opacity: 0, duration: .8 }, m3.s + 1.6);
