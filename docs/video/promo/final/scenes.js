@@ -31,7 +31,6 @@ const CAMS = {
   n04_t: { img: 'T.png', cam: [{ id: 'm04_1', cx: 960, cy: 540, z: 1.1, d: 3 }] },
   n05_s3: { img: 'S3.png', cam: [{ id: 'm05_1', cx: 800, cy: 540, z: 1.25 }, { id: 'm05_2', cx: 1450, cy: 540, z: 1.2 }] },
   n06_s4: { img: 'S4.png', cam: [{ id: 'm06_1', cx: 960, cy: 140, z: 1.4 }, { id: 'm06_2', off: 0, cx: 285, cy: 510, z: 1.55 }, { id: 'm06_2', off: 1.6, cx: 735, cy: 510, z: 1.55 }, { id: 'm06_2', off: 3.2, cx: 1185, cy: 510, z: 1.55 }, { id: 'm06_2', off: 4.9, cx: 1635, cy: 510, z: 1.55 }, { id: 'm06_3', cx: 960, cy: 980, z: 1.5 }], rings: [{ id: 'm06_2', off: 0, end: -5.4, r: [80, 200, 410, 620] }, { id: 'm06_2', off: 1.6, end: -3.8, r: [530, 200, 410, 620] }, { id: 'm06_2', off: 3.2, end: -2.2, r: [980, 200, 410, 620] }, { id: 'm06_2', off: 4.9, end: 0, r: [1430, 200, 410, 620] }] },
-  n21_reply: { img: 'G.png', z0: 1.0, cam: [{ id: 'r01', cx: 1300, cy: 380, z: 1.2 }, { id: 'r02', cx: 480, cy: 960, z: 1.2 }] },
   n22_ripple: { img: 'S11.png', cam: [{ id: 'p01', off: 0, cx: 450, cy: 330, z: 1.4 }, { id: 'p01', off: 1.3, cx: 940, cy: 580, z: 1.5 }, { id: 'p02', off: 0, cx: 1275, cy: 600, z: 1.5 }, { id: 'p02', off: 1.8, cx: 1491, cy: 420, z: 1.5 }, { id: 'p02', off: 3.4, cx: 1719, cy: 640, z: 1.5 }, { id: 'p02', off: 5.0, cx: 1250, cy: 600, z: 1.05, d: 1.4 }] },
   n23_gen: { img: 'S12g.png', cam: [{ id: 'q01', off: 0, cx: 960, cy: 560, z: 1.2 }, { id: 'q01', off: 1.3, cx: 400, cy: 800, z: 1.45 }, { id: 'q01', off: 2.6, cx: 960, cy: 420, z: 1.35 }, { id: 'q02', off: 0, cx: 1500, cy: 760, z: 1.4 }, { id: 'q02', off: 2.0, cx: 960, cy: 640, z: 1.1, d: 1.4 }] },
   n24_s9: { img: 'S9.png', cam: [{ id: 'm11_1', off: 0, cx: 960, cy: 170, z: 1.4 }, { id: 'm11_1', off: 1.6, cx: 960, cy: 600, z: 1.3 }, { id: 'm11_2', off: 0, cx: 620, cy: 520, z: 1.5 }, { id: 'm11_2', off: 1.6, cx: 1320, cy: 520, z: 1.5 }, { id: 'm11_2', off: 3.1, cx: 1190, cy: 830, z: 1.5 }, { id: 'm11_3', cx: 960, cy: 995, z: 1.5 }], rings: [{ id: 'm11_3', r: [640, 950, 650, 100] }] },
@@ -454,6 +453,26 @@ BUILDERS.n19_arrive = (tl, T) => {
   [t1, t2, t3].forEach((e, i) => tl.fromTo(e, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, .7 + i * .35));
   tl.fromTo(t4, { opacity: 0, y: 24, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: .9, ease: 'back.out(1.6)', immediateRender: false }, f3.s + .1);
   focusA(tl, S, { box: [1282, 226, 1768, 516], w: 13, g: 80, t: f1.s + .1, tOut: f2.e - .3 });
+  ambient(S, tl, T);
+};
+
+// 26번 답장 응원: 왼쪽 제목 카드(시안 2) + 폰 오른쪽. 받은 응원 카드 → 「답장 응원」 버튼 순서로 짚고, 둘째 문장에서 분홍 「주고받을수록 커져요」가 뜬다
+BUILDERS.n21_reply = (tl, T) => {
+  const S = $('#stage'), Y = '#ff4fa3', r1 = LN('r01'), r2 = LN('r02');
+  const img = el('img', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); img.src = 'stills/G_B.png'; S.appendChild(img);
+  const card = el('div', '', { position: 'absolute', left: '96px', top: '228px', width: '824px', height: '624px', borderRadius: '44px', background: 'rgba(11,42,34,.93)', border: '4px solid rgba(62,231,168,.35)', opacity: 0, zIndex: 8 });
+  const bar = el('div', '', { position: 'absolute', left: '36px', top: '40px', width: '16px', height: '544px', borderRadius: '8px', background: Y, transformOrigin: '50% 0' });
+  const t1 = el('div', '', { position: 'absolute', left: '84px', top: '34px', fontSize: '44px', fontWeight: 900, color: '#ffd0e6', whiteSpace: 'nowrap' }, '소통 · 응원');
+  const t2 = el('div', '', { position: 'absolute', left: '84px', top: '102px', fontSize: '120px', fontWeight: 900, color: '#3ee7a8', whiteSpace: 'nowrap', textShadow: '0 6px 20px rgba(0,0,0,.6)' }, '답장 응원');
+  const t3 = el('div', '', { position: 'absolute', left: '84px', top: '270px', fontSize: '56px', fontWeight: 900, color: '#fff', lineHeight: 1.35, whiteSpace: 'nowrap' }, '받은 응원에<br>바로 돌려줄 수 있어요');
+  const t4 = el('div', '', { position: 'absolute', left: '84px', top: '460px', fontSize: '56px', fontWeight: 900, color: '#ff7fbc', whiteSpace: 'nowrap', opacity: 0 }, '주고받을수록 커져요');
+  [bar, t1, t2, t3, t4].forEach(e => card.appendChild(e)); S.appendChild(card);
+  tl.fromTo(card, { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 1.0, ease: 'power3.out', immediateRender: false }, .3);
+  tl.fromTo(bar, { scaleY: 0 }, { scaleY: 1, duration: .9, ease: 'power2.out', immediateRender: false }, .6);
+  [t1, t2, t3].forEach((e, i) => tl.fromTo(e, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, .7 + i * .35));
+  tl.fromTo(t4, { opacity: 0, y: 24, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: .9, ease: 'back.out(1.6)', immediateRender: false }, r2.s + .1);
+  focusA(tl, S, { box: [1290, 222, 1768, 424], w: 13, g: 80, t: r1.s + .1, tOut: r1.s + 1.9 });
+  focusA(tl, S, { box: [1252, 424, 1444, 514], w: 11, L: 34, g: 60, t: r1.s + 2.1, tOut: r2.s + .4 });
   ambient(S, tl, T);
 };
 
