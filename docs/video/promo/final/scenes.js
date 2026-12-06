@@ -349,7 +349,7 @@ BUILDERS.n13_family = (tl, T) => {
   ambient(S, tl, T);
 };
 
-// 19번 친구팀: 왼쪽 제목 카드(시안 1) + 폰 오른쪽. 친구 둘 카드를 스포트라이트로 짚고, 둘째 문장에서 「같은 부서 안에서만 가능」이 분홍으로 뜬다
+// 19번 친구팀: 왼쪽 제목 카드(시안 1) + 폰 오른쪽. 친구 둘 카드를 코너 괄호 + 밑줄로 짚고, 둘째 문장에서 「같은 부서 안에서만 가능」이 분홍으로 뜬다
 BUILDERS.n14_friend = (tl, T) => {
   const S = $('#stage'), Y = '#ff4fa3', s3 = LN('s03'), s4 = LN('s04');
   const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); S.appendChild(cam);
@@ -365,16 +365,12 @@ BUILDERS.n14_friend = (tl, T) => {
   tl.fromTo(bar, { scaleY: 0 }, { scaleY: 1, duration: .9, ease: 'power2.out', immediateRender: false }, .6);
   [t1, t2, t3].forEach((e, i) => tl.fromTo(e, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, .7 + i * .35));
   tl.fromTo(t4, { opacity: 0, y: 24, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: .9, ease: 'back.out(1.6)', immediateRender: false }, s4.s + 1.2);
-  // 스포트라이트: 폰 위 친구 둘 카드(첫 문장)
-  const hl = el('div', '', { position: 'absolute', left: '1285px', top: '270px', width: '480px', height: '250px', border: '5px solid ' + Y, borderRadius: '34px', boxShadow: '0 0 0 4000px rgba(2,12,9,.58)', opacity: 0, zIndex: 12 }); S.appendChild(hl);
-  const t = s3.s + .9;
-  tl.fromTo(hl, { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: 1.3, ease: 'sine.inOut', immediateRender: false }, t);
-  tl.fromTo(hl, { scale: .9 }, { scale: 1, duration: .9, ease: 'back.out(2.2)', immediateRender: false }, t);
-  tl.to(hl, { opacity: 0, duration: 1.3, ease: 'sine.inOut' }, s3.e - .3);
+  // 집중 표시(강화 A): 폰 위 친구 둘 카드
+  focusA(tl, S, { box: [1275, 266, 1770, 524], t: s3.s + .4, tOut: s4.e - .5 });
   ambient(S, tl, T);
 };
 
-// 20번 쪽지: 왼쪽 제목 카드(시안 3) + 폰 오른쪽. 첫 문장에서 폰 위 쪽지 카드를 스포트라이트로 짚고, 둘째 문장에서 「대화가 말풍선으로 쌓여요」가 분홍으로 뜬다
+// 20번 쪽지: 왼쪽 제목 카드(시안 3) + 폰 오른쪽. 첫 문장에서 폰 위 쪽지 카드를 코너 괄호 + 밑줄로 짚고, 둘째 문장에서 「대화가 말풍선으로 쌓여요」가 분홍으로 뜬다
 BUILDERS.n15_note = (tl, T) => {
   const S = $('#stage'), Y = '#ff4fa3', s5 = LN('s05'), s6 = LN('s06');
   const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); S.appendChild(cam);
@@ -390,12 +386,8 @@ BUILDERS.n15_note = (tl, T) => {
   tl.fromTo(bar, { scaleY: 0 }, { scaleY: 1, duration: .9, ease: 'power2.out', immediateRender: false }, .6);
   [t1, t2, t3].forEach((e, i) => tl.fromTo(e, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, .7 + i * .35));
   tl.fromTo(t4, { opacity: 0, y: 24, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: .9, ease: 'back.out(1.6)', immediateRender: false }, s6.s + 4.4);
-  // 스포트라이트: 폰 위 쪽지 카드(첫 문장)
-  const hl = el('div', '', { position: 'absolute', left: '1288px', top: '284px', width: '444px', height: '222px', border: '5px solid ' + Y, borderRadius: '34px', boxShadow: '0 0 0 4000px rgba(2,12,9,.58)', opacity: 0, zIndex: 12 }); S.appendChild(hl);
-  const t = s5.s + .8;
-  tl.fromTo(hl, { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: 1.3, ease: 'sine.inOut', immediateRender: false }, t);
-  tl.fromTo(hl, { scale: .9 }, { scale: 1, duration: .9, ease: 'back.out(2.2)', immediateRender: false }, t);
-  tl.to(hl, { opacity: 0, duration: 1.3, ease: 'sine.inOut' }, s5.e - .2);
+  // 집중 표시(강화 A): 폰 위 쪽지 카드
+  focusA(tl, S, { box: [1280, 276, 1740, 514], t: s5.s + .4, tOut: s6.e - .5 });
   ambient(S, tl, T);
 };
 
