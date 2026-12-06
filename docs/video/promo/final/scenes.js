@@ -875,6 +875,7 @@ BUILDERS.c2_find = (tl, T) => {
 BUILDERS.c12_mission = (tl, T) => {
   const QV = new URLSearchParams(location.search).get('q') || 'b', S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif';
   const l1 = L('w12_01'), l2 = L('w12_02'), l3 = L('w12_03'), l10 = L('w12_10'), l11 = L('w12_11');
+  const blogo = brandTag(S, '성경말씀', 'L', 50); tl.to(blogo, { opacity: 1, duration: .8 }, l1.s - .2);
   const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.4, ease: 'sine.inOut' }, 0); sfx(0, 'swell');
   // ---- 도입: 제목 → 미션 도착 → 네 가지 ----
   const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '360px', textAlign: 'center', font: '800 120px ' + F, color: '#fff', letterSpacing: '-2px', lineHeight: 1.25 }, '<div style="font:700 46px ' + F + ';color:' + CB.pk + ';letter-spacing:6px;margin-bottom:18px">첫 번째 도전</div><div>성경미션</div>'); cam.appendChild(t1);
@@ -902,6 +903,8 @@ BUILDERS.c12_mission = (tl, T) => {
   let curT = null, curShot = 'app_word_v2';
   ST.forEach(([id, no, name, shot, box, txt], i) => {
     const l = L(id), next = ST[i + 1], endT = next ? L(next[0]).s - .35 : l10.s - .5;
+    if (!next || next[1] !== no) { } 
+    { const fst = ST.findIndex(r => r[1] === no) === i; if (fst) { const it = indexTag(S, '성경미션', no, name); tl.to(it, { opacity: 1, duration: .5 }, l.s - .3); const nx = ST.slice(i).find(r => r[1] !== no); tl.to(it, { opacity: 0, duration: .4 }, nx ? L(nx[0]).s - .85 : l10.s - .5); } }
     if (!curT || curT.dataset.n !== no) {
       const ttl = el('div', '', { position: 'absolute', left: '120px', top: '380px', width: '560px', textAlign: 'right', opacity: 0 }, '<div style="font:700 44px ' + F + ';color:' + CB.pk + ';letter-spacing:4px">' + no + '</div><div style="font:800 140px ' + F + ';color:#fff">' + name + '</div>'); ttl.dataset.n = no; cam.appendChild(ttl);
       if (curT) tl.to(curT, { opacity: 0, y: -20, duration: .45 }, l.s - .85);
@@ -913,7 +916,7 @@ BUILDERS.c12_mission = (tl, T) => {
     if (shot !== curShot) { swapShot(tl, SH[curShot], SH[shot], l.s - .35); sfx(l.s - .35, 'page'); curShot = shot; }
     const d = el('div', '', { position: 'absolute', left: '1240px', top: '430px', width: '620px', font: '600 50px ' + F, color: CB.sub, lineHeight: 1.45, opacity: 0 }, txt); cam.appendChild(d);
     soft(tl, d, l.s + .1, .8, 16); tl.to(d, { opacity: 0, duration: .45 }, endT);
-    focusA(tl, cam, { box: BX.apply(null, box), t: l.s + .1, tOut: l.e - .5, w: 8, L: 34, g: 60, fade: .6, cap: 'butt' });
+    focusA(tl, cam, { box: BX.apply(null, box), t: l.s + .1, tOut: l.e - .5, w: 8, L: 34, g: 60, fade: .6, cap: 'butt', hr: .5, ul: 4, ulw: 6 });
   });
   // ---- 마무리: 도장 · 점수 · 성장 단계 → 믿음이 자랍니다 ----
   tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l10.s - .5);
