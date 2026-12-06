@@ -31,7 +31,6 @@ const CAMS = {
   n04_t: { img: 'T.png', cam: [{ id: 'm04_1', cx: 960, cy: 540, z: 1.1, d: 3 }] },
   n05_s3: { img: 'S3.png', cam: [{ id: 'm05_1', cx: 800, cy: 540, z: 1.25 }, { id: 'm05_2', cx: 1450, cy: 540, z: 1.2 }] },
   n06_s4: { img: 'S4.png', cam: [{ id: 'm06_1', cx: 960, cy: 140, z: 1.4 }, { id: 'm06_2', off: 0, cx: 285, cy: 510, z: 1.55 }, { id: 'm06_2', off: 1.6, cx: 735, cy: 510, z: 1.55 }, { id: 'm06_2', off: 3.2, cx: 1185, cy: 510, z: 1.55 }, { id: 'm06_2', off: 4.9, cx: 1635, cy: 510, z: 1.55 }, { id: 'm06_3', cx: 960, cy: 980, z: 1.5 }], rings: [{ id: 'm06_2', off: 0, end: -5.4, r: [80, 200, 410, 620] }, { id: 'm06_2', off: 1.6, end: -3.8, r: [530, 200, 410, 620] }, { id: 'm06_2', off: 3.2, end: -2.2, r: [980, 200, 410, 620] }, { id: 'm06_2', off: 4.9, end: 0, r: [1430, 200, 410, 620] }] },
-  n17_send: { img: 'X_응원보내기.png', z0: 1.0, cam: [{ id: 'y01', cx: 1040, cy: 340, z: 1.3 }, { id: 'y02', cx: 330, cy: 950, z: 1.45 }], rings: [{ id: 'y01', r: [830, 230, 420, 190] }] },
   n19_arrive: { img: 'F_응원도착_1대1대화.png', z0: 1.0, cam: [{ id: 'f01', cx: 1440, cy: 290, z: 1.35 }, { id: 'f02', cx: 560, cy: 370, z: 1.3 }, { id: 'f03', cx: 900, cy: 650, z: 1.05 }], rings: [{ id: 'f02', r: [330, 190, 460, 320] }] },
   n21_reply: { img: 'G.png', z0: 1.0, cam: [{ id: 'r01', cx: 1300, cy: 380, z: 1.2 }, { id: 'r02', cx: 480, cy: 960, z: 1.2 }] },
   n22_ripple: { img: 'S11.png', cam: [{ id: 'p01', off: 0, cx: 450, cy: 330, z: 1.4 }, { id: 'p01', off: 1.3, cx: 940, cy: 580, z: 1.5 }, { id: 'p02', off: 0, cx: 1275, cy: 600, z: 1.5 }, { id: 'p02', off: 1.8, cx: 1491, cy: 420, z: 1.5 }, { id: 'p02', off: 3.4, cx: 1719, cy: 640, z: 1.5 }, { id: 'p02', off: 5.0, cx: 1250, cy: 600, z: 1.05, d: 1.4 }] },
@@ -408,6 +407,26 @@ BUILDERS.n16_cheer = (tl, T) => {
   // 말풍선 세 개: 「오늘도 한 장…」 → 「멈춰도 괜찮아요…」 → 「당신이 자랑스럽습니다」
   const B = [[1236, 244, 1724, 396], [1236, 468, 1724, 620], [1236, 692, 1724, 844]], TT = [.1, 2.5, 4.9];
   B.forEach((b, i) => focusA(tl, S, { box: b, w: 13, g: 80, t: x2.s + TT[i], tOut: i < 2 ? x2.s + TT[i + 1] - .2 : x2.e - .1 }));
+  ambient(S, tl, T);
+};
+
+// 22번 보내는 마음: 왼쪽 제목 카드(시안 2) + 폰 오른쪽. 첫 문장에서 응원 문구 카드, 둘째 문장에서 보내기 버튼을 짚는다(분홍 괄호 + 파랑 밑줄)
+BUILDERS.n17_send = (tl, T) => {
+  const S = $('#stage'), Y = '#ff4fa3', y1 = LN('y01'), y2 = LN('y02');
+  const img = el('img', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); img.src = 'stills/X_응원보내기_B.png'; S.appendChild(img);
+  const card = el('div', '', { position: 'absolute', left: '96px', top: '228px', width: '824px', height: '624px', borderRadius: '44px', background: 'rgba(11,42,34,.93)', border: '4px solid rgba(62,231,168,.35)', opacity: 0, zIndex: 8 });
+  const bar = el('div', '', { position: 'absolute', left: '36px', top: '40px', width: '16px', height: '544px', borderRadius: '8px', background: Y, transformOrigin: '50% 0' });
+  const t1 = el('div', '', { position: 'absolute', left: '84px', top: '34px', fontSize: '44px', fontWeight: 900, color: '#ffd0e6', whiteSpace: 'nowrap' }, '소통 · 응원');
+  const t2 = el('div', '', { position: 'absolute', left: '84px', top: '102px', fontSize: '120px', fontWeight: 900, color: '#3ee7a8', whiteSpace: 'nowrap', textShadow: '0 6px 20px rgba(0,0,0,.6)' }, '응원 보내기');
+  const t3 = el('div', '', { position: 'absolute', left: '84px', top: '270px', fontSize: '56px', fontWeight: 900, color: '#fff', lineHeight: 1.35, whiteSpace: 'nowrap' }, '한 줄이면 돼요<br>보내는 마음이 시작이에요');
+  const t4 = el('div', '', { position: 'absolute', left: '84px', top: '460px', fontSize: '56px', fontWeight: 900, color: '#ff7fbc', whiteSpace: 'nowrap', opacity: 0 }, '보내는 쪽도 용기가 필요해요');
+  [bar, t1, t2, t3, t4].forEach(e => card.appendChild(e)); S.appendChild(card);
+  tl.fromTo(card, { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 1.0, ease: 'power3.out', immediateRender: false }, .3);
+  tl.fromTo(bar, { scaleY: 0 }, { scaleY: 1, duration: .9, ease: 'power2.out', immediateRender: false }, .6);
+  [t1, t2, t3].forEach((e, i) => tl.fromTo(e, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, .7 + i * .35));
+  tl.fromTo(t4, { opacity: 0, y: 24, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: .9, ease: 'back.out(1.6)', immediateRender: false }, y1.s + 1.2);
+  focusA(tl, S, { box: [1290, 250, 1712, 424], w: 13, g: 80, t: y1.s + .1, tOut: y2.s + 1.9 });
+  focusA(tl, S, { box: [1186, 424, 1512, 540], w: 13, g: 80, t: y2.s + 2.4, tOut: y2.e - .3 });
   ambient(S, tl, T);
 };
 
