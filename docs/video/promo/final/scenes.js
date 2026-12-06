@@ -31,7 +31,6 @@ const CAMS = {
   n04_t: { img: 'T.png', cam: [{ id: 'm04_1', cx: 960, cy: 540, z: 1.1, d: 3 }] },
   n05_s3: { img: 'S3.png', cam: [{ id: 'm05_1', cx: 800, cy: 540, z: 1.25 }, { id: 'm05_2', cx: 1450, cy: 540, z: 1.2 }] },
   n06_s4: { img: 'S4.png', cam: [{ id: 'm06_1', cx: 960, cy: 140, z: 1.4 }, { id: 'm06_2', off: 0, cx: 285, cy: 510, z: 1.55 }, { id: 'm06_2', off: 1.6, cx: 735, cy: 510, z: 1.55 }, { id: 'm06_2', off: 3.2, cx: 1185, cy: 510, z: 1.55 }, { id: 'm06_2', off: 4.9, cx: 1635, cy: 510, z: 1.55 }, { id: 'm06_3', cx: 960, cy: 980, z: 1.5 }], rings: [{ id: 'm06_2', off: 0, end: -5.4, r: [80, 200, 410, 620] }, { id: 'm06_2', off: 1.6, end: -3.8, r: [530, 200, 410, 620] }, { id: 'm06_2', off: 3.2, end: -2.2, r: [980, 200, 410, 620] }, { id: 'm06_2', off: 4.9, end: 0, r: [1430, 200, 410, 620] }] },
-  n16_cheer: { img: 'S13.png', cam: [{ id: 'x01', cx: 410, cy: 330, z: 1.5 }, { id: 'x02', off: 0, cx: 1425, cy: 330, z: 1.5 }, { id: 'x02', off: 2.4, cx: 1425, cy: 560, z: 1.5 }, { id: 'x02', off: 4.8, cx: 1425, cy: 780, z: 1.5 }, { id: 'x03', cx: 480, cy: 720, z: 1.5 }] },
   n17_send: { img: 'X_응원보내기.png', z0: 1.0, cam: [{ id: 'y01', cx: 1040, cy: 340, z: 1.3 }, { id: 'y02', cx: 330, cy: 950, z: 1.45 }], rings: [{ id: 'y01', r: [830, 230, 420, 190] }] },
   n19_arrive: { img: 'F_응원도착_1대1대화.png', z0: 1.0, cam: [{ id: 'f01', cx: 1440, cy: 290, z: 1.35 }, { id: 'f02', cx: 560, cy: 370, z: 1.3 }, { id: 'f03', cx: 900, cy: 650, z: 1.05 }], rings: [{ id: 'f02', r: [330, 190, 460, 320] }] },
   n21_reply: { img: 'G.png', z0: 1.0, cam: [{ id: 'r01', cx: 1300, cy: 380, z: 1.2 }, { id: 'r02', cx: 480, cy: 960, z: 1.2 }] },
@@ -390,6 +389,25 @@ BUILDERS.n15_note = (tl, T) => {
   tl.fromTo(t4, { opacity: 0, y: 24, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: .9, ease: 'back.out(1.6)', immediateRender: false }, s6.s + 4.4);
   // 집중 표시(강화 A): 폰 위 쪽지 카드
   focusA(tl, S, { box: [1280, 276, 1740, 514], t: s5.s + .1, tOut: s6.e - .5 });
+  ambient(S, tl, T);
+};
+
+// 21번 응원 문구 예시: 왼쪽 위 제목 카드(시안 3) + 원래 캐릭터 말풍선 유지, 말풍선 세 개를 문장 순서대로 짚는다(분홍 괄호 + 파랑 밑줄)
+BUILDERS.n16_cheer = (tl, T) => {
+  const S = $('#stage'), Y = '#ff4fa3', x2 = LN('x02');
+  const img = el('img', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); img.src = 'stills/S13.png'; S.appendChild(img);
+  const card = el('div', '', { position: 'absolute', left: '56px', top: '88px', width: '864px', height: '464px', borderRadius: '44px', background: '#0b2a22', border: '4px solid rgba(62,231,168,.35)', opacity: 0, zIndex: 8 });
+  const bar = el('div', '', { position: 'absolute', left: '76px', top: '40px', width: '16px', height: '384px', borderRadius: '8px', background: Y, transformOrigin: '50% 0' });
+  const t1 = el('div', '', { position: 'absolute', left: '124px', top: '34px', fontSize: '44px', fontWeight: 900, color: '#ffd0e6', whiteSpace: 'nowrap' }, '소통 · 응원');
+  const t2 = el('div', '', { position: 'absolute', left: '124px', top: '102px', fontSize: '120px', fontWeight: 900, color: '#3ee7a8', whiteSpace: 'nowrap', textShadow: '0 6px 20px rgba(0,0,0,.6)' }, '응원 문구');
+  const t3 = el('div', '', { position: 'absolute', left: '124px', top: '262px', fontSize: '56px', fontWeight: 900, color: '#fff', lineHeight: 1.35, whiteSpace: 'nowrap' }, '무슨 말을 보낼지<br>몰라도 괜찮아요');
+  [bar, t1, t2, t3].forEach(e => card.appendChild(e)); S.appendChild(card);
+  tl.fromTo(card, { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 1.0, ease: 'power3.out', immediateRender: false }, .3);
+  tl.fromTo(bar, { scaleY: 0 }, { scaleY: 1, duration: .9, ease: 'power2.out', immediateRender: false }, .6);
+  [t1, t2, t3].forEach((e, i) => tl.fromTo(e, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, .7 + i * .35));
+  // 말풍선 세 개: 「오늘도 한 장…」 → 「멈춰도 괜찮아요…」 → 「당신이 자랑스럽습니다」
+  const B = [[1236, 244, 1724, 396], [1236, 468, 1724, 620], [1236, 692, 1724, 844]], TT = [.1, 2.5, 4.9];
+  B.forEach((b, i) => focusA(tl, S, { box: b, w: 13, g: 80, t: x2.s + TT[i], tOut: i < 2 ? x2.s + TT[i + 1] - .2 : x2.e - .1 }));
   ambient(S, tl, T);
 };
 
