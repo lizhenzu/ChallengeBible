@@ -31,7 +31,6 @@ const CAMS = {
   n04_t: { img: 'T.png', cam: [{ id: 'm04_1', cx: 960, cy: 540, z: 1.1, d: 3 }] },
   n05_s3: { img: 'S3.png', cam: [{ id: 'm05_1', cx: 800, cy: 540, z: 1.25 }, { id: 'm05_2', cx: 1450, cy: 540, z: 1.2 }] },
   n06_s4: { img: 'S4.png', cam: [{ id: 'm06_1', cx: 960, cy: 140, z: 1.4 }, { id: 'm06_2', off: 0, cx: 285, cy: 510, z: 1.55 }, { id: 'm06_2', off: 1.6, cx: 735, cy: 510, z: 1.55 }, { id: 'm06_2', off: 3.2, cx: 1185, cy: 510, z: 1.55 }, { id: 'm06_2', off: 4.9, cx: 1635, cy: 510, z: 1.55 }, { id: 'm06_3', cx: 960, cy: 980, z: 1.5 }], rings: [{ id: 'm06_2', off: 0, end: -5.4, r: [80, 200, 410, 620] }, { id: 'm06_2', off: 1.6, end: -3.8, r: [530, 200, 410, 620] }, { id: 'm06_2', off: 3.2, end: -2.2, r: [980, 200, 410, 620] }, { id: 'm06_2', off: 4.9, end: 0, r: [1430, 200, 410, 620] }] },
-  n28_cta: { img: '23_S12_4.jpg', cam: [{ id: 'm13_6', cx: 960, cy: 540, z: 1.08, d: 2.4 }] }
 };
 
 // 프로그램 4종(12~15번) 공통: 도입 문장에서 제목에 동그라미를 치고 「확~」 퍼지는 효과
@@ -759,6 +758,38 @@ BUILDERS.n27_endmsg = (tl, T) => {
   });
   twinkle(stars(S, [[200, 120, 1.5], [1700, 160, 1.7], [160, 880, 1.3], [1760, 900, 1.5]]));
   tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
+};
+
+// 33번 오늘부터 여기서(안 1): 31번 완성 포스터가 위쪽(0.62배)에 보이고, 아래 어두운 띠 위에 큰 문구가 단어마다 떠오른다. QR 없음.
+BUILDERS.n28_cta = (tl, T) => {
+  const S = $('#stage'), c = LN('m13_6'), PX4 = [285, 735, 1185, 1635], FADE = 'linear-gradient(#000 38%, transparent 56%)';
+  S.style.background = '#020f0c';
+  const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 0', transform: 'scale(.62)' }); S.appendChild(cam);
+  const lay = (k, x, y, w, h, css, par) => { const im = el('img', '', Object.assign({ position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }, css || {})); im.src = 'stills/poster/' + k + (k == 'bg' ? '.jpg' : '.png'); (par || cam).appendChild(im); return im; };
+  // 배경은 화면 전체(스케일 밖)에 깔고, 포스터 내용만 0.62배
+  const bgwrap = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); S.insertBefore(bgwrap, cam);
+  [['bg', 1], ['grid', .5], ['stars', 1], ['moon', 1], ['beam', 1], ['spark', 1]].forEach(([k, o]) => { const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', opacity: o }); im.src = 'stills/poster/' + k + (k == 'bg' ? '.jpg' : '.png'); bgwrap.appendChild(im); if (k == 'spark') tl.fromTo(im, { scale: .94, transformOrigin: '50% 50%' }, { scale: 1.04, duration: 3, yoyo: true, repeat: 2, ease: 'sine.inOut' }, 0); });
+  const grp = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 150px', transform: 'translateY(85px) scale(.54)' }); cam.appendChild(grp);
+  lay('dots', 0, 0, 1920, 1080, {}, grp);
+  for (let i = 0; i < 4; i++) { lay('p' + (i + 1), PX4[i] - 200, 282, 400, 784, { transformOrigin: '50% 100%', webkitMaskImage: FADE, maskImage: FADE }, grp); lay('a' + (i + 1), PX4[i] - 158.5, 150, 317, 80, {}, grp); lay('d' + (i + 1), PX4[i] - 118, 230, 236, 38, {}, grp); }
+  const mkCard = (x, names, label) => { const d = el('div', '', { position: 'absolute', left: x + 'px', top: '557px', width: '470px', height: '176px', borderRadius: '32px', border: '5px solid #3df2a6', background: 'rgba(6,50,40,.88)', boxSizing: 'border-box', zIndex: 6 }); const n = names.length, gap = 70, x0 = 235 - (n - 1) * gap / 2;
+    names.forEach((nm, i) => { const a = el('img', '', { position: 'absolute', left: (x0 + i * gap - 46) + 'px', top: '14px', width: '92px', height: '92px', borderRadius: '50%', border: '4px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', zIndex: i + 1 }); a.src = 'assets/' + nm + '.png'; d.appendChild(a); });
+    d.appendChild(el('div', '', { position: 'absolute', left: 0, width: '470px', top: '112px', textAlign: 'center', fontSize: '38px', fontWeight: 900, color: '#fbfbf8', whiteSpace: 'nowrap' }, label)); cam.appendChild(d); };
+  mkCard(430, ['엄마', '유년부', '아빠'], '가족팀'); mkCard(1020, ['친구', '초등부'], '친구팀');
+  const kw = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transform: 'translateY(-60.7px)' }); cam.appendChild(kw); lay('kids', 0, 0, 1920, 1080, {}, kw);
+  const tw = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 926px', transform: 'translateY(-56.7px) scale(1.2)' }); cam.appendChild(tw); lay('tag', 0, 0, 1920, 1080, {}, tw);
+  cam.appendChild(el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '70px', textAlign: 'center', fontWeight: 900, fontSize: '130px', lineHeight: 1.1, color: '#fbfbf8', whiteSpace: 'nowrap', zIndex: 8 }, '도전<span style="color:#22c55e">!</span><span style="color:#5b9bff">!</span><span style="color:#ff6fae">!</span> <span style="color:#3df2a6">성경말씀</span> 플랫폼'));
+  lay('church', 30, 24, 150, 58);
+  tl.fromTo(cam, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, 0); tl.fromTo(bgwrap, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, 0);
+  // 어두운 띠 + 문구(단어마다)
+  const band = el('div', '', { position: 'absolute', left: 0, top: '700px', width: '1920px', height: '300px', background: 'rgba(2,15,12,.82)', opacity: 0, zIndex: 20 }); S.appendChild(band);
+  tl.fromTo(band, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .6, ease: 'power3.out', immediateRender: false }, c.s - .2);
+  const words = [['오늘부터,', '#fbfbf8'], ['여기서', '#fbfbf8'], ['도전하세요', '#3df2a6']], row = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '770px', textAlign: 'center', fontWeight: 900, fontSize: '150px', whiteSpace: 'nowrap', zIndex: 21 }); S.appendChild(row);
+  const ws = words.map(([t, col], i) => { const w = el('span', '', { color: col, display: 'inline-block', opacity: 0, marginRight: i < 2 ? '36px' : 0 }, t); row.appendChild(w); return w; });
+  const dd = (c.e - c.s) / 3;
+  ws.forEach((w, i) => tl.fromTo(w, { opacity: 0, y: 50, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(1.5)', immediateRender: false }, c.s + i * dd * .9));
+  tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
+  twinkle(stars(S, [[1800, 90, 1.4]]));
 };
 
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
