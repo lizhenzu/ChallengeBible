@@ -31,7 +31,6 @@ const CAMS = {
   n04_t: { img: 'T.png', cam: [{ id: 'm04_1', cx: 960, cy: 540, z: 1.1, d: 3 }] },
   n05_s3: { img: 'S3.png', cam: [{ id: 'm05_1', cx: 800, cy: 540, z: 1.25 }, { id: 'm05_2', cx: 1450, cy: 540, z: 1.2 }] },
   n06_s4: { img: 'S4.png', cam: [{ id: 'm06_1', cx: 960, cy: 140, z: 1.4 }, { id: 'm06_2', off: 0, cx: 285, cy: 510, z: 1.55 }, { id: 'm06_2', off: 1.6, cx: 735, cy: 510, z: 1.55 }, { id: 'm06_2', off: 3.2, cx: 1185, cy: 510, z: 1.55 }, { id: 'm06_2', off: 4.9, cx: 1635, cy: 510, z: 1.55 }, { id: 'm06_3', cx: 960, cy: 980, z: 1.5 }], rings: [{ id: 'm06_2', off: 0, end: -5.4, r: [80, 200, 410, 620] }, { id: 'm06_2', off: 1.6, end: -3.8, r: [530, 200, 410, 620] }, { id: 'm06_2', off: 3.2, end: -2.2, r: [980, 200, 410, 620] }, { id: 'm06_2', off: 4.9, end: 0, r: [1430, 200, 410, 620] }] },
-  n23_gen: { img: 'S12g.png', cam: [{ id: 'q01', off: 0, cx: 960, cy: 560, z: 1.2 }, { id: 'q01', off: 1.3, cx: 400, cy: 800, z: 1.45 }, { id: 'q01', off: 2.6, cx: 960, cy: 420, z: 1.35 }, { id: 'q02', off: 0, cx: 1500, cy: 760, z: 1.4 }, { id: 'q02', off: 2.0, cx: 960, cy: 640, z: 1.1, d: 1.4 }] },
   n24_s9: { img: 'S9.png', cam: [{ id: 'm11_1', off: 0, cx: 960, cy: 170, z: 1.4 }, { id: 'm11_1', off: 1.6, cx: 960, cy: 600, z: 1.3 }, { id: 'm11_2', off: 0, cx: 620, cy: 520, z: 1.5 }, { id: 'm11_2', off: 1.6, cx: 1320, cy: 520, z: 1.5 }, { id: 'm11_2', off: 3.1, cx: 1190, cy: 830, z: 1.5 }, { id: 'm11_3', cx: 960, cy: 995, z: 1.5 }], rings: [{ id: 'm11_3', r: [640, 950, 650, 100] }] },
   n25_s10: { img: 'S10.png', cam: [{ id: 'm12_1', cx: 960, cy: 150, z: 1.3 }, { id: 'm12_2', off: 0, cx: 171, cy: 700, z: 1.6 }, { id: 'm12_2', off: 1.4, cx: 471, cy: 560, z: 1.6 }, { id: 'm12_3', cx: 771, cy: 700, z: 1.6 }, { id: 'm12_4', cx: 1071, cy: 560, z: 1.6 }, { id: 'm12_5', off: 0, cx: 1371, cy: 700, z: 1.6 }, { id: 'm12_5', off: 1.4, cx: 1725, cy: 470, z: 1.5 }] },
   n28_cta: { img: '23_S12_4.jpg', cam: [{ id: 'm13_6', cx: 960, cy: 540, z: 1.08, d: 2.4 }] }
@@ -324,14 +323,14 @@ BUILDERS.n07_s5 = (tl, T) => {
 
 // 강화 A 집중 표시: box=[x0,y0,x1,y1] (1920×1080 좌표)
 function focusA(tl, S, o) {
-  const NS = 'http://www.w3.org/2000/svg', C = '#ff4fa3', L = o.L || 52, W = o.w || 15, G = o.g || 92, [x0, y0, x1, y1] = o.box;
+  const D = o.dur || 1.3, NS = 'http://www.w3.org/2000/svg', C = '#ff4fa3', L = o.L || 52, W = o.w || 15, G = o.g || 92, [x0, y0, x1, y1] = o.box;
   const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', 1920); svg.setAttribute('height', 1080); svg.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:20'; S.appendChild(svg);
   const mk = (d, extra) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('stroke', C); e.setAttribute('stroke-width', W); e.setAttribute('stroke-linecap', 'round'); e.setAttribute('fill', 'none'); if (extra) Object.keys(extra).forEach(k => e.setAttribute(k, extra[k])); e.style.opacity = 0; svg.appendChild(e); return e; };
   const cs = [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].map(c => ({ e: mk('M' + c[0] + ' ' + (c[1] + c[3] * L) + ' L' + c[0] + ' ' + c[1] + ' L' + (c[0] + c[2] * L) + ' ' + c[1]), dx: c[2], dy: c[3] }));
-  cs.forEach(c => { tl.fromTo(c.e, { x: -c.dx * G, y: -c.dy * G, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 1.3, ease: 'back.out(2.2)', immediateRender: false }, o.t); });
+  cs.forEach(c => { tl.fromTo(c.e, { x: -c.dx * G, y: -c.dy * G, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: D, ease: 'back.out(2.2)', immediateRender: false }, o.t); });
   const ul = mk('M' + (x0 + 20) + ' ' + (y1 + 22) + ' L' + (x1 - 20) + ' ' + (y1 + 22), { pathLength: 1, stroke: '#1f6bff' }); ul.style.strokeDasharray = '1'; ul.style.strokeDashoffset = '1';
-  tl.set(ul, { opacity: 1 }, o.t + 1.0); tl.to(ul, { strokeDashoffset: 0, duration: .8, ease: 'power2.inOut' }, o.t + 1.0);
-  tl.to(svg, { opacity: 0, duration: 1.0, ease: 'sine.inOut' }, o.tOut);
+  tl.set(ul, { opacity: 1 }, o.t + D - .3); tl.to(ul, { strokeDashoffset: 0, duration: D * .6, ease: 'power2.inOut' }, o.t + D - .3);
+  tl.to(svg, { opacity: 0, duration: o.fade || 1.0, ease: 'sine.inOut' }, o.tOut);
 }
 
 // 18번 가족팀: 왼쪽 제목·설명 카드(시안 2-B) + 폰 오른쪽. 「오늘 완료」 카드는 코너 괄호 + 밑줄로 짚는다(강화 A)
@@ -524,6 +523,26 @@ BUILDERS.n22_ripple = (tl, T) => {
   const th = p2.s + 3.9;
   focusA(tl, S, { box: [1626, 512, 1818, 766], w: 13, L: 44, g: 70, t: th + 1.3, tOut: T.total - .6 });
   butterflyFly(tl, S, { x0: X0, y0: Y0, x1: 1818, y1: 512, t: th, dur: 1.5, tOut: T.total - .6, r1: 25, yEase: 'sine.inOut' }); trail('M' + X0 + ' ' + Y0 + ' C1250 200 1600 220 1818 540', th, T.total - 1.0);
+  ambient(S, tl, T);
+};
+
+// 28번 세대 행진(시안 1): 글자 분홍(번짐 없음) + 영아부 → 장년부 순서로 한 부서씩 분홍 괄호 + 파랑 밑줄. 총 길이는 나레이션 기준 그대로.
+BUILDERS.n23_gen = (tl, T) => {
+  const S = $('#stage'), q1 = LN('q01'), q2 = LN('q02');
+  const img = el('img', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); img.src = 'stills/S12g.png'; S.appendChild(img);
+  const cover = el('div', '', { position: 'absolute', left: '640px', top: '482px', width: '640px', height: '190px', background: '#0c4838', boxShadow: '0 0 44px 34px #0c4838', zIndex: 4, opacity: 0 }); S.appendChild(cover);
+  const a1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '480px', textAlign: 'center', fontSize: '66px', fontWeight: 900, color: '#fff', opacity: 0, zIndex: 5, whiteSpace: 'nowrap' }, '영아부부터 장년부까지');
+  const a2 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '566px', textAlign: 'center', fontSize: '100px', fontWeight: 900, color: '#ff4fa3', opacity: 0, zIndex: 5, whiteSpace: 'nowrap' }, '누구나, 함께');
+  S.appendChild(a1); S.appendChild(a2);
+  tl.set(cover, { opacity: 1 }, 0);
+  tl.fromTo(a1, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out', immediateRender: false }, .5);
+  tl.fromTo(a2, { opacity: 0, y: 24, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: .8, ease: 'back.out(1.6)', immediateRender: false }, q1.e - 1.2);
+  const G = { 영아부: [360, 940], 유아부: [405, 710], 유치부: [535, 515], 유년부: [730, 385], 초등부: [960, 340], 중등부: [1190, 385], 고등부: [1385, 515], 청년부: [1515, 710], 장년부: [1560, 940] };
+  const box = n => [G[n][0] - 92, G[n][1] - 92, G[n][0] + 92, G[n][1] + 66];
+  const names = ['영아부', '유아부', '유치부', '유년부', '초등부', '중등부', '고등부', '청년부', '장년부'];
+  names.forEach((n, i) => { const t0 = q1.s + .1 + i * .42; focusA(tl, S, { box: box(n), w: 11, L: 36, g: 60, dur: .7, fade: .5, t: t0, tOut: t0 + 1.0 }); });
+  // 둘째 문장: 아이(유년부) → 청년부 → 어른(장년부)
+  [['유년부', .2], ['청년부', 1.3], ['장년부', 2.4]].forEach(([n, d], k) => { const t0 = q2.s + d; focusA(tl, S, { box: box(n), w: 11, L: 36, g: 60, dur: .8, fade: k == 2 ? .6 : .5, t: t0, tOut: k == 2 ? T.total - .9 : t0 + 1.2 }); });
   ambient(S, tl, T);
 };
 
