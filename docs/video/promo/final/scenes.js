@@ -293,7 +293,7 @@ function focusA(tl, S, o) {
   const mk = (d, extra) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('stroke', C); e.setAttribute('stroke-width', W); e.setAttribute('stroke-linecap', o.cap || 'round'); e.setAttribute('stroke-linejoin', o.cap ? 'miter' : 'round'); e.setAttribute('fill', 'none'); if (extra) Object.keys(extra).forEach(k => e.setAttribute(k, extra[k])); e.style.opacity = 0; svg.appendChild(e); return e; };
   const HL = L * (o.hr || 1), cs = [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].map(c => ({ e: mk('M' + c[0] + ' ' + (c[1] + c[3] * L) + ' L' + c[0] + ' ' + c[1] + ' L' + (c[0] + c[2] * HL) + ' ' + c[1]), dx: c[2], dy: c[3] }));
   cs.forEach(c => { tl.fromTo(c.e, { x: -c.dx * G, y: -c.dy * G, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: D, ease: 'back.out(2.2)', immediateRender: false }, o.t); });
-  const UO = o.ul == null ? 22 : o.ul, ul = mk('M' + (x0 + 20) + ' ' + (y1 + UO) + ' L' + (x1 - 20) + ' ' + (y1 + UO), { pathLength: 1, stroke: '#1f6bff' }); ul.style.strokeDasharray = '1'; ul.style.strokeDashoffset = '1';
+  const UO = o.ul == null ? 22 : o.ul, ul = mk('M' + (x0 + 20) + ' ' + (y1 + UO) + ' L' + (x1 - 20) + ' ' + (y1 + UO), Object.assign({ pathLength: 1, stroke: '#1f6bff' }, o.ulw ? { 'stroke-width': o.ulw } : {})); ul.style.strokeDasharray = '1'; ul.style.strokeDashoffset = '1';
   tl.set(ul, { opacity: 1 }, o.t + D - .3); tl.to(ul, { strokeDashoffset: 0, duration: D * .6, ease: 'power2.inOut' }, o.t + D - .3);
   tl.to(svg, { opacity: 0, duration: o.fade || 1.0, ease: 'sine.inOut' }, o.tOut);
 }
@@ -809,6 +809,10 @@ function brandTag(S, name, side, size) {
   const bang = '<span style="color:#22b35e">!</span><span style="color:#3b7cf0">!</span><span style="color:#e8458f">!</span>';
   const d = el('div', '', Object.assign({ position: 'absolute', top: '96px', font: '800 ' + size + 'px Pretendard, sans-serif', color: '#fff', letterSpacing: '-.5px', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, side === 'L' ? { left: '64px' } : { right: '64px' }), '도전' + bang + name); S.appendChild(d); return d;
 }
+// 오른쪽 위 위치 표시(인덱스): 「기능 이름 · 01 단계」, 왼쪽 로고보다 작고 살짝 흐리게
+function indexTag(S, name, no, step) {
+  const d = el('div', '', { position: 'absolute', top: '102px', right: '64px', font: '700 30px Pretendard, sans-serif', color: 'rgba(255,255,255,.72)', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, name + (no ? ' <span style="opacity:.5;margin:0 6px">·</span> <span style="color:#ff4fa3">' + no + '</span> ' + step : '')); S.appendChild(d); return d;
+}
 // ===== 2차 시네마틱(색감 B · 깊은 밤의 빛) 공통 =====
 window.SFX = [];   // 효과음 [{t, k}] — sfx.py 가 읽어 음성에 섞는다
 const sfx = (t, k, v) => window.SFX.push({ t: +t.toFixed(3), k, v: v || 1 });
@@ -956,7 +960,7 @@ BUILDERS.c13_reading = (tl, T) => {
 BUILDERS.c14_copy = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif';
   const l1 = L('w14_01'), l2 = L('w14_02'), l6 = L('w14_06'), V3 = new URLSearchParams(location.search).get('v') === '3';
-  if (V3) { const bl = brandTag(S, '성경말씀', 'L', 40), br = brandTag(S, '성경필사', 'R', 34); tl.to(bl, { opacity: 1, duration: .8 }, l1.s - .2); tl.to(br, { opacity: 1, duration: .6 }, l2.s - .2); tl.to(br, { opacity: 0, duration: .5 }, l6.s - .6); }
+  if (V3) { const bl = brandTag(S, '성경말씀', 'L', 40); tl.to(bl, { opacity: 1, duration: .8 }, l1.s - .2); }
   const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.4, ease: 'sine.inOut' }, 0); sfx(0, 'swell');
   const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '360px', textAlign: 'center', font: '800 120px ' + F, color: '#fff', letterSpacing: '-2px', lineHeight: 1.25 }, '<div style="font:700 46px ' + F + ';color:' + CB.pk + ';letter-spacing:6px;margin-bottom:18px">세 번째 도전</div><div>성경필사</div>'); cam.appendChild(t1);
   soft(tl, t1.children[0], l1.s - .1, 1.0); soft(tl, t1.children[1], l1.s + .7, 1.2);
@@ -969,18 +973,19 @@ BUILDERS.c14_copy = (tl, T) => {
   const go = (n, t, soft2) => { if (n === cur) return; if (soft2) { swapShot(tl, SH[cur], SH[n], t); sfx(t, 'page'); } else { tl.set(SH[n], { opacity: 1 }, t); tl.set(SH[cur], { opacity: 0 }, t + .02); sfx(t, 'tick', 1.5); } cur = n; };
   const X = u => PX + 14 - 7.75 + u * .968, Y = v => PY + 14 + v * .968, BX = (u0, v0, u1, v1) => [X(u0) - 8, Y(v0) - 8, X(u1) + 8, Y(v1) + 8];
   // [음성, 번호, 이름, 화면 순서[[화면, 문장 시작 뒤 초]], 짚을 곳, 오른쪽 글]
-  const ST = [['w14_02', '01', '따라 쓰기', [['cw_s1', 1.0], ['cw_s2', 2.4]], [30, 600, 360, 732], '한 글자씩<br>' + pkT('말씀을 따라')],
-    ['w14_03', '02', '빨간 글자', [['cw_s3', .2], ['cw_s4', 2.6]], [30, 452, 360, 562], '틀린 글자는<br>' + pkT('빨갛게 알려 줘요')],
+  const ST = [['w14_02', '01', '따라 쓰기', [['cw_s1', 1.0], ['cw_s2', 2.4]], [30, 600, 360, 726], '한 글자씩<br>' + pkT('말씀을 따라'), { ul: 1 }],
+    ['w14_03', '02', '빨간 글자', [['cw_s3', .2], ['cw_s4', 2.6]], [30, 452, 360, 562], '틀린 글자는<br>' + pkT('빨갛게 알려 줘요'), { ul: 3 }],
     ['w14_04', '03', '다음 절', [['cw_s5', .1], ['cw_s6', 1.9]], [28, 392, 362, 434], '다 맞게 쓰면<br>' + pkT('저절로 다음 절')],
-    ['w14_05', '04', '기록', [['copy_books', -.35]], [28, 528, 362, 752], '필사한 장이<br>' + pkT('차곡차곡')]];
-  ST.forEach(([id, no, name, seq, box, txt], i) => {
+    ['w14_05', '04', '기록', [['copy_books', -.35]], [28, 528, 362, 738], '필사한 장이<br>' + pkT('차곡차곡'), { ul: 1 }]];
+  ST.forEach(([id, no, name, seq, box, txt, fo], i) => {
+    if (V3) { const it = indexTag(S, '성경필사', no, name); tl.to(it, { opacity: 1, duration: .5 }, L(id).s - .3); tl.to(it, { opacity: 0, duration: .4 }, (ST[i + 1] ? L(ST[i + 1][0]).s - .8 : l6.s - .5)); }
     const l = L(id), next = ST[i + 1], endT = next ? L(next[0]).s - .8 : l6.s - .5;
     const ttl = el('div', '', { position: 'absolute', left: '60px', top: '380px', width: '620px', textAlign: 'right' }, '<div style="font:700 44px ' + F + ';color:' + CB.pk + ';letter-spacing:4px">' + no + '</div><div style="font:800 ' + (name.length > 3 ? 112 : 140) + 'px ' + F + ';color:#fff;white-space:nowrap">' + name + '</div>'); cam.appendChild(ttl);
     soft(tl, ttl, l.s - .3, .9); tl.to(ttl, { opacity: 0, y: -20, duration: .5 }, endT);
     seq.forEach(([n, o]) => go(n, l.s + o, n === 'copy_books'));
     const d = el('div', '', { position: 'absolute', left: '1240px', top: '430px', width: '620px', font: '600 50px ' + F, color: CB.sub, lineHeight: 1.45 }, txt); cam.appendChild(d);
     soft(tl, d, l.s + .1, .8, 16); tl.to(d, { opacity: 0, duration: .45 }, endT);
-    focusA(tl, cam, { box: BX.apply(null, box), t: l.s + .1, tOut: l.e - .5, w: 8, L: 34, g: 60, fade: .6, cap: 'butt', hr: V3 ? .5 : 1, ul: V3 ? 12 : 22 });
+    focusA(tl, cam, Object.assign({ box: BX.apply(null, box), t: l.s + .1, tOut: l.e - .5, w: 8, L: 34, g: 60, fade: .6, cap: 'butt', hr: V3 ? .5 : 1, ul: V3 ? 4 : 22, ulw: V3 ? 6 : 0 }, V3 && fo ? fo : {}));
   });
   sfx(L('w14_04').s + 1.9, 'ding', .7);
   tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l6.s - .5);
