@@ -291,12 +291,12 @@ BUILDERS.n07_s5 = (tl, T) => {
   phone.appendChild(el('div', '', { position: 'absolute', left: '50%', top: '26px', width: '110px', height: '30px', marginLeft: '-55px', borderRadius: '15px', background: '#000', zIndex: 3 }));
   tl.fromTo(phone, { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: 1.0, ease: 'power3.out', immediateRender: false }, first.s - .5);
   // 강조 테두리(앱 화면 좌표 → 영상 좌표)
-  const hl = (x, y, w, h) => { const e = el('div', '', { position: 'absolute', left: (PX - SW / 2 + x * K - 16) + 'px', top: (PY - SH / 2 + y * K - 16) + 'px', width: (w * K + 32) + 'px', height: (h * K + 32) + 'px', border: '5px solid ' + Y, borderRadius: '22px', opacity: 0, zIndex: 6 }); B.appendChild(e); return e; };
+  const hl = (x, y, w, h) => { const e = el('div', '', { position: 'absolute', left: (PX - SW / 2 + x * K - 18) + 'px', top: (PY - SH / 2 + y * K - 18) + 'px', width: (w * K + 36) + 'px', height: (h * K + 36) + 'px', border: '5px solid ' + Y, borderRadius: '28px', boxShadow: '0 0 0 4000px rgba(2,12,9,.58)', opacity: 0, zIndex: 6 }); B.appendChild(e); return e; };
   // 왼쪽 큰 글: 단계 번호 · 제목 · 부제
   const SEC = { word: ['01', '말씀', '새벽기도 매일성경'], quiz: ['02', '퀴즈', '읽은 본문에서 출제'], prayer: ['03', '기도', '엠아이피 성품기도'], recite: ['04', '암송', '성경 전체의 대표 구절'] };
   const grp = {};
-  Object.keys(SEC).forEach(k => { const g = el('div', '', { position: 'absolute', left: '90px', top: '190px', width: '1000px', opacity: 0 }, '<div style="display:inline-block;padding:10px 34px;border-radius:50px;border:5px solid ' + G + ';color:' + G + ';font-size:58px;font-weight:900">' + SEC[k][0] + '</div><div style="font-size:190px;font-weight:900;color:#fff;line-height:1.05;margin-top:14px;text-shadow:0 8px 30px rgba(0,0,0,.5)">' + SEC[k][1] + '</div><div style="font-size:60px;font-weight:800;color:' + G + ';margin-top:8px">' + SEC[k][2] + '</div>'); B.appendChild(g); grp[k] = g; });
-  const chipEl = txt => { const c = el('div', '', { position: 'absolute', left: '90px', top: '720px', width: '1000px', padding: '24px 40px', borderRadius: '30px', background: 'rgba(6,32,26,.88)', border: '4px solid rgba(58,240,168,.6)', fontSize: '58px', fontWeight: 900, color: '#fff', lineHeight: 1.3, opacity: 0 }, txt); B.appendChild(c); return c; };
+  Object.keys(SEC).forEach(k => { const g = el('div', '', { position: 'absolute', left: '90px', top: '190px', width: '1000px', opacity: 0, zIndex: 8 }, '<div style="display:inline-block;padding:10px 34px;border-radius:50px;border:5px solid ' + G + ';color:' + G + ';font-size:58px;font-weight:900">' + SEC[k][0] + '</div><div style="font-size:190px;font-weight:900;color:#fff;line-height:1.05;margin-top:14px;text-shadow:0 8px 30px rgba(0,0,0,.5)">' + SEC[k][1] + '</div><div style="font-size:60px;font-weight:800;color:' + G + ';margin-top:8px">' + SEC[k][2] + '</div>'); B.appendChild(g); grp[k] = g; });
+  const chipEl = txt => { const c = el('div', '', { position: 'absolute', left: '90px', top: '720px', width: '1000px', padding: '24px 40px', borderRadius: '30px', background: 'rgba(6,32,26,.88)', border: '4px solid rgba(58,240,168,.6)', fontSize: '58px', fontWeight: 900, color: '#fff', lineHeight: 1.3, opacity: 0, zIndex: 8 }, txt); B.appendChild(c); return c; };
   const hi = t => '<span style="color:' + Y + '">' + t + '</span>';
   // 문장별: [구역, 앱 화면, 강조 상자(앱 화면 좌표), 설명 칩]
   const LINES = [
@@ -312,7 +312,7 @@ BUILDERS.n07_s5 = (tl, T) => {
     if (secStart[id]) { Object.keys(grp).forEach(k => tl.to(grp[k], { opacity: k === sec ? 1 : 0, y: k === sec ? 0 : -20, duration: .7 }, l.s - .3)); tl.fromTo(grp[sec], { y: 40 }, { y: 0, duration: .9, ease: 'power3.out', immediateRender: false }, l.s - .3); }
     Object.keys(im).forEach(k => tl.set(im[k], { opacity: k === shot ? 1 : 0 }, l.s - .15));
     tl.fromTo(c, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .8, ease: 'power3.out', immediateRender: false }, l.s); tl.to(c, { opacity: 0, y: -10, duration: .5 }, l.e);
-    tl.fromTo(h, { opacity: 0, scale: .96 }, { opacity: 1, scale: 1, duration: .9, ease: 'power2.out', immediateRender: false }, l.s + .3); tl.to(h, { opacity: 0, duration: .6 }, l.e);
+    tl.fromTo(h, { opacity: 0 }, { opacity: 1, duration: 1.3, ease: 'sine.inOut', immediateRender: false }, l.s + .2); tl.fromTo(h, { scale: .9 }, { scale: 1, duration: 1.3, ease: 'back.out(2.2)', immediateRender: false }, l.s + .35); tl.to(h, { opacity: 0, duration: .9, ease: 'sine.inOut' }, l.e);
   });
   twinkle(stars(S, [[80, 70, 1.3], [1820, 90, 1.5], [60, 980, 1.2], [1840, 960, 1.4]]));
   const v = el('div', '', { position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 62%, rgba(0,0,0,.38) 100%)', zIndex: 30 }); S.appendChild(v);
