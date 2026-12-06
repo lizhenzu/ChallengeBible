@@ -316,7 +316,19 @@ BUILDERS.n07_s5 = (tl, T) => {
   tl.fromTo(S, { opacity: 0 }, { opacity: 1, duration: .5 }, 0); tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
 };
 
-// 18번 가족팀: 왼쪽 제목·설명 카드(시안 2-B) + 폰 오른쪽. 「오늘 완료」 카드는 스포트라이트로 짚는다(분홍 얇은 선 · 살짝 뿅 · 느리게)
+// 강화 A 집중 표시: box=[x0,y0,x1,y1] (1920×1080 좌표)
+function focusA(tl, S, o) {
+  const NS = 'http://www.w3.org/2000/svg', C = '#ff4fa3', L = 52, W = 10, G = 92, [x0, y0, x1, y1] = o.box;
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', 1920); svg.setAttribute('height', 1080); svg.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:20'; S.appendChild(svg);
+  const mk = (d, extra) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('stroke', C); e.setAttribute('stroke-width', W); e.setAttribute('stroke-linecap', 'round'); e.setAttribute('fill', 'none'); if (extra) Object.keys(extra).forEach(k => e.setAttribute(k, extra[k])); e.style.opacity = 0; svg.appendChild(e); return e; };
+  const cs = [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].map(c => ({ e: mk('M' + c[0] + ' ' + (c[1] + c[3] * L) + ' L' + c[0] + ' ' + c[1] + ' L' + (c[0] + c[2] * L) + ' ' + c[1]), dx: c[2], dy: c[3] }));
+  cs.forEach(c => { tl.fromTo(c.e, { x: -c.dx * G, y: -c.dy * G, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 1.3, ease: 'back.out(2.2)', immediateRender: false }, o.t); });
+  const ul = mk('M' + (x0 + 20) + ' ' + (y1 + 22) + ' L' + (x1 - 20) + ' ' + (y1 + 22), { pathLength: 1 }); ul.style.strokeDasharray = '1'; ul.style.strokeDashoffset = '1';
+  tl.set(ul, { opacity: 1 }, o.t + 1.0); tl.to(ul, { strokeDashoffset: 0, duration: .8, ease: 'power2.inOut' }, o.t + 1.0);
+  tl.to(svg, { opacity: 0, duration: 1.0, ease: 'sine.inOut' }, o.tOut);
+}
+
+// 18번 가족팀: 왼쪽 제목·설명 카드(시안 2-B) + 폰 오른쪽. 「오늘 완료」 카드는 코너 괄호 + 밑줄로 짚는다(강화 A)
 BUILDERS.n13_family = (tl, T) => {
   const S = $('#stage'), Y = '#ff4fa3', s1 = LN('s01'), s2 = LN('s02');
   const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); S.appendChild(cam);
@@ -332,12 +344,8 @@ BUILDERS.n13_family = (tl, T) => {
   tl.fromTo(card, { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 1.0, ease: 'power3.out', immediateRender: false }, .3);
   tl.fromTo(bar, { scaleY: 0 }, { scaleY: 1, duration: .9, ease: 'power2.out', immediateRender: false }, .6);
   [t1, t2, t3].forEach((e, i) => tl.fromTo(e, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, .7 + i * .35));
-  // 스포트라이트: 폰 위 「오늘 완료」 카드
-  const hl = el('div', '', { position: 'absolute', left: '1285px', top: '270px', width: '480px', height: '240px', border: '5px solid ' + Y, borderRadius: '34px', boxShadow: '0 0 0 4000px rgba(2,12,9,.58)', opacity: 0, zIndex: 12 }); S.appendChild(hl);
-  const t = s2.s + 2.2;
-  tl.fromTo(hl, { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: 1.3, ease: 'sine.inOut', immediateRender: false }, t);
-  tl.fromTo(hl, { scale: .9 }, { scale: 1, duration: .9, ease: 'back.out(2.2)', immediateRender: false }, t);
-  tl.to(hl, { opacity: 0, duration: 1.3, ease: 'sine.inOut' }, s2.e - .4);
+  // 집중 표시(강화 A): 코너 괄호가 바깥에서 조여들며 살짝 튕기듯 멈추고, 이어 분홍 밑줄이 그어진다(번짐 · 이중선 없음)
+  focusA(tl, S, { box: [1280, 266, 1768, 514], t: s2.s + 2.2, tOut: s2.e - .4 });
   ambient(S, tl, T);
 };
 
