@@ -31,7 +31,6 @@ const CAMS = {
   n04_t: { img: 'T.png', cam: [{ id: 'm04_1', cx: 960, cy: 540, z: 1.1, d: 3 }] },
   n05_s3: { img: 'S3.png', cam: [{ id: 'm05_1', cx: 800, cy: 540, z: 1.25 }, { id: 'm05_2', cx: 1450, cy: 540, z: 1.2 }] },
   n06_s4: { img: 'S4.png', cam: [{ id: 'm06_1', cx: 960, cy: 140, z: 1.4 }, { id: 'm06_2', off: 0, cx: 285, cy: 510, z: 1.55 }, { id: 'm06_2', off: 1.6, cx: 735, cy: 510, z: 1.55 }, { id: 'm06_2', off: 3.2, cx: 1185, cy: 510, z: 1.55 }, { id: 'm06_2', off: 4.9, cx: 1635, cy: 510, z: 1.55 }, { id: 'm06_3', cx: 960, cy: 980, z: 1.5 }], rings: [{ id: 'm06_2', off: 0, end: -5.4, r: [80, 200, 410, 620] }, { id: 'm06_2', off: 1.6, end: -3.8, r: [530, 200, 410, 620] }, { id: 'm06_2', off: 3.2, end: -2.2, r: [980, 200, 410, 620] }, { id: 'm06_2', off: 4.9, end: 0, r: [1430, 200, 410, 620] }] },
-  n13_family: { img: 'C_가족팀_팀보기방.png', z0: 1.0, cam: [{ id: 's01', cx: 1400, cy: 520, z: 1.15 }, { id: 's02', off: 0.4, cx: 1520, cy: 390, z: 1.35 }], rings: [{ id: 's02', off: 0.4, r: [1290, 290, 470, 200] }] },
   n14_friend: { img: 'D_친구팀.png', z0: 1.0, cam: [{ id: 's03', cx: 1440, cy: 990, z: 1.45 }, { id: 's04', cx: 430, cy: 410, z: 1.35 }], rings: [{ id: 's04', r: [190, 290, 450, 210] }] },
   n15_note: { img: 'E_쪽지_1대1대화.png', z0: 1.0, cam: [{ id: 's05', cx: 380, cy: 980, z: 1.45 }, { id: 's06', cx: 1150, cy: 360, z: 1.3 }], rings: [{ id: 's06', r: [930, 230, 450, 220] }] },
   n16_cheer: { img: 'S13.png', cam: [{ id: 'x01', cx: 410, cy: 330, z: 1.5 }, { id: 'x02', off: 0, cx: 1425, cy: 330, z: 1.5 }, { id: 'x02', off: 2.4, cx: 1425, cy: 560, z: 1.5 }, { id: 'x02', off: 4.8, cx: 1425, cy: 780, z: 1.5 }, { id: 'x03', cx: 480, cy: 720, z: 1.5 }] },
@@ -317,6 +316,31 @@ BUILDERS.n07_s5 = (tl, T) => {
   twinkle(stars(S, [[80, 70, 1.3], [1820, 90, 1.5], [60, 980, 1.2], [1840, 960, 1.4]]));
   const v = el('div', '', { position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 62%, rgba(0,0,0,.38) 100%)', zIndex: 30 }); S.appendChild(v);
   tl.fromTo(S, { opacity: 0 }, { opacity: 1, duration: .5 }, 0); tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
+};
+
+// 18번 가족팀: 왼쪽 제목·설명 카드(시안 2-B) + 폰 오른쪽. 「오늘 완료」 카드는 스포트라이트로 짚는다(분홍 얇은 선 · 살짝 뿅 · 느리게)
+BUILDERS.n13_family = (tl, T) => {
+  const S = $('#stage'), Y = '#ff4fa3', s1 = LN('s01'), s2 = LN('s02');
+  const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); S.appendChild(cam);
+  const img = el('img', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); img.src = 'stills/C_가족팀_B.png'; cam.appendChild(img);
+  gsap.set(cam, pose(960, 540, 1.0));
+  // 제목 카드
+  const card = el('div', '', { position: 'absolute', left: '96px', top: '288px', width: '824px', height: '524px', borderRadius: '44px', background: 'rgba(11,42,34,.93)', border: '4px solid rgba(62,231,168,.35)', opacity: 0, zIndex: 8 });
+  const bar = el('div', '', { position: 'absolute', left: '36px', top: '40px', width: '16px', height: '444px', borderRadius: '8px', background: Y, transformOrigin: '50% 0' });
+  const t1 = el('div', '', { position: 'absolute', left: '84px', top: '34px', fontSize: '44px', fontWeight: 900, color: '#ffd0e6', whiteSpace: 'nowrap' }, '협업 · 가족팀');
+  const t2 = el('div', '', { position: 'absolute', left: '84px', top: '102px', fontSize: '128px', fontWeight: 900, color: '#3ee7a8', whiteSpace: 'nowrap', textShadow: '0 6px 20px rgba(0,0,0,.6)' }, '가족팀');
+  const t3 = el('div', '', { position: 'absolute', left: '84px', top: '278px', fontSize: '56px', fontWeight: 900, color: '#fff', lineHeight: 1.35, whiteSpace: 'nowrap' }, '가족이 한 팀이 되어<br>서로의 오늘을 지켜봐요');
+  [bar, t1, t2, t3].forEach(e => card.appendChild(e)); S.appendChild(card);
+  tl.fromTo(card, { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 1.0, ease: 'power3.out', immediateRender: false }, .3);
+  tl.fromTo(bar, { scaleY: 0 }, { scaleY: 1, duration: .9, ease: 'power2.out', immediateRender: false }, .6);
+  [t1, t2, t3].forEach((e, i) => tl.fromTo(e, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, .7 + i * .35));
+  // 스포트라이트: 폰 위 「오늘 완료」 카드
+  const hl = el('div', '', { position: 'absolute', left: '1285px', top: '270px', width: '480px', height: '240px', border: '5px solid ' + Y, borderRadius: '34px', boxShadow: '0 0 0 4000px rgba(2,12,9,.58)', opacity: 0, zIndex: 12 }); S.appendChild(hl);
+  const t = s2.s + 2.2;
+  tl.fromTo(hl, { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: 1.3, ease: 'sine.inOut', immediateRender: false }, t);
+  tl.fromTo(hl, { scale: .9 }, { scale: 1, duration: .9, ease: 'back.out(2.2)', immediateRender: false }, t);
+  tl.to(hl, { opacity: 0, duration: 1.3, ease: 'sine.inOut' }, s2.e - .4);
+  ambient(S, tl, T);
 };
 
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
