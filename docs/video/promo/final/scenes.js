@@ -88,14 +88,22 @@ BUILDERS.n26_end = (tl, T) => {
 
 // 지금, 떠오르는 사람이 있나요? — 어두운 화면에 질문과 2초 차오르는 막대
 BUILDERS.n18_pause = (tl, T) => {
+  // 23번 정지 질문(시안 2): 질문 글자 + 아래에 떠오르는 사람 얼굴이 하나씩 나타남. 분홍 강조, 번짐 없음.
   const S = $('#stage'), z = LN('z01'); S.style.background = '#050f0c';
-  const a = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '330px', textAlign: 'center', fontSize: '110px', fontWeight: 900, color: '#fff', opacity: 0 }, '지금,'), b = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '480px', textAlign: 'center', fontSize: '130px', fontWeight: 900, color: '#ffd95a', textShadow: '0 0 40px rgba(255,217,90,.5)', opacity: 0 }, '떠오르는 사람이 있나요?');
-  const track = el('div', '', { position: 'absolute', left: '660px', top: '780px', width: '600px', height: '10px', borderRadius: '5px', background: '#163b30', opacity: 0 }), bar = el('div', '', { position: 'absolute', left: 0, top: 0, width: '600px', height: '10px', borderRadius: '5px', background: '#3af0a8', transformOrigin: 'left' }); track.appendChild(bar);
-  S.appendChild(a); S.appendChild(b); S.appendChild(track);
+  const a = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '230px', textAlign: 'center', fontSize: '108px', fontWeight: 900, color: '#fff', opacity: 0 }, '지금,');
+  const b = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '380px', textAlign: 'center', fontSize: '128px', fontWeight: 900, color: '#fff', opacity: 0, whiteSpace: 'nowrap' }, '<span style="color:#ff4fa3">떠오르는 사람</span>이 있나요?');
+  S.appendChild(a); S.appendChild(b);
   twinkle(stars(S, [[300, 220, 1.5], [1600, 300, 1.8], [420, 800, 1.2], [1500, 780, 1.4], [960, 120, 1]]));
   tl.fromTo(a, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5 }, z.s); tl.fromTo(b, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .6 }, z.s + .5);
-  tl.fromTo(track, { opacity: 0 }, { opacity: 1, duration: .4, immediateRender: false }, z.e); tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 2.0, ease: 'none', immediateRender: false }, z.e + .1);
-  tl.to([a, b, track], { opacity: 0, duration: .4 }, T.total - .45);
+  const X = [524, 724, 924, 1124, 1324], NM = ['엄마', '친구', '할머니'], R = 168;
+  X.forEach((x, i) => {
+    const d0 = el('div', '', { position: 'absolute', left: x + 'px', top: '660px', width: R + 'px', height: R + 'px', borderRadius: '50%', border: '6px dashed #2c6b58', boxSizing: 'border-box', opacity: 0 }); S.appendChild(d0);
+    tl.fromTo(d0, { opacity: 0 }, { opacity: i == 4 ? .5 : 1, duration: .6, immediateRender: false }, z.s + 1.0);
+    if (i < 3) { const im = el('img', '', { position: 'absolute', left: x + 'px', top: '660px', width: R + 'px', height: R + 'px', borderRadius: '50%', border: '6px solid #9fd5c1', background: '#fff', objectFit: 'cover', boxSizing: 'border-box', opacity: 0 }); im.src = 'assets/' + NM[i] + '.png'; S.appendChild(im);
+      tl.fromTo(im, { opacity: 0, scale: .75 }, { opacity: 1, scale: 1, duration: .7, ease: 'back.out(1.8)', immediateRender: false }, z.e + .1 + i * .65); }
+
+  });
+  tl.to(S.querySelectorAll('img, div'), { opacity: 0, duration: .4 }, T.total - .45);
 };
 
 // 한마디에 눈이 번쩍 — 졸던 「나」가 눈을 뜨고, 곁의 가족이 차례로 깨어난다(천천히)
