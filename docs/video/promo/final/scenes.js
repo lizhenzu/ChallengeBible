@@ -759,6 +759,56 @@ BUILDERS.n27_endmsg = (tl, T) => {
   tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
 };
 
+// 32번 2차 대표 문구: n27_endmsg 를 2차 표준(남색 배경 · 검은 띠 · 교회 표시)으로 옮긴 판. 첫 문장 w32_01(새 음성), 둘째 문장 e02(기존).
+BUILDERS.c32_msg = (tl, T) => {
+  const S = $('#stage'), e1 = LN('w32_01'), e2 = LN('e02'), PK = '#ff4fa3', NS = 'http://www.w3.org/2000/svg';
+  S.style.background = 'radial-gradient(ellipse at 50% 38%, #12284d 0%, #071226 60%, #030812 100%)'; ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 }))); const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1);
+  S.appendChild(el('div', '', { position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,.04) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.04) 2px,transparent 2px)', backgroundSize: '96px 96px' }));
+  const ICO = { pause: '<rect x="9" y="7" width="7" height="26" rx="2"/><rect x="24" y="7" width="7" height="26" rx="2"/>', mail: '<rect x="5" y="9" width="30" height="22" rx="4"/><path d="M6 12l14 11 14-11"/>', step: '<path d="M8 30h10l3-8h11"/><path d="M26 16l6 6-6 6"/>', people: '<circle cx="14" cy="14" r="5"/><circle cx="27" cy="16" r="4.5"/><path d="M4 33c1-7 5-10 10-10s9 3 10 10"/><path d="M25 24c6-1 10 2 11 9"/>', home: '<path d="M5 19L20 6l15 13"/><path d="M9 17v16h22V17"/><path d="M17 33V24h6v9"/>', book: '<path d="M5 9c5-2 10-2 15 2 5-4 10-4 15-2v22c-5-2-10-2-15 2-5-4-10-4-15-2z"/><path d="M20 11v22"/>' };
+  const svgIco = (k, sz) => '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + ICO[k] + '</svg>';
+  const node = (cx, cy, r, k, fill, bd, lab, labc) => { const d = el('div', '', { position: 'absolute', left: (cx - r) + 'px', top: (cy - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', background: fill, border: '6px solid ' + bd, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0, zIndex: 5 }, svgIco(k, r * 1.0));
+    S.appendChild(d); let l = null; if (lab) { l = el('div', '', { position: 'absolute', left: (cx - 200) + 'px', width: '400px', textAlign: 'center', top: (cy + r + 18) + 'px', fontSize: '40px', fontWeight: 700, color: labc, opacity: 0, zIndex: 5 }, lab); S.appendChild(l); } return [d, l]; };
+  const clv = cloverEl(S, 960, 156, 130);
+  tl.add(() => {}, 0); bloomClover(tl, clv, .2, .15);
+  const head = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '236px', textAlign: 'center', fontSize: '88px', fontWeight: 900, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, '멈춘 자리에서, <span style="color:#34d399">응원이 도착합니다.</span>');
+  S.appendChild(head); tl.fromTo(head, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out', immediateRender: false }, e1.s);
+  const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('width', 1920); sv.setAttribute('height', 1080); sv.style.cssText = 'position:absolute;left:0;top:0;overflow:visible;z-index:3'; S.appendChild(sv);
+  const path = (d, col, w, dash, op) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('fill', 'none'); e.setAttribute('stroke', col); e.setAttribute('stroke-width', w); e.setAttribute('stroke-linecap', 'round'); if (dash) e.setAttribute('stroke-dasharray', dash); e.style.opacity = 0; sv.appendChild(e); return e; };
+  const track = path('M600 660 C760 460 1160 460 1320 660', 'rgba(255,255,255,.3)', 8, '4 22'), done = path('M600 660 C680 540 800 490 960 490', '#34d399', 10);
+  done.setAttribute('pathLength', 1); done.style.strokeDasharray = '1'; done.style.strokeDashoffset = '1';
+  const dur = e1.e - e1.s, t1 = e1.s + .1, t2 = e1.s + dur / 3, t3 = e1.s + dur * 2 / 3;
+  const [n1, l1] = node(600, 660, 72, 'pause', '#1f3a63', '#5b7fb5', '멈춘 자리', '#cfe3f5');
+  const [n2, l2] = node(960, 492, 84, 'mail', '#0e8f66', '#34d399', '응원 도착', '#bff5df');
+  const [n3, l3] = node(1320, 660, 80, 'step', PK, '#ffd0e6', '다시 한 걸음', '#ffd0e6');
+  const pop = (e, t) => tl.fromTo(e, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .7, ease: 'back.out(1.7)', immediateRender: false }, t);
+  tl.to(track, { opacity: 1, duration: .6 }, t1); pop(n1, t1); tl.fromTo(l1, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, t1 + .3);
+  tl.set(done, { opacity: 1 }, t2 - .5); tl.to(done, { strokeDashoffset: 0, duration: .9, ease: 'power2.inOut' }, t2 - .5); pop(n2, t2); tl.fromTo(l2, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, t2 + .3);
+  pop(n3, t3); tl.fromTo(l3, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, t3 + .3);
+  const big = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '830px', textAlign: 'center', fontSize: '112px', fontWeight: 900, color: PK, opacity: 0 }, '그래서 다시, 한 걸음.');
+  S.appendChild(big); tl.fromTo(big, { opacity: 0, y: 30, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: .8, ease: 'power3.out', immediateRender: false }, t3 + .2);
+  const first = [head, track, done, n1, l1, n2, l2, n3, l3, big, clv.root];
+  tl.to(first, { opacity: 0, y: -20, duration: .5 }, e1.e + .3);
+  // 둘째 문장: 세 원에서 점선이 클로버로 모인다
+  const CX = 960, CY = 560, pts = [[640, 380, 'people', '#0ea5e9', '#7dd3fc', '우리 가족.', 0], [1280, 380, 'home', '#6366f1', '#a5b4fc', '우리 모임.', 1], [960, 860, 'book', '#10b981', '#6ee7b7', '우리 말씀.', 2]];
+  const clv2 = cloverEl(S, CX, CY, 200); const c2 = [...clv2.leaves, clv2.stem]; tl.fromTo(clv2.root, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .8, ease: 'back.out(1.6)', immediateRender: false, svgOrigin: CX + ' ' + CY }, e2.s - .1);
+  clv2.leaves.forEach(g => tl.set(g, { opacity: 1 }, e2.s - .1)); tl.set(clv2.stem, { opacity: 1 }, e2.s - .1);
+  const sv2 = document.createElementNS(NS, 'svg'); sv2.setAttribute('width', 1920); sv2.setAttribute('height', 1080); sv2.style.cssText = 'position:absolute;left:0;top:0;overflow:visible;z-index:2'; S.appendChild(sv2);
+  const stp = (e2.e - e2.s) / 3;
+  pts.forEach(([x, y, k, f, b, txt, i]) => {
+    const t = e2.s + i * stp; const r = 120;
+    const ln = document.createElementNS(NS, 'path'); ln.setAttribute('d', 'M' + x + ' ' + y + ' L' + CX + ' ' + CY); ln.setAttribute('stroke', 'rgba(255,255,255,.32)'); ln.setAttribute('stroke-width', 6); ln.setAttribute('stroke-dasharray', '4 20'); ln.setAttribute('stroke-linecap', 'round'); ln.style.opacity = 0; sv2.appendChild(ln);
+    const d = el('div', '', { position: 'absolute', left: (x - r) + 'px', top: (y - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', background: f, border: '6px solid ' + b, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0, zIndex: 5 }, svgIco(k, 120));
+    S.appendChild(d);
+    const left = (x < CX), lx = left ? x - r - 20 - 520 : (x > CX ? x + r + 20 : x + r + 20);
+    const lb = el('div', '', { position: 'absolute', left: lx + 'px', width: '520px', top: (y - 40) + 'px', textAlign: left ? 'right' : 'left', fontSize: '76px', fontWeight: 900, color: '#fff', whiteSpace: 'nowrap', opacity: 0, zIndex: 5 }, txt); S.appendChild(lb);
+    tl.fromTo(d, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .7, ease: 'back.out(1.7)', immediateRender: false }, t);
+    tl.to(ln, { opacity: 1, duration: .6 }, t + .2); tl.fromTo(lb, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .6, ease: 'power2.out', immediateRender: false }, t + .25);
+  });
+  sfx(0, 'swell', .7); [t1, t2, t3].forEach(t => sfx(t, 'tick', 1.2)); sfx(t3 + .3, 'ding', .8); sfx(e2.s, 'whoosh', .7); sfx(e2.e + .2, 'bell', .7);
+  twinkle(stars(S, [[200, 120, 1.5], [1700, 160, 1.7], [160, 880, 1.3], [1760, 900, 1.5]]));
+  tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
+};
+
 // 33번 오늘부터 여기서(안 1): 31번 완성 포스터가 위쪽(0.62배)에 보이고, 아래 어두운 띠 위에 큰 문구가 단어마다 떠오른다. QR 없음.
 BUILDERS.n28_cta = (tl, T) => {
   const S = $('#stage'), c = LN('m13_6'), PX4 = [285, 735, 1185, 1635], FADE = 'linear-gradient(#000 38%, transparent 56%)';
