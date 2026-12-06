@@ -1820,4 +1820,30 @@ BUILDERS.c05_empathy = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
+BUILDERS.c06_word = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w06_01'), b = LN('w06_02');
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 520, 620); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.5 }, 0);
+  // 첫 문장: 비밀 1 열림 + 제목
+  const card = el('div', '', { position: 'absolute', left: '810px', top: '230px', width: '300px', height: '200px', borderRadius: '30px', background: 'rgba(255,210,90,.16)', border: '4px solid #ffd25a', boxShadow: '0 0 60px rgba(255,210,90,.55)', boxSizing: 'border-box', textAlign: 'center', opacity: 0 }, '<div style="font:800 64px ' + F + ';color:#ffd25a;margin-top:56px">비밀 1</div>'); cam.appendChild(card);
+  tl.fromTo(card, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.6)', immediateRender: false }, a.s + .1); sfx(a.s + .1, 'ding', .8);
+  const H = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '540px', textAlign: 'center', font: '900 150px ' + F, color: '#fff', textShadow: '0 0 36px rgba(255,255,255,.35)', opacity: 0 }, '하나의 <span style="color:#ff4fa3">말씀</span>'); cam.appendChild(H);
+  soft(tl, H, a.s + 1.55, .8, 18); sfx(a.s + 1.6, 'stamp', .8);
+  // 둘째 문장
+  tl.to([card, H], { opacity: 0, duration: .5 }, b.s - .2);
+  const book = el('div', '', { position: 'absolute', left: '810px', top: '370px', width: '300px', height: '220px', borderRadius: '18px', background: 'linear-gradient(135deg,#e6b94a,#c4932a)', border: '5px solid #fff2c4', boxSizing: 'border-box', textAlign: 'center', boxShadow: '0 0 0 rgba(255,210,90,0)', opacity: 0 }, '<div style="font:800 76px ' + F + ';color:#3a2a08;margin-top:62px">말씀</div>'); cam.appendChild(book);
+  tl.fromTo(book, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.6)', immediateRender: false }, b.s + .1);
+  const side = (txt, x, c) => el('div', '', { position: 'absolute', left: (x - 190) + 'px', top: '400px', width: '380px', height: '160px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '80px', font: '800 72px ' + F, color: '#fff', background: c, border: '4px solid rgba(255,255,255,.55)', boxSizing: 'border-box', opacity: 0 }, txt);
+  const ch = side('교회', 380, 'rgba(111,224,184,.22)'), hm = side('가정', 1540, 'rgba(255,162,120,.22)'); cam.appendChild(ch); cam.appendChild(hm);
+  soft(tl, ch, b.s + .3, .6, 12); soft(tl, hm, b.s + .9, .6, 12);
+  // 같은 말씀을 바라볼 때: 책이 빛나고 양쪽 선이 이어진다
+  const ln = (x1, x2) => { const l = el('div', '', { position: 'absolute', left: x1 + 'px', top: '478px', width: (x2 - x1) + 'px', height: '6px', borderRadius: '3px', background: 'linear-gradient(90deg,#ffd25a,#ff4fa3)', transformOrigin: x1 < 900 ? 'left center' : 'right center', opacity: 0 }); cam.appendChild(l); return l; };
+  const l1 = ln(570, 810), l2 = ln(1110, 1350);
+  tl.fromTo([l1, l2], { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .5, immediateRender: false }, b.s + 2.45);
+  tl.to(book, { boxShadow: '0 0 80px rgba(255,210,90,.8)', duration: .5 }, b.s + 2.45);
+  const T1 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '780px', textAlign: 'center', font: '800 88px ' + F, color: '#fff', opacity: 0 }, '신앙은 더욱 <span style="color:#ff4fa3">단단</span>해집니다'); cam.appendChild(T1); soft(tl, T1, b.s + 3.05, .8, 14); sfx(b.s + 3.1, 'swell', .7);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
