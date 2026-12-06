@@ -112,12 +112,13 @@ BUILDERS.n20_wake = (tl, T) => {
   twinkle(stars(S, [[260, 190, 1.4], [1650, 240, 1.6], [180, 790, 1.2], [1760, 820, 1.4], [1000, 90, 1]]));
   const open = av(S, '나_번쩍', 1060, 560, 150); open.style.opacity = 0;
   P.forEach(([n, x], i) => { const d = av(S, n, x, 560, i == 2 ? 150 : 124); D.push(d); gsap.set(d, { filter: 'brightness(.5) saturate(.5)', opacity: 0 }); tl.fromTo(d, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: .6, immediateRender: false }, .2 + i * .12); });
-  const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '800px', textAlign: 'center', fontSize: '96px', fontWeight: 900, color: '#ffd95a', textShadow: '0 0 40px rgba(255,217,90,.5)', opacity: 0 }, '함께 눈을 떴습니다'); S.appendChild(t1);
+  const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '800px', textAlign: 'center', fontSize: '88px', fontWeight: 900, color: '#fff', opacity: 0, whiteSpace: 'nowrap' }, '곁에 있던 <span style="color:#ff4fa3">가족</span>도 함께 눈을 떴습니다'); S.appendChild(t1);
   tl.to(D[2], { filter: 'brightness(1) saturate(1)', duration: .5 }, w.s + .3); tl.set(D[2], { opacity: 0 }, w.s + .55); tl.set(open, { opacity: 1 }, w.s + .55);
   tl.fromTo(open, { scale: 1 }, { scale: 1.12, duration: .4, yoyo: true, repeat: 1, immediateRender: false }, w.s + .55);
   for (let k = 0; k < 14; k++) { const s = el('div', 'star', { left: '1050px', top: '550px', opacity: 0 }); S.appendChild(s); const a = k / 14 * Math.PI * 2, d = 360 + (k % 3) * 90; tl.fromTo(s, { x: 0, y: 0, scale: .4, opacity: 1 }, { x: Math.cos(a) * d, y: Math.sin(a) * d, scale: 1.6, rotation: 160, opacity: 0, duration: 1.6, ease: 'power2.out', immediateRender: false }, w.s + .6); }
   [0, 1, 3, 4].forEach((i, k) => tl.to(D[i], { filter: 'brightness(1) saturate(1)', duration: .9, ease: 'power1.inOut' }, w.s + 1.2 + k * .55));
   tl.fromTo(t1, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .7 }, w.s + 2.6);
+  focusA(tl, S, { box: [250, 372, 1870, 742], w: 14, g: 90, t: w.s + 1.0, tOut: T.total - 1.0 });
   tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
 };
 
