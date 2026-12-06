@@ -73,12 +73,6 @@ CAMS.n09_s7 = { img: 'S7_state00.png', z0: 1.0, banner: { id: 'm09_0', a: '세 �
 Object.keys(CAMS).forEach(k => BUILDERS[k] = camScene(CAMS[k]));
 
 // 엔딩 컷 연속(기존 엔딩 캡처 5장을 문장에 맞춰 이어 붙임)
-BUILDERS.n26_end = (tl, T) => {
-  const S = $('#stage'), map = [['m13_1', '19_S12_0'], ['m13_2', '20_S12_1'], ['m13_3', '20_S12_1'], ['m13_4', '21_S12_2'], ['m13_5', '22_S12_3']], seen = {};
-  map.forEach(([id, f]) => { if (seen[f]) { seen[f].ends = LN(id).e + .4; return; } const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', opacity: 0, transformOrigin: '50% 55%' }); im.src = 'stills/' + f + '.jpg'; S.appendChild(im); seen[f] = { im, s: LN(id).s, ends: LN(id).e + .4 }; });
-  Object.values(seen).forEach(o => { tl.fromTo(o.im, { opacity: 0, scale: 1.0 }, { opacity: 1, scale: 1.0, duration: .6, immediateRender: false }, o.s - .3); tl.fromTo(o.im, { scale: 1.0 }, { scale: 1.07, duration: o.ends - o.s + .6, ease: 'none', immediateRender: false }, o.s - .3); tl.to(o.im, { opacity: 0, duration: .5 }, o.ends); });
-  ambient(S, tl, T, [[80, 70, 1.3]]);
-};
 
 // 지금, 떠오르는 사람이 있나요? — 어두운 화면에 질문과 2초 차오르는 막대
 BUILDERS.n18_pause = (tl, T) => {
@@ -680,5 +674,54 @@ function endScene(variant) {
   };
 }
 BUILDERS.n26_end_v1 = endScene(1); BUILDERS.n26_end_v2 = endScene(2); BUILDERS.n26_end_v3 = endScene(3);
+
+// 31번 엔딩 확정판(시안 1 순차 점등 + 배치 개선 안 3): 제목 위 여백, 폰 0.54배, 가족팀 · 친구팀 카드(캐릭터 얼굴 조합), 표어 위로. 레이어는 stills/poster/.
+BUILDERS.n26_end = (tl, T) => {
+  const S = $('#stage'), m1 = LN('m13_1'), m2 = LN('m13_2'), m3 = LN('m13_3'), m4 = LN('m13_4'), m5 = LN('m13_5');
+  S.style.background = '#020f0c';
+  const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); S.appendChild(cam);
+  const lay = (k, x, y, w, h, css, par) => { const im = el('img', '', Object.assign({ position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: 0 }, css || {})); im.src = 'stills/poster/' + k + (k == 'bg' ? '.jpg' : '.png'); (par || cam).appendChild(im); return im; };
+  const wrapT = (css) => { const d = el('div', '', Object.assign({ position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }, css)); cam.appendChild(d); return d; };
+  const FADE = 'linear-gradient(#000 38%, transparent 56%)', PX4 = [285, 735, 1185, 1635];
+  const bg = lay('bg', 0, 0, 1920, 1080), grid = lay('grid', 0, 0, 1920, 1080), stars = lay('stars', 0, 0, 1920, 1080), moon = lay('moon', 0, 0, 1920, 1080), beam = lay('beam', 0, 0, 1920, 1080), spark = lay('spark', 0, 0, 1920, 1080), meteor = lay('meteor', 0, 0, 1920, 1080);
+  // 폰 묶음: 0.54배로 줄여 제목 아래에 둔다
+  const grp = wrapT({ transformOrigin: '960px 150px', transform: 'translateY(85px) scale(.54)' });
+  const dots = lay('dots', 0, 0, 1920, 1080, {}, grp), ph = [], pl = [], ds = [];
+  for (let i = 0; i < 4; i++) { ph.push(lay('p' + (i + 1), PX4[i] - 200, 282, 400, 784, { transformOrigin: '50% 100%', webkitMaskImage: FADE, maskImage: FADE }, grp)); pl.push(lay('a' + (i + 1), PX4[i] - 158.5, 150, 317, 80, {}, grp)); ds.push(lay('d' + (i + 1), PX4[i] - 118, 230, 236, 38, {}, grp)); }
+  // 가족팀 · 친구팀 카드
+  const BY = 557, cards = [];
+  const mkCard = (x, names, label) => {
+    const c = el('div', '', { position: 'absolute', left: x + 'px', top: BY + 'px', width: '470px', height: '176px', borderRadius: '32px', border: '5px solid #3df2a6', background: 'rgba(6,50,40,.88)', boxSizing: 'border-box', opacity: 0, zIndex: 6 });
+    const n = names.length, gap = 70, x0 = 235 - (n - 1) * gap / 2;
+    names.forEach((nm, i) => { const a = el('img', '', { position: 'absolute', left: (x0 + i * gap - 46) + 'px', top: '14px', width: '92px', height: '92px', borderRadius: '50%', border: '4px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', zIndex: i + 1 }); a.src = 'assets/' + nm + '.png'; c.appendChild(a); });
+    c.appendChild(el('div', '', { position: 'absolute', left: 0, width: '470px', top: '112px', textAlign: 'center', fontSize: '38px', fontWeight: 900, color: '#fbfbf8', whiteSpace: 'nowrap' }, label));
+    cam.appendChild(c); return c;
+  };
+  const cardF = mkCard(430, ['엄마', '유년부', '아빠'], '가족팀'), cardP = mkCard(1020, ['친구', '초등부'], '친구팀');
+  const kidsW = wrapT({ transform: 'translateY(-60.7px)' }), tagW = wrapT({ transformOrigin: '960px 926px', transform: 'translateY(-56.7px) scale(1.2)' });
+  const kids = lay('kids', 0, 0, 1920, 1080, {}, kidsW), tag = lay('tag', 0, 0, 1920, 1080, {}, tagW), church = lay('church', 30, 24, 150, 58);
+  const title = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '70px', textAlign: 'center', fontWeight: 900, fontSize: '130px', lineHeight: 1.1, color: '#fbfbf8', whiteSpace: 'nowrap', opacity: 0, zIndex: 8 }, '도전<span style="color:#22c55e">!</span><span style="color:#5b9bff">!</span><span style="color:#ff6fae">!</span> <span style="color:#3df2a6">성경말씀</span> 플랫폼');
+  cam.appendChild(title);
+  const to = (e, o, t, d) => tl.to(e, Object.assign({ duration: d || .8, ease: 'power2.out' }, o), t);
+  to(bg, { opacity: 1 }, 0, 1.2); to(grid, { opacity: .5 }, .4, 1.2); to(stars, { opacity: 1 }, .3, 1.5); to(moon, { opacity: 1 }, .8, 2.0);
+  tl.fromTo(meteor, { x: -240, y: 80, opacity: 0 }, { x: 260, y: -20, opacity: .9, duration: 2.2, ease: 'power1.out' }, .3); tl.to(meteor, { opacity: 0, duration: .8 }, 2.2);
+  tl.fromTo(meteor, { x: 300, y: 120, opacity: 0 }, { x: -200, y: 60, opacity: .8, duration: 2.0, ease: 'power1.out', immediateRender: false }, m3.s); tl.to(meteor, { opacity: 0, duration: .8 }, m3.s + 1.6);
+  tl.fromTo(spark, { scale: .9, transformOrigin: '50% 50%' }, { scale: 1.04, duration: 3, yoyo: true, repeat: 6, ease: 'sine.inOut' }, 0);
+  to(beam, { opacity: 1 }, m1.s + .1, 1.4); to(spark, { opacity: 1 }, m1.s + 1.0, 1.2);
+  // 제목: 위 여백을 두고 처음에 먼저 떠오른다
+  tl.fromTo(title, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', immediateRender: false }, .5); to(church, { opacity: 1 }, .8, 1.0);
+  // 편마다 알약 + 폰 순차 점등
+  [m1.s + .2, m1.s + 1.7, m1.s + 3.2, m1.s + 4.7].forEach((t, i) => {
+    tl.fromTo(pl[i], { opacity: 0, scale: .7, y: -30 }, { opacity: 1, scale: 1, y: 0, duration: .9, ease: 'back.out(1.8)', immediateRender: false }, t);
+    tl.fromTo(ds[i], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out', immediateRender: false }, t + .35);
+    tl.fromTo(ph[i], { opacity: 0, y: 110, scale: .92 }, { opacity: 1, y: 0, scale: 1, duration: 1.1, ease: 'power3.out', immediateRender: false }, t + .15);
+    tl.fromTo(ph[i], { filter: 'brightness(1.8)' }, { filter: 'brightness(1)', duration: .9, ease: 'power2.out', immediateRender: false }, t + .15);
+  });
+  to(dots, { opacity: 1 }, m1.e - 1.3, 1.4);
+  const rise = (e, t, d) => tl.fromTo(e, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: d || .9, ease: 'power3.out', immediateRender: false }, t);
+  rise(cardF, m2.s + .1); rise(cardP, m2.s + .6); rise(kids, m3.s + .1, 1.1);
+  rise(tag, m5.s + .1, 1.2);
+  ambient(S, tl, T, [[80, 70, 1.3]]);
+};
 
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
