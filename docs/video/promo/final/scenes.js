@@ -1948,7 +1948,7 @@ BUILDERS.c11_four = (tl, T) => {
 
 function c0910(tl, T, V) {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w09_01'), c = LN('w10_01'), d = LN('w10_02'), t0 = a.s;
-  const ct = churchTag(S), bl = brandTag(S, '성경말씀', 'L', 50); tl.to(ct, { opacity: 1, duration: .8 }, .1); tl.to(bl, { opacity: 1, duration: .8 }, .1); tl.to(bl, { opacity: 0, duration: .5 }, c.s - .3);
+  const ct = churchTag(S), bl = brandTag(S, '성경말씀', 'L', 50); tl.to(ct, { opacity: 1, duration: .8 }, .1); tl.to(bl, { opacity: 1, duration: .8 }, .1); 
   const lp = pool(cam, 960, 520, 700); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.5 }, 0);
   const defs = [['말씀', 560, '#ffd25a', 'rgba(255,210,90,.18)', .0], ['팀', 960, '#6fe0b8', 'rgba(111,224,184,.18)', .8], ['도전', 1360, '#ff4fa3', 'rgba(255,79,163,.18)', 1.35]], chips = [];
   defs.forEach(([t, x, col, bg, dd]) => { const e = el('div', '', { position: 'absolute', left: (x - 150) + 'px', top: '340px', width: '300px', height: '200px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '36px', background: bg, border: '5px solid ' + col, boxSizing: 'border-box', font: '900 96px ' + F, color: '#fff', boxShadow: '0 0 40px ' + bg, opacity: 0 }, t); cam.appendChild(e); chips.push(e);
