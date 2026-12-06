@@ -31,7 +31,6 @@ const CAMS = {
   n04_t: { img: 'T.png', cam: [{ id: 'm04_1', cx: 960, cy: 540, z: 1.1, d: 3 }] },
   n05_s3: { img: 'S3.png', cam: [{ id: 'm05_1', cx: 800, cy: 540, z: 1.25 }, { id: 'm05_2', cx: 1450, cy: 540, z: 1.2 }] },
   n06_s4: { img: 'S4.png', cam: [{ id: 'm06_1', cx: 960, cy: 140, z: 1.4 }, { id: 'm06_2', off: 0, cx: 285, cy: 510, z: 1.55 }, { id: 'm06_2', off: 1.6, cx: 735, cy: 510, z: 1.55 }, { id: 'm06_2', off: 3.2, cx: 1185, cy: 510, z: 1.55 }, { id: 'm06_2', off: 4.9, cx: 1635, cy: 510, z: 1.55 }, { id: 'm06_3', cx: 960, cy: 980, z: 1.5 }], rings: [{ id: 'm06_2', off: 0, end: -5.4, r: [80, 200, 410, 620] }, { id: 'm06_2', off: 1.6, end: -3.8, r: [530, 200, 410, 620] }, { id: 'm06_2', off: 3.2, end: -2.2, r: [980, 200, 410, 620] }, { id: 'm06_2', off: 4.9, end: 0, r: [1430, 200, 410, 620] }] },
-  n22_ripple: { img: 'S11.png', cam: [{ id: 'p01', off: 0, cx: 450, cy: 330, z: 1.4 }, { id: 'p01', off: 1.3, cx: 940, cy: 580, z: 1.5 }, { id: 'p02', off: 0, cx: 1275, cy: 600, z: 1.5 }, { id: 'p02', off: 1.8, cx: 1491, cy: 420, z: 1.5 }, { id: 'p02', off: 3.4, cx: 1719, cy: 640, z: 1.5 }, { id: 'p02', off: 5.0, cx: 1250, cy: 600, z: 1.05, d: 1.4 }] },
   n23_gen: { img: 'S12g.png', cam: [{ id: 'q01', off: 0, cx: 960, cy: 560, z: 1.2 }, { id: 'q01', off: 1.3, cx: 400, cy: 800, z: 1.45 }, { id: 'q01', off: 2.6, cx: 960, cy: 420, z: 1.35 }, { id: 'q02', off: 0, cx: 1500, cy: 760, z: 1.4 }, { id: 'q02', off: 2.0, cx: 960, cy: 640, z: 1.1, d: 1.4 }] },
   n24_s9: { img: 'S9.png', cam: [{ id: 'm11_1', off: 0, cx: 960, cy: 170, z: 1.4 }, { id: 'm11_1', off: 1.6, cx: 960, cy: 600, z: 1.3 }, { id: 'm11_2', off: 0, cx: 620, cy: 520, z: 1.5 }, { id: 'm11_2', off: 1.6, cx: 1320, cy: 520, z: 1.5 }, { id: 'm11_2', off: 3.1, cx: 1190, cy: 830, z: 1.5 }, { id: 'm11_3', cx: 960, cy: 995, z: 1.5 }], rings: [{ id: 'm11_3', r: [640, 950, 650, 100] }] },
   n25_s10: { img: 'S10.png', cam: [{ id: 'm12_1', cx: 960, cy: 150, z: 1.3 }, { id: 'm12_2', off: 0, cx: 171, cy: 700, z: 1.6 }, { id: 'm12_2', off: 1.4, cx: 471, cy: 560, z: 1.6 }, { id: 'm12_3', cx: 771, cy: 700, z: 1.6 }, { id: 'm12_4', cx: 1071, cy: 560, z: 1.6 }, { id: 'm12_5', off: 0, cx: 1371, cy: 700, z: 1.6 }, { id: 'm12_5', off: 1.4, cx: 1725, cy: 470, z: 1.5 }] },
@@ -473,6 +472,58 @@ BUILDERS.n21_reply = (tl, T) => {
   tl.fromTo(t4, { opacity: 0, y: 24, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: .9, ease: 'back.out(1.6)', immediateRender: false }, r2.s + .1);
   focusA(tl, S, { box: [1290, 222, 1768, 424], w: 13, g: 80, t: r1.s + .1, tOut: r1.s + 1.9 });
   focusA(tl, S, { box: [1252, 424, 1444, 514], w: 11, L: 34, g: 60, t: r1.s + 2.1, tOut: r2.s + .4 });
+  ambient(S, tl, T);
+};
+
+// 나비 한 마리(분홍 날개, 흰 몸 · 더듬이): 1920 좌표 기준 크기 약 120px
+function butterflyEl(parent, col) {
+  const NS = 'http://www.w3.org/2000/svg', d = el('div', '', { position: 'absolute', left: '-60px', top: '-60px', width: '120px', height: '120px', opacity: 0, zIndex: 25, pointerEvents: 'none' });
+  d.innerHTML = '<svg viewBox="-30 -30 60 60" width="120" height="120"><g class="wg"><ellipse cx="-12" cy="-9" rx="13" ry="11" fill="' + col + '"/><ellipse cx="12" cy="-9" rx="13" ry="11" fill="' + col + '"/><ellipse cx="-9" cy="9" rx="9.5" ry="8.5" fill="' + col + '" opacity=".85"/><ellipse cx="9" cy="9" rx="9.5" ry="8.5" fill="' + col + '" opacity=".85"/></g><rect x="-2" y="-14" width="4" height="30" rx="2" fill="#fff"/><path d="M-1 -14 Q-7 -26 -13 -26 M1 -14 Q7 -26 13 -26" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+  parent.appendChild(d); return d;
+}
+// 나비가 (x0,y0)에서 (x1,y1)로 날아가(dur초, 곡선) 앉아 날개를 펴고, tOut 에 사라진다
+function butterflyFly(tl, S, o) {
+  const b = butterflyEl(S, '#ff4fa3'), wg = b.querySelector('.wg');
+  gsap.set(b, { x: o.x0, y: o.y0, rotation: o.r0 || 0, scale: .8 });
+  tl.set(b, { opacity: 1 }, o.t);
+  tl.to(b, { x: o.x1, duration: o.dur, ease: 'sine.inOut' }, o.t);
+  tl.to(b, { y: o.y1, duration: o.dur, ease: o.yEase || 'power2.out' }, o.t);
+  tl.to(b, { rotation: o.r1 || 20, scale: 1, duration: o.dur, ease: 'sine.inOut' }, o.t);
+  tl.fromTo(wg, { scaleX: 1 }, { scaleX: .45, duration: .16, repeat: Math.floor(o.dur / .16) + 4, yoyo: true, svgOrigin: '0 0', ease: 'sine.inOut', immediateRender: false }, o.t);
+  tl.to(b, { opacity: 0, duration: 1.0, ease: 'sine.inOut' }, o.tOut);
+  return b;
+}
+// 27번 파문(나비효과): 왼쪽 제목 카드 + 오른쪽 파문 그림. 나비가 폰에서 날아가 앉고, 앉은 자리에 분홍 괄호 + 파랑 밑줄(가족 → 친구 → 부서)
+BUILDERS.n22_ripple = (tl, T) => {
+  const S = $('#stage'), Y = '#ff4fa3', p1 = LN('p01'), p2 = LN('p02');
+  const img = el('img', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); img.src = 'stills/S11.png'; S.appendChild(img);
+  const card = el('div', '', { position: 'absolute', left: '48px', top: '72px', width: '744px', height: '600px', borderRadius: '44px', background: '#0b2a22', border: '4px solid rgba(62,231,168,.35)', opacity: 0, zIndex: 8 });
+  const bar = el('div', '', { position: 'absolute', left: '40px', top: '40px', width: '16px', height: '520px', borderRadius: '8px', background: Y, transformOrigin: '50% 0' });
+  const mk = (top, size, color, txt, extra) => el('div', '', Object.assign({ position: 'absolute', left: '96px', top: top + 'px', fontSize: size + 'px', fontWeight: 900, color, whiteSpace: 'nowrap' }, extra || {}), txt);
+  const t1 = mk(32, 44, '#ffd0e6', '소통 · 응원'), a1 = mk(96, 68, '#fff', '응원이'), a2 = mk(176, 88, '#3ee7a8', '나비효과처럼', { textShadow: '0 6px 20px rgba(0,0,0,.6)' }), a3 = mk(296, 68, '#fff', '퍼져 가요'), a4 = mk(452, 56, '#ff7fbc', '우리 모임 전체로', { opacity: 0 });
+  [bar, t1, a1, a2, a3, a4].forEach(e => card.appendChild(e)); S.appendChild(card);
+  tl.fromTo(card, { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 1.0, ease: 'power3.out', immediateRender: false }, .3);
+  tl.fromTo(bar, { scaleY: 0 }, { scaleY: 1, duration: .9, ease: 'power2.out', immediateRender: false }, .6);
+  [t1, a1, a2, a3].forEach((e, i) => tl.fromTo(e, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, .7 + i * .3));
+  tl.fromTo(a4, { opacity: 0, y: 24, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: .9, ease: 'back.out(1.6)', immediateRender: false }, p2.s + 4.4);
+  // 점선 길(나비가 지나갈 곳)
+  const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); sv.setAttribute('width', 1920); sv.setAttribute('height', 1080); sv.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:18'; S.appendChild(sv);
+  const trail = (d, t, tOut) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('stroke', '#ff4fa3'); e.setAttribute('stroke-width', 6); e.setAttribute('stroke-dasharray', '4 18'); e.setAttribute('stroke-linecap', 'round'); e.setAttribute('fill', 'none'); e.style.opacity = 0; sv.appendChild(e); tl.fromTo(e, { opacity: 0 }, { opacity: .8, duration: .6, immediateRender: false }, t); tl.to(e, { opacity: 0, duration: 1.0 }, tOut); };
+  const X0 = 1076, Y0 = 600;
+  // 가족(엄마 · 아이) — 문장 「그 사람의 가족에게」
+  const tf = p2.s + .6, tF = p2.s + 3.5;
+  focusA(tl, S, { box: [1188, 512, 1376, 756], w: 13, L: 44, g: 70, t: tf + 1.3, tOut: tF });
+  focusA(tl, S, { box: [1396, 768, 1584, 1000], w: 13, L: 44, g: 70, t: tf + 1.3, tOut: tF });
+  butterflyFly(tl, S, { x0: X0, y0: Y0, x1: 1376, y1: 512, t: tf, dur: 1.3, tOut: tF, r1: 25 }); trail('M' + X0 + ' ' + Y0 + ' C1160 600 1260 580 1376 540', tf, tF);
+  butterflyFly(tl, S, { x0: X0, y0: Y0, x1: 1584, y1: 768, t: tf, dur: 1.3, tOut: tF, r1: 20 }); trail('M' + X0 + ' ' + Y0 + ' C1200 700 1400 740 1584 790', tf, tF);
+  // 친구 — 「친구에게」
+  const tg = p2.s + 2.3, tG = p2.s + 4.5;
+  focusA(tl, S, { box: [1396, 296, 1584, 524], w: 13, L: 44, g: 70, t: tg + 1.3, tOut: tG });
+  butterflyFly(tl, S, { x0: X0, y0: Y0, x1: 1584, y1: 296, t: tg, dur: 1.3, tOut: tG, r1: 30 }); trail('M' + X0 + ' ' + Y0 + ' C1200 430 1380 330 1584 320', tg, tG);
+  // 모임(부서) — 「우리 모임 전체로」
+  const th = p2.s + 3.9;
+  focusA(tl, S, { box: [1626, 512, 1818, 766], w: 13, L: 44, g: 70, t: th + 1.3, tOut: T.total - .6 });
+  butterflyFly(tl, S, { x0: X0, y0: Y0, x1: 1818, y1: 512, t: th, dur: 1.5, tOut: T.total - .6, r1: 25, yEase: 'sine.inOut' }); trail('M' + X0 + ' ' + Y0 + ' C1250 200 1600 220 1818 540', th, T.total - 1.0);
   ambient(S, tl, T);
 };
 
