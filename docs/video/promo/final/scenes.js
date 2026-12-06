@@ -1055,4 +1055,17 @@ BUILDERS.c15_prayer = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
+
+// 2차 덩어리 표지(12번 제목 화면 모양): 작은 분홍 윗글 + 큰 흰 제목, 빛이 밝아지며 떠오름. 왼쪽 로고 · 교회 이름만
+const ACTS = { c_act1: ['act_1', '이야기를 시작하며', '왜, 함께 읽을까요?'], c_act2: ['act_2', '도전!!! 성경말씀', '네 가지 도전'], c_act3: ['act_3', '끝까지 가는 힘', '함께 걷는 길'], c_act4: ['act_4', '지금 시작해요', '오늘부터, 여기서'] };
+Object.keys(ACTS).forEach(k => { BUILDERS[k] = (tl, T) => {
+  const [id, up, big] = ACTS[k], S = $('#stage'), cam = cineBase(S), l = LN(id), F = 'Pretendard, sans-serif';
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 520, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.0, ease: 'sine.inOut' }, 0); sfx(0, 'swell');
+  const t = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '400px', textAlign: 'center' }, '<div style="font:700 46px ' + F + ';color:' + CB.pk + ';letter-spacing:6px;margin-bottom:18px">' + up + '</div><div style="font:800 120px ' + F + ';color:#fff;letter-spacing:-2px">' + big + '</div>'); cam.appendChild(t);
+  soft(tl, t.children[0], l.s - .3, 1.0); soft(tl, t.children[1], l.s + .2, 1.2); sfx(l.s + .3, 'bell', .5);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.035, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: .7 }, T.total - .7);
+}; });
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
