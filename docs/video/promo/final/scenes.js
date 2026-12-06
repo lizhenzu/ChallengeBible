@@ -826,6 +826,8 @@ function brandTag(S, name, side, size) {
 function indexTag(S, name, no, step) {
   const d = el('div', '', { position: 'absolute', top: '108px', right: '64px', font: '700 26px Pretendard, sans-serif', color: 'rgba(255,255,255,.70)', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, name + (no ? ' <span style="opacity:.5;margin:0 6px">·</span> <span style="color:#ff4fa3">' + no + '</span> ' + step : '')); S.appendChild(d); return d;
 }
+// 오른쪽 아래 교회 이름(작고 조용하게): 검은 띠 바로 위, 22px, 흰색 50%
+function churchTag(S) { const d = el('div', '', { position: 'absolute', right: '64px', bottom: '92px', font: '600 22px Pretendard, sans-serif', color: 'rgba(255,255,255,.5)', letterSpacing: '1px', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, '대한예수교장로회 잠실새내교회'); S.appendChild(d); return d; }
 // ===== 2차 시네마틱(색감 B · 깊은 밤의 빛) 공통 =====
 window.SFX = [];   // 효과음 [{t, k}] — sfx.py 가 읽어 음성에 섞는다
 const sfx = (t, k, v) => window.SFX.push({ t: +t.toFixed(3), k, v: v || 1 });
@@ -876,6 +878,7 @@ BUILDERS.c12_mission = (tl, T) => {
   const QV = new URLSearchParams(location.search).get('q') || 'b', S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif';
   const l1 = L('w12_01'), l2 = L('w12_02'), l3 = L('w12_03'), l10 = L('w12_10'), l11 = L('w12_11');
   const blogo = brandTag(S, '성경말씀', 'L', 50); tl.to(blogo, { opacity: 1, duration: .8 }, l1.s - .2);
+  if (new URLSearchParams(location.search).get('ch') === '1') { const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, l1.s + .3); }
   const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.4, ease: 'sine.inOut' }, 0); sfx(0, 'swell');
   // ---- 도입: 제목 → 미션 도착 → 네 가지 ----
   const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '360px', textAlign: 'center', font: '800 120px ' + F, color: '#fff', letterSpacing: '-2px', lineHeight: 1.25 }, '<div style="font:700 46px ' + F + ';color:' + CB.pk + ';letter-spacing:6px;margin-bottom:18px">첫 번째 도전</div><div>성경미션</div>'); cam.appendChild(t1);
