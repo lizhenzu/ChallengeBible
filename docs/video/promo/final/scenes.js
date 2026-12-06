@@ -1320,4 +1320,25 @@ BUILDERS.c22_courage = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
+
+// 2차 23번 질문(감정 장면): 어둠 속 질문 하나 + 정적 → 멀리 조용히 빛나는 폰 하나(누군가 기다리는)
+BUILDERS.c23_question = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), a = LN('w23_01'), b = LN('w23_02'), F = 'Pretendard, sans-serif';
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  sfx(0, 'swell', .5);
+  const q = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '420px', textAlign: 'center', font: '800 96px ' + F, color: '#fff', letterSpacing: '-1px' }, '지금, 떠오르는 ' + pkT('사람') + '이 있나요?'); cam.appendChild(q);
+  soft(tl, q, a.s - .2, 1.4, 10);
+  tl.to(q, { y: -170, scale: .72, opacity: .85, duration: 1.2, ease: 'power2.inOut' }, b.s - .6);
+  // 멀리 폰 하나, 화면이 조용히 숨 쉬듯 빛난다
+  const lp = pool(cam, 960, 690, 330);
+  const ph = el('div', '', { position: 'absolute', left: '895px', top: '560px', width: '130px', height: '250px', borderRadius: '22px', background: '#11171a', padding: '6px', boxSizing: 'border-box', boxShadow: '0 20px 40px rgba(0,0,0,.5)', opacity: 0 }); cam.appendChild(ph);
+  const sc = el('div', '', { width: '100%', height: '100%', borderRadius: '17px', background: 'linear-gradient(180deg,#1d3a63,#0f2140)' }); ph.appendChild(sc);
+  tl.fromTo([ph, lp], { opacity: 0 }, { opacity: 1, duration: 1.2, immediateRender: false }, b.s - .2);
+  tl.fromTo(sc, { filter: 'brightness(.8)' }, { filter: 'brightness(1.6)', duration: 1.1, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, b.s + .3);
+  const t2 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '850px', textAlign: 'center', font: '700 52px ' + F, color: CB.sub }, '그 사람도, 누군가의 ' + pkT('한마디') + '를 기다리고 있을지 몰라요.'); cam.appendChild(t2);
+  soft(tl, t2, b.s + .1, 1.0, 12);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.05, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
