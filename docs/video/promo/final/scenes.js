@@ -1101,4 +1101,45 @@ BUILDERS.c16_together = (tl, T) => {
   tl.to(S, { opacity: 0, duration: .8 }, T.total - .8);
 };
 
+
+// 2차 17번 멈춤과 다시 한 걸음: 졸린 「나」 + 이번 주 읽은 날 카드(4일 → 3일째 멈춤) → 엄마의 한마디 → 다시 시작
+BUILDERS.c17_pause = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif', l1 = L('w17_01'), l2 = L('w17_02'), l3 = L('w17_03'), l4 = L('w17_04'), l5 = L('w17_05');
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 600, 520, 520); tl.fromTo(lp, { opacity: 0 }, { opacity: .8, duration: 2.0 }, 0); sfx(0, 'swell', .6);
+  const face = (n, op) => { const d = el('div', '', { position: 'absolute', left: '340px', top: '260px', width: '520px', height: '520px', borderRadius: '50%', overflow: 'hidden', boxShadow: '0 30px 60px rgba(0,0,0,.45)', opacity: op }, '<img src="assets/' + n + '.png" style="width:100%;height:100%">'); cam.appendChild(d); return d; };
+  const sleepy = face('나_졸음', 0), awake = face('나', 0);
+  const clock = el('div', '', { position: 'absolute', left: '1135px', top: '230px', font: '500 34px ' + F, color: 'rgba(255,255,255,.7)', letterSpacing: '2px' }, '밤 11:40'); cam.appendChild(clock);
+  const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
+  let h = '<div style="font:700 30px ' + F + ';color:#e8eefc;margin:0 0 26px 10px">이번 주 읽은 날</div><div style="display:flex">';
+  DAYS.forEach((k, i) => { h += '<div style="width:64px;margin:0 4px;text-align:center"><div style="font:600 22px ' + F + ';color:rgba(232,238,252,.6);margin-bottom:10px">' + k + '</div><div class="dy" style="width:52px;height:52px;margin:auto;border-radius:14px;border:4px dashed #3a4a6a;box-sizing:border-box;position:relative"><div class="ck" style="position:absolute;inset:-4px;border-radius:14px;background:#34d399;opacity:0;display:flex;align-items:center;justify-content:center;color:#06261c;font:900 30px ' + F + '">✓</div></div></div>'; });
+  h += '</div><div style="position:relative;height:56px;margin:30px 0 0 10px"><div class="st1" style="position:absolute;font:800 40px ' + F + ';color:' + CB.pk + ';opacity:0">3일째 멈춤</div><div class="st2" style="position:absolute;font:800 40px ' + F + ';color:#34d399;opacity:0">다시 시작</div></div>';
+  const card = el('div', '', { position: 'absolute', left: '1130px', top: '300px', width: '620px', padding: '40px 30px', borderRadius: '40px', background: '#0e1a30', border: '2px solid #1c2c4c', boxShadow: '0 40px 80px rgba(0,0,0,.35)', boxSizing: 'border-box', opacity: 0 }, h); cam.appendChild(card);
+  const cks = [...card.querySelectorAll('.ck')], st1 = card.querySelector('.st1'), st2 = card.querySelector('.st2');
+  const KW = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '860px', height: '80px', textAlign: 'center' }); cam.appendChild(KW);
+  const kw = (t, s, e) => { const d = el('div', '', { position: 'absolute', left: 0, width: '1920px', font: '700 52px ' + F, color: '#fff' }, t); KW.appendChild(d); soft(tl, d, s, .8, 14); tl.to(d, { opacity: 0, duration: .4 }, e); };
+  // w17_01
+  tl.fromTo(sleepy, { opacity: 0, scale: .94 }, { opacity: 1, scale: 1, duration: 1.0, immediateRender: false }, l1.s - .4);
+  soft(tl, clock, l1.s, .8, 0); soft(tl, card, l1.s + .1, .9);
+  cks.slice(0, 4).forEach((c, i) => { tl.to(c, { opacity: 1, duration: .2 }, l1.s + .8 + i * .3); sfx(l1.s + .8 + i * .3, 'tick', 1.6); });
+  kw('바쁜 날 · 지친 날 · 깜빡 놓친 날', l1.s + .1, l2.s - .25);
+  // w17_02
+  tl.to(st1, { opacity: 1, duration: .5 }, l2.s + .9); kw('길이 끊긴 것 같아요', l2.s + .1, l3.s - .25);
+  tl.fromTo(card, { x: -8 }, { x: 8, duration: .06, yoyo: true, repeat: 5, immediateRender: false }, l2.s + .9);
+  // w17_03
+  kw('누구나 그래요', l3.s + .2, l4.s - .25); tl.to(cam, { scale: 1.05, duration: 2.5, ease: 'sine.inOut' }, l3.s);
+  // w17_04: 엄마의 한마디
+  const mom = el('div', '', { position: 'absolute', left: '1590px', top: '640px', width: '150px', height: '150px', borderRadius: '50%', overflow: 'hidden', border: '5px solid #fbfbf8', boxSizing: 'border-box', boxShadow: '0 20px 40px rgba(0,0,0,.4)', opacity: 0 }, '<img src="assets/엄마.png" style="width:100%;height:100%">'); cam.appendChild(mom);
+  const bub = el('div', '', { position: 'absolute', left: '1060px', top: '660px', padding: '18px 26px', borderRadius: '24px', background: '#fffdf7', color: '#0f1f3a', font: '700 32px ' + F, boxShadow: '0 20px 40px rgba(0,0,0,.35)', whiteSpace: 'nowrap', opacity: 0 }, '오늘도 한 장, 같이 읽어요'); cam.appendChild(bub);
+  tl.fromTo(mom, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, l4.s + .3);
+  tl.fromTo(bub, { opacity: 0, y: 20, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, l4.s + 1.0); sfx(l4.s + 1.0, 'ding', .8);
+  kw('곁에서 건네는 ' + pkT('한마디'), l4.s + .2, l5.s - .25);
+  // w17_05: 다시 한 걸음
+  tl.to(sleepy, { opacity: 0, duration: .5 }, l5.s + .2); tl.to(awake, { opacity: 1, duration: .5 }, l5.s + .2);
+  tl.to(st1, { opacity: 0, duration: .3 }, l5.s + .9); tl.to(cks[4], { opacity: 1, duration: .25 }, l5.s + 1.0); sfx(l5.s + 1.0, 'stamp', .7); tl.to(st2, { opacity: 1, duration: .5 }, l5.s + 1.1);
+  tl.to(clock, { opacity: 0, duration: .5 }, l5.s);
+  kw('멈춰도 괜찮아요. 다시 ' + pkT('한 걸음'), l5.s + .2, T.total);
+  tl.to(S, { opacity: 0, duration: .9 }, T.total - .9);
+};
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
