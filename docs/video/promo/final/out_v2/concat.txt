@@ -1,3 +1,4 @@
+file '00_INTRO.mp4'
 file '01_첫인사.mp4'
 file '02_훅.mp4'
 file '02b_표지_이야기를시작하며.mp4'
