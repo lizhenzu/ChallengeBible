@@ -2049,4 +2049,34 @@ BUILDERS.c00_intro = (tl, T) => {
   tl.to(cam, { opacity: 0, duration: .6 }, T.total - .6);
 };
 
+function c35(tl, T, V) {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif';
+  const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1);
+  const circ = (img, cx, cy, r, bd) => { const e = el('div', '', { position: 'absolute', left: (cx - r) + 'px', top: (cy - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', overflow: 'hidden', border: (bd || 5) + 'px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 14px 30px rgba(0,0,0,.45)', opacity: 0 }, '<img src="assets/' + img + '.png" style="width:100%;height:100%;display:block">'); cam.appendChild(e); return e; };
+  const TXT = (html, top, css) => { const e = el('div', '', Object.assign({ position: 'absolute', left: '0', width: '1920px', top: top + 'px', textAlign: 'center', color: '#fff', opacity: 0 }, css), html); cam.appendChild(e); return e; };
+  const lp = pool(cam, 960, 500, 720); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.5 }, 0); sfx(0, 'swell', .8);
+  if (V == 'a') {            // 수미상관: 인트로의 클로버 + 교회 이름
+    const halo = el('div', '', { position: 'absolute', left: '500px', top: '40px', width: '920px', height: '920px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(111,224,184,.26), rgba(111,224,184,0) 68%)', opacity: 0 }); cam.appendChild(halo); tl.fromTo(halo, { opacity: 0 }, { opacity: 1, duration: 1.2 }, .3);
+    const clv = cloverEl(cam, 960, 300, 330); bloomClover(tl, clv, .3, .25);
+    const t1 = TXT('지금까지 시청해 주셔서', 520, { font: '700 64px ' + F, color: '#cfe3f5' }), t2 = TXT('감사합니다', 600, { font: '900 150px ' + F, textShadow: '0 0 36px rgba(255,255,255,.3)' }), t3 = TXT('잠실새내교회', 800, { font: '800 56px ' + F, color: '#6fe0b8', letterSpacing: '6px' });
+    soft(tl, t1, 1.6, .7, 14); soft(tl, t2, 2.0, .8, 18); soft(tl, t3, 3.0, .7, 12); sfx(2.0, 'stamp', .8); sfx(3.0, 'bell', .6);
+  } else if (V == 'b') {     // 얼굴 한 줄: 함께한 사람들
+    const t1 = TXT('지금까지 시청해 주셔서', 230, { font: '700 68px ' + F, color: '#cfe3f5' }), t2 = TXT('<span style="color:#ff4fa3">감사</span>합니다', 330, { font: '900 168px ' + F, textShadow: '0 0 36px rgba(255,255,255,.3)' });
+    soft(tl, t1, .5, .7, 14); soft(tl, t2, 1.0, .8, 18); sfx(1.0, 'stamp', .8);
+    const NM = ['영아부', '유아부', '유치부', '유년부', '초등부', '청소년', '청년', '엄마', '아빠', '할머니'], X0 = 960 - 4.5 * 170;
+    NM.forEach((n, i) => { const f = circ(n, X0 + i * 170, 720, 70, 5); tl.fromTo(f, { opacity: 0, scale: .6, y: 16 }, { opacity: 1, scale: 1, y: 0, duration: .45, ease: 'back.out(1.8)', immediateRender: false }, 1.8 + i * .14); });
+    const lg = brandTag(S, '성경말씀', 'L', 50); tl.to(lg, { opacity: 1, duration: .8 }, .1);
+    const t3 = TXT('함께 걸어 주셔서 고맙습니다', 860, { font: '700 44px ' + F, color: '#ffe27a' }); soft(tl, t3, 3.4, .7, 10);
+  } else {                   // 큰 로고 + 별빛
+    const lg = brandTag(S, '성경말씀', 'L', 150); Object.assign(lg.style, { left: '0', right: 'auto', width: '1920px', textAlign: 'center', top: '230px' });
+    tl.fromTo(lg, { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: .9, ease: 'back.out(1.4)', immediateRender: false }, .4); sfx(.4, 'stamp', .9);
+    const t1 = TXT('지금까지 시청해 주셔서', 520, { font: '700 70px ' + F, color: '#cfe3f5' }), t2 = TXT('<span style="color:#ffd25a">감사</span>합니다', 620, { font: '900 156px ' + F, textShadow: '0 0 36px rgba(255,255,255,.3)' });
+    soft(tl, t1, 1.4, .7, 14); soft(tl, t2, 1.9, .8, 18); sfx(1.9, 'ding', .8);
+    const sp = stars(cam, [[300, 220, 2], [1580, 200, 2.2], [220, 640, 1.6], [1700, 600, 1.8], [560, 880, 1.4], [1320, 900, 1.6], [960, 160, 1.4]]); sp.forEach((e, i) => { e.style.opacity = 0; tl.fromTo(e, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1.2, duration: .5, yoyo: true, repeat: 1, immediateRender: false }, 2.2 + i * .15); });
+    const t3 = TXT('오늘부터, 함께 도전해요', 880, { font: '800 52px ' + F, color: '#6fe0b8' }); soft(tl, t3, 3.2, .7, 12);
+  }
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+}
+BUILDERS.c35a = (tl, T) => c35(tl, T, 'a'); BUILDERS.c35b = (tl, T) => c35(tl, T, 'b'); BUILDERS.c35c = (tl, T) => c35(tl, T, 'c');
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
