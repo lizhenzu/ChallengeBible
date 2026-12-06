@@ -2057,6 +2057,7 @@ function c35(tl, T, V) {
   const lp = pool(cam, 960, 500, 720); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.5 }, 0); sfx(0, 'swell', .8);
   if (V == 'a') {            // 수미상관: 인트로의 클로버 + 교회 이름
     const halo = el('div', '', { position: 'absolute', left: '500px', top: '40px', width: '920px', height: '920px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(111,224,184,.26), rgba(111,224,184,0) 68%)', opacity: 0 }); cam.appendChild(halo); tl.fromTo(halo, { opacity: 0 }, { opacity: 1, duration: 1.2 }, .3);
+    const lg35 = brandTag(S, '성경말씀', 'L', 50); tl.to(lg35, { opacity: 1, duration: .8 }, .1);
     const clv = cloverEl(cam, 960, 300, 330); bloomClover(tl, clv, .3, .25);
     const t1 = TXT('지금까지 시청해 주셔서', 520, { font: '700 64px ' + F, color: '#cfe3f5' }), t2 = TXT('감사합니다', 600, { font: '900 150px ' + F, textShadow: '0 0 36px rgba(255,255,255,.3)' }), t3 = TXT('잠실새내교회', 800, { font: '800 56px ' + F, color: '#6fe0b8', letterSpacing: '6px' });
     soft(tl, t1, 1.6, .7, 14); soft(tl, t2, 2.0, .8, 18); soft(tl, t3, 3.0, .7, 12); sfx(2.0, 'stamp', .8); sfx(3.0, 'bell', .6);
