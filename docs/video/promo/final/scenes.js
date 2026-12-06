@@ -31,7 +31,6 @@ const CAMS = {
   n04_t: { img: 'T.png', cam: [{ id: 'm04_1', cx: 960, cy: 540, z: 1.1, d: 3 }] },
   n05_s3: { img: 'S3.png', cam: [{ id: 'm05_1', cx: 800, cy: 540, z: 1.25 }, { id: 'm05_2', cx: 1450, cy: 540, z: 1.2 }] },
   n06_s4: { img: 'S4.png', cam: [{ id: 'm06_1', cx: 960, cy: 140, z: 1.4 }, { id: 'm06_2', off: 0, cx: 285, cy: 510, z: 1.55 }, { id: 'm06_2', off: 1.6, cx: 735, cy: 510, z: 1.55 }, { id: 'm06_2', off: 3.2, cx: 1185, cy: 510, z: 1.55 }, { id: 'm06_2', off: 4.9, cx: 1635, cy: 510, z: 1.55 }, { id: 'm06_3', cx: 960, cy: 980, z: 1.5 }], rings: [{ id: 'm06_2', off: 0, end: -5.4, r: [80, 200, 410, 620] }, { id: 'm06_2', off: 1.6, end: -3.8, r: [530, 200, 410, 620] }, { id: 'm06_2', off: 3.2, end: -2.2, r: [980, 200, 410, 620] }, { id: 'm06_2', off: 4.9, end: 0, r: [1430, 200, 410, 620] }] },
-  n24_s9: { img: 'S9.png', cam: [{ id: 'm11_1', off: 0, cx: 960, cy: 170, z: 1.4 }, { id: 'm11_1', off: 1.6, cx: 960, cy: 600, z: 1.3 }, { id: 'm11_2', off: 0, cx: 620, cy: 520, z: 1.5 }, { id: 'm11_2', off: 1.6, cx: 1320, cy: 520, z: 1.5 }, { id: 'm11_2', off: 3.1, cx: 1190, cy: 830, z: 1.5 }, { id: 'm11_3', cx: 960, cy: 995, z: 1.5 }], rings: [{ id: 'm11_3', r: [640, 950, 650, 100] }] },
   n25_s10: { img: 'S10.png', cam: [{ id: 'm12_1', cx: 960, cy: 150, z: 1.3 }, { id: 'm12_2', off: 0, cx: 171, cy: 700, z: 1.6 }, { id: 'm12_2', off: 1.4, cx: 471, cy: 560, z: 1.6 }, { id: 'm12_3', cx: 771, cy: 700, z: 1.6 }, { id: 'm12_4', cx: 1071, cy: 560, z: 1.6 }, { id: 'm12_5', off: 0, cx: 1371, cy: 700, z: 1.6 }, { id: 'm12_5', off: 1.4, cx: 1725, cy: 470, z: 1.5 }] },
   n28_cta: { img: '23_S12_4.jpg', cam: [{ id: 'm13_6', cx: 960, cy: 540, z: 1.08, d: 2.4 }] }
 };
@@ -543,6 +542,35 @@ BUILDERS.n23_gen = (tl, T) => {
   names.forEach((n, i) => { const t0 = q1.s + .1 + i * .42; focusA(tl, S, { box: box(n), w: 11, L: 36, g: 60, dur: .7, fade: .5, t: t0, tOut: t0 + 1.0 }); });
   // 둘째 문장: 아이(유년부) → 청년부 → 어른(장년부)
   [['유년부', .2], ['청년부', 1.3], ['장년부', 2.4]].forEach(([n, d], k) => { const t0 = q2.s + d; focusA(tl, S, { box: box(n), w: 11, L: 36, g: 60, dur: .8, fade: k == 2 ? .6 : .5, t: t0, tOut: k == 2 ? T.total - .9 : t0 + 1.2 }); });
+  ambient(S, tl, T);
+};
+
+// 29번 S9 연계(시안 A, 미드나이트 블루): 세 원(하늘 · 인디고 · 민트)이 차례로 떠오르고, 첫 문장 끝에 가운데 「하나로」를 분홍 괄호 + 링으로 강조, 마지막 문장에서 알약 「폰에 바로가기」
+BUILDERS.n24_s9 = (tl, T) => {
+  const S = $('#stage'), m1 = LN('m11_1'), m2 = LN('m11_2'), m3 = LN('m11_3'), PK = '#ff4fa3';
+  S.style.background = 'radial-gradient(ellipse at 50% 45%, #16406b, #0a1e36 75%)';
+  const grid = el('div', '', { position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,.04) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.04) 2px,transparent 2px)', backgroundSize: '96px 96px' }); S.appendChild(grid);
+  const title = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '110px', textAlign: 'center', fontSize: '96px', fontWeight: 900, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, '아이도 어른도, <span style="color:#34d399">교회</span>가 하나로');
+  S.appendChild(title); tl.fromTo(title, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out', immediateRender: false }, .3);
+  const circ = (cx, cy, col) => { const d = el('div', '', { position: 'absolute', left: (cx - 194) + 'px', top: (cy - 194) + 'px', width: '388px', height: '388px', borderRadius: '50%', background: col, opacity: 0, mixBlendMode: 'screen' }); S.appendChild(d); return d; };
+  const cA = circ(840, 525, '#38bdf8'), cB = circ(1080, 525, '#818cf8'), cC = circ(960, 710, '#34d399');
+  const pop = (d, t, to) => tl.fromTo(d, { opacity: 0, scale: .6 }, { opacity: to, scale: 1, duration: .8, ease: 'back.out(1.6)', immediateRender: false }, t);
+  pop(cA, m1.s + .1, .42); pop(cB, m1.s + .8, .42); pop(cC, m1.s + 1.5, .42);
+  const face = (img, cx, cy, r, t, crop) => { const d = el('div', '', { position: 'absolute', left: (cx - r) + 'px', top: (cy - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', border: '6px solid rgba(255,255,255,.85)', boxSizing: 'border-box', overflow: 'hidden', background: '#fdfcf7', opacity: 0, zIndex: 3, boxShadow: '0 14px 28px rgba(0,0,0,.35)' });
+    if (crop) { d.style.backgroundImage = 'url(stills/S9.png)'; d.style.backgroundSize = '1920px 1080px'; d.style.backgroundPosition = '-' + (cx - r) + 'px -' + (cy - r) + 'px'; } else d.innerHTML = '<img src="assets/' + img + '.png" style="width:100%;height:100%;display:block">';
+    S.appendChild(d); tl.fromTo(d, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, t); return d; };
+  face('유년부', 724, 456, 76, m1.s + .3); face('엄마', 1196, 456, 76, m1.s + 1.0); face('', 960, 820, 76, m1.s + 1.7, true);
+  const lab = (x, y, a, b, t) => { const d = el('div', '', { position: 'absolute', left: (x - 200) + 'px', top: y + 'px', width: '400px', textAlign: 'center', opacity: 0, zIndex: 4 }, '<div style="font-size:46px;font-weight:900;color:#fff">' + a + '</div><div style="font-size:34px;font-weight:700;color:#cfe3f5;margin-top:6px">' + b + '</div>'); S.appendChild(d); tl.fromTo(d, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .6, immediateRender: false }, t); };
+  lab(580, 520, '아이', '함께 도전해요', m2.s + .1); lab(1340, 520, '어른', '곁에서 응원해요', m2.s + 1.6); lab(1250, 790, '교회', '주일학교가 함께해요', m2.s + 3.1);
+  const ctr = el('div', '', { position: 'absolute', left: '844px', top: '468px', width: '232px', height: '232px', borderRadius: '50%', background: '#fff', color: '#0b3a5e', fontSize: '56px', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 30px rgba(0,0,0,.3)', opacity: 0, zIndex: 3 }, '하나로');
+  S.appendChild(ctr); tl.fromTo(ctr, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .7, ease: 'back.out(1.6)', immediateRender: false }, m1.e - 1.1);
+  // 첫 문장 끝: 가운데 「하나로」 분홍 괄호 + 퍼지는 링
+  const NS = 'http://www.w3.org/2000/svg';
+  [0, .35].forEach((d0, k) => { const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('width', 1920); sv.setAttribute('height', 1080); sv.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:6'; const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', 960); c.setAttribute('cy', 584); c.setAttribute('r', 150); c.setAttribute('fill', 'none'); c.setAttribute('stroke', PK); c.setAttribute('stroke-width', 6); c.style.opacity = 0; sv.appendChild(c); S.appendChild(sv);
+    tl.fromTo(c, { opacity: .7, svgOrigin: '960 584', scale: .8 }, { opacity: 0, scale: 1.7, duration: 1.8, ease: 'power2.out', immediateRender: false }, m1.e - .5 + d0); });
+  focusA(tl, S, { box: [820, 444, 1100, 724], w: 11, L: 46, g: 70, t: m1.e - .5, tOut: m2.s + 1.2 });
+  const pill = el('div', '', { position: 'absolute', left: '620px', top: '936px', width: '680px', height: '104px', borderRadius: '52px', border: '6px solid #38bdf8', background: '#0f2f4d', color: '#fff', fontSize: '50px', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap', opacity: 0, zIndex: 5 }, '하루 5분 · <span style="color:' + PK + ';margin-left:12px">폰에 바로가기</span>');
+  S.appendChild(pill); tl.fromTo(pill, { opacity: 0, y: 30, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: .8, ease: 'back.out(1.5)', immediateRender: false }, m3.s + .1);
   ambient(S, tl, T);
 };
 
