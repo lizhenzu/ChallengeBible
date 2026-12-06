@@ -1301,13 +1301,21 @@ BUILDERS.c22_courage = (tl, T) => {
   tl.to(T2, { opacity: 0, y: -20, duration: .6 }, c.s - .4);
   // w22_03: 보내기 → 봉투가 빛 속으로
   tl.to(btn, { scale: .92, duration: .12, yoyo: true, repeat: 1 }, c.s - .2); sfx(c.s - .2, 'tick', 2);
-  const env = el('div', '', { position: 'absolute', left: '520px', top: '760px', width: '100px', height: '70px', opacity: 0 }, '<svg viewBox="0 0 100 70" width="100" height="70"><rect x="2" y="2" width="96" height="66" rx="8" fill="#fffdf7" stroke="#ff4fa3" stroke-width="4"/><path d="M4 6 L50 40 L96 6" fill="none" stroke="#ff4fa3" stroke-width="4"/></svg>'); cam.appendChild(env);
-  tl.set(env, { opacity: 1 }, c.s);
-  tl.to(env, { x: 820, y: -560, rotation: 14, scale: .6, duration: 1.6, ease: 'power2.in' }, c.s); sfx(c.s, 'whoosh', .7);
-  tl.to(env, { opacity: 0, duration: .3 }, c.s + 1.4); sfx(c.s + 1.5, 'ding', .7);
-  tl.to(lp, { scale: 1.25, duration: 1.2 }, c.s + 1.4);
+  // 봉투 세 장이 차례로 엄마 → 친구 → 할머니에게 날아가 닿는다
+  const ENV = '<svg viewBox="0 0 100 70" width="100" height="70"><rect x="2" y="2" width="96" height="66" rx="8" fill="#fffdf7" stroke="#ff4fa3" stroke-width="4"/><path d="M4 6 L50 40 L96 6" fill="none" stroke="#ff4fa3" stroke-width="4"/></svg>';
+  const TG = [[1060, 220], [1300, 170], [1540, 230]];
+  TG.forEach(([tx, ty], i) => {
+    const t0 = c.s + i * .75, env = el('div', '', { position: 'absolute', left: '520px', top: '760px', width: '100px', height: '70px', opacity: 0 }, ENV); cam.appendChild(env);
+    if (i) { tl.to(btn, { scale: .92, duration: .12, yoyo: true, repeat: 1 }, t0 - .2); }
+    tl.set(env, { opacity: 1 }, t0);
+    tl.to(env, { x: tx + 5 - 520, y: ty + 20 - 760, rotation: 10, scale: .55, duration: 1.0, ease: 'power2.inOut' }, t0); sfx(t0, 'whoosh', .5);
+    tl.to(env, { opacity: 0, scale: .3, duration: .25 }, t0 + 1.0); sfx(t0 + 1.0, 'ding', .55);
+    tl.to(MEM[i], { scale: 1.18, duration: .2, yoyo: true, repeat: 1 }, t0 + 1.0);
+    tl.to(MEM[i], { boxShadow: '0 0 0 6px #ff4fa3', duration: .2 }, t0 + 1.0);
+  });
+  tl.to(lp, { scale: 1.25, duration: 1.2 }, c.s + 2.5);
   const T3 = txt('그 마음이,<br>' + pkT('함께 걷는 길') + '의 시작이에요.', 480, 76); soft(tl, T3, c.s + .4, 1.0);
-  tl.to(MEM, { y: -10, duration: 1.2, yoyo: true, repeat: 1, ease: 'sine.inOut' }, c.s + 1.5);
+  tl.to(MEM, { y: -10, duration: 1.0, yoyo: true, repeat: 1, ease: 'sine.inOut' }, c.s + 2.6);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.04, duration: T.total, ease: 'none', immediateRender: false }, 0);
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
