@@ -801,6 +801,9 @@ BUILDERS.n29_act = (tl, T) => {
 };
 
 
+// 폰 화면 바꾸기: 앱에서 화면이 넘어가듯 새 화면이 오른쪽에서 밀려 들어와 덮는다(반투명 겹침 없음)
+let _shotZ = 1;
+function swapShot(tl, a, b, t) { const z = ++_shotZ; tl.set(b, { zIndex: z, opacity: 1 }, t); tl.fromTo(b, { xPercent: 100 }, { xPercent: 0, duration: .45, ease: 'power3.out', immediateRender: false }, t); tl.set(a, { opacity: 0 }, t + .46); }
 // ===== 2차 시네마틱(색감 B · 깊은 밤의 빛) 공통 =====
 window.SFX = [];   // 효과음 [{t, k}] — sfx.py 가 읽어 음성에 섞는다
 const sfx = (t, k, v) => window.SFX.push({ t: +t.toFixed(3), k, v: v || 1 });
@@ -879,16 +882,16 @@ BUILDERS.c12_mission = (tl, T) => {
     const l = L(id), next = ST[i + 1], endT = next ? L(next[0]).s - .35 : l10.s - .5;
     if (!curT || curT.dataset.n !== no) {
       const ttl = el('div', '', { position: 'absolute', left: '120px', top: '380px', width: '560px', textAlign: 'right', opacity: 0 }, '<div style="font:700 44px ' + F + ';color:' + CB.pk + ';letter-spacing:4px">' + no + '</div><div style="font:800 140px ' + F + ';color:#fff">' + name + '</div>'); ttl.dataset.n = no; cam.appendChild(ttl);
-      if (curT) tl.to(curT, { opacity: 0, y: -20, duration: .5 }, l.s - .45);
+      if (curT) tl.to(curT, { opacity: 0, y: -20, duration: .45 }, l.s - .85);
       soft(tl, ttl, l.s - .3, .9); curT = ttl;
       const lastSame = ST.filter(r => r[1] === no).pop(), nx = ST[ST.indexOf(lastSame) + 1];
       if (!nx) tl.to(ttl, { opacity: 0, duration: .6 }, l10.s - .5);
     }
     if (shot !== curShot && id === 'w12_07') { tl.set(SH[curShot], { opacity: 0 }, l.s + .6); tl.set(SH[shot], { opacity: 1 }, l.s + .6); sfx(l.s + .6, 'ding', .8); curShot = shot; }
-    if (shot !== curShot) { tl.to(SH[curShot], { opacity: 0, duration: .45 }, l.s - .35); tl.to(SH[shot], { opacity: 1, duration: .45 }, l.s - .35); sfx(l.s - .35, 'page'); curShot = shot; }
+    if (shot !== curShot) { swapShot(tl, SH[curShot], SH[shot], l.s - .35); sfx(l.s - .35, 'page'); curShot = shot; }
     const d = el('div', '', { position: 'absolute', left: '1240px', top: '430px', width: '620px', font: '600 50px ' + F, color: CB.sub, lineHeight: 1.45, opacity: 0 }, txt); cam.appendChild(d);
     soft(tl, d, l.s + .1, .8, 16); tl.to(d, { opacity: 0, duration: .45 }, endT);
-    focusA(tl, cam, { box: BX.apply(null, box), t: l.s + .1, tOut: l.e - .5, w: 11, L: 34, g: 60, fade: .6 });
+    focusA(tl, cam, { box: BX.apply(null, box), t: l.s + .1, tOut: l.e - .5, w: 8, L: 34, g: 60, fade: .6, cap: 'butt' });
   });
   // ---- 마무리: 도장 · 점수 · 성장 단계 → 믿음이 자랍니다 ----
   tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l10.s - .5);
@@ -924,16 +927,16 @@ BUILDERS.c13_reading = (tl, T) => {
   const ST = [['w13_03', '01', '장 체크', 'app_read_chapter', [14, 262, 378, 440], '다 읽은 장은<br>' + pkT('하나씩 체크')],
     ['w13_04', '02', '진도율', 'app_read_home', [12, 120, 378, 300], '진도율이 차오르고<br>' + pkT('연속 읽은 날')],
     ['w13_05', '03', '이어 읽기', 'app_read_home', [12, 575, 378, 740], '멈춘 곳에서<br>' + pkT('다시 한 장')],
-    ['w13_06', '04', '함께', 'app_read_people', [24, 348, 110, 382], '진도를 보며<br>' + pkT('응원 한마디'), { L: 16, w: 9, ul: 7, g: 40 }]];
+    ['w13_06', '04', '함께', 'app_read_people', [24, 348, 110, 382], '진도를 보며<br>' + pkT('응원 한마디'), { L: 16, w: 7, ul: 7, g: 40 }]];
   let cur = 'app_read_list';
   ST.forEach(([id, no, name, shot, box, txt, fo], i) => {
     const l = L(id), next = ST[i + 1], endT = next ? L(next[0]).s - .8 : l7.s - .5;
     const ttl = el('div', '', { position: 'absolute', left: '60px', top: '380px', width: '620px', textAlign: 'right' }, '<div style="font:700 44px ' + F + ';color:' + CB.pk + ';letter-spacing:4px">' + no + '</div><div style="font:800 ' + (name.length > 3 ? 112 : 140) + 'px ' + F + ';color:#fff;white-space:nowrap">' + name + '</div>'); cam.appendChild(ttl);
     soft(tl, ttl, l.s - .3, .9); tl.to(ttl, { opacity: 0, y: -20, duration: .5 }, endT);
-    if (shot !== cur) { tl.to(SH[cur], { opacity: 0, duration: .45 }, l.s - .35); tl.to(SH[shot], { opacity: 1, duration: .45 }, l.s - .35); sfx(l.s - .35, 'page'); cur = shot; }
+    if (shot !== cur) { swapShot(tl, SH[cur], SH[shot], l.s - .35); sfx(l.s - .35, 'page'); cur = shot; }
     const d = el('div', '', { position: 'absolute', left: '1240px', top: '430px', width: '620px', font: '600 50px ' + F, color: CB.sub, lineHeight: 1.45 }, txt); cam.appendChild(d);
     soft(tl, d, l.s + .1, .8, 16); tl.to(d, { opacity: 0, duration: .45 }, endT);
-    focusA(tl, cam, Object.assign({ box: BX.apply(null, box), t: l.s + .1, tOut: l.e - .5, w: 11, L: 34, g: 60, fade: .6 }, fo || {}));
+    focusA(tl, cam, Object.assign({ box: BX.apply(null, box), t: l.s + .1, tOut: l.e - .5, w: 8, L: 34, g: 60, fade: .6, cap: 'butt' }, fo || {}));
   });
   sfx(L('w13_03').s + 1.6, 'ding', .7);
   tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l7.s - .5);
@@ -957,7 +960,7 @@ BUILDERS.c14_copy = (tl, T) => {
   const SH = {}; ['cw_s0', 'cw_s1', 'cw_s2', 'cw_s3', 'cw_s4', 'cw_s5', 'cw_s6', 'copy_books'].forEach((n, i) => { const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', opacity: i ? 0 : 1 }); im.src = 'stills/app_' + n + '.png'; scr.appendChild(im); SH[n] = im; });
   tl.fromTo(ph, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: 1.6, ease: 'power3.out', immediateRender: false }, l2.s - .4); sfx(l2.s - .4, 'whoosh', .6);
   let cur = 'cw_s0';
-  const go = (n, t, soft2) => { if (n === cur) return; if (soft2) { tl.to(SH[cur], { opacity: 0, duration: .45 }, t); tl.to(SH[n], { opacity: 1, duration: .45 }, t); sfx(t, 'page'); } else { tl.set(SH[n], { opacity: 1 }, t); tl.set(SH[cur], { opacity: 0 }, t + .02); sfx(t, 'tick', 1.5); } cur = n; };
+  const go = (n, t, soft2) => { if (n === cur) return; if (soft2) { swapShot(tl, SH[cur], SH[n], t); sfx(t, 'page'); } else { tl.set(SH[n], { opacity: 1 }, t); tl.set(SH[cur], { opacity: 0 }, t + .02); sfx(t, 'tick', 1.5); } cur = n; };
   const X = u => PX + 14 - 7.75 + u * .968, Y = v => PY + 14 + v * .968, BX = (u0, v0, u1, v1) => [X(u0) - 8, Y(v0) - 8, X(u1) + 8, Y(v1) + 8];
   // [음성, 번호, 이름, 화면 순서[[화면, 문장 시작 뒤 초]], 짚을 곳, 오른쪽 글]
   const ST = [['w14_02', '01', '따라 쓰기', [['cw_s1', 1.0], ['cw_s2', 2.4]], [30, 600, 360, 732], '한 글자씩<br>' + pkT('말씀을 따라')],
