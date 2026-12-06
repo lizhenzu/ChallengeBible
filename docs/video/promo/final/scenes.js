@@ -811,7 +811,7 @@ function brandTag(S, name, side, size) {
 }
 // 오른쪽 위 위치 표시(인덱스): 「기능 이름 · 01 단계」, 왼쪽 로고보다 작고 살짝 흐리게
 function indexTag(S, name, no, step) {
-  const d = el('div', '', { position: 'absolute', top: '102px', right: '64px', font: '700 30px Pretendard, sans-serif', color: 'rgba(255,255,255,.72)', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, name + (no ? ' <span style="opacity:.5;margin:0 6px">·</span> <span style="color:#ff4fa3">' + no + '</span> ' + step : '')); S.appendChild(d); return d;
+  const d = el('div', '', { position: 'absolute', top: '108px', right: '64px', font: '700 26px Pretendard, sans-serif', color: 'rgba(255,255,255,.70)', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, name + (no ? ' <span style="opacity:.5;margin:0 6px">·</span> <span style="color:#ff4fa3">' + no + '</span> ' + step : '')); S.appendChild(d); return d;
 }
 // ===== 2차 시네마틱(색감 B · 깊은 밤의 빛) 공통 =====
 window.SFX = [];   // 효과음 [{t, k}] — sfx.py 가 읽어 음성에 섞는다
@@ -960,7 +960,7 @@ BUILDERS.c13_reading = (tl, T) => {
 BUILDERS.c14_copy = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif';
   const l1 = L('w14_01'), l2 = L('w14_02'), l6 = L('w14_06'), V3 = new URLSearchParams(location.search).get('v') === '3';
-  if (V3) { const bl = brandTag(S, '성경말씀', 'L', 40); tl.to(bl, { opacity: 1, duration: .8 }, l1.s - .2); }
+  if (V3) { const bl = brandTag(S, '성경말씀', 'L', 50); tl.to(bl, { opacity: 1, duration: .8 }, l1.s - .2); }
   const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.4, ease: 'sine.inOut' }, 0); sfx(0, 'swell');
   const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '360px', textAlign: 'center', font: '800 120px ' + F, color: '#fff', letterSpacing: '-2px', lineHeight: 1.25 }, '<div style="font:700 46px ' + F + ';color:' + CB.pk + ';letter-spacing:6px;margin-bottom:18px">세 번째 도전</div><div>성경필사</div>'); cam.appendChild(t1);
   soft(tl, t1.children[0], l1.s - .1, 1.0); soft(tl, t1.children[1], l1.s + .7, 1.2);
