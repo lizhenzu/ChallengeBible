@@ -61,9 +61,9 @@ function programFx(o) {
 const TITLE_C = { cx: 350, cy: 196, rx: 330, ry: 150 };
 CAMS.n07_s5 = { img: 'S5_성경미션.png', z0: 1.0, banner: { id: 'm07_0', a: '첫 번째 도전', b: '성경미션' }, fx: programFx(Object.assign({ id: 'm07_0', t0: 1.15, tb: 2.15 }, TITLE_C)),
   cam: [{ id: 'm07_0', cx: 960, cy: 540, z: 1.04, d: 3 }, { id: 'm07_1', cx: 600, cy: 330, z: 1.25 }, { id: 'm07_2', cx: 1300, cy: 420, z: 1.35 }, { id: 'm07_3', cx: 1300, cy: 430, z: 1.5 }] };
-CAMS.n08_s6 = { img: 'S6_성경통독.png', z0: 1.0, banner: { id: 'm08_0', a: '두 번째 도전', b: '성경통독' }, fx: programFx(Object.assign({ id: 'm08_0', t0: 1.5, tb: 2.45 }, TITLE_C)),
+CAMS.n08_s6 = { img: 'S6_성경통독.png', z0: 1.0, banner: { id: 'm08_0', a: '두 번째 도전', b: '성경통독' }, fx: (tl, cam, S, T) => { programFx(Object.assign({ id: 'm08_0', t0: 1.5, tb: 2.45 }, TITLE_C))(tl, cam, S, T); const L2 = LN('m08_2'); focusA(tl, cam, { box: [1085, 300, 1510, 750], w: 11, g: 70, t: L2.s + .1, tOut: L2.s + 1.9 }); focusA(tl, cam, { box: [1100, 735, 1400, 835], w: 11, g: 70, t: L2.s + 2.1, tOut: L2.e - .3 }); },
   cam: [{ id: 'm08_0', cx: 960, cy: 540, z: 1.04, d: 3 }, { id: 'm08_1', cx: 600, cy: 330, z: 1.25 }, { id: 'm08_2', cx: 1300, cy: 480, z: 1.4 }] };
-CAMS.n10_s8 = { img: 'S8_365축복기도.png', z0: 1.0, banner: { id: 'm10_0', a: '네 번째 도전', b: '365축복기도' }, fx: programFx({ id: 'm10_0', t0: 1.8, tb: 3.55, cx: 420, cy: 196, rx: 430, ry: 150 }),
+CAMS.n10_s8 = { img: 'S8_365축복기도.png', z0: 1.0, banner: { id: 'm10_0', a: '네 번째 도전', b: '365축복기도' }, fx: (tl, cam, S, T) => { programFx({ id: 'm10_0', t0: 1.8, tb: 3.55, cx: 420, cy: 196, rx: 430, ry: 150 })(tl, cam, S, T); const L1 = LN('m10_1'); focusA(tl, cam, { box: [1085, 255, 1500, 506], w: 11, g: 70, t: L1.s + .1, tOut: LN('m10_2').s - .2 }); },
   cam: [{ id: 'm10_0', cx: 960, cy: 540, z: 1.04, d: 4 }, { id: 'm10_1', cx: 600, cy: 330, z: 1.25 }, { id: 'm10_2', cx: 1300, cy: 520, z: 1.35 }] };
 // 14번 성경필사: 폰 화면에서 글자가 한 글자씩 써지고, 맞게 쓴 만큼 위 구절이 초록으로 바뀐다(상태 그림 13장을 차례로 바꿈)
 CAMS.n09_s7 = { img: 'S7_state00.png', z0: 1.0, banner: { id: 'm09_0', a: '세 번째 도전', b: '성경필사' }, fx: (tl, cam, S, T) => {
@@ -74,6 +74,8 @@ CAMS.n09_s7 = { img: 'S7_state00.png', z0: 1.0, banner: { id: 'm09_0', a: '세 �
     for (let i = 1; i <= n; i++) show(a + (b - a) * (i - 1) / (n - 1), i);
     show(LN('m09_2').e - .2, 11); show(LN('m09_3').s + .2, 11); show(LN('m09_3').s + 1.6, 12);
     programFx({ id: 'm09_0', t0: 1.45, tb: 2.35, cx: 350, cy: 196, rx: 330, ry: 150 })(tl, cam, S, T);
+    focusA(tl, cam, { box: [1085, 530, 1515, 700], w: 11, g: 70, t: LN('m09_2').s + .1, tOut: LN('m09_2').e - .3 });
+    focusA(tl, cam, { box: [1085, 312, 1500, 368], w: 11, g: 70, t: LN('m09_3').s + .1, tOut: LN('m09_3').e - .3 });
   },
   cam: [{ id: 'm09_0', cx: 960, cy: 540, z: 1.04, d: 3 }, { id: 'm09_1', cx: 600, cy: 330, z: 1.2 }, { id: 'm09_1', off: 1.5, cx: 1300, cy: 450, z: 1.3 }, { id: 'm09_2', cx: 1300, cy: 450, z: 1.4 }, { id: 'm09_3', cx: 1300, cy: 400, z: 1.4 }] };
 Object.keys(CAMS).forEach(k => BUILDERS[k] = camScene(CAMS[k]));
@@ -318,7 +320,7 @@ BUILDERS.n07_s5 = (tl, T) => {
 
 // 강화 A 집중 표시: box=[x0,y0,x1,y1] (1920×1080 좌표)
 function focusA(tl, S, o) {
-  const NS = 'http://www.w3.org/2000/svg', C = '#ff4fa3', L = 52, W = 15, G = 92, [x0, y0, x1, y1] = o.box;
+  const NS = 'http://www.w3.org/2000/svg', C = '#ff4fa3', L = o.L || 52, W = o.w || 15, G = o.g || 92, [x0, y0, x1, y1] = o.box;
   const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', 1920); svg.setAttribute('height', 1080); svg.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:20'; S.appendChild(svg);
   const mk = (d, extra) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('stroke', C); e.setAttribute('stroke-width', W); e.setAttribute('stroke-linecap', 'round'); e.setAttribute('fill', 'none'); if (extra) Object.keys(extra).forEach(k => e.setAttribute(k, extra[k])); e.style.opacity = 0; svg.appendChild(e); return e; };
   const cs = [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].map(c => ({ e: mk('M' + c[0] + ' ' + (c[1] + c[3] * L) + ' L' + c[0] + ' ' + c[1] + ' L' + (c[0] + c[2] * L) + ' ' + c[1]), dx: c[2], dy: c[3] }));
@@ -345,7 +347,7 @@ BUILDERS.n13_family = (tl, T) => {
   tl.fromTo(bar, { scaleY: 0 }, { scaleY: 1, duration: .9, ease: 'power2.out', immediateRender: false }, .6);
   [t1, t2, t3].forEach((e, i) => tl.fromTo(e, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, .7 + i * .35));
   // 집중 표시(강화 A): 코너 괄호가 바깥에서 조여들며 살짝 튕기듯 멈추고, 이어 분홍 밑줄이 그어진다(번짐 · 이중선 없음)
-  focusA(tl, S, { box: [1280, 266, 1768, 514], t: s2.s + .4, tOut: LN('s02b').e - .5 });
+  focusA(tl, S, { box: [1280, 266, 1768, 514], t: s2.s + .1, tOut: LN('s02b').e - .5 });
   ambient(S, tl, T);
 };
 
@@ -366,7 +368,7 @@ BUILDERS.n14_friend = (tl, T) => {
   [t1, t2, t3].forEach((e, i) => tl.fromTo(e, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, .7 + i * .35));
   tl.fromTo(t4, { opacity: 0, y: 24, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: .9, ease: 'back.out(1.6)', immediateRender: false }, s4.s + 1.2);
   // 집중 표시(강화 A): 폰 위 친구 둘 카드
-  focusA(tl, S, { box: [1275, 266, 1770, 524], t: s3.s + .4, tOut: s4.e - .5 });
+  focusA(tl, S, { box: [1275, 266, 1770, 524], t: s3.s + .1, tOut: s4.e - .5 });
   ambient(S, tl, T);
 };
 
@@ -387,7 +389,7 @@ BUILDERS.n15_note = (tl, T) => {
   [t1, t2, t3].forEach((e, i) => tl.fromTo(e, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, .7 + i * .35));
   tl.fromTo(t4, { opacity: 0, y: 24, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: .9, ease: 'back.out(1.6)', immediateRender: false }, s6.s + 4.4);
   // 집중 표시(강화 A): 폰 위 쪽지 카드
-  focusA(tl, S, { box: [1280, 276, 1740, 514], t: s5.s + .4, tOut: s6.e - .5 });
+  focusA(tl, S, { box: [1280, 276, 1740, 514], t: s5.s + .1, tOut: s6.e - .5 });
   ambient(S, tl, T);
 };
 
