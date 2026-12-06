@@ -1982,4 +1982,30 @@ function c0910(tl, T, V) {
 BUILDERS.c0910a = (tl, T) => c0910(tl, T, 'a');
 BUILDERS.c0910b = (tl, T) => c0910(tl, T, 'b');
 
+function c11x(tl, T, V) {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w11_01'), b = LN('act_2'), t0 = a.s;
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 520, 700); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.5 }, 0);
+  const defs = [['성경미션', '말씀 · 퀴즈 · 기도 · 암송', '#ffd25a', 'rgba(255,210,90,.16)', 0, 62], ['성경통독', '내 속도로 읽기', '#6fe0b8', 'rgba(111,224,184,.16)', 1.2, 62], ['성경필사', '말씀 따라 쓰기', '#6aa8ff', 'rgba(106,168,255,.16)', 2.5, 62], ['365축복기도', '자녀를 위한 기도', '#ff4fa3', 'rgba(255,79,163,.16)', 4.5, 54]], cards = [], subs = [];
+  defs.forEach(([t, sub, c, bg, d, fs], i) => { const x = 300 + i * 440;
+    const e = el('div', '', { position: 'absolute', left: (x - 200) + 'px', top: '300px', width: '400px', height: '420px', borderRadius: '36px', background: bg, border: '5px solid ' + c, boxSizing: 'border-box', textAlign: 'center', boxShadow: '0 0 40px ' + bg, opacity: 0 }, '<div style="width:84px;height:84px;line-height:84px;margin:44px auto 0;border-radius:50%;background:' + c + ';color:#10161c;font:900 52px ' + F + '">' + (i + 1) + '</div><div style="height:80px;line-height:80px;font:900 ' + fs + 'px/80px ' + F + ';color:#fff;margin-top:36px;white-space:nowrap">' + t + '</div><div class="sb" style="font:600 30px ' + F + ';color:#cfe3f5;margin-top:22px">' + sub + '</div>'); cam.appendChild(e); cards.push(e); subs.push(e.querySelector('.sb'));
+    tl.fromTo(e, { opacity: 0, y: 40, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .55, ease: 'back.out(1.6)', immediateRender: false }, t0 + d + .05); sfx(t0 + d + .05, 'ding', .7); });
+  tl.to(cards, { boxShadow: '0 0 70px rgba(255,210,90,.55)', y: -8, duration: .6, stagger: .08 }, t0 + 6.0);
+  const up = b.s - .4;
+  const small = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '480px', textAlign: 'center', font: '800 54px ' + F, color: '#ff4fa3', letterSpacing: '2px', opacity: 0 }, '도전!!! 성경말씀');
+  const big = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '560px', textAlign: 'center', font: '900 150px ' + F, color: '#fff', textShadow: '0 0 36px rgba(255,255,255,.3)', opacity: 0 }, '네 가지 도전'); cam.appendChild(small); cam.appendChild(big);
+  if (V == 'a') {
+    cards.forEach((e, i) => { tl.to(e, { x: (960 + (i - 1.5) * 230) - (300 + i * 440), y: -300, scale: .5, boxShadow: '0 0 30px rgba(255,210,90,.35)', duration: .9, ease: 'power3.inOut' }, up); tl.to(subs[i], { opacity: 0, duration: .3 }, up); });
+    soft(tl, small, b.s + .15, .6, 10); soft(tl, big, b.s + .35, .8, 18); sfx(b.s + .35, 'stamp', .9);
+    cards.forEach((e, i) => tl.to(e, { boxShadow: '0 0 60px rgba(255,255,255,.7)', duration: .3, yoyo: true, repeat: 1 }, b.s + 2.0 + i * .18));
+  } else {
+    cards.forEach((e, i) => { tl.to(e, { x: 960 - (300 + i * 440), y: -20, scale: .6, opacity: 0, duration: .8, ease: 'power3.inOut' }, up); });
+    soft(tl, small, b.s + .3, .6, 10); tl.fromTo(big, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .8, ease: 'back.out(1.6)', immediateRender: false }, b.s + .2); sfx(b.s + .25, 'stamp', .9);
+  }
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+}
+BUILDERS.c11xa = (tl, T) => c11x(tl, T, 'a');
+BUILDERS.c11xb = (tl, T) => c11x(tl, T, 'b');
+
 function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
