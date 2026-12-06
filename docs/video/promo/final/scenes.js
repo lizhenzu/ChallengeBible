@@ -762,7 +762,7 @@ BUILDERS.n27_endmsg = (tl, T) => {
 // 32번 2차 대표 문구: n27_endmsg 를 2차 표준(남색 배경 · 검은 띠 · 교회 표시)으로 옮긴 판. 첫 문장 w32_01(새 음성), 둘째 문장 e02(기존).
 BUILDERS.c32_msg = (tl, T) => {
   const S = $('#stage'), e1 = LN('w32_01'), e2 = LN('e02'), PK = '#ff4fa3', NS = 'http://www.w3.org/2000/svg';
-  S.style.background = 'radial-gradient(ellipse at 50% 38%, #12284d 0%, #071226 60%, #030812 100%)'; ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 }))); const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1);
+  S.style.background = 'radial-gradient(ellipse at 50% 38%, #12284d 0%, #071226 60%, #030812 100%)'; ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 }))); const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1); const bl32 = brandTag(S, '성경말씀', 'L', 50); tl.to(bl32, { opacity: 1, duration: .8 }, .1);
   S.appendChild(el('div', '', { position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,.04) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.04) 2px,transparent 2px)', backgroundSize: '96px 96px' }));
   const ICO = { pause: '<rect x="9" y="7" width="7" height="26" rx="2"/><rect x="24" y="7" width="7" height="26" rx="2"/>', mail: '<rect x="5" y="9" width="30" height="22" rx="4"/><path d="M6 12l14 11 14-11"/>', step: '<path d="M8 30h10l3-8h11"/><path d="M26 16l6 6-6 6"/>', people: '<circle cx="14" cy="14" r="5"/><circle cx="27" cy="16" r="4.5"/><path d="M4 33c1-7 5-10 10-10s9 3 10 10"/><path d="M25 24c6-1 10 2 11 9"/>', home: '<path d="M5 19L20 6l15 13"/><path d="M9 17v16h22V17"/><path d="M17 33V24h6v9"/>', book: '<path d="M5 9c5-2 10-2 15 2 5-4 10-4 15-2v22c-5-2-10-2-15 2-5-4-10-4-15-2z"/><path d="M20 11v22"/>' };
   const svgIco = (k, sz) => '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + ICO[k] + '</svg>';
@@ -889,26 +889,26 @@ BUILDERS.n29_act = (tl, T) => {
     tl.fromTo(im, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .7, ease: 'back.out(1.7)', immediateRender: false }, a.e - .2 + i * .22); });
   // 둘째 문장: 질문이 사라지고 「오늘의 첫 도전」, 가운데 얼굴이 커지고 나머지는 흐려진다
   tl.to([q1, q2, q3], { opacity: 0, y: -30, duration: .4 }, b.s - .1);
-  const k1 = TX('떠오르는 그 사람이', 120, 68, '#cfe3f5'), k2 = TX('오늘의 첫 도전', 220, 168, '#34d399'), k3 = TX('첫 번째 도전이에요', 905, 68, '#fff');
+  const k1 = TX('떠오르는 그 사람이', 120, 68, '#cfe3f5'), k2 = TX('오늘의 첫 도전', 220, 168, '#34d399'), k3 = TX('첫 번째 도전이에요', 880, 68, '#fff');
   tl.fromTo(k1, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5, ease: 'power3.out', immediateRender: false }, b.s + .1);
   tl.fromTo(k2, { opacity: 0, y: 40, scale: .92 }, { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'back.out(1.6)', immediateRender: false }, b.s + .5);
   tl.fromTo(k3, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5, ease: 'power3.out', immediateRender: false }, b.s + 2.3);
   faces.forEach((f, i) => { if (i == 0) { tl.to(f, { x: 600, y: -200, scale: 1.7, duration: .9, ease: 'power3.inOut' }, b.s + .9); } else tl.to(f, { opacity: 0, y: 40, duration: .6 }, b.s + .8); });
-  twinkle(stars(S, [[1700, 130, 1.5], [150, 140, 1.3], [1760, 900, 1.4], [980, 960, 1]])); tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
+  twinkle(stars(S, [[1700, 130, 1.5], [450, 240, 1.3], [1790, 880, 1.4], [980, 990, 1]])); tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
 };
 
 
 // 34번 2차 행동 유발: n29_act 를 2차 표준(남색 배경 · 검은 띠 · 교회 표시)으로 옮긴 판. 대사는 기존 i01 · i02 그대로.
 BUILDERS.c34_act = (tl, T) => {
   const S = $('#stage'), a = LN('i01'), b = LN('i02'), PK = '#ff4fa3';
-  S.style.background = 'radial-gradient(ellipse at 50% 38%, #12284d 0%, #071226 60%, #030812 100%)'; ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 }))); const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1); sfx(0, 'swell', .7);
+  S.style.background = 'radial-gradient(ellipse at 50% 38%, #12284d 0%, #071226 60%, #030812 100%)'; ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 }))); const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1); const bl34 = brandTag(S, '성경말씀', 'L', 50); tl.to(bl34, { opacity: 1, duration: .8 }, .1); sfx(0, 'swell', .7);
   S.appendChild(el('div', '', { position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,.04) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.04) 2px,transparent 2px)', backgroundSize: '96px 96px' }));
   const TX = (txt, top, fs, col, extra) => { const d = el('div', '', Object.assign({ position: 'absolute', left: 0, width: '1920px', top: top + 'px', textAlign: 'center', fontSize: fs + 'px', fontWeight: 900, color: col, whiteSpace: 'nowrap', opacity: 0 }, extra || {}), txt); S.appendChild(d); return d; };
   const q1 = TX('오늘, 누구에게', 130, 100, '#fff'), q2 = TX('응원 한마디', 250, 180, PK), q3 = TX('보낼까요?', 490, 100, '#fff');
   const up = (e, t) => tl.fromTo(e, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .6, ease: 'power3.out', immediateRender: false }, t);
   const d = (a.e - a.s) / 3; up(q1, a.s - .05); up(q2, a.s + d * .9); up(q3, a.s + d * 1.9);
   const NM = ['나', '친구', '할머니', '청년', '유년부'], XS = [360, 660, 960, 1260, 1560], faces = [];
-  NM.forEach((n, i) => { const im = el('img', '', { position: 'absolute', left: (XS[i] - 104) + 'px', top: '756px', width: '208px', height: '208px', borderRadius: '50%', border: '8px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', opacity: 0 }); im.src = 'assets/' + n + '.png'; S.appendChild(im); faces.push(im);
+  NM.forEach((n, i) => { const im = el('img', '', { position: 'absolute', left: (XS[i] - 104) + 'px', top: '726px', width: '208px', height: '208px', borderRadius: '50%', border: '8px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', opacity: 0 }); im.src = 'assets/' + n + '.png'; S.appendChild(im); faces.push(im);
     tl.fromTo(im, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .7, ease: 'back.out(1.7)', immediateRender: false }, a.e - .2 + i * .22); });
   // 둘째 문장: 질문이 사라지고 「오늘의 첫 도전」, 가운데 얼굴이 커지고 나머지는 흐려진다
   tl.to([q1, q2, q3], { opacity: 0, y: -30, duration: .4 }, b.s - .1);
@@ -917,7 +917,7 @@ BUILDERS.c34_act = (tl, T) => {
   tl.fromTo(k2, { opacity: 0, y: 40, scale: .92 }, { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'back.out(1.6)', immediateRender: false }, b.s + .5);
   tl.fromTo(k3, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5, ease: 'power3.out', immediateRender: false }, b.s + 2.3);
   faces.forEach((f, i) => { if (i == 0) { tl.to(f, { x: 600, y: -200, scale: 1.7, duration: .9, ease: 'power3.inOut' }, b.s + .9); } else tl.to(f, { opacity: 0, y: 40, duration: .6 }, b.s + .8); });
-  twinkle(stars(S, [[1700, 130, 1.5], [150, 140, 1.3], [1760, 900, 1.4], [980, 960, 1]])); sfx(a.s + d * .9, 'tick', 1.2); sfx(a.s + d * 1.9, 'tick', 1.2); sfx(a.e - .2, 'whoosh', .7); sfx(b.s + .5, 'ding', .9); sfx(b.e, 'bell', .8); tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+  twinkle(stars(S, [[1700, 130, 1.5], [450, 250, 1.3], [1790, 880, 1.4], [980, 990, 1]])); sfx(a.s + d * .9, 'tick', 1.2); sfx(a.s + d * 1.9, 'tick', 1.2); sfx(a.e - .2, 'whoosh', .7); sfx(b.s + .5, 'ding', .9); sfx(b.e, 'bell', .8); tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
 
