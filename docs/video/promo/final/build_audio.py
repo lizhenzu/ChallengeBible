@@ -7,7 +7,7 @@ import os, sys, csv, wave, json, subprocess
 TTS, OUT = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEXT = {}
-for _c in ('promo_lines_adult_v1.csv', 'promo_lines_adult_v2.csv', 'promo_lines_adult_v2_12.csv', 'promo_lines_adult_v2_13.csv', 'promo_lines_adult_v2_14.csv', 'promo_lines_adult_v2_15.csv', 'promo_lines_adult_v2_16.csv', 'promo_lines_adult_v2_acts.csv', 'promo_lines_adult_v2_17.csv', 'promo_lines_adult_v2_18.csv', 'promo_lines_adult_v2_19.csv', 'promo_lines_adult_v2_20.csv', 'promo_lines_adult_v2_21.csv', 'promo_lines_adult_v2_22.csv', 'promo_lines_adult_v2_23.csv', 'promo_lines_adult_v2_24.csv', 'promo_lines_adult_v2_25.csv', 'promo_lines_adult_v2_26.csv', 'promo_lines_adult_v2_27.csv', 'promo_lines_adult_v2_28.csv', 'promo_lines_adult_v2_29.csv', 'promo_lines_adult_v2_30.csv', 'promo_lines_adult_v2_32.csv', 'promo_lines_adult_v2_33.csv', 'promo_lines_adult_v2_01.csv', 'promo_lines_adult_v2_02.csv', 'promo_lines_adult_v2_03.csv', 'promo_lines_adult_v2_04.csv', 'promo_lines_adult_v2_05.csv', 'promo_lines_adult_v2_06.csv', 'promo_lines_adult_v2_07.csv', 'promo_lines_adult_v2_08.csv', 'promo_lines_adult_v2_09.csv', 'promo_lines_adult_v2_10.csv', 'promo_lines_adult_v2_11.csv', 'promo_lines_adult_v2_35.csv', 'promo_lines_adult_v3_12.csv', 'promo_lines_adult_v3_13.csv', 'promo_lines_adult_v3_18.csv', 'promo_lines_adult_v3_27.csv', 'promo_lines_adult_v3_29.csv', 'promo_lines_adult_v3_03.csv', 'promo_lines_adult_v3_20.csv'):
+for _c in ('promo_lines_adult_v4_story.csv', 'promo_lines_adult_v1.csv', 'promo_lines_adult_v2.csv', 'promo_lines_adult_v2_12.csv', 'promo_lines_adult_v2_13.csv', 'promo_lines_adult_v2_14.csv', 'promo_lines_adult_v2_15.csv', 'promo_lines_adult_v2_16.csv', 'promo_lines_adult_v2_acts.csv', 'promo_lines_adult_v2_17.csv', 'promo_lines_adult_v2_18.csv', 'promo_lines_adult_v2_19.csv', 'promo_lines_adult_v2_20.csv', 'promo_lines_adult_v2_21.csv', 'promo_lines_adult_v2_22.csv', 'promo_lines_adult_v2_23.csv', 'promo_lines_adult_v2_24.csv', 'promo_lines_adult_v2_25.csv', 'promo_lines_adult_v2_26.csv', 'promo_lines_adult_v2_27.csv', 'promo_lines_adult_v2_28.csv', 'promo_lines_adult_v2_29.csv', 'promo_lines_adult_v2_30.csv', 'promo_lines_adult_v2_32.csv', 'promo_lines_adult_v2_33.csv', 'promo_lines_adult_v2_01.csv', 'promo_lines_adult_v2_02.csv', 'promo_lines_adult_v2_03.csv', 'promo_lines_adult_v2_04.csv', 'promo_lines_adult_v2_05.csv', 'promo_lines_adult_v2_06.csv', 'promo_lines_adult_v2_07.csv', 'promo_lines_adult_v2_08.csv', 'promo_lines_adult_v2_09.csv', 'promo_lines_adult_v2_10.csv', 'promo_lines_adult_v2_11.csv', 'promo_lines_adult_v2_35.csv', 'promo_lines_adult_v3_12.csv', 'promo_lines_adult_v3_13.csv', 'promo_lines_adult_v3_18.csv', 'promo_lines_adult_v3_27.csv', 'promo_lines_adult_v3_29.csv', 'promo_lines_adult_v3_03.csv', 'promo_lines_adult_v3_20.csv'):
     TEXT.update({r['file'][:-4]: r['text'] for r in csv.DictReader(open(os.path.join(HERE, '..', 'tts', _c), encoding='utf-8-sig'))})
 GAP = 0.35
 # 장면: (이름, 음성 ID, 앞 여백, 뒤 여백, 문장 뒤 쉼(초))
@@ -106,9 +106,16 @@ SCENES = [
     ('c11xa', ['w11_01', 'act_2'], 1.0, 2.8, {'w11_01': .8}),
     ('c11xb', ['w11_01', 'act_2'], 1.0, 2.8, {'w11_01': .8}),
     ('c11y', ['act_2', 'w11_01'], 1.0, 2.8, {'act_2': .8}),
-    ('c00_intro', [], 0.0, 4.4, {}),
+    ('c00_intro', [], 0.0, 5.7, {}),
+    # 새 스토리(2026-12-07): 02 화두 · 03 만남 · 04 길 · 05 현실 · 06 함께 · 07 셋
+    ('c02q', ['w02q_01'], 1.2, 3.3, {}),
+    ('c03q', ['w03q_01', 'w03q_02'], 1.0, 2.2, {'w03q_01': 1.0}),
+    ('c04q', ['w04q_01', 'w04q_02'], 1.0, 1.8, {'w04q_01': 1.0}),
+    ('c05q', ['w05q_01', 'w03_01', 'w05_01'], 1.0, 1.8, {'w05q_01': .8, 'w03_01': .8}),
+    ('c06q', ['w05_02', 'w03_02', 'w06q_03'], 1.0, 2.0, {'w05_02': .8, 'w03_02': .8}),
+    ('c07q', ['w07q_01', 'w07q_02', 'w07q_03'], 1.0, 2.0, {'w07q_01': 1.0, 'w07q_02': 1.0}),
     ('c35f', ['w35_01'], 3.0, 6.0, {}),
-    ('c01_greet', ['g01', 'w01_02', 'g06'], 1.0, 2.8, {'g01': .8, 'w01_02': .8}),
+    ('c01_greet', ['g01', 'w01_02', 'g06q'], 1.0, 2.8, {'g01': .8, 'w01_02': .8}),
     ('c4_end', ['v4_1', 'v4_2', 'v4_3'], 1.2, 3.0, {'v4_1': .7, 'v4_2': 1.0}),
 ]
 SCENES = [x for x in SCENES if all(os.path.exists(f'{TTS}/{i}.mp3') for i in x[1])]

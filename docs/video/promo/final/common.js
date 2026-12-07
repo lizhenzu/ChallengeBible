@@ -18,9 +18,9 @@ function cloverEl(parent, cx, cy, size) {
   const o = { root: d, leaves: [...d.querySelectorAll('.lf')], stem: d.querySelector('.stem') };
   o.leaves.forEach(g => gsap.set(g, { opacity: 0 })); gsap.set(o.stem, { opacity: 0 }); return o;
 }
-function bloomClover(tl, o, t0, gap) {
-  gap = gap || .3;
-  o.leaves.forEach((g, i) => tl.fromTo(g, { scale: 0, opacity: 0, svgOrigin: g.dataset.o }, { scale: 1, opacity: 1, svgOrigin: g.dataset.o, duration: .6, ease: 'back.out(2)', immediateRender: false }, t0 + i * gap));
+function bloomClover(tl, o, t0, gap, dur) {
+  gap = gap || .3; dur = dur || .6;
+  o.leaves.forEach((g, i) => tl.fromTo(g, { scale: 0, opacity: 0, svgOrigin: g.dataset.o }, { scale: 1, opacity: 1, svgOrigin: g.dataset.o, duration: dur, ease: 'back.out(2)', immediateRender: false }, t0 + i * gap));
   tl.fromTo(o.stem, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, t0 + 4 * gap - .2);
 }
 window.addEventListener('load', async () => {
