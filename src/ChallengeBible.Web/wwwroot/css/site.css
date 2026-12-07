@@ -5076,3 +5076,63 @@ main.page.suf > .wrap { gap: 0; padding-block: 4px 26px; min-height: calc(100vh 
 .tn-order-row input:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ring); }
 .tn-order-save { width: 100%; margin-top: 12px; }
 .tn-order-note { margin: 8px 0 0; font-size: 12.5px; color: var(--muted, #64748B); text-align: center; }
+
+/* 음성 만들기(/platform/voice) — vc- 접두사. 입력 칸 · 버튼은 공통 .in · .btn 을 쓴다 */
+.vc { display: grid; gap: 12px; }
+.vc-l { font-size: 13px; font-weight: 700; margin-top: 4px; }
+.vc-l small { font-weight: 400; color: var(--dim); margin-left: 6px; }
+.vc-step { margin: 0; font-size: 13px; color: var(--dim); }
+.vc-note { margin: 0; font-size: 12px; color: var(--dim); }
+.vc-cur { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid var(--rule, #E3E6EA); border-radius: 16px; background: var(--soft); }
+.vc-cur > div { flex: 1 1 140px; min-width: 0; }
+.vc-cur small { display: block; font-size: 11px; color: var(--dim); }
+.vc-cur b { display: block; font-size: 14px; overflow-wrap: anywhere; }
+.vc-row { background: var(--card, #fff); border: 1px solid var(--rule, #E3E6EA); border-radius: 18px; padding: 10px; margin-bottom: 10px; display: grid; gap: 6px; }
+.vc-hd { display: flex; justify-content: space-between; align-items: center; }
+.vc-no { width: 22px; height: 22px; border-radius: 999px; background: var(--soft); display: grid; place-items: center; font-size: 12px; }
+.vc-x { border: 0; background: none; color: var(--dim); font-size: 16px; padding: 4px 8px; cursor: pointer; }
+.vc-t { font-family: inherit; }
+.vc-fn { display: flex; align-items: center; gap: 6px; }
+.vc-fn .in { flex: 1; min-width: 0; }
+.vc-ext { font-size: 13px; font-weight: 700; color: var(--dim); }
+.vc-st { font-size: 12px; color: var(--dim); }
+.vc-st.ok { font-weight: 700; } .vc-st.ok a { text-decoration: underline; }
+.vc-st.er { color: #c0392b; font-weight: 700; }
+.vc-add { width: 100%; padding: 11px; border-radius: 999px; border: 1px dashed currentColor; background: none; font-weight: 700; font-size: 14px; cursor: pointer; }
+.vc-add:disabled { opacity: .4; cursor: default; }
+.vc-zip { display: block; text-align: center; padding: 12px; border-radius: 999px; border: 1px solid currentColor; font-weight: 700; font-size: 14px; }
+/* 대기 카드: 차례를 기다리는 줄은 점선 · 옅은 바탕 */
+.vc-row.wait { border-style: dashed; background: var(--soft); }
+.vc-st.wait { font-weight: 700; color: var(--dim); }
+
+/* 진행 막대: 화면 위쪽에 붙어 스크롤해도 보인다 */
+.vc-prog { position: sticky; top: 0; z-index: 5; padding: 10px 12px; border: 1px solid var(--rule, #E3E6EA); border-radius: 16px; background: var(--card, #fff); box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+.vc-prog[hidden] { display: none; }
+.vc-prog-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+.vc-prog-track { height: 8px; border-radius: 999px; background: var(--soft); margin-top: 8px; overflow: hidden; }
+.vc-prog-bar { height: 100%; width: 0; border-radius: 999px; background: var(--accent, #2563eb); transition: width .3s; }
+.vc-prog.done { border-color: #0F9D76; } .vc-prog.done .vc-prog-bar { background: #0F9D76; } .vc-prog.done b { color: #0B7F60; }
+.vc-prog.warn { border-color: #e8a13a; } .vc-prog.warn .vc-prog-bar { background: #e8a13a; }
+.vc-retry { padding: 8px 14px; font-size: 13px; min-height: 0; }
+/* 반응형: 넓은 화면은 한 줄(번호 · 텍스트 · 파일명 · 지우기), 좁은 화면은 위아래로 */
+.vc-row { box-sizing: border-box; }
+@media (min-width: 640px) {
+  .vc-row { grid-template-columns: 26px minmax(0, 1fr) minmax(170px, 230px) 32px; align-items: center; gap: 8px 10px; }
+  .vc-hd { display: contents; }
+  .vc-hd .vc-no { grid-column: 1; grid-row: 1; }
+  .vc-hd .vc-x { grid-column: 4; grid-row: 1; }
+  .vc-t { grid-column: 2; grid-row: 1; }
+  .vc-fn { grid-column: 3; grid-row: 1; }
+  .vc-st { grid-column: 2 / 4; grid-row: 2; }
+  .vc-st:empty { display: none; }
+  .vc-cur > div { flex: 1 1 120px; }
+}
+@media (max-width: 639px) {
+  .vc-row .in { font-size: 16px; }   /* 폰에서 입력 칸을 눌러도 화면이 확대되지 않게 */
+  .vc-prog-top .vc-retry { width: 100%; }
+}
+.vc-row .in { min-height: 44px; }
+.vc-zip, .vc-add, #vc-run { min-height: 46px; box-sizing: border-box; }
+.vc-xl { display: flex; gap: 8px; flex-wrap: wrap; }
+.vc-xl .btn { flex: 1 1 140px; text-align: center; text-decoration: none; min-height: 44px; }
+#vc-xl-msg.er { color: #c0392b; font-weight: 700; }

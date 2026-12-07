@@ -92,6 +92,8 @@ builder.Services.AddHostedService<MessagePurgeService>();   // 30일 지난 쪽�
 builder.Services.AddScoped<GiftBoxService>();   // 선물함(2026-11-27 민트 시안)
 builder.Services.AddScoped<TeamGiftService>();   // 가족팀 · 친구팀 선물(ADR 0094 F)
 builder.Services.AddScoped<GiftOrderService>();   // 선물 구매 · 전달 처리 · 부서 카드(ADR 0094 G)
+builder.Services.AddScoped<VoiceService>();   // 음성 만들기(Typecast, 플랫폼 관리자)
+builder.Services.AddHttpClient("typecast", c => c.Timeout = TimeSpan.FromSeconds(60));
 builder.Services.AddScoped<QuizAiPromptService>();   // 퀴즈 출제 AI 프롬프트(유년부 그대로)
 builder.Services.AddScoped<WordToolsService>();   // 말씀 입력 · 퀴즈 출제 도구(유년부에서 옮김)
 builder.Services.AddScoped<ResetService>();   // 완전 초기화(ADR 0102)

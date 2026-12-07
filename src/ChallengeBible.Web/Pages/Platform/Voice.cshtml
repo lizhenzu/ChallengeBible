@@ -1,0 +1,63 @@
+@page "/platform/voice"
+@model ChallengeBible.Web.Pages.Platform.VoiceModel
+@using ChallengeBible.Web.Services
+@* 음성 만들기(2026-12-07 사용자): 처음에만 Voice ID · API 키를 받아 DB 에 저장. 저장되면 다시 묻지 않고, 수정은 별도 화면(/platform/voice/edit). 디자인은 맡김 *@
+<partial name="_PlatformTop" />
+<main class="admin gut w760"><div class="wrap vc">
+    <h1>음성 만들기</h1>
+    <p class="qa-lead">Typecast 로 텍스트를 읽은 음성 파일을 만들어 내려받아요.</p>
+    @if (Model.Ok == "saved") { <p class="ok-box" role="status">저장했어요. 이제 텍스트만 넣으면 돼요.</p> }
+    @if (Model.Ok == "edited") { <p class="ok-box" role="status">고쳤어요.</p> }
+    @if (Model.Error is { } e) { <p class="err" role="alert">@e</p> }
+    @if (Model.Info is null)
+    {
+        <form method="post" asp-page-handler="Save" class="qa-form">
+            <p class="vc-step">처음 한 번만 저장해요. 저장하면 다시 묻지 않아요.</p>
+            <label class="vc-l" for="vid">Voice ID</label>
+            <input class="in" id="vid" name="VoiceId" value="@Model.VoiceId" maxlength="100" autocomplete="off" spellcheck="false" placeholder="예: tc_60e5426de8b95f1d3000d7b5" />
+            <label class="vc-l" for="key">API 키</label>
+            <input class="in" id="key" name="ApiKey" type="password" maxlength="300" autocomplete="off" placeholder="Typecast API 키" />
+            <partial name="_VoiceFields" model="(Model.Model2, Model.Language, Model.AudioFormat, Model.AudioTempo)" />
+            <p class="vc-note">API 키는 암호화해서 저장하고, 저장한 뒤에는 화면에 다시 보여 주지 않아요.</p>
+            <button class="btn p" type="submit">저장</button>
+        </form>
+    }
+    else
+    {
+        <div class="vc-cur">
+            <div><small>Voice ID</small><b>@Model.Info.VoiceId</b></div>
+            <div><small>API 키</small><b>@Model.Info.KeyHint</b></div>
+            <div><small>모델 · 언어</small><b>@Model.Info.Model · @Model.Info.Language</b></div>
+            <div><small>형식 · 속도</small><b>@Model.Info.AudioFormat · @Model.Info.AudioTempo.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</b></div>
+            <a class="btn s" href="/platform/voice/edit">수정</a>
+        </div>
+        <form method="post" id="vc-form" class="qa-form" data-url="/platform/voice?handler=MakeOne" data-sheet="/platform/voice?handler=Sheet" data-max="@VoiceService.MaxBatch" data-ext="@Model.Info.AudioFormat" data-conc="2" data-gap="1500" data-retry="6000" data-tries="4">
+            <p class="vc-note">텍스트마다 파일 이름을 정해요. 엑셀(파일명 · 대사)로 한꺼번에 채울 수도 있어요. 한 번에 최대 @VoiceService.MaxBatch 개까지 만들어요. 서버가 바쁘지 않게 차례로 간격을 두고 보내요.</p>
+            <div class="vc-xl">
+                <a class="btn s" href="/platform/voice?handler=Template">엑셀 템플릿 받기</a>
+                <button type="button" class="btn s" id="vc-up">엑셀 올리기</button>
+                <input type="file" id="vc-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
+            </div>
+            <p class="vc-note" id="vc-xl-msg" hidden></p>
+            <div class="vc-prog" id="vc-prog" hidden role="status" aria-live="polite">
+                <div class="vc-prog-top"><b id="vc-prog-txt"></b><button type="button" class="btn s vc-retry" id="vc-retry" hidden>실패한 줄만 다시 만들기</button></div>
+                <div class="vc-prog-track"><div class="vc-prog-bar" id="vc-prog-bar"></div></div>
+            </div>
+            <div id="vc-rows"></div>
+            <button type="button" class="vc-add" id="vc-add">＋ 줄 추가</button>
+            <p class="vc-note" id="vc-count" style="text-align:center"></p>
+            <p class="err" id="vc-err" role="alert" hidden></p>
+            <button type="submit" class="btn p" id="vc-run">모두 만들기</button>
+            <a class="vc-zip" id="vc-zip" hidden>⬇ 완료된 파일 한 번에 받기 (.zip)</a>
+        </form>
+        <template id="vc-tpl">
+            <div class="vc-row">
+                <div class="vc-hd"><b class="vc-no"></b><button type="button" class="vc-x" aria-label="이 줄 지우기">✕</button></div>
+                <input class="in vc-t" type="text" maxlength="@VoiceService.MaxText" autocomplete="off" enterkeyhint="next" aria-label="읽을 텍스트(한 줄)" placeholder="읽을 텍스트(한 줄)" />
+                <div class="vc-fn"><input class="in vc-n" maxlength="50" autocomplete="off" spellcheck="false" aria-label="출력 파일명" placeholder="출력 파일명 (예: day01)" /><span class="vc-ext">.@Model.Info.AudioFormat</span></div>
+                <div class="vc-st" aria-live="polite"></div>
+            </div>
+        </template>
+    }
+</div></main>
+@section Scripts { <script src="~/js/voice.js" asp-append-version="true"></script> }
