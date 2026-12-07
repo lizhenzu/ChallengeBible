@@ -1044,6 +1044,61 @@ BUILDERS.c12_mission = (tl, T) => {
 };
 
 
+// 3단계 12번 성경미션(새 대사 A안). V='a' 2차 배경 · V='t' 청록 어두운 배경(비교용). 폰 한 대 + 분홍 괄호 + 화면 넘김
+function c12n(tl, T, V) {
+  const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif';
+  if (V == 't') S.style.background = 'radial-gradient(circle at 50% 45%, #16353a, #0c1a22 70%)';
+  const l1 = L('w12_01'), l2 = L('w12n_02'), l3 = L('w12n_03'), l4 = L('w12n_04'), l5 = L('w12n_05'), l6 = L('w12n_06');
+  const blogo = brandTag(S, '성경말씀', 'L', 50); tl.to(blogo, { opacity: 1, duration: .8 }, l1.s - .2);
+  const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, l1.s + .3);
+  const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.4, ease: 'sine.inOut' }, 0); sfx(0, 'swell');
+  // 제목
+  const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '360px', textAlign: 'center', font: '800 120px ' + F, color: '#fff', letterSpacing: '-2px', lineHeight: 1.25 }, '<div style="font:700 46px ' + F + ';color:' + CB.pk + ';letter-spacing:6px;margin-bottom:18px">첫 번째 도전</div><div>성경미션</div>'); cam.appendChild(t1);
+  soft(tl, t1.children[0], l1.s - .1, 1.0); soft(tl, t1.children[1], l1.s + .7, 1.2);
+  tl.to(t1, { opacity: 0, y: -30, duration: .8 }, l2.s - .3);
+  // 폰(가운데)
+  const PX = 765, PY = 110, ph = el('div', '', { position: 'absolute', left: PX + 'px', top: PY + 'px', width: '390px', height: '845px', borderRadius: '56px', background: '#11171a', padding: '14px', boxSizing: 'border-box', boxShadow: '0 50px 90px rgba(0,0,0,.45)', opacity: 0 }); cam.appendChild(ph);
+  const scr = el('div', '', { position: 'relative', width: '100%', height: '100%', borderRadius: '44px', overflow: 'hidden', background: '#fff' }); ph.appendChild(scr);
+  const SH = {}; ['app_mission_family', 'app_word_v2', 'app_quiz_v2b0', 'app_prayer', 'app_recite_v2'].forEach((n, i) => { const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', opacity: i ? 0 : 1 }); im.src = 'stills/' + n + '.png'; scr.appendChild(im); SH[n] = im; });
+  tl.fromTo(ph, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: 1.8, ease: 'power3.out', immediateRender: false }, l2.s + .2); sfx(l2.s + .2, 'whoosh', .6);
+  const X = u => PX + 14 - 7.75 + u * .968, Y = v => PY + 14 + v * .968, BX = (u0, v0, u1, v1) => [X(u0) - 8, Y(v0) - 8, X(u1) + 8, Y(v1) + 8];
+  const FO = { w: 8, L: 34, g: 60, fade: .4, cap: 'butt', hr: .5, ul: 4, ulw: 6, dur: .8 };
+  // 2) 미션 네 가지 도착
+  const arrive = el('div', '', { position: 'absolute', left: '1240px', top: '430px', font: '600 48px ' + F, color: CB.sub, lineHeight: 1.45, opacity: 0 }, '매일 아침,<br>' + pkT('오늘의 미션 네 가지') + '<br>도착'); cam.appendChild(arrive);
+  soft(tl, arrive, l2.s + .9, 1.0); sfx(l2.s + 1.4, 'ding', .7); tl.to(arrive, { opacity: 0, duration: .5 }, l3.s - .5);
+  focusA(tl, cam, Object.assign({ box: BX(8, 150, 382, 565), t: l2.s + 1.6, tOut: l3.s - .7 }, FO));
+  // 3~4) 단계: [시작, 끝, 번호, 이름, 화면, 괄호, 설명]
+  const ST = [[l3.s, l3.s + 1.65, '01', '말씀', 'app_word_v2', [12, 345, 380, 462], '오늘의 ' + pkT('말씀') + '을<br>읽고'],
+    [l3.s + 1.68, l4.s - .7, '02', '퀴즈', 'app_quiz_v2b0', [12, 222, 380, 290], '그 ' + pkT('본문') + '으로<br>퀴즈를 풀어요'],
+    [l4.s, l4.s + 2.25, '03', '기도', 'app_prayer', [12, 328, 380, 452], pkT('MIP') + '<br>성품기도'],
+    [l4.s + 2.3, l5.s - .6, '04', '암송', 'app_recite_v2', [12, 290, 380, 376], pkT('대표 구절') + '<br>암송']];
+  let cur = 'app_mission_family';
+  ST.forEach(([t0, t1e, no, name, shot, box, txt], i) => {
+    swapShot(tl, SH[cur], SH[shot], t0 - .3); sfx(t0 - .3, 'page'); cur = shot;
+    const ttl = el('div', '', { position: 'absolute', left: '120px', top: '380px', width: '560px', textAlign: 'right', opacity: 0 }, '<div style="font:700 44px ' + F + ';color:' + CB.pk + ';letter-spacing:4px">' + no + '</div><div style="font:800 140px ' + F + ';color:#fff">' + name + '</div>'); cam.appendChild(ttl);
+    const outT = i < ST.length - 1 ? ST[i + 1][0] - .65 : t1e - .3; soft(tl, ttl, t0 - .3, .7); tl.to(ttl, { opacity: 0, y: -20, duration: .3 }, outT);
+    const d = el('div', '', { position: 'absolute', left: '1240px', top: '430px', width: '620px', font: '600 50px ' + F, color: CB.sub, lineHeight: 1.45, opacity: 0 }, txt); cam.appendChild(d);
+    soft(tl, d, t0 + .05, .6, 16); tl.to(d, { opacity: 0, duration: .3 }, outT);
+    focusA(tl, cam, Object.assign({ box: BX.apply(null, box), t: t0 + .1, tOut: t1e - .3 }, FO));
+  });
+  // 5) 도장 · 점수
+  tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l5.s - .4);
+  const stamps = [1, 2, 3, 4].map(i => { const d = el('div', '', { position: 'absolute', left: (620 + (i - 1) * 190) + 'px', top: '340px', width: '150px', height: '150px', borderRadius: '50%', border: '7px solid #34d399', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 44px ' + F, color: '#34d399', background: 'rgba(52,211,153,.10)', opacity: 0 }, '완료'); cam.appendChild(d); return d; });
+  stamps.forEach((im, i) => { const t = l5.s + 1.5 + i * .2; tl.fromTo(im, { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: .3, ease: 'power3.out', immediateRender: false }, t); sfx(t + .2, 'stamp', .8); });
+  const w3 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '600px', textAlign: 'center', font: '700 64px ' + F, color: '#fff' }); cam.appendChild(w3);
+  [['도장', 1.7], ['점수', 3.1]].forEach(([w, o], i) => { const sp = el('span', '', { display: 'inline-block', margin: '0 34px', opacity: 0 }, i == 1 ? pkT(w) : w); w3.appendChild(sp); soft(tl, sp, l5.s + o, .7, 14); });
+  sfx(l5.s + 3.2, 'ding', .8);
+  tl.to([w3, ...stamps], { opacity: 0, y: -20, duration: .6 }, l6.s - .5);
+  // 6) 마무리
+  const fin = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '400px', textAlign: 'center', font: '800 92px ' + F, color: '#fff', lineHeight: 1.3, letterSpacing: '-2px' }, '<div>이렇게 매일,</div><div>' + pkT('믿음') + '이 자랍니다.</div>'); cam.appendChild(fin);
+  soft(tl, fin.children[0], l6.s - .1, 1.0); soft(tl, fin.children[1], l6.s + 1.2, 1.1); sfx(l6.s + 1.3, 'ding', .6);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.04, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+}
+BUILDERS.c12n_a = (tl, T) => c12n(tl, T, 'a');
+BUILDERS.c12n_t = (tl, T) => c12n(tl, T, 't');
+
+
 // 2차 13번 성경통독(12번과 같은 B안, 실제 통독 화면)
 BUILDERS.c13_reading = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif';
