@@ -2795,9 +2795,9 @@ BUILDERS.c06b = (tl, T) => {
     tl.to([...cs, bar], { opacity: 0, duration: .5 }, b.s - .2);
   }
   // 세 가지 (말씀 · 팀 · 도전): 옛 09번 카드 모양 그대로
-  [['말씀', 560, '#ffd25a', 'rgba(255,210,90,.18)', 0], ['팀', 960, '#6fe0b8', 'rgba(111,224,184,.18)', .5], ['도전', 1360, '#ff4fa3', 'rgba(255,79,163,.18)', 1.0]].forEach(([t, x, c, bg, d]) => {
+  [['말씀', 560, '#ffd25a', 'rgba(255,210,90,.18)', 0], ['팀', 960, '#6fe0b8', 'rgba(111,224,184,.18)', .5], ['도전', 1360, '#ff4fa3', 'rgba(255,79,163,.18)', 1.0]].forEach(([t, x, c, bg, d], i) => {
     const e = el('div', '', { position: 'absolute', left: (x - 150) + 'px', top: '540px', width: '300px', height: '200px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '36px', background: bg, border: '5px solid ' + c, boxSizing: 'border-box', font: '900 96px ' + F, color: '#fff', boxShadow: '0 0 40px ' + bg, opacity: 0 }, t); cam.appendChild(e);
-    tl.fromTo(e, { opacity: 0, y: 30, scale: .85 }, { opacity: 1, y: 0, scale: 1, duration: .5, ease: 'back.out(1.7)', immediateRender: false }, b.s + 1.4 + d); sfx(b.s + 1.4 + d, 'tick', .8); });
+    tl.fromTo(e, { opacity: 0, y: 30, scale: .85 }, { opacity: 1, y: 0, scale: 1, duration: .5, ease: 'back.out(1.7)', immediateRender: false }, LN('w09s_' + (i + 1)).s); sfx(LN('w09s_' + (i + 1)).s, 'stamp', .8); sfx(LN('w09s_' + (i + 1)).s, 'ding', .4); });   // 읽을 때마다 카드 + 효과음
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
 };
