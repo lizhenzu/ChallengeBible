@@ -2531,6 +2531,35 @@ BUILDERS.c03q = (tl, T) => {
   const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
 };
 
+
+// 04 길(새 스토리 시안): 말씀은 오늘 하루를 걸어갈 길을 밝혀 줌 — 등불이 하나씩 켜지고 「나」가 한 걸음씩 걸어감, 시 119:105
+BUILDERS.c04q = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('q04a'), b = LN('q04b');
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const mk = (txt, top, css) => { const e = el('div', '', Object.assign({ position: 'absolute', left: 0, width: '1920px', top: top + 'px', textAlign: 'center', whiteSpace: 'nowrap', opacity: 0 }, css), txt); cam.appendChild(e); return e; };
+  const A1 = mk('말씀은, 오늘 하루를 걸어갈', 150, { font: '700 70px ' + F, color: '#cfe3f5' }), A2 = mk(pkT('길') + '을 밝혀 줍니다', 235, { font: '800 128px ' + F, color: '#fff' });
+  const GOLD = '#ffd95a', gT = t => '<span style="color:' + GOLD + '">' + t + '</span>';
+  const B1 = mk('주의 말씀은 내 발에 ' + gT('등') + '이요', 170, { font: '800 100px ' + F, color: '#fff' }), B2 = mk('내 길에 ' + gT('빛') + '이니이다', 300, { font: '800 100px ' + F, color: '#fff' }), B3 = mk('시편 119:105', 440, { font: '600 40px ' + F, color: '#9fb2c8' });
+  soft(tl, A1, a.s, .8, 12); soft(tl, A2, a.s + .8, .9, 14);
+  tl.to([A1, A2], { opacity: 0, y: -20, duration: .5 }, b.s - .2); soft(tl, B1, b.s + .1, .8, 14); soft(tl, B2, b.s + .9, .8, 14); soft(tl, B3, b.s + 2.2, .8, 10);
+  // 길: 디딤돌 다섯 + 등불 다섯
+  const XS = [360, 660, 960, 1260, 1560], GY = 800, lamps = [], cones = [];
+  const road = el('div', '', { position: 'absolute', left: '240px', top: (GY + 44) + 'px', width: '1440px', height: '10px', borderRadius: '5px', background: '#1e2a38' }); cam.appendChild(road);
+  XS.forEach((x, i) => {
+    const st = el('div', '', { position: 'absolute', left: (x - 40) + 'px', top: (GY - 8) + 'px', width: '80px', height: '80px', borderRadius: '50%', background: '#1b2533', border: '5px solid #2c3a4d', boxSizing: 'border-box' }); cam.appendChild(st);
+    const cone = el('div', '', { position: 'absolute', left: (x - 110) + 'px', top: (GY - 170) + 'px', width: '220px', height: '190px', opacity: 0 }, '<svg viewBox="0 0 220 190" width="220" height="190"><path d="M92 0L128 0L220 190L0 190Z" fill="rgba(255,217,90,.16)"/></svg>'); cam.appendChild(cone); cones.push(cone);
+    const lp = el('div', '', { position: 'absolute', left: (x - 34) + 'px', top: (GY - 236) + 'px', width: '68px', height: '90px' }, '<svg viewBox="0 0 68 90" width="68" height="90"><path d="M34 0L34 12" stroke="#4a5a70" stroke-width="6" stroke-linecap="round"/><rect x="14" y="12" width="40" height="10" rx="4" fill="#4a5a70"/><path d="M18 22L50 22L58 62Q58 70 50 70L18 70Q10 70 10 62Z" fill="#2b3748" class="gl"/><rect x="22" y="70" width="24" height="10" rx="3" fill="#4a5a70"/></svg>'); cam.appendChild(lp); lamps.push(lp);
+    const t = a.s + .7 + i * .7;
+    tl.to(lp.querySelector('.gl'), { attr: { fill: GOLD }, duration: .3 }, t); tl.fromTo(cone, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, t);
+  });
+  // 「나」가 한 걸음씩
+  const R = 58, me = el('div', '', { position: 'absolute', left: (XS[0] - R) + 'px', top: (GY - 8 - 2 * R + 6) + 'px', width: 2 * R + 'px', height: 2 * R + 'px', borderRadius: '50%', overflow: 'hidden', border: '6px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', opacity: 0 }, '<img src="assets/나.png" style="width:100%;height:100%;display:block">'); cam.appendChild(me);
+  tl.fromTo(me, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.7)', immediateRender: false }, a.s + .4);
+  XS.slice(1).forEach((x, i) => tl.to(me, { x: x - XS[0], duration: .55, ease: 'power2.inOut' }, a.s + .7 + (i + 1) * .7 + .1));
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
+};
+
 function c35(tl, T, V) {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif';
   const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1);
