@@ -2493,6 +2493,7 @@ BUILDERS.c02q = (tl, T) => {
   };
   const bw = BK == 'c' ? 400 : 320, bk = el('div', '', { position: 'absolute', left: (960 - bw / 2) + 'px', top: '520px', width: bw + 'px', height: '320px', opacity: 0 }, ICON[BK]); cam.appendChild(bk);
   tl.fromTo(bk, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1.4, ease: 'power2.out', immediateRender: false }, q.e + .9);
+  sfx(0, 'swell', .6); sfx(q.e + .9, 'page', 1);   // 효과음
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
 };
@@ -2527,6 +2528,7 @@ BUILDERS.c03q = (tl, T) => {
   const bl1 = bub(470, 560, '#ec4899', 'M40 90L30 118L72 92Z'), br1 = bub(1240, 640, '#22c55e', 'M170 90L180 118L138 92Z');
   tl.fromTo(bl1, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', immediateRender: false, transformOrigin: '20% 90%' }, b.s + .8);
   tl.fromTo(br1, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', immediateRender: false, transformOrigin: '80% 90%' }, b.s + 1.6);
+  sfx(0, 'swell', .5); sfx(a.s + 1.6, 'whoosh', .5); sfx(to, 'page', 1); sfx(to + .35, 'whoosh', .5); sfx(b.s + .8, 'ding', .4); sfx(b.s + 1.6, 'ding', .4);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
 };
@@ -2555,7 +2557,10 @@ BUILDERS.c04q = (tl, T) => {
   // 「나」가 한 걸음씩
   const R = 58, me = el('div', '', { position: 'absolute', left: (XS[0] - R) + 'px', top: (GY - 8 - 2 * R + 6) + 'px', width: 2 * R + 'px', height: 2 * R + 'px', borderRadius: '50%', overflow: 'hidden', border: '6px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', opacity: 0 }, '<img src="assets/나.png" style="width:100%;height:100%;display:block">'); cam.appendChild(me);
   tl.fromTo(me, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.7)', immediateRender: false }, a.s + .4);
-  XS.slice(1).forEach((x, i) => tl.to(me, { x: x - XS[0], duration: .55, ease: 'power2.inOut' }, a.s + .7 + (i + 1) * .7 + .1));
+  // 「나」는 이야기 전체(음성 끝까지)에 걸쳐 천천히 한 칸씩 걸어감
+  const MV = [3.0, 5.6, 8.2, 10.8];
+  XS.slice(1).forEach((x, i) => { tl.to(me, { x: x - XS[0], duration: 1.5, ease: 'power1.inOut' }, MV[i]); sfx(MV[i] + 1.5, 'stamp', .3); });
+  sfx(0, 'swell', .5); XS.forEach((x, i) => sfx(a.s + .7 + i * .7, 'ding', .3)); sfx(b.s + .1, 'whoosh', .4);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
 };
@@ -2587,6 +2592,7 @@ BUILDERS.c05q = (tl, T) => {
   tl.to(circ.slice(3), { opacity: .25, duration: .8 }, c.s + 1.9);
   const stop = el('div', '', { position: 'absolute', left: (XS[3] - 90) + 'px', width: '300px', top: (YC + 70) + 'px', textAlign: 'center', font: '800 44px ' + F, color: '#ff4fa3', opacity: 0 }, '3일째 멈춤'); cam.appendChild(stop);
   tl.fromTo(stop, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .6, immediateRender: false }, c.s + 2.0);
+  DAYS.forEach((d, i) => sfx(a.s + 1.4 + i * .08, 'tick', 1)); [b.s + 1.6, c.s + .9, c.s + 1.4].forEach(t => sfx(t, 'stamp', .35)); sfx(c.s + 2.0, 'stamp', .5);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
 };
@@ -2614,6 +2620,7 @@ BUILDERS.c06q = (tl, T) => {
   [['말씀', '#22c55e', 560], ['팀', '#3b82f6', 960], ['도전', '#f97316', 1360]].forEach(([w, col, x], i) => {
     const d = el('div', '', { position: 'absolute', left: (x - 115) + 'px', top: (YC - 115) + 'px', width: '230px', height: '230px', borderRadius: '50%', background: col, textAlign: 'center', font: '800 72px/230px ' + F, color: '#fff', opacity: 0 }, w); cam.appendChild(d);
     tl.fromTo(d, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, c.s + 1.5 + i * .5); });
+  NM.forEach((n, i) => sfx(a.s + 1.0 + i * .35, 'ding', .4)); sfx(b.s + .9, 'whoosh', .5); sfx(c.s + .9, 'whoosh', .4); [0, 1, 2].forEach(i => sfx(c.s + 1.5 + i * .5, 'stamp', .45));
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
 };
@@ -2644,6 +2651,7 @@ BUILDERS.c07q = (tl, T) => {
   // 지금 말하는 열을 또렷하게, 나머지는 살짝 흐리게
   cols.forEach((g, i) => { if (i > 0) tl.to(cols[i - 1], { opacity: .45, duration: .6 }, L[i].s); });
   tl.to(cols, { opacity: 1, duration: .8 }, L[2].e + .3);
+  L.forEach(l => sfx(l.s + .1, 'whoosh', .5)); sfx(L[2].e + .3, 'ding', .4);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
 };
