@@ -2579,6 +2579,24 @@ BUILDERS.c04q = (tl, T) => {
   // 「나」는 이야기 전체(음성 끝까지)에 걸쳐 천천히 한 칸씩 걸어감
   const MV = [3.0, 5.6, 8.2, 10.8];
   XS.slice(1).forEach((x, i) => { tl.to(me, { x: x - XS[0], duration: 1.5, ease: 'power1.inOut' }, MV[i]); sfx(MV[i] + 1.5, 'stamp', .3); });
+  // 12-08 강화안 시안(주소 &v4=a|b|c, 없으면 지금 모습): a 빛이 이어진 길 · b 내 등불 · c 하루의 길
+  const V4 = new URLSearchParams(location.search).get('v4');
+  if (V4 == 'a') {   // 걸어온 길이 금빛으로 이어지고 지나온 디딤돌이 켜짐 + 등불 둘레에 빛무리
+    XS.forEach((x, i) => { const hl = el('div', '', { position: 'absolute', left: (x - 190) + 'px', top: (GY - 330) + 'px', width: '380px', height: '380px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,217,90,.30) 0%, rgba(255,217,90,0) 68%)', opacity: 0 }); cam.appendChild(hl); tl.fromTo(hl, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, a.s + .7 + i * .7);
+      const ring = el('div', '', { position: 'absolute', left: (x - 40) + 'px', top: (GY - 8) + 'px', width: '80px', height: '80px', borderRadius: '50%', border: '5px solid ' + GOLD, boxSizing: 'border-box', background: 'rgba(255,217,90,.35)', boxShadow: '0 0 30px rgba(255,217,90,.8)', opacity: 0 }); cam.appendChild(ring); tl.fromTo(ring, { opacity: 0 }, { opacity: 1, duration: .4, immediateRender: false }, i == 0 ? a.s + .9 : MV[i - 1] + 1.3);
+      if (i < 4) { const seg = el('div', '', { position: 'absolute', left: (x + 40) + 'px', top: (GY + 28) + 'px', width: (XS[i + 1] - x - 80) + 'px', height: '14px', borderRadius: '7px', background: 'linear-gradient(90deg,' + GOLD + ',#fff3b0)', boxShadow: '0 0 26px rgba(255,217,90,.9)', transformOrigin: '0 50%', opacity: 0 }); cam.appendChild(seg); tl.fromTo(seg, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: 'power1.inOut', immediateRender: false }, MV[i] + .1); } });
+  } else if (V4 == 'b') {   // 「나」가 등불을 들고 걷고, 내 둘레만 환하게 따라다님
+    const glow = el('div', '', { position: 'absolute', left: (XS[0] - 330) + 'px', top: (GY - 380) + 'px', width: '660px', height: '660px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,217,90,.42) 0%, rgba(255,217,90,.12) 45%, rgba(255,217,90,0) 70%)', opacity: 0 }); cam.appendChild(glow);
+    const lan = el('div', '', { position: 'absolute', left: (XS[0] + 52) + 'px', top: (GY - 108) + 'px', width: '56px', height: '84px', opacity: 0 }, '<svg viewBox="0 0 56 84" width="56" height="84"><path d="M28 0L28 10" stroke="#8a97ab" stroke-width="5" stroke-linecap="round"/><rect x="12" y="10" width="32" height="8" rx="3" fill="#8a97ab"/><path d="M14 18L42 18L48 60L8 60Z" fill="#ffd95a" opacity=".95"/><rect x="10" y="60" width="36" height="9" rx="3" fill="#8a97ab"/><circle cx="28" cy="40" r="12" fill="#fff6c8"/></svg>'); cam.appendChild(lan);
+    tl.fromTo([glow, lan], { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, a.s + .5);
+    XS.slice(1).forEach((x, i) => tl.to([glow, lan], { x: x - XS[0], duration: 1.5, ease: 'power1.inOut' }, MV[i]));
+    const sh = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', background: 'radial-gradient(ellipse at 50% 70%, rgba(0,0,0,0) 40%, rgba(0,0,0,.35) 100%)', pointerEvents: 'none' }); cam.appendChild(sh);
+  } else if (V4 == 'c') {   // 「오늘 하루」 — 디딤돌마다 아침 · 낮 · 오후 · 저녁 · 밤, 지나온 칸은 금빛으로
+    ['아침', '낮', '오후', '저녁', '밤'].forEach((n, i) => { const lb = el('div', '', { position: 'absolute', left: (XS[i] - 100) + 'px', top: (GY + 72) + 'px', width: '200px', textAlign: 'center', font: '800 42px ' + F, color: '#4a5a70' }, n); cam.appendChild(lb);
+      tl.to(lb, { color: GOLD, textShadow: '0 0 20px rgba(255,217,90,.8)', duration: .4 }, i == 0 ? a.s + .9 : MV[i - 1] + 1.3); });
+    const day = el('div', '', { position: 'absolute', left: (XS[0] - 40) + 'px', top: (GY + 134) + 'px', width: (XS[4] - XS[0] + 80) + 'px', height: '10px', borderRadius: '5px', background: 'linear-gradient(90deg,#ffd95a,#ff9d4f,#7a6bd8,#27305a)', opacity: .85 }); cam.appendChild(day);
+    const cap = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: (GY + 148) + 'px', textAlign: 'center', font: '700 38px ' + F, color: '#cfe3f5', opacity: 0 }, '오늘 하루, 말씀이 밝혀 주는 길'); cam.appendChild(cap); tl.to(cap, { opacity: 1, duration: .8 }, MV[3] + 1.2);
+  }
   sfx(0, 'swell', .5); XS.forEach((x, i) => sfx(a.s + .7 + i * .7, 'ding', .3)); sfx(b.s + .1, 'whoosh', .4);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
