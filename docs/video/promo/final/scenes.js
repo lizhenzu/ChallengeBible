@@ -2816,7 +2816,7 @@ BUILDERS.c06b = (tl, T) => {
     tl.to(G, { y: 190, scale: .85, duration: .8, ease: 'power2.inOut' }, 0.05);                                       // 글자 자리를 만들려 아래로
     tl.to(fs, { opacity: .5, duration: .8 }, a.s + .5);                                                               // 혼자서는: 둘레가 살짝 흐려짐(깜박이지 않게 완만하게)
     tl.to(fs, { opacity: 1, duration: .6, stagger: .12 }, a.s + 1.9); tl.fromTo(lines, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .7, stagger: .12, immediateRender: false }, a.s + 2.0);   // 함께라면: 이어짐
-    tl.to(G, { y: 370, scale: .65, duration: .8, ease: 'power2.inOut' }, b.s - .3);                                  // 카드 자리를 위해 하단으로 — 사라지지 않고 계속 보임
+    tl.to(G, { opacity: 0, y: 40, duration: .7, ease: 'power2.inOut' }, b.s - .3);                                  // 12-08: 하단에 남기면 산만 → 「3가지 키워드」 나올 때 부드럽게 사라짐
     sfx(a.s + 1.9, 'whoosh', .5); fs.forEach((f, i) => sfx(a.s + 1.9 + i * .12, 'ding', .3));
   } else {
     const DAYS = ['일', '월', '화', '수', '목', '금', '토'], XS = DAYS.map((_, i) => 480 + i * 160), YC = 640, cs = [];
