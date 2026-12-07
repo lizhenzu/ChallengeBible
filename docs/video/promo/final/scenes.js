@@ -2448,7 +2448,6 @@ BUILDERS.c00_intro = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', CX = 960, CY = 440;
   const VV = new URLSearchParams(location.search).get('v') || 'e';   // e: 앱 로고 색 + 반짝선 또렷(확정, 2026-12-07)
     if (new URLSearchParams(location.search).get('bg') == 'k') S.style.background = '#000';   // 검은 배경 시안
-  sfx(0, 'swell', .9);
   const clv = cloverEl(cam, CX, CY, 500);
   bloomClover(tl, clv, .4, .5, .9);
   if (VV == 'd' || VV == 'e') clv.root.querySelectorAll('.lf > g > path:first-child').forEach((e, k) => e.setAttribute('fill', ['#EC4899', '#22C55E', '#F97316', '#3B82F6'][k]));   // 앱 로고 색
@@ -2461,8 +2460,8 @@ BUILDERS.c00_intro = (tl, T) => {
   const name = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '740px', textAlign: 'center', font: '900 104px ' + F, letterSpacing: '6px', color: '#fff', opacity: 0, textShadow: '0 0 30px rgba(111,224,184,.5)' }, '<span id="c00nm">잠실새내교회</span>');
   const bar = el('div', '', { position: 'absolute', left: '0px', top: '872px', width: '640px', height: '16px', borderRadius: '0px', background: CB.pk, transformOrigin: 'center', opacity: 0 }); cam.appendChild(name); cam.appendChild(bar);
   { const r = document.getElementById('c00nm').getBoundingClientRect(); bar.style.left = (r.left + 3) + 'px'; bar.style.width = (r.width - 6) + 'px'; }
-  tl.fromTo(name, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: .8, ease: 'power3.out', immediateRender: false }, 3.6); sfx(3.6, 'whoosh', .7);
-  tl.fromTo(bar, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: .6, ease: 'power2.out', immediateRender: false }, 4.1); sfx(4.15, 'stamp', .5);
+  tl.fromTo(name, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: .8, ease: 'power3.out', immediateRender: false }, 3.6);
+  tl.fromTo(bar, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: .6, ease: 'power2.out', immediateRender: false }, 4.1);
   tl.to(cam, { opacity: 0, duration: .4 }, T.total - .4);
 };
 
