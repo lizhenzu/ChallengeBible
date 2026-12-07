@@ -2618,6 +2618,36 @@ BUILDERS.c06q = (tl, T) => {
   const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
 };
 
+
+// 07 셋(새 스토리 시안): 하나의 말씀 · 하나의 팀 · 하나의 도전 — 06~08을 한 장면으로 합침
+BUILDERS.c07q = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', L = [LN('q07a'), LN('q07b'), LN('q07c')];
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const XC = [350, 960, 1570], COL = ['#22c55e', '#3b82f6', '#f97316'], TT = ['하나의 말씀', '하나의 팀', '하나의 도전'], SUB = ['교회와 가정이<br>같은 말씀을 바라봅니다', '가족 · 친구 · 교사가<br>서로의 곁에 섭니다', '오늘 하루,<br>한 걸음씩 함께 나아갑니다'];
+  const ICON = [
+    // 말씀: 교회 · 가정이 하나의 책을 바라봄
+    '<svg viewBox="0 0 400 260" width="400" height="260"><path d="M200 120C170 100 130 100 100 112L100 200C130 190 170 190 200 210Z" fill="#f6f0e2"/><path d="M200 120C230 100 270 100 300 112L300 200C270 190 230 190 200 210Z" fill="#fffaf0"/><path d="M200 120L200 210" stroke="#d8cdb3" stroke-width="4"/><path d="M212 120L212 168L222 158L232 168L232 114Z" fill="#ff4fa3"/>'
+      + '<g fill="#cfe3f5"><path d="M30 120L60 90L90 120L90 190L30 190Z"/><rect x="56" y="64" width="8" height="26" rx="2"/><rect x="46" y="74" width="28" height="8" rx="2"/></g><g fill="#cfe3f5"><path d="M310 130L350 96L390 130L390 190L310 190Z"/></g><g stroke="#22c55e" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 12"><path d="M90 150L140 150"/><path d="M310 150L260 150"/></g></svg>',
+    // 팀: 가족 · 친구 · 교사 얼굴이 서로 이어짐
+    '<svg viewBox="0 0 400 260" width="400" height="260"><g stroke="#3b82f6" stroke-width="8" stroke-linecap="round"><path d="M110 150L200 90"/><path d="M290 150L200 90"/><path d="M110 150L290 150"/></g><g stroke="#fbfbf8" stroke-width="6"><circle cx="110" cy="150" r="42" fill="#cfe3f5"/><circle cx="290" cy="150" r="42" fill="#cfe3f5"/><circle cx="200" cy="90" r="42" fill="#cfe3f5"/></g>'
+      + '<g fill="#10161c"><circle cx="110" cy="140" r="12"/><path d="M86 178Q110 152 134 178Z"/><circle cx="290" cy="140" r="12"/><path d="M266 178Q290 152 314 178Z"/><circle cx="200" cy="80" r="12"/><path d="M176 118Q200 92 224 118Z"/></g></svg>',
+    // 도전: 계단을 한 칸씩 오르는 걸음
+    '<svg viewBox="0 0 400 260" width="400" height="260"><path d="M40 220L40 190L130 190L130 150L220 150L220 110L310 110L310 70L380 70L380 220Z" fill="#2b3748"/><path d="M40 190L130 190L130 150L220 150L220 110L310 110L310 70L380 70" fill="none" stroke="#f97316" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><circle cx="345" cy="38" r="20" fill="#ffd95a"/><path d="M345 22L345 54M329 38L361 38" stroke="#2b3748" stroke-width="0"/><path d="M330 60L345 24L360 60" fill="none" stroke="#ffd95a" stroke-width="0"/></svg>'
+  ];
+  const cols = XC.map((x, i) => {
+    const g = el('div', '', { position: 'absolute', left: (x - 290) + 'px', top: '230px', width: '580px', height: '640px', opacity: 0 }); cam.appendChild(g);
+    g.appendChild(el('div', '', { position: 'absolute', left: '70px', top: '0px', width: '440px', height: '112px', borderRadius: '56px', background: COL[i], textAlign: 'center', font: '800 60px/112px ' + F, color: '#fff' }, TT[i]));
+    g.appendChild(el('div', '', { position: 'absolute', left: '40px', top: '160px', width: '500px', height: '325px' }, ICON[i].replace('width="400" height="260"', 'width="500" height="325"')));
+    g.appendChild(el('div', '', { position: 'absolute', left: 0, top: '505px', width: '580px', textAlign: 'center', font: '700 44px/1.45 ' + F, color: '#e8eefc', whiteSpace: 'nowrap' }, SUB[i]));
+    tl.fromTo(g, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .9, ease: 'power2.out', immediateRender: false }, L[i].s + .1);
+    return g; });
+  // 지금 말하는 열을 또렷하게, 나머지는 살짝 흐리게
+  cols.forEach((g, i) => { if (i > 0) tl.to(cols[i - 1], { opacity: .45, duration: .6 }, L[i].s); });
+  tl.to(cols, { opacity: 1, duration: .8 }, L[2].e + .3);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
+};
+
 function c35(tl, T, V) {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif';
   const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1);
