@@ -679,7 +679,7 @@ BUILDERS.n26_end = (tl, T) => {
   // 2차 표준 시안(?v=A/B/C): 12번 남색 배경 · 위아래 검은 띠 · 내용 90% 축소. 값이 없으면 1차 그대로
   const V31 = new URLSearchParams(location.search).get('v');
   if (V31) {
-    S.style.background = 'radial-gradient(ellipse at 50% 38%, #12284d 0%, #071226 60%, #030812 100%)';
+    S.style.background = 'radial-gradient(ellipse at 50% 38%, #0a0d12 0%, #05080c 60%, #020406 100%)';
     bg.style.display = 'none'; grid.style.display = 'none';
     gsap.set(cam, { scale: .9, transformOrigin: '960px 540px' });
     ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
@@ -763,7 +763,7 @@ BUILDERS.n27_endmsg = (tl, T) => {
 // 32번 2차 대표 문구: n27_endmsg 를 2차 표준(남색 배경 · 검은 띠 · 교회 표시)으로 옮긴 판. 첫 문장 w32_01(새 음성), 둘째 문장 e02(기존).
 BUILDERS.c32_msg = (tl, T) => {
   const S = $('#stage'), e1 = LN('w32_01'), e2 = LN('e02'), PK = '#ff4fa3', NS = 'http://www.w3.org/2000/svg';
-  S.style.background = 'radial-gradient(ellipse at 50% 38%, #12284d 0%, #071226 60%, #030812 100%)'; ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 }))); const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1); const bl32 = brandTag(S, '성경말씀', 'L', 50); tl.to(bl32, { opacity: 1, duration: .8 }, .1);
+  S.style.background = 'radial-gradient(ellipse at 50% 38%, #0a0d12 0%, #05080c 60%, #020406 100%)'; ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 }))); const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1); const bl32 = brandTag(S, '성경말씀', 'L', 50); tl.to(bl32, { opacity: 1, duration: .8 }, .1);
   S.appendChild(el('div', '', { position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,.04) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.04) 2px,transparent 2px)', backgroundSize: '96px 96px' }));
   const ICO = { pause: '<rect x="9" y="7" width="7" height="26" rx="2"/><rect x="24" y="7" width="7" height="26" rx="2"/>', mail: '<rect x="5" y="9" width="30" height="22" rx="4"/><path d="M6 12l14 11 14-11"/>', step: '<path d="M8 30h10l3-8h11"/><path d="M26 16l6 6-6 6"/>', people: '<circle cx="14" cy="14" r="5"/><circle cx="27" cy="16" r="4.5"/><path d="M4 33c1-7 5-10 10-10s9 3 10 10"/><path d="M25 24c6-1 10 2 11 9"/>', home: '<path d="M5 19L20 6l15 13"/><path d="M9 17v16h22V17"/><path d="M17 33V24h6v9"/>', book: '<path d="M5 9c5-2 10-2 15 2 5-4 10-4 15-2v22c-5-2-10-2-15 2-5-4-10-4-15-2z"/><path d="M20 11v22"/>' };
   const svgIco = (k, sz) => '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + ICO[k] + '</svg>';
@@ -845,7 +845,7 @@ BUILDERS.n28_cta = (tl, T) => {
 // 33번 2차 행동 안내: n28_cta 를 2차 표준(검은 띠)으로 옮긴 판. 큰 글씨 「지금, 여기서 도전하세요」
 BUILDERS.c33_cta = (tl, T) => {
   const S = $('#stage'), c = LN('w33_01'), PX4 = [285, 735, 1185, 1635], FADE = 'linear-gradient(#000 38%, transparent 56%)';
-  S.style.background = 'radial-gradient(ellipse at 50% 38%, #12284d 0%, #071226 60%, #030812 100%)';
+  S.style.background = 'radial-gradient(ellipse at 50% 38%, #0a0d12 0%, #05080c 60%, #020406 100%)';
   const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 0', transform: 'translateY(72px) scale(.58)' }); S.appendChild(cam);
   const lay = (k, x, y, w, h, css, par) => { const im = el('img', '', Object.assign({ position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }, css || {})); im.src = 'stills/poster/' + k + (k == 'bg' ? '.jpg' : '.png'); (par || cam).appendChild(im); return im; };
   // 배경은 화면 전체(스케일 밖)에 깔고, 포스터 내용만 0.62배
@@ -903,7 +903,7 @@ BUILDERS.n29_act = (tl, T) => {
 // 34번 2차 행동 유발: n29_act 를 2차 표준(남색 배경 · 검은 띠 · 교회 표시)으로 옮긴 판. 대사는 기존 i01 · i02 그대로.
 BUILDERS.c34_act = (tl, T) => {
   const S = $('#stage'), a = LN('i01'), b = LN('i02'), PK = '#ff4fa3';
-  S.style.background = 'radial-gradient(ellipse at 50% 38%, #12284d 0%, #071226 60%, #030812 100%)'; ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 }))); const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1); const bl34 = brandTag(S, '성경말씀', 'L', 50); tl.to(bl34, { opacity: 1, duration: .8 }, .1); sfx(0, 'swell', .7);
+  S.style.background = 'radial-gradient(ellipse at 50% 38%, #0a0d12 0%, #05080c 60%, #020406 100%)'; ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 }))); const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1); const bl34 = brandTag(S, '성경말씀', 'L', 50); tl.to(bl34, { opacity: 1, duration: .8 }, .1); sfx(0, 'swell', .7);
   S.appendChild(el('div', '', { position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,.04) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.04) 2px,transparent 2px)', backgroundSize: '96px 96px' }));
   const TX = (txt, top, fs, col, extra) => { const d = el('div', '', Object.assign({ position: 'absolute', left: 0, width: '1920px', top: top + 'px', textAlign: 'center', fontSize: fs + 'px', fontWeight: 900, color: col, whiteSpace: 'nowrap', opacity: 0 }, extra || {}), txt); S.appendChild(d); return d; };
   const q1 = TX('오늘, 누구에게', 130, 100, '#fff'), q2 = TX('응원 한마디', 250, 180, PK), q3 = TX('보낼까요?', 490, 100, '#fff');
@@ -942,8 +942,7 @@ window.SFX = [];   // 효과음 [{t, k}] — sfx.py 가 읽어 음성에 섞는�
 const sfx = (t, k, v) => window.SFX.push({ t: +t.toFixed(3), k, v: v || 1 });
 const CB = { pk: '#ff4fa3', sub: '#e8eefc', light: 'rgba(255,190,120,.42)' };
 function cineBase(S) {   // 배경 + 따뜻한 빛 웅덩이 + 위아래 검은 띠. 반환: 카메라 층
-  S.style.background = 'radial-gradient(ellipse at 50% 38%, #12284d 0%, #071226 60%, #030812 100%)'; S.style.overflow = 'hidden';
-  if (new URLSearchParams(location.search).get('bg') == 'nk') S.style.background = 'radial-gradient(ellipse at 50% 38%, #0a0d12 0%, #05080c 60%, #020406 100%)';   // 거의 검정 시안
+  S.style.background = 'radial-gradient(ellipse at 50% 38%, #0a0d12 0%, #05080c 60%, #020406 100%)'; S.style.overflow = 'hidden';   // 거의 검정(2026-12-07 사용자 확정)
   const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '50% 50%' }); S.appendChild(cam);
   ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
   return cam;
@@ -2087,7 +2086,7 @@ BUILDERS.c30_steps = (tl, T) => {
 // 31번 2차 엔딩(1안): 12번 표준 남색 배경 + 위아래 검은 띠. 첫 문장 동안 폰 네 대가 순차 점등, 둘째 문장에서 제목 「도전!!! 성경말씀 플랫폼」이 한 번 더 커지며 빛난다. 왼쪽 위 표준 로고 · 오른쪽 표시 없음.
 BUILDERS.c31_end = (tl, T) => {
   const S = $('#stage'), cam0 = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 540px' }), m1 = LN('m13_1'), m4 = LN('m13_4');
-  S.style.background = 'radial-gradient(ellipse at 50% 38%, #12284d 0%, #071226 60%, #030812 100%)'; S.appendChild(cam0);
+  S.style.background = 'radial-gradient(ellipse at 50% 38%, #0a0d12 0%, #05080c 60%, #020406 100%)'; S.appendChild(cam0);
   const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); cam0.appendChild(cam); gsap.set(cam0, { scale: .9 });
   ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
   const lay = (k, x, y, w, h, css, par) => { const im = el('img', '', Object.assign({ position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: 0 }, css || {})); im.src = (window.POSTER_DIR || 'stills/poster/') + k + (k == 'bg' ? '.jpg' : '.png'); (par || cam).appendChild(im); return im; };
@@ -2448,8 +2447,7 @@ BUILDERS.c11y = (tl, T) => {
 BUILDERS.c00_intro = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', CX = 960, CY = 440;
   const VV = new URLSearchParams(location.search).get('v') || 'b';   // a: 남색 배경 · b: 어두운 청록 + 잎 글로우
-  if (VV != 'a' && new URLSearchParams(location.search).get('bg') != 'nk') S.style.background = 'radial-gradient(ellipse at 50% 42%, #0b2a2a 0%, #071b1d 62%, #030c0d 100%)';
-  if (new URLSearchParams(location.search).get('bg') == 'k') S.style.background = '#000';   // 검은 배경 시안
+    if (new URLSearchParams(location.search).get('bg') == 'k') S.style.background = '#000';   // 검은 배경 시안
   sfx(0, 'swell', .9);
   const clv = cloverEl(cam, CX, CY, 500);
   bloomClover(tl, clv, .4, .5, .9);
