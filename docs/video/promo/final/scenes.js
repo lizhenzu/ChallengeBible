@@ -1858,6 +1858,67 @@ BUILDERS.c28_gen = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
+// 3단계 29+30 합본: 하나로(세 원) → 시작은 다섯 단계(카드 01~05 차례로) → 하루 5분. 앞 장면(cam1)이 사라지며 뒤 장면(cam2)이 떠오름
+BUILDERS.c29n = (tl, T) => {
+  const S = $('#stage'), camR = cineBase(S), F = 'Pretendard, sans-serif', NS = 'http://www.w3.org/2000/svg';
+  const L1 = LN('w29n_01'), L2 = LN('w29n_02'), L3 = LN('w29n_03'), L4 = LN('w29n_04');
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const cam1 = el('div', '', { position: 'absolute', inset: 0 }); camR.appendChild(cam1);
+  const cam2 = el('div', '', { position: 'absolute', inset: 0, opacity: 0 }); camR.appendChild(cam2);
+  { const a = L1;
+  const lp = pool(cam1, 960, 560, 600); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.6 }, 0); sfx(0, 'swell', .7);
+  const R = 190, G = [['나', '나', 790, 402, '#38bdf8', [0, 0], .2], ['우리 가족', '엄마', 1130, 402, '#818cf8', [0, 0], 1.1], ['우리 모임', '친구', 960, 696, '#34d399', [0, 0], 2.1]];
+  G.forEach(([lab, img, cx, cy, col, off, dt]) => {
+    const t = a.s + dt, c = el('div', '', { position: 'absolute', left: (cx - R) + 'px', top: (cy - R) + 'px', width: 2 * R + 'px', height: 2 * R + 'px', borderRadius: '50%', background: col, opacity: 0, mixBlendMode: 'screen' }); cam1.appendChild(c);
+    tl.fromTo(c, { opacity: 0, scale: .6 }, { opacity: .42, scale: 1, duration: .8, ease: 'back.out(1.6)', immediateRender: false }, t);
+    const fx = cx + off[0], fy = cy + off[1], r = 62;
+    const f = el('div', '', { position: 'absolute', left: (fx - r) + 'px', top: (fy - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', overflow: 'hidden', border: '5px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 14px 28px rgba(0,0,0,.4)', opacity: 0 }, '<img src="assets/' + img + '.png" style="width:100%;height:100%;display:block">'); cam1.appendChild(f);
+    tl.fromTo(f, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .55, ease: 'back.out(1.8)', immediateRender: false }, t + .1);
+    const tg = el('div', '', { position: 'absolute', left: (fx - 120) + 'px', top: (fy + r + 12) + 'px', width: '240px', textAlign: 'center', font: '800 40px ' + F, color: '#fff', textShadow: '0 3px 10px rgba(0,0,0,.5)', opacity: 0 }, lab); cam1.appendChild(tg);
+    soft(tl, tg, t + .2, .5, 8); sfx(t, 'tick', 1.3); });
+  const ctr = el('div', '', { position: 'absolute', left: '875px', top: '415px', width: '170px', height: '170px', borderRadius: '50%', background: '#fff', color: '#0b3a5e', font: '900 46px ' + F, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 30px rgba(0,0,0,.3)', opacity: 0, zIndex: 3 }, '하나로'); cam1.appendChild(ctr);
+  tl.fromTo(ctr, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .7, ease: 'back.out(1.6)', immediateRender: false }, a.s + 3.3); sfx(a.s + 5.6, 'ding', .8);
+  [0, .35].forEach(d0 => { const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('width', 1920); sv.setAttribute('height', 1080); sv.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:6'; const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', 960); c.setAttribute('cy', 500); c.setAttribute('r', 150); c.setAttribute('fill', 'none'); c.setAttribute('stroke', CB.pk); c.setAttribute('stroke-width', 6); c.style.opacity = 0; sv.appendChild(c); cam1.appendChild(sv);
+    tl.fromTo(c, { opacity: .7, svgOrigin: '960 500', scale: .8 }, { opacity: 0, scale: 1.7, duration: 1.8, ease: 'power2.out', immediateRender: false }, a.s + 3.45 + d0); });
+  focusA(tl, cam1, { box: [850, 390, 1070, 610], w: 8, L: 34, g: 60, cap: 'butt', hr: .5, ul: 4, ulw: 6, t: a.s + 3.35, tOut: a.e + .4 });
+  }
+  tl.to(cam1, { opacity: 0, duration: .6 }, L2.s - .9); tl.to(cam2, { opacity: 1, duration: .6 }, L2.s - .7);
+  {
+  const F = 'Pretendard, sans-serif', PK = CB.pk, L = id => LN(id), a = L2;
+  const lp = pool(cam2, 960, 560, 600); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.6 }, 0); 
+  const title = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '150px', textAlign: 'center', font: '800 84px ' + F, color: '#fff', opacity: 0 }, '시작은 ' + '<span style="color:#34d399">다섯 단계</span>'); cam2.appendChild(title); soft(tl, title, a.s + .2, .8, 12);
+  const ICON = [
+    '<circle cx="24" cy="19" r="8"/><path d="M9 42c1-9 7-13 15-13s14 4 15 13"/><path d="M38 9v10M33 14h10"/>',
+    '<rect x="14" y="5" width="20" height="38" rx="5"/><path d="M24 15v13M18 23l6 6 6-6"/><path d="M22 37h4"/>',
+    '<path d="M24 4v8M20 8h8"/><path d="M8 24l16-12 16 12"/><path d="M12 22v20h24V22"/><path d="M21 42V32h6v10"/>',
+    '<path d="M14 6v38"/><path d="M14 8h22l-5 8 5 8H14"/>',
+    '<circle cx="17" cy="17" r="7"/><circle cx="33" cy="19" r="6"/><path d="M4 42c1-8 6-12 13-12s12 4 13 12"/><path d="M30 31c6-1 12 2 14 11"/>'];
+  const NAMES = ['회원가입', '폰에 바로가기 설치', '내가 속한<br>부서에 참여', '오늘 첫<br>미션 시작', '가족과<br>가족팀 만들기'];
+  const W = 300, GAP = 60, X0 = (1920 - (5 * W + 4 * GAP)) / 2, TOP = 340, H = 400, cards = [];
+  NAMES.forEach((nm, i) => {
+    const x = X0 + i * (W + GAP);
+    const box = el('div', '', { position: 'absolute', left: x + 'px', top: TOP + 'px', width: W + 'px', height: H + 'px', borderRadius: '36px', background: 'rgba(255,255,255,.1)', border: '4px solid rgba(255,255,255,.3)', boxSizing: 'border-box', opacity: 0, zIndex: 3 });
+    const pill = el('div', '', { position: 'absolute', left: '26px', top: '24px', padding: '4px 22px', borderRadius: '26px', background: 'rgba(255,255,255,.18)', color: '#fff', fontWeight: 900, fontSize: '30px' }, '0' + (i + 1));
+    const tile = el('div', '', { position: 'absolute', left: ((W - 150) / 2) + 'px', top: '92px', width: '150px', height: '150px', borderRadius: '42px', background: 'linear-gradient(135deg,#38bdf8,#34d399)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 14px 28px rgba(0,0,0,.28)' }, '<svg width="92" height="92" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">' + ICON[i] + '</svg>');
+    const lab = el('div', '', { position: 'absolute', left: 0, top: '272px', width: W + 'px', textAlign: 'center', color: '#fff', fontWeight: 900, fontSize: '36px', lineHeight: 1.3, fontFamily: F }, nm + (i == 1 ? '<div style="font-size:24px;font-weight:700;opacity:.85;margin-top:4px">(크롬 · 사파리)</div>' : ''));
+    [pill, tile, lab].forEach(e => box.appendChild(e)); cam2.appendChild(box); cards.push({ box, pill, lab, x });
+    tl.fromTo(box, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out', immediateRender: false }, a.e - .3 + i * .15); sfx(a.e - .3 + i * .15, 'tick', 1.1);
+  });
+  const t = [.1, 1.0, 2.2, 3.4, 4.45].map(d => L3.s + d - .05);
+  t.forEach((t0, i) => {
+    const c = cards[i], tEnd = i < 4 ? t[i + 1] : T.total - .6;
+    tl.to(c.box, { backgroundColor: '#ffffff', borderColor: PK, y: -28, duration: .6, ease: 'power2.out' }, t0);
+    tl.to(c.pill, { backgroundColor: PK, duration: .6 }, t0); tl.to(c.lab, { color: '#0e3a5e', duration: .6 }, t0);
+    if (i < 4) { tl.to(c.box, { backgroundColor: 'rgba(255,255,255,.1)', borderColor: 'rgba(255,255,255,.3)', y: 0, duration: .6 }, tEnd + .1); tl.to(c.pill, { backgroundColor: 'rgba(255,255,255,.18)', duration: .6 }, tEnd + .1); tl.to(c.lab, { color: '#ffffff', duration: .6 }, tEnd + .1); }
+    focusA(tl, cam2, { box: [c.x - 24, TOP - 76, c.x + W + 24, TOP + H + 28], w: 8, L: 34, g: 60, cap: 'butt', hr: .5, ul: 4, ulw: 6, dur: .9, fade: .5, t: t0, tOut: i < 4 ? tEnd - .1 : T.total - 1.2 });
+  });
+  const bt = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '850px', textAlign: 'center', font: '800 56px ' + F, color: PK, opacity: 0 }, '하루 5분이면 충분합니다'); cam2.appendChild(bt); soft(tl, bt, L4.s - .1, .8, 12); sfx(L4.s, 'bell', .7);
+  }
+  tl.fromTo(camR, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
+
 // 29번 2차 S9 연계: 나 · 우리 가족 · 우리 모임 세 원이 차례로 떠올라 겹치고, 가운데 「하나로」(분홍 괄호 + 링), 끝에 알약 「하루 5분 · 폰에 바로가기」
 BUILDERS.c29_s9 = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), a = LN('w29_01'), b = LN('w29_02'), F = 'Pretendard, sans-serif', NS = 'http://www.w3.org/2000/svg';
