@@ -2511,8 +2511,8 @@ BUILDERS.c02q = (tl, T) => {
       + '<g stroke="#d9cfba" stroke-width="6" stroke-linecap="round"><path d="M70 160C100 152 134 154 170 168"/><path d="M70 190C100 182 134 184 170 198"/><path d="M230 168C266 154 300 152 330 160"/><path d="M230 198C266 184 300 182 330 190"/></g></svg>'
   };
   const bw = BK == 'c' ? 400 : 320, bk = el('div', '', { position: 'absolute', left: (960 - bw / 2) + 'px', top: '520px', width: bw + 'px', height: '320px', opacity: 0 }, ICON[BK]); cam.appendChild(bk);
-  tl.fromTo(bk, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1.4, ease: 'power2.out', immediateRender: false }, q.e + .9);
-  sfx(0, 'swell', .6); sfx(q.e + .9, 'page', 1);   // 효과음
+  tl.fromTo(bk, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1.0, ease: 'power2.out', immediateRender: false }, q.e + .5);
+  sfx(0, 'swell', .6); sfx(q.e + .5, 'page', 1);   // 효과음
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
 };
