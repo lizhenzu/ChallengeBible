@@ -1487,6 +1487,38 @@ BUILDERS.c19_friend = (tl, T) => {
 };
 
 
+// 3단계 18+19 합본(가족팀 · 친구팀, 폰 1대): 한 팀 → 가족팀 → 짝(친구팀 화면) → 한눈에
+BUILDERS.c18n = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif';
+  const IDS = ['w18n_01', 'w18n_02', 'w18n_03', 'w18n_04'], l0 = L(IDS[0]);
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.0 }, 0); sfx(0, 'swell', .7);
+  const PX = 765, PY = 110, ph = el('div', '', { position: 'absolute', left: PX + 'px', top: PY + 'px', width: '390px', height: '845px', borderRadius: '56px', background: '#11171a', padding: '14px', boxSizing: 'border-box', boxShadow: '0 50px 90px rgba(0,0,0,.45)', opacity: 0 }); cam.appendChild(ph);
+  const scr = el('div', '', { position: 'relative', width: '100%', height: '100%', borderRadius: '44px', overflow: 'hidden', background: '#fff' }); ph.appendChild(scr);
+  const SH = {}; ['app_family_a', 'app_friend_a'].forEach((n, i) => { const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', opacity: i ? 0 : 1 }); im.src = 'stills/' + n + '.png'; scr.appendChild(im); SH[n] = im; });
+  let cur = 'app_family_a';
+  tl.fromTo(ph, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: 1.4, ease: 'power3.out', immediateRender: false }, l0.s - .5); sfx(l0.s - .5, 'whoosh', .6);
+  const X = u => PX + 14 - 7.75 + u * .968, Y = v => PY + 14 + v * .968, BX = (u0, v0, u1, v1) => [X(u0) - 8, Y(v0) - 8, X(u1) + 8, Y(v1) + 8];
+  const ST = [['w18n_01', '01', '한 팀', 'app_family_a', [16, 408, 376, 726], '혼자 걷던 길<br>' + pkT('이제 팀으로 걷습니다')],
+    ['w18n_02', '02', '가족팀', 'app_family_a', [16, 408, 376, 552], '엄마도 아빠도 할머니도<br>' + pkT('가족팀이 됩니다')],
+    ['w18n_03', '03', '짝', 'app_friend_a', [16, 408, 376, 590], '친구와 짝이 되어<br>' + pkT('서로를 이끌어 줍니다')],
+    ['w18n_04', '04', '한눈에', 'app_family_a', [252, 440, 284, 690], '누가 오늘 읽었는지<br>' + pkT('한눈에 보입니다'), { L: 18, hr: .5 }]];
+  ST.forEach(([id, no, name, shot, box, txt, fo], i) => {
+    const l = L(id), next = ST[i + 1], endT = next ? L(next[0]).s - .8 : T.total - 1.0;
+    const ttl = el('div', '', { position: 'absolute', left: '60px', top: '380px', width: '620px', textAlign: 'right' }, '<div style="font:700 44px ' + F + ';color:' + CB.pk + ';letter-spacing:4px">' + no + '</div><div style="font:800 ' + (name.length > 3 ? 112 : 140) + 'px ' + F + ';color:#fff;white-space:nowrap">' + name + '</div>'); cam.appendChild(ttl);
+    soft(tl, ttl, l.s - .3, .9); tl.to(ttl, { opacity: 0, y: -20, duration: .45 }, endT);
+    const it = indexTag(S, '함께 걷는 길', no, name); tl.to(it, { opacity: 1, duration: .5 }, l.s - .3); tl.to(it, { opacity: 0, duration: .4 }, endT);
+    if (shot !== cur) { swapShot(tl, SH[cur], SH[shot], l.s - .35); sfx(l.s - .35, 'page'); cur = shot; }
+    const d = el('div', '', { position: 'absolute', left: '1240px', top: '430px', width: '640px', font: '600 50px ' + F, color: CB.sub, lineHeight: 1.45 }, txt); cam.appendChild(d);
+    soft(tl, d, l.s + .1, .8, 16); tl.to(d, { opacity: 0, duration: .45 }, endT);
+    focusA(tl, cam, Object.assign({ box: BX.apply(null, box), t: l.s + .1, tOut: l.e - .5, w: 8, L: 34, g: 60, fade: .6, cap: 'butt', hr: .5, ul: 4, ulw: 6 }, fo || {}));
+  });
+  sfx(L('w18n_04').s + .3, 'ding', .6);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.04, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
+
 // 2차 20번 쪽지(1:1, 실제 쪽지함 · 대화 화면, 말풍선이 하나씩 쌓임)
 BUILDERS.c20_note = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif', l1 = L('w20_01');
