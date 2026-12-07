@@ -33,6 +33,10 @@
         </div>
         <form method="post" id="vc-form" class="qa-form" data-url="/platform/voice?handler=MakeOne" data-max="@VoiceService.MaxBatch" data-ext="@Model.Info.AudioFormat" data-conc="2" data-gap="1500" data-retry="6000" data-tries="4">
             <p class="vc-note">텍스트마다 파일 이름을 정해요. 한 번에 최대 @VoiceService.MaxBatch 개까지 만들어요. 서버가 바쁘지 않게 차례로 간격을 두고 보내요.</p>
+            <div class="vc-prog" id="vc-prog" hidden role="status" aria-live="polite">
+                <div class="vc-prog-top"><b id="vc-prog-txt"></b><button type="button" class="btn s vc-retry" id="vc-retry" hidden>실패한 줄만 다시 만들기</button></div>
+                <div class="vc-prog-track"><div class="vc-prog-bar" id="vc-prog-bar"></div></div>
+            </div>
             <div id="vc-rows"></div>
             <button type="button" class="vc-add" id="vc-add">＋ 줄 추가</button>
             <p class="vc-note" id="vc-count" style="text-align:center"></p>
@@ -43,7 +47,7 @@
         <template id="vc-tpl">
             <div class="vc-row">
                 <div class="vc-hd"><b class="vc-no"></b><button type="button" class="vc-x" aria-label="이 줄 지우기">✕</button></div>
-                <textarea class="in vc-t" maxlength="@VoiceService.MaxText" aria-label="읽을 텍스트" placeholder="읽을 텍스트"></textarea>
+                <input class="in vc-t" type="text" maxlength="@VoiceService.MaxText" autocomplete="off" enterkeyhint="next" aria-label="읽을 텍스트(한 줄)" placeholder="읽을 텍스트(한 줄)" />
                 <div class="vc-fn"><input class="in vc-n" maxlength="50" autocomplete="off" spellcheck="false" aria-label="출력 파일명" placeholder="출력 파일명 (예: day01)" /><span class="vc-ext">.@Model.Info.AudioFormat</span></div>
                 <div class="vc-st" aria-live="polite"></div>
             </div>

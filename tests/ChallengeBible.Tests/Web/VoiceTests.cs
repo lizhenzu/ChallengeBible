@@ -171,6 +171,9 @@ public partial class VoiceTests : IClassFixture<WebApplicationFactory<Program>>
         var html = await op.GetStringAsync("/platform/voice");
         Assert.Contains("data-max=\"10\"", html);
         Assert.Contains("id=\"vc-add\"", html);
+        Assert.Contains("id=\"vc-prog\"", html);   // 진행 막대
+        Assert.Contains("id=\"vc-retry\"", html);   // 실패한 줄만 다시
+        Assert.DoesNotContain("<textarea", html);   // 텍스트는 한 줄 입력
         Assert.Contains("/js/voice.", html);
     }
 
