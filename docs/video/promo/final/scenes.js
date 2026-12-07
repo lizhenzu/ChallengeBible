@@ -2127,7 +2127,7 @@ BUILDERS.c01_greet = (tl, T) => {
   sfx(0, 'swell', .7);
   const R = 220, me = el('div', '', { position: 'absolute', left: (500 - R) + 'px', top: (540 - R) + 'px', width: 2 * R + 'px', height: 2 * R + 'px', borderRadius: '50%', overflow: 'hidden', border: '8px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 22px 50px rgba(0,0,0,.45)', opacity: 0 }, '<img src="assets/나.png" style="width:100%;height:100%;display:block">'); cam.appendChild(me);
   tl.fromTo(me, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .8, ease: 'back.out(1.7)', immediateRender: false }, .3); sfx(.3, 'ding', .7);
-  const T1 = el('div', '', { position: 'absolute', left: '850px', top: '350px', font: '800 150px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, '안녕하세요'), T2 = el('div', '', { position: 'absolute', left: '856px', top: '545px', font: '800 76px ' + F, color: '#12d49a', whiteSpace: 'nowrap', opacity: 0 }, '잠실새내교회 성도 여러분'); cam.appendChild(T1); cam.appendChild(T2);
+  const T1 = el('div', '', { position: 'absolute', left: '825px', width: '1000px', textAlign: 'center', top: '350px', font: '800 150px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, '안녕하세요'), T2 = el('div', '', { position: 'absolute', left: '825px', width: '1000px', textAlign: 'center', top: '545px', font: '800 76px ' + F, color: '#12d49a', whiteSpace: 'nowrap', opacity: 0 }, '잠실새내교회 성도 여러분'); cam.appendChild(T1); cam.appendChild(T2);
   soft(tl, T1, a.s + .1, .8, 14); soft(tl, T2, a.s + 1.3, .8, 12);
   // 둘째 문장
   tl.to([T1, T2], { opacity: 0, y: -24, duration: .5 }, b.s - .15);
