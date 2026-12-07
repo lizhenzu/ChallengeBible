@@ -2753,7 +2753,7 @@ BUILDERS.c08w = (tl, T) => {
 
 // 06→07a 연결(시안): 혼자서는 금방 잊혀도, 함께라면 이어집니다 → 그래서, 세 가지를 준비했습니다. 변형 bv=a(사람들 이어짐) · bv=b(일~토 칸 되돌아보기)
 BUILDERS.c06b = (tl, T) => {
-  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w03_02'), b = LN('w06q_03'), BV = new URLSearchParams(location.search).get('bv') || 'c';
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w03_02'), b = LN('w06q_03'), BV = new URLSearchParams(location.search).get('bv') || 'a';
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const mk = (txt, top, css) => { const e = el('div', '', Object.assign({ position: 'absolute', left: 0, width: '1920px', top: top + 'px', textAlign: 'center', whiteSpace: 'nowrap', opacity: 0 }, css), txt); cam.appendChild(e); return e; };
   const S1 = mk('혼자서는 금방 잊혀도,', BV == 'c' ? 110 : 150, { font: '700 76px ' + F, color: '#cfe3f5' }), S2 = mk(pkT('함께') + '라면 이어집니다', BV == 'c' ? 200 : 250, { font: '800 120px ' + F, color: '#fff' });
