@@ -2131,13 +2131,13 @@ BUILDERS.c01_greet = (tl, T) => {
   soft(tl, T1, a.s + .1, .8, 14); soft(tl, T2, a.s + 1.3, .8, 12);
   // 둘째 문장
   tl.to([T1, T2], { opacity: 0, y: -24, duration: .5 }, b.s - .15);
-  const U1 = el('div', '', { position: 'absolute', left: '850px', top: '218px', font: '700 78px ' + F, color: '#cfe3f5', whiteSpace: 'nowrap', opacity: 0 }, '우리 모두가 함께 읽는'), U2 = el('div', '', { position: 'absolute', left: '846px', top: '318px', font: '800 150px ' + F, color: CB.pk, whiteSpace: 'nowrap', opacity: 0 }, '말씀의 여정'); cam.appendChild(U1); cam.appendChild(U2);
+  const U1 = el('div', '', { position: 'absolute', left: '825px', width: '1000px', textAlign: 'center', top: '270px', font: '700 78px ' + F, color: '#cfe3f5', whiteSpace: 'nowrap', opacity: 0 }, '우리 모두가 함께 읽는'), U2 = el('div', '', { position: 'absolute', left: '825px', width: '1000px', textAlign: 'center', top: '370px', font: '800 150px ' + F, color: CB.pk, whiteSpace: 'nowrap', opacity: 0 }, '말씀의 여정'); cam.appendChild(U1); cam.appendChild(U2);
   soft(tl, U1, b.s + .1, .7, 12); soft(tl, U2, b.s + 1.3, .9, 14); sfx(b.s + 1.4, 'tick', 1.1);
   const FV = new URLSearchParams(location.search).get('fv') || 'a';   // 가족 아이콘 배치: a 두 줄+이름 · b 6명 한 줄 · c 아래 전체 폭 한 줄
   const ALL = ['영아부', '유아부', '유치부', '유년부', '초등부', '청소년', '청년', '엄마', '할머니'];
   const NM = FV == 'b' ? ['영아부', '유년부', '청소년', '청년', '엄마', '할머니'] : ALL;
   const SZ = FV == 'a' ? 140 : FV == 'b' ? 150 : 130;
-  const POS = NM.map((_, i) => FV == 'a' ? (i < 5 ? [850 + 95 + i * 190, 513] : [850 + 95 + (i - 5) * 190 + 95, 513 + 175]) : FV == 'b' ? [850 + 85 + i * 170, 720] : [150 + i * 205, 800]);
+  const POS = NM.map((_, i) => FV == 'a' ? (i < 5 ? [850 + 95 + i * 190, 565] : [850 + 95 + (i - 5) * 190 + 95, 565 + 175]) : FV == 'b' ? [850 + 85 + i * 170, 720] : [150 + i * 205, 800]);
   const faces = [];
   NM.forEach((n, i) => { const [cx, ty] = POS[i];
     const f = el('div', '', { position: 'absolute', left: (cx - SZ / 2) + 'px', top: ty + 'px', width: SZ + 'px', height: (SZ + 34) + 'px', opacity: 0, textAlign: 'center' }, '<div style="width:' + SZ + 'px;height:' + SZ + 'px;border-radius:50%;overflow:hidden;border:5px solid #fbfbf8;box-sizing:border-box;background:#fdfcf7;box-shadow:0 10px 22px rgba(0,0,0,.4)"><img src="assets/' + n + '.png" style="width:100%;height:100%;display:block"></div>' + (FV == 'b' ? '' : '<div style="margin-top:6px;font:700 26px ' + F + ';color:#cfe3f5;white-space:nowrap">' + n + '</div>')); cam.appendChild(f); faces.push(f);
