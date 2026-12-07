@@ -2446,12 +2446,10 @@ BUILDERS.c11y = (tl, T) => {
 
 BUILDERS.c00_intro = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', CX = 960, CY = 440;
-  const lp = pool(cam, CX, CY + 40, 700); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.8 }, .2); sfx(0, 'swell', .9);
-  const halo = el('div', '', { position: 'absolute', left: (CX - 460) + 'px', top: (CY - 460) + 'px', width: '920px', height: '920px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(111,224,184,.30), rgba(111,224,184,0) 68%)', opacity: 0 }); cam.appendChild(halo);
+  sfx(0, 'swell', .9);
   const clv = cloverEl(cam, CX, CY, 500);
-  bloomClover(tl, clv, .3, .3); [0, 1, 2, 3].forEach(i => sfx(.3 + i * .3, 'ding', .55 + i * .08));
+  bloomClover(tl, clv, .3, .3);
   tl.fromTo(cam, { rotation: -5, transformOrigin: CX + 'px ' + CY + 'px' }, { rotation: 0, duration: 1.4, ease: 'power2.out', immediateRender: false }, .3);
-  tl.fromTo(halo, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .9, ease: 'power2.out', immediateRender: false }, 1.4);
   const sp = stars(cam, [[560, 190, 1.6], [1380, 170, 1.9], [440, 520, 1.3], [1500, 560, 1.6], [820, 100, 1.1], [1130, 720, 1.2]]);
   sp.forEach(e => { e.style.opacity = 0; });
   sp.forEach((e, i) => { tl.fromTo(e, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1.2, duration: .35, yoyo: true, repeat: 1, immediateRender: false }, 1.5 + i * .13); });
