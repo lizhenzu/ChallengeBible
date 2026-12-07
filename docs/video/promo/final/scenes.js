@@ -2458,7 +2458,6 @@ BUILDERS.c00_intro = (tl, T) => {
   const sp = stars(cam, [[560, 190, 1.6], [1380, 170, 1.9], [440, 520, 1.3], [1500, 560, 1.6], [820, 100, 1.1], [1130, 720, 1.2]]);
   sp.forEach(e => { e.style.opacity = 0; });
   sp.forEach((e, i) => { tl.fromTo(e, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1.2, duration: .35, yoyo: true, repeat: 1, immediateRender: false }, 2.8 + i * .13); });
-  sfx(2.8, 'bell', .6);
   const name = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '740px', textAlign: 'center', font: '900 104px ' + F, letterSpacing: '6px', color: '#fff', opacity: 0, textShadow: '0 0 30px rgba(111,224,184,.5)' }, '<span id="c00nm">잠실새내교회</span>');
   const bar = el('div', '', { position: 'absolute', left: '0px', top: '872px', width: '640px', height: '16px', borderRadius: '0px', background: CB.pk, transformOrigin: 'center', opacity: 0 }); cam.appendChild(name); cam.appendChild(bar);
   { const r = document.getElementById('c00nm').getBoundingClientRect(); bar.style.left = (r.left + 3) + 'px'; bar.style.width = (r.width - 6) + 'px'; }
