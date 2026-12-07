@@ -2456,7 +2456,7 @@ BUILDERS.c00_intro = (tl, T) => {
   sp.forEach((e, i) => { tl.fromTo(e, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1.2, duration: .35, yoyo: true, repeat: 1, immediateRender: false }, 2.8 + i * .13); });
   sfx(2.8, 'bell', .6);
   const name = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '740px', textAlign: 'center', font: '900 104px ' + F, letterSpacing: '6px', color: '#fff', opacity: 0, textShadow: '0 0 30px rgba(111,224,184,.5)' }, '<span id="c00nm">잠실새내교회</span>');
-  const bar = el('div', '', { position: 'absolute', left: '0px', top: '875px', width: '640px', height: '8px', borderRadius: '4px', background: CB.pk, transformOrigin: 'center', opacity: 0 }); cam.appendChild(name); cam.appendChild(bar);
+  const bar = el('div', '', { position: 'absolute', left: '0px', top: '872px', width: '640px', height: '16px', borderRadius: '8px', background: CB.pk, transformOrigin: 'center', opacity: 0 }); cam.appendChild(name); cam.appendChild(bar);
   { const r = document.getElementById('c00nm').getBoundingClientRect(); bar.style.left = (r.left + 3) + 'px'; bar.style.width = (r.width - 6) + 'px'; }
   tl.fromTo(name, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: .8, ease: 'power3.out', immediateRender: false }, 3.6); sfx(3.6, 'whoosh', .7);
   tl.fromTo(bar, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: .6, ease: 'power2.out', immediateRender: false }, 4.1); sfx(4.15, 'stamp', .5);
