@@ -2448,6 +2448,7 @@ BUILDERS.c00_intro = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', CX = 960, CY = 440;
   const VV = new URLSearchParams(location.search).get('v') || 'b';   // a: 남색 배경 · b: 어두운 청록 + 잎 글로우
   if (VV != 'a') S.style.background = 'radial-gradient(ellipse at 50% 42%, #0b2a2a 0%, #071b1d 62%, #030c0d 100%)';
+  if (new URLSearchParams(location.search).get('bg') == 'k') S.style.background = '#000';   // 검은 배경 시안
   sfx(0, 'swell', .9);
   const clv = cloverEl(cam, CX, CY, 500);
   bloomClover(tl, clv, .4, .5, .9);
