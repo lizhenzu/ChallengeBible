@@ -2750,6 +2750,44 @@ BUILDERS.c08w = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
+
+// 06→07a 연결(시안): 혼자서는 금방 잊혀도, 함께라면 이어집니다 → 그래서, 세 가지를 준비했습니다. 변형 bv=a(사람들 이어짐) · bv=b(일~토 칸 되돌아보기)
+BUILDERS.c06b = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w03_02'), b = LN('w06q_03'), BV = new URLSearchParams(location.search).get('bv') || 'a';
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const mk = (txt, top, css) => { const e = el('div', '', Object.assign({ position: 'absolute', left: 0, width: '1920px', top: top + 'px', textAlign: 'center', whiteSpace: 'nowrap', opacity: 0 }, css), txt); cam.appendChild(e); return e; };
+  const S1 = mk('혼자서는 금방 잊혀도,', 150, { font: '700 76px ' + F, color: '#cfe3f5' }), S2 = mk(pkT('함께') + '라면 이어집니다', 250, { font: '800 120px ' + F, color: '#fff' });
+  const C1 = mk('그래서,', 140, { font: '700 76px ' + F, color: '#cfe3f5' }), C2 = mk(pkT('세 가지') + '를 준비했습니다', 235, { font: '800 112px ' + F, color: '#fff' });
+  soft(tl, S1, a.s + .1, .7, 12); soft(tl, S2, a.s + 1.9, .8, 14);
+  tl.to([S1, S2], { opacity: 0, y: -20, duration: .5 }, b.s - .2); soft(tl, C1, b.s + .1, .7, 12); soft(tl, C2, b.s + .7, .8, 14);
+  const grp = [];   // 앞부분 그림(b.s 에서 사라짐)
+  if (BV == 'a') {
+    const circ = (img, cx, cy, r, bd) => { const d = el('div', '', { position: 'absolute', left: (cx - r) + 'px', top: (cy - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', overflow: 'hidden', border: (bd || 6) + 'px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 10px 22px rgba(0,0,0,.4)', zIndex: 2 }, '<img src="assets/' + img + '.png" style="width:100%;height:100%;display:block">'); cam.appendChild(d); return d; };
+    const me = circ('나', 960, 640, 120, 7), ring = [['엄마', 560, 640], ['아빠', 1360, 640], ['친구', 380, 740], ['할머니', 1540, 740], ['유년부', 720, 770], ['청년', 1200, 770]], fs = ring.map(([n, x, y]) => circ(n, x, y, 80, 5)), lines = [];
+    ring.forEach(([n, x, y]) => { const dx = x - 960, dy = y - 640, len = Math.hypot(dx, dy), l = el('div', '', { position: 'absolute', left: '960px', top: (640 - 4) + 'px', width: len + 'px', height: '8px', borderRadius: '4px', background: '#ff4fa3', transformOrigin: '0 50%', transform: 'rotate(' + (Math.atan2(dy, dx) * 180 / Math.PI) + 'deg)', opacity: 0, zIndex: 1 }); cam.appendChild(l); lines.push(l); });
+    const all = [me, ...fs]; tl.fromTo(all, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, .2);
+    tl.to(fs, { opacity: .12, duration: .6 }, a.s + .5);                                          // 혼자서는 잊혀도: 「나」만 남음
+    tl.to(fs, { opacity: 1, duration: .6, stagger: .12 }, a.s + 1.9); tl.fromTo(lines, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .7, stagger: .12, immediateRender: false }, a.s + 2.0);   // 함께라면: 이어짐
+    tl.to([...all, ...lines], { opacity: 0, duration: .5 }, b.s - .2);
+    sfx(a.s + 1.9, 'whoosh', .5); fs.forEach((f, i) => sfx(a.s + 1.9 + i * .12, 'ding', .3));
+  } else {
+    const DAYS = ['일', '월', '화', '수', '목', '금', '토'], XS = DAYS.map((_, i) => 480 + i * 160), YC = 640, cs = [];
+    DAYS.forEach((d, i) => { const e = el('div', '', { position: 'absolute', left: (XS[i] - 56) + 'px', top: (YC - 56) + 'px', width: '112px', height: '112px', borderRadius: '50%', border: '5px solid ' + (i < 3 ? '#22c55e' : '#2c3a4d'), boxSizing: 'border-box', background: i < 3 ? '#22c55e' : '#121a24', textAlign: 'center', opacity: 0 }, '<div style="font:700 38px/102px ' + F + ';color:' + (i < 3 ? '#fff' : '#7e90a8') + '">' + d + '</div>'); cam.appendChild(e); cs.push(e); });
+    const bar = el('div', '', { position: 'absolute', left: XS[0] + 'px', top: (YC + 90) + 'px', width: (XS[6] - XS[0]) + 'px', height: '10px', borderRadius: '5px', background: '#ff4fa3', transformOrigin: '0 50%', opacity: 0 }); cam.appendChild(bar);
+    tl.fromTo(cs, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .5, stagger: .08, immediateRender: false }, .2);
+    tl.to(cs.slice(3), { opacity: .3, duration: .6 }, a.s + .5);                                  // 혼자서는: 3일에 멈춤
+    cs.slice(3).forEach((e, k) => { tl.to(e, { opacity: 1, backgroundColor: '#22c55e', borderColor: '#22c55e', duration: .35 }, a.s + 1.9 + k * .18); tl.to(e.firstChild, { color: '#fff', duration: .3 }, a.s + 1.9 + k * .18); sfx(a.s + 1.9 + k * .18, 'stamp', .35); });
+    tl.fromTo(bar, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .9, ease: 'power1.inOut', immediateRender: false }, a.s + 2.0);   // 함께라면: 이어짐
+    tl.to([...cs, bar], { opacity: 0, duration: .5 }, b.s - .2);
+  }
+  // 세 가지 (말씀 · 팀 · 도전)
+  [['말씀', '#22c55e', 660], ['팀', '#3b82f6', 960], ['도전', '#f97316', 1260]].forEach(([w, col, x], i) => {
+    const d = el('div', '', { position: 'absolute', left: (x - 105) + 'px', top: '600px', width: '210px', height: '210px', borderRadius: '50%', background: col, textAlign: 'center', font: '800 64px/210px ' + F, color: '#fff', opacity: 0 }, w); cam.appendChild(d);
+    tl.fromTo(d, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, b.s + 1.4 + i * .45); sfx(b.s + 1.4 + i * .45, 'stamp', .45); });
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
+};
+
 function c35(tl, T, V) {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif';
   const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1);
