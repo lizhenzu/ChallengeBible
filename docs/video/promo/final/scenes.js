@@ -2478,7 +2478,7 @@ BUILDERS.c02q = (tl, T) => {
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const Q = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '300px', textAlign: 'center', font: '800 124px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, '성경을, ' + pkT('왜') + ' 읽어야 할까요?'); cam.appendChild(Q);
   soft(tl, Q, q.s, 1.0, 16);
-  const BK = new URLSearchParams(location.search).get('bk') || 'a';   // 책 아이콘: a 닫힌 성경 배지 · b 선 아이콘 · c 펼친 책 + 빛 + 색 탭
+  const BK = new URLSearchParams(location.search).get('bk') || 'c';   // 책 아이콘: a 닫힌 성경 배지 · b 선 아이콘 · c 펼친 책 + 빛 + 색 탭
   const ICON = {
     a: '<svg viewBox="0 0 320 320" width="320" height="320"><circle cx="160" cy="160" r="150" fill="#0f1822" stroke="#22c55e" stroke-width="8"/>'
       + '<rect x="96" y="62" width="142" height="198" rx="12" fill="#1d4ed8"/><rect x="82" y="54" width="142" height="198" rx="12" fill="#3b82f6"/><rect x="82" y="54" width="22" height="198" rx="10" fill="#2563eb"/>'
@@ -2493,6 +2493,40 @@ BUILDERS.c02q = (tl, T) => {
   };
   const bw = BK == 'c' ? 400 : 320, bk = el('div', '', { position: 'absolute', left: (960 - bw / 2) + 'px', top: '520px', width: bw + 'px', height: '320px', opacity: 0 }, ICON[BK]); cam.appendChild(bk);
   tl.fromTo(bk, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1.4, ease: 'power2.out', immediateRender: false }, q.e + .9);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
+};
+
+
+// 03 만남(새 스토리 시안): 성경은 하나님이 보내신 편지 → 읽는 순간 대화가 시작됨
+BUILDERS.c03q = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('q03a'), b = LN('q03b');
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const mk = (txt, top) => { const e = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: top + 'px', textAlign: 'center', font: '800 100px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, txt); cam.appendChild(e); return e; };
+  const A1 = mk(pkT('편지') + '입니다', 230), A2 = mk('성경은, 하나님이 우리에게 보내신', 120);
+  A2.style.font = '700 70px ' + F; A2.style.color = '#cfe3f5'; A2.style.top = '170px'; A1.style.font = '800 130px ' + F; A1.style.top = '250px';
+  const B1 = mk('읽는 순간, ' + pkT('대화') + '가 시작됩니다', 240);
+  soft(tl, A2, a.s, .8, 12); soft(tl, A1, a.s + .9, .9, 14);
+  tl.to([A1, A2], { opacity: 0, y: -20, duration: .5 }, b.s - .2); soft(tl, B1, b.s + .1, .9, 14);
+  // 편지 봉투 (인포그래픽)
+  const ev = el('div', '', { position: 'absolute', left: '750px', top: '520px', width: '420px', height: '300px', opacity: 0 }); cam.appendChild(ev);
+  const layer = (css, html) => { const d = el('div', '', Object.assign({ position: 'absolute' }, css), html); ev.appendChild(d); return d; };
+  const back = layer({ left: 0, top: '40px', width: '420px', height: '260px', borderRadius: '10px', background: '#e2d6bb', zIndex: 1 });
+  const flapOpen = layer({ left: 0, top: '40px', width: '420px', height: '150px', zIndex: 2, transformOrigin: '50% 0%' }, '<svg viewBox="0 0 420 150" width="420" height="150"><path d="M0 0L420 0L210 150Z" fill="#cdbf9f"/></svg>');
+  gsap.set(flapOpen, { scaleY: -1, opacity: 0 });
+  const letter = layer({ left: '40px', top: '70px', width: '340px', height: '230px', borderRadius: '8px', background: '#fff', zIndex: 3, boxShadow: '0 6px 18px rgba(0,0,0,.3)' },
+    '<svg viewBox="0 0 340 230" width="340" height="230"><g stroke-width="8" stroke-linecap="round"><path d="M40 62L200 62" stroke="#ec4899"/><path d="M40 96L300 96" stroke="#22c55e"/><path d="M40 130L270 130" stroke="#f97316"/><path d="M40 164L230 164" stroke="#3b82f6"/></g><path d="M276 46C276 36 264 32 258 40C252 32 240 36 240 46C240 56 258 68 258 68C258 68 276 56 276 46Z" fill="#ff4fa3"/></svg>');
+  const front = layer({ left: 0, top: '40px', width: '420px', height: '260px', zIndex: 4 }, '<svg viewBox="0 0 420 260" width="420" height="260" style="filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))"><path d="M0 18Q0 0 18 0L18 0L210 120L402 0Q420 0 420 18L420 242Q420 260 402 260L18 260Q0 260 0 242Z" fill="#fffaf0"/><path d="M0 242L190 132" stroke="#e8dcc0" stroke-width="3"/><path d="M420 242L230 132" stroke="#e8dcc0" stroke-width="3"/></svg>');
+  const flapClosed = layer({ left: 0, top: '40px', width: '420px', height: '150px', zIndex: 5, transformOrigin: '50% 0%' }, '<svg viewBox="0 0 420 150" width="420" height="150"><path d="M0 0L420 0L210 150Z" fill="#f6f0e2" stroke="#e8dcc0" stroke-width="3"/></svg>');
+  tl.fromTo(ev, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1.0, ease: 'power2.out', immediateRender: false }, a.s + 1.6);
+  const to = a.e + .2;   // 편지가 열림
+  tl.to(flapClosed, { scaleY: -1, duration: .5, ease: 'power2.inOut' }, to); tl.set(flapClosed, { opacity: 0 }, to + .26); tl.set(flapOpen, { opacity: 1 }, to + .26);
+  tl.fromTo(letter, { y: 0 }, { y: -170, duration: .9, ease: 'power2.out', immediateRender: false }, to + .35);
+  // 대화 말풍선
+  const bub = (x, y, col, tail) => { const d = el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', width: '210px', height: '120px', opacity: 0 }, '<svg viewBox="0 0 210 120" width="210" height="120"><rect x="0" y="0" width="210" height="96" rx="42" fill="' + col + '"/><path d="' + tail + '" fill="' + col + '"/><g fill="#fff"><circle cx="70" cy="48" r="9"/><circle cx="105" cy="48" r="9"/><circle cx="140" cy="48" r="9"/></g></svg>'); cam.appendChild(d); return d; };
+  const bl1 = bub(470, 560, '#ec4899', 'M40 90L30 118L72 92Z'), br1 = bub(1240, 640, '#22c55e', 'M170 90L180 118L138 92Z');
+  tl.fromTo(bl1, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', immediateRender: false, transformOrigin: '20% 90%' }, b.s + .8);
+  tl.fromTo(br1, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', immediateRender: false, transformOrigin: '80% 90%' }, b.s + 1.6);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
 };
