@@ -1,0 +1,20 @@
+@page "/platform/voice/edit"
+@model ChallengeBible.Web.Pages.Platform.VoiceEditModel
+<partial name="_PlatformTop" />
+<main class="admin gut w760"><div class="wrap vc">
+    <a class="qa-back" href="/platform/voice">‹ 음성 만들기</a>
+    <h1>음성 설정 수정</h1>
+    @if (Model.Error is { } e) { <p class="err" role="alert">@e</p> }
+    <form method="post" class="qa-form">
+        <label class="vc-l" for="vid">Voice ID</label>
+        <input class="in" id="vid" name="VoiceId" value="@Model.VoiceId" maxlength="100" autocomplete="off" spellcheck="false" />
+        <label class="vc-l" for="key">API 키 <small>지금 @Model.Info?.KeyHint</small></label>
+        <input class="in" id="key" name="ApiKey" type="password" maxlength="300" autocomplete="off" placeholder="바꿀 때만 새 키를 입력" />
+        <partial name="_VoiceFields" model="(Model.Model2, Model.Language, Model.AudioFormat, Model.AudioTempo)" />
+        <p class="vc-note">API 키 칸을 비워 두면 지금 키를 그대로 써요.</p>
+        <div class="qa-btns">
+            <a class="btn s" href="/platform/voice">취소</a>
+            <button class="btn p" type="submit">저장</button>
+        </div>
+    </form>
+</div></main>

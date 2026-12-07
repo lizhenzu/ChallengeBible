@@ -1,0 +1,12 @@
+@* 음성 만들기 설정 칸(처음 저장 · 수정 화면 공용). 텍스트(대사)만 빼고 REST 본문 값을 모두 여기서 바꾼다 *@
+@model (string? Model, string? Language, string? Format, string? Tempo)
+<label class="vc-l" for="mdl">모델 <small>model</small></label>
+<input class="in" id="mdl" name="Model2" value="@Model.Model" maxlength="50" autocomplete="off" spellcheck="false" />
+<label class="vc-l" for="lng">언어 <small>language · 예: kor</small></label>
+<input class="in" id="lng" name="Language" value="@Model.Language" maxlength="10" autocomplete="off" spellcheck="false" />
+<label class="vc-l" for="fmt">저장 형식 <small>output.audio_format</small></label>
+<select class="in" id="fmt" name="AudioFormat">
+    @foreach (var f in ChallengeBible.Web.Services.VoiceService.Formats) { <option value="@f" selected="@(f == Model.Format)">@f</option> }
+</select>
+<label class="vc-l" for="tmp">속도 <small>output.audio_tempo · 1.0 이 기본</small></label>
+<input class="in" id="tmp" name="AudioTempo" value="@Model.Tempo" inputmode="decimal" maxlength="4" autocomplete="off" />

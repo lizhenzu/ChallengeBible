@@ -1,0 +1,41 @@
+@page "/platform/voice"
+@model ChallengeBible.Web.Pages.Platform.VoiceModel
+@using ChallengeBible.Web.Services
+@* 음성 만들기(2026-12-07 사용자): 처음에만 Voice ID · API 키를 받아 DB 에 저장. 저장되면 다시 묻지 않고, 수정은 별도 화면(/platform/voice/edit). 디자인은 맡김 *@
+<partial name="_PlatformTop" />
+<main class="admin gut w760"><div class="wrap vc">
+    <h1>음성 만들기</h1>
+    <p class="qa-lead">Typecast 로 텍스트를 읽은 음성 파일을 만들어 내려받아요.</p>
+    @if (Model.Ok == "saved") { <p class="ok-box" role="status">저장했어요. 이제 텍스트만 넣으면 돼요.</p> }
+    @if (Model.Ok == "edited") { <p class="ok-box" role="status">고쳤어요.</p> }
+    @if (Model.Error is { } e) { <p class="err" role="alert">@e</p> }
+    @if (Model.Info is null)
+    {
+        <form method="post" asp-page-handler="Save" class="qa-form">
+            <p class="vc-step">처음 한 번만 저장해요. 저장하면 다시 묻지 않아요.</p>
+            <label class="vc-l" for="vid">Voice ID</label>
+            <input class="in" id="vid" name="VoiceId" value="@Model.VoiceId" maxlength="100" autocomplete="off" spellcheck="false" placeholder="예: tc_60e5426de8b95f1d3000d7b5" />
+            <label class="vc-l" for="key">API 키</label>
+            <input class="in" id="key" name="ApiKey" type="password" maxlength="300" autocomplete="off" placeholder="Typecast API 키" />
+            <partial name="_VoiceFields" model="(Model.Model2, Model.Language, Model.AudioFormat, Model.AudioTempo)" />
+            <p class="vc-note">API 키는 암호화해서 저장하고, 저장한 뒤에는 화면에 다시 보여 주지 않아요.</p>
+            <button class="btn p" type="submit">저장</button>
+        </form>
+    }
+    else
+    {
+        <div class="vc-cur">
+            <div><small>Voice ID</small><b>@Model.Info.VoiceId</b></div>
+            <div><small>API 키</small><b>@Model.Info.KeyHint</b></div>
+            <div><small>모델 · 언어</small><b>@Model.Info.Model · @Model.Info.Language</b></div>
+            <div><small>형식 · 속도</small><b>@Model.Info.AudioFormat · @Model.Info.AudioTempo.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</b></div>
+            <a class="btn s" href="/platform/voice/edit">수정</a>
+        </div>
+        <form method="post" asp-page-handler="Make" class="qa-form">
+            <label class="vc-l" for="txt">텍스트</label>
+            <textarea class="in qa-text" id="txt" name="Text" maxlength="@VoiceService.MaxText" aria-label="읽을 텍스트" placeholder="읽을 말을 입력하세요">@Model.Text</textarea>
+            <p class="vc-note">최대 @VoiceService.MaxText 자 · 만들면 @Model.Info.AudioFormat 파일이 바로 내려받아져요.</p>
+            <button class="btn p" type="submit">음성 만들기 · 내려받기</button>
+        </form>
+    }
+</div></main>

@@ -1,0 +1,138 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using ChallengeBible.Infrastructure.Data;
+using ChallengeBible.Infrastructure.Tenancy;
+using ChallengeBible.Tests.Support;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ChallengeBible.Tests.Web;
+
+/// <summary>음성 만들기(/platform/voice, 2026-12-07 사용자): 처음에만 Voice ID · API 키를 받아 DB 에 저장 → 저장되면 다시 안 받고 → 수정은 별도 화면. 플랫폼 관리자만.</summary>
+public partial class VoiceTests : IClassFixture<WebApplicationFactory<Program>>
+{
+    private readonly WebApplicationFactory<Program> _app;
+    private readonly string _db = InMemoryDb.NewName();
+    private readonly FakeTypecast _fake = new();
+
+    private sealed class FakeTypecast : HttpMessageHandler, IHttpClientFactory
+    {
+        public string? Key, Body; public HttpStatusCode Status = HttpStatusCode.OK;
+        public HttpClient CreateClient(string name) => new(this);
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken ct)
+        {
+            Key = r.Headers.GetValues("X-API-KEY").Single(); Body = await r.Content!.ReadAsStringAsync(ct);
+            var res = new HttpResponseMessage(Status) { Content = new ByteArrayContent(Status == HttpStatusCode.OK ? [1, 2, 3] : "{\"message\":\"bad\"}"u8.ToArray()) };
+            if (Status == HttpStatusCode.OK) res.Content.Headers.ContentType = new("audio/mpeg");
+            return res;
+        }
+    }
+
+    public VoiceTests(WebApplicationFactory<Program> app)
+    {
+        _app = app.WithWebHostBuilder(b => b.ConfigureServices(s =>
+        {
+            s.AddScoped<IAppDb>(sp => new InMemoryDb(_db, sp.GetRequiredService<RequestScope>()));
+            s.AddSingleton<ISystemDb>(new InMemorySystemDb(_db));
+            s.AddSingleton<IHttpClientFactory>(_fake);
+        }));
+        var kids = InMemoryDb.SeedTenant(_db, "kids", "KIDS01");
+        foreach (var (who, name) in new[] { ("op", "운영자"), ("kidsadmin", "부서관리") })
+        {
+            var a = InMemoryDb.SeedAccount(_db, who + "@example.com", name);
+            using var raw = InMemoryDb.Raw(_db);
+            var u = raw.Users.Single(x => x.Id == a.Id);
+            u.PasswordHash = new PasswordHasher<AppUser>().HashPassword(u, "1234");
+            raw.SaveChanges();
+            if (who == "op") InMemoryDb.AddRole(_db, a.Id, IdentityRoles.SuperAdmin);
+            else InMemoryDb.SeedMembership(_db, kids.Id, a.UserName!, MembershipStatus.Approved, Roles.Teacher, Roles.TenantAdmin);
+        }
+    }
+
+    [GeneratedRegex("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")]
+    private static partial Regex TokenRx();
+
+    private async Task<HttpClient> Login(string email)
+    {
+        var c = _app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        await c.PostAsync("/account/login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = TokenRx().Match(await c.GetStringAsync("/account/login")).Groups[1].Value, ["Email"] = email, ["Password"] = "1234",
+        }));
+        return c;
+    }
+
+    private static async Task<HttpResponseMessage> Post(HttpClient c, string getUrl, string postUrl, Dictionary<string, string> f)
+    {
+        f["__RequestVerificationToken"] = TokenRx().Match(await c.GetStringAsync(getUrl)).Groups[1].Value;
+        return await c.PostAsync(postUrl, new FormUrlEncodedContent(f));
+    }
+
+    [Fact]
+    public async Task 부서_관리자는_열_수_없다()
+    {
+        var admin = await Login("kidsadmin@example.com");
+        Assert.NotEqual(HttpStatusCode.OK, (await admin.GetAsync("/platform/voice")).StatusCode);
+        Assert.NotEqual(HttpStatusCode.OK, (await admin.GetAsync("/platform/voice/edit")).StatusCode);
+    }
+
+    [Fact]
+    public async Task 처음에는_입력을_받고_저장하면_다시_받지_않고_수정은_별도_화면이다()
+    {
+        var op = await Login("op@example.com");
+        var first = await op.GetStringAsync("/platform/voice");
+        Assert.Contains("name=\"ApiKey\"", first);
+        Assert.Equal(HttpStatusCode.Redirect, (await op.GetAsync("/platform/voice/edit")).StatusCode);   // 저장 전에는 수정 화면 없음
+
+        Assert.Contains("API 키를 입력", await (await Post(op, "/platform/voice", "/platform/voice?handler=Save", new() { ["VoiceId"] = "tc_1", ["ApiKey"] = "", ["Model2"] = "ssfm-v30", ["Language"] = "kor", ["AudioFormat"] = "mp3", ["AudioTempo"] = "1.0" })).Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(op, "/platform/voice", "/platform/voice?handler=Save", new() { ["VoiceId"] = "tc_1", ["ApiKey"] = "SECRET-KEY-1234", ["Model2"] = "ssfm-v30", ["Language"] = "kor", ["AudioFormat"] = "mp3", ["AudioTempo"] = "1.0" })).StatusCode);
+
+        var after = await op.GetStringAsync("/platform/voice");
+        Assert.DoesNotContain("name=\"ApiKey\"", after);   // 다시 받지 않는다
+        Assert.Contains("tc_1", after);
+        Assert.Contains("····1234", after);
+        Assert.DoesNotContain("SECRET-KEY", after);   // 키는 다시 보여 주지 않는다
+        using (var raw = InMemoryDb.Raw(_db)) Assert.DoesNotContain("SECRET-KEY", raw.VoiceSettings.Single().ApiKeyProtected);   // 암호화해서 저장
+
+        // 수정: 키 칸을 비우면 예전 키 유지, 채우면 바뀜
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(op, "/platform/voice/edit", "/platform/voice/edit", new() { ["VoiceId"] = "tc_2", ["ApiKey"] = "", ["Model2"] = "ssfm-v30", ["Language"] = "kor", ["AudioFormat"] = "mp3", ["AudioTempo"] = "1.0" })).StatusCode);
+        Assert.Contains("····1234", await op.GetStringAsync("/platform/voice"));
+        await Post(op, "/platform/voice/edit", "/platform/voice/edit", new() { ["VoiceId"] = "tc_2", ["ApiKey"] = "NEW-KEY-9999", ["Model2"] = "ssfm-v21", ["Language"] = "eng", ["AudioFormat"] = "wav", ["AudioTempo"] = "1.2" });
+        var edited = await op.GetStringAsync("/platform/voice");
+        Assert.Contains("tc_2", edited); Assert.Contains("····9999", edited);
+        Assert.Contains("ssfm-v21 · eng", edited); Assert.Contains("wav · 1.2", edited);
+        Assert.Contains("속도는", await (await Post(op, "/platform/voice/edit", "/platform/voice/edit", new() { ["VoiceId"] = "tc_2", ["ApiKey"] = "", ["Model2"] = "m", ["Language"] = "kor", ["AudioFormat"] = "mp3", ["AudioTempo"] = "9" })).Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task 음성을_만들면_저장된_키로_호출해_파일을_내려준다()
+    {
+        var op = await Login("op@example.com");
+        await Post(op, "/platform/voice", "/platform/voice?handler=Save", new() { ["VoiceId"] = "tc_1", ["ApiKey"] = "KEY-ABCD", ["Model2"] = "ssfm-v30", ["Language"] = "kor", ["AudioFormat"] = "mp3", ["AudioTempo"] = "1.0" });
+        var res = await Post(op, "/platform/voice", "/platform/voice?handler=Make", new() { ["Text"] = "안녕" });
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Equal([1, 2, 3], await res.Content.ReadAsByteArrayAsync());
+        Assert.Contains(".mp3", res.Content.Headers.ContentDisposition!.FileName);
+        Assert.Equal("KEY-ABCD", _fake.Key);
+        Assert.Contains("\"voice_id\":\"tc_1\"", _fake.Body);
+        // 대사 말고는 DB 값이 그대로 REST 본문으로 간다(기본: ssfm-v30 · kor · mp3 · 1.0)
+        var o = System.Text.Json.JsonDocument.Parse(_fake.Body!).RootElement;
+        Assert.Equal("ssfm-v30", o.GetProperty("model").GetString());
+        Assert.Equal("kor", o.GetProperty("language").GetString());
+        Assert.Equal("mp3", o.GetProperty("output").GetProperty("audio_format").GetString());
+        Assert.Equal(1.0m, o.GetProperty("output").GetProperty("audio_tempo").GetDecimal());
+        Assert.Equal("안녕", System.Text.Json.JsonDocument.Parse(_fake.Body!).RootElement.GetProperty("text").GetString());
+    }
+
+    [Fact]
+    public async Task 서버가_거절하면_이유를_보여_준다()
+    {
+        var op = await Login("op@example.com");
+        await Post(op, "/platform/voice", "/platform/voice?handler=Save", new() { ["VoiceId"] = "tc_1", ["ApiKey"] = "KEY-ABCD", ["Model2"] = "ssfm-v30", ["Language"] = "kor", ["AudioFormat"] = "mp3", ["AudioTempo"] = "1.0" });
+        _fake.Status = HttpStatusCode.Unauthorized;
+        var html = await (await Post(op, "/platform/voice", "/platform/voice?handler=Make", new() { ["Text"] = "안녕" })).Content.ReadAsStringAsync();
+        Assert.Contains("API 키가 맞지 않아요", html);
+        Assert.DoesNotContain("KEY-ABCD", html);
+    }
+}
