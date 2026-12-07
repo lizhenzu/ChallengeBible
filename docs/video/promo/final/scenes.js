@@ -2580,7 +2580,7 @@ BUILDERS.c04q = (tl, T) => {
   const MV = [3.0, 5.6, 8.2, 10.8];
   XS.slice(1).forEach((x, i) => { tl.to(me, { x: x - XS[0], duration: 1.5, ease: 'power1.inOut' }, MV[i]); sfx(MV[i] + 1.5, 'stamp', .3); });
   // 12-08 강화안 시안(주소 &v4=a|b|c, 없으면 지금 모습): a 빛이 이어진 길 · b 내 등불 · c 하루의 길
-  const V4 = new URLSearchParams(location.search).get('v4');
+  const V4 = new URLSearchParams(location.search).get('v4') || 'a';   // 기본 a(12-08 승인), 옛 모습은 &v4=x
   if (V4 == 'a') {   // 걸어온 길이 금빛으로 이어지고 지나온 디딤돌이 켜짐 + 등불 둘레에 빛무리
     XS.forEach((x, i) => { const hl = el('div', '', { position: 'absolute', left: (x - 190) + 'px', top: (GY - 330) + 'px', width: '380px', height: '380px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,217,90,.30) 0%, rgba(255,217,90,0) 68%)', opacity: 0 }); cam.appendChild(hl); tl.fromTo(hl, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, a.s + .7 + i * .7);
       const ring = el('div', '', { position: 'absolute', left: (x - 40) + 'px', top: (GY - 8) + 'px', width: '80px', height: '80px', borderRadius: '50%', border: '5px solid ' + GOLD, boxSizing: 'border-box', background: 'rgba(255,217,90,.35)', boxShadow: '0 0 30px rgba(255,217,90,.8)', opacity: 0 }); cam.appendChild(ring); tl.fromTo(ring, { opacity: 0 }, { opacity: 1, duration: .4, immediateRender: false }, i == 0 ? a.s + .9 : MV[i - 1] + 1.3);
