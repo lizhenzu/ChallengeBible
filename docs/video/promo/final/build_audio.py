@@ -7,7 +7,7 @@ import os, sys, csv, wave, json, subprocess
 TTS, OUT = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEXT = {}
-for _c in ('promo_lines_adult_v4_story.csv', 'promo_lines_adult_v1.csv', 'promo_lines_adult_v2.csv', 'promo_lines_adult_v2_12.csv', 'promo_lines_adult_v2_13.csv', 'promo_lines_adult_v2_14.csv', 'promo_lines_adult_v2_15.csv', 'promo_lines_adult_v2_16.csv', 'promo_lines_adult_v2_acts.csv', 'promo_lines_adult_v2_17.csv', 'promo_lines_adult_v2_18.csv', 'promo_lines_adult_v2_19.csv', 'promo_lines_adult_v2_20.csv', 'promo_lines_adult_v2_21.csv', 'promo_lines_adult_v2_22.csv', 'promo_lines_adult_v2_23.csv', 'promo_lines_adult_v2_24.csv', 'promo_lines_adult_v2_25.csv', 'promo_lines_adult_v2_26.csv', 'promo_lines_adult_v2_27.csv', 'promo_lines_adult_v2_28.csv', 'promo_lines_adult_v2_29.csv', 'promo_lines_adult_v2_30.csv', 'promo_lines_adult_v2_32.csv', 'promo_lines_adult_v2_33.csv', 'promo_lines_adult_v2_01.csv', 'promo_lines_adult_v2_02.csv', 'promo_lines_adult_v2_03.csv', 'promo_lines_adult_v2_04.csv', 'promo_lines_adult_v2_05.csv', 'promo_lines_adult_v2_06.csv', 'promo_lines_adult_v2_07.csv', 'promo_lines_adult_v2_08.csv', 'promo_lines_adult_v2_09.csv', 'promo_lines_adult_v2_10.csv', 'promo_lines_adult_v2_11.csv', 'promo_lines_adult_v2_35.csv', 'promo_lines_adult_v3_12.csv', 'promo_lines_adult_v3_13.csv', 'promo_lines_adult_v3_18.csv', 'promo_lines_adult_v3_27.csv', 'promo_lines_adult_v3_29.csv', 'promo_lines_adult_v3_03.csv', 'promo_lines_adult_v3_20.csv'):
+for _c in ('promo_lines_adult_v4_story.csv', 'promo_lines_adult_v4b.csv', 'promo_lines_adult_v1.csv', 'promo_lines_adult_v2.csv', 'promo_lines_adult_v2_12.csv', 'promo_lines_adult_v2_13.csv', 'promo_lines_adult_v2_14.csv', 'promo_lines_adult_v2_15.csv', 'promo_lines_adult_v2_16.csv', 'promo_lines_adult_v2_acts.csv', 'promo_lines_adult_v2_17.csv', 'promo_lines_adult_v2_18.csv', 'promo_lines_adult_v2_19.csv', 'promo_lines_adult_v2_20.csv', 'promo_lines_adult_v2_21.csv', 'promo_lines_adult_v2_22.csv', 'promo_lines_adult_v2_23.csv', 'promo_lines_adult_v2_24.csv', 'promo_lines_adult_v2_25.csv', 'promo_lines_adult_v2_26.csv', 'promo_lines_adult_v2_27.csv', 'promo_lines_adult_v2_28.csv', 'promo_lines_adult_v2_29.csv', 'promo_lines_adult_v2_30.csv', 'promo_lines_adult_v2_32.csv', 'promo_lines_adult_v2_33.csv', 'promo_lines_adult_v2_01.csv', 'promo_lines_adult_v2_02.csv', 'promo_lines_adult_v2_03.csv', 'promo_lines_adult_v2_04.csv', 'promo_lines_adult_v2_05.csv', 'promo_lines_adult_v2_06.csv', 'promo_lines_adult_v2_07.csv', 'promo_lines_adult_v2_08.csv', 'promo_lines_adult_v2_09.csv', 'promo_lines_adult_v2_10.csv', 'promo_lines_adult_v2_11.csv', 'promo_lines_adult_v2_35.csv', 'promo_lines_adult_v3_12.csv', 'promo_lines_adult_v3_13.csv', 'promo_lines_adult_v3_18.csv', 'promo_lines_adult_v3_27.csv', 'promo_lines_adult_v3_29.csv', 'promo_lines_adult_v3_03.csv', 'promo_lines_adult_v3_20.csv'):
     TEXT.update({r['file'][:-4]: r['text'] for r in csv.DictReader(open(os.path.join(HERE, '..', 'tts', _c), encoding='utf-8-sig'))})
 GAP = 0.35
 # 장면: (이름, 음성 ID, 앞 여백, 뒤 여백, 문장 뒤 쉼(초))
@@ -115,11 +115,11 @@ SCENES = [
     ('c06q', ['w05_02', 'w03_02', 'w06q_03'], 1.0, 2.0, {'w05_02': .8, 'w03_02': .8}),
     ('c07q', ['w07q_01', 'w07q_02', 'w07q_03'], 1.0, 2.0, {'w07q_01': 1.0, 'w07q_02': 1.0}),
     # 하나의 말씀 · 팀 · 도전(「비밀」 단어 뺌, 첫 문장 음성은 「첫 번째 비밀,」 부분을 잘라 냄)
-    ('c06w', ['w06_01n', 'w06_02'], 1.0, 2.6, {'w06_01n': .8}),
-    ('c07w', ['w07_01n', 'w07_02'], 1.0, 2.6, {'w07_01n': .8}),
-    ('c08w', ['w08_01n', 'w08_02'], 1.0, 2.6, {'w08_01n': .8}),
+    ('c06w', ['w07a_01', 'w07a_02'], 1.0, 2.6, {'w07a_01': .8}),
+    ('c07w', ['w07b_01', 'w07b_02'], 1.0, 2.6, {'w07b_01': .8}),
+    ('c08w', ['w07c_01', 'w07c_02'], 1.0, 2.6, {'w07c_01': .8}),
     ('c05e', ['w05_02'], 1.0, 2.4, {}),
-    ('c06b', ['w03_02', 'w06q_03', 'w09s_1', 'w09s_2', 'w09s_3'], 1.0, 1.8, {'w03_02': .8, 'w06q_03': .5, 'w09s_1': .3, 'w09s_2': .3}),   # 06→07a 연결 시안
+    ('c06b', ['w06b_01', 'w06q_03', 'w09s_1', 'w09s_2', 'w09s_3'], 1.0, 1.8, {'w06b_01': .8, 'w06q_03': .5, 'w09s_1': .3, 'w09s_2': .3}),   # 06→07a 연결 시안
     ('c35f', ['w35_01'], 3.0, 6.0, {}),
     ('c01_greet', ['g01', 'w01_02', 'g06q'], 1.0, 2.8, {'g01': .8, 'w01_02': .8}),
     ('c4_end', ['v4_1', 'v4_2', 'v4_3'], 1.2, 3.0, {'v4_1': .7, 'v4_2': 1.0}),
