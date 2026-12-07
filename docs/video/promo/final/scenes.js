@@ -1077,6 +1077,7 @@ function c12n(tl, T, V) {
     swapShot(tl, SH[cur], SH[shot], t0 - .3); sfx(t0 - .3, 'page'); cur = shot;
     const ttl = el('div', '', { position: 'absolute', left: '120px', top: '380px', width: '560px', textAlign: 'right', opacity: 0 }, '<div style="font:700 44px ' + F + ';color:' + CB.pk + ';letter-spacing:4px">' + no + '</div><div style="font:800 140px ' + F + ';color:#fff">' + name + '</div>'); cam.appendChild(ttl);
     const outT = i < ST.length - 1 ? ST[i + 1][0] - .65 : t1e - .3; soft(tl, ttl, t0 - .3, .7); tl.to(ttl, { opacity: 0, y: -20, duration: .3 }, outT);
+    { const it = indexTag(S, '성경미션', no, name); tl.to(it, { opacity: 1, duration: .5 }, t0 - .3); tl.to(it, { opacity: 0, duration: .3 }, outT); }
     const d = el('div', '', { position: 'absolute', left: '1240px', top: '430px', width: '620px', font: '600 50px ' + F, color: CB.sub, lineHeight: 1.45, opacity: 0 }, txt); cam.appendChild(d);
     soft(tl, d, t0 + .05, .6, 16); tl.to(d, { opacity: 0, duration: .3 }, outT);
     focusA(tl, cam, Object.assign({ box: BX.apply(null, box), t: t0 + .1, tOut: t1e - .3 }, FO));
@@ -1125,6 +1126,7 @@ BUILDERS.c13n = (tl, T) => {
     const outT = i < ST.length - 1 ? Math.max(t0 + .8, ST[i + 1][0] - .65) : t1e - .3;
     const ttl = el('div', '', { position: 'absolute', left: '60px', top: '380px', width: '620px', textAlign: 'right', opacity: 0 }, '<div style="font:700 44px ' + F + ';color:' + CB.pk + ';letter-spacing:4px">' + no + '</div><div style="font:800 ' + (name.length > 3 ? 112 : 140) + 'px ' + F + ';color:#fff;white-space:nowrap">' + name + '</div>'); cam.appendChild(ttl);
     soft(tl, ttl, t0 - (i ? .3 : 0), .7); tl.to(ttl, { opacity: 0, y: -20, duration: .3 }, outT);
+    { const it = indexTag(S, '성경통독', no, name); tl.to(it, { opacity: 1, duration: .5 }, t0 - .3); tl.to(it, { opacity: 0, duration: .3 }, outT); }
     const d = el('div', '', { position: 'absolute', left: '1240px', top: '430px', width: '620px', font: '600 50px ' + F, color: CB.sub, lineHeight: 1.45, opacity: 0 }, txt); cam.appendChild(d);
     soft(tl, d, t0 + (i ? .05 : .7), .6, 16); tl.to(d, { opacity: 0, duration: .3 }, outT);
     focusA(tl, cam, Object.assign({ box: BX.apply(null, box), t: t0 + bo, tOut: t1e - .3 }, FO));
