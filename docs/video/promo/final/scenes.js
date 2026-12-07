@@ -2591,6 +2591,33 @@ BUILDERS.c05q = (tl, T) => {
   const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
 };
 
+
+// 06 함께(새 스토리 시안): 괜찮아요, 우리 모두 그랬어요 → 혼자서는 잊혀도 함께라면 이어집니다 → 그래서 세 가지를 준비했습니다
+BUILDERS.c06q = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('q06a'), b = LN('q06b'), c = LN('q06c');
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const mk = (txt, top, css) => { const e = el('div', '', Object.assign({ position: 'absolute', left: 0, width: '1920px', top: top + 'px', textAlign: 'center', whiteSpace: 'nowrap', opacity: 0 }, css), txt); cam.appendChild(e); return e; };
+  const A1 = mk('괜찮아요.', 150, { font: '800 120px ' + F, color: '#fff' }), A2 = mk('우리 모두 그랬어요.', 300, { font: '700 76px ' + F, color: '#cfe3f5' });
+  const B1 = mk('혼자서는 금방 잊혀도,', 160, { font: '700 76px ' + F, color: '#cfe3f5' }), B2 = mk(pkT('함께') + '라면 이어집니다', 260, { font: '800 120px ' + F, color: '#fff' });
+  const C1 = mk('그래서, ' + pkT('세 가지') + '를', 170, { font: '800 110px ' + F, color: '#fff' }), C2 = mk('준비했습니다', 300, { font: '700 76px ' + F, color: '#cfe3f5' });
+  soft(tl, A1, a.s, .8, 12); soft(tl, A2, a.s + .8, .8, 12);
+  tl.to([A1, A2], { opacity: 0, y: -20, duration: .5 }, b.s - .2); soft(tl, B1, b.s + .1, .8, 12); soft(tl, B2, b.s + .9, .9, 14);
+  tl.to([B1, B2], { opacity: 0, y: -20, duration: .5 }, c.s - .2); soft(tl, C1, c.s + .1, .8, 14); soft(tl, C2, c.s + .9, .8, 12);
+  // 사람들: 나 · 친구 · 엄마 · 아빠 · 할머니, 가운데로 이어지는 선
+  const NM = ['나', '친구', '엄마', '아빠', '할머니'], XS = [360, 660, 960, 1260, 1560], YC = 640, RR = 84, ppl = [];
+  const line = el('div', '', { position: 'absolute', left: XS[0] + 'px', top: (YC - 5) + 'px', width: (XS[4] - XS[0]) + 'px', height: '10px', borderRadius: '5px', background: '#ff4fa3', transformOrigin: '0 50%', opacity: 0 }); cam.appendChild(line);
+  NM.forEach((n, i) => { const f = el('div', '', { position: 'absolute', left: (XS[i] - RR) + 'px', top: (YC - RR) + 'px', width: 2 * RR + 'px', height: 2 * RR + 'px', borderRadius: '50%', overflow: 'hidden', border: '6px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 10px 22px rgba(0,0,0,.4)', opacity: 0, zIndex: 2 }, '<img src="assets/' + n + '.png" style="width:100%;height:100%;display:block">'); cam.appendChild(f); ppl.push(f);
+    tl.fromTo(f, { opacity: 0, scale: .6, y: 16 }, { opacity: 1, scale: 1, y: 0, duration: .5, ease: 'back.out(1.8)', immediateRender: false }, a.s + 1.0 + i * .35); });
+  tl.fromTo(line, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: 2.0, ease: 'power1.inOut', immediateRender: false }, b.s + .9);
+  // 세 가지 (말씀 · 팀 · 도전)
+  tl.to([...ppl, line], { opacity: 0, duration: .5 }, c.s + .9);
+  [['말씀', '#22c55e', 560], ['팀', '#3b82f6', 960], ['도전', '#f97316', 1360]].forEach(([w, col, x], i) => {
+    const d = el('div', '', { position: 'absolute', left: (x - 115) + 'px', top: (YC - 115) + 'px', width: '230px', height: '230px', borderRadius: '50%', background: col, textAlign: 'center', font: '800 72px/230px ' + F, color: '#fff', opacity: 0 }, w); cam.appendChild(d);
+    tl.fromTo(d, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, c.s + 1.5 + i * .5); });
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
+};
+
 function c35(tl, T, V) {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif';
   const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1);
