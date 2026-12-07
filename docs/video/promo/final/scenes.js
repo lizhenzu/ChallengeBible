@@ -685,8 +685,9 @@ BUILDERS.n26_end = (tl, T) => {
     ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
     [cardF, cardP].forEach(c => { c.style.background = 'rgba(10,28,58,.88)'; c.style.borderColor = '#34d399'; });
     if (V31 === 'A') beam.style.filter = 'hue-rotate(-125deg) saturate(.75) brightness(.95)';
-    if (V31 !== 'A') { beam.style.display = 'none'; const pl2 = pool(cam, 960, 420, 760); tl.fromTo(pl2, { opacity: 0 }, { opacity: 1, duration: 2.4 }, 0); spark.style.filter = 'hue-rotate(-125deg) saturate(.6)'; if (V31 === 'E') { pl2.style.display = 'none'; moon.style.display = 'none'; } }
+    if (V31 !== 'A') { beam.style.display = 'none'; const pl2 = pool(cam, 960, 420, 760); tl.fromTo(pl2, { opacity: 0 }, { opacity: 1, duration: 2.4 }, 0); spark.style.filter = 'hue-rotate(-125deg) saturate(.6)'; if (V31 === 'E' || V31 === 'F') { pl2.style.display = 'none'; moon.style.display = 'none'; } }
     if (V31 === 'D') { const bl = brandTag(S, '성경말씀', 'L', 50); tl.to(bl, { opacity: 1, duration: .8 }, .3); church.remove(); const ch2 = el('img', '', { position: 'absolute', right: '64px', bottom: '92px', width: '210px', height: '81px', zIndex: 80, opacity: 0 }); ch2.src = (window.POSTER_DIR || 'stills/poster/') + 'church.png'; S.appendChild(ch2); tl.to(ch2, { opacity: 1, duration: 1.0 }, .8); }
+    if (V31 === 'F') { const bl = brandTag(S, '성경말씀', 'L', 50); tl.to(bl, { opacity: 1, duration: .8 }, .3); church.remove(); const ct2 = churchTag(S); tl.to(ct2, { opacity: 1, duration: .8 }, .8); }
     if (V31 === 'C') { church.style.left = '64px'; church.style.top = '84px'; title.style.fontSize = '112px'; title.style.top = '96px'; }
   }  const to = (e, o, t, d) => tl.to(e, Object.assign({ duration: d || .8, ease: 'power2.out' }, o), t);
   to(bg, { opacity: 1 }, 0, 1.2); to(grid, { opacity: .5 }, .4, 1.2); to(stars, { opacity: 1 }, .3, 1.5); to(moon, { opacity: 1 }, .8, 2.0);
@@ -860,7 +861,8 @@ BUILDERS.c33_cta = (tl, T) => {
   const kw = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transform: 'translateY(-60.7px)' }); cam.appendChild(kw); lay('kids', 0, 0, 1920, 1080, {}, kw);
   const tw = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 926px', transform: 'translateY(-56.7px) scale(1.2)' }); cam.appendChild(tw); lay('tag', 0, 0, 1920, 1080, {}, tw);
   cam.appendChild(el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '70px', textAlign: 'center', fontWeight: 900, fontSize: '130px', lineHeight: 1.1, color: '#fbfbf8', whiteSpace: 'nowrap', zIndex: 8 }, '도전<span style="color:#22c55e">!</span><span style="color:#5b9bff">!</span><span style="color:#ff6fae">!</span> <span style="color:#3df2a6">성경말씀</span> 플랫폼'));
-  lay('church', 30, 24, 150, 58);
+  const church33 = lay('church', 30, 24, 150, 58);
+  if (new URLSearchParams(location.search).get('v') === 'F') { church33.remove(); const bl = brandTag(S, '성경말씀', 'L', 50); tl.to(bl, { opacity: 1, duration: .8 }, .3); const ct2 = churchTag(S); tl.to(ct2, { opacity: 1, duration: .8 }, .8); }
   tl.fromTo(cam, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, 0); tl.fromTo(bgwrap, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, 0);
   // 어두운 띠 + 문구(단어마다)
   const band = el('div', '', { position: 'absolute', left: 0, top: '700px', width: '1920px', height: '300px', background: 'rgba(3,8,18,.84)', opacity: 0, zIndex: 20 }); S.appendChild(band);
