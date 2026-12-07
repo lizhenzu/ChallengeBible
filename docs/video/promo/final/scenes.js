@@ -2588,10 +2588,13 @@ BUILDERS.c04q = (tl, T) => {
 // 05 현실(새 스토리 시안): 마음처럼 쉽지 않죠 — 일요일엔 들었는데 월요일엔 흐려지고, 작심삼일
 // 4단계 07a~c 단조로움 개선(시안 v7): 진행 표시 + 장면 색 (말씀 노랑 · 팀 청록 · 도전 분홍). 기본 켬(12-08 승인), 옛 모습은 &v7=0
 const V7 = new URLSearchParams(location.search).get('v7') != '0', V7C = ['#ffd25a', '#6fe0b8', '#ff4fa3'];
-const stepTag = (S, k, tl, t0) => { if (!V7) return null; const F = 'Pretendard, sans-serif', names = ['말씀', '팀', '도전'];
-  const w = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '118px', display: 'flex', justifyContent: 'center', gap: '44px', font: '800 40px ' + F, opacity: 0, zIndex: 5 },
-    names.map((n, i) => '<span style="color:' + (i == k ? V7C[i] : '#4a5666') + ';' + (i == k ? 'text-shadow:0 0 18px ' + V7C[i] + '88' : '') + '">' + (i == k ? '●' : '○') + ' ' + n + '</span>').join(''));
-  S.appendChild(w); tl.to(w, { opacity: 1, duration: .6 }, t0); return w; };
+const stepTag = (S, k, tl, t0, prev) => { if (!V7) return null; const F = 'Pretendard, sans-serif', names = ['말씀', '팀', '도전'], st = prev == null ? k : prev, it = [];
+  const w = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '118px', display: 'flex', justifyContent: 'center', gap: '44px', font: '800 40px ' + F, opacity: prev == null ? 0 : 1, zIndex: 5 });
+  names.forEach((n, i) => { const e = el('span', '', { position: 'relative', color: i == st ? V7C[i] : '#4a5666', textShadow: i == st ? '0 0 18px ' + V7C[i] + '88' : 'none' }, '<span class="d1" style="position:absolute;left:0;opacity:' + (i == st ? 1 : 0) + '">●</span><span class="d0" style="opacity:' + (i == st ? 0 : 1) + '">○</span> ' + n); w.appendChild(e); it.push(e); });
+  S.appendChild(w);
+  if (prev == null) tl.to(w, { opacity: 1, duration: .6 }, t0);
+  else if (prev != k) { const sw = (i, on) => { tl.to(it[i], { color: on ? V7C[i] : '#4a5666', textShadow: on ? '0 0 18px ' + V7C[i] + '88' : '0 0 0px #0000', duration: .45 }, t0); tl.to(it[i].querySelector('.d1'), { opacity: on ? 1 : 0, duration: .45 }, t0); tl.to(it[i].querySelector('.d0'), { opacity: on ? 0 : 1, duration: .45 }, t0); }; sw(prev, false); sw(k, true); }
+  return w; };
 
 // 4단계: 옛 03_함께읽는이유 앞부분(일요일/월요일 카드) + 글자 두 줄 → 05 앞 새 조각 (사용자 2026-12-08)
 BUILDERS.c05m = (tl, T) => {
@@ -2724,14 +2727,14 @@ BUILDERS.c06w = (tl, T) => {
   tl.to(book, { boxShadow: '0 0 80px rgba(255,210,90,.8)', duration: .5 }, b.s + 2.45);
   const T1 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '780px', textAlign: 'center', font: '800 88px ' + F, color: '#fff', opacity: 0 }, '아이부터 어른까지, <span style="color:#ff4fa3">같은 본문</span>을 읽습니다'); cam.appendChild(T1); soft(tl, T1, b.s + 3.05, .8, 14); sfx(b.s + 3.1, 'swell', .7);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
-  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+  tl.to(cam, { opacity: 0, duration: .4 }, T.total - .4);   // 다음 장면으로 이어짐(상표 · 진행 표시는 그대로)
 };
 
 // 「비밀」 단어를 뺀 c07w (4단계): 첫 문장은 「하나의 ○○.」만
 BUILDERS.c07w = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w07b_01'), b = LN('w07b_02');
-  stepTag(S, 1, tl, a.s - .3);
-  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  stepTag(S, 1, tl, 0.05, 0);
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); gsap.set([bl, ct], { opacity: 1 });   // 이어붙임(12-08): 앞 장면에서 이어져 처음부터 켜져 있음
   const circ = (img, cx, cy, r, bd) => el('div', '', { position: 'absolute', left: (cx - r) + 'px', top: (cy - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', overflow: 'hidden', border: (bd || 6) + 'px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 18px 40px rgba(0,0,0,.45)', opacity: 0 }, '<img src="assets/' + img + '.png" style="width:100%;height:100%;display:block">');
   const H = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '366px', textAlign: 'center', font: '900 150px ' + F, color: '#fff', textShadow: '0 0 36px rgba(255,255,255,.35)', opacity: 0 }, '<div style="font:700 60px ' + F + ';color:#cfe3f5;text-shadow:none;margin-bottom:14px">둘째</div>하나의 <span style="color:' + (V7 ? V7C[1] : '#ff4fa3') + '">팀</span>'); cam.appendChild(H);
   soft(tl, H, a.s + .15, .8, 18); sfx(a.s + .2, 'stamp', .8);
@@ -2750,14 +2753,14 @@ BUILDERS.c07w = (tl, T) => {
   tl.fromTo(vl, { opacity: 1, scaleY: 0 }, { scaleY: 1, duration: .4, immediateRender: false }, b.s + 2.85);
   const T1 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '880px', textAlign: 'center', font: '800 80px ' + F, color: '#fff', opacity: 0 }, '서로의 곁에서 <span style="color:#ff4fa3">힘</span>이 되어 줍니다'); cam.appendChild(T1); soft(tl, T1, b.s + 3.15, .8, 14); sfx(b.s + 3.2, 'swell', .7);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
-  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+  tl.to(cam, { opacity: 0, duration: .4 }, T.total - .4);   // 다음 장면으로 이어짐(상표 · 진행 표시는 그대로)
 };
 
 // 「비밀」 단어를 뺀 c08w (4단계): 첫 문장은 「하나의 ○○.」만
 BUILDERS.c08w = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w07c_01'), b = LN('w07c_02');
-  stepTag(S, 2, tl, a.s - .3);
-  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  stepTag(S, 2, tl, 0.05, 1);
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); gsap.set([bl, ct], { opacity: 1 });   // 이어붙임(12-08): 앞 장면에서 이어져 처음부터 켜져 있음
   const circ = (img, cx, cy, r, bd) => el('div', '', { position: 'absolute', left: (cx - r) + 'px', top: (cy - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', overflow: 'hidden', border: (bd || 6) + 'px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 14px 30px rgba(0,0,0,.45)', opacity: 0 }, '<img src="assets/' + img + '.png" style="width:100%;height:100%;display:block">');
   const H = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '366px', textAlign: 'center', font: '900 150px ' + F, color: '#fff', textShadow: '0 0 36px rgba(255,255,255,.35)', opacity: 0 }, '<div style="font:700 60px ' + F + ';color:#cfe3f5;text-shadow:none;margin-bottom:14px">셋째</div>하나의 <span style="color:' + (V7 ? V7C[2] : '#ff4fa3') + '">도전</span>'); cam.appendChild(H);
   soft(tl, H, a.s + .15, .8, 18); sfx(a.s + .2, 'stamp', .8);
