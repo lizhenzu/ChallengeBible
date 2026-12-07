@@ -31,11 +31,23 @@
             <div><small>형식 · 속도</small><b>@Model.Info.AudioFormat · @Model.Info.AudioTempo.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</b></div>
             <a class="btn s" href="/platform/voice/edit">수정</a>
         </div>
-        <form method="post" asp-page-handler="Make" class="qa-form">
-            <label class="vc-l" for="txt">텍스트</label>
-            <textarea class="in qa-text" id="txt" name="Text" maxlength="@VoiceService.MaxText" aria-label="읽을 텍스트" placeholder="읽을 말을 입력하세요">@Model.Text</textarea>
-            <p class="vc-note">최대 @VoiceService.MaxText 자 · 만들면 @Model.Info.AudioFormat 파일이 바로 내려받아져요.</p>
-            <button class="btn p" type="submit">음성 만들기 · 내려받기</button>
+        <form method="post" id="vc-form" class="qa-form" data-url="/platform/voice?handler=MakeOne" data-max="@VoiceService.MaxBatch" data-ext="@Model.Info.AudioFormat">
+            <p class="vc-note">텍스트마다 파일 이름을 정해요. 한 번에 최대 @VoiceService.MaxBatch 개까지 동시에 만들어요.</p>
+            <div id="vc-rows"></div>
+            <button type="button" class="vc-add" id="vc-add">＋ 줄 추가</button>
+            <p class="vc-note" id="vc-count" style="text-align:center"></p>
+            <p class="err" id="vc-err" role="alert" hidden></p>
+            <button type="submit" class="btn p" id="vc-run">모두 만들기</button>
+            <a class="vc-zip" id="vc-zip" hidden>⬇ 완료된 파일 한 번에 받기 (.zip)</a>
         </form>
+        <template id="vc-tpl">
+            <div class="vc-row">
+                <div class="vc-hd"><b class="vc-no"></b><button type="button" class="vc-x" aria-label="이 줄 지우기">✕</button></div>
+                <textarea class="in vc-t" maxlength="@VoiceService.MaxText" aria-label="읽을 텍스트" placeholder="읽을 텍스트"></textarea>
+                <div class="vc-fn"><input class="in vc-n" maxlength="50" autocomplete="off" spellcheck="false" aria-label="출력 파일명" placeholder="출력 파일명 (예: day01)" /><span class="vc-ext">.@Model.Info.AudioFormat</span></div>
+                <div class="vc-st" aria-live="polite"></div>
+            </div>
+        </template>
     }
 </div></main>
+@section Scripts { <script src="~/js/voice.js" asp-append-version="true"></script> }

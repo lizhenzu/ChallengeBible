@@ -24,6 +24,17 @@ public sealed class VoiceService(ISystemDb systemDb, TimeProvider time, IDataPro
     public const int MaxText = 2000;
     public static readonly string[] Formats = ["mp3", "wav"];
     public const decimal TempoMin = 0.5m, TempoMax = 2.0m;
+    public const int MaxBatch = 10;
+
+    /// <summary>출력 파일명 검사: 확장자(.mp3 · .wav)를 쓰면 떼고, 금지 글자 · 빈 이름 · 50자 초과는 null.</summary>
+    public static string? SafeFileName(string? name)
+    {
+        var n = (name ?? "").Trim();
+        foreach (var e in Formats) if (n.EndsWith("." + e, StringComparison.OrdinalIgnoreCase)) { n = n[..^(e.Length + 1)].Trim(); break; }
+        if (n.Length is 0 or > 50 || n.StartsWith('.') || n.EndsWith('.')) return null;
+        return n.Any(c => char.IsControl(c) || "\\/:*?\"<>|".Contains(c)) ? null : n;
+    }
+
     public const string Endpoint = "https://api.typecast.ai/v1/text-to-speech";
     private const string Purpose = "Voice.ApiKey.v1";
     private IDataProtector Protector => dp.CreateProtector(Purpose);

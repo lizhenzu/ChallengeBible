@@ -5087,3 +5087,17 @@ main.page.suf > .wrap { gap: 0; padding-block: 4px 26px; min-height: calc(100vh 
 .vc-cur > div { flex: 1 1 140px; min-width: 0; }
 .vc-cur small { display: block; font-size: 11px; color: var(--dim); }
 .vc-cur b { display: block; font-size: 14px; overflow-wrap: anywhere; }
+.vc-row { background: var(--card, #fff); border: 1px solid var(--rule, #E3E6EA); border-radius: 18px; padding: 10px; margin-bottom: 10px; display: grid; gap: 6px; }
+.vc-hd { display: flex; justify-content: space-between; align-items: center; }
+.vc-no { width: 22px; height: 22px; border-radius: 999px; background: var(--soft); display: grid; place-items: center; font-size: 12px; }
+.vc-x { border: 0; background: none; color: var(--dim); font-size: 16px; padding: 4px 8px; cursor: pointer; }
+.vc-t { min-height: 58px; resize: vertical; font-family: inherit; }
+.vc-fn { display: flex; align-items: center; gap: 6px; }
+.vc-fn .in { flex: 1; min-width: 0; }
+.vc-ext { font-size: 13px; font-weight: 700; color: var(--dim); }
+.vc-st { font-size: 12px; color: var(--dim); }
+.vc-st.ok { font-weight: 700; } .vc-st.ok a { text-decoration: underline; }
+.vc-st.er { color: #c0392b; font-weight: 700; }
+.vc-add { width: 100%; padding: 11px; border-radius: 999px; border: 1px dashed currentColor; background: none; font-weight: 700; font-size: 14px; cursor: pointer; }
+.vc-add:disabled { opacity: .4; cursor: default; }
+.vc-zip { display: block; text-align: center; padding: 12px; border-radius: 999px; border: 1px solid currentColor; font-weight: 700; font-size: 14px; }

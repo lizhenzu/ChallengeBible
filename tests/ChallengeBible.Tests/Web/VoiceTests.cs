@@ -110,10 +110,10 @@ public partial class VoiceTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var op = await Login("op@example.com");
         await Post(op, "/platform/voice", "/platform/voice?handler=Save", new() { ["VoiceId"] = "tc_1", ["ApiKey"] = "KEY-ABCD", ["Model2"] = "ssfm-v30", ["Language"] = "kor", ["AudioFormat"] = "mp3", ["AudioTempo"] = "1.0" });
-        var res = await Post(op, "/platform/voice", "/platform/voice?handler=Make", new() { ["Text"] = "안녕" });
+        var res = await Post(op, "/platform/voice", "/platform/voice?handler=MakeOne", new() { ["text"] = "안녕", ["name"] = "day01" });
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.Equal([1, 2, 3], await res.Content.ReadAsByteArrayAsync());
-        Assert.Contains(".mp3", res.Content.Headers.ContentDisposition!.FileName);
+        Assert.Equal("day01.mp3", res.Content.Headers.ContentDisposition!.FileName!.Trim('"'));
         Assert.Equal("KEY-ABCD", _fake.Key);
         Assert.Contains("\"voice_id\":\"tc_1\"", _fake.Body);
         // 대사 말고는 DB 값이 그대로 REST 본문으로 간다(기본: ssfm-v30 · kor · mp3 · 1.0)
@@ -131,8 +131,46 @@ public partial class VoiceTests : IClassFixture<WebApplicationFactory<Program>>
         var op = await Login("op@example.com");
         await Post(op, "/platform/voice", "/platform/voice?handler=Save", new() { ["VoiceId"] = "tc_1", ["ApiKey"] = "KEY-ABCD", ["Model2"] = "ssfm-v30", ["Language"] = "kor", ["AudioFormat"] = "mp3", ["AudioTempo"] = "1.0" });
         _fake.Status = HttpStatusCode.Unauthorized;
-        var html = await (await Post(op, "/platform/voice", "/platform/voice?handler=Make", new() { ["Text"] = "안녕" })).Content.ReadAsStringAsync();
-        Assert.Contains("API 키가 맞지 않아요", html);
+        var res2 = await Post(op, "/platform/voice", "/platform/voice?handler=MakeOne", new() { ["text"] = "안녕", ["name"] = "day01" });
+        var html = await res2.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, res2.StatusCode);
+        Assert.Contains("API 키가 맞지 않아요", System.Text.Json.JsonDocument.Parse(html).RootElement.GetProperty("error").GetString());
         Assert.DoesNotContain("KEY-ABCD", html);
+    }
+
+    [Theory]
+    [InlineData("day01", "day01")]
+    [InlineData(" 오늘의 말씀 1.MP3 ", "오늘의 말씀 1")]
+    [InlineData("a.wav", "a")]
+    [InlineData("", null)]
+    [InlineData("a/b", null)]
+    [InlineData("a:b", null)]
+    [InlineData(".hidden", null)]
+    public void 출력_파일명_검사(string input, string? expected) => Assert.Equal(expected, ChallengeBible.Web.Services.VoiceService.SafeFileName(input));
+
+    [Fact]
+    public void 파일명이_51자면_막는다() => Assert.Null(ChallengeBible.Web.Services.VoiceService.SafeFileName(new string('a', 51)));
+
+    [Fact]
+    public async Task 파일명이_나쁘면_음성을_만들지_않고_이유를_준다()
+    {
+        var op = await Login("op@example.com");
+        await Post(op, "/platform/voice", "/platform/voice?handler=Save", new() { ["VoiceId"] = "tc_1", ["ApiKey"] = "KEY-ABCD", ["Model2"] = "ssfm-v30", ["Language"] = "kor", ["AudioFormat"] = "mp3", ["AudioTempo"] = "1.0" });
+        _fake.Key = null;
+        var res = await Post(op, "/platform/voice", "/platform/voice?handler=MakeOne", new() { ["text"] = "안녕", ["name"] = "a/b" });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, res.StatusCode);
+        Assert.Contains("파일명", System.Text.Json.JsonDocument.Parse(await res.Content.ReadAsStringAsync()).RootElement.GetProperty("error").GetString());
+        Assert.Null(_fake.Key);   // Typecast 를 부르지 않았다
+    }
+
+    [Fact]
+    public async Task 저장_뒤_화면에는_줄_추가와_최대_10개_표시가_있다()
+    {
+        var op = await Login("op@example.com");
+        await Post(op, "/platform/voice", "/platform/voice?handler=Save", new() { ["VoiceId"] = "tc_1", ["ApiKey"] = "KEY-ABCD", ["Model2"] = "ssfm-v30", ["Language"] = "kor", ["AudioFormat"] = "mp3", ["AudioTempo"] = "1.0" });
+        var html = await op.GetStringAsync("/platform/voice");
+        Assert.Contains("data-max=\"10\"", html);
+        Assert.Contains("id=\"vc-add\"", html);
+        Assert.Contains("/js/voice.", html);
     }
 }

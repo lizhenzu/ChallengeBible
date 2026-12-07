@@ -18,7 +18,6 @@ public class VoiceModel(VoiceService voice) : PageModel, ITitled
     [BindProperty] public string? Language { get; set; } = "kor";
     [BindProperty] public string? AudioFormat { get; set; } = "mp3";
     [BindProperty] public string? AudioTempo { get; set; } = "1.0";
-    [BindProperty] public string? Text { get; set; }
     public string? Error { get; private set; }
     [TempData] public string? Ok { get; set; }
 
@@ -34,12 +33,14 @@ public class VoiceModel(VoiceService voice) : PageModel, ITitled
         return Redirect("/platform/voice");
     }
 
-    /// <summary>음성 만들기 → 파일 내려받기.</summary>
-    public async Task<IActionResult> OnPostMakeAsync(CancellationToken ct)
+    /// <summary>한 줄(텍스트 + 출력 파일명)을 음성 파일로. 화면 스크립트가 줄마다 동시에 부른다(한 번에 최대 10줄). 실패하면 JSON { error }.</summary>
+    public async Task<IActionResult> OnPostMakeOneAsync(string? text, string? name, CancellationToken ct)
     {
-        var r = await voice.SynthesizeAsync(User.UserName()!, Text, ct);
-        if (r.Audio is null) { Error = r.Error; Info = await voice.GetAsync(User.UserName()!, ct); return Page(); }
+        var safe = VoiceService.SafeFileName(name);
+        if (safe is null) return new JsonResult(new { error = "파일명이 비었거나 쓸 수 없는 글자가 있어요(최대 50자)." }) { StatusCode = 422 };
+        var r = await voice.SynthesizeAsync(User.UserName()!, text, ct);
+        if (r.Audio is null) return new JsonResult(new { error = r.Error }) { StatusCode = 422 };
         var ext = r.ContentType?.Contains("mpeg") == true ? "mp3" : r.ContentType?.Contains("wav") == true ? "wav" : (await voice.GetAsync(User.UserName()!, ct))?.AudioFormat ?? "mp3";
-        return File(r.Audio, r.ContentType ?? "audio/wav", $"voice-{DateTime.UtcNow:yyyyMMdd-HHmmss}.{ext}");
+        return File(r.Audio, r.ContentType ?? "audio/wav", $"{safe}.{ext}");
     }
 }
