@@ -943,6 +943,7 @@ const sfx = (t, k, v) => window.SFX.push({ t: +t.toFixed(3), k, v: v || 1 });
 const CB = { pk: '#ff4fa3', sub: '#e8eefc', light: 'rgba(255,190,120,.42)' };
 function cineBase(S) {   // 배경 + 따뜻한 빛 웅덩이 + 위아래 검은 띠. 반환: 카메라 층
   S.style.background = 'radial-gradient(ellipse at 50% 38%, #12284d 0%, #071226 60%, #030812 100%)'; S.style.overflow = 'hidden';
+  if (new URLSearchParams(location.search).get('bg') == 'nk') S.style.background = 'radial-gradient(ellipse at 50% 38%, #0a0d12 0%, #05080c 60%, #020406 100%)';   // 거의 검정 시안
   const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '50% 50%' }); S.appendChild(cam);
   ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
   return cam;
@@ -2447,7 +2448,7 @@ BUILDERS.c11y = (tl, T) => {
 BUILDERS.c00_intro = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', CX = 960, CY = 440;
   const VV = new URLSearchParams(location.search).get('v') || 'b';   // a: 남색 배경 · b: 어두운 청록 + 잎 글로우
-  if (VV != 'a') S.style.background = 'radial-gradient(ellipse at 50% 42%, #0b2a2a 0%, #071b1d 62%, #030c0d 100%)';
+  if (VV != 'a' && new URLSearchParams(location.search).get('bg') != 'nk') S.style.background = 'radial-gradient(ellipse at 50% 42%, #0b2a2a 0%, #071b1d 62%, #030c0d 100%)';
   if (new URLSearchParams(location.search).get('bg') == 'k') S.style.background = '#000';   // 검은 배경 시안
   sfx(0, 'swell', .9);
   const clv = cloverEl(cam, CX, CY, 500);
