@@ -1,3 +1,5 @@
+// 영상 제작 표준 배경(4단계, 2026-12-07 사용자 확정): 거의 검정. 모든 장면은 마지막에 이 배경으로 통일된다(옛 장면도). 예외가 필요하면 주소에 &keepbg=1
+const BG_STD = 'radial-gradient(ellipse at 50% 38%, #0a0d12 0%, #05080c 60%, #020406 100%)';
 // 2차 장면(P2 ~ 엔딩): 확정 그림(고해상도)을 바탕으로, 말하는 문장에 맞춰 카메라가 이동 · 확대하고 강조 테두리가 켜진다.
 // 좌표는 모두 1920×1080 그림 기준. 카메라 {id: 문장 ID, off: 문장 시작 후 몇 초, cx/cy: 보여 줄 중심, z: 확대, d: 이동 시간}
 const BUILDERS = {};
@@ -679,7 +681,7 @@ BUILDERS.n26_end = (tl, T) => {
   // 2차 표준 시안(?v=A/B/C): 12번 남색 배경 · 위아래 검은 띠 · 내용 90% 축소. 값이 없으면 1차 그대로
   const V31 = new URLSearchParams(location.search).get('v');
   if (V31) {
-    S.style.background = 'radial-gradient(ellipse at 50% 38%, #0a0d12 0%, #05080c 60%, #020406 100%)';
+    S.style.background = BG_STD;
     bg.style.display = 'none'; grid.style.display = 'none';
     gsap.set(cam, { scale: .9, transformOrigin: '960px 540px' });
     ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
@@ -763,7 +765,7 @@ BUILDERS.n27_endmsg = (tl, T) => {
 // 32번 2차 대표 문구: n27_endmsg 를 2차 표준(남색 배경 · 검은 띠 · 교회 표시)으로 옮긴 판. 첫 문장 w32_01(새 음성), 둘째 문장 e02(기존).
 BUILDERS.c32_msg = (tl, T) => {
   const S = $('#stage'), e1 = LN('w32_01'), e2 = LN('e02'), PK = '#ff4fa3', NS = 'http://www.w3.org/2000/svg';
-  S.style.background = 'radial-gradient(ellipse at 50% 38%, #0a0d12 0%, #05080c 60%, #020406 100%)'; ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 }))); const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1); const bl32 = brandTag(S, '성경말씀', 'L', 50); tl.to(bl32, { opacity: 1, duration: .8 }, .1);
+  S.style.background = BG_STD; ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 }))); const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1); const bl32 = brandTag(S, '성경말씀', 'L', 50); tl.to(bl32, { opacity: 1, duration: .8 }, .1);
   S.appendChild(el('div', '', { position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,.04) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.04) 2px,transparent 2px)', backgroundSize: '96px 96px' }));
   const ICO = { pause: '<rect x="9" y="7" width="7" height="26" rx="2"/><rect x="24" y="7" width="7" height="26" rx="2"/>', mail: '<rect x="5" y="9" width="30" height="22" rx="4"/><path d="M6 12l14 11 14-11"/>', step: '<path d="M8 30h10l3-8h11"/><path d="M26 16l6 6-6 6"/>', people: '<circle cx="14" cy="14" r="5"/><circle cx="27" cy="16" r="4.5"/><path d="M4 33c1-7 5-10 10-10s9 3 10 10"/><path d="M25 24c6-1 10 2 11 9"/>', home: '<path d="M5 19L20 6l15 13"/><path d="M9 17v16h22V17"/><path d="M17 33V24h6v9"/>', book: '<path d="M5 9c5-2 10-2 15 2 5-4 10-4 15-2v22c-5-2-10-2-15 2-5-4-10-4-15-2z"/><path d="M20 11v22"/>' };
   const svgIco = (k, sz) => '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + ICO[k] + '</svg>';
@@ -845,7 +847,7 @@ BUILDERS.n28_cta = (tl, T) => {
 // 33번 2차 행동 안내: n28_cta 를 2차 표준(검은 띠)으로 옮긴 판. 큰 글씨 「지금, 여기서 도전하세요」
 BUILDERS.c33_cta = (tl, T) => {
   const S = $('#stage'), c = LN('w33_01'), PX4 = [285, 735, 1185, 1635], FADE = 'linear-gradient(#000 38%, transparent 56%)';
-  S.style.background = 'radial-gradient(ellipse at 50% 38%, #0a0d12 0%, #05080c 60%, #020406 100%)';
+  S.style.background = BG_STD;
   const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 0', transform: 'translateY(72px) scale(.58)' }); S.appendChild(cam);
   const lay = (k, x, y, w, h, css, par) => { const im = el('img', '', Object.assign({ position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }, css || {})); im.src = 'stills/poster/' + k + (k == 'bg' ? '.jpg' : '.png'); (par || cam).appendChild(im); return im; };
   // 배경은 화면 전체(스케일 밖)에 깔고, 포스터 내용만 0.62배
@@ -903,7 +905,7 @@ BUILDERS.n29_act = (tl, T) => {
 // 34번 2차 행동 유발: n29_act 를 2차 표준(남색 배경 · 검은 띠 · 교회 표시)으로 옮긴 판. 대사는 기존 i01 · i02 그대로.
 BUILDERS.c34_act = (tl, T) => {
   const S = $('#stage'), a = LN('i01'), b = LN('i02'), PK = '#ff4fa3';
-  S.style.background = 'radial-gradient(ellipse at 50% 38%, #0a0d12 0%, #05080c 60%, #020406 100%)'; ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 }))); const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1); const bl34 = brandTag(S, '성경말씀', 'L', 50); tl.to(bl34, { opacity: 1, duration: .8 }, .1); sfx(0, 'swell', .7);
+  S.style.background = BG_STD; ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 }))); const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1); const bl34 = brandTag(S, '성경말씀', 'L', 50); tl.to(bl34, { opacity: 1, duration: .8 }, .1); sfx(0, 'swell', .7);
   S.appendChild(el('div', '', { position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,.04) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.04) 2px,transparent 2px)', backgroundSize: '96px 96px' }));
   const TX = (txt, top, fs, col, extra) => { const d = el('div', '', Object.assign({ position: 'absolute', left: 0, width: '1920px', top: top + 'px', textAlign: 'center', fontSize: fs + 'px', fontWeight: 900, color: col, whiteSpace: 'nowrap', opacity: 0 }, extra || {}), txt); S.appendChild(d); return d; };
   const q1 = TX('오늘, 누구에게', 130, 100, '#fff'), q2 = TX('응원 한마디', 250, 180, PK), q3 = TX('보낼까요?', 490, 100, '#fff');
@@ -942,12 +944,12 @@ window.SFX = [];   // 효과음 [{t, k}] — sfx.py 가 읽어 음성에 섞는�
 const sfx = (t, k, v) => window.SFX.push({ t: +t.toFixed(3), k, v: v || 1 });
 const CB = { pk: '#ff4fa3', sub: '#e8eefc', light: 'rgba(255,190,120,.42)' };
 function cineBase(S) {   // 배경 + 따뜻한 빛 웅덩이 + 위아래 검은 띠. 반환: 카메라 층
-  S.style.background = 'radial-gradient(ellipse at 50% 38%, #0a0d12 0%, #05080c 60%, #020406 100%)'; S.style.overflow = 'hidden';   // 거의 검정(2026-12-07 사용자 확정)
+  S.style.background = BG_STD; S.style.overflow = 'hidden';   // 거의 검정(2026-12-07 사용자 확정)
   const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '50% 50%' }); S.appendChild(cam);
   ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
   return cam;
 }
-const pool = (P, x, y, r) => { const d = el('div', '', { position: 'absolute', left: (x - r) + 'px', top: (y - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', background: 'radial-gradient(circle, ' + CB.light + ' 0%, rgba(0,0,0,0) 70%)', opacity: 0 }); P.appendChild(d); return d; };
+const pool = (P, x, y, r) => { const d = el('div', '', { position: 'absolute', left: (x - r) + 'px', top: (y - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', background: 'radial-gradient(circle, ' + CB.light + ' 0%, rgba(0,0,0,0) 70%)', opacity: 0 }); if (!new URLSearchParams(location.search).has('keepbg')) d.style.display = 'none'; P.appendChild(d); return d; };   // 표준: 따뜻한 빛 웅덩이 없음
 const pkT = t => '<span style="color:' + CB.pk + '">' + t + '</span>';
 const soft = (tl, e, t, d, y) => (gsap.set(e, { opacity: 0 }), tl.fromTo(e, { opacity: 0, y: y == null ? 24 : y }, { opacity: 1, y: 0, duration: d || 1.0, ease: 'power2.out', immediateRender: false }, t));
 
@@ -2086,7 +2088,7 @@ BUILDERS.c30_steps = (tl, T) => {
 // 31번 2차 엔딩(1안): 12번 표준 남색 배경 + 위아래 검은 띠. 첫 문장 동안 폰 네 대가 순차 점등, 둘째 문장에서 제목 「도전!!! 성경말씀 플랫폼」이 한 번 더 커지며 빛난다. 왼쪽 위 표준 로고 · 오른쪽 표시 없음.
 BUILDERS.c31_end = (tl, T) => {
   const S = $('#stage'), cam0 = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 540px' }), m1 = LN('m13_1'), m4 = LN('m13_4');
-  S.style.background = 'radial-gradient(ellipse at 50% 38%, #0a0d12 0%, #05080c 60%, #020406 100%)'; S.appendChild(cam0);
+  S.style.background = BG_STD; S.appendChild(cam0);
   const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); cam0.appendChild(cam); gsap.set(cam0, { scale: .9 });
   ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
   const lay = (k, x, y, w, h, css, par) => { const im = el('img', '', Object.assign({ position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: 0 }, css || {})); im.src = (window.POSTER_DIR || 'stills/poster/') + k + (k == 'bg' ? '.jpg' : '.png'); (par || cam).appendChild(im); return im; };
@@ -2656,6 +2658,81 @@ BUILDERS.c07q = (tl, T) => {
   const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
 };
 
+
+// 「비밀」 단어를 뺀 c06w (4단계): 첫 문장은 「하나의 ○○.」만
+BUILDERS.c06w = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w06_01n'), b = LN('w06_02');
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  // 첫 문장: 비밀 1 열림 + 제목
+  const H = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '450px', textAlign: 'center', font: '900 150px ' + F, color: '#fff', textShadow: '0 0 36px rgba(255,255,255,.35)', opacity: 0 }, '하나의 <span style="color:#ff4fa3">말씀</span>'); cam.appendChild(H);
+  soft(tl, H, a.s + .15, .8, 18); sfx(a.s + .2, 'stamp', .8);
+  // 둘째 문장
+  tl.to([H], { opacity: 0, duration: .5 }, b.s - .2);
+  const book = el('div', '', { position: 'absolute', left: '810px', top: '370px', width: '300px', height: '220px', borderRadius: '18px', background: 'linear-gradient(135deg,#e6b94a,#c4932a)', border: '5px solid #fff2c4', boxSizing: 'border-box', textAlign: 'center', boxShadow: '0 0 0 rgba(255,210,90,0)', opacity: 0 }, '<div style="font:800 76px ' + F + ';color:#3a2a08;margin-top:62px">말씀</div>'); cam.appendChild(book);
+  tl.fromTo(book, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.6)', immediateRender: false }, b.s + .1);
+  const side = (txt, x, c) => el('div', '', { position: 'absolute', left: (x - 190) + 'px', top: '400px', width: '380px', height: '160px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '80px', font: '800 72px ' + F, color: '#fff', background: c, border: '4px solid rgba(255,255,255,.55)', boxSizing: 'border-box', opacity: 0 }, txt);
+  const ch = side('교회', 380, 'rgba(111,224,184,.22)'), hm = side('가정', 1540, 'rgba(255,162,120,.22)'); cam.appendChild(ch); cam.appendChild(hm);
+  soft(tl, ch, b.s + .3, .6, 12); soft(tl, hm, b.s + .9, .6, 12);
+  // 같은 말씀을 바라볼 때: 책이 빛나고 양쪽 선이 이어진다
+  const ln = (x1, x2) => { const l = el('div', '', { position: 'absolute', left: x1 + 'px', top: '478px', width: (x2 - x1) + 'px', height: '6px', borderRadius: '3px', background: 'linear-gradient(90deg,#ffd25a,#ff4fa3)', transformOrigin: x1 < 900 ? 'left center' : 'right center', opacity: 0 }); cam.appendChild(l); return l; };
+  const l1 = ln(570, 810), l2 = ln(1110, 1350);
+  tl.fromTo([l1, l2], { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .5, immediateRender: false }, b.s + 2.45);
+  tl.to(book, { boxShadow: '0 0 80px rgba(255,210,90,.8)', duration: .5 }, b.s + 2.45);
+  const T1 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '780px', textAlign: 'center', font: '800 88px ' + F, color: '#fff', opacity: 0 }, '신앙은 더욱 <span style="color:#ff4fa3">단단</span>해집니다'); cam.appendChild(T1); soft(tl, T1, b.s + 3.05, .8, 14); sfx(b.s + 3.1, 'swell', .7);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
+// 「비밀」 단어를 뺀 c07w (4단계): 첫 문장은 「하나의 ○○.」만
+BUILDERS.c07w = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w07_01n'), b = LN('w07_02');
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const circ = (img, cx, cy, r, bd) => el('div', '', { position: 'absolute', left: (cx - r) + 'px', top: (cy - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', overflow: 'hidden', border: (bd || 6) + 'px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 18px 40px rgba(0,0,0,.45)', opacity: 0 }, '<img src="assets/' + img + '.png" style="width:100%;height:100%;display:block">');
+  const H = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '450px', textAlign: 'center', font: '900 150px ' + F, color: '#fff', textShadow: '0 0 36px rgba(255,255,255,.35)', opacity: 0 }, '하나의 <span style="color:#ff4fa3">팀</span>'); cam.appendChild(H);
+  soft(tl, H, a.s + .15, .8, 18); sfx(a.s + .2, 'stamp', .8);
+  tl.to([H], { opacity: 0, duration: .5 }, b.s - .2);
+  const me = circ('나', 960, 400, 130, 8); cam.appendChild(me);
+  tl.fromTo(me, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.7)', immediateRender: false }, b.s + 2.45);
+  const lab = (t, x, y) => el('div', '', { position: 'absolute', left: (x - 120) + 'px', width: '240px', top: y + 'px', textAlign: 'center', font: '800 44px ' + F, color: '#ffe27a', opacity: 0 }, t);
+  const hp = [['엄마', '가족', 480, 420, .16], ['친구', '친구', 1440, 420, .5], ['청년', '교사', 960, 690, 1.3]], items = [];
+  hp.forEach(([img, t, x, y, d]) => { const f = circ(img, x, y, 100, 5), l = lab(t, x, y + 108); cam.appendChild(f); cam.appendChild(l); items.push(f, l);
+    tl.fromTo(f, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.8)', immediateRender: false }, b.s + d); soft(tl, l, b.s + d + .15, .5, 8); });
+  // 곁에서: 나와 이어지는 선
+  const ln = (x1, y1, x2, y2) => { const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), l = el('div', '', { position: 'absolute', left: x1 + 'px', top: y1 + 'px', width: len + 'px', height: '6px', borderRadius: '3px', background: 'linear-gradient(90deg,#ffd25a,#ff4fa3)', transformOrigin: '0 50%', transform: 'rotate(' + Math.atan2(dy, dx) + 'rad)', opacity: 0 }); cam.appendChild(l); return l; };
+  const ls = [ln(590, 417, 825, 417), ln(1350, 417, 1095, 417)];
+  const vl = el('div', '', { position: 'absolute', left: '957px', top: '545px', width: '6px', height: '45px', borderRadius: '3px', background: 'linear-gradient(180deg,#ffd25a,#ff4fa3)', transformOrigin: '50% 0', opacity: 0 }); cam.appendChild(vl);
+  tl.fromTo([ls[0], ls[1]], { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .5, immediateRender: false }, b.s + 2.65);
+  tl.fromTo(vl, { opacity: 1, scaleY: 0 }, { scaleY: 1, duration: .4, immediateRender: false }, b.s + 2.85);
+  const T1 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '880px', textAlign: 'center', font: '800 80px ' + F, color: '#fff', opacity: 0 }, '서로의 곁에서 <span style="color:#ff4fa3">힘</span>이 되어 줍니다'); cam.appendChild(T1); soft(tl, T1, b.s + 3.15, .8, 14); sfx(b.s + 3.2, 'swell', .7);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
+// 「비밀」 단어를 뺀 c08w (4단계): 첫 문장은 「하나의 ○○.」만
+BUILDERS.c08w = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w08_01n'), b = LN('w08_02');
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const circ = (img, cx, cy, r, bd) => el('div', '', { position: 'absolute', left: (cx - r) + 'px', top: (cy - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', overflow: 'hidden', border: (bd || 6) + 'px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 14px 30px rgba(0,0,0,.45)', opacity: 0 }, '<img src="assets/' + img + '.png" style="width:100%;height:100%;display:block">');
+  const H = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '450px', textAlign: 'center', font: '900 150px ' + F, color: '#fff', textShadow: '0 0 36px rgba(255,255,255,.35)', opacity: 0 }, '하나의 <span style="color:#ff4fa3">도전</span>'); cam.appendChild(H);
+  soft(tl, H, a.s + .15, .8, 18); sfx(a.s + .2, 'stamp', .8);
+  tl.to([H], { opacity: 0, duration: .5 }, b.s - .2);
+  // 둘째 문장: 오늘 하루 → 계단 → 말씀
+  const day = el('div', '', { position: 'absolute', left: '120px', top: '190px', padding: '10px 36px', borderRadius: '40px', background: 'rgba(255,210,90,.16)', border: '4px solid #ffd25a', font: '800 64px ' + F, color: '#ffd25a', opacity: 0 }, '오늘 하루'); cam.appendChild(day);
+  tl.fromTo(day, { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: .5, immediateRender: false }, b.s + .15);
+  const N = 5, X0 = 430, DX = 230, BY = 790, SH = 60, steps = [];
+  for (let i = 0; i < N; i++) { const st = el('div', '', { position: 'absolute', left: (X0 + i * DX - 100) + 'px', top: (BY - (i + 1) * SH) + 'px', width: '200px', height: ((i + 1) * SH) + 'px', borderRadius: '14px 14px 0 0', background: 'linear-gradient(180deg,rgba(255,210,90,.55),rgba(255,210,90,.14))', border: '3px solid #ffd25a', borderBottom: '0', boxSizing: 'border-box', opacity: 0 }); cam.appendChild(st); steps.push(st);
+    tl.fromTo(st, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .4, immediateRender: false }, b.s + 1.0 + i * .12); }
+  const book = el('div', '', { position: 'absolute', left: (X0 + 4 * DX + 130) + 'px', top: (BY - 5 * SH - 120) + 'px', width: '180px', height: '130px', borderRadius: '14px', background: 'linear-gradient(135deg,#e6b94a,#c4932a)', border: '4px solid #fff2c4', boxSizing: 'border-box', textAlign: 'center', boxShadow: '0 0 60px rgba(255,210,90,.7)', opacity: 0 }, '<div style="font:800 52px ' + F + ';color:#3a2a08;margin-top:34px">말씀</div>'); cam.appendChild(book);
+  tl.fromTo(book, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.7)', immediateRender: false }, b.s + 1.1);
+  const px = i => X0 + i * DX, py = i => BY - (i + 1) * SH - 70, who = [['나', 0], ['친구', 1], ['엄마', 2]], fs = [];
+  who.forEach(([img, off], k) => { const f = circ(img, 0, 0, 62, 5); f.style.left = (px(0) - 62 - off * 90) + 'px'; f.style.top = (py(0) - 62) + 'px'; cam.appendChild(f); fs.push(f);
+    tl.fromTo(f, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(1.8)', immediateRender: false }, b.s + .9 + k * .12);
+    for (let i = 1; i < N; i++) tl.to(f, { x: px(i) - px(0), y: py(i) - py(0), duration: .38, ease: 'power2.out' }, b.s + 1.25 + (i - 1) * .5 + k * .09); });
+  const T1 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '880px', textAlign: 'center', font: '800 74px ' + F, color: '#fff', opacity: 0 }, '<span style="color:#ff4fa3">한 걸음씩</span> 함께 나아갑니다'); cam.appendChild(T1); soft(tl, T1, b.s + 1.6, .8, 14); sfx(b.s + 1.6, 'swell', .7);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
 function c35(tl, T, V) {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif';
   const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1);
@@ -2700,4 +2777,4 @@ BUILDERS.c35f = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 2 }, T.total - 2);
 };
 
-function build(tl, T) { BUILDERS[window.SCENE](tl, T); }
+function build(tl, T) { BUILDERS[window.SCENE](tl, T); if (!new URLSearchParams(location.search).has('keepbg')) $('#stage').style.background = BG_STD; }
