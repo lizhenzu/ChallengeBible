@@ -2241,6 +2241,23 @@ BUILDERS.c05_empathy = (tl, T) => {
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
+// 05_공감에서 「작심삼일」 앞부분을 잘라 낸 06_공감(4단계): 「괜찮아요. 우리 모두 그랬어요.」만
+BUILDERS.c05e = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', b = LN('w05_02');
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const circ = (img, cx, cy, r, bd) => el('div', '', { position: 'absolute', left: (cx - r) + 'px', top: (cy - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', overflow: 'hidden', border: (bd || 6) + 'px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 18px 40px rgba(0,0,0,.45)', opacity: 0 }, '<img src="assets/' + img + '.png" style="width:100%;height:100%;display:block">');
+  // 둘째 문장
+  const me = circ('나', 960, 470, 150); cam.appendChild(me);
+  tl.fromTo(me, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.6)', immediateRender: false }, b.s + .1);
+  const T1 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '700px', textAlign: 'center', font: '800 84px ' + F, color: '#fff', opacity: 0 }, '괜찮아요.'); cam.appendChild(T1); soft(tl, T1, b.s + .2, .6, 12);
+  const ring = [['엄마', 560, 470], ['아빠', 1360, 470], ['친구', 360, 560], ['할머니', 1560, 560], ['유년부', 700, 600], ['청년', 1220, 600]], fs = [];
+  ring.forEach(([n, x, y], i) => { const f = circ(n, x, y, 90, 5); cam.appendChild(f); fs.push(f); tl.fromTo(f, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(1.8)', immediateRender: false }, b.s + 1.4 + i * .15); });
+  const T2 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '850px', textAlign: 'center', font: '800 72px ' + F, color: '#fff', opacity: 0 }, '우리 <span style="color:#ff4fa3">모두</span> 그랬어요'); cam.appendChild(T2); soft(tl, T2, b.s + 1.5, .6, 12);
+  sfx(b.s + .1, 'ding', .45); ring.forEach((r, i) => sfx(b.s + 1.4 + i * .15, 'ding', .3));
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+};
+
 
 BUILDERS.c06_word = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w06_01'), b = LN('w06_02');
