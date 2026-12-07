@@ -2471,6 +2471,23 @@ BUILDERS.c00_intro = (tl, T) => {
   tl.to(cam, { opacity: 0, duration: .4 }, T.total - .4);
 };
 
+
+// 02 화두(새 스토리 시안, 2026-12-07): 「성경을, 왜 읽어야 할까요?」 — 거의 검정 배경에 큰 질문 하나, 이어서 책이 떠오름
+BUILDERS.c02q = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', q = LN('q01');
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const Q = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '300px', textAlign: 'center', font: '800 124px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, '성경을, ' + pkT('왜') + ' 읽어야 할까요?'); cam.appendChild(Q);
+  soft(tl, Q, q.s, 1.0, 16);
+  const bk = el('div', '', { position: 'absolute', left: '760px', top: '560px', width: '400px', height: '300px', opacity: 0 }, '<svg viewBox="0 0 400 300" width="400" height="300">'
+    + '<path d="M200 70C150 40 70 40 18 62L18 238C70 218 150 218 200 248Z" fill="#f6f0e2"/><path d="M200 70C250 40 330 40 382 62L382 238C330 218 250 218 200 248Z" fill="#fffaf0"/>'
+    + '<path d="M6 70L18 62L18 238L6 246Z" fill="#c9bfa8"/><path d="M394 70L382 62L382 238L394 246Z" fill="#c9bfa8"/><path d="M200 70L200 248" stroke="#d8cdb3" stroke-width="4"/>'
+    + '<g stroke="#d9cfba" stroke-width="5" stroke-linecap="round"><path d="M48 100C84 92 126 96 168 112"/><path d="M48 132C84 124 126 128 168 144"/><path d="M48 164C84 156 126 160 168 176"/><path d="M232 112C274 96 316 92 352 100"/><path d="M232 144C274 128 316 124 352 132"/><path d="M232 176C274 160 316 156 352 164"/></g>'
+    + '<path d="M214 70L214 150L228 136L242 150L242 58Z" fill="#ff4fa3"/></svg>'); cam.appendChild(bk);
+  tl.fromTo(bk, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1.4, ease: 'power2.out', immediateRender: false }, q.e + .9);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
+};
+
 function c35(tl, T, V) {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif';
   const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1);
