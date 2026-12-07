@@ -2446,18 +2446,20 @@ BUILDERS.c11y = (tl, T) => {
 
 BUILDERS.c00_intro = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', CX = 960, CY = 440;
+  S.style.background = 'radial-gradient(ellipse at 50% 42%, #0b2a2a 0%, #071b1d 62%, #030c0d 100%)';   // 어두운 청록(가)
   sfx(0, 'swell', .9);
   const clv = cloverEl(cam, CX, CY, 500);
-  bloomClover(tl, clv, .3, .3);
-  tl.fromTo(cam, { rotation: -5, transformOrigin: CX + 'px ' + CY + 'px' }, { rotation: 0, duration: 1.4, ease: 'power2.out', immediateRender: false }, .3);
+  bloomClover(tl, clv, .4, .5, .9);
+  tl.fromTo(cam, { rotation: -5, transformOrigin: CX + 'px ' + CY + 'px' }, { rotation: 0, duration: 2.0, ease: 'power2.out', immediateRender: false }, .4);
   const sp = stars(cam, [[560, 190, 1.6], [1380, 170, 1.9], [440, 520, 1.3], [1500, 560, 1.6], [820, 100, 1.1], [1130, 720, 1.2]]);
   sp.forEach(e => { e.style.opacity = 0; });
-  sp.forEach((e, i) => { tl.fromTo(e, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1.2, duration: .35, yoyo: true, repeat: 1, immediateRender: false }, 1.5 + i * .13); });
-  sfx(1.5, 'bell', .6);
-  const name = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '740px', textAlign: 'center', font: '900 104px ' + F, letterSpacing: '6px', color: '#fff', opacity: 0, textShadow: '0 0 30px rgba(111,224,184,.5)' }, '잠실새내교회');
-  const bar = el('div', '', { position: 'absolute', left: '780px', top: '875px', width: '360px', height: '8px', borderRadius: '4px', background: '#6fe0b8', transformOrigin: 'center', opacity: 0 }); cam.appendChild(name); cam.appendChild(bar);
-  tl.fromTo(name, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: .8, ease: 'power3.out', immediateRender: false }, 2.3); sfx(2.3, 'whoosh', .7);
-  tl.fromTo(bar, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: .6, ease: 'power2.out', immediateRender: false }, 2.8); sfx(2.85, 'stamp', .5);
+  sp.forEach((e, i) => { tl.fromTo(e, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1.2, duration: .35, yoyo: true, repeat: 1, immediateRender: false }, 2.8 + i * .13); });
+  sfx(2.8, 'bell', .6);
+  const name = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '740px', textAlign: 'center', font: '900 104px ' + F, letterSpacing: '6px', color: '#fff', opacity: 0, textShadow: '0 0 30px rgba(111,224,184,.5)' }, '<span id="c00nm">잠실새내교회</span>');
+  const bar = el('div', '', { position: 'absolute', left: '0px', top: '875px', width: '640px', height: '8px', borderRadius: '4px', background: CB.pk, transformOrigin: 'center', opacity: 0 }); cam.appendChild(name); cam.appendChild(bar);
+  { const r = document.getElementById('c00nm').getBoundingClientRect(); bar.style.left = (r.left + 3) + 'px'; bar.style.width = (r.width - 6) + 'px'; }
+  tl.fromTo(name, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: .8, ease: 'power3.out', immediateRender: false }, 3.6); sfx(3.6, 'whoosh', .7);
+  tl.fromTo(bar, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: .6, ease: 'power2.out', immediateRender: false }, 4.1); sfx(4.15, 'stamp', .5);
   tl.to(cam, { opacity: 0, duration: .6 }, T.total - .6);
 };
 
