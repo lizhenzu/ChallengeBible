@@ -2122,7 +2122,7 @@ BUILDERS.c31_end = (tl, T) => {
 
 // 01번 2차 첫인사: 「나」 얼굴이 왼쪽에서 인사하고 오른쪽에 큰 글씨. 둘째 문장에서 세대 얼굴이 한 줄로 늘어서고, 마지막 문장에서 「천천히 보여 드릴게요」.
 BUILDERS.c01_greet = (tl, T) => {
-  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('g01'), b = LN('w01_02'), c = LN('g06');
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('g01'), b = LN('w01_02'), c = LN('g06q');
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   sfx(0, 'swell', .7);
   const R = 220, me = el('div', '', { position: 'absolute', left: (500 - R) + 'px', top: (540 - R) + 'px', width: 2 * R + 'px', height: 2 * R + 'px', borderRadius: '50%', overflow: 'hidden', border: '8px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 22px 50px rgba(0,0,0,.45)', opacity: 0 }, '<img src="assets/나.png" style="width:100%;height:100%;display:block">'); cam.appendChild(me);
@@ -2144,7 +2144,7 @@ BUILDERS.c01_greet = (tl, T) => {
     const t = b.s + .3 + i * ((b.e - b.s) * .8 / NM.length); tl.fromTo(f, { opacity: 0, scale: .6, y: 16 }, { opacity: 1, scale: 1, y: 0, duration: .45, ease: 'back.out(1.8)', immediateRender: false }, t); });
   // 셋째 문장
   tl.to([U1, U2, ...faces], { opacity: 0, y: -20, duration: .5 }, c.s - .2);
-  const V1 = el('div', '', { position: 'absolute', left: '850px', top: '360px', font: '700 78px ' + F, color: '#cfe3f5', whiteSpace: 'nowrap', opacity: 0 }, '먼저 어떤 모습인지'), V2 = el('div', '', { position: 'absolute', left: '846px', top: '470px', font: '800 112px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, '천천히 ' + pkT('보여 드릴게요')); cam.appendChild(V1); cam.appendChild(V2);
+  const V1 = el('div', '', { position: 'absolute', left: '850px', top: '360px', font: '700 70px ' + F, color: '#cfe3f5', whiteSpace: 'nowrap', opacity: 0 }, '먼저, 왜 성경을 읽어야 하는지'), V2 = el('div', '', { position: 'absolute', left: '846px', top: '470px', font: '800 116px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, pkT('이야기해 볼게요')); cam.appendChild(V1); cam.appendChild(V2);
   soft(tl, V1, c.s + .1, .7, 12); soft(tl, V2, c.s + 1.0, .9, 14); sfx(c.e, 'bell', .7);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: 1.0 }, T.total - 1.0);   // 검정으로 사라짐
@@ -2474,7 +2474,7 @@ BUILDERS.c00_intro = (tl, T) => {
 
 // 02 화두(새 스토리 시안, 2026-12-07): 「성경을, 왜 읽어야 할까요?」 — 거의 검정 배경에 큰 질문 하나, 이어서 책이 떠오름
 BUILDERS.c02q = (tl, T) => {
-  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', q = LN('q01');
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', q = LN('w02q_01');
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const Q = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '300px', textAlign: 'center', font: '800 124px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, '성경을, ' + pkT('왜') + ' 읽어야 할까요?'); cam.appendChild(Q);
   soft(tl, Q, q.s, 1.0, 16);
@@ -2500,7 +2500,7 @@ BUILDERS.c02q = (tl, T) => {
 
 // 03 만남(새 스토리 시안): 성경은 하나님이 보내신 편지 → 읽는 순간 대화가 시작됨
 BUILDERS.c03q = (tl, T) => {
-  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('q03a'), b = LN('q03b');
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w03q_01'), b = LN('w03q_02');
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const mk = (txt, top) => { const e = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: top + 'px', textAlign: 'center', font: '800 100px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, txt); cam.appendChild(e); return e; };
   const A1 = mk(pkT('편지') + '입니다', 230), A2 = mk('성경은, 하나님이 우리에게 보내신', 120);
@@ -2534,7 +2534,7 @@ BUILDERS.c03q = (tl, T) => {
 
 // 04 길(새 스토리 시안): 말씀은 오늘 하루를 걸어갈 길을 밝혀 줌 — 등불이 하나씩 켜지고 「나」가 한 걸음씩 걸어감, 시 119:105
 BUILDERS.c04q = (tl, T) => {
-  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('q04a'), b = LN('q04b');
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w04q_01'), b = LN('w04q_02');
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const mk = (txt, top, css) => { const e = el('div', '', Object.assign({ position: 'absolute', left: 0, width: '1920px', top: top + 'px', textAlign: 'center', whiteSpace: 'nowrap', opacity: 0 }, css), txt); cam.appendChild(e); return e; };
   const A1 = mk('말씀은, 오늘 하루를 걸어갈', 150, { font: '700 70px ' + F, color: '#cfe3f5' }), A2 = mk(pkT('길') + '을 밝혀 줍니다', 235, { font: '800 128px ' + F, color: '#fff' });
@@ -2563,7 +2563,7 @@ BUILDERS.c04q = (tl, T) => {
 
 // 05 현실(새 스토리 시안): 마음처럼 쉽지 않죠 — 일요일엔 들었는데 월요일엔 흐려지고, 작심삼일
 BUILDERS.c05q = (tl, T) => {
-  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('q05a'), b = LN('q05b'), c = LN('q05c'), CX = 1345;
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w05q_01'), b = LN('w03_01'), c = LN('w05_01'), CX = 1345;
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const R = 200, me = el('div', '', { position: 'absolute', left: (480 - R) + 'px', top: (540 - R) + 'px', width: 2 * R + 'px', height: 2 * R + 'px', borderRadius: '50%', overflow: 'hidden', border: '8px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 22px 50px rgba(0,0,0,.45)', opacity: 0 }, '<img src="assets/나_졸음.png" style="width:100%;height:100%;display:block">'); cam.appendChild(me);
   tl.fromTo(me, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .8, ease: 'back.out(1.7)', immediateRender: false }, a.s - .5);
@@ -2594,7 +2594,7 @@ BUILDERS.c05q = (tl, T) => {
 
 // 06 함께(새 스토리 시안): 괜찮아요, 우리 모두 그랬어요 → 혼자서는 잊혀도 함께라면 이어집니다 → 그래서 세 가지를 준비했습니다
 BUILDERS.c06q = (tl, T) => {
-  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('q06a'), b = LN('q06b'), c = LN('q06c');
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w05_02'), b = LN('w03_02'), c = LN('w06q_03');
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const mk = (txt, top, css) => { const e = el('div', '', Object.assign({ position: 'absolute', left: 0, width: '1920px', top: top + 'px', textAlign: 'center', whiteSpace: 'nowrap', opacity: 0 }, css), txt); cam.appendChild(e); return e; };
   const A1 = mk('괜찮아요.', 150, { font: '800 120px ' + F, color: '#fff' }), A2 = mk('우리 모두 그랬어요.', 300, { font: '700 76px ' + F, color: '#cfe3f5' });
@@ -2621,7 +2621,7 @@ BUILDERS.c06q = (tl, T) => {
 
 // 07 셋(새 스토리 시안): 하나의 말씀 · 하나의 팀 · 하나의 도전 — 06~08을 한 장면으로 합침
 BUILDERS.c07q = (tl, T) => {
-  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', L = [LN('q07a'), LN('q07b'), LN('q07c')];
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', L = [LN('w07q_01'), LN('w07q_02'), LN('w07q_03')];
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const XC = [350, 960, 1570], COL = ['#22c55e', '#3b82f6', '#f97316'], TT = ['하나의 말씀', '하나의 팀', '하나의 도전'], SUB = ['교회와 가정이<br>같은 말씀을 바라봅니다', '가족 · 친구 · 교사가<br>서로의 곁에 섭니다', '오늘 하루,<br>한 걸음씩 함께 나아갑니다'];
   const ICON = [
