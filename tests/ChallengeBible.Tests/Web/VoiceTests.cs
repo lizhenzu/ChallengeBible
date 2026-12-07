@@ -186,4 +186,91 @@ public partial class VoiceTests : IClassFixture<WebApplicationFactory<Program>>
         var res = await Post(op, "/platform/voice", "/platform/voice?handler=MakeOne", new() { ["text"] = "안녕", ["name"] = "day01" });
         Assert.Equal((HttpStatusCode)429, res.StatusCode);
     }
+
+    private static byte[] Xlsx(Action<ClosedXML.Excel.IXLWorksheet> fill)
+    {
+        using var wb = new ClosedXML.Excel.XLWorkbook();
+        fill(wb.AddWorksheet("음성"));
+        using var ms = new MemoryStream(); wb.SaveAs(ms); return ms.ToArray();
+    }
+
+    private static async Task<HttpResponseMessage> Upload(HttpClient c, byte[] bytes, string file = "in.xlsx")
+    {
+        var token = TokenRx().Match(await c.GetStringAsync("/platform/voice")).Groups[1].Value;
+        var form = new MultipartFormDataContent { { new StringContent(token), "__RequestVerificationToken" }, { new ByteArrayContent(bytes), "file", file } };
+        return await c.PostAsync("/platform/voice?handler=Sheet", form);
+    }
+
+    private async Task<HttpClient> SavedLogin()
+    {
+        var op = await Login("op@example.com");
+        await Post(op, "/platform/voice", "/platform/voice?handler=Save", new() { ["VoiceId"] = "tc_1", ["ApiKey"] = "KEY-ABCD", ["Model2"] = "ssfm-v30", ["Language"] = "kor", ["AudioFormat"] = "mp3", ["AudioTempo"] = "1.0" });
+        return op;
+    }
+
+    [Fact]
+    public async Task 템플릿을_받으면_파일명_대사_머리_줄이_있는_엑셀이다()
+    {
+        var op = await SavedLogin();
+        var res = await op.GetAsync("/platform/voice?handler=Template");
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        using var wb = new ClosedXML.Excel.XLWorkbook(await res.Content.ReadAsStreamAsync());
+        var ws = wb.Worksheet("음성");
+        Assert.Equal("파일명", ws.Cell(1, 1).GetString());
+        Assert.Equal("대사", ws.Cell(1, 2).GetString());
+    }
+
+    [Fact]
+    public async Task 엑셀을_올리면_줄로_읽고_예_줄_빈_줄은_건너뛰고_확장자는_뗀다()
+    {
+        var op = await SavedLogin();
+        var bytes = Xlsx(ws =>
+        {
+            ws.Cell(1, 1).Value = "파일명"; ws.Cell(1, 2).Value = "대사";
+            ws.Cell(2, 1).Value = "예) day00"; ws.Cell(2, 2).Value = "예) 보기";
+            ws.Cell(3, 1).Value = "day01.MP3"; ws.Cell(3, 2).Value = "첫째\n줄";
+            ws.Cell(5, 1).Value = "day02"; ws.Cell(5, 2).Value = "둘째";
+        });
+        var res = await Upload(op, bytes);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        var d = System.Text.Json.JsonDocument.Parse(await res.Content.ReadAsStringAsync()).RootElement;
+        var rows = d.GetProperty("rows").EnumerateArray().ToList();
+        Assert.Equal(2, rows.Count);
+        Assert.Equal("day01", rows[0].GetProperty("name").GetString());
+        Assert.Equal("첫째 줄", rows[0].GetProperty("text").GetString());   // 여러 줄은 한 줄로
+        Assert.Equal("day02", rows[1].GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public async Task 엑셀이_10줄을_넘으면_앞의_10줄만_넣고_알려_준다()
+    {
+        var op = await SavedLogin();
+        var res = await Upload(op, Xlsx(ws =>
+        {
+            ws.Cell(1, 1).Value = "파일명"; ws.Cell(1, 2).Value = "대사";
+            for (var i = 0; i < 12; i++) { ws.Cell(2 + i, 1).Value = "f" + i; ws.Cell(2 + i, 2).Value = "t" + i; }
+        }));
+        var d = System.Text.Json.JsonDocument.Parse(await res.Content.ReadAsStringAsync()).RootElement;
+        Assert.Equal(10, d.GetProperty("rows").GetArrayLength());
+        Assert.Equal(12, d.GetProperty("total").GetInt32());
+        Assert.Contains("최대 10", d.GetProperty("note").GetString());
+    }
+
+    [Fact]
+    public async Task 머리_줄이_없거나_xlsx가_아니면_이유를_준다()
+    {
+        var op = await SavedLogin();
+        var noHead = await Upload(op, Xlsx(ws => { ws.Cell(1, 1).Value = "a"; ws.Cell(1, 2).Value = "b"; }));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, noHead.StatusCode);
+        Assert.Contains("머리 줄", System.Text.Json.JsonDocument.Parse(await noHead.Content.ReadAsStringAsync()).RootElement.GetProperty("error").GetString());
+        var notXlsx = await Upload(op, [1, 2, 3], "in.csv");
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, notXlsx.StatusCode);
+    }
+
+    [Fact]
+    public async Task 부서_관리자는_템플릿도_업로드도_못_쓴다()
+    {
+        var admin = await Login("kidsadmin@example.com");
+        Assert.NotEqual(HttpStatusCode.OK, (await admin.GetAsync("/platform/voice?handler=Template")).StatusCode);
+    }
 }

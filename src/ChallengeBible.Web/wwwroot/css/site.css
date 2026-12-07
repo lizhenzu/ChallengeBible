@@ -5133,3 +5133,6 @@ main.page.suf > .wrap { gap: 0; padding-block: 4px 26px; min-height: calc(100vh 
 }
 .vc-row .in { min-height: 44px; }
 .vc-zip, .vc-add, #vc-run { min-height: 46px; box-sizing: border-box; }
+.vc-xl { display: flex; gap: 8px; flex-wrap: wrap; }
+.vc-xl .btn { flex: 1 1 140px; text-align: center; text-decoration: none; min-height: 44px; }
+#vc-xl-msg.er { color: #c0392b; font-weight: 700; }

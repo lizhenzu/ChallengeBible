@@ -69,6 +69,26 @@
     lastJobs = all; total = all.length;
     if (again.length) start(again, false);
   });
+  /* 엑셀 올리기: 파일명 · 대사 엑셀을 읽어 칸을 늘리고 자동으로 채운다(서버는 읽기만 하고 저장하지 않는다) */
+  var upBtn = document.getElementById('vc-up'), fileEl = document.getElementById('vc-file'), xlMsg = document.getElementById('vc-xl-msg');
+  function xlNote(m, bad) { xlMsg.textContent = m || ''; xlMsg.hidden = !m; xlMsg.classList.toggle('er', !!bad); }
+  upBtn.addEventListener('click', function () { if (!running) fileEl.click(); });
+  fileEl.addEventListener('change', function () {
+    var f = fileEl.files[0]; if (!f || running) return; showErr(''); xlNote('');
+    if (filled().length && !confirm('지금 입력한 내용은 지워지고 엑셀 내용으로 바뀌어요. 계속할까요?')) { fileEl.value = ''; return; }
+    var fd = new FormData(); fd.append('file', f); fd.append('__RequestVerificationToken', form.querySelector('input[name="__RequestVerificationToken"]').value);
+    upBtn.disabled = true; upBtn.textContent = '읽는 중…';
+    fetch(form.dataset.sheet, { method: 'POST', body: fd, credentials: 'same-origin' })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (d) { if (!res.ok) throw new Error(d.error || '엑셀을 읽지 못했어요(오류 ' + res.status + ').'); return d; }); })
+      .then(function (d) {
+        rowsEl.textContent = ''; okMap.clear(); failed.clear(); lastJobs = []; total = 0; progEl.hidden = true; zipEl.hidden = true;
+        d.rows.forEach(function (r) { addRow(); var row = rowsEl.lastElementChild; row.querySelector('.vc-n').value = r.name; row.querySelector('.vc-t').value = r.text; });
+        refresh(); xlNote('✓ ' + d.rows.length + '줄을 채웠어요. 확인하고 「모두 만들기」를 눌러 주세요.' + (d.note ? ' ' + d.note : ''));
+      })
+      .catch(function (err) { xlNote('✕ ' + err.message, true); })
+      .then(function () { upBtn.disabled = false; upBtn.textContent = '엑셀 올리기'; fileEl.value = ''; });
+  });
+
   /* 한 줄 입력: 엔터는 텍스트 → 파일명 → 다음 줄(마지막이면 줄 추가)로 옮긴다. 보내지는 않는다 */
   rowsEl.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter' || e.isComposing) return;

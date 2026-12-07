@@ -33,6 +33,23 @@ public class VoiceModel(VoiceService voice) : PageModel, ITitled
         return Redirect("/platform/voice");
     }
 
+    /// <summary>엑셀 입력 템플릿(파일명 · 대사) 내려받기.</summary>
+    public IActionResult OnGetTemplate() =>
+        File(VoiceSheet.Template(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "음성-입력-템플릿.xlsx");
+
+    /// <summary>올린 엑셀을 줄 목록(JSON)으로 읽어 돌려준다. 화면 스크립트가 칸을 늘려 자동으로 채운다. 저장하지 않는다.</summary>
+    public async Task<IActionResult> OnPostSheetAsync(IFormFile? file, CancellationToken ct)
+    {
+        if (file is null || file.Length == 0) return new JsonResult(new { error = "올릴 엑셀 파일을 골라 주세요." }) { StatusCode = 422 };
+        if (file.Length > VoiceSheet.MaxBytes) return new JsonResult(new { error = "파일이 너무 커요(1MB까지)." }) { StatusCode = 422 };
+        await using var s = file.OpenReadStream();
+        using var ms = new MemoryStream();
+        await s.CopyToAsync(ms, ct);
+        ms.Position = 0;
+        var r = VoiceSheet.Read(file.FileName, ms);
+        return r.Error is not null ? new JsonResult(new { error = r.Error }) { StatusCode = 422 } : new JsonResult(new { rows = r.Rows.Select(x => new { name = x.Name, text = x.Text }), total = r.Total, note = r.Note });
+    }
+
     /// <summary>한 줄(텍스트 + 출력 파일명)을 음성 파일로. 화면 스크립트가 줄마다 동시에 부른다(한 번에 최대 10줄). 실패하면 JSON { error }.</summary>
     public async Task<IActionResult> OnPostMakeOneAsync(string? text, string? name, CancellationToken ct)
     {
