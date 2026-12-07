@@ -2586,6 +2586,13 @@ BUILDERS.c04q = (tl, T) => {
 
 
 // 05 현실(새 스토리 시안): 마음처럼 쉽지 않죠 — 일요일엔 들었는데 월요일엔 흐려지고, 작심삼일
+// 4단계 07a~c 단조로움 개선(시안 v7): 진행 표시 + 장면 색 (말씀 노랑 · 팀 청록 · 도전 분홍). 기본 켬(12-08 승인), 옛 모습은 &v7=0
+const V7 = new URLSearchParams(location.search).get('v7') != '0', V7C = ['#ffd25a', '#6fe0b8', '#ff4fa3'];
+const stepTag = (S, k, tl, t0) => { if (!V7) return null; const F = 'Pretendard, sans-serif', names = ['말씀', '팀', '도전'];
+  const w = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '118px', display: 'flex', justifyContent: 'center', gap: '44px', font: '800 40px ' + F, opacity: 0, zIndex: 5 },
+    names.map((n, i) => '<span style="color:' + (i == k ? V7C[i] : '#4a5666') + ';' + (i == k ? 'text-shadow:0 0 18px ' + V7C[i] + '88' : '') + '">' + (i == k ? '●' : '○') + ' ' + n + '</span>').join(''));
+  S.appendChild(w); tl.to(w, { opacity: 1, duration: .6 }, t0); return w; };
+
 // 4단계: 옛 03_함께읽는이유 앞부분(일요일/월요일 카드) + 글자 두 줄 → 05 앞 새 조각 (사용자 2026-12-08)
 BUILDERS.c05m = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w03_01');
@@ -2698,9 +2705,10 @@ BUILDERS.c07q = (tl, T) => {
 // 「비밀」 단어를 뺀 c06w (4단계): 첫 문장은 「하나의 ○○.」만
 BUILDERS.c06w = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w07a_01'), b = LN('w07a_02');
+  stepTag(S, 0, tl, a.s - .3);
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   // 첫 문장: 비밀 1 열림 + 제목
-  const H = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '366px', textAlign: 'center', font: '900 150px ' + F, color: '#fff', textShadow: '0 0 36px rgba(255,255,255,.35)', opacity: 0 }, '<div style="font:700 60px ' + F + ';color:#cfe3f5;text-shadow:none;margin-bottom:14px">첫째</div>하나의 <span style="color:#ff4fa3">말씀</span>'); cam.appendChild(H);
+  const H = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '366px', textAlign: 'center', font: '900 150px ' + F, color: '#fff', textShadow: '0 0 36px rgba(255,255,255,.35)', opacity: 0 }, '<div style="font:700 60px ' + F + ';color:#cfe3f5;text-shadow:none;margin-bottom:14px">첫째</div>하나의 <span style="color:' + (V7 ? V7C[0] : '#ff4fa3') + '">말씀</span>'); cam.appendChild(H);
   soft(tl, H, a.s + .15, .8, 18); sfx(a.s + .2, 'stamp', .8);
   // 둘째 문장
   tl.to([H], { opacity: 0, duration: .5 }, b.s - .2);
@@ -2722,9 +2730,10 @@ BUILDERS.c06w = (tl, T) => {
 // 「비밀」 단어를 뺀 c07w (4단계): 첫 문장은 「하나의 ○○.」만
 BUILDERS.c07w = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w07b_01'), b = LN('w07b_02');
+  stepTag(S, 1, tl, a.s - .3);
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const circ = (img, cx, cy, r, bd) => el('div', '', { position: 'absolute', left: (cx - r) + 'px', top: (cy - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', overflow: 'hidden', border: (bd || 6) + 'px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 18px 40px rgba(0,0,0,.45)', opacity: 0 }, '<img src="assets/' + img + '.png" style="width:100%;height:100%;display:block">');
-  const H = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '366px', textAlign: 'center', font: '900 150px ' + F, color: '#fff', textShadow: '0 0 36px rgba(255,255,255,.35)', opacity: 0 }, '<div style="font:700 60px ' + F + ';color:#cfe3f5;text-shadow:none;margin-bottom:14px">둘째</div>하나의 <span style="color:#ff4fa3">팀</span>'); cam.appendChild(H);
+  const H = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '366px', textAlign: 'center', font: '900 150px ' + F, color: '#fff', textShadow: '0 0 36px rgba(255,255,255,.35)', opacity: 0 }, '<div style="font:700 60px ' + F + ';color:#cfe3f5;text-shadow:none;margin-bottom:14px">둘째</div>하나의 <span style="color:' + (V7 ? V7C[1] : '#ff4fa3') + '">팀</span>'); cam.appendChild(H);
   soft(tl, H, a.s + .15, .8, 18); sfx(a.s + .2, 'stamp', .8);
   tl.to([H], { opacity: 0, duration: .5 }, b.s - .2);
   const me = circ('나', 960, 400, 130, 8); cam.appendChild(me);
@@ -2747,9 +2756,10 @@ BUILDERS.c07w = (tl, T) => {
 // 「비밀」 단어를 뺀 c08w (4단계): 첫 문장은 「하나의 ○○.」만
 BUILDERS.c08w = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w07c_01'), b = LN('w07c_02');
+  stepTag(S, 2, tl, a.s - .3);
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const circ = (img, cx, cy, r, bd) => el('div', '', { position: 'absolute', left: (cx - r) + 'px', top: (cy - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', overflow: 'hidden', border: (bd || 6) + 'px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 14px 30px rgba(0,0,0,.45)', opacity: 0 }, '<img src="assets/' + img + '.png" style="width:100%;height:100%;display:block">');
-  const H = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '366px', textAlign: 'center', font: '900 150px ' + F, color: '#fff', textShadow: '0 0 36px rgba(255,255,255,.35)', opacity: 0 }, '<div style="font:700 60px ' + F + ';color:#cfe3f5;text-shadow:none;margin-bottom:14px">셋째</div>하나의 <span style="color:#ff4fa3">도전</span>'); cam.appendChild(H);
+  const H = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '366px', textAlign: 'center', font: '900 150px ' + F, color: '#fff', textShadow: '0 0 36px rgba(255,255,255,.35)', opacity: 0 }, '<div style="font:700 60px ' + F + ';color:#cfe3f5;text-shadow:none;margin-bottom:14px">셋째</div>하나의 <span style="color:' + (V7 ? V7C[2] : '#ff4fa3') + '">도전</span>'); cam.appendChild(H);
   soft(tl, H, a.s + .15, .8, 18); sfx(a.s + .2, 'stamp', .8);
   tl.to([H], { opacity: 0, duration: .5 }, b.s - .2);
   // 둘째 문장: 오늘 하루 → 계단 → 말씀
