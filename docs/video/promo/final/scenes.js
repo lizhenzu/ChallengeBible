@@ -2446,7 +2446,7 @@ BUILDERS.c11y = (tl, T) => {
 
 BUILDERS.c00_intro = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', CX = 960, CY = 440;
-  const VV = new URLSearchParams(location.search).get('v') || 'b';   // a: 남색 배경 · b: 어두운 청록 + 잎 글로우
+  const VV = new URLSearchParams(location.search).get('v') || 'e';   // e: 앱 로고 색 + 반짝선 또렷(확정, 2026-12-07)
     if (new URLSearchParams(location.search).get('bg') == 'k') S.style.background = '#000';   // 검은 배경 시안
   sfx(0, 'swell', .9);
   const clv = cloverEl(cam, CX, CY, 500);
