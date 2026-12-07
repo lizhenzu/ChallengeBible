@@ -2565,24 +2565,24 @@ BUILDERS.c04q = (tl, T) => {
   tl.to([A1, A2], { opacity: 0, y: -20, duration: .5 }, b.s - .2); soft(tl, B1, b.s + .1, .8, 14); soft(tl, B2, b.s + .9, .8, 14); soft(tl, B3, b.s + 2.2, .8, 10);
   // 길: 디딤돌 다섯 + 등불 다섯
   const XS = [360, 660, 960, 1260, 1560], GY = 800, lamps = [], cones = [];
+  const MV = [3.0, 5.6, 8.2, 10.8], LT = i => i == 0 ? a.s + .7 : MV[i - 1] + .4;   // 12-08: 불이 하나씩 켜지고 「나」가 바로 뒤따라 도착(불이 먼저 · 사람이 뒤에서)
   const road = el('div', '', { position: 'absolute', left: '240px', top: (GY + 44) + 'px', width: '1440px', height: '10px', borderRadius: '5px', background: '#1e2a38' }); cam.appendChild(road);
   XS.forEach((x, i) => {
     const st = el('div', '', { position: 'absolute', left: (x - 40) + 'px', top: (GY - 8) + 'px', width: '80px', height: '80px', borderRadius: '50%', background: '#1b2533', border: '5px solid #2c3a4d', boxSizing: 'border-box' }); cam.appendChild(st);
     const cone = el('div', '', { position: 'absolute', left: (x - 110) + 'px', top: (GY - 170) + 'px', width: '220px', height: '190px', opacity: 0 }, '<svg viewBox="0 0 220 190" width="220" height="190"><path d="M92 0L128 0L220 190L0 190Z" fill="rgba(255,217,90,.16)"/></svg>'); cam.appendChild(cone); cones.push(cone);
     const lp = el('div', '', { position: 'absolute', left: (x - 34) + 'px', top: (GY - 236) + 'px', width: '68px', height: '90px' }, '<svg viewBox="0 0 68 90" width="68" height="90"><path d="M34 0L34 12" stroke="#4a5a70" stroke-width="6" stroke-linecap="round"/><rect x="14" y="12" width="40" height="10" rx="4" fill="#4a5a70"/><path d="M18 22L50 22L58 62Q58 70 50 70L18 70Q10 70 10 62Z" fill="#2b3748" class="gl"/><rect x="22" y="70" width="24" height="10" rx="3" fill="#4a5a70"/></svg>'); cam.appendChild(lp); lamps.push(lp);
-    const t = a.s + .7 + i * .7;
+    const t = LT(i);
     tl.to(lp.querySelector('.gl'), { attr: { fill: GOLD }, duration: .3 }, t); tl.fromTo(cone, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, t);
   });
   // 「나」가 한 걸음씩
   const R = 58, me = el('div', '', { position: 'absolute', left: (XS[0] - R) + 'px', top: (GY - 8 - 2 * R + 6) + 'px', width: 2 * R + 'px', height: 2 * R + 'px', borderRadius: '50%', overflow: 'hidden', border: '6px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', opacity: 0 }, '<img src="assets/나.png" style="width:100%;height:100%;display:block">'); cam.appendChild(me);
   tl.fromTo(me, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.7)', immediateRender: false }, a.s + .4);
   // 「나」는 이야기 전체(음성 끝까지)에 걸쳐 천천히 한 칸씩 걸어감
-  const MV = [3.0, 5.6, 8.2, 10.8];
   XS.slice(1).forEach((x, i) => { tl.to(me, { x: x - XS[0], duration: 1.5, ease: 'power1.inOut' }, MV[i]); sfx(MV[i] + 1.5, 'stamp', .3); });
   // 12-08 강화안 시안(주소 &v4=a|b|c, 없으면 지금 모습): a 빛이 이어진 길 · b 내 등불 · c 하루의 길
   const V4 = new URLSearchParams(location.search).get('v4') || 'a';   // 기본 a(12-08 승인), 옛 모습은 &v4=x
   if (V4 == 'a') {   // 걸어온 길이 금빛으로 이어지고 지나온 디딤돌이 켜짐 + 등불 둘레에 빛무리
-    XS.forEach((x, i) => { const hl = el('div', '', { position: 'absolute', left: (x - 190) + 'px', top: (GY - 330) + 'px', width: '380px', height: '380px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,217,90,.30) 0%, rgba(255,217,90,0) 68%)', opacity: 0 }); cam.appendChild(hl); tl.fromTo(hl, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, a.s + .7 + i * .7);
+    XS.forEach((x, i) => { const hl = el('div', '', { position: 'absolute', left: (x - 190) + 'px', top: (GY - 330) + 'px', width: '380px', height: '380px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,217,90,.30) 0%, rgba(255,217,90,0) 68%)', opacity: 0 }); cam.appendChild(hl); tl.fromTo(hl, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, LT(i));
       const ring = el('div', '', { position: 'absolute', left: (x - 40) + 'px', top: (GY - 8) + 'px', width: '80px', height: '80px', borderRadius: '50%', border: '5px solid ' + GOLD, boxSizing: 'border-box', background: 'rgba(255,217,90,.35)', boxShadow: '0 0 30px rgba(255,217,90,.8)', opacity: 0 }); cam.appendChild(ring); tl.fromTo(ring, { opacity: 0 }, { opacity: 1, duration: .4, immediateRender: false }, i == 0 ? a.s + .9 : MV[i - 1] + 1.3);
       if (i < 4) { const seg = el('div', '', { position: 'absolute', left: (x + 40) + 'px', top: (GY + 28) + 'px', width: (XS[i + 1] - x - 80) + 'px', height: '14px', borderRadius: '7px', background: 'linear-gradient(90deg,' + GOLD + ',#fff3b0)', boxShadow: '0 0 26px rgba(255,217,90,.9)', transformOrigin: '0 50%', opacity: 0 }); cam.appendChild(seg); tl.fromTo(seg, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: 'power1.inOut', immediateRender: false }, MV[i] + .1); } });
   } else if (V4 == 'b') {   // 「나」가 등불을 들고 걷고, 내 둘레만 환하게 따라다님
@@ -2597,7 +2597,7 @@ BUILDERS.c04q = (tl, T) => {
     const day = el('div', '', { position: 'absolute', left: (XS[0] - 40) + 'px', top: (GY + 134) + 'px', width: (XS[4] - XS[0] + 80) + 'px', height: '10px', borderRadius: '5px', background: 'linear-gradient(90deg,#ffd95a,#ff9d4f,#7a6bd8,#27305a)', opacity: .85 }); cam.appendChild(day);
     const cap = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: (GY + 148) + 'px', textAlign: 'center', font: '700 38px ' + F, color: '#cfe3f5', opacity: 0 }, '오늘 하루, 말씀이 밝혀 주는 길'); cam.appendChild(cap); tl.to(cap, { opacity: 1, duration: .8 }, MV[3] + 1.2);
   }
-  sfx(0, 'swell', .5); XS.forEach((x, i) => sfx(a.s + .7 + i * .7, 'ding', .3)); sfx(b.s + .1, 'whoosh', .4);
+  sfx(0, 'swell', .5); XS.forEach((x, i) => sfx(LT(i), 'ding', .3)); sfx(b.s + .1, 'whoosh', .4);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
 };
