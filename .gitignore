@@ -508,3 +508,6 @@ $RECYCLE.BIN/
 
 # server connection string (contains a password)
 appsettings.Production.json
+
+# 저해상도 확인 렌더 (최종본 아님)
+docs/video/promo/final/out_low/
