@@ -13,7 +13,7 @@ public sealed record VoiceInfo(string VoiceId, string KeyHint, string Model, str
 public sealed record VoiceInput(string? VoiceId, string? ApiKey, string? Model, string? Language, string? AudioFormat, string? AudioTempo);
 
 /// <summary>한 번의 음성 만들기 결과. 성공이면 Audio, 실패면 Error.</summary>
-public sealed record VoiceResult(byte[]? Audio, string? ContentType, string? Error);
+public sealed record VoiceResult(byte[]? Audio, string? ContentType, string? Error, bool Retry = false);
 
 /// <summary>
 /// 음성 만들기(Typecast REST). Voice ID · API 키는 DB 에 한 번 저장(키는 암호화), 화면에서는 키를 다시 보여 주지 않는다.
@@ -104,7 +104,7 @@ public sealed class VoiceService(ISystemDb systemDb, TimeProvider time, IDataPro
                 var bytes = await res.Content.ReadAsByteArrayAsync(ct);
                 return new(bytes, res.Content.Headers.ContentType?.MediaType is { Length: > 0 } m ? m : "audio/wav", null);
             }
-            return new(null, null, Explain((int)res.StatusCode, await res.Content.ReadAsStringAsync(ct)));
+            return new(null, null, Explain((int)res.StatusCode, await res.Content.ReadAsStringAsync(ct)), res.StatusCode == System.Net.HttpStatusCode.TooManyRequests);
         }
         catch (HttpRequestException) { return new(null, null, "음성 서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요."); }
         catch (TaskCanceledException) when (!ct.IsCancellationRequested) { return new(null, null, "음성 서버가 늦어요. 잠시 뒤 다시 해 주세요."); }

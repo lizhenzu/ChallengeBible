@@ -173,4 +173,14 @@ public partial class VoiceTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("id=\"vc-add\"", html);
         Assert.Contains("/js/voice.", html);
     }
+
+    [Fact]
+    public async Task 서버가_몰렸다고_하면_429로_알려_화면이_기다렸다_다시_보내게_한다()
+    {
+        var op = await Login("op@example.com");
+        await Post(op, "/platform/voice", "/platform/voice?handler=Save", new() { ["VoiceId"] = "tc_1", ["ApiKey"] = "KEY-ABCD", ["Model2"] = "ssfm-v30", ["Language"] = "kor", ["AudioFormat"] = "mp3", ["AudioTempo"] = "1.0" });
+        _fake.Status = (HttpStatusCode)429;
+        var res = await Post(op, "/platform/voice", "/platform/voice?handler=MakeOne", new() { ["text"] = "안녕", ["name"] = "day01" });
+        Assert.Equal((HttpStatusCode)429, res.StatusCode);
+    }
 }

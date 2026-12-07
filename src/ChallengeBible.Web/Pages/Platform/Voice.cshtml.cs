@@ -39,7 +39,7 @@ public class VoiceModel(VoiceService voice) : PageModel, ITitled
         var safe = VoiceService.SafeFileName(name);
         if (safe is null) return new JsonResult(new { error = "파일명이 비었거나 쓸 수 없는 글자가 있어요(최대 50자)." }) { StatusCode = 422 };
         var r = await voice.SynthesizeAsync(User.UserName()!, text, ct);
-        if (r.Audio is null) return new JsonResult(new { error = r.Error }) { StatusCode = 422 };
+        if (r.Audio is null) return new JsonResult(new { error = r.Error }) { StatusCode = r.Retry ? 429 : 422 };   // 429 = 요청이 몰림 → 화면이 기다렸다 다시 부른다
         var ext = r.ContentType?.Contains("mpeg") == true ? "mp3" : r.ContentType?.Contains("wav") == true ? "wav" : (await voice.GetAsync(User.UserName()!, ct))?.AudioFormat ?? "mp3";
         return File(r.Audio, r.ContentType ?? "audio/wav", $"{safe}.{ext}");
     }

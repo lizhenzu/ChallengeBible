@@ -37,23 +37,53 @@
     }
     running = true; runBtn.disabled = true; addBtn.disabled = true; blobs.forEach(function (b) { URL.revokeObjectURL(b); }); blobs = [];
     var token = form.querySelector('input[name="__RequestVerificationToken"]').value;
-    Promise.all(jobs.map(function (j) {
-      setSt(j.row, '… 만드는 중');
-      var body = new URLSearchParams({ text: j.text, name: j.name, __RequestVerificationToken: token });
-      return fetch(url, { method: 'POST', body: body, credentials: 'same-origin' }).then(function (res) {
-        if (!res.ok) return res.json().catch(function () { return {}; }).then(function (d) { throw new Error(d.error || '만들지 못했어요(오류 ' + res.status + ').'); });
-        return res.blob().then(function (b) {
-          var file = j.name + '.' + extOf(res.headers.get('Content-Type') || ''), link = document.createElement('a');
-          link.href = URL.createObjectURL(b); blobs.push(link.href); link.download = file; link.textContent = '내려받기 · ' + file;
-          setSt(j.row, link, 'ok'); return { name: file, blob: b };
-        });
-      }).catch(function (err) { setSt(j.row, '✕ ' + (err.message || '만들지 못했어요.'), 'er'); return null; });
-    })).then(function (res) {
+    jobs.forEach(function (j) { setSt(j.row, '', 'wait'); j.row.classList.add('wait'); });
+    runQueue(jobs, token).then(function (res) {
       res = res.filter(Boolean);
       if (res.length) buildZip(res).then(function (z) { var u = URL.createObjectURL(z); blobs.push(u); zipEl.href = u; zipEl.download = 'voice-' + stamp() + '.zip'; zipEl.hidden = false; });
       running = false; runBtn.disabled = false; refresh();
     });
   });
+
+  /* 서버(Typecast)가 바쁘지 않게: 동시에 conc 개만, 시작 사이에 gap 밀리초, 429 면 기다렸다 다시(최대 tries 번). 기다리는 줄은 대기 카드로 보인다 */
+  var conc = parseInt(form.dataset.conc, 10) || 2, gap = parseInt(form.dataset.gap, 10) || 1500, retryMs = parseInt(form.dataset.retry, 10) || 6000, tries = parseInt(form.dataset.tries, 10) || 4;
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function setWait(j, text) { j.row.classList.add('wait'); setSt(j.row, text, 'wait'); }
+  function setRun(j, text) { j.row.classList.remove('wait'); setSt(j.row, text); }
+  function runQueue(jobs, token) {
+    var next = 0, lastStart = 0, results = [];
+    function showQueue() { for (var k = next; k < jobs.length; k++) setWait(jobs[k], '⏳ 대기 중 · 앞에 ' + (k - next) + '개'); }
+    function one(j) {
+      var attempt = 0;
+      function go() {
+        attempt++; setRun(j, attempt === 1 ? '… 만드는 중' : '… 다시 만드는 중 (' + attempt + '/' + tries + ')');
+        var body = new URLSearchParams({ text: j.text, name: j.name, __RequestVerificationToken: token });
+        return fetch(url, { method: 'POST', body: body, credentials: 'same-origin' }).then(function (res) {
+          if (res.status === 429 && attempt < tries) return pause(attempt * retryMs).then(go);
+          if (!res.ok) return res.json().catch(function () { return {}; }).then(function (d) { throw new Error(d.error || '만들지 못했어요(오류 ' + res.status + ').'); });
+          return res.blob().then(function (b) {
+            var file = j.name + '.' + extOf(res.headers.get('Content-Type') || ''), link = document.createElement('a');
+            link.href = URL.createObjectURL(b); blobs.push(link.href); link.download = file; link.textContent = '내려받기 · ' + file;
+            setSt(j.row, link, 'ok'); return { name: file, blob: b };
+          });
+        });
+      }
+      function pause(ms) {   // 서버가 몰렸다고 하면 숫자를 세며 쉰다
+        var left = Math.ceil(ms / 1000), end = Date.now() + ms;
+        function tick() { var s = Math.ceil((end - Date.now()) / 1000); if (s <= 0) return Promise.resolve(); setWait(j, '⏳ 서버가 바빠요 · ' + s + '초 뒤 다시 보내요 (' + attempt + '/' + (tries - 1) + ')'); return sleep(Math.min(1000, end - Date.now())).then(tick); }
+        return tick();
+      }
+      return go().catch(function (err) { setRun(j, ''); setSt(j.row, '✕ ' + (err.message || '만들지 못했어요.'), 'er'); return null; });
+    }
+    function worker() {
+      var j = jobs[next]; if (!j) return Promise.resolve();
+      var idx = next++, wait = Math.max(0, lastStart + gap - Date.now()); lastStart = Date.now() + wait; showQueue();
+      return sleep(wait).then(function () { return one(j); }).then(function (r) { results[idx] = r; return worker(); });
+    }
+    showQueue();
+    var ws = []; for (var w = 0; w < Math.min(conc, jobs.length); w++) ws.push(worker());
+    return Promise.all(ws).then(function () { return results; });
+  }
 
   function stamp() { var d = new Date(), p = function (n) { return ('0' + n).slice(-2); }; return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()); }
 

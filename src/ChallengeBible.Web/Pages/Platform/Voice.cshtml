@@ -31,8 +31,8 @@
             <div><small>형식 · 속도</small><b>@Model.Info.AudioFormat · @Model.Info.AudioTempo.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</b></div>
             <a class="btn s" href="/platform/voice/edit">수정</a>
         </div>
-        <form method="post" id="vc-form" class="qa-form" data-url="/platform/voice?handler=MakeOne" data-max="@VoiceService.MaxBatch" data-ext="@Model.Info.AudioFormat">
-            <p class="vc-note">텍스트마다 파일 이름을 정해요. 한 번에 최대 @VoiceService.MaxBatch 개까지 동시에 만들어요.</p>
+        <form method="post" id="vc-form" class="qa-form" data-url="/platform/voice?handler=MakeOne" data-max="@VoiceService.MaxBatch" data-ext="@Model.Info.AudioFormat" data-conc="2" data-gap="1500" data-retry="6000" data-tries="4">
+            <p class="vc-note">텍스트마다 파일 이름을 정해요. 한 번에 최대 @VoiceService.MaxBatch 개까지 만들어요. 서버가 바쁘지 않게 차례로 간격을 두고 보내요.</p>
             <div id="vc-rows"></div>
             <button type="button" class="vc-add" id="vc-add">＋ 줄 추가</button>
             <p class="vc-note" id="vc-count" style="text-align:center"></p>
