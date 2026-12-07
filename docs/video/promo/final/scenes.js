@@ -2785,11 +2785,11 @@ BUILDERS.c08w = (tl, T) => {
 
 // 06→07a 연결(시안): 혼자서는 금방 잊혀도, 함께라면 이어집니다 → 그래서, 세 가지를 준비했습니다. 변형 bv=a(사람들 이어짐) · bv=b(일~토 칸 되돌아보기)
 BUILDERS.c06b = (tl, T) => {
-  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w06b_01'), b = LN('w06q_03'), BV = new URLSearchParams(location.search).get('bv') || 'a';
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w06b_01'), b = LN('w06b_02'), BV = new URLSearchParams(location.search).get('bv') || 'a';
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const mk = (txt, top, css) => { const e = el('div', '', Object.assign({ position: 'absolute', left: 0, width: '1920px', top: top + 'px', textAlign: 'center', whiteSpace: 'nowrap', opacity: 0 }, css), txt); cam.appendChild(e); return e; };
   const S1 = mk('혼자서는 쉽게 멈춰도,', BV == 'c' ? 110 : 150, { font: '700 76px ' + F, color: '#cfe3f5' }), S2 = mk(pkT('함께') + '라면 이어집니다', BV == 'c' ? 200 : 250, { font: '800 120px ' + F, color: '#fff' });
-  const C1 = mk('그래서,', 140, { font: '700 76px ' + F, color: '#cfe3f5' }), C2 = mk(pkT('세 가지') + '를 준비했습니다', 235, { font: '800 112px ' + F, color: '#fff' });
+  const C1 = mk('그래서,', 140, { font: '700 76px ' + F, color: '#cfe3f5' }), C2 = mk(pkT('세 가지 키워드') + '로 말씀드릴게요', 235, { font: '800 100px ' + F, color: '#fff' });
   soft(tl, S1, a.s + .1, .7, 12); soft(tl, S2, a.s + 1.9, .8, 14);
   tl.to([S1, S2], { opacity: 0, y: -20, duration: .5 }, b.s - .2); soft(tl, C1, b.s + .1, .7, 12); soft(tl, C2, b.s + .7, .8, 14);
   const grp = [];   // 앞부분 그림(b.s 에서 사라짐)
