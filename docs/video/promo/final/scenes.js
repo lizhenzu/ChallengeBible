@@ -2586,8 +2586,8 @@ BUILDERS.c04q = (tl, T) => {
 
 
 // 05 현실(새 스토리 시안): 마음처럼 쉽지 않죠 — 일요일엔 들었는데 월요일엔 흐려지고, 작심삼일
-// 4단계 07a~c 단조로움 개선(시안 v7): 진행 표시 + 장면 색 (말씀 노랑 · 팀 청록 · 도전 분홍). 주소 &v7=1 일 때만
-const V7 = new URLSearchParams(location.search).get('v7') == '1', V7C = ['#ffd25a', '#6fe0b8', '#ff4fa3'];
+// 4단계 07a~c 단조로움 개선(시안 v7): 진행 표시 + 장면 색 (말씀 노랑 · 팀 청록 · 도전 분홍). 기본 켬(12-08 승인), 옛 모습은 &v7=0
+const V7 = new URLSearchParams(location.search).get('v7') != '0', V7C = ['#ffd25a', '#6fe0b8', '#ff4fa3'];
 const stepTag = (S, k, tl, t0) => { if (!V7) return null; const F = 'Pretendard, sans-serif', names = ['말씀', '팀', '도전'];
   const w = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '118px', display: 'flex', justifyContent: 'center', gap: '44px', font: '800 40px ' + F, opacity: 0, zIndex: 5 },
     names.map((n, i) => '<span style="color:' + (i == k ? V7C[i] : '#4a5666') + ';' + (i == k ? 'text-shadow:0 0 18px ' + V7C[i] + '88' : '') + '">' + (i == k ? '●' : '○') + ' ' + n + '</span>').join(''));
