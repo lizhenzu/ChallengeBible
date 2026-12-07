@@ -2478,11 +2478,20 @@ BUILDERS.c02q = (tl, T) => {
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const Q = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '300px', textAlign: 'center', font: '800 124px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, '성경을, ' + pkT('왜') + ' 읽어야 할까요?'); cam.appendChild(Q);
   soft(tl, Q, q.s, 1.0, 16);
-  const bk = el('div', '', { position: 'absolute', left: '760px', top: '560px', width: '400px', height: '300px', opacity: 0 }, '<svg viewBox="0 0 400 300" width="400" height="300">'
-    + '<path d="M200 70C150 40 70 40 18 62L18 238C70 218 150 218 200 248Z" fill="#f6f0e2"/><path d="M200 70C250 40 330 40 382 62L382 238C330 218 250 218 200 248Z" fill="#fffaf0"/>'
-    + '<path d="M6 70L18 62L18 238L6 246Z" fill="#c9bfa8"/><path d="M394 70L382 62L382 238L394 246Z" fill="#c9bfa8"/><path d="M200 70L200 248" stroke="#d8cdb3" stroke-width="4"/>'
-    + '<g stroke="#d9cfba" stroke-width="5" stroke-linecap="round"><path d="M48 100C84 92 126 96 168 112"/><path d="M48 132C84 124 126 128 168 144"/><path d="M48 164C84 156 126 160 168 176"/><path d="M232 112C274 96 316 92 352 100"/><path d="M232 144C274 128 316 124 352 132"/><path d="M232 176C274 160 316 156 352 164"/></g>'
-    + '<path d="M214 70L214 150L228 136L242 150L242 58Z" fill="#ff4fa3"/></svg>'); cam.appendChild(bk);
+  const BK = new URLSearchParams(location.search).get('bk') || 'a';   // 책 아이콘: a 닫힌 성경 배지 · b 선 아이콘 · c 펼친 책 + 빛 + 색 탭
+  const ICON = {
+    a: '<svg viewBox="0 0 320 320" width="320" height="320"><circle cx="160" cy="160" r="150" fill="#0f1822" stroke="#22c55e" stroke-width="8"/>'
+      + '<rect x="96" y="62" width="142" height="198" rx="12" fill="#1d4ed8"/><rect x="82" y="54" width="142" height="198" rx="12" fill="#3b82f6"/><rect x="82" y="54" width="22" height="198" rx="10" fill="#2563eb"/>'
+      + '<rect x="146" y="92" width="14" height="76" rx="3" fill="#ffd95a"/><rect x="124" y="114" width="58" height="14" rx="3" fill="#ffd95a"/><rect x="108" y="206" width="94" height="8" rx="4" fill="#bfdbfe"/><path d="M190 252L190 292L204 280L218 292L218 252Z" fill="#ff4fa3"/></svg>',
+    b: '<svg viewBox="0 0 320 320" width="320" height="320"><circle cx="160" cy="160" r="150" fill="none" stroke="#ff4fa3" stroke-width="8"/>'
+      + '<g fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M160 108C130 86 92 84 62 96L62 220C92 208 130 210 160 232Z"/><path d="M160 108C190 86 228 84 258 96L258 220C228 208 190 210 160 232Z"/><path d="M92 128C108 126 124 128 138 134"/><path d="M92 158C108 156 124 158 138 164"/><path d="M182 134C196 128 212 126 228 128"/><path d="M182 164C196 158 212 156 228 158"/></g>'
+      + '<path d="M222 96L222 152L234 142L246 152L246 92Z" fill="#ff4fa3"/></svg>',
+    c: '<svg viewBox="0 0 400 320" width="400" height="320"><g stroke="#ffd95a" stroke-width="9" stroke-linecap="round"><path d="M200 70L200 22"/><path d="M146 84L120 46"/><path d="M254 84L280 46"/><path d="M104 112L68 94"/><path d="M296 112L332 94"/></g>'
+      + '<path d="M200 136C158 108 90 108 42 128L42 262C90 242 158 242 200 272Z" fill="#f6f0e2"/><path d="M200 136C242 108 310 108 358 128L358 262C310 242 242 242 200 272Z" fill="#fffaf0"/><path d="M200 136L200 272" stroke="#d8cdb3" stroke-width="4"/>'
+      + '<rect x="28" y="140" width="14" height="30" rx="4" fill="#ec4899"/><rect x="28" y="176" width="14" height="30" rx="4" fill="#22c55e"/><rect x="28" y="212" width="14" height="30" rx="4" fill="#f97316"/><rect x="358" y="140" width="14" height="30" rx="4" fill="#3b82f6"/>'
+      + '<g stroke="#d9cfba" stroke-width="6" stroke-linecap="round"><path d="M70 160C100 152 134 154 170 168"/><path d="M70 190C100 182 134 184 170 198"/><path d="M230 168C266 154 300 152 330 160"/><path d="M230 198C266 184 300 182 330 190"/></g></svg>'
+  };
+  const bw = BK == 'c' ? 400 : 320, bk = el('div', '', { position: 'absolute', left: (960 - bw / 2) + 'px', top: '520px', width: bw + 'px', height: '320px', opacity: 0 }, ICON[BK]); cam.appendChild(bk);
   tl.fromTo(bk, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1.4, ease: 'power2.out', immediateRender: false }, q.e + .9);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
