@@ -14,7 +14,7 @@ ACT_START = {'00': 1, '11': 2, '15b': 3, '28b': 4}
 XF = 1.5; BASE_DB = -20
 def sh(*a): subprocess.check_call(a)
 def dur(p): return float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',p]).decode())
-files = [glob.glob(f"{'out_v3' if v else 'out_v2'}/{k}_*.mp4")[0] for k, v in SEQ]
+files = [glob.glob(f'out_v3/{k}_*.mp4')[0] for k, v in SEQ]   # 최종 조각 30개는 모두 out_v3 에 있다(out_v2 는 원본 보관)
 # 1) 이어붙이기
 parts = []
 for i, (f, (k, v)) in enumerate(zip(files, SEQ)):
