@@ -2587,7 +2587,7 @@ BUILDERS.c04q = (tl, T) => {
 
 // 05 현실(새 스토리 시안): 마음처럼 쉽지 않죠 — 일요일엔 들었는데 월요일엔 흐려지고, 작심삼일
 BUILDERS.c05q = (tl, T) => {
-  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w05q_01'), b = LN('w03_01'), c = LN('w05_01'), CX = 1345;
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w05q_01'), OLD5 = new URLSearchParams(location.search).get('c5') == 'old', b = OLD5 ? LN('w03_01') : null, c = LN('w05_01'), CX = 1345;
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const R = 200, me = el('div', '', { position: 'absolute', left: (480 - R) + 'px', top: (540 - R) + 'px', width: 2 * R + 'px', height: 2 * R + 'px', borderRadius: '50%', overflow: 'hidden', border: '8px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 22px 50px rgba(0,0,0,.45)', opacity: 0 }, '<img src="assets/나_졸음.png" style="width:100%;height:100%;display:block">'); cam.appendChild(me);
   tl.fromTo(me, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .8, ease: 'back.out(1.7)', immediateRender: false }, a.s - .5);
@@ -2596,8 +2596,9 @@ BUILDERS.c05q = (tl, T) => {
   const B1 = mk('일요일에 들은 말씀,', 230, { font: '700 76px ' + F, color: '#cfe3f5' }), B2 = mk('월요일 아침에도 ' + pkT('기억') + '하고 계신가요?', 330, { font: '800 64px ' + F, color: '#fff' });
   const C1 = mk(pkT('작심삼일') + ',', 230, { font: '800 120px ' + F, color: '#fff' }), C2 = mk('세 번쯤 해 보셨죠?', 380, { font: '700 76px ' + F, color: '#cfe3f5' });
   soft(tl, A1, a.s, .8, 12); soft(tl, A2, a.s + .7, .9, 14);
-  tl.to([A1, A2], { opacity: 0, y: -20, duration: .5 }, b.s - .2); soft(tl, B1, b.s + .1, .8, 12); soft(tl, B2, b.s + 1.0, .9, 14);
-  tl.to([B1, B2], { opacity: 0, y: -20, duration: .5 }, c.s - .2); soft(tl, C1, c.s + .1, .8, 14); soft(tl, C2, c.s + .9, .8, 12);
+  // 05 통일(2026-12-07): 「기억(월요일)」 빼고 「작심삼일」 하나로. 옛 모습은 &c5=old
+  if (OLD5) { tl.to([A1, A2], { opacity: 0, y: -20, duration: .5 }, b.s - .2); soft(tl, B1, b.s + .1, .8, 12); soft(tl, B2, b.s + 1.0, .9, 14); }
+  tl.to(OLD5 ? [B1, B2] : [A1, A2], { opacity: 0, y: -20, duration: .5 }, c.s - .2); soft(tl, C1, c.s + .1, .8, 14); soft(tl, C2, c.s + .9, .8, 12);
   // 이번 주 칸 (일 ~ 토)
   const DAYS = ['일', '월', '화', '수', '목', '금', '토'], XS = DAYS.map((_, i) => 940 + i * 135), YC = 700, circ = [];
   DAYS.forEach((d, i) => {
@@ -2605,13 +2606,12 @@ BUILDERS.c05q = (tl, T) => {
   });
   tl.fromTo(circ, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .5, stagger: .08, immediateRender: false }, a.s + 1.4);
   const lit = (i, t, col) => { tl.to(circ[i], { backgroundColor: col, borderColor: col, duration: .35 }, t); tl.to(circ[i].querySelector('.dl'), { color: '#fff', duration: .35 }, t); tl.fromTo(circ[i], { scale: 1 }, { scale: 1.12, duration: .22, yoyo: true, repeat: 1 }, t); };
-  lit(0, b.s + 1.6, '#22c55e');
-  tl.to(circ[1], { borderStyle: 'dashed', borderColor: '#ff4fa3', duration: .4 }, b.s + 2.6);
+  if (OLD5) { lit(0, b.s + 1.6, '#22c55e'); tl.to(circ[1], { borderStyle: 'dashed', borderColor: '#ff4fa3', duration: .4 }, b.s + 2.6); } else lit(0, c.s + .4, '#22c55e');
   lit(1, c.s + .9, '#22c55e'); lit(2, c.s + 1.4, '#22c55e');
   tl.to(circ.slice(3), { opacity: .25, duration: .8 }, c.s + 1.9);
   const stop = el('div', '', { position: 'absolute', left: (XS[3] - 90) + 'px', width: '300px', top: (YC + 70) + 'px', textAlign: 'center', font: '800 44px ' + F, color: '#ff4fa3', opacity: 0 }, '3일째 멈춤'); cam.appendChild(stop);
   tl.fromTo(stop, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .6, immediateRender: false }, c.s + 2.0);
-  DAYS.forEach((d, i) => sfx(a.s + 1.4 + i * .08, 'tick', 1)); [b.s + 1.6, c.s + .9, c.s + 1.4].forEach(t => sfx(t, 'stamp', .35)); sfx(c.s + 2.0, 'stamp', .5);
+  DAYS.forEach((d, i) => sfx(a.s + 1.4 + i * .08, 'tick', 1)); [OLD5 ? b.s + 1.6 : c.s + .4, c.s + .9, c.s + 1.4].forEach(t => sfx(t, 'stamp', .35)); sfx(c.s + 2.0, 'stamp', .5);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6);
 };
