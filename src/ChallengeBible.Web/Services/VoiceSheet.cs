@@ -7,7 +7,7 @@ public sealed record VoiceSheetResult(List<VoiceSheetRow> Rows, int Total, strin
 
 /// <summary>
 /// 음성 만들기 입력 엑셀(2026-12-07 사용자): 템플릿(파일명 · 대사) 받기, 올린 엑셀을 줄 목록으로 읽기.
-/// 파일명은 확장자 없이 적고, 최대 줄 수(10)까지만 채운다. 회색 예) 줄 · 빈 줄은 건너뛴다.
+/// 파일명은 확장자 없이 적고, 최대 줄 수(VoiceService.MaxBatch, 20)까지만 채운다. 회색 예) 줄 · 빈 줄은 건너뛴다.
 /// </summary>
 public static class VoiceSheet
 {

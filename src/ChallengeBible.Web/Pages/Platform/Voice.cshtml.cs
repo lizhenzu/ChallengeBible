@@ -50,7 +50,7 @@ public class VoiceModel(VoiceService voice) : PageModel, ITitled
         return r.Error is not null ? new JsonResult(new { error = r.Error }) { StatusCode = 422 } : new JsonResult(new { rows = r.Rows.Select(x => new { name = x.Name, text = x.Text }), total = r.Total, note = r.Note });
     }
 
-    /// <summary>한 줄(텍스트 + 출력 파일명)을 음성 파일로. 화면 스크립트가 줄마다 동시에 부른다(한 번에 최대 10줄). 실패하면 JSON { error }.</summary>
+    /// <summary>한 줄(텍스트 + 출력 파일명)을 음성 파일로. 화면 스크립트가 줄마다 동시에 부른다(한 번에 최대 20줄). 실패하면 JSON { error }.</summary>
     public async Task<IActionResult> OnPostMakeOneAsync(string? text, string? name, CancellationToken ct)
     {
         var safe = VoiceService.SafeFileName(name);
