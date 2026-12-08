@@ -2501,6 +2501,56 @@ function c19s(tl, T, v) {
 BUILDERS.c19s_a = (tl, T) => c19s(tl, T, 'a'); BUILDERS.c19s_b = (tl, T) => c19s(tl, T, 'b'); BUILDERS.c19s_c = (tl, T) => c19s(tl, T, 'c');
 
 
+// 19번(쪽지) 확정 방식 「가」(접힌 줄이 펼쳐짐) — 장면 ① ~ ⑤ (2026-12-09)
+function c19k(tl, T, k) {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', PKc = CB.pk, MT = '#34d399', YL = '#ffd25a', BL = '#6aa8ff', OR = '#fb923c', PU = '#c084fc';
+  const IDS = { 1: 'w19_01', 2: 'w19_02', 3: 'w19_03', 4: 'w19_04', 5: 'w19_05' }, l = LN(IDS[k]), at = f => l.s + f * (l.e - l.s);
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.0 }, 0); sfx(0, 'swell', .7);
+  const g = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); cam.appendChild(g);
+  const hid = d => { d.style.opacity = 0; return d; };
+  const gbg = c => { const d = hid(el('div', '', { position: 'absolute', left: '480px', top: '240px', width: '960px', height: '600px', borderRadius: '50%', background: c, filter: 'blur(120px)' })); g.insertBefore(d, g.firstChild); tl.fromTo(d, { opacity: 0 }, { opacity: .15, duration: 1.2 }, l.s - .3); };
+  const ORB = (n, x, y, r, c) => { const w = hid(el('div', '', { position: 'absolute', left: (x - r) + 'px', top: (y - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px' })); w.innerHTML = '<div style="position:absolute;left:-60%;top:-60%;width:220%;height:220%;border-radius:50%;background:' + c + ';opacity:.28;filter:blur(40px)"></div><div style="position:absolute;inset:0;border-radius:50%;background:#fdfcf7 url(assets/' + n + '.png) center/cover;border:5px solid ' + c + ';box-shadow:0 0 0 8px ' + c + '33,0 24px 40px rgba(0,0,0,.55)"></div>'; g.appendChild(w); return w; };
+  const GLASS = (x, y, w, h) => { const d = hid(el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: '48px', background: 'linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.04))', border: '2px solid rgba(255,255,255,.22)', boxShadow: '0 30px 70px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.3)' })); g.appendChild(d); return d; };
+  const TXT = (t, x, y, sz, c, w = 1500) => hid(g.appendChild(el('div', '', { position: 'absolute', left: (x - w / 2) + 'px', top: y + 'px', width: w + 'px', textAlign: 'center', font: '800 ' + sz + 'px ' + F, color: c, letterSpacing: '-2px', whiteSpace: 'nowrap', textShadow: '0 0 34px ' + c + '66', transformOrigin: '50% 55%' }, t)));
+  const BAR = (x, y, w) => hid(g.appendChild(el('div', '', { position: 'absolute', left: x + 'px', top: (y - 6) + 'px', width: w + 'px', height: '12px', borderRadius: '6px', background: 'linear-gradient(90deg,' + PKc + ',#fff,' + MT + ')', boxShadow: '0 0 40px #fff9', transformOrigin: '50% 50%' })));
+  const BUB = (t, x, y, sz = 44) => hid(g.appendChild(el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', padding: '18px 38px', borderRadius: '44px', background: '#fffdf7', color: '#0f1f3a', font: '700 ' + sz + 'px ' + F, boxShadow: '0 14px 30px rgba(0,0,0,.4)', whiteSpace: 'nowrap', transformOrigin: '50% 50%' }, t)));
+  const W = 480, H = 320, ENV = (cx, cy, sc = 1) => { const e = hid(el('div', '', { position: 'absolute', left: (cx - W / 2) + 'px', top: (cy - H / 2) + 'px', width: W + 'px', height: H + 'px', borderRadius: '36px', background: 'linear-gradient(160deg,#fffdf7,#f4ead6)', boxShadow: '0 24px 50px rgba(0,0,0,.55),0 0 60px ' + PKc + '77', transformOrigin: '50% 50%', overflow: 'hidden' })); e.innerHTML = '<div style="position:absolute;inset:0;clip-path:polygon(0 0,50% 58%,100% 0,100% 11%,50% 70%,0 11%);background:' + PKc + '55"></div><div style="position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font:900 120px ' + F + ';color:' + PKc + ';line-height:1">♥</div>'; g.appendChild(e); if (sc != 1) gsap.set(e, { scale: sc }); return e; };
+  const orb = (d, t, sc = 1) => tl.fromTo(d, { opacity: 0, scale: .1 }, { opacity: 1, scale: sc, duration: .6, ease: 'back.out(2)', immediateRender: false }, t);
+  const rise = (d, t, y = 22) => tl.fromTo(d, { opacity: 0, y }, { opacity: 1, y: 0, duration: .7, ease: 'expo.out', immediateRender: false }, t);
+  const pop = (d, t, sc = 1) => tl.fromTo(d, { opacity: 0, scale: .3, y: 20 }, { opacity: 1, scale: sc, y: 0, duration: .6, ease: 'back.out(2)', immediateRender: false }, t);
+  const unfold = (c, cx, cy, w, t, sc = 1) => { c.style.transformOrigin = '50% 50%'; const b = BAR(cx - w / 2, cy, w); tl.fromTo(b, { opacity: 0, scaleX: .3 }, { opacity: 1, scaleX: 1, duration: .5, ease: 'expo.out', immediateRender: false }, t); sfx(t, 'whoosh', .5); tl.set(c, { opacity: 1, scaleY: .02 * sc }, t + .5); tl.to(c, { scaleY: sc, duration: .8, ease: 'expo.out' }, t + .5); tl.to(b, { opacity: 0, duration: .45 }, t + .55); };
+  const foldText = (tx, t) => { const r = document.createRange(); r.selectNodeContents(tx); const w = Math.max(300, r.getBoundingClientRect().width), bx = tx.getBoundingClientRect(), cy = bx.top + bx.height * .55; unfold(tx, bx.left + bx.width / 2, cy, w, t); };
+  const flight = (e, pts, t) => { let tt = t; pts.forEach((p, i) => { tl.to(e, { x: p[0], y: p[1], rotation: p[2] || 0, duration: p[3], ease: i ? 'power2.in' : 'power2.out' }, tt); tt += p[3]; }); };
+  if (k == 1) {
+    gbg(PKc); const e = ENV(960, 500), lab = TXT('쪽지', 960, 730, 110, PKc, 800); unfold(e, 960, 500, W, l.s - .6);
+    tl.to(e, { y: -14, duration: .9, ease: 'sine.inOut', yoyo: true, repeat: 1 }, at(.6)); rise(lab, at(.55)); sfx(at(.55), 'ding', .6);
+  } else if (k == 2) {
+    gbg(MT); const card = GLASS(480, 270, 960, 580), me = ORB('나', 720, 580, 105, YL), book = TXT('📖', 1180, 480, 190, '#fff', 300), th = BUB('♥ …', 760, 330, 52), env = ENV(1160, 470, .42);
+    unfold(card, 960, 560, 960, l.s - .6); orb(me, at(.2)); pop(book, at(.32)); pop(th, at(.6), 1); sfx(at(.6), 'pop', .7);
+    tl.to(th, { scale: .3, opacity: 0, duration: .35, ease: 'power2.in' }, at(.82)); tl.fromTo(env, { opacity: 0, scale: .1 }, { opacity: 1, scale: .42, duration: .5, ease: 'back.out(2)', immediateRender: false }, at(.84)); sfx(at(.84), 'ding', .6);
+  } else if (k == 3) {
+    gbg(PKc); const a = ORB('나', 420, 560, 110, YL), b = ORB('엄마', 1500, 560, 110, BL), e = ENV(640, 500, .34), hh = TXT('♥', 1500, 300, 120, PKc, 200);
+    orb(a, l.s + .1); orb(b, l.s + .25); tl.fromTo(e, { opacity: 0, scale: .1 }, { opacity: 1, scale: .34, duration: .5, ease: 'back.out(2)', immediateRender: false }, at(.28)); sfx(at(.28), 'pop', .7);
+    for (let i = 0; i < 6; i++) { const d = hid(g.appendChild(el('div', '', { position: 'absolute', left: '630px', top: '490px', width: (16 - i * 2) + 'px', height: (16 - i * 2) + 'px', borderRadius: '50%', background: PKc, boxShadow: '0 0 14px ' + PKc }))); const t0 = at(.4) + .05 * (i + 1); tl.set(d, { opacity: .8 - i * .1 }, t0); flight(d, [[360, -190, 0, .45], [640, 10, 0, .45]], t0); tl.to(d, { opacity: 0, duration: .2 }, t0 + .9); }
+    flight(e, [[360, -190, -8, .45], [640, 10, 0, .45]], at(.4)); tl.to(e, { scale: .3, opacity: 0, duration: .3 }, at(.4) + .95); pop(hh, at(.74)); sfx(at(.74), 'ding', .7);
+  } else if (k == 4) {
+    gbg(YL); const q = BUB('?', 900, 420, 110), m1 = BUB('오늘도 한 장, 같이 읽어요', 480, 330, 50), m2 = BUB('당신이 자랑스러워요', 880, 560, 50), ck = TXT('✓', 1560, 330, 190, MT, 300);
+    pop(q, l.s + .1); tl.to(q, { rotation: 8, duration: .12, yoyo: true, repeat: 5, ease: 'sine.inOut' }, at(.15)); tl.to(q, { scale: .3, opacity: 0, duration: .3, ease: 'power2.in' }, at(.42)); pop(m1, at(.47)); sfx(at(.47), 'pop', .7); pop(m2, at(.68)); sfx(at(.68), 'pop', .7); pop(ck, at(.86)); sfx(at(.86), 'ding', .7);
+  } else {
+    gbg(PKc); const m1 = BUB('오늘도 한 장, 같이 읽어요', 480, 330, 50), m2 = BUB('당신이 자랑스러워요', 880, 560, 50);
+    const road = hid(g.appendChild(el('div', '', { position: 'absolute', left: '300px', top: '534px', width: '1320px', height: '12px', borderRadius: '6px', background: 'linear-gradient(90deg,' + YL + ',' + PKc + ',' + MT + ')', boxShadow: '0 0 40px #fff9', transformOrigin: '0 50%' })));
+    const xs = [520, 760, 1000, 1240], nm = ['나', '엄마', '청년', '할머니'], dc = [YL, BL, OR, PU], os = nm.map((n, i) => ORB(n, xs[i], 450, 70, dc[i])); const fin = TXT('<span style="color:' + PKc + '">함께</span> 걷는 길', 960, 400, 170, '#fff');
+    gsap.set([m1, m2], { opacity: 1 }); tl.to([m1, m2], { opacity: 0, scale: .2, duration: .5, ease: 'power2.in' }, l.s + .1); sfx(l.s + .1, 'whoosh', .5);
+    tl.fromTo(road, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .9, ease: 'power2.inOut', immediateRender: false }, at(.1)); os.forEach((d, i) => orb(d, at(.3) + i * .12)); sfx(at(.3), 'tick', 1.6);
+    tl.to([road, ...os], { opacity: 0, duration: .4 }, at(.78)); foldText(fin, at(.8)); sfx(at(.9), 'ding', .8);
+  }
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.02, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(g, { opacity: 0, duration: .9 }, T.total - .9);
+}
+[1, 2, 3, 4, 5].forEach(k => { BUILDERS['c19k_' + k] = (tl, T) => c19k(tl, T, k); });
+
+
 // 2차 20번 쪽지(1:1, 실제 쪽지함 · 대화 화면, 말풍선이 하나씩 쌓임)
 BUILDERS.c20_note = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif', l1 = L('w20_01');
