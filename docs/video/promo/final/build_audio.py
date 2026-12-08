@@ -7,9 +7,10 @@ import os, sys, csv, wave, json, subprocess
 TTS, OUT = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEXT = {}
-for _c in ('promo_lines_adult_v4_story.csv', 'promo_lines_adult_v4b.csv', 'promo_lines_adult_v1.csv', 'promo_lines_adult_v2.csv', 'promo_lines_adult_v2_12.csv', 'promo_lines_adult_v2_13.csv', 'promo_lines_adult_v2_14.csv', 'promo_lines_adult_v2_15.csv', 'promo_lines_adult_v2_16.csv', 'promo_lines_adult_v2_acts.csv', 'promo_lines_adult_v2_17.csv', 'promo_lines_adult_v2_18.csv', 'promo_lines_adult_v2_19.csv', 'promo_lines_adult_v2_20.csv', 'promo_lines_adult_v2_21.csv', 'promo_lines_adult_v2_22.csv', 'promo_lines_adult_v2_23.csv', 'promo_lines_adult_v2_24.csv', 'promo_lines_adult_v2_25.csv', 'promo_lines_adult_v2_26.csv', 'promo_lines_adult_v2_27.csv', 'promo_lines_adult_v2_28.csv', 'promo_lines_adult_v2_29.csv', 'promo_lines_adult_v2_30.csv', 'promo_lines_adult_v2_32.csv', 'promo_lines_adult_v2_33.csv', 'promo_lines_adult_v2_01.csv', 'promo_lines_adult_v2_02.csv', 'promo_lines_adult_v2_03.csv', 'promo_lines_adult_v2_04.csv', 'promo_lines_adult_v2_05.csv', 'promo_lines_adult_v2_06.csv', 'promo_lines_adult_v2_07.csv', 'promo_lines_adult_v2_08.csv', 'promo_lines_adult_v2_09.csv', 'promo_lines_adult_v2_10.csv', 'promo_lines_adult_v2_11.csv', 'promo_lines_adult_v2_35.csv', 'promo_lines_adult_v3_12.csv', 'promo_lines_adult_v3_13.csv', 'promo_lines_adult_v3_18.csv', 'promo_lines_adult_v3_27.csv', 'promo_lines_adult_v3_29.csv', 'promo_lines_adult_v3_03.csv', 'promo_lines_adult_v3_20.csv'):
+for _c in ('promo_lines_adult_v4_story.csv', 'promo_lines_adult_v4b.csv', 'promo_lines_adult_v4c.csv', 'promo_lines_adult_v1.csv', 'promo_lines_adult_v2.csv', 'promo_lines_adult_v2_12.csv', 'promo_lines_adult_v2_13.csv', 'promo_lines_adult_v2_14.csv', 'promo_lines_adult_v2_15.csv', 'promo_lines_adult_v2_16.csv', 'promo_lines_adult_v2_acts.csv', 'promo_lines_adult_v2_17.csv', 'promo_lines_adult_v2_18.csv', 'promo_lines_adult_v2_19.csv', 'promo_lines_adult_v2_20.csv', 'promo_lines_adult_v2_21.csv', 'promo_lines_adult_v2_22.csv', 'promo_lines_adult_v2_23.csv', 'promo_lines_adult_v2_24.csv', 'promo_lines_adult_v2_25.csv', 'promo_lines_adult_v2_26.csv', 'promo_lines_adult_v2_27.csv', 'promo_lines_adult_v2_28.csv', 'promo_lines_adult_v2_29.csv', 'promo_lines_adult_v2_30.csv', 'promo_lines_adult_v2_32.csv', 'promo_lines_adult_v2_33.csv', 'promo_lines_adult_v2_01.csv', 'promo_lines_adult_v2_02.csv', 'promo_lines_adult_v2_03.csv', 'promo_lines_adult_v2_04.csv', 'promo_lines_adult_v2_05.csv', 'promo_lines_adult_v2_06.csv', 'promo_lines_adult_v2_07.csv', 'promo_lines_adult_v2_08.csv', 'promo_lines_adult_v2_09.csv', 'promo_lines_adult_v2_10.csv', 'promo_lines_adult_v2_11.csv', 'promo_lines_adult_v2_35.csv', 'promo_lines_adult_v3_12.csv', 'promo_lines_adult_v3_13.csv', 'promo_lines_adult_v3_18.csv', 'promo_lines_adult_v3_27.csv', 'promo_lines_adult_v3_29.csv', 'promo_lines_adult_v3_03.csv', 'promo_lines_adult_v3_20.csv'):
     TEXT.update({r['file'][:-4]: r['text'] for r in csv.DictReader(open(os.path.join(HERE, '..', 'tts', _c), encoding='utf-8-sig'))})
 GAP = 0.35
+SPEED = {'c12n_m2': 1.12}   # 장면별 음성 배속(시안용)
 # 장면: (이름, 음성 ID, 앞 여백, 뒤 여백, 문장 뒤 쉼(초))
 SCENES = [
     ('s00_intro', [], 0.0, 4.0, {}),
@@ -58,6 +59,43 @@ SCENES = [
     ('c3_connect', ['v3_1', 'v3_2', 'v3_3'], 1.0, 1.8, {'v3_1': .8, 'v3_2': .8}),
     ('c12_mission', ['w12_01', 'w12_02', 'w12_03', 'w12_04', 'w12_05', 'w12_06', 'w12_07', 'w12_08', 'w12_09', 'w12_10', 'w12_11'], 1.0, 1.8, {'w12_01': .8, 'w12_03': .9, 'w12_05': .8, 'w12_07': .8, 'w12_08': .7, 'w12_09': .9, 'w12_10': .9}),
     ('c12n_a', ['w12_01', 'w12n_02', 'w12n_03', 'w12n_04', 'w12n_05', 'w12n_06'], 0.6, 1.2, {'w12_01': .5, 'w12n_02': .5, 'w12n_03': .5, 'w12n_04': .5, 'w12n_05': .5}),
+    ('c12n_s', ['w12_01', 'w12n_02', 'w12n_03', 'w12n_04', 'w12n_05', 'w12n_06'], 0.2, 0.8, {'w12_01': .1, 'w12n_02': .1, 'w12n_03': .1, 'w12n_04': .1, 'w12n_05': .1}),
+    ('c12n_m', ['w12_01', 'w12n_02', 'w12n_03', 'w12n_04', 'w12n_05', 'w12n_06'], 0.2, 0.8, {'w12_01': .1, 'w12n_02': .15, 'w12n_03': .3, 'w12n_04': .7, 'w12n_05': .15}),
+    ('c12n_m2', ['w12_01', 'w12n_02', 'w12n_03', 'w12n_04', 'w12n_05', 'w12n_06'], 0.15, 0.7, {'w12_01': .08, 'w12n_02': .12, 'w12n_03': .25, 'w12n_04': .6, 'w12n_05': .12}),
+    ('c12n_m3', ['w12_01', 'w12n_02', 'w12n_03', 'w12n_04', 'w12n_05', 'w12n_06'], 0.2, 0.8, {'w12_01': .15, 'w12n_02': .25, 'w12n_03': .4, 'w12n_04': .8, 'w12n_05': .25}),
+    ('c12n_f', ['w12_01', 'w12n_02', 'w12n_03', 'w12n_04', 'w12n_05', 'w12n_06'], 1.5, 0.8, {'w12_01': .15, 'w12n_02': .25, 'w12n_03': .4, 'w12n_04': .8, 'w12n_05': .25}),
+    ('c15f', ['w15_end'], 4.0, 1.4, {}),
+    ('c11_four_ta', ['w11_01'], 1.0, 5.2, {'w11_01': .8}),
+    ('c11_four_tb', ['w11_01'], 1.0, 3.8, {'w11_01': .8}),
+    ('c11_four_tc', ['w11_01'], 1.0, 3.8, {'w11_01': .8}),
+    ('c12n_t', ['w12_01', 'w12n_02', 'w12n_03', 'w12n_04', 'w12n_05', 'w12n_06'], 0.8, 0.8, {'w12_01': .15, 'w12n_02': .25, 'w12n_03': .4, 'w12n_04': .8, 'w12n_05': .25}),
+    ('fx1', [], 0.0, 5.4, {}),
+    ('fx2', [], 0.0, 5.4, {}),
+    ('fx3', [], 0.0, 5.6, {}),
+    ('fx4', [], 0.0, 5.8, {}),
+    ('fx5', [], 0.0, 5.4, {}),
+    ('fx6', [], 0.0, 5.0, {}),
+    ('mA', [], 0.0, 9.0, {}),
+    ('mB', [], 0.0, 9.0, {}),
+    ('mC', [], 0.0, 9.0, {}),
+    ('nA', [], 0.0, 14.0, {}),
+    ('nB', [], 0.0, 14.0, {}),
+    ('nC', [], 0.0, 14.0, {}),
+    ('nA2', ['w12n_05', 'w12n_06'], 0.4, 3.4, {'w12n_05': 3.3}),
+    ('c12n_mg', ['w12_01', 'w12n_02', 'w12n_03', 'w12n_04', 'w12n_05', 'w12n_06'], 0.6, 5.0, {'w12_01': .5, 'w12n_02': .5, 'w12n_03': .5, 'w12n_04': .5, 'w12n_05': 3.6}),
+    ('opA', ['act_2', 'w11_01'], 1.0, 5.2, {'act_2': 2.6, 'w11_01': .8}),
+    ('opB', ['act_2', 'w11_01'], 1.0, 5.2, {'act_2': 2.6, 'w11_01': .8}),
+    ('opC', ['act_2', 'w11_01'], 1.0, 5.2, {'act_2': 2.6, 'w11_01': .8}),
+    ('c13n_mt', ['w13_01', 'w13n_02', 'w13n_03', 'w13_07'], 0.6, 1.8, {'w13_01': .5, 'w13n_02': .5, 'w13n_03': .5}),
+    ('c14n_mt', ['w14_01', 'w14_02', 'w14_03'], 0.6, 3.2, {'w14_01': .5, 'w14_02': .5}),
+    ('c15n_mt', ['w15_01', 'w15_02', 'w15_03'], 0.6, 10.1, {'w15_01': .5, 'w15_02': .5}),
+    ('c15f_mt', ['w15_end'], 6.0, 3.2, {}),
+    ('c15f_tf', ['w15_end'], 9.6, 3.2, {}),
+    ('c12br', [], 0.0, 1.8, {}),
+    ('c15f_g', [], 0.0, 4.2, {}),
+    ('c15f_n', [], 0.0, 2.4, {}),
+    ('c12n_g', ['w12_01', 'w12n_02', 'w12n_03', 'w12n_04', 'w12n_05', 'w12n_06'], 0.6, 1.2, {'w12_01': .5, 'w12n_02': .5, 'w12n_03': .5, 'w12n_04': .5, 'w12n_05': .5}),
+    ('c12n_n', ['w12_01', 'w12n_02', 'w12n_03', 'w12n_04', 'w12n_05', 'w12n_06'], 0.15, 1.2, {'w12_01': .12, 'w12n_02': .5, 'w12n_03': .5, 'w12n_04': .5, 'w12n_05': .5}),
     ('c12n_t', ['w12_01', 'w12n_02', 'w12n_03', 'w12n_04', 'w12n_05', 'w12n_06'], 0.6, 1.2, {'w12_01': .5, 'w12n_02': .5, 'w12n_03': .5, 'w12n_04': .5, 'w12n_05': .5}),
     ('c14n', ['w14_01', 'w14_02', 'w14_03'], 0.6, 1.6, {'w14_01': .5, 'w14_02': .5}),
     ('c18n', ['w18n_01', 'w18n_02', 'w18n_03', 'w18n_04'], 0.6, 1.6, {'w18n_01': .5, 'w18n_02': .5, 'w18n_03': .5}),
@@ -101,6 +139,7 @@ SCENES = [
     ('c09_bind', ['w09_01'], 1.0, 2.6, {'w09_01': .8}),
     ('c10_slogan', ['w10_01', 'w10_02'], 1.0, 2.8, {'w10_01': .8}),
     ('c11_four', ['w11_01'], 1.0, 2.8, {'w11_01': .8}),
+    ('c11_four_g', ['w11_01'], 1.0, 2.8, {'w11_01': .8}),
     ('c0910a', ['w09_01', 'w10_01', 'w10_02'], 1.0, 2.8, {'w09_01': .9, 'w10_01': .5}),
     ('c0910b', ['w09_01', 'w10_01', 'w10_02'], 1.0, 2.8, {'w09_01': .9, 'w10_01': .5}),
     ('c11xa', ['w11_01', 'act_2'], 1.0, 2.8, {'w11_01': .8}),
@@ -134,9 +173,9 @@ tim = {}
 for name, ids, lead, tail, gaps in SCENES:
     pcm = sil(lead); pos = lead; lines = []
     for k, i in enumerate(ids):
-        wv = f'{OUT}/_{i}.wav'
+        sp = SPEED.get(name, 1.0); wv = f'{OUT}/_{i}.wav' if sp == 1.0 else f'{OUT}/_{i}_x{sp}.wav'
         if not os.path.exists(wv):
-            subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', f'{TTS}/{i}.mp3', '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', wv])
+            subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', f'{TTS}/{i}.mp3', '-af', f'atempo={sp}', '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', wv])
         d = rd(wv); dur = len(d) / (44100 * 4)
         lines.append(dict(id=i, text=TEXT[i], s=round(pos, 3), e=round(pos + dur, 3))); pcm += d; pos += dur
         g = gaps.get(i, GAP if k < len(ids) - 1 else 0); pcm += sil(g); pos += g

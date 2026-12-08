@@ -9,6 +9,7 @@ if not os.path.exists(src): shutil.copy(f'{A}/{N}.wav', src)
 w = wave.open(src, 'rb'); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, 2).astype(np.float32) / 32768; w.close()
 ev = json.loads(subprocess.check_output(['node', f'{HERE}/sfx_list.js', N], text=True).strip().splitlines()[-1])
 rng = np.random.default_rng(7)
+ev = [e for e in ev if not (e['k'] == 'tok' and any(d['k'] in ('ding', 'bell') and abs(d['t'] - e['t']) < .4 for d in ev))]   # 딩이 나는 곳은 똑을 뺀다
 def env(n, a, d): t = np.arange(n) / SR; return np.minimum(t / a, 1) * np.exp(-t / d)
 def lp(s, k):  # 간단한 저역 통과
     y = np.copy(s)
@@ -37,6 +38,12 @@ def make(k):
     if k == 'bell':    # 마지막 맑은 종소리
         n = int(3.5 * SR); t = np.arange(n) / SR
         return sum(a * np.sin(2 * np.pi * f * t) for f, a in ((880, 1), (1760, .35), (2637, .18), (1108.7, .25))) * env(n, .004, 1.1) * .09
+    if k == 'pop':     # 「뽕」: 통통 튀는 낮은 소리
+        n = int(.35 * SR); t = np.arange(n) / SR
+        return np.sin(2 * np.pi * (260 + 520 * np.exp(-t * 30)) * t) * env(n, .002, .09) * .5
+    if k == 'tok':     # 사각 괄호 「똑」: 짧고 부드러운 클릭
+        n = int(.12 * SR); t = np.arange(n) / SR
+        return (np.sin(2 * np.pi * (520 - 1500 * t) * t) * env(n, .001, .03) * .35 + rng.standard_normal(n) * env(n, .0005, .004) * .03)
     raise SystemExit('모르는 효과음 ' + k)
 y = x.copy()
 for e in ev:
