@@ -1061,8 +1061,10 @@ function c12n(tl, T, V) {
   const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '360px', textAlign: 'center', font: '800 120px ' + F, color: '#fff', letterSpacing: '-2px', lineHeight: 1.25 }, '<div style="font:700 46px ' + F + ';color:' + CB.pk + ';letter-spacing:6px;margin-bottom:18px">첫 번째 도전</div><div>성경미션</div>'); cam.appendChild(t1);
   soft(tl, t1.children[0], l1.s - .1, V == 'n' ? .6 : 1.0); soft(tl, t1.children[1], l1.s + (V == 'n' ? .35 : .7), V == 'n' ? .7 : 1.2);
   tl.to(t1, { opacity: 0, y: -30, duration: V == 'n' ? .5 : .8 }, l2.s - .3);
-  if (V == 'g' || V == 'F') { const cd = el('div', '', { position: 'absolute', left: '100px', top: '300px', width: '400px', height: '420px', borderRadius: '36px', background: 'rgba(255,210,90,.16)', border: '5px solid #ffd25a', boxSizing: 'border-box', textAlign: 'center', boxShadow: '0 0 80px rgba(255,210,90,.7)', opacity: 1, zIndex: 2 }, '<div style="width:84px;height:84px;display:flex;align-items:center;justify-content:center;padding-top:5px;margin:44px auto 0;border-radius:50%;background:#ffd25a;color:#10161c;font:900 52px ' + F + '">1</div><div style="height:80px;line-height:80px;font:900 62px/80px ' + F + ';color:#fff;margin-top:36px;white-space:nowrap">성경미션</div><div style="font:600 30px ' + F + ';color:#cfe3f5;margin-top:22px">말씀 · 퀴즈 · 기도 · 암송</div>'); cam.appendChild(cd); gsap.set(cd, { scale: 1.06, opacity: 1 });
-    if (V == 'F') { tl.to(cd, { x: 560, scale: .95, duration: 1.0, ease: 'power2.inOut' }, .1); tl.to(cd, { opacity: 0, duration: .5 }, 1.25); } else { tl.to(cd, { x: 560, scale: .9, duration: .8, ease: 'power2.inOut' }, .1); tl.to(cd, { opacity: 0, duration: .5 }, .6); } }   // 가: 11b의 1번 카드가 가운데로 와서 제목이 됨
+  const H1 = new URLSearchParams(location.search).get('h1');
+  if (V == 'g' || V == 'F' || H1) { const cd = el('div', '', { position: 'absolute', left: '100px', top: '300px', width: '400px', height: '420px', borderRadius: '36px', background: 'rgba(255,210,90,.16)', border: '5px solid #ffd25a', boxSizing: 'border-box', textAlign: 'center', boxShadow: '0 0 80px rgba(255,210,90,.7)', opacity: 1, zIndex: 2 }, '<div style="width:84px;height:84px;display:flex;align-items:center;justify-content:center;padding-top:5px;margin:44px auto 0;border-radius:50%;background:#ffd25a;color:#10161c;font:900 52px ' + F + '">1</div><div style="height:80px;line-height:80px;font:900 62px/80px ' + F + ';color:#fff;margin-top:36px;white-space:nowrap">성경미션</div><div style="font:600 30px ' + F + ';color:#cfe3f5;margin-top:22px">말씀 · 퀴즈 · 기도 · 암송</div>'); cam.appendChild(cd); gsap.set(cd, { scale: 1.06, opacity: 1 });
+    if (H1) { gsap.set(cd, { left: '760px', scale: 1 }); tl.to(cd, { opacity: 0, duration: .8 }, .6); }
+    else if (V == 'F') { tl.to(cd, { x: 560, scale: .95, duration: 1.0, ease: 'power2.inOut' }, .1); tl.to(cd, { opacity: 0, duration: .5 }, 1.25); } else { tl.to(cd, { x: 560, scale: .9, duration: .8, ease: 'power2.inOut' }, .1); tl.to(cd, { opacity: 0, duration: .5 }, .6); } }   // 가: 11b의 1번 카드가 가운데로 와서 제목이 됨
   // 폰(가운데)
   const PX = 765, PY = 110, ph = el('div', '', { position: 'absolute', left: PX + 'px', top: PY + 'px', width: '390px', height: '845px', borderRadius: '56px', background: '#11171a', padding: '14px', boxSizing: 'border-box', boxShadow: '0 50px 90px rgba(0,0,0,.45)', opacity: 0 }); cam.appendChild(ph);
   const scr = el('div', '', { position: 'relative', width: '100%', height: '100%', borderRadius: '44px', overflow: 'hidden', background: '#fff' }); ph.appendChild(scr);
@@ -2504,10 +2506,12 @@ function c11f(tl, T, V) {
     const circ = [], pill = [];
     for (let i = 0; i < 4; i++) { const y = Y0 + i * DY, on = false;
       const c = el('div', '', Object.assign({ position: 'absolute', left: (X - R) + 'px', top: (y - R) + 'px', width: 2 * R + 'px', height: 2 * R + 'px', borderRadius: '50%', background: on ? C4[i] : '#2a3340', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '900 ' + R + 'px ' + F, color: '#10161c', paddingTop: '2px', opacity: 0 }, on ? { boxShadow: '0 0 26px ' + C4[i] } : {}), String(i + 1)); tg.appendChild(c); circ.push(c);
-      const p = el('div', '', Object.assign({ position: 'absolute', left: (X + 40) + 'px', top: (y - 32) + 'px', width: '189px', height: '65px', borderRadius: '17px', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '900 47px ' + F, opacity: 0 }, on ? { background: C4[i], color: '#10161c', boxShadow: '0 0 26px ' + C4[i] + '88' } : { background: 'transparent', color: 'rgba(255,255,255,.75)', border: '3px solid ' + C4[i] + '99' }), N4[i]); tg.appendChild(p); pill.push(p); }
+      const p = el('div', '', Object.assign({ position: 'absolute', left: (X + 40) + 'px', top: (y - 32) + 'px', width: '189px', height: '65px', borderRadius: '17px', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '900 47px ' + F, opacity: 0 }, on ? { background: C4[i], color: '#10161c', boxShadow: '0 0 26px ' + C4[i] + '88' } : { background: 'transparent', color: 'rgba(255,255,255,.75)', border: '3px solid ' + C4[i] + '99' }), N4[i]); if (new URLSearchParams(location.search).get('tk') == '1') Object.assign(p.style, { width: '142px', height: '50px', left: (X + 34) + 'px', top: (y - 25) + 'px', font: '900 36px ' + F, borderRadius: '13px' }); tg.appendChild(p); pill.push(p); }
     const line = tg.firstChild; tl.to(line, { opacity: 1, duration: .8 }, t1 + (kind == 'a' ? 2.2 : 1.6));
     sfx(t1, 'whoosh', .7);
-    cards.forEach((e, i) => { const cx = 300 + i * 440, cy = 510, px = X + 40 + 94.5, py = Y0 + i * DY, kids = [...e.children];
+    const H1 = new URLSearchParams(location.search).get('h1');   // 성경미션 카드는 남겨 가운데로 → 12 제목으로 이어짐(2막 결정 1번)
+    cards.forEach((e, i) => { const cx = 300 + i * 440, cy = 510, px = X + (new URLSearchParams(location.search).get('tk') == '1' ? 105 : 134.5), py = Y0 + i * DY, kids = [...e.children];
+      if (H1 && i == 0) tl.to(e, { x: 660, y: 0, duration: 1.0, ease: 'power2.inOut' }, t1 + .2); else {
       tl.to(kids, { opacity: 0, duration: .3 }, t1 + (kind == 'b' ? i * .35 : 0));
       if (kind == 'a') {
         tl.to(e, { scale: .12, opacity: 0, duration: 1.1, ease: 'power2.in' }, t1 + .2 + i * .25);
@@ -2520,6 +2524,7 @@ function c11f(tl, T, V) {
         tl.to(e, { x: px - cx, y: py - cy, scaleX: 189 / 400, scaleY: 65 / 420, duration: .9, ease: 'power3.inOut', boxShadow: '0 0 90px ' + C4[i] }, d0); tl.to(e, { opacity: 0, duration: .25 }, d0 + .8);
       } else {
         tl.to(e, { left: X + 40, top: py - 32, width: 189, height: 65, borderRadius: 17, duration: 1.1, ease: 'power3.inOut' }, t1 + .3 + i * .14); tl.to(e, { opacity: 0, duration: .25 }, t1 + 1.3 + i * .14);
+      }
       }
       const arr = kind == 'a' ? t1 + 2.3 + i * .25 : kind == 'b' ? t1 + .95 + i * .35 : t1 + 1.25 + i * .14;
       tl.fromTo(pill[i], { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .3, ease: 'back.out(1.6)', immediateRender: false }, arr); tl.fromTo(circ[i], { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(2)', immediateRender: false }, arr + .1); sfx(arr, 'ding', .6); });
