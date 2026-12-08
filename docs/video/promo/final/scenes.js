@@ -2131,6 +2131,84 @@ function c18x(tl, T, style) {
 BUILDERS.c18x_a = (tl, T) => c18x(tl, T, 'split'); BUILDERS.c18x_b = (tl, T) => c18x(tl, T, 'sand'); BUILDERS.c18x_c = (tl, T) => c18x(tl, T, 'burst');
 
 
+// 18번 재구성(2026-12-08 사용자 피드백): 천천히 · 「하나의 팀」 용어 · 안내 문장 · 서로 확인. 변신: iris(원이 퍼지며 열림) · flip(뒤집힘) · zoom(확대 통과)
+function c18y(tl, T, style) {
+  const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif', PKc = CB.pk, MT = '#34d399', YL = '#ffd25a';
+  const l1 = L('w18t_01'), l2 = L('w18t_02'), l3 = L('w18t_03'), l4 = L('w18t_04'), l5 = L('w18t_05'), l6 = L('w18t_06');
+  const at = (l, f) => l.s + f * (l.e - l.s);
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.0 }, 0); sfx(0, 'swell', .7);
+  const grp = () => { const d = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', opacity: 0, transformOrigin: '50% 50%' }); cam.appendChild(d); return d; };
+  const AV = (p, n, x, y, r) => { const d = el('div', '', { position: 'absolute', left: (x - r) + 'px', top: (y - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', overflow: 'hidden', border: '6px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 20px 40px rgba(0,0,0,.4)', opacity: 0 }, '<img src="assets/' + n + '.png" style="width:100%;height:100%">'); p.appendChild(d); return d; };
+  const TAG = (p, t, x, y, c) => { const d = el('div', '', { position: 'absolute', left: (x - 120) + 'px', top: y + 'px', width: '240px', textAlign: 'center', padding: '8px 0', borderRadius: '30px', background: c, color: '#06261c', font: '800 32px ' + F, opacity: 0 }, t); p.appendChild(d); return d; };
+  const TX = (p, t, x, y, sz, c) => { const d = el('div', '', { position: 'absolute', left: (x - 700) + 'px', top: y + 'px', width: '1400px', textAlign: 'center', font: '800 ' + sz + 'px ' + F, color: c, letterSpacing: '-2px', whiteSpace: 'nowrap', opacity: 0 }, t); p.appendChild(d); return d; };
+  const CARD = (p, x, y, w, h, t, c) => { const d = el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: '40px', border: '6px solid ' + c, background: 'rgba(255,255,255,.08)', boxSizing: 'border-box', textAlign: 'center', font: '800 84px ' + F, color: '#fff', paddingTop: (h / 2 - 60) + 'px', boxShadow: '0 0 40px ' + c + '55', opacity: 0 }, t); p.appendChild(d); return d; };
+  const gentle = (d, t, du = .8, y = 24) => tl.fromTo(d, { opacity: 0, y }, { opacity: 1, y: 0, duration: du, ease: 'power2.out', immediateRender: false }, t);
+  // 화면 바꾸기: 천천히(1.1초) — iris: 가운데에서 원이 퍼지며 다음 화면이 열림 · flip: 뒤집힘 · zoom: 앞 화면을 통과해 들어감
+  const swap = (a, b, t) => {
+    if (style == 'flip') { tl.to(a, { rotationY: 90, opacity: 0, duration: .7, ease: 'power2.in', transformPerspective: 1400 }, t); tl.fromTo(b, { rotationY: -90, opacity: 0, transformPerspective: 1400 }, { rotationY: 0, opacity: 1, duration: .8, ease: 'power2.out', immediateRender: false }, t + .65); }
+    else if (style == 'zoom') { tl.to(a, { scale: 1.7, opacity: 0, duration: 1.0, ease: 'power2.in' }, t); tl.fromTo(b, { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.0, ease: 'power2.out', immediateRender: false }, t + .5); }
+    else {
+      tl.set(b, { opacity: 1, clipPath: 'circle(0% at 50% 50%)' }, t); tl.to(b, { clipPath: 'circle(95% at 50% 50%)', duration: 1.2, ease: 'power2.inOut' }, t); tl.to(a, { opacity: 0, duration: .5 }, t + .9);
+      const rg = el('div', '', { position: 'absolute', left: '810px', top: '390px', width: '300px', height: '300px', borderRadius: '50%', border: '6px solid ' + PKc, opacity: 0, zIndex: 70, boxShadow: '0 0 40px ' + PKc }); cam.appendChild(rg);
+      tl.fromTo(rg, { opacity: .9, scale: .3 }, { opacity: 0, scale: 6, duration: 1.2, ease: 'power2.out', immediateRender: false }, t);
+    }
+    sfx(t, 'whoosh', .6);
+  };
+  const plate = el('img', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', zIndex: 75, transformOrigin: '50% 50%' }); plate.src = 'stills/plate_17end.jpg'; S.appendChild(plate);
+  const cap = (t, s, e) => { const d = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '930px', textAlign: 'center', font: '700 ' + (t.length > 38 ? 46 : 54) + 'px ' + F, color: '#fff', opacity: 0, zIndex: 60 }, t); cam.appendChild(d); soft(tl, d, s, .8, 12); tl.to(d, { opacity: 0, duration: .5 }, e); };
+  const idx = (no, name, s, e) => { const it = indexTag(S, '함께 걷는 길', no, name); tl.to(it, { opacity: 1, duration: .6 }, s); tl.to(it, { opacity: 0, duration: .5 }, e); };
+  // 1. 안내: 「하나의 팀」
+  const g1 = grp(); const t1 = TX(g1, '<span style="color:' + PKc + '">하나의</span> 팀', 960, 360, 200, '#fff'); const t1b = TX(g1, '만드는 방법', 960, 620, 80, 'rgba(255,255,255,.85)');
+  tl.to(plate, { opacity: 0, scale: .94, duration: 1.0, ease: 'power2.inOut' }, .3); tl.set(g1, { opacity: 1 }, 0); gentle(t1, .9, 1.0); gentle(t1b, 1.8, .9);
+  cap('이제 하나의 팀을 만드는 방법을 알려 드릴게요.', l1.s, l2.s - .4); idx('01', '하나의 팀', l1.s, l2.s - .4);
+  // 2. 두 가지
+  const g2 = grp(); const cF = CARD(g2, 260, 330, 600, 420, '가족팀', MT), cU = CARD(g2, 1060, 330, 600, 420, '친구팀', PKc);
+  const ic = [AV(g2, '엄마', 460, 330, 70), AV(g2, '유년부', 660, 330, 70), AV(g2, '나', 1260, 330, 70), AV(g2, '청소년', 1460, 330, 70)];
+  swap(g1, g2, l2.s - .5); gentle(cF, l2.s + .8, .8); gentle(cU, at(l2, .55), .8);
+  ic.forEach((d, i) => tl.fromTo(d, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, at(l2, .75) + i * .22));
+  cap('하나의 팀은 두 가지로 만들 수 있어요. 가족팀과 친구팀이에요.', l2.s, l3.s - .4); idx('02', '두 가지', l2.s, l3.s - .4);
+  // 3. 친구팀
+  const g3 = grp(); const pa = AV(g3, '나', 600, 520, 130), pb = AV(g3, '청소년', 1320, 520, 130), ta = TAG(g3, '유년부', 600, 680, YL), tb = TAG(g3, '유년부', 1320, 680, YL);
+  const ttl3 = TX(g3, '친구팀', 960, 130, 110, PKc); const jj = TX(g3, '둘이서 하나의 팀', 960, 760, 76, MT);
+  const stp = el('div', '', { position: 'absolute', left: '1240px', top: '230px', width: '270px', height: '270px', border: '12px solid ' + MT, borderRadius: '50%', color: MT, font: '800 66px ' + F, textAlign: 'center', paddingTop: '70px', boxSizing: 'border-box', opacity: 0, background: 'rgba(52,211,153,.12)' }, '같은<br>부서'); g3.appendChild(stp);
+  const rg3 = el('div', '', { position: 'absolute', left: '620px', top: '330px', width: '680px', height: '380px', borderRadius: '190px', border: '8px solid ' + MT, boxShadow: '0 0 50px ' + MT + '88', opacity: 0 }); g3.appendChild(rg3);
+  swap(g2, g3, l3.s - .5); gentle(ttl3, l3.s + .6, .9);
+  [pa, pb].forEach((d, i) => gentle(d, at(l3, .3) + i * .4, .9, 30)); [ta, tb].forEach((d, i) => gentle(d, at(l3, .3) + .6 + i * .4, .7, 10));
+  tl.fromTo(stp, { opacity: 0, scale: 2.2, rotation: -30 }, { opacity: 1, scale: 1, rotation: -14, duration: .5, ease: 'power3.in', immediateRender: false }, at(l3, .52)); sfx(at(l3, .52) + .45, 'stamp', .9);
+  tl.to(pa, { x: 220, duration: 1.0, ease: 'power2.inOut' }, at(l3, .72)); tl.to(pb, { x: -220, duration: 1.0, ease: 'power2.inOut' }, at(l3, .72)); tl.to([ta, tb], { opacity: 0, duration: .4 }, at(l3, .72));
+  tl.fromTo(rg3, { opacity: 0, scaleX: .4 }, { opacity: 1, scaleX: 1, duration: .8, ease: 'power2.out', immediateRender: false }, at(l3, .8)); gentle(jj, at(l3, .86), .8, 10); sfx(at(l3, .84), 'ding', .7);
+  cap('먼저 친구팀이에요. 같은 부서 친구와 짝이 되어, 둘이서 하나의 팀을 만들어요.', l3.s, l4.s - .4); idx('03', '친구팀', l3.s, l4.s - .4);
+  // 4. 가족팀
+  const g4 = grp(); const ttl4 = TX(g4, '가족팀', 960, 130, 110, MT); const fa = AV(g4, '엄마', 420, 520, 130), fb = AV(g4, '유년부', 1500, 520, 130), tfa = TAG(g4, '영아부 교사', 420, 680, PKc), tfb = TAG(g4, '유년부 아이', 1500, 680, YL);
+  const ok = TX(g4, '부서가 달라도 괜찮아요', 960, 770, 70, '#fff');
+  const ring = el('div', '', { position: 'absolute', left: '400px', top: '340px', width: '1120px', height: '400px', borderRadius: '200px', border: '8px solid ' + MT, boxShadow: '0 0 50px ' + MT + '88', opacity: 0 }); g4.appendChild(ring);
+  const fam = TX(g4, '한 가족팀!', 960, 150, 120, MT); const fc = [AV(g4, '아빠', 960, 520, 110), AV(g4, '할머니', 960, 520, 110)];
+  swap(g3, g4, l4.s - .5); gentle(ttl4, l4.s + .6, .9);
+  tl.fromTo(fa, { opacity: 0, x: -300 }, { opacity: 1, x: 0, duration: 1.0, ease: 'power2.out', immediateRender: false }, at(l4, .45)); tl.fromTo(fb, { opacity: 0, x: 300 }, { opacity: 1, x: 0, duration: 1.0, ease: 'power2.out', immediateRender: false }, at(l4, .45));
+  [tfa, tfb].forEach((d, i) => gentle(d, at(l4, .45) + 1.0, .7, 10)); gentle(ok, at(l4, .72), .9, 10);
+  cap('다음은 가족팀이에요. 가족팀은 부서가 달라도 괜찮아요.', l4.s, l5.s - .4); idx('04', '가족팀', l4.s, l5.e + 1.0);
+  tl.to(ok, { opacity: 0, duration: .5 }, l5.s - .2);
+  tl.to(fa, { x: 360, duration: 1.0, ease: 'power2.inOut' }, at(l5, .5)); tl.to(fb, { x: -360, duration: 1.0, ease: 'power2.inOut' }, at(l5, .5)); tl.to([tfa, tfb], { opacity: 0, duration: .4 }, at(l5, .5));
+  tl.fromTo(ring, { opacity: 0, scaleX: .4 }, { opacity: 1, scaleX: 1, duration: .9, ease: 'power2.out', immediateRender: false }, at(l5, .72)); sfx(at(l5, .75), 'ding', .7);
+  fc.forEach((d, i) => { tl.fromTo(d, { opacity: 0, scale: .4, x: 0 }, { opacity: 1, scale: 1, x: i ? 410 : -410, duration: .8, ease: 'back.out(1.8)', immediateRender: false }, l5.e + .3 + i * .3); sfx(l5.e + .4 + i * .3, 'tick', 1.6); });
+  gentle(fam, l5.e + .5, .9, 10);
+  cap('예를 들어, 영아부 교사와 유년부 아이도 한 가족팀이 될 수 있어요.', l5.s, l6.s - .6);
+  // 5. 서로 확인(폰 화면)
+  const PX = 765, PY = 110, g5 = grp(); const ph = el('div', '', { position: 'absolute', left: PX + 'px', top: PY + 'px', width: '390px', height: '845px', borderRadius: '56px', background: '#11171a', padding: '14px', boxSizing: 'border-box', boxShadow: '0 50px 90px rgba(0,0,0,.45)' }); g5.appendChild(ph);
+  const scr = el('div', '', { position: 'relative', width: '100%', height: '100%', borderRadius: '44px', overflow: 'hidden', background: '#fff' }); ph.appendChild(scr); const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }); im.src = 'stills/app_family_a.png'; scr.appendChild(im);
+  const hz = el('div', '', { position: 'absolute', left: '60px', top: '380px', width: '640px', textAlign: 'right', opacity: 0 }, '<div style="font:800 120px ' + F + ';color:#fff;line-height:1.1">서로 확인</div><div style="font:600 46px ' + F + ';color:' + MT + ';margin-top:14px">읽었는지 · 아직인지</div>'); g5.appendChild(hz);
+  swap(g4, g5, l6.s - .6); gentle(hz, l6.s + .5, 1.0, 20);
+  const X = u => PX + 14 - 7.75 + u * .968, Y = v => PY + 14 + v * .968, BX = (u0, v0, u1, v1) => [X(u0) - 8, Y(v0) - 8, X(u1) + 8, Y(v1) + 8];
+  focusA(tl, cam, { box: BX(16, 440, 376, 690), t: at(l6, .45), tOut: l6.e - .3, w: 8, L: 34, g: 60, fade: .6, cap: 'butt', hr: .5, ul: 4, ulw: 6 }); sfx(at(l6, .45), 'ding', .6);
+  cap('이렇게 만든 하나의 팀 안에서는, 서로 오늘 읽었는지 아직 안 읽었는지 확인할 수 있어요.', l6.s, T.total - 1.0); idx('05', '서로 확인', l6.s - .4, T.total - 1.0);
+  tl.to(hz, { opacity: 0, duration: .5 }, T.total - 1.2);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.02, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0); S.style.background = BG_ACT3;
+}
+BUILDERS.c18y_a = (tl, T) => c18y(tl, T, 'iris'); BUILDERS.c18y_b = (tl, T) => c18y(tl, T, 'flip'); BUILDERS.c18y_c = (tl, T) => c18y(tl, T, 'zoom');
+
+
 // 2차 20번 쪽지(1:1, 실제 쪽지함 · 대화 화면, 말풍선이 하나씩 쌓임)
 BUILDERS.c20_note = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif', l1 = L('w20_01');
