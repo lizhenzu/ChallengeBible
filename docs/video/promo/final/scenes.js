@@ -1661,7 +1661,7 @@ function c16m2(tl, T, kind) {
   const te = b.s + .9 + 2.1, grp = av.filter(d => d.style.width == '148px').concat(av.filter(d => d.style.width == '160px'));
   [...cam.children].forEach(d => { if (!av.includes(d)) tl.to(d, { opacity: 0, duration: .5 }, te); });
   const ctr = d => ({ x: parseFloat(d.style.left) + parseFloat(d.style.width) / 2, y: parseFloat(d.style.top) + parseFloat(d.style.width) / 2, me: d.style.width == '160px' });
-  const w = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '610px', textAlign: 'center', font: '800 150px ' + F, color: CB.pk, letterSpacing: '-2px', opacity: 0, zIndex: 41 }, '함께'); cam.appendChild(w);
+  const w = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '610px', textAlign: 'center', font: '800 150px ' + F, color: CB.pk, letterSpacing: '-2px', opacity: 0, zIndex: 41 }, '함께'); cam.appendChild(w); window.__w16 = w;
   if (kind == 'a') {   // 네 사람을 가운데(지금보다 약간 아래)에 겹치지 않게 놓고 → 「나」를 위로 → 가운데로 합쳐지며 「뽕」 하고 「함께」
     const mv = (d, tx, ty, at, du, sc) => { const p = ctr(d); tl.to(d, { x: tx - p.x, y: ty - p.y, scale: sc == null ? 1 : sc, duration: du, ease: 'power2.inOut' }, at); };
     const row = [...av].sort((p, q) => ctr(p).x + (ctr(p).me ? 440 : 0) - ctr(q).x - (ctr(q).me ? 440 : 0)), xs = [660, 860, 1060, 1260], me = av.find(d => ctr(d).me), fam = row.filter(d => d !== me), fx = [760, 960, 1160];
@@ -1780,6 +1780,58 @@ BUILDERS.c17g = (tl, T) => {
   tl.to(clock, { opacity: 0, duration: .5 }, l5.s);
   kw('멈춰도 괜찮아요. 다시 ' + pkT('한 걸음'), l5.s + .2, T.total);
   tl.to(S, { opacity: 0, duration: .9 }, T.total - .9); S.style.background = BG_ACT3;
+};
+
+BUILDERS.c1617 = (tl, T) => {
+  c16m2(tl, T, 'a'); const S = $('#stage'), cam = S.firstElementChild, L = id => LN(id), F = 'Pretendard, sans-serif', l1 = L('w17_01'), l2 = L('w17_02'), l3 = L('w17_03t'), l4 = L('w17_04'), l5 = L('w17_05');
+  // 이음: 16번의 「함께」(정중앙)가 알갱이로 흩어져 졸린 「나」 얼굴 둘레로 모임
+  { const hk = window.__w16, ts = l1.s - 1.2; const probe = el('span', '', { display: 'inline-block', width: '0', height: '0' }); hk.appendChild(probe); const base = probe.getBoundingClientRect().top, rg = document.createRange(); rg.selectNodeContents(hk); const tr = rg.getBoundingClientRect();
+    const cv = document.createElement('canvas'); cv.width = 520; cv.height = 300; const c2 = cv.getContext('2d'); c2.font = '800 150px Pretendard, sans-serif'; c2.fillStyle = '#fff'; c2.fillText('함께', 20, 215);
+    const px = c2.getImageData(0, 0, 520, 300).data, pts = []; for (let y = 0; y < 300; y += 5) for (let x = 0; x < 520; x += 5) if (px[(y * 520 + x) * 4 + 3] > 128) pts.push([x - 20, y - 215]);
+    const gl = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', zIndex: 59, opacity: 0 }); cam.appendChild(gl); let z = 11; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647;
+    const fc = [600, 520], fr = 262;
+    pts.forEach((g, k) => { const d = el('div', '', { position: 'absolute', left: (tr.left + g[0] - 3) + 'px', top: (base + g[1] - 3) + 'px', width: '8px', height: '8px', borderRadius: '50%', background: CB.pk, boxShadow: '0 0 10px ' + CB.pk }); gl.appendChild(d);
+      const an = (k / pts.length) * 6.2832 * 2 % 6.2832, tx = fc[0] + Math.cos(an) * fr - (tr.left + g[0]), ty = fc[1] + Math.sin(an) * fr - (base + g[1]);
+      tl.to(d, { x: tx + (rnd() - .5) * 10, y: ty + (rnd() - .5) * 10, duration: .7 + rnd() * .3, ease: 'power2.inOut' }, ts + .05 + rnd() * .25); });
+    tl.set(gl, { opacity: 1 }, ts); tl.to(hk, { opacity: 0, duration: .15 }, ts); sfx(ts, 'whoosh', .6);
+    const ring = el('div', '', { position: 'absolute', left: '338px', top: '258px', width: '524px', height: '524px', borderRadius: '50%', border: '6px solid ' + CB.pk, boxSizing: 'border-box', opacity: 0, zIndex: 58 }); cam.appendChild(ring);
+    tl.fromTo(ring, { opacity: 0 }, { opacity: 1, duration: .3, immediateRender: false }, ts + .85); tl.to(gl, { opacity: 0, duration: .3 }, ts + 1.0); tl.to(ring, { opacity: 0, duration: .5 }, l1.s + .1); }
+  const face = (n, op) => { const d = el('div', '', { position: 'absolute', left: '340px', top: '260px', width: '520px', height: '520px', borderRadius: '50%', overflow: 'hidden', boxShadow: '0 30px 60px rgba(0,0,0,.45)', opacity: op }, '<img src="assets/' + n + '.png" style="width:100%;height:100%">'); cam.appendChild(d); return d; };
+  const sleepy = face('나_졸음', 0), awake = face('나', 0);
+  const clock = el('div', '', { position: 'absolute', left: '1135px', top: '230px', font: '500 34px ' + F, color: 'rgba(255,255,255,.7)', letterSpacing: '2px' }, '밤 11:40'); cam.appendChild(clock);
+  const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
+  let h = '<div style="font:700 30px ' + F + ';color:#e8eefc;margin:0 0 26px 10px">이번 주 읽은 날</div><div style="display:flex">';
+  DAYS.forEach((k, i) => { h += '<div style="width:64px;margin:0 4px;text-align:center"><div style="font:600 22px ' + F + ';color:rgba(232,238,252,.6);margin-bottom:10px">' + k + '</div><div class="dy" style="width:52px;height:52px;margin:auto;border-radius:14px;border:4px dashed #3a4a6a;box-sizing:border-box;position:relative"><div class="ck" style="position:absolute;inset:-4px;border-radius:14px;background:#34d399;opacity:0;display:flex;align-items:center;justify-content:center;color:#06261c;font:900 30px ' + F + '">✓</div></div></div>'; });
+  h += '</div><div style="position:relative;height:56px;margin:30px 0 0 10px"><div class="st1" style="position:absolute;font:800 40px ' + F + ';color:' + CB.pk + ';opacity:0">3일째 멈춤</div><div class="st2" style="position:absolute;font:800 40px ' + F + ';color:#34d399;opacity:0">다시 시작</div></div>';
+  const card = el('div', '', { position: 'absolute', left: '1130px', top: '300px', width: '620px', padding: '40px 30px', borderRadius: '40px', background: '#0e1a30', border: '2px solid #1c2c4c', boxShadow: '0 40px 80px rgba(0,0,0,.35)', boxSizing: 'border-box', opacity: 0 }, h); cam.appendChild(card);
+  const cks = [...card.querySelectorAll('.ck')], st1 = card.querySelector('.st1'), st2 = card.querySelector('.st2');
+  const KW = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '860px', height: '80px', textAlign: 'center' }); cam.appendChild(KW);
+  const kw = (t, s, e) => { const d = el('div', '', { position: 'absolute', left: 0, width: '1920px', font: '700 52px ' + F, color: '#fff' }, t); KW.appendChild(d); soft(tl, d, s, .8, 14); tl.to(d, { opacity: 0, duration: .4 }, e); };
+  // w17_01
+  tl.fromTo(sleepy, { opacity: 0, scale: .94 }, { opacity: 1, scale: 1, duration: 1.0, immediateRender: false }, l1.s - .4);
+  soft(tl, clock, l1.s, .8, 0); soft(tl, card, l1.s + .1, .9);
+  cks.slice(0, 4).forEach((c, i) => { tl.to(c, { opacity: 1, duration: .2 }, l1.s + .8 + i * .3); sfx(l1.s + .8 + i * .3, 'tick', 1.6); });
+  kw('바쁜 날 · 지친 날 · 깜빡 놓친 날', l1.s + .1, l2.s - .25);
+  // w17_02
+  tl.to(st1, { opacity: 1, duration: .5 }, l2.s + .9); kw('길이 끊긴 것 같아요', l2.s + .1, l3.s - .25);
+  tl.fromTo(card, { x: -8 }, { x: 8, duration: .06, yoyo: true, repeat: 5, immediateRender: false }, l2.s + .9);
+  // w17_03
+  kw('누구나 그래요', l3.s + .2, l4.s - .25); 
+  // w17_04: 엄마의 한마디
+  const mom = el('div', '', { position: 'absolute', left: '1590px', top: '640px', width: '150px', height: '150px', borderRadius: '50%', overflow: 'hidden', border: '5px solid #fbfbf8', boxSizing: 'border-box', boxShadow: '0 20px 40px rgba(0,0,0,.4)', opacity: 0 }, '<img src="assets/엄마.png" style="width:100%;height:100%">'); cam.appendChild(mom);
+  const bub = el('div', '', { position: 'absolute', left: '1060px', top: '660px', padding: '18px 26px', borderRadius: '24px', background: '#fffdf7', color: '#0f1f3a', font: '700 32px ' + F, boxShadow: '0 20px 40px rgba(0,0,0,.35)', whiteSpace: 'nowrap', opacity: 0 }, '오늘도 한 장, 같이 읽어요'); cam.appendChild(bub);
+  tl.fromTo(mom, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, l4.s + .3);
+  tl.fromTo(bub, { opacity: 0, y: 20, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, l4.s + 1.0); sfx(l4.s + 1.0, 'ding', .8);
+  kw('곁에서 건네는 ' + pkT('한마디'), l4.s + .2, l5.s - .25);
+  // w17_05: 다시 한 걸음
+  tl.to(sleepy, { opacity: 0, duration: .5 }, l5.s + .2); tl.to(awake, { opacity: 1, duration: .5 }, l5.s + .2);
+  { const bur = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', zIndex: 57 }); cam.appendChild(bur); let z2 = 5; const r2 = () => (z2 = (z2 * 16807) % 2147483647) / 2147483647;
+    for (let k = 0; k < 28; k++) { const an = k / 28 * 6.2832, d = el('div', '', { position: 'absolute', left: '596px', top: '516px', width: '10px', height: '10px', borderRadius: '50%', background: k % 2 ? '#ffd25a' : '#fff', boxShadow: '0 0 12px #ffd25a', opacity: 0 }); bur.appendChild(d);
+      tl.fromTo(d, { x: Math.cos(an) * 260, y: Math.sin(an) * 260, opacity: 0, scale: .6 }, { x: Math.cos(an) * 340, y: Math.sin(an) * 340, opacity: 1, scale: 1, duration: .35, immediateRender: false }, l5.s + .15 + r2() * .1); tl.to(d, { opacity: 0, duration: .45 }, l5.s + .55); }
+    sfx(l5.s + .2, 'ding', .7); }
+  tl.to(st1, { opacity: 0, duration: .3 }, l5.s + .9); tl.to(cks[4], { opacity: 1, duration: .25 }, l5.s + 1.0); sfx(l5.s + 1.0, 'stamp', .7); tl.to(st2, { opacity: 1, duration: .5 }, l5.s + 1.1);
+  tl.to(clock, { opacity: 0, duration: .5 }, l5.s);
+  kw('멈춰도 괜찮아요. 다시 ' + pkT('한 걸음'), l5.s + .2, T.total);
 };
 
 
