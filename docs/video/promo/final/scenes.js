@@ -290,7 +290,7 @@ BUILDERS.n07_s5 = (tl, T) => {
 
 // 강화 A 집중 표시: box=[x0,y0,x1,y1] (1920×1080 좌표)
 function focusA(tl, S, o) {
-  const D = o.dur || 1.3, NS = 'http://www.w3.org/2000/svg', C = '#ff4fa3', L = o.L || 52, W = o.w || 15, G = o.g || 92, [x0, y0, x1, y1] = o.box;
+  const D = o.dur || 1.3, NS = 'http://www.w3.org/2000/svg', C = window.ACC || '#ff4fa3', L = o.L || 52, W = o.w || 15, G = o.g || 92, [x0, y0, x1, y1] = o.box;
   const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', 1920); svg.setAttribute('height', 1080); svg.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:20'; S.appendChild(svg);
   const mk = (d, extra) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('stroke', C); e.setAttribute('stroke-width', W); e.setAttribute('stroke-linecap', o.cap || 'round'); e.setAttribute('stroke-linejoin', o.cap ? 'miter' : 'round'); e.setAttribute('fill', 'none'); if (extra) Object.keys(extra).forEach(k => e.setAttribute(k, extra[k])); e.style.opacity = 0; svg.appendChild(e); return e; };
   const HL = L * (o.hr || 1), cs = [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].map(c => ({ e: mk('M' + c[0] + ' ' + (c[1] + c[3] * L) + ' L' + c[0] + ' ' + c[1] + ' L' + (c[0] + c[2] * HL) + ' ' + c[1]), dx: c[2], dy: c[3] }));
@@ -2916,6 +2916,10 @@ BUILDERS.c35f = (tl, T) => {
 };
 
 function build(tl, T) {
+  const AC = new URLSearchParams(location.search).get('ac');   // 2막 도전별 색 시안: a=제목·강조 모두, b=제목·단계 번호만
+  if (AC) { const _b = BUILDERS[window.SCENE], col = { c12n_m3: '#ffd25a', c13n: '#6fe0b8', c14n: '#6aa8ff', c15n: '#ff4fa3' }[window.SCENE];
+    BUILDERS[window.SCENE] = (tl2, T2) => { if (AC == 'a') { CB.pk = col; window.ACC = col; } _b(tl2, T2);
+      if (AC == 'b') $('#stage').querySelectorAll('div').forEach(d => { if (d.style.color == 'rgb(255, 79, 163)' && d.style.letterSpacing) d.style.color = col; }); }; }
   const PG = new URLSearchParams(location.search).get('pg');   // 2막 진행 표시 시안: a=위 가운데, b=로고 오른쪽
   if (PG) { const _b = BUILDERS[window.SCENE], K = { c12n_m3: 0, c13n: 1, c14n: 2, c15n: 3 }[window.SCENE];
     BUILDERS[window.SCENE] = (tl2, T2) => { _b(tl2, T2); const S = $('#stage'), F = 'Pretendard, sans-serif', C = ['#ffd25a', '#6fe0b8', '#6aa8ff', '#ff4fa3'], N = ['미션', '통독', '필사', '365'];
