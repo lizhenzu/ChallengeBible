@@ -3029,6 +3029,43 @@ BUILDERS.fx6 = (tl, T) => { const { S, cam, F } = fxBase(); const box = el('div'
   const cap = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '720px', textAlign: 'center', font: '800 72px ' + F, color: '#fff', opacity: 0 }, '틀린 글자는 <span style="color:#ff3b3b">빨갛게</span> 알려 줘요'); cam.appendChild(cap); soft(tl, cap, 1.8, .7, 12);
   tl.to(bad, { opacity: 0, duration: .25 }, 3.2); tl.fromTo(good, { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(2)', immediateRender: false }, 3.25); tl.to(box, { borderColor: 'rgba(255,255,255,.18)', duration: .4 }, 3.2); sfx(3.3, 'ding', .8); };
 
+
+// ---- 도장 → 새싹 이어 붙인 변신 시안 3가지(mA 빛 알갱이 · mB 땅에 심기 · mC 덩굴 한 줄기) ----
+function mergeM(tl, T, V) { const { S, cam, F } = fxBase(); const ph = fxPhone(cam, 'app_mission_family'), G = '#34d399', G2 = '#6fe0b8';
+  const pos = [[782, 272], [970, 272], [782, 472], [970, 472]], cx = i => 645 + i * 210, cy = V == 'B' ? 360 : 440;
+  const tiles = pos.map(([x, y]) => { const e = el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', width: '178px', height: '198px', borderRadius: '22px', background: 'rgba(52,211,153,.22)', border: '5px solid ' + G, boxSizing: 'border-box', opacity: 0, zIndex: 5 }); cam.appendChild(e); return e; });
+  tiles.forEach((e, i) => tl.fromTo(e, { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: .4, immediateRender: false }, .3 + i * .15));
+  tl.to(ph, { opacity: 0, duration: 1.2, ease: 'power2.in' }, 1.2);
+  const stamps = [0, 1, 2, 3].map(i => { const e = el('div', '', { position: 'absolute', left: (cx(i) - 75) + 'px', top: (cy - 75) + 'px', width: '150px', height: '150px', borderRadius: '50%', border: '7px solid ' + G, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 44px ' + F, color: G, background: 'rgba(52,211,153,.10)', opacity: 0, zIndex: 6 }, '완료'); cam.appendChild(e); return e; });
+  const glow = el('div', '', { position: 'absolute', left: '360px', top: '200px', width: '1200px', height: '700px', borderRadius: '50%', background: 'radial-gradient(closest-side,rgba(111,224,184,.30),rgba(111,224,184,0))', opacity: 0, zIndex: 1 }); cam.appendChild(glow);
+  tl.to(glow, { opacity: 1, duration: 2.0 }, 3.0);
+  // 1) 미션 네 칸 → 빛 알갱이 → 도장
+  tiles.forEach((e, i) => { const t = 1.6 + i * .2; tl.to(e, { opacity: 0, scale: .4, duration: .8, ease: 'power2.in', left: cx(i) - 89, top: cy - 99 }, t);
+    for (let k = 0; k < (V == 'A' ? 10 : 5); k++) { const a = k * 2.4 + i, p = el('div', '', { position: 'absolute', left: (pos[i][0] + 89) + 'px', top: (pos[i][1] + 99) + 'px', width: '14px', height: '14px', borderRadius: '50%', background: G2, boxShadow: '0 0 18px ' + G2, opacity: 0, zIndex: 7 }); cam.appendChild(p);
+      tl.fromTo(p, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .2, immediateRender: false }, t + .1 + k * .04);
+      tl.to(p, { x: cx(i) - pos[i][0] - 89 + Math.cos(a) * 60, y: cy - pos[i][1] - 99 + Math.sin(a) * 60, duration: 1.1, ease: 'power3.inOut' }, t + .2 + k * .04); tl.to(p, { opacity: 0, duration: .25 }, t + 1.3 + k * .04); }
+    tl.fromTo(stamps[i], { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: .35, ease: 'power3.out', immediateRender: false }, t + 1.3); sfx(t + 1.3, 'stamp', .7); });
+  // 2) 도장 → 새싹(끊김 없이)
+  const ts = 3.8;
+  if (V == 'B') { const gy = 700, soil = el('div', '', { position: 'absolute', left: '420px', top: gy + 'px', width: '1080px', height: '8px', borderRadius: '4px', background: 'linear-gradient(90deg,rgba(120,85,50,0),#8a6a45,rgba(120,85,50,0))', opacity: 0, zIndex: 2 }); cam.appendChild(soil); tl.to(soil, { opacity: 1, duration: .6 }, ts - .4); }
+  if (V == 'C') { const vn = el('div', '', { position: 'absolute', left: (cx(0) - 40) + 'px', top: '690px', width: (cx(3) - cx(0) + 80) + 'px', height: '7px', borderRadius: '4px', background: 'linear-gradient(90deg,' + G + ',' + G2 + ')', boxShadow: '0 0 20px ' + G2, transformOrigin: '0 50%', opacity: 0, zIndex: 2 }); cam.appendChild(vn); tl.fromTo(vn, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: 'power2.inOut', immediateRender: false }, ts - .3); sfx(ts - .3, 'whoosh', .6); }
+  [0, 1, 2, 3].forEach(i => { const t = ts + i * .3, x = cx(i), base = V == 'A' ? cy + 70 : 700, H = V == 'A' ? 190 : 220;
+    if (V == 'B') { tl.to(stamps[i], { y: base - cy, scale: .35, duration: .8, ease: 'power2.in' }, t); sfx(t + .8, 'stamp', .6);
+      const rp = el('div', '', { position: 'absolute', left: (x - 20) + 'px', top: (base - 8) + 'px', width: '40px', height: '16px', borderRadius: '50%', border: '3px solid ' + G2, opacity: 0, zIndex: 3 }); cam.appendChild(rp); tl.fromTo(rp, { opacity: 1, scale: .3 }, { opacity: 0, scale: 3.2, duration: .8, ease: 'power2.out', immediateRender: false }, t + .8); }
+    else if (V == 'C') tl.to(stamps[i], { y: base - cy - 40, scale: .3, duration: .9, ease: 'power2.inOut' }, t);
+    else tl.to(stamps[i], { scale: .3, duration: .8, ease: 'power2.in' }, t);
+    const t2 = t + (V == 'B' ? .8 : .6), top = base - H;
+    const stem = el('div', '', { position: 'absolute', left: (x - 5) + 'px', top: base + 'px', width: '10px', height: '0px', borderRadius: '5px', background: 'linear-gradient(180deg,' + G2 + ',' + G + ')', zIndex: 4 }); cam.appendChild(stem);
+    tl.to(stem, { top: top, height: H, duration: 1.1, ease: 'power2.out' }, t2);
+    if (V != 'B') tl.to(stamps[i], { y: (top - cy) + (V == 'A' ? 0 : 0), duration: 1.1, ease: 'power2.out' }, t + .6);
+    [-1, 1].forEach(sd => { const lf = el('div', '', { position: 'absolute', left: (x + (sd < 0 ? -68 : 4)) + 'px', top: (top + 26) + 'px', width: '64px', height: '34px', borderRadius: '34px 0 34px 0', background: G2, boxShadow: '0 0 16px ' + G2, transformOrigin: sd < 0 ? '100% 100%' : '0 100%', opacity: 0, zIndex: 4, transform: sd < 0 ? 'scaleX(-1)' : 'none' }); cam.appendChild(lf);
+      tl.fromTo(lf, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(2)', immediateRender: false }, t2 + 1.0); });
+    tl.to(stamps[i], { opacity: 0, duration: .4 }, t2 + 1.1); sfx(t2 + 1.0, 'ding', .5);
+    for (let k = 0; k < 4; k++) { const sp = el('div', '', { position: 'absolute', left: (x - 5 + (k - 1.5) * 18) + 'px', top: (top + 10) + 'px', width: '8px', height: '8px', borderRadius: '50%', background: '#fff7c8', boxShadow: '0 0 14px #ffe98a', opacity: 0, zIndex: 5 }); cam.appendChild(sp);
+      tl.fromTo(sp, { opacity: 0, y: 0 }, { opacity: 1, y: -70 - k * 14, duration: .8, ease: 'power1.out', immediateRender: false }, t2 + 1.2 + k * .1); tl.to(sp, { opacity: 0, duration: .5 }, t2 + 1.8 + k * .1); } });
+  const f = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '830px', textAlign: 'center', font: '800 84px ' + F, color: '#fff', zIndex: 9 }, '<span style="color:' + G2 + '">믿음</span>이 자랍니다.'); cam.appendChild(f); soft(tl, f, ts + 3.0, 1.0, 16); }
+BUILDERS.mA = (tl, T) => mergeM(tl, T, 'A'); BUILDERS.mB = (tl, T) => mergeM(tl, T, 'B'); BUILDERS.mC = (tl, T) => mergeM(tl, T, 'C');
+
 function build(tl, T) {
   if (new URLSearchParams(location.search).get('fin')) {   // 2막 최종 적용: 왼쪽 진행 표시(번호 원 + 카드) · 오른쪽 키워드만 · 왼쪽 큰 단계 글자 숨김
     const _b = BUILDERS[window.SCENE], K = { c12n_f: 0, c12n_t: 0, c13n: 1, c14n: 2, c15n: 3 }[window.SCENE], TR = new URLSearchParams(location.search).get('tr');
