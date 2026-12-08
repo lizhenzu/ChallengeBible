@@ -1494,9 +1494,10 @@ BUILDERS.c16_together = (tl, T) => {
 
 
 // 3막 16번 개선 시안(2026-12-08): ③ 대사를 빼고 「나」가 빈자리로 걸어가는 동작을 ② 말할 때로 당김
+const BG_ACT3 = 'radial-gradient(ellipse at 50% 38%, #12284d 0%, #071226 60%, #030812 100%)';   // 3막 배경(남색, 옛 3막 영상과 같음 · 2026-12-08 사용자)
 function c16core(tl, T, S) {
-  const b = LN('w16_02'); TI.lines.push({ id: 'w16_03', text: '', s: b.s + .9, e: b.s + .9 });
-  BUILDERS.c16_together(tl, T);
+  const b = LN('w16_02'); b.s -= .5; TI.lines.push({ id: 'w16_03', text: '', s: b.s + .9, e: b.s + .9 });   // 말 쉼 동안 화면이 멈추지 않게 그림을 .5초 먼저
+  BUILDERS.c16_together(tl, T); S.style.background = BG_ACT3;
   S.querySelectorAll('div').forEach(d => { if (d.style.font && d.style.font.indexOf('76px') >= 0) { const k = d.children; if (k.length > 2) k[2].style.display = 'none'; } });
 }
 // 가: 표지는 따로(컷), 16번만 고침
