@@ -2916,6 +2916,11 @@ BUILDERS.c35f = (tl, T) => {
 };
 
 function build(tl, T) {
+  const DM = new URLSearchParams(location.search).get('dm');   // 2막 글자 밝기 시안: a=제목만, b=제목+설명. 사라질 때까지 밝게 두고 어두운 구간을 짧게
+  if (DM) { const _b = BUILDERS[window.SCENE], hit = tg => tg && tg.nodeType == 1 && tg.tagName == 'DIV' && ((tg.innerHTML || '').includes('140px') || (DM == 'b' && /600 (50|48)px/.test(tg.style.font || '')));
+    BUILDERS[window.SCENE] = (tl2, T2) => _b(new Proxy(tl2, { get(t, k) { if (k == 'fromTo') return (tg, f, v, p) => hit(tg) && v && v.opacity === 1 && f && f.opacity === 0 ? t.fromTo(tg, f, Object.assign({}, v, { duration: Math.min(v.duration || .6, .4), ease: 'power3.out' }), p) : t.fromTo(tg, f, v, p);
+      if (k == 'to') return (tg, v, p) => hit(tg) && v && v.opacity === 0 ? t.to(tg, Object.assign({}, v, { duration: Math.min(v.duration || .4, .25), ease: 'power3.in' }), (typeof p == 'number' ? p + .1 : p)) : t.to(tg, v, p);
+      const f = t[k]; return typeof f == 'function' ? f.bind(t) : f; } }), T2); }
   const PZ = new URLSearchParams(location.search).get('pz');   // 2막 폰 시안: a=폰 1.25배로 키움, b=강조 부분마다 폰이 확대
   if (PZ) { const _b = BUILDERS[window.SCENE], _f = focusA, fl = []; focusA = (t, S, o) => { fl.push(o); return _f(t, S, o); };
     BUILDERS[window.SCENE] = (tl2, T2) => { _b(tl2, T2); const S = $('#stage'), phs = [...S.querySelectorAll('div')].filter(d => d.style.width == '390px' && d.style.height == '845px'), svgs = [...S.querySelectorAll('svg')];
