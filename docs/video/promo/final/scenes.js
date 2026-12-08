@@ -2949,11 +2949,12 @@ function build(tl, T) {
   if (AC) { const _b = BUILDERS[window.SCENE], col = { c12n_m3: '#ffd25a', c13n: '#6fe0b8', c14n: '#6aa8ff', c15n: '#ff4fa3' }[window.SCENE];
     BUILDERS[window.SCENE] = (tl2, T2) => { if (AC == 'a') { CB.pk = col; window.ACC = col; } _b(tl2, T2);
       if (AC == 'b') $('#stage').querySelectorAll('div').forEach(d => { if (d.style.color == 'rgb(255, 79, 163)' && d.style.letterSpacing) d.style.color = col; }); }; }
-  const PG = new URLSearchParams(location.search).get('pg');   // 2막 진행 표시 시안: a=위 가운데, b=로고 오른쪽
+  const PG = new URLSearchParams(location.search).get('pg');   // 2막 진행 표시 시안: a=상단 왼쪽(로고 아래), b=왼쪽 중앙 세로, c=상단 오른쪽
   if (PG) { const _b = BUILDERS[window.SCENE], K = { c12n_m3: 0, c13n: 1, c14n: 2, c15n: 3 }[window.SCENE];
-    BUILDERS[window.SCENE] = (tl2, T2) => { _b(tl2, T2); const S = $('#stage'), F = 'Pretendard, sans-serif', C = ['#ffd25a', '#6fe0b8', '#6aa8ff', '#ff4fa3'], N = ['미션', '통독', '필사', '365'];
-      const d = el('div', '', Object.assign({ position: 'absolute', zIndex: 80, whiteSpace: 'nowrap', opacity: 0 }, PG == 'a' ? { left: 0, width: '1920px', textAlign: 'center', top: '966px' } : { left: '450px', top: '104px' }),
-        N.map((n, j) => '<span style="display:inline-block;margin:0 ' + (PG == 'a' ? 10 : 6) + 'px;padding:5px 18px;border-radius:22px;font:700 ' + (PG == 'a' ? 26 : 24) + 'px ' + F + ';' + (j == K ? 'background:' + C[j] + ';color:#10161c' : 'background:rgba(255,255,255,.09);color:rgba(255,255,255,.5)') + '">' + n + '</span>').join('')); S.appendChild(d);
+    BUILDERS[window.SCENE] = (tl2, T2) => { _b(tl2, T2); const S = $('#stage'), F = 'Pretendard, sans-serif', C = ['#ffd25a', '#6fe0b8', '#6aa8ff', '#ff4fa3'], N = ['미션', '통독', '필사', '365'], V = PG == 'b';
+      const pos = { a: { left: '64px', top: '172px' }, b: { left: '40px', top: '400px' }, c: { right: '64px', top: '168px' } }[PG];
+      const d = el('div', '', Object.assign({ position: 'absolute', zIndex: 80, whiteSpace: 'nowrap', opacity: 0, display: 'flex', flexDirection: V ? 'column' : 'row', gap: V ? '16px' : '30px', font: '800 ' + (V ? 34 : 36) + 'px ' + F }, pos),
+        N.map((n, j) => '<span style="color:' + (j == K ? C[j] : 'rgba(255,255,255,.55)') + ';' + (j == K ? 'text-shadow:0 0 18px ' + C[j] + '99' : '') + '">' + (j == K ? '●' : '○') + ' ' + n + '</span>').join('')); S.appendChild(d);
       tl2.fromTo(d, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, .4); }; }
   if (new URLSearchParams(location.search).get('xf')) {   // 겹쳐 넘기기: 끝에서 화면 전체가 검게 꺼지지 않고 내용만 옅어지며, 로고 · 교회 이름은 계속 남는다
     const S = $('#stage'), tags = [], bt = brandTag, ct = churchTag; brandTag = (...a) => { const d = bt(...a); tags.push(d); return d; }; churchTag = (...a) => { const d = ct(...a); tags.push(d); return d; };
