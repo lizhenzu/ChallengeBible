@@ -2404,11 +2404,11 @@ BUILDERS.c18d_a = (tl, T) => c18d(tl, T, 'a'); BUILDERS.c18d_b = (tl, T) => c18d
 function c18k(tl, T, k) {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', PKc = CB.pk, MT = '#34d399', YL = '#ffd25a', BL = '#6aa8ff', OR = '#fb923c', PU = '#c084fc';
   const IDS = { 1: 'w18u_01', 2: 'w18u_02', 3: 'w18t_03', 4: 'w18t_04', 5: 'w18t_05', 6: 'w18v_06' }, l = LN(IDS[k]), at = f => l.s + f * (l.e - l.s);
-  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
-  const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.0 }, 0); sfx(0, 'swell', .7);
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); if (k == 2) gsap.set([bl, ct], { opacity: 1 }); else tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 540, 640); if (k == 2) gsap.set(lp, { opacity: 1 }); else { tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.0 }, 0); sfx(0, 'swell', .7); }
   const g = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); cam.appendChild(g);
   const hid = d => { d.style.opacity = 0; return d; };
-  const gbg = (c) => { const d = hid(el('div', '', { position: 'absolute', left: '480px', top: '240px', width: '960px', height: '600px', borderRadius: '50%', background: c, filter: 'blur(120px)' })); g.insertBefore(d, g.firstChild); tl.fromTo(d, { opacity: 0 }, { opacity: .14, duration: 1.2 }, l.s - .3); };
+  const gbg = (c) => { const d = hid(el('div', '', { position: 'absolute', left: '480px', top: '240px', width: '960px', height: '600px', borderRadius: '50%', background: k == 2 ? PKc : c, filter: 'blur(120px)' })); g.insertBefore(d, g.firstChild); if (k == 2) { gsap.set(d, { opacity: .14 }); tl.to(d, { backgroundColor: c, duration: 1.2 }, l.s + .4); } else tl.fromTo(d, { opacity: 0 }, { opacity: .14, duration: 1.2 }, l.s - .3); };
   const ORB = (n, x, y, r, c) => { const w = hid(el('div', '', { position: 'absolute', left: (x - r) + 'px', top: (y - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px' })); w.innerHTML = '<div style="position:absolute;left:-60%;top:-60%;width:220%;height:220%;border-radius:50%;background:' + c + ';opacity:.28;filter:blur(40px)"></div><div style="position:absolute;inset:0;border-radius:50%;background:#fdfcf7 url(assets/' + n + '.png) center/cover;border:5px solid ' + c + ';box-shadow:0 0 0 8px ' + c + '33,0 24px 40px rgba(0,0,0,.55)"></div>'; g.appendChild(w); return w; };
   const GLASS = (x, y, w, h) => { const d = hid(el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: '48px', background: 'linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.04))', border: '2px solid rgba(255,255,255,.22)', boxShadow: '0 30px 70px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.3)' })); g.appendChild(d); return d; };
   const TXT = (t, x, y, sz, c, w = 1500) => hid(g.appendChild(el('div', '', { position: 'absolute', left: (x - w / 2) + 'px', top: y + 'px', width: w + 'px', textAlign: 'center', font: '800 ' + sz + 'px ' + F, color: c, letterSpacing: '-2px', whiteSpace: 'nowrap', textShadow: '0 0 34px ' + c + '66', transformOrigin: '50% 55%' }, t)));
@@ -2424,20 +2424,24 @@ function c18k(tl, T, k) {
   const foldText = (tx, t) => { const r = document.createRange(); r.selectNodeContents(tx); const w = Math.max(300, r.getBoundingClientRect().width), bx = tx.getBoundingClientRect(); const cy = bx.top + bx.height * .55; unfold(tx, bx.left + bx.width / 2, cy, w, t); };
   if (k == 1) {
     gbg(PKc); const tx = TXT('<span style="color:' + PKc + '">하나의</span> 팀', 960, 300, 210, '#fff'); const xs = [720, 880, 1040, 1200], nm = ['엄마', '나', '청소년', '할머니'], dc = [BL, YL, PKc, PU];
-    foldText(tx, l.s - .6);
-    nm.forEach((n, i) => orb(ORB(n, xs[i], 760, 72, dc[i]), at(.6) + i * .1)); sfx(at(.6), 'tick', 1.6);
+    foldText(tx, l.s - .6); const ob = nm.map((n, i) => ORB(n, xs[i], 760, 72, dc[i])); ob.forEach((d, i) => orb(d, at(.6) + i * .1)); sfx(at(.6), 'tick', 1.6);
+    ob.forEach(d => tl.to(d, { opacity: 0, scale: .3, duration: .4, ease: 'power2.in' }, l.e + .15));
+    const r = document.createRange(); r.selectNodeContents(tx); const bx = tx.getBoundingClientRect(), w = Math.max(300, r.getBoundingClientRect().width), cy = bx.top + bx.height * .55;
+    const fb = BAR(bx.left + bx.width / 2 - w / 2, cy, w); tl.to(tx, { scaleY: .03, duration: .5, ease: 'power3.in' }, l.e + .55); tl.set(fb, { opacity: 1 }, l.e + .95); tl.to(tx, { opacity: 0, duration: .01 }, l.e + .95); window.__c18w = w; window.__c18y = cy;
   } else if (k == 2) {
     gbg(MT); const cL = GLASS(230, 250, 640, 580), cR = GLASS(1050, 250, 640, 580), nL = TXT('친구팀', 550, 300, 84, PKc, 560), nR = TXT('가족팀', 1370, 300, 84, MT, 560);
-    const fl = [ORB('나', 460, 590, 80, YL), ORB('청소년', 640, 590, 80, YL)], fr = [ORB('엄마', 1180, 590, 70, BL), ORB('유년부', 1370, 590, 70, YL), ORB('아빠', 1560, 590, 70, OR)];
-    const tx = TXT('<span style="color:' + PKc + '">하나의</span> 팀', 960, 380, 200, '#fff'); tl.fromTo(tx, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .9, ease: 'expo.out', immediateRender: false }, l.s - .3); tl.to(tx, { opacity: 0, scaleY: .03, scaleX: 1.1, duration: .5, ease: 'power3.in' }, at(.24));
-    unfold(cL, 550, 540, 640, at(.3) + .3, 410); unfold(cR, 1370, 540, 640, at(.3) + .3, -410); rise(nL, at(.66), 14); fl.forEach((d, i) => orb(d, at(.62) + i * .12)); sfx(at(.66), 'ding', .6); rise(nR, at(.86), 14); fr.forEach((d, i) => orb(d, at(.82) + i * .1)); sfx(at(.86), 'ding', .6);
+    const fl = [ORB('청년', 460, 590, 80, OR), ORB('친구', 640, 590, 80, OR)], fr = [ORB('엄마', 1180, 590, 70, BL), ORB('유년부', 1370, 590, 70, YL), ORB('아빠', 1560, 590, 70, OR)];
+    const m = TXT('<span style="color:' + PKc + '">하나의</span> 팀', 960, 300, 210, '#fff'); const r = document.createRange(); r.selectNodeContents(m); const bx = m.getBoundingClientRect(), w0 = Math.max(300, r.getBoundingClientRect().width), cy0 = bx.top + bx.height * .55; m.remove();
+    const split = (c, cx, w, dx, t) => { const b = BAR(cx - w / 2, 540, w); gsap.set(b, { opacity: 1, x: dx, y: cy0 - 540, scaleX: w0 / w }); tl.to(b, { x: 0, y: 0, scaleX: 1, duration: .7, ease: 'expo.out' }, t); c.style.transformOrigin = '50% 50%'; tl.set(c, { opacity: 1, scaleY: .02, x: 0 }, t + .7); tl.to(c, { scaleY: 1, duration: .8, ease: 'expo.out' }, t + .7); tl.to(b, { opacity: 0, duration: .45 }, t + .75); sfx(t, 'whoosh', .5); };
+    split(cL, 550, 640, 410, l.s - .2); split(cR, 1370, 640, -410, l.s - .2);
+    rise(nL, at(.66), 14); fl.forEach((d, i) => orb(d, at(.62) + i * .12)); sfx(at(.66), 'ding', .6); rise(nR, at(.86), 14); fr.forEach((d, i) => orb(d, at(.82) + i * .1)); sfx(at(.86), 'ding', .6);
   } else if (k == 3) {
-    gbg(PKc); const card = GLASS(560, 230, 800, 620), lab = TXT('친구팀', 960, 262, 88, PKc, 700), a = ORB('나', 760, 520, 100, YL), bb = ORB('청소년', 1160, 520, 100, YL), pa = PILL('유년부', 760, 650, YL), pb = PILL('유년부', 1160, 650, YL);
+    gbg(PKc); const card = GLASS(560, 230, 800, 620), lab = TXT('친구팀', 960, 262, 88, PKc, 700), a = ORB('청년', 760, 520, 100, OR), bb = ORB('친구', 1160, 520, 100, OR), pa = PILL('청년부', 760, 650, OR), pb = PILL('청년부', 1160, 650, OR);
     const bd = hid(el('div', '', { position: 'absolute', left: '780px', top: '740px', width: '360px', textAlign: 'center', padding: '8px 0', borderRadius: '34px', background: 'linear-gradient(' + MT + ',' + MT + 'cc)', color: '#06261c', font: '800 42px ' + F, boxShadow: '0 10px 24px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.5)' }, '같은 부서')); g.appendChild(bd);
     unfold(card, 960, 540, 800, l.s - .6); rise(lab, l.s + .3); orb(a, at(.22)); orb(bb, at(.3)); sfx(at(.22), 'tick', 1.6); rise(pa, at(.46), 12); rise(pb, at(.5), 12);
     tl.fromTo(bd, { opacity: 0, scale: 2.2, rotation: -10 }, { opacity: 1, scale: 1, rotation: 0, duration: .45, ease: 'power3.in', immediateRender: false }, at(.56)); sfx(at(.56) + .4, 'stamp', .8); LINE(860, 1060, 520, PKc, at(.7)); sfx(at(.7), 'ding', .6);
   } else if (k == 4) {
-    gbg(MT); const card = GLASS(240, 230, 1440, 620), lab = TXT('가족팀', 960, 262, 88, MT, 700); const xs = [500, 790, 1130, 1420], nm = ['엄마', '유년부', '아빠', '할머니'], dc = [BL, YL, OR, PU], dn = ['영아부', '유년부', '청년부', '장년부'];
+    gbg(MT); const card = GLASS(240, 230, 1440, 620), lab = TXT('가족팀', 960, 262, 88, MT, 700); const xs = [500, 790, 1130, 1420], nm = ['엄마', '유년부', '청년', '할머니'], dc = [BL, YL, OR, PU], dn = ['영아부', '유년부', '청년부', '장년부'];
     const orbs = nm.map((n, i) => ORB(n, xs[i], 530, 95, dc[i])), pills = dn.map((t, i) => PILL(t, xs[i], 665, dc[i]));
     unfold(card, 960, 540, 1440, l.s - .6); rise(lab, l.s + .3); orbs.forEach((d, i) => orb(d, at(.22) + i * .1)); sfx(at(.22), 'tick', 1.6); pills.forEach((d, i) => rise(d, at(.5) + i * .12, 12)); sfx(at(.5), 'ding', .6);
   } else if (k == 5) {
@@ -2446,17 +2450,16 @@ function c18k(tl, T, k) {
     orb(a, at(.26)); rise(pa, at(.32), 12); orb(b, at(.52)); rise(pb, at(.58), 12); sfx(at(.26), 'tick', 1.6); sfx(at(.52), 'tick', 1.6); LINE(790, 1130, 500, MT, at(.7)); tl.fromTo(ring, { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .9, ease: 'expo.out', immediateRender: false }, at(.76)); tl.fromTo(heart, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(3)', immediateRender: false }, at(.84)); sfx(at(.78), 'ding', .7);
   } else {
     gbg(MT); const grpc = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '50% 50%' }); g.appendChild(grpc);
-    const card = GLASS(540, 230, 840, 620), lab = TXT('하나의 팀', 960, 262, 80, '#fff', 800); const P = [[760, 500], [1160, 500], [760, 730], [1160, 730]], nm = ['엄마', '유년부', '아빠', '할머니'], dc = [BL, YL, OR, PU];
+    const card = GLASS(540, 230, 840, 620), lab = TXT('하나의 팀', 960, 262, 80, '#fff', 800); const P = [[760, 500], [1160, 500], [760, 730], [1160, 730]], nm = ['엄마', '유년부', '청년', '할머니'], dc = [BL, YL, OR, PU];
     const orbs = P.map((p, i) => ORB(nm[i], p[0], p[1], 85, dc[i]));
     const bub = (t, x, y) => hid(g.appendChild(el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', padding: '14px 30px', borderRadius: '36px', background: '#fffdf7', color: '#0f1f3a', font: '700 38px ' + F, boxShadow: '0 14px 30px rgba(0,0,0,.4)', whiteSpace: 'nowrap' }, t)));
     const b1 = bub('오늘도 힘내요 ♥', 590, 345), b2 = bub('같이 가요!', 1060, 805); const fin = TXT('끝까지 <span style="color:' + PKc + '">함께</span>', 960, 400, 190, '#fff');
     unfold(card, 960, 540, 840, l.s - .6); rise(lab, l.s + .3); orbs.forEach((d, i) => orb(d, at(.25) + i * .1)); sfx(at(.25), 'tick', 1.6);
-    LINE(850, 1070, 500, '#fff', at(.45)); LINE(850, 1070, 730, '#fff', at(.49)); tl.fromTo(b1, { opacity: 0, scale: .3, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: .6, ease: 'back.out(2)', immediateRender: false }, at(.6)); tl.fromTo(b2, { opacity: 0, scale: .3, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: .6, ease: 'back.out(2)', immediateRender: false }, at(.7)); sfx(at(.6), 'pop', .7); sfx(at(.7), 'pop', .7);
-    [card, lab, ...orbs, b1, b2].forEach(d => grpc.appendChild(d));
+    const ln1 = LINE(850, 1070, 500, '#fff', at(.45)), ln2 = LINE(850, 1070, 730, '#fff', at(.49)); tl.fromTo(b1, { opacity: 0, scale: .3, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: .6, ease: 'back.out(2)', immediateRender: false }, at(.6)); tl.fromTo(b2, { opacity: 0, scale: .3, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: .6, ease: 'back.out(2)', immediateRender: false }, at(.7)); sfx(at(.6), 'pop', .7); sfx(at(.7), 'pop', .7);
+    [card, lab, ...orbs, b1, b2, ln1, ln2].forEach(d => grpc.appendChild(d));
     tl.to(grpc, { opacity: 0, scale: .9, duration: .6, ease: 'power2.in' }, at(.84)); foldText(fin, at(.84) + .3); sfx(at(.84) + .95, 'ding', .8);
   }
-  tl.fromTo(cam, { scale: 1 }, { scale: 1.02, duration: T.total, ease: 'none', immediateRender: false }, 0);
-  tl.to(g, { opacity: 0, duration: .9 }, T.total - .9);
+  if (k != 1) { tl.fromTo(cam, { scale: 1 }, { scale: 1.02, duration: T.total, ease: 'none', immediateRender: false }, 0); tl.to(g, { opacity: 0, duration: .9 }, T.total - .9); }
 }
 [1, 2, 3, 4, 5, 6].forEach(k => { BUILDERS['c18k_' + k] = (tl, T) => c18k(tl, T, k); });
 
