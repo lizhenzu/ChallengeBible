@@ -2400,30 +2400,30 @@ function c11f(tl, T, V) {
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   if (V == 'g') { const k = T.total - 1.6; tl.to(cards.slice(1), { opacity: .22, duration: .6 }, k); tl.to(cards[0], { scale: 1.06, boxShadow: '0 0 80px rgba(255,210,90,.7)', duration: .6 }, k); }   // 가: 1번 카드만 남기고 12로 이어짐(검게 꺼지지 않음)
   else if (V && V[0] == 'T') {   // 변신 시안: 네 카드가 왼쪽 진행 표시 네 칸(번호 원 + 알약)으로 바뀐다. a=빛 알갱이, b=차례로 날아감, c=물결처럼 한꺼번에
-    const C4 = ['#ffd25a', '#6fe0b8', '#6aa8ff', '#ff4fa3'], N4 = ['미션', '통독', '필사', '365'], Y0 = 374, DY = 104, X = 100, R = 23, t1 = T.total - 2.6, kind = V[1];
+    const C4 = ['#ffd25a', '#6fe0b8', '#6aa8ff', '#ff4fa3'], N4 = ['미션', '통독', '필사', '365'], Y0 = 374, DY = 104, X = 100, R = 23, kind = V[1], t1 = T.total - (kind == 'a' ? 4.2 : 2.6);
     const tg = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', zIndex: 80 }); S.appendChild(tg);
     tg.appendChild(el('div', '', { position: 'absolute', left: (X - 3.5) + 'px', top: Y0 + 'px', width: '7px', height: DY * 3 + 'px', borderRadius: '4px', background: 'rgba(255,255,255,.22)', opacity: 0 }));
     const circ = [], pill = [];
     for (let i = 0; i < 4; i++) { const y = Y0 + i * DY, on = i == 0;
       const c = el('div', '', Object.assign({ position: 'absolute', left: (X - R) + 'px', top: (y - R) + 'px', width: 2 * R + 'px', height: 2 * R + 'px', borderRadius: '50%', background: on ? C4[i] : '#2a3340', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '900 ' + R + 'px ' + F, color: '#10161c', paddingTop: '2px', opacity: 0 }, on ? { boxShadow: '0 0 26px ' + C4[i] } : {}), String(i + 1)); tg.appendChild(c); circ.push(c);
       const p = el('div', '', Object.assign({ position: 'absolute', left: (X + 40) + 'px', top: (y - 32) + 'px', width: '189px', height: '65px', borderRadius: '17px', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '900 47px ' + F, opacity: 0 }, on ? { background: C4[i], color: '#10161c', boxShadow: '0 0 26px ' + C4[i] + '88' } : { background: 'transparent', color: 'rgba(255,255,255,.75)', border: '3px solid ' + C4[i] + '99' }), N4[i]); tg.appendChild(p); pill.push(p); }
-    const line = tg.firstChild; tl.to(line, { opacity: 1, duration: .6 }, t1 + 1.6);
+    const line = tg.firstChild; tl.to(line, { opacity: 1, duration: .8 }, t1 + (kind == 'a' ? 2.2 : 1.6));
     sfx(t1, 'whoosh', .7);
     cards.forEach((e, i) => { const cx = 300 + i * 440, cy = 510, px = X + 40 + 94.5, py = Y0 + i * DY, kids = [...e.children];
       tl.to(kids, { opacity: 0, duration: .3 }, t1 + (kind == 'b' ? i * .35 : 0));
       if (kind == 'a') {
-        tl.to(e, { scale: .12, opacity: 0, duration: .8, ease: 'power2.in' }, t1 + .2 + i * .12);
-        for (let k = 0; k < 6; k++) { const pt = el('div', '', { position: 'absolute', left: cx + 'px', top: cy + 'px', width: '16px', height: '16px', borderRadius: '50%', background: C4[i], boxShadow: '0 0 20px ' + C4[i], opacity: 0, zIndex: 85 }); cam.appendChild(pt);
-          const a = k * 1.05 + i, ox = Math.cos(a) * 90, oy = Math.sin(a) * 90, d0 = t1 + .4 + i * .12 + k * .04;
+        tl.to(e, { scale: .12, opacity: 0, duration: 1.1, ease: 'power2.in' }, t1 + .2 + i * .25);
+        for (let k = 0; k < 8; k++) { const pt = el('div', '', { position: 'absolute', left: cx + 'px', top: cy + 'px', width: '16px', height: '16px', borderRadius: '50%', background: C4[i], boxShadow: '0 0 20px ' + C4[i], opacity: 0, zIndex: 85 }); cam.appendChild(pt);
+          const a = k * 1.05 + i, ox = Math.cos(a) * 90, oy = Math.sin(a) * 90, d0 = t1 + .4 + i * .25 + k * .05;
           tl.fromTo(pt, { x: ox, y: oy, opacity: 0, scale: .4 }, { x: ox, y: oy, opacity: 1, scale: 1, duration: .25, immediateRender: false }, d0);
-          tl.to(pt, { x: px - cx, y: py - cy, scale: .6, duration: .9, ease: 'power3.inOut' }, d0 + .25); tl.to(pt, { opacity: 0, duration: .2 }, d0 + 1.1); }
+          tl.to(pt, { x: px - cx, y: py - cy, scale: .6, duration: 1.5, ease: 'power3.inOut' }, d0 + .25); tl.to(pt, { opacity: 0, duration: .25 }, d0 + 1.7); }
       } else if (kind == 'b') {
         const d0 = t1 + .2 + i * .35;
         tl.to(e, { x: px - cx, y: py - cy, scaleX: 189 / 400, scaleY: 65 / 420, duration: .9, ease: 'power3.inOut', boxShadow: '0 0 90px ' + C4[i] }, d0); tl.to(e, { opacity: 0, duration: .25 }, d0 + .8);
       } else {
         tl.to(e, { left: X + 40, top: py - 32, width: 189, height: 65, borderRadius: 17, duration: 1.1, ease: 'power3.inOut' }, t1 + .3 + i * .14); tl.to(e, { opacity: 0, duration: .25 }, t1 + 1.3 + i * .14);
       }
-      const arr = kind == 'a' ? t1 + 1.2 + i * .12 : kind == 'b' ? t1 + .95 + i * .35 : t1 + 1.25 + i * .14;
+      const arr = kind == 'a' ? t1 + 2.3 + i * .25 : kind == 'b' ? t1 + .95 + i * .35 : t1 + 1.25 + i * .14;
       tl.fromTo(pill[i], { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .3, ease: 'back.out(1.6)', immediateRender: false }, arr); tl.fromTo(circ[i], { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(2)', immediateRender: false }, arr + .1); sfx(arr, 'ding', .6); });
     tl.to(cards, { boxShadow: '0 0 0px #0000', duration: .1 }, T.total);
   }
