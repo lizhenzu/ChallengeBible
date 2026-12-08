@@ -2268,6 +2268,77 @@ BUILDERS.c18z = (tl, T) => {
 };
 
 
+// 18번 인포그래픽판(2026-12-08): 폰 화면 없이 개념 그림 · 나레이션 그대로 · 변신 3가지(morph 도형 변신 · draw 선 그리기 · flip 타일 뒤집기)
+function c18i(tl, T, style) {
+  const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif', PKc = CB.pk, MT = '#34d399', YL = '#ffd25a', BL = '#6aa8ff', OR = '#fb923c', PU = '#c084fc';
+  const l1 = L('w18u_01'), l2 = L('w18u_02'), l3 = L('w18t_03'), l4 = L('w18t_04'), l5 = L('w18t_05'), l6 = L('w18u_06');
+  const at = (l, f) => l.s + f * (l.e - l.s);
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.0 }, 0); sfx(0, 'swell', .7);
+  const grp = (l, last) => { const d = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', opacity: 0 }); cam.appendChild(d);
+    tl.set(d, { transformPerspective: 1200 }, 0);
+    if (style == 'flip') tl.fromTo(d, { opacity: 0, rotationY: -80 }, { opacity: 1, rotationY: 0, duration: .7, ease: 'power2.out', immediateRender: false }, l.s - .1);
+    else if (style == 'morph') tl.fromTo(d, { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: .6, ease: 'power2.out', immediateRender: false }, l.s - .1);
+    else tl.fromTo(d, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, l.s - .1);
+    if (!last) { if (style == 'flip') tl.to(d, { opacity: 0, rotationY: 80, duration: .5, ease: 'power2.in' }, l.e + .2); else if (style == 'morph') tl.to(d, { opacity: 0, scale: .6, duration: .5, ease: 'power2.in' }, l.e + .2); else tl.to(d, { opacity: 0, duration: .5 }, l.e + .2); }
+    return d; };
+  const hid = d => { d.style.opacity = 0; return d; };
+  // 등장: 방식별 변신
+  const pop = (d, t, kind) => {
+    if (style == 'flip') tl.fromTo(d, { opacity: 0, rotationY: -90, transformPerspective: 900 }, { opacity: 1, rotationY: 0, duration: .7, ease: 'power2.out', immediateRender: false }, t);
+    else if (style == 'draw') { if (kind == 'box') tl.fromTo(d, { opacity: 1, clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: .8, ease: 'power2.out', immediateRender: false }, t); else tl.fromTo(d, { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .6, ease: 'power2.out', immediateRender: false }, t); }
+    else tl.fromTo(d, { opacity: 0, scale: .2, rotation: -25 }, { opacity: 1, scale: 1, rotation: 0, duration: .8, ease: 'back.out(1.8)', immediateRender: false }, t);
+  };
+  const AV = (p, n, x, y, r) => hid(p.appendChild(el('div', '', { position: 'absolute', left: (x - r) + 'px', top: (y - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', overflow: 'hidden', border: '6px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 16px 36px rgba(0,0,0,.45)' }, '<img src="assets/' + n + '.png" style="width:100%;height:100%">')));
+  const PILL = (p, t, x, y, c) => hid(p.appendChild(el('div', '', { position: 'absolute', left: (x - 100) + 'px', top: y + 'px', width: '200px', textAlign: 'center', padding: '6px 0', borderRadius: '28px', background: c, color: '#06261c', font: '800 30px ' + F }, t)));
+  const TX = (p, t, x, y, sz, c, w = 1400) => hid(p.appendChild(el('div', '', { position: 'absolute', left: (x - w / 2) + 'px', top: y + 'px', width: w + 'px', textAlign: 'center', font: '800 ' + sz + 'px ' + F, color: c, letterSpacing: '-2px', whiteSpace: 'nowrap' }, t)));
+  const BOX = (p, x, y, w, h, c) => hid(p.appendChild(el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: '44px', border: '6px solid ' + c, background: 'rgba(255,255,255,.07)', boxSizing: 'border-box', boxShadow: '0 0 40px ' + c + '55' })));
+  const SV = p => { const d = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }, '<svg width="1920" height="1080" style="position:absolute;left:0;top:0;overflow:visible"></svg>'); p.appendChild(d); return d.firstChild; };
+  const mk = (svg, tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.keys(attrs).forEach(k => e.setAttribute(k, attrs[k])); svg.appendChild(e); return e; };
+  // 선 · 테두리: draw 는 그려지고, 나머지는 번쩍 나타나며 퍼짐
+  const line = (svg, x1, y1, x2, y2, c, t, w = 8) => { const e = mk(svg, 'line', { x1, y1, x2, y2, stroke: c, 'stroke-width': w, 'stroke-linecap': 'round', opacity: 0 }); const len = Math.hypot(x2 - x1, y2 - y1); e.setAttribute('stroke-dasharray', len); e.setAttribute('stroke-dashoffset', len);
+    tl.set(e, { opacity: 1 }, t); tl.to(e, { attr: { 'stroke-dashoffset': 0 }, duration: style == 'draw' ? 1.0 : .6, ease: 'power2.inOut' }, t);
+    if (style == 'draw') { const dot = mk(svg, 'circle', { r: 11, fill: '#fff', cx: x1, cy: y1, opacity: 0 }); tl.set(dot, { opacity: 1 }, t); tl.to(dot, { attr: { cx: x2, cy: y2 }, duration: 1.0, ease: 'power2.inOut' }, t); tl.to(dot, { opacity: 0, duration: .2 }, t + 1.0); } return e; };
+  const ring = (svg, cx, cy, rx, ry, c, t, rect) => { const e = rect ? mk(svg, 'rect', { x: cx - rx, y: cy - ry, width: 2 * rx, height: 2 * ry, rx: Math.min(rx, ry), fill: c + '14', stroke: c, 'stroke-width': 8, opacity: 0 }) : mk(svg, 'ellipse', { cx, cy, rx, ry, fill: c + '14', stroke: c, 'stroke-width': 8, opacity: 0 });
+    const len = rect ? 2 * (2 * rx + 2 * ry) : 2 * Math.PI * Math.max(rx, ry); if (style == 'draw') { e.setAttribute('stroke-dasharray', len); e.setAttribute('stroke-dashoffset', len); tl.set(e, { opacity: 1 }, t); tl.to(e, { attr: { 'stroke-dashoffset': 0 }, duration: 1.2, ease: 'power2.inOut' }, t); }
+    else if (style == 'flip') tl.fromTo(e, { opacity: 0, rotationX: 90, transformOrigin: cx + 'px ' + cy + 'px' }, { opacity: 1, rotationX: 0, duration: .8, ease: 'power2.out', immediateRender: false }, t);
+    else tl.fromTo(e, { opacity: 0, scale: .3, transformOrigin: cx + 'px ' + cy + 'px' }, { opacity: 1, scale: 1, duration: .9, ease: 'back.out(1.6)', immediateRender: false }, t); return e; };
+  const pk = t => '<span style="color:' + PKc + '">' + t + '</span>';
+  // ① 하나의 팀
+  { const g = grp(l1); const sv = SV(g); const tx = TX(g, pk('하나의') + ' 팀', 960, 140, 150, '#fff'); const av = [AV(g, '엄마', 960, 440, 75), AV(g, '나', 1190, 640, 75), AV(g, '할머니', 960, 840, 75), AV(g, '청소년', 730, 640, 75)];
+    pop(tx, l1.s + .1, 'box'); ring(sv, 960, 640, 230, 230, PKc, at(l1, .35)); av.forEach((d, i) => pop(d, at(l1, .5) + i * .15, 'node')); sfx(at(l1, .5), 'tick', 1.6); }
+  // ② 두 가지: 친구팀 · 가족팀
+  { const g = grp(l2); const sv = SV(g); const t = TX(g, pk('하나의') + ' 팀', 960, 90, 100, '#fff');
+    const bF = BOX(g, 240, 280, 620, 560, PKc), bU = BOX(g, 1060, 280, 620, 560, MT), nF = TX(g, '친구팀', 550, 310, 84, '#fff', 560), nU = TX(g, '가족팀', 1370, 310, 84, '#fff', 560);
+    const f = [AV(g, '나', 460, 560, 90), AV(g, '청소년', 640, 560, 90)], u = [AV(g, '엄마', 1170, 540, 70), AV(g, '유년부', 1320, 540, 70), AV(g, '아빠', 1470, 540, 70), AV(g, '할머니', 1245, 700, 70), AV(g, '나', 1395, 700, 70)];
+    pop(t, l2.s + .05, 'box'); pop(bF, at(l2, .2), 'box'); pop(bU, at(l2, .25), 'box'); pop(nF, at(l2, .52), 'box'); f.forEach((d, i) => pop(d, at(l2, .56) + i * .12, 'node')); line(sv, 490, 560, 610, 560, PKc, at(l2, .66), 8);
+    pop(nU, at(l2, .78), 'box'); u.forEach((d, i) => pop(d, at(l2, .82) + i * .08, 'node')); sfx(at(l2, .56), 'tick', 1.6); sfx(at(l2, .8), 'tick', 1.6); }
+  // ③ 친구팀: 같은 부서 + 짝
+  { const g = grp(l3); const sv = SV(g); const t = TX(g, '친구팀', 960, 100, 110, PKc); const a = AV(g, '나', 640, 520, 140), b = AV(g, '청소년', 1280, 520, 140), pa = PILL(g, '유년부', 640, 690, YL), pb = PILL(g, '유년부', 1280, 690, YL);
+    const badge = TX(g, '같은 부서', 960, 800, 74, MT, 800), two = TX(g, '둘이서 하나의 팀', 960, 880, 56, '#fff', 900);
+    pop(t, l3.s + .15, 'box'); pop(a, at(l3, .22), 'node'); pop(b, at(l3, .3), 'node'); pop(pa, at(l3, .46), 'node'); pop(pb, at(l3, .5), 'node'); pop(badge, at(l3, .54), 'box'); sfx(at(l3, .54), 'stamp', .8);
+    line(sv, 790, 520, 1130, 520, PKc, at(l3, .66), 10); ring(sv, 960, 520, 520, 210, MT, at(l3, .78), true); pop(two, at(l3, .84), 'box'); sfx(at(l3, .84), 'ding', .7); }
+  // ④ 가족팀: 부서가 달라도
+  { const g = grp(l4); const sv = SV(g); const t = TX(g, '가족팀', 960, 100, 110, MT); const xs = [440, 800, 1160, 1520];
+    const av = [AV(g, '엄마', xs[0], 500, 110), AV(g, '유년부', xs[1], 500, 110), AV(g, '아빠', xs[2], 500, 110), AV(g, '할머니', xs[3], 500, 110)];
+    const pl = [PILL(g, '영아부', xs[0], 640, BL), PILL(g, '유년부', xs[1], 640, YL), PILL(g, '청년부', xs[2], 640, OR), PILL(g, '장년부', xs[3], 640, PU)]; const ok = TX(g, '부서가 달라도 괜찮아요', 960, 800, 80, '#fff', 1500);
+    pop(t, l4.s + .15, 'box'); av.forEach((d, i) => pop(d, at(l4, .22) + i * .1, 'node')); pl.forEach((d, i) => pop(d, at(l4, .5) + i * .1, 'node')); pop(ok, at(l4, .7), 'box'); sfx(at(l4, .5), 'tick', 1.6);
+    ring(sv, 960, 560, 780, 230, MT, at(l4, .62), true); }
+  // ⑤ 예: 영아부 교사 + 유년부 아이
+  { const g = grp(l5); const sv = SV(g); const t = TX(g, '예를 들어', 960, 90, 90, '#fff'); const a = AV(g, '엄마', 640, 500, 140), b = AV(g, '유년부', 1280, 500, 140), pa = PILL(g, '영아부 교사', 640, 670, BL), pb = PILL(g, '유년부 아이', 1280, 670, YL); const fam = TX(g, '한 가족팀', 960, 790, 100, MT);
+    pop(t, l5.s + .1, 'box'); pop(a, at(l5, .26), 'node'); pop(pa, at(l5, .3), 'node'); pop(b, at(l5, .52), 'node'); pop(pb, at(l5, .56), 'node'); line(sv, 790, 500, 1130, 500, MT, at(l5, .72), 10); ring(sv, 960, 500, 520, 200, MT, at(l5, .78), true); pop(fam, at(l5, .84), 'box'); sfx(at(l5, .8), 'ding', .7); }
+  // ⑥ 서로 확인
+  { const g = grp(l6, true); const sv = SV(g); const t = TX(g, '하나의 팀', 960, 90, 100, '#fff'); const pos = [[760, 470], [1160, 470], [760, 700], [1160, 700]], nm = ['엄마', '유년부', '아빠', '할머니'];
+    const av = pos.map((p, i) => AV(g, nm[i], p[0], p[1], 90)); const mkc = (x, y, ok) => hid(g.appendChild(el('div', '', { position: 'absolute', left: (x + 40) + 'px', top: (y - 130) + 'px', width: '78px', height: '78px', borderRadius: '50%', background: ok ? MT : 'rgba(255,255,255,.1)', border: ok ? 'none' : '5px dashed rgba(255,255,255,.55)', color: '#06261c', font: '900 46px ' + F, textAlign: 'center', lineHeight: '78px' }, ok ? '✓' : '')));
+    const ck = [mkc(760, 470, true), mkc(1160, 470, false), mkc(760, 700, false), mkc(1160, 700, true)]; const lab = TX(g, '서로 확인', 960, 880, 84, MT);
+    pop(t, l6.s + .15, 'box'); ring(sv, 960, 585, 340, 270, PKc, at(l6, .2), true); av.forEach((d, i) => pop(d, at(l6, .26) + i * .1, 'node'));
+    line(sv, 850, 470, 1070, 470, '#fff', at(l6, .5), 6); line(sv, 760, 570, 760, 600, '#fff', at(l6, .5), 6); line(sv, 1160, 570, 1160, 600, '#fff', at(l6, .5), 6); line(sv, 850, 700, 1070, 700, '#fff', at(l6, .52), 6);
+    pop(ck[0], at(l6, .6), 'node'); pop(ck[3], at(l6, .66), 'node'); pop(ck[1], at(l6, .78), 'node'); pop(ck[2], at(l6, .82), 'node'); pop(lab, at(l6, .84), 'box'); sfx(at(l6, .6), 'ding', .6); sfx(at(l6, .66), 'ding', .6); tl.to(g, { opacity: 0, duration: 1.0 }, T.total - 1.0); }
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.02, duration: T.total, ease: 'none', immediateRender: false }, 0);
+}
+BUILDERS.c18i_a = (tl, T) => c18i(tl, T, 'morph'); BUILDERS.c18i_b = (tl, T) => c18i(tl, T, 'draw'); BUILDERS.c18i_c = (tl, T) => c18i(tl, T, 'flip');
+
+
 // 2차 20번 쪽지(1:1, 실제 쪽지함 · 대화 화면, 말풍선이 하나씩 쌓임)
 BUILDERS.c20_note = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif', l1 = L('w20_01');
@@ -3985,7 +4056,7 @@ function build(tl, T) {
       if (!phs.length) return; const cam = phs[0].parentNode, G = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); cam.appendChild(G); phs.concat(svgs).forEach(e => G.appendChild(e));
       if (PZ == 'a') gsap.set(G, { scale: 1.25, x: 960 * -.25, y: 560 * -.25 });
       else { const Z = 1.4; fl.sort((p, q) => p.t - q.t).forEach((o, i) => { const cx = (o.box[0] + o.box[2]) / 2, cy = (o.box[1] + o.box[3]) / 2, nx = fl[i + 1]; tl2.to(G, { scale: Z, x: cx * (1 - Z), y: cy * (1 - Z), duration: .8, ease: 'power2.inOut' }, o.t - .2); tl2.to(G, { scale: 1, x: 0, y: 0, duration: .6, ease: 'power2.inOut' }, o.tOut - .2); }); } }; }
-  if (/^c(1[6-9]|2[0-8])(_|n|v|t|m|g|\d)/.test(window.SCENE)) {   // 3막: 「친구」 얼굴은 청소년.png(교복 남학생)로(2026-12-08 사용자)
+  if (/^c(1[6-9]|2[0-8])(_|n|v|t|m|g|\d|i)/.test(window.SCENE)) {   // 3막: 「친구」 얼굴은 청소년.png(교복 남학생)로(2026-12-08 사용자)
     const _f = BUILDERS[window.SCENE];
     BUILDERS[window.SCENE] = (tl2, T2) => { _f(tl2, T2); const sw = () => { document.querySelectorAll('#stage img').forEach(i => { if (/%EC%B9%9C%EA%B5%AC\.png|친구\.png/.test(i.src)) i.src = i.src.replace(/%EC%B9%9C%EA%B5%AC\.png|친구\.png/, '청소년.png'); });
       document.querySelectorAll('#stage *').forEach(d => { const b = d.style.backgroundImage; if (b && /친구\.png|%EC%B9%9C%EA%B5%AC\.png/.test(b)) d.style.backgroundImage = b.replace(/친구\.png|%EC%B9%9C%EA%B5%AC\.png/, '청소년.png'); }); }; sw(); };
