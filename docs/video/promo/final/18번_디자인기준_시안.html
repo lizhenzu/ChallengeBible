@@ -1,0 +1,43 @@
+<meta charset=utf-8><style>
+@font-face{font-family:P;src:url(assets/PretendardVariable.woff2);font-weight:100 900}
+body{margin:0;background:#0b1428;color:#fff;font-family:P,sans-serif;width:1700px;padding:24px;box-sizing:border-box}
+h1{font-size:32px;margin:0 0 4px}h2{font-size:25px;margin:16px 0 4px;color:#fbbf24}.s{color:#9fb3d9;font-size:19px}.d{color:#9fb3d9;font-size:17px;margin-bottom:6px}
+.fs{display:flex;gap:8px}.f{flex:1}.l{font-size:15px;color:#cfe0ff;min-height:38px}.i{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:radial-gradient(ellipse at 50% 38%,#0a0d12 0%,#05080c 60%,#020406 100%)}
+.w{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.pal{display:flex;gap:10px;margin:6px 0}.pal div{flex:1;border-radius:10px;padding:10px 12px;font-size:16px;color:#06261c;font-weight:800}
+.glow{position:absolute;border-radius:50%;filter:blur(60px)}
+.av{position:absolute;border-radius:50%;background-size:cover;background-position:center;background-color:#fdfcf7}
+.glass{position:absolute;border-radius:48px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04));border:2px solid rgba(255,255,255,.22);box-shadow:0 30px 70px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.35);backdrop-filter:blur(6px)}
+.pill{position:absolute;text-align:center;padding:8px 0;border-radius:30px;color:#06261c;font:800 30px P;box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.45)}
+.t{position:absolute;text-align:center;font-weight:800;letter-spacing:-2px;white-space:nowrap}
+</style>
+<h1>18번 디자인 기준 (정지 시안) — 투박함 줄이기</h1>
+<div class=s>표준 배경(거의 검정) 위에, 빛 · 깊이 · 유리 카드 · 색 규칙을 정해서 모든 장면이 같은 모양이 되게 합니다.</div>
+<h2>1. 색 · 모양 규칙</h2>
+<div class=pal><div style="background:#ff4fa3">친구팀 · 강조 분홍 #ff4fa3</div><div style="background:#34d399">가족팀 · 민트 #34d399</div><div style="background:#6aa8ff">영아부 파랑</div><div style="background:#ffd25a">유년부 노랑</div><div style="background:#fb923c">청년부 주황</div><div style="background:#c084fc">장년부 보라</div></div>
+<div class=d>얼굴 원 = 두꺼운 흰 테두리 대신 <b>팀 색 빛 테두리(halo)</b> + 아래 부드러운 그림자 · 카드 = 반투명 유리(위쪽 빛 번쩍) · 이름표 = 위쪽 광택이 있는 알약 · 글자 = 굵고 살짝 빛</div>
+<h2>2. ② 장면 — 「하나의 팀」 글자가 얼굴 원으로 변신해 두 카드가 되는 흐름 (4컷)</h2>
+<div class=fs id=r2></div>
+<h2>3. ⑥ 마지막 장면 — 「서로 격려하며 끝까지 함께」</h2>
+<div class=fs id=r6></div>
+<script>
+const PK='#ff4fa3',MT='#34d399',YL='#ffd25a',BL='#6aa8ff',OR='#fb923c',PU='#c084fc';
+const AV=(n,x,y,r,c)=>`<div class=glow style="left:${x-r*1.5}px;top:${y-r*1.5}px;width:${r*3}px;height:${r*3}px;background:${c};opacity:.35"></div><div class=av style="left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;background-image:url(assets/${n}.png);border:5px solid ${c};box-shadow:0 0 0 8px ${c}33,0 24px 40px rgba(0,0,0,.55)"></div>`;
+const PILL=(t,x,y,c)=>`<div class=pill style="left:${x-100}px;top:${y}px;width:200px;background:linear-gradient(${c},${c}cc)">${t}</div>`;
+const TX=(t,x,y,sz,c='#fff',w=1400,glow=true)=>`<div class=t style="left:${x-w/2}px;top:${y}px;width:${w}px;font-size:${sz}px;color:${c};${glow?`text-shadow:0 0 40px ${c}66`:''}">${t}</div>`;
+const GL=(x,y,w,h,extra='')=>`<div class=glass style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${extra}"></div>`;
+const bg=(c)=>`<div class=glow style="left:560px;top:240px;width:800px;height:600px;background:${c};opacity:.16"></div>`;
+const r2=[
+['① 글자 「하나의 팀」',bg(PK)+TX('<span style="color:'+PK+'">하나의</span> 팀',960,380,200)],
+['② 글자가 네 조각 빛으로 갈라지며 얼굴 원 4개로 변신',bg(PK)+AV('엄마',620,540,95,BL)+AV('나',840,540,95,YL)+AV('청소년',1080,540,95,PK)+AV('할머니',1300,540,95,PU)],
+['③ 얼굴 원이 둘로 나뉘어 유리 카드 두 장이 됨(모양이 이어짐)',bg(MT)+GL(240,260,640,560)+GL(1040,260,640,560)+AV('나',460,520,80,YL)+AV('청소년',660,520,80,YL)+AV('엄마',1180,520,70,BL)+AV('유년부',1360,520,70,YL)+AV('아빠',1540,520,70,OR)],
+['④ 카드 이름이 빛 번짐과 함께 안착',bg(MT)+GL(240,260,640,560)+GL(1040,260,640,560)+AV('나',460,560,80,YL)+AV('청소년',660,560,80,YL)+AV('엄마',1180,560,70,BL)+AV('유년부',1360,560,70,YL)+AV('아빠',1540,560,70,OR)+TX('친구팀',560,300,84,PK,560)+TX('가족팀',1360,300,84,MT,560)]];
+const r6=[
+['① 한 팀 원 안에 네 사람',bg(MT)+AV('엄마',760,470,90,BL)+AV('유년부',1160,470,90,YL)+AV('아빠',760,700,90,OR)+AV('할머니',1160,700,90,PU)+'<div style="position:absolute;left:600px;top:330px;width:720px;height:480px;border-radius:240px;border:6px solid '+MT+';box-shadow:0 0 60px '+MT+'66"></div>'],
+['② 응원 말풍선이 서로에게 오감(하트 · 반짝)',bg(MT)+AV('엄마',760,470,90,BL)+AV('유년부',1160,470,90,YL)+AV('아빠',760,700,90,OR)+AV('할머니',1160,700,90,PU)+'<div style="position:absolute;left:830px;top:300px;padding:14px 30px;border-radius:36px;background:#fffdf7;color:#0f1f3a;font:700 38px P;box-shadow:0 14px 30px rgba(0,0,0,.4)">오늘도 힘내요 ♥</div><div style="position:absolute;left:1000px;top:760px;padding:14px 30px;border-radius:36px;background:#fffdf7;color:#0f1f3a;font:700 38px P">같이 가요!</div>'],
+['③ 말풍선이 모여 빛 한 줄기가 됨',bg(MT)+AV('엄마',620,540,90,BL)+AV('유년부',840,540,90,YL)+AV('아빠',1080,540,90,OR)+AV('할머니',1300,540,90,PU)+'<div style="position:absolute;left:560px;top:690px;width:800px;height:10px;border-radius:5px;background:linear-gradient(90deg,'+BL+','+YL+','+OR+','+PU+');box-shadow:0 0 30px #fff8"></div>'],
+['④ 마지막 글귀 — 「끝까지 함께」',bg(PK)+TX('끝까지 <span style="color:'+PK+'">함께</span>',960,400,170)+TX('격려하며 걸어가요',960,640,70,MT,1400)]];
+const put=(id,r)=>{document.getElementById(id).innerHTML=r.map(([l,b])=>`<div class=f><div class=l>${l}</div><div class=i><div class=w>${b}</div></div></div>`).join('')};
+put('r2',r2);put('r6',r6);
+addEventListener('load',()=>document.querySelectorAll('.i').forEach(i=>{i.firstChild.style.transform='scale('+(i.clientWidth/1920)+')'}));
+</script>
