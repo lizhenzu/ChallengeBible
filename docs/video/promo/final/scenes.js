@@ -2551,6 +2551,38 @@ function c19k(tl, T, k) {
 [1, 2, 3, 4, 5].forEach(k => { BUILDERS['c19k_' + k] = (tl, T) => c19k(tl, T, k); });
 
 
+// 20번 ① 장면 샘플 3가지(2026-12-09): a 접힌 줄이 펼쳐지며 희미한 얼굴들 · b 빛 알갱이가 모여 얼굴 · c 물결이 퍼지며 얼굴이 하나씩 켜짐 → 한 사람(엄마)이 밝아짐
+function c20s(tl, T, v) {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', PKc = CB.pk, MT = '#34d399', YL = '#ffd25a', BL = '#6aa8ff', OR = '#fb923c', PU = '#c084fc';
+  const l = LN('w23_01'), at = f => l.s + f * (l.e - l.s);
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.0 }, 0); sfx(0, 'swell', .7);
+  const g = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); cam.appendChild(g);
+  const glow = el('div', '', { position: 'absolute', left: '480px', top: '240px', width: '960px', height: '600px', borderRadius: '50%', background: MT, filter: 'blur(120px)', opacity: 0 }); g.appendChild(glow); tl.fromTo(glow, { opacity: 0 }, { opacity: .14, duration: 1.2 }, l.s - .3); tl.to(glow, { backgroundColor: BL, duration: .8 }, at(.5));
+  const xs = [500, 730, 960, 1190, 1420], nm = ['나', '청년', '엄마', '유년부', '할머니'], dc = [YL, OR, BL, YL, PU];
+  const row = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '50% 50%' }); g.appendChild(row);
+  const faces = nm.map((n, i) => { const r = 75, w = el('div', '', { position: 'absolute', left: (xs[i] - r) + 'px', top: (540 - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', opacity: 0 }); w.innerHTML = '<div style="position:absolute;left:-60%;top:-60%;width:220%;height:220%;border-radius:50%;background:' + dc[i] + ';opacity:.28;filter:blur(40px)"></div><div style="position:absolute;inset:0;border-radius:50%;background:#fdfcf7 url(assets/' + n + '.png) center/cover;border:5px solid ' + dc[i] + ';box-shadow:0 0 0 8px ' + dc[i] + '33,0 24px 40px rgba(0,0,0,.55)"></div>'; row.appendChild(w); return w; });
+  const bar = el('div', '', { position: 'absolute', left: '480px', top: '534px', width: '960px', height: '12px', borderRadius: '6px', background: 'linear-gradient(90deg,' + PKc + ',#fff,' + MT + ')', boxShadow: '0 0 40px #fff9', opacity: 0, transformOrigin: '50% 50%' }); g.appendChild(bar);
+  const DIM = .38; let z = 3; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647;
+  if (v == 'a') {   // 접힌 줄 → 그 자리에서 위아래로 펼쳐져 얼굴 줄이 나타남
+    tl.fromTo(bar, { opacity: 0, scaleX: .3 }, { opacity: 1, scaleX: 1, duration: .5, ease: 'expo.out', immediateRender: false }, l.s - .5); sfx(l.s - .5, 'whoosh', .5);
+    tl.set(row, { scaleY: .02 }, 0); faces.forEach(f => tl.set(f, { opacity: DIM }, l.s)); tl.to(row, { scaleY: 1, duration: .85, ease: 'expo.out' }, l.s); tl.to(bar, { opacity: 0, duration: .45 }, l.s + .05);
+  } else if (v == 'b') {   // 빛 알갱이가 모여 얼굴 하나하나가 됨
+    faces.forEach((f, i) => { for (let k = 0; k < 22; k++) { const sx = xs[i] + (rnd() - .5) * 900, sy = 540 + (rnd() - .5) * 700, ex = xs[i] + (rnd() - .5) * 120, ey = 540 + (rnd() - .5) * 120, d = el('div', '', { position: 'absolute', left: ex + 'px', top: ey + 'px', width: '11px', height: '11px', borderRadius: '50%', background: k % 3 ? dc[i] : '#fff', boxShadow: '0 0 14px ' + dc[i], opacity: 0 }); g.appendChild(d);
+        const st = l.s - .45 + i * .08 + rnd() * .3; tl.set(d, { opacity: 1, x: sx - ex, y: sy - ey }, st); tl.to(d, { x: 0, y: 0, duration: .7, ease: 'power3.out' }, st); tl.to(d, { opacity: 0, duration: .25 }, st + .72); }
+      tl.fromTo(f, { opacity: 0, scale: .4 }, { opacity: DIM, scale: 1, duration: .55, ease: 'back.out(2)', immediateRender: false }, l.s + .35 + i * .08); }); sfx(l.s - .3, 'whoosh', .5);
+  } else {   // 가운데에서 물결이 퍼지고, 얼굴이 가운데부터 좌우로 하나씩 켜짐
+    for (let k = 0; k < 3; k++) { const rg = el('div', '', { position: 'absolute', left: '810px', top: '390px', width: '300px', height: '300px', borderRadius: '50%', border: '5px solid ' + MT, opacity: 0 }); g.appendChild(rg); tl.fromTo(rg, { opacity: .8, scale: .3 }, { opacity: 0, scale: 6, duration: 1.2, ease: 'power2.out', immediateRender: false }, l.s - .4 + k * .3); }
+    sfx(l.s - .4, 'whoosh', .5); [2, 1, 3, 0, 4].forEach((i, o) => tl.fromTo(faces[i], { opacity: 0, scale: .2 }, { opacity: DIM, scale: 1, duration: .55, ease: 'back.out(2)', immediateRender: false }, l.s + .1 + o * .15));
+  }
+  // 한 사람(엄마)이 가운데에서 밝아짐, 나머지는 사라짐
+  const star = faces[2]; tl.to(star, { opacity: 1, scale: 1.9, duration: .8, ease: 'power3.out' }, at(.55)); faces.forEach((f, i) => { if (i != 2) tl.to(f, { opacity: 0, scale: .6, duration: .5, ease: 'power2.in' }, at(.72)); }); sfx(at(.6), 'ding', .7);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.02, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(g, { opacity: 0, duration: .9 }, T.total - .9);
+}
+BUILDERS.c20s_a = (tl, T) => c20s(tl, T, 'a'); BUILDERS.c20s_b = (tl, T) => c20s(tl, T, 'b'); BUILDERS.c20s_c = (tl, T) => c20s(tl, T, 'c');
+
+
 // 2차 20번 쪽지(1:1, 실제 쪽지함 · 대화 화면, 말풍선이 하나씩 쌓임)
 BUILDERS.c20_note = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif', l1 = L('w20_01');
