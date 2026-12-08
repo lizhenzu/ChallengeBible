@@ -1,0 +1,52 @@
+<meta charset=utf-8><style>
+@font-face{font-family:P;src:url(assets/PretendardVariable.woff2);font-weight:100 900}
+body{margin:0;background:#0b1428;color:#fff;font-family:P,sans-serif;width:1700px;padding:24px;box-sizing:border-box}
+h1{font-size:32px;margin:0 0 4px}h2{font-size:24px;margin:14px 0 4px;color:#fbbf24}.s{color:#9fb3d9;font-size:19px}
+.fs{display:flex;gap:8px}.f{flex:1}.l{font-size:15px;color:#cfe0ff;min-height:38px}
+.i{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:radial-gradient(ellipse at 50% 38%,#0a0d12 0%,#05080c 60%,#020406 100%)}
+.w{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.glow{position:absolute;border-radius:50%;filter:blur(60px)}.t{position:absolute;text-align:center;font-weight:800;letter-spacing:-2px;white-space:nowrap}
+</style>
+<h1>19번 「쪽지」 디자인 기준 (정지 시안) — 18번과 같은 모양</h1>
+<div class=s>표준 검정 배경 · 자막 없음 · 접힌 줄이 그 자리에서 펼쳐짐 · 빛 테두리 얼굴 원 · 유리 카드. 시간은 올려 주신 음성 기준입니다.</div>
+<div id=out></div>
+<script>
+const PK='#ff4fa3',MT='#34d399',YL='#ffd25a',BL='#6aa8ff',OR='#fb923c',PU='#c084fc';
+const AV=(n,x,y,r,c)=>`<div class=glow style="left:${x-r*1.5}px;top:${y-r*1.5}px;width:${r*3}px;height:${r*3}px;background:${c};opacity:.3"></div><div style="position:absolute;left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;background:#fdfcf7 url(assets/${n}.png) center/cover;border:5px solid ${c};box-shadow:0 0 0 8px ${c}33,0 24px 40px rgba(0,0,0,.55)"></div>`;
+const TX=(t,x,y,sz,c='#fff',w=1500)=>`<div class=t style="left:${x-w/2}px;top:${y}px;width:${w}px;font-size:${sz}px;color:${c};text-shadow:0 0 34px ${c}66">${t}</div>`;
+const GL=(x,y,w,h)=>`<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:48px;background:linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.04));border:2px solid rgba(255,255,255,.22);box-shadow:0 30px 70px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.3)"></div>`;
+const BAR=(x,y,w)=>`<div style="position:absolute;left:${x}px;top:${y-6}px;width:${w}px;height:12px;border-radius:6px;background:linear-gradient(90deg,${PK},#fff,${MT});box-shadow:0 0 40px #fff9"></div>`;
+const bg=c=>`<div class=glow style="left:560px;top:240px;width:800px;height:600px;background:${c};opacity:.14"></div>`;
+const ENV=(x,y,s=1,c=PK)=>`<div style="position:absolute;left:${x-110*s}px;top:${y-75*s}px;width:${220*s}px;height:${150*s}px;border-radius:${18*s}px;background:linear-gradient(160deg,#fffdf7,#f4ead6);box-shadow:0 20px 40px rgba(0,0,0,.5),0 0 40px ${c}66"><div style="position:absolute;left:0;top:0;width:100%;height:100%;clip-path:polygon(0 0,50% 58%,100% 0,100% 10%,50% 68%,0 10%);background:${c}55"></div><div style="position:absolute;left:${88*s}px;top:${70*s}px;font-size:${42*s}px;color:${c}">♥</div></div>`;
+const BUB=(t,x,y,sz=38)=>`<div style="position:absolute;left:${x}px;top:${y}px;padding:16px 34px;border-radius:40px;background:#fffdf7;color:#0f1f3a;font:700 ${sz}px P;box-shadow:0 14px 30px rgba(0,0,0,.4);white-space:nowrap">${t}</div>`;
+const rows=[
+['① 「이번에는 마음을 건네는 쪽지를 소개할게요.」','0.9 ~ 4.3초',[
+ ['접힌 빛 줄이 가운데에 나타남',bg(PK)+BAR(560,540,800)],
+ ['줄이 위아래로 펼쳐지며 쪽지(봉투)가 됨',bg(PK)+ENV(960,540,2.1)],
+ ['쪽지가 살짝 떠오르며 빛 번짐',bg(PK)+ENV(960,500,2.3)+TX('쪽지',960,720,110,PK)],
+ ['글자 「쪽지」 안착(유리 카드 위)',bg(PK)+GL(560,230,800,620)+ENV(960,470,1.8)+TX('쪽지',960,640,100,PK,700)]]],
+['② 「말씀을 읽다 보면, 건네고 싶은 말이 생기죠.」','5.3 ~ 9.3초',[
+ ['펼친 말씀(책) 카드 — 「나」 얼굴 원이 읽음',bg(MT)+GL(480,300,960,520)+AV('나',720,560,100,YL)+TX('📖',1180,470,200,'#fff',300)],
+ ['얼굴 위로 생각 말풍선이 하나 둥실',bg(MT)+GL(480,300,960,520)+AV('나',720,580,100,YL)+BUB('○○에게 한마디…',860,340)],
+ ['말풍선이 쪽지(봉투)로 접힘',bg(MT)+GL(480,300,960,520)+AV('나',720,580,100,YL)+ENV(1150,470,1.4)],
+ ['쪽지가 얼굴 앞으로 이동 준비',bg(MT)+GL(480,300,960,520)+AV('나',720,580,100,YL)+ENV(1000,470,1.4)]]],
+['③ 「쪽지 한 장이면 돼요. 상대 폰에 바로 도착해요.」','10.4 ~ 14.4초',[
+ ['보내는 사람(나)과 받는 사람(엄마)이 양쪽에 등장',bg(PK)+AV('나',420,540,110,YL)+AV('엄마',1500,540,110,BL)],
+ ['쪽지가 빛 꼬리를 남기며 곡선으로 날아감',bg(PK)+AV('나',420,540,110,YL)+AV('엄마',1500,540,110,BL)+ENV(960,380,1.2)+`<div style="position:absolute;left:560px;top:420px;width:260px;height:8px;border-radius:4px;background:linear-gradient(90deg,transparent,${PK});transform:rotate(-14deg);box-shadow:0 0 22px ${PK}"></div>`],
+ ['받는 사람 얼굴 앞에 쪽지 도착 · 반짝',bg(PK)+AV('나',420,540,110,YL)+AV('엄마',1500,540,110,BL)+ENV(1280,470,1.3)],
+ ['「바로 도착!」 하트가 톡',bg(PK)+AV('나',420,540,110,YL)+AV('엄마',1500,540,110,BL)+ENV(1280,470,1.3)+TX('♥',1500,300,110,PK,200)]]],
+['④ 「무슨 말을 보낼지 몰라도 괜찮아요. 짧은 한마디면 충분해요.」','15.4 ~ 20.0초',[
+ ['빈 말풍선(물음표)이 흔들림 — 「무슨 말을…」',bg(YL)+BUB('?',860,430,90)],
+ ['빈 말풍선이 짧은 한마디로 채워짐',bg(YL)+BUB('오늘도 한 장, 같이 읽어요',560,300,44)],
+ ['두 번째 말풍선이 오른쪽에서 등장',bg(YL)+BUB('오늘도 한 장, 같이 읽어요',480,300,44)+BUB('당신이 자랑스러워요',900,560,44)],
+ ['말풍선 둘이 나란히 — 「짧아도 충분」',bg(YL)+BUB('오늘도 한 장, 같이 읽어요',480,330,44)+BUB('당신이 자랑스러워요',900,560,44)+TX('✓',1500,360,160,MT,300)]]],
+['⑤ 「그 한마디가, 함께 걷는 길의 시작이에요.」','21.0 ~ 24.4초',[
+ ['말풍선 둘이 빛 알갱이로 풀림',bg(PK)+`<div class=glow style="left:660px;top:380px;width:600px;height:300px;background:${PK};opacity:.4"></div>`],
+ ['알갱이가 한 줄 빛 길로 이어짐',bg(PK)+`<div style="position:absolute;left:300px;top:530px;width:1320px;height:12px;border-radius:6px;background:linear-gradient(90deg,${YL},${PK},${MT});box-shadow:0 0 40px #fff9"></div>`],
+ ['길 위에 얼굴 원들이 하나씩 올라섬',bg(PK)+`<div style="position:absolute;left:300px;top:530px;width:1320px;height:12px;border-radius:6px;background:linear-gradient(90deg,${YL},${PK},${MT});box-shadow:0 0 40px #fff9"></div>`+AV('나',520,470,70,YL)+AV('엄마',760,470,70,BL)+AV('청년',1000,470,70,OR)+AV('할머니',1240,470,70,PU)],
+ ['빛 길이 「함께」 글자로 접힘 — 20번 이후로 이어짐',bg(PK)+TX('<span style="color:'+PK+'">함께</span> 걷는 길',960,420,170,'#fff')]]]
+];
+let h='';rows.forEach(([t,tm,fr])=>{h+=`<h2>${t} <span style="font:400 17px P;color:#9fb3d9">${tm}</span></h2><div class=fs>`;fr.forEach(([l,b])=>{h+=`<div class=f><div class=l>${l}</div><div class=i><div class=w>${b}</div></div></div>`});h+='</div>'});
+document.getElementById('out').innerHTML=h;
+addEventListener('load',()=>document.querySelectorAll('.i').forEach(i=>{i.firstChild.style.transform='scale('+(i.clientWidth/1920)+')'}));
+</script>
