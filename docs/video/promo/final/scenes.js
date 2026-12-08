@@ -2586,7 +2586,7 @@ BUILDERS.c20s_a = (tl, T) => c20s(tl, T, 'a'); BUILDERS.c20s_b = (tl, T) => c20s
 // 20번 확정 방식 「나」(빛 알갱이가 모여 만들어짐) — ① ~ ⑤, 마지막 글자만 접힌 줄에서 펼쳐짐 (2026-12-09)
 function c20k(tl, T, k) {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', PKc = CB.pk, MT = '#34d399', YL = '#ffd25a', BL = '#6aa8ff', OR = '#fb923c', PU = '#c084fc';
-  const IDS = { 1: 'w23_01', 2: 'w23_02', 3: 'w24_01', 4: 'w24_02', 5: 'w24_03', 45: 'w24_02' }, l = LN(IDS[k]), at = f => l.s + f * (l.e - l.s);
+  const IDS = { 1: 'w23_01', 2: 'w23_02', 3: 'w24_01', 4: 'w24_02', 5: 'w24_03', 45: 'w24_02', 23: 'w23_02' }, l = LN(IDS[k]), at = f => l.s + f * (l.e - l.s);
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: k == 4 || k == 45 ? 1 : 0 }, { opacity: 1, duration: 2.0 }, 0); sfx(0, 'swell', .7);
   const g = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); cam.appendChild(g);
@@ -2622,6 +2622,20 @@ function c20k(tl, T, k) {
     const e1 = at(.32); tl.fromTo(env, { opacity: 0, scale: .1 }, { opacity: 1, scale: .5, duration: .3, ease: 'back.out(2)', immediateRender: false }, e1); tl.to(env, { x: -170, y: -70, rotation: -10, duration: .3, ease: 'power2.out' }, e1 + .3); tl.to(env, { x: -360, y: 130, rotation: 0, duration: .3, ease: 'power2.in' }, e1 + .6); tl.to(env, { scale: .15, opacity: 0, duration: .2 }, e1 + .9);
     const t1 = e1 + 1.0; tl.to(ph, { rotation: 5, duration: .07, yoyo: true, repeat: 9, ease: 'sine.inOut', transformOrigin: '50% 50%' }, t1); rings(960, 540, t1, PKc); sfx(t1, 'tick', 1.6);
     const t2 = t1 + .5; tl.fromTo(env2, { opacity: 0, scale: .1 }, { opacity: 1, scale: .5, duration: .3, ease: 'back.out(2)', immediateRender: false }, t2); tl.to(env2, { x: -190, y: -70, rotation: -10, duration: .3, ease: 'power2.out' }, t2 + .3); tl.to(env2, { x: -360, y: 200, rotation: 0, duration: .3, ease: 'power2.in' }, t2 + .6); tl.to(env2, { scale: .2, opacity: 0, duration: .25 }, t2 + .9); pop(hh, t2 + .95); sfx(t2 + .95, 'ding', .7); dust(600, 300, 16, t2 + .85, [PKc]);
+  } else if (k == 23) {
+    // ② 엄마가 입력 중 + ③ 문자 보냄을 한 장면으로(2026-12-09 사용자): 어두워짐 없이 이어짐, 아이 머리 위 하트 없음
+    const l3 = LN('w24_01'), at3 = f => l3.s + f * (l3.e - l3.s);
+    gbg(YL); const me2 = ORB('나_졸음', 960, 540, 130, YL), mm = ORB('엄마', 1320, 560, 105, BL), ph = PHONE(960, 540);
+    const dots = hid(g.appendChild(el('div', '', { position: 'absolute', left: '1245px', top: '340px', width: '150px', height: '86px', borderRadius: '43px', background: '#fffdf7', boxShadow: '0 14px 30px rgba(0,0,0,.4)', transformOrigin: '50% 100%' }, TAIL + '<div class="dd" style="position:absolute;left:33px;top:34px;width:18px;height:18px;border-radius:50%;background:#0f1f3a"></div><div class="dd" style="position:absolute;left:66px;top:34px;width:18px;height:18px;border-radius:50%;background:#0f1f3a"></div><div class="dd" style="position:absolute;left:99px;top:34px;width:18px;height:18px;border-radius:50%;background:#0f1f3a"></div>')));
+    const nb = hid(g.appendChild(el('div', '', { position: 'absolute', left: '1160px', top: '325px', padding: '16px 36px', borderRadius: '40px', background: '#fffdf7', color: '#0f1f3a', font: '700 50px ' + F, boxShadow: '0 14px 30px rgba(0,0,0,.4)', whiteSpace: 'nowrap', transformOrigin: '50% 100%' }, '힘내요 ♥' + TAIL))), env = ENV(1320, 380, .5), env2 = ENV(960, 330, .5);
+    keep = me2;
+    make(me2, 960, 540, l.s - .35, [YL], 1, 36); tl.to(me2, { x: -360, duration: .75, ease: 'power3.inOut' }, at(.12)); make(ph, 960, 540, at(.22), [PKc], 1, 36); make(mm, 1320, 560, at(.5), [BL], 1, 28);
+    pop(dots, at(.74)); dots.querySelectorAll('.dd').forEach((d, q) => { gsap.set(d, { opacity: .3 }); tl.to(d, { opacity: 1, y: -9, duration: .26, yoyo: true, repeat: 7, ease: 'sine.inOut' }, at(.86) + q * .2); }); sfx(at(.74), 'pop', .6);
+    tl.to(dots, { scale: .3, opacity: 0, duration: .25, ease: 'power2.in' }, at3(.04));
+    pop(nb, at3(.12)); sfx(at3(.12), 'pop', .7); tl.to(nb, { scale: .3, opacity: 0, duration: .25, ease: 'power2.in' }, at3(.3)); tl.to(mm, { y: -14, duration: .25, yoyo: true, repeat: 3, ease: 'sine.inOut' }, at3(.14));
+    const e1 = at3(.32); tl.fromTo(env, { opacity: 0, scale: .1 }, { opacity: 1, scale: .5, duration: .3, ease: 'back.out(2)', immediateRender: false }, e1); tl.to(env, { x: -170, y: -70, rotation: -10, duration: .3, ease: 'power2.out' }, e1 + .3); tl.to(env, { x: -360, y: 130, rotation: 0, duration: .3, ease: 'power2.in' }, e1 + .6); tl.to(env, { scale: .15, opacity: 0, duration: .2 }, e1 + .9);
+    const t1 = e1 + 1.0; tl.to(ph, { rotation: 5, duration: .07, yoyo: true, repeat: 9, ease: 'sine.inOut', transformOrigin: '50% 50%' }, t1); rings(960, 540, t1, PKc); sfx(t1, 'tick', 1.6);
+    const t2 = t1 + .5; tl.fromTo(env2, { opacity: 0, scale: .1 }, { opacity: 1, scale: .5, duration: .3, ease: 'back.out(2)', immediateRender: false }, t2); tl.to(env2, { x: -190, y: -70, rotation: -10, duration: .3, ease: 'power2.out' }, t2 + .3); tl.to(env2, { x: -360, y: 200, rotation: 0, duration: .3, ease: 'power2.in' }, t2 + .6); tl.to(env2, { scale: .2, opacity: 0, duration: .25 }, t2 + .9); tl.to(me2, { scale: 1.08, duration: .22, yoyo: true, repeat: 1, ease: 'sine.out' }, t2 + .9); sfx(t2 + .95, 'ding', .7);
   } else if (k == 45) {
     // ④ 깨어남 + ⑤ 다시 한 걸음을 한 장면으로(2026-12-09 사용자): 어두워짐 없이 길 위의 「나」가 그대로 걷는다
     const l5 = LN('w24_03'), at5 = f => l5.s + f * (l5.e - l5.s);
@@ -2648,7 +2662,7 @@ function c20k(tl, T, k) {
   tl.fromTo(cam, { scale: k == 4 || k == 45 ? 1.02 : 1 }, { scale: k == 4 || k == 45 ? 1.04 : 1.02, duration: T.total, ease: 'none', immediateRender: false }, 0);
   tl.to(keep ? Array.from(g.children).filter(c => c !== keep) : g, { opacity: 0, duration: .9 }, T.total - .9);
 }
-[1, 2, 3, 4, 5, 45].forEach(k => { BUILDERS['c20k_' + k] = (tl, T) => c20k(tl, T, k); });
+[1, 2, 3, 4, 5, 23, 45].forEach(k => { BUILDERS['c20k_' + k] = (tl, T) => c20k(tl, T, k); });
 
 
 // 2차 20번 쪽지(1:1, 실제 쪽지함 · 대화 화면, 말풍선이 하나씩 쌓임)
