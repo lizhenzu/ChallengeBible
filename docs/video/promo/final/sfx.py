@@ -37,6 +37,9 @@ def make(k):
     if k == 'bell':    # 마지막 맑은 종소리
         n = int(3.5 * SR); t = np.arange(n) / SR
         return sum(a * np.sin(2 * np.pi * f * t) for f, a in ((880, 1), (1760, .35), (2637, .18), (1108.7, .25))) * env(n, .004, 1.1) * .09
+    if k == 'pop':     # 「뽕」: 통통 튀는 낮은 소리
+        n = int(.35 * SR); t = np.arange(n) / SR
+        return np.sin(2 * np.pi * (260 + 520 * np.exp(-t * 30)) * t) * env(n, .002, .09) * .5
     raise SystemExit('모르는 효과음 ' + k)
 y = x.copy()
 for e in ev:
