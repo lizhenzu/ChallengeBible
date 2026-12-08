@@ -1126,7 +1126,7 @@ BUILDERS.c12n_t = (tl, T) => c12n(tl, T, 't');
 
 
 // 3단계 13번 성경통독(새 대사 C안): 2차 배경 · 폰 한 대 · 분홍 괄호 · 화면 넘김
-BUILDERS.c13n = (tl, T) => {
+BUILDERS.c13n = BUILDERS.c13n_mt = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif';
   const l1 = L('w13_01'), l2 = L('w13n_02'), l3 = L('w13n_03'), l4 = L('w13_07');
   const blogo = brandTag(S, '성경말씀', 'L', 50); tl.to(blogo, { opacity: 1, duration: .8 }, l1.s - .2);
@@ -1156,6 +1156,19 @@ BUILDERS.c13n = (tl, T) => {
     soft(tl, d, t0 + (i ? .05 : .7), .6, 16); tl.to(d, { opacity: 0, duration: .3 }, outT);
     focusA(tl, cam, Object.assign({ box: BX.apply(null, box), t: t0 + bo, tOut: t1e - .3 }, FO));
   });
+  const MT = window.SCENE == 'c13n_mt' ? new URLSearchParams(location.search).get('mt') : null;
+  if (MT == '2' || MT == '3') {   // 통독 변신: 진도율 원이 폰에서 떠올라 차오른 뒤 돌아감(3안은 장 체크 점들이 날아와 원을 채움)
+    const RC = [547, 540], RS = 340, o = { p: 0 }, tA = MT == '3' ? l2.s + 3.9 : l3.s - .3, tF = MT == '3' ? l2.s + 4.4 : l3.s + .1, tB = l3.s + 2.5;
+    const ring = el('div', '', { position: 'absolute', left: (RC[0] - RS / 2) + 'px', top: (RC[1] - RS / 2) + 'px', width: RS + 'px', height: RS + 'px', borderRadius: '50%', opacity: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 80px rgba(111,224,184,.35)' }); cam.appendChild(ring);
+    const inn = el('div', '', { width: (RS - 70) + 'px', height: (RS - 70) + 'px', borderRadius: '50%', background: '#07120d', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', font: '900 84px ' + F, color: '#fff' }); ring.appendChild(inn);
+    const num = el('div', '', {}, '0%'), lab = el('div', '', { font: '700 32px ' + F, color: '#6fe0b8' }, '진도율'); inn.appendChild(num); inn.appendChild(lab);
+    const paint = () => { ring.style.background = 'conic-gradient(#6fe0b8 ' + o.p + '%, rgba(255,255,255,.14) 0)'; num.textContent = Math.round(o.p) + '%'; }; paint();
+    const FX0 = 323, FY0 = -305;   // 폰 안 진도율 원이 있는 자리(근사값)
+    tl.fromTo(ring, { opacity: 0, scale: .25, x: FX0, y: FY0 }, { opacity: 1, scale: 1, x: 0, y: 0, duration: 1.0, ease: 'back.out(1.4)', immediateRender: false }, tA); sfx(tA, 'whoosh', .7);
+    if (MT == '3') for (let k = 0; k < 6; k++) { const d = el('div', '', { position: 'absolute', left: (820 + (k % 3) * 62) + 'px', top: (420 + Math.floor(k / 3) * 70) + 'px', width: '30px', height: '30px', borderRadius: '50%', background: '#6fe0b8', boxShadow: '0 0 18px #6fe0b8', opacity: 0, zIndex: 61, font: '900 20px ' + F, color: '#07120d', display: 'flex', alignItems: 'center', justifyContent: 'center' }, '✓'); cam.appendChild(d); const t = tA + .5 + k * .2;
+      tl.fromTo(d, { opacity: 1, x: 0, y: 0, scale: 1 }, { x: RC[0] - (820 + (k % 3) * 62) - 15, y: RC[1] - (420 + Math.floor(k / 3) * 70) - 15, scale: .5, duration: .9, ease: 'power2.inOut', immediateRender: false }, t); tl.to(d, { opacity: 0, duration: .15 }, t + .85); sfx(t + .8, 'tick', 1.6); }
+    tl.to(o, { p: 24, duration: MT == '3' ? 2.0 : 1.6, ease: 'power2.out', onUpdate: paint }, tF); sfx(tF + 1.5, 'ding', .8);
+    tl.to(ring, { opacity: 0, scale: .25, x: FX0, y: FY0, duration: .9, ease: 'power2.in' }, tB); }
   sfx(l2.s + .9, 'ding', .7);
   tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l4.s - .5);
   const fin = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '400px', textAlign: 'center', font: '800 92px ' + F, color: '#fff', lineHeight: 1.3, letterSpacing: '-2px' }, '<div>읽은 만큼 쌓이고,</div><div>멈춘 곳에서 ' + pkT('이어집니다') + '.</div>'); cam.appendChild(fin);
@@ -3123,8 +3136,8 @@ BUILDERS.opA = (tl, T) => opening(tl, T, 'A'); BUILDERS.opB = (tl, T) => opening
 
 function build(tl, T) {
   if (new URLSearchParams(location.search).get('fin')) {   // 2막 최종 적용: 왼쪽 진행 표시(번호 원 + 카드) · 오른쪽 키워드만 · 왼쪽 큰 단계 글자 숨김
-    const _b = BUILDERS[window.SCENE], K = { c12n_f: 0, c12n_t: 0, c12n_mg: 0, c13n: 1, c14n: 2, c15n: 3 }[window.SCENE], TR = new URLSearchParams(location.search).get('tr');
-    const KW = { c12n_mg: ['오늘의 미션<br><b>네 가지</b>', '<b>읽기</b><br>미션의 중심', '<b>본문 퀴즈</b><br>점수', '<b>MIP</b><br>성품기도', '<b>대표 구절</b>'], c12n_t: ['오늘의 미션<br><b>네 가지</b>', '<b>읽기</b><br>미션의 중심', '<b>본문 퀴즈</b><br>점수', '<b>MIP</b><br>성품기도', '<b>대표 구절</b>'], c12n_f: ['오늘의 미션<br><b>네 가지</b>', '<b>읽기</b><br>미션의 중심', '<b>본문 퀴즈</b><br>점수', '<b>MIP</b><br>성품기도', '<b>대표 구절</b>'], c13n: ['창세기부터<br><b>요한계시록</b>', '<b>장마다</b><br>체크', '<b>진도율</b>', '멈춘 곳에서<br><b>이어서</b>'], c14n: ['<b>한 글자씩</b>', '틀린 글자는<br><b>빨갛게</b>'], c15n: ['자녀를 위한<br><b>축복 기도</b>', '<b>오늘의 말씀</b><br>기도문<br><b>마음을 담아</b>'] }[window.SCENE];
+    const _b = BUILDERS[window.SCENE], K = { c12n_f: 0, c12n_t: 0, c12n_mg: 0, c13n: 1, c13n_mt: 1, c14n: 2, c15n: 3 }[window.SCENE], TR = new URLSearchParams(location.search).get('tr');
+    const KW = { c13n_mt: ['창세기부터<br><b>요한계시록</b>', '<b>장마다</b><br>체크', '<b>진도율</b>', '멈춘 곳에서<br><b>이어서</b>'], c12n_mg: ['오늘의 미션<br><b>네 가지</b>', '<b>읽기</b><br>미션의 중심', '<b>본문 퀴즈</b><br>점수', '<b>MIP</b><br>성품기도', '<b>대표 구절</b>'], c12n_t: ['오늘의 미션<br><b>네 가지</b>', '<b>읽기</b><br>미션의 중심', '<b>본문 퀴즈</b><br>점수', '<b>MIP</b><br>성품기도', '<b>대표 구절</b>'], c12n_f: ['오늘의 미션<br><b>네 가지</b>', '<b>읽기</b><br>미션의 중심', '<b>본문 퀴즈</b><br>점수', '<b>MIP</b><br>성품기도', '<b>대표 구절</b>'], c13n: ['창세기부터<br><b>요한계시록</b>', '<b>장마다</b><br>체크', '<b>진도율</b>', '멈춘 곳에서<br><b>이어서</b>'], c14n: ['<b>한 글자씩</b>', '틀린 글자는<br><b>빨갛게</b>'], c15n: ['자녀를 위한<br><b>축복 기도</b>', '<b>오늘의 말씀</b><br>기도문<br><b>마음을 담아</b>'] }[window.SCENE];
     BUILDERS[window.SCENE] = (tl2, T2) => { _b(tl2, T2); const S = $('#stage'), F = 'Pretendard, sans-serif', C = ['#ffd25a', '#6fe0b8', '#6aa8ff', '#ff4fa3'], N = ['미션', '통독', '필사', '365'];
       const all = [...S.querySelectorAll('div')];
       all.forEach(d => { if (d.style.textAlign == 'right' && (d.innerHTML || '').includes('font:700 44px')) d.style.display = 'none'; if ((d.innerHTML || '').includes('padding:4px 16px') && d.style.width == '560px') d.style.display = 'none'; });
@@ -3136,6 +3149,14 @@ function build(tl, T) {
         g.appendChild(el('div', '', Object.assign({ position: 'absolute', left: (X - R) + 'px', top: (y - R) + 'px', width: 2 * R + 'px', height: 2 * R + 'px', borderRadius: '50%', background: i <= K ? C[i] : '#2a3340', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '900 ' + R + 'px ' + F, color: '#10161c', paddingTop: '2px' }, on ? { boxShadow: '0 0 26px ' + C[i] } : {}), String(i + 1)));
         g.appendChild(el('div', '', Object.assign({ position: 'absolute', left: (X + 40) + 'px', top: (y - 32) + 'px', width: '189px', height: '65px', borderRadius: '17px', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '900 47px ' + F }, on ? { background: C[i], color: '#10161c', boxShadow: '0 0 26px ' + C[i] + '88' } : { background: 'transparent', color: 'rgba(255,255,255,.75)', border: '3px solid ' + C[i] + '99' }), N[i])); }
       if (!K && !TR) tl2.fromTo(g, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, 1.9);
+      const MTV = new URLSearchParams(location.search).get('mt');
+      if (MTV && window.SCENE == 'c13n_mt') { const ch = [...g.children], cr = i => ch[2 + 2 * i], pl = i => ch[3 + 2 * i], tE = LN('w13_07').e - .9;
+        const sw = (t, i, on) => { tl2.to(pl(i), { backgroundColor: on ? C[i] : 'rgba(0,0,0,0)', color: on ? '#10161c' : 'rgba(255,255,255,.75)', borderColor: on ? C[i] : C[i] + '99', boxShadow: on ? '0 0 26px ' + C[i] + '88' : '0 0 0px #0000', duration: .4 }, t); tl2.to(cr(i), { backgroundColor: on || i < 2 ? C[i] : '#2a3340', boxShadow: on ? '0 0 26px ' + C[i] : '0 0 0px #0000', duration: .4 }, t); };
+        const tr = el('div', '', { position: 'absolute', left: (X - 5) + 'px', top: (Y0 + DY) + 'px', width: '10px', height: DY + 'px', borderRadius: '5px', background: 'linear-gradient(180deg,' + C[1] + ',' + C[2] + ')', transformOrigin: '50% 0', opacity: 0 }), cm = el('div', '', { position: 'absolute', left: (X - 13) + 'px', top: (Y0 + DY - 13) + 'px', width: '26px', height: '26px', borderRadius: '50%', background: '#fff', boxShadow: '0 0 40px 14px ' + C[2], opacity: 0, zIndex: 5 }); g.appendChild(tr); g.appendChild(cm);
+        const dur = MTV == '1' ? 1.8 : 1.0; sfx(tE, MTV == '1' ? 'swell' : 'whoosh', .5);
+        tl2.fromTo(tr, { opacity: 1, scaleY: 0 }, { scaleY: 1, duration: dur, ease: MTV == '1' ? 'sine.inOut' : 'power2.inOut', immediateRender: false }, tE);
+        if (MTV != '1') tl2.fromTo(cm, { opacity: 1, y: 0 }, { y: DY, duration: dur, ease: 'power2.inOut', immediateRender: false }, tE);
+        sw(tE + .1, 1, false); sw(tE + dur, 2, true); if (MTV != '1') tl2.to([tr, cm], { opacity: 0, duration: .3 }, tE + dur + .1); sfx(tE + dur, 'ding', .8); }
       const MGV = new URLSearchParams(location.search).get('mg');
       if (MGV && window.SCENE == 'c12n_mg') { const ch = [...g.children], cr = i => ch[1 + 2 * i], pl = i => ch[2 + 2 * i], tE = LN('w12n_06').s + (MGV == '2' ? 3.0 : 5.0);
         const sw = (t, i, on) => { tl2.to(pl(i), { backgroundColor: on ? C[i] : 'rgba(0,0,0,0)', color: on ? '#10161c' : 'rgba(255,255,255,.75)', borderColor: on ? C[i] : C[i] + '99', boxShadow: on ? '0 0 26px ' + C[i] + '88' : '0 0 0px #0000', duration: .4 }, t); tl2.to(cr(i), { backgroundColor: on || i == 0 ? C[i] : '#2a3340', boxShadow: on ? '0 0 26px ' + C[i] : '0 0 0px #0000', duration: .4 }, t); };
