@@ -1,0 +1,58 @@
+<meta charset=utf-8><style>
+@font-face{font-family:P;src:url(assets/PretendardVariable.woff2);font-weight:100 900}
+body{margin:0;background:#0b1428;color:#fff;font-family:P,sans-serif;width:1700px;padding:22px;box-sizing:border-box}
+h1{font-size:32px;margin:0 0 4px}.s{color:#9fb3d9;font-size:19px;margin-bottom:8px}
+.row{margin:10px 0 4px;padding:8px 12px;background:#13203d;border-radius:12px}.sent{font-size:23px;font-weight:700;color:#fbbf24}.tm{font-size:17px;color:#9fb3d9;font-weight:400}
+.fs{display:flex;gap:8px;margin-top:6px}.f{flex:1}.l{font-size:15px;color:#cfe0ff;min-height:40px}.l b{color:#fbbf24}
+.i{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:radial-gradient(ellipse at 50% 38%,#12284d 0%,#071226 60%,#030812 100%)}
+.w{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.rule{background:#173a2a;border:3px solid #34d399;border-radius:10px;padding:6px 12px;font-size:19px;margin:8px 0}
+</style>
+<h1>18번 문장별 그림 대응표 (정지 시안)</h1>
+<div class=s>각 칸 = 그 단어를 말하는 순간 화면입니다. 시각은 올려 주신 음성 기준(영상 안 시각). 폰 화면 · 분홍 괄호 · 큰 제목은 3단계에서 되살립니다.</div>
+<div class=rule><b>전환 규칙:</b> 앞 화면은 문장이 끝난 뒤 0.5초에 걸쳐 완전히 사라지고, 0.4초 쉰 다음에 다음 화면이 나타납니다. 앞 화면과 다음 화면이 동시에 보이는 순간은 없습니다.</div>
+<script>
+const PK='#ff4fa3',MT='#34d399',YL='#ffd25a';
+const A=(n,x,y,r=80)=>`<div style="position:absolute;left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;background:#fdfcf7 url(assets/${n}.png) center/cover;border:6px solid #fff"></div>`;
+const TX=(t,x,y,sz,c='#fff',al='center',w=1400)=>`<div style="position:absolute;left:${al=='center'?x-w/2:x}px;top:${y}px;width:${w}px;text-align:${al};font:800 ${sz}px P;color:${c};letter-spacing:-2px;white-space:nowrap">${t}</div>`;
+const TAG=(x,y,t,c)=>`<div style="position:absolute;left:${x-120}px;top:${y}px;width:240px;text-align:center;padding:8px 0;border-radius:30px;background:${c};color:#06261c;font:800 32px P">${t}</div>`;
+const CARD=(x,y,w,h,t,c)=>`<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:40px;border:6px solid ${c};background:rgba(255,255,255,.08);text-align:center;font:800 84px P;color:#fff;padding-top:${h/2-60}px;box-sizing:border-box">${t}</div>`;
+const PH=(shot,x=1080)=>`<div style="position:absolute;left:${x}px;top:110px;width:390px;height:845px;border-radius:56px;background:#11171a;border:14px solid #11171a;box-sizing:border-box"><div style="width:100%;height:100%;border-radius:44px;background:#fff url(stills/${shot}.png) top/cover"></div></div>`;
+const BR=(x,y,w,h)=>`<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;border:6px solid ${PK};border-radius:14px;box-shadow:0 0 22px ${PK}99"></div>`;
+const TTL=(no,t,c=PK)=>`<div style="position:absolute;left:60px;top:370px;width:700px;text-align:right"><div style="font:700 44px P;color:${c};letter-spacing:4px">${no}</div><div style="font:800 130px P;color:#fff;white-space:nowrap">${t}</div></div>`;
+const rows=[
+['① 「이제 하나의 팀을 만드는 방법을 알려 드릴게요.」','1.8 ~ 5.7초',[
+ ['1.8 <b>이제</b>','' ],
+ ['2.6 <b>하나의 팀</b>',TX('<span style="color:'+PK+'">하나의</span> 팀',960,360,200)],
+ ['4.2 <b>만드는 방법</b>',TX('<span style="color:'+PK+'">하나의</span> 팀',960,360,200)+TX('만드는 방법',960,620,80,'rgba(255,255,255,.85)')],
+ ['5.7~6.2 글자만 옅어지며 <b>끝</b>',TX('<span style="color:'+PK+'">하나의</span> 팀',960,360,200).replace('white-space','opacity:.25;white-space')]]],
+['② 「하나의 팀은 두 가지로 만들 수 있어요. 가족팀과 친구팀이에요.」','6.8 ~ 12.1초',[
+ ['6.6 (0.4초 쉼 뒤) 빈 화면 → <b>하나의 팀은</b>',TX('<span style="color:'+PK+'">하나의</span> 팀',960,120,110)],
+ ['8.4 <b>두 가지</b> — 빈 카드 둘',TX('<span style="color:'+PK+'">하나의</span> 팀',960,120,110)+CARD(260,330,600,420,'',MT)+CARD(1060,330,600,420,'',PK)],
+ ['10.3 <b>가족팀</b> — 왼쪽 채워짐',TX('<span style="color:'+PK+'">하나의</span> 팀',960,120,110)+CARD(260,330,600,420,'가족팀',MT)+A('엄마',460,330,70)+A('유년부',660,330,70)+CARD(1060,330,600,420,'',PK)],
+ ['11.4 <b>친구팀</b> — 오른쪽 채워짐',TX('<span style="color:'+PK+'">하나의</span> 팀',960,120,110)+CARD(260,330,600,420,'가족팀',MT)+A('엄마',460,330,70)+A('유년부',660,330,70)+CARD(1060,330,600,420,'친구팀',PK)+A('나',1260,330,70)+A('청소년',1460,330,70)]]],
+['③ 「먼저 친구팀이에요. 같은 부서 친구와 짝이 되어, 둘이서 하나의 팀을 만들어요.」','13.2 ~ 19.3초',[
+ ['13.2 <b>먼저 친구팀</b> — 큰 제목 + 친구팀 앱 화면',TTL('02','친구팀')+PH('app_friend_a')],
+ ['15.2 <b>같은 부서 친구와</b> — 분홍 괄호 + 「같은 부서」 도장',TTL('02','친구팀')+PH('app_friend_a')+BR(1100,330,350,230)+'<div style="position:absolute;left:800px;top:300px;width:230px;height:230px;border:10px solid '+MT+';border-radius:50%;color:'+MT+';font:800 54px P;text-align:center;padding-top:60px;box-sizing:border-box;transform:rotate(-14deg)">같은<br>부서</div>'],
+ ['17.0 <b>짝이 되어</b> — 두 사람이 폰 옆에 가까워짐',TTL('02','친구팀')+PH('app_friend_a',1200)+A('나',760,760,100)+A('청소년',960,760,100)],
+ ['18.4 <b>하나의 팀</b> — 둘을 묶는 테두리',TTL('02','친구팀')+PH('app_friend_a',1200)+'<div style="position:absolute;left:600px;top:620px;width:520px;height:280px;border-radius:140px;border:8px solid '+MT+'"></div>'+A('나',760,760,100)+A('청소년',960,760,100)]]],
+['④ 「다음은 가족팀이에요. 가족팀은 부서가 달라도 괜찮아요.」','20.4 ~ 25.0초',[
+ ['20.0 (친구팀 화면이 끝난 뒤 0.4초 쉼) → <b>다음은 가족팀</b>',TTL('03','가족팀',MT)+PH('app_family_a')],
+ ['22.4 <b>가족팀은</b> — 가족 목록에 분홍 괄호',TTL('03','가족팀',MT)+PH('app_family_a')+BR(1100,430,350,300)],
+ ['23.6 <b>부서가 달라도</b> — 옆에 큰 글자',TTL('03','가족팀',MT)+PH('app_family_a')+BR(1100,430,350,300)+TX('부서가 달라도',1560,430,64,'#fff','left',500)+TX('괜찮아요',1560,520,64,MT,'left',500)],
+ ['24.6 <b>괜찮아요</b>',TTL('03','가족팀',MT)+PH('app_family_a')+BR(1100,430,350,300)+TX('부서가 달라도',1560,430,64,'#fff','left',500)+TX('괜찮아요',1560,520,64,MT,'left',500)]]],
+['⑤ 「예를 들어, 영아부 교사와 유년부 아이도 한 가족팀이 될 수 있어요.」','25.9 ~ 31.1초',[
+ ['25.9 앞 글자만 사라진 뒤 <b>예를 들어</b> — 폰은 유지',PH('app_family_a',700)],
+ ['27.4 <b>영아부 교사와</b> — 오른쪽에서 등장',PH('app_family_a',300)+A('엄마',1330,420,130)+TAG(1330,580,'영아부 교사',PK)],
+ ['28.8 <b>유년부 아이도</b> — 반대쪽에서 등장',PH('app_family_a',300)+A('엄마',1330,420,130)+TAG(1330,580,'영아부 교사',PK)+A('유년부',1620,420,130)+TAG(1620,580,'유년부 아이',YL)],
+ ['30.2 <b>한 가족팀</b> — 두 사람이 테두리로 묶임',PH('app_family_a',300)+'<div style="position:absolute;left:1180px;top:300px;width:620px;height:340px;border-radius:170px;border:8px solid '+MT+'"></div>'+A('엄마',1330,470,100)+A('유년부',1560,470,100)+TX('한 가족팀!',1490,170,90,MT,'center',700)]]],
+['⑥ 「이렇게 만든 하나의 팀 안에서는, 서로 오늘 읽었는지 아직 안 읽었는지 확인할 수 있어요.」','32.7 ~ 39.7초',[
+ ['32.7 <b>하나의 팀 안에서는</b> — 폰 가운데',TTL('04','하나의 팀')+PH('app_family_a')],
+ ['35.4 <b>오늘 읽었는지</b> — 읽은 칸 초록 + 분홍 괄호',TTL('04','하나의 팀')+PH('app_family_a')+BR(1090,470,375,150)+TX('읽었어요 ✓',1560,470,64,MT,'left',500)],
+ ['37.2 <b>아직 안 읽었는지</b> — 빈 칸 점선 강조',TTL('04','하나의 팀')+PH('app_family_a')+BR(1090,470,375,150)+TX('아직이에요',1560,470,64,'rgba(255,255,255,.8)','left',500)],
+ ['38.6 <b>확인할 수 있어요</b> — 「서로 확인」',TTL('04','서로 확인')+PH('app_family_a')+TX('읽었는지 · 아직인지',1560,500,50,MT,'left',500)]]]
+];
+let h='';rows.forEach(([t,tm,fr])=>{h+=`<div class=row><div class=sent>${t} <span class=tm>${tm}</span></div><div class=fs>`;fr.forEach(([l,body])=>{h+=`<div class=f><div class=l>${l}</div><div class=i><div class=w>${body||''}</div></div></div>`});h+='</div></div>'});
+document.write(h);
+addEventListener('load',()=>document.querySelectorAll('.i').forEach(i=>{i.firstChild.style.transform='scale('+(i.clientWidth/1920)+')'}));
+</script>
