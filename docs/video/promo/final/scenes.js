@@ -1585,11 +1585,15 @@ function c16m(tl, T, kind) {
   [...cam.children].forEach(d => { if (!av.includes(d)) tl.to(d, { opacity: 0, duration: .5 }, te); });
   const ctr = d => ({ x: parseFloat(d.style.left) + parseFloat(d.style.width) / 2, y: parseFloat(d.style.top) + parseFloat(d.style.width) / 2, me: d.style.width == '160px' });
   const w = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '610px', textAlign: 'center', font: '800 150px ' + F, color: CB.pk, letterSpacing: '-2px', opacity: 0, zIndex: 41 }, '함께'); cam.appendChild(w);
-  if (kind == 'a') {   // 빛 한 덩어리로 모였다가 글자로
-    av.forEach(d => { const p = ctr(d); tl.to(d, { x: 960 - p.x, y: 700 - p.y, scale: .25, opacity: 0, duration: .8, ease: 'power2.in' }, te + .1); });
-    const glow = el('div', '', { position: 'absolute', left: '810px', top: '550px', width: '300px', height: '300px', borderRadius: '50%', background: 'radial-gradient(circle,rgba(255,255,255,.9),rgba(52,211,153,.5) 40%,transparent 70%)', opacity: 0, zIndex: 40 }); cam.appendChild(glow);
-    tl.fromTo(glow, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1.4, duration: .6, immediateRender: false }, te + .6); tl.to(glow, { opacity: 0, duration: .6 }, te + 1.3);
-    tl.fromTo(w, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(2)', immediateRender: false }, te + .9);
+  if (kind == 'a') {   // 네 사람을 가운데(지금보다 약간 아래)에 겹치지 않게 놓고 → 「나」를 위로 → 가운데로 합쳐지며 「뽕」 하고 「함께」
+    const mv = (d, tx, ty, at, du, sc) => { const p = ctr(d); tl.to(d, { x: tx - p.x, y: ty - p.y, scale: sc == null ? 1 : sc, duration: du, ease: 'power2.inOut' }, at); };
+    const row = [...av].sort((p, q) => ctr(p).x + (ctr(p).me ? 1010 : 0) - ctr(q).x - (ctr(q).me ? 1010 : 0)), xs = [660, 860, 1060, 1260], me = av.find(d => ctr(d).me), fam = row.filter(d => d !== me), fx = [760, 960, 1160];
+    row.forEach((d, i) => mv(d, xs[i], 770, te + .1, .9));
+    mv(me, 960, 520, te + 1.3, .8); fam.forEach((d, i) => mv(d, fx[i], 790, te + 1.3, .8)); sfx(te + 1.3, 'whoosh', .5);
+    const tm = te + 2.4, glow = el('div', '', { position: 'absolute', left: '790px', top: '500px', width: '340px', height: '340px', borderRadius: '50%', background: 'radial-gradient(circle,rgba(255,255,255,.95),rgba(255,79,163,.5) 40%,transparent 70%)', opacity: 0, zIndex: 40 }); cam.appendChild(glow);
+    av.forEach(d => { mv(d, 960, 650, tm, .55, .35); tl.to(d, { opacity: 0, duration: .15 }, tm + .5); });
+    tl.fromTo(glow, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1.3, duration: .25, ease: 'power2.out', immediateRender: false }, tm + .5); tl.to(glow, { opacity: 0, duration: .5 }, tm + .8);
+    w.style.top = '580px'; tl.fromTo(w, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .55, ease: 'back.out(3)', immediateRender: false }, tm + .55); sfx(tm + .55, 'pop', 1.0);
   } else if (kind == 'b') {   // 네 원이 하나의 큰 분홍 원으로 이어지고 그 안에 글자
     av.forEach(d => { const p = ctr(d); tl.to(d, { x: 960 - p.x, y: 700 - p.y, scale: .3, opacity: 0, duration: .9, ease: 'power2.inOut' }, te + .1); });
     const ring = el('div', '', { position: 'absolute', left: '780px', top: '520px', width: '360px', height: '360px', borderRadius: '50%', border: '6px solid ' + CB.pk, background: 'rgba(255,79,163,.14)', boxShadow: '0 0 60px rgba(255,79,163,.5)', opacity: 0, zIndex: 40 }); cam.appendChild(ring);
