@@ -10,6 +10,7 @@ TEXT = {}
 for _c in ('promo_lines_adult_v4_story.csv', 'promo_lines_adult_v4b.csv', 'promo_lines_adult_v1.csv', 'promo_lines_adult_v2.csv', 'promo_lines_adult_v2_12.csv', 'promo_lines_adult_v2_13.csv', 'promo_lines_adult_v2_14.csv', 'promo_lines_adult_v2_15.csv', 'promo_lines_adult_v2_16.csv', 'promo_lines_adult_v2_acts.csv', 'promo_lines_adult_v2_17.csv', 'promo_lines_adult_v2_18.csv', 'promo_lines_adult_v2_19.csv', 'promo_lines_adult_v2_20.csv', 'promo_lines_adult_v2_21.csv', 'promo_lines_adult_v2_22.csv', 'promo_lines_adult_v2_23.csv', 'promo_lines_adult_v2_24.csv', 'promo_lines_adult_v2_25.csv', 'promo_lines_adult_v2_26.csv', 'promo_lines_adult_v2_27.csv', 'promo_lines_adult_v2_28.csv', 'promo_lines_adult_v2_29.csv', 'promo_lines_adult_v2_30.csv', 'promo_lines_adult_v2_32.csv', 'promo_lines_adult_v2_33.csv', 'promo_lines_adult_v2_01.csv', 'promo_lines_adult_v2_02.csv', 'promo_lines_adult_v2_03.csv', 'promo_lines_adult_v2_04.csv', 'promo_lines_adult_v2_05.csv', 'promo_lines_adult_v2_06.csv', 'promo_lines_adult_v2_07.csv', 'promo_lines_adult_v2_08.csv', 'promo_lines_adult_v2_09.csv', 'promo_lines_adult_v2_10.csv', 'promo_lines_adult_v2_11.csv', 'promo_lines_adult_v2_35.csv', 'promo_lines_adult_v3_12.csv', 'promo_lines_adult_v3_13.csv', 'promo_lines_adult_v3_18.csv', 'promo_lines_adult_v3_27.csv', 'promo_lines_adult_v3_29.csv', 'promo_lines_adult_v3_03.csv', 'promo_lines_adult_v3_20.csv'):
     TEXT.update({r['file'][:-4]: r['text'] for r in csv.DictReader(open(os.path.join(HERE, '..', 'tts', _c), encoding='utf-8-sig'))})
 GAP = 0.35
+SPEED = {'c12n_m2': 1.12}   # 장면별 음성 배속(시안용)
 # 장면: (이름, 음성 ID, 앞 여백, 뒤 여백, 문장 뒤 쉼(초))
 SCENES = [
     ('s00_intro', [], 0.0, 4.0, {}),
@@ -60,6 +61,7 @@ SCENES = [
     ('c12n_a', ['w12_01', 'w12n_02', 'w12n_03', 'w12n_04', 'w12n_05', 'w12n_06'], 0.6, 1.2, {'w12_01': .5, 'w12n_02': .5, 'w12n_03': .5, 'w12n_04': .5, 'w12n_05': .5}),
     ('c12n_s', ['w12_01', 'w12n_02', 'w12n_03', 'w12n_04', 'w12n_05', 'w12n_06'], 0.2, 0.8, {'w12_01': .1, 'w12n_02': .1, 'w12n_03': .1, 'w12n_04': .1, 'w12n_05': .1}),
     ('c12n_m', ['w12_01', 'w12n_02', 'w12n_03', 'w12n_04', 'w12n_05', 'w12n_06'], 0.2, 0.8, {'w12_01': .1, 'w12n_02': .15, 'w12n_03': .3, 'w12n_04': .7, 'w12n_05': .15}),
+    ('c12n_m2', ['w12_01', 'w12n_02', 'w12n_03', 'w12n_04', 'w12n_05', 'w12n_06'], 0.15, 0.7, {'w12_01': .08, 'w12n_02': .12, 'w12n_03': .25, 'w12n_04': .6, 'w12n_05': .12}),
     ('c12br', [], 0.0, 1.8, {}),
     ('c12n_g', ['w12_01', 'w12n_02', 'w12n_03', 'w12n_04', 'w12n_05', 'w12n_06'], 0.6, 1.2, {'w12_01': .5, 'w12n_02': .5, 'w12n_03': .5, 'w12n_04': .5, 'w12n_05': .5}),
     ('c12n_n', ['w12_01', 'w12n_02', 'w12n_03', 'w12n_04', 'w12n_05', 'w12n_06'], 0.15, 1.2, {'w12_01': .12, 'w12n_02': .5, 'w12n_03': .5, 'w12n_04': .5, 'w12n_05': .5}),
@@ -140,9 +142,9 @@ tim = {}
 for name, ids, lead, tail, gaps in SCENES:
     pcm = sil(lead); pos = lead; lines = []
     for k, i in enumerate(ids):
-        wv = f'{OUT}/_{i}.wav'
+        sp = SPEED.get(name, 1.0); wv = f'{OUT}/_{i}.wav' if sp == 1.0 else f'{OUT}/_{i}_x{sp}.wav'
         if not os.path.exists(wv):
-            subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', f'{TTS}/{i}.mp3', '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', wv])
+            subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', f'{TTS}/{i}.mp3', '-af', f'atempo={sp}', '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', wv])
         d = rd(wv); dur = len(d) / (44100 * 4)
         lines.append(dict(id=i, text=TEXT[i], s=round(pos, 3), e=round(pos + dur, 3))); pcm += d; pos += dur
         g = gaps.get(i, GAP if k < len(ids) - 1 else 0); pcm += sil(g); pos += g
