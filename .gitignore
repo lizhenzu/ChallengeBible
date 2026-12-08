@@ -512,3 +512,4 @@ appsettings.Production.json
 # 저해상도 확인 렌더 (최종본 아님)
 docs/video/promo/final/out_low/
 docs/video/promo/final/out_low2/
+docs/video/promo/final/out_low3/
