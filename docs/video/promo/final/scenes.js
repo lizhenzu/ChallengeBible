@@ -2212,7 +2212,7 @@ BUILDERS.c18y_a = (tl, T) => c18y(tl, T, 'iris'); BUILDERS.c18y_b = (tl, T) => c
 // 18번 확정 대응표(2026-12-08): 문장마다 화면 하나, 앞 화면이 완전히 사라진 뒤 다음 화면(겹침 없음), 단어 순간에 그림이 나옴
 BUILDERS.c18z = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif', PKc = CB.pk, MT = '#34d399', YL = '#ffd25a';
-  const l1 = L('w18t_01'), l2 = L('w18t_02'), l3 = L('w18t_03'), l4 = L('w18t_04'), l5 = L('w18t_05'), l6 = L('w18t_06');
+  const l1 = L('w18u_01'), l2 = L('w18u_02'), l3 = L('w18t_03'), l4 = L('w18t_04'), l5 = L('w18t_05'), l6 = L('w18u_06');
   const at = (l, f) => l.s + f * (l.e - l.s);
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.0 }, 0); sfx(0, 'swell', .7);
@@ -2229,10 +2229,10 @@ BUILDERS.c18z = (tl, T) => {
   const cap = () => {};   // 자막 없음(2026-12-08 사용자)
   const pk = t => '<span style="color:' + PKc + '">' + t + '</span>';
   // ① 안내
-  { const g = grp(l1); const a = TX(g, pk('하나의') + ' 팀', 960, 360, 200, '#fff'), b = TX(g, '만드는 방법', 960, 620, 80, 'rgba(255,255,255,.85)'); gentle(a, at(l1, .3), 1.0); gentle(b, at(l1, .65), .9); cap('이제 하나의 팀을 만드는 방법을 알려 드릴게요.', l1); }
+  { const g = grp(l1); const a = TX(g, pk('하나의') + ' 팀', 960, 360, 200, '#fff'), b = TX(g, '소개', 960, 620, 80, 'rgba(255,255,255,.85)'); gentle(a, at(l1, .3), 1.0); gentle(b, at(l1, .65), .9); cap('', l1); }
   // ② 두 가지
-  { const g = grp(l2); const t = TX(g, pk('하나의') + ' 팀', 960, 120, 110, '#fff'), cF = CARD(g, 260, 330, 600, 420, MT), cU = CARD(g, 1060, 330, 600, 420, PKc);
-    const nF = TX(g, '가족팀', 560, 480, 84, '#fff', 'center', 600), nU = TX(g, '친구팀', 1360, 480, 84, '#fff', 'center', 600), ic = [AV(g, '엄마', 460, 330, 70), AV(g, '유년부', 660, 330, 70), AV(g, '나', 1260, 330, 70), AV(g, '청소년', 1460, 330, 70)];
+  { const g = grp(l2); const t = TX(g, pk('하나의') + ' 팀', 960, 120, 110, '#fff'), cF = CARD(g, 260, 330, 600, 420, PKc), cU = CARD(g, 1060, 330, 600, 420, MT);
+    const nF = TX(g, '친구팀', 560, 480, 84, '#fff', 'center', 600), nU = TX(g, '가족팀', 1360, 480, 84, '#fff', 'center', 600), ic = [AV(g, '나', 460, 330, 70), AV(g, '청소년', 660, 330, 70), AV(g, '엄마', 1260, 330, 70), AV(g, '유년부', 1460, 330, 70)];
     gentle(t, l2.s + .1, .7); gentle(cF, at(l2, .25), .7); gentle(cU, at(l2, .3), .7); gentle(nF, at(l2, .6), .6, 10); ic.slice(0, 2).forEach((d, i) => tl.fromTo(d, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, at(l2, .62) + i * .2)); gentle(nU, at(l2, .8), .6, 10); ic.slice(2).forEach((d, i) => tl.fromTo(d, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, at(l2, .82) + i * .2)); sfx(at(l2, .62), 'tick', 1.6); sfx(at(l2, .82), 'tick', 1.6); cap('하나의 팀은 두 가지로 만들 수 있어요. 가족팀과 친구팀이에요.', l2); }
   // ③ 친구팀
   { const g = grp(l3); const ti = TTL(g, '02', '친구팀', PKc), ph = PH(g, 'app_friend_a'), a = AV(g, '나', 440, 750, 100), b = AV(g, '청소년', 700, 750, 100);
