@@ -2400,6 +2400,7 @@ function c11f(tl, T, V) {
   defs.forEach(([t, sub, c, bg, d, fs], i) => { const x = 300 + i * 440;
     const e = el('div', '', { position: 'absolute', left: (x - 200) + 'px', top: '300px', width: '400px', height: '420px', borderRadius: '36px', background: bg, border: '5px solid ' + c, boxSizing: 'border-box', textAlign: 'center', boxShadow: '0 0 40px ' + bg, opacity: 0 }, '<div style="width:84px;height:84px;display:flex;align-items:center;justify-content:center;padding-top:5px;margin:44px auto 0;border-radius:50%;background:' + c + ';color:#10161c;font:900 52px ' + F + '">' + (i + 1) + '</div><div style="height:80px;line-height:80px;font:900 ' + fs + 'px/80px ' + F + ';color:#fff;margin-top:36px;white-space:nowrap">' + t + '</div><div style="font:600 30px ' + F + ';color:#cfe3f5;margin-top:22px">' + sub + '</div>'); cam.appendChild(e); cards.push(e);
     tl.fromTo(e, { opacity: 0, y: 40, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .55, ease: 'back.out(1.6)', immediateRender: false }, t0 + d + .05); sfx(t0 + d + .05, 'ding', .7); });
+  if (window.__PRE) window.__PRE({ S, cam, F, t0, cards, defs });
   // 끝: 네 장이 함께 빛남
   tl.to(cards, { boxShadow: '0 0 70px rgba(255,210,90,.55)', y: -8, duration: .6, stagger: .08 }, t0 + 6.0);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
@@ -3105,6 +3106,20 @@ function mergeN(tl, T, V, o) { o = o || {}; const O = o.O || 0, { S, cam, F } = 
     tl.to(e, { opacity: 0, duration: .4 }, t2 + 1.1); sfx(t2 + 1.0, 'ding', .5); });
   const f = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '850px', textAlign: 'center', font: '800 84px ' + F, color: '#fff', zIndex: 9 }, '<span style="color:' + G2 + '">믿음</span>이 자랍니다.'); cam.appendChild(f); soft(tl, f, t0 + 3.9, 1.0, 16); }
 BUILDERS.nA = (tl, T) => mergeN(tl, T, 'A'); BUILDERS.nA2 = (tl, T) => mergeN(tl, T, 'A'); BUILDERS.nB = (tl, T) => mergeN(tl, T, 'B'); BUILDERS.nC = (tl, T) => mergeN(tl, T, 'C');
+
+
+// ---- 2막 처음 0~20초 개선 시안(2막 제목 + 네 가지 도전 소개를 한 장면으로): opA 글자가 상자로 · opB 글자 없이 상자 세기 · opC 제목이 머리글로 남음 ----
+function opening(tl, T, V) { const C4 = ['#ffd25a', '#6fe0b8', '#6aa8ff', '#ff4fa3'], DL = [0, 1.2, 2.5, 3.8];
+  window.__PRE = ({ S, cam, F, t0, cards, defs }) => { const a2 = LN('act_2'), ghosts = [0, 1, 2, 3].map(i => { const g = el('div', '', { position: 'absolute', left: (300 + i * 440 - 200) + 'px', top: '300px', width: '400px', height: '420px', borderRadius: '36px', border: '5px dashed ' + C4[i] + 'aa', boxSizing: 'border-box', opacity: 0 }); cam.appendChild(g); return g; });
+    ghosts.forEach((g, i) => tl.to(g, { opacity: 0, duration: .4 }, t0 + DL[i] + .3));
+    if (V == 'A') { const row = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '440px', textAlign: 'center', font: '900 150px ' + F, color: '#fff', whiteSpace: 'nowrap' }); cam.appendChild(row);
+      const sp = ['네', '가지', '도', '전'].map(t => { const e = el('span', '', { display: 'inline-block', margin: '0 22px', opacity: 0 }, t); row.appendChild(e); return e; }); sp.forEach((e, i) => soft(tl, e, a2.s + .2 + i * .15, .7, 16));
+      sp.forEach((e, i) => { const tx = 300 + i * 440 - (e.offsetLeft + e.offsetWidth / 2); tl.to(e, { x: tx, y: 510 - 530, scale: .5, opacity: 0, duration: 1.1, ease: 'power3.inOut' }, t0 - 1.3 + i * .2); sfx(t0 - 1.3 + i * .2, 'whoosh', .5); tl.fromTo(ghosts[i], { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.5)', immediateRender: false }, t0 - .5 + i * .2); }); }
+    if (V == 'B') ghosts.forEach((g, i) => { const t = a2.s + .6 + i * .6; tl.fromTo(g, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.6)', immediateRender: false }, t); sfx(t, 'tick', 1.5); });
+    if (V == 'C') { const h = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '440px', textAlign: 'center', font: '900 150px ' + F, color: '#fff', transformOrigin: '50% 50%', opacity: 0 }, '4가지 도전'); cam.appendChild(h); soft(tl, h, a2.s + .2, 1.0, 16); sfx(a2.s + .3, 'bell', .5);
+      tl.to(h, { y: -300, scale: .5, duration: 1.2, ease: 'power3.inOut' }, t0 - 1.0); tl.to(h, { opacity: 0, duration: .6 }, T.total - 5.0); } };
+  c11f(tl, T, 'Ta'); window.__PRE = null; }
+BUILDERS.opA = (tl, T) => opening(tl, T, 'A'); BUILDERS.opB = (tl, T) => opening(tl, T, 'B'); BUILDERS.opC = (tl, T) => opening(tl, T, 'C');
 
 function build(tl, T) {
   if (new URLSearchParams(location.search).get('fin')) {   // 2막 최종 적용: 왼쪽 진행 표시(번호 원 + 카드) · 오른쪽 키워드만 · 왼쪽 큰 단계 글자 숨김
