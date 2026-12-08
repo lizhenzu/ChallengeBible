@@ -2339,6 +2339,67 @@ function c18i(tl, T, style) {
 BUILDERS.c18i_a = (tl, T) => c18i(tl, T, 'morph'); BUILDERS.c18i_b = (tl, T) => c18i(tl, T, 'draw'); BUILDERS.c18i_c = (tl, T) => c18i(tl, T, 'flip');
 
 
+// 18번 ② 장면 디자인 기준판(2026-12-08): 유리 카드 · 빛 테두리 얼굴 원 · 이어지는 변신 3가지(a 빛 조각이 날아와 얼굴이 됨 · b 빛 줄기가 이어졌다 갈라짐 · c 접힌 빛이 카드로 펼쳐짐)
+function c18d(tl, T, v) {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', PKc = CB.pk, MT = '#34d399', YL = '#ffd25a', BL = '#6aa8ff', OR = '#fb923c';
+  const l = LN('w18u_02'), at = f => l.s + f * (l.e - l.s);
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.0 }, 0); sfx(0, 'swell', .7);
+  const g = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); cam.appendChild(g);
+  let z = 9; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647;
+  const hid = d => { d.style.opacity = 0; return d; };
+  const css = (d, o) => Object.assign(d.style, o);
+  // 얼굴 원: 중심 (0,0) 기준, left/top 은 배치용, 크기는 scale 로
+  const ORB = (n, x, y, r, c) => { const w = el('div', '', { position: 'absolute', left: (x - r) + 'px', top: (y - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', opacity: 0 }); w.innerHTML = '<div style="position:absolute;left:-60%;top:-60%;width:220%;height:220%;border-radius:50%;background:' + c + ';opacity:.32;filter:blur(40px)"></div><div style="position:absolute;inset:0;border-radius:50%;background:#fdfcf7 url(assets/' + n + '.png) center/cover;border:5px solid ' + c + ';box-shadow:0 0 0 8px ' + c + '33,0 24px 40px rgba(0,0,0,.55)"></div>'; g.appendChild(w); return w; };
+  const GLASS = (x, y, w, h) => { const d = el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: '48px', background: 'linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.04))', border: '2px solid rgba(255,255,255,.24)', boxShadow: '0 30px 70px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.35)', overflow: 'hidden', opacity: 0 }); d.innerHTML = '<div class=sw style="position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-18deg)"></div>'; g.appendChild(d); return d; };
+  const LAB = (t, x, y, c) => { const d = el('div', '', { position: 'absolute', left: (x - 280) + 'px', top: y + 'px', width: '560px', textAlign: 'center', font: '800 84px ' + F, color: c, letterSpacing: '-2px', textShadow: '0 0 30px ' + c + '88', opacity: 0 }, t); g.appendChild(d); return d; };
+  const txt = el('div', '', { position: 'absolute', left: '160px', top: '400px', width: '1600px', textAlign: 'center', font: '800 200px ' + F, color: '#fff', letterSpacing: '-2px', textShadow: '0 0 60px ' + PKc + '88', opacity: 0, transformOrigin: '50% 55%' }, '<span style="color:' + PKc + '">하나의</span> 팀'); g.appendChild(txt);
+  const glowbg = el('div', '', { position: 'absolute', left: '480px', top: '240px', width: '960px', height: '600px', borderRadius: '50%', background: MT, opacity: 0, filter: 'blur(120px)' }); g.insertBefore(glowbg, g.firstChild);
+  // 요소: 얼굴 5개(나 · 청소년 | 엄마 · 유년부 · 아빠), 카드 2장, 이름
+  const rowX = [560, 760, 960, 1160, 1360];
+  const o = [ORB('나', rowX[0], 540, 85, YL), ORB('청소년', rowX[1], 540, 85, YL), ORB('엄마', rowX[2], 540, 85, BL), ORB('유년부', rowX[3], 540, 85, YL), ORB('아빠', rowX[4], 540, 85, OR)];
+  const fx = [460, 660, 1180, 1360, 1540], fy = 560, fs = [80 / 85, 80 / 85, 70 / 85, 70 / 85, 70 / 85];
+  const cL = GLASS(240, 260, 640, 560), cR = GLASS(1040, 260, 640, 560), nL = LAB('친구팀', 560, 290, PKc), nR = LAB('가족팀', 1360, 290, MT);
+  tl.fromTo(glowbg, { opacity: 0 }, { opacity: .16, duration: 1.2 }, l.s - .3);
+  tl.fromTo(txt, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .9, ease: 'expo.out', immediateRender: false }, l.s - .3);
+  const tk = at(.26);
+  const toCards = (t, du) => {   // 얼굴 원이 두 무리로 나뉘어 자리로, 유리 카드가 열림
+    o.forEach((d, i) => tl.to(d, { x: fx[i] - rowX[i], y: fy - 540, scale: fs[i], duration: du, ease: 'power3.inOut' }, t + (i < 2 ? 0 : .08)));
+    [cL, cR].forEach((c, i) => { tl.fromTo(c, { opacity: 0, scale: .88, y: 24 }, { opacity: 1, scale: 1, y: 0, duration: .9, ease: 'expo.out', immediateRender: false }, t + .25 + i * .12); tl.fromTo(c.firstChild, { left: '-60%' }, { left: '140%', duration: 1.3, ease: 'power2.inOut', immediateRender: false }, t + .7 + i * .12); });
+    tl.fromTo(nL, { opacity: 0, y: -20, scale: .8 }, { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'back.out(1.8)', immediateRender: false }, at(.66)); sfx(at(.66), 'ding', .6);
+    tl.fromTo(nR, { opacity: 0, y: -20, scale: .8 }, { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'back.out(1.8)', immediateRender: false }, at(.86)); sfx(at(.86), 'ding', .6); };
+  if (v == 'a') {   // 글자가 빛 조각으로 부서져 곡선을 그리며 날아가 얼굴 원이 됨
+    tl.to(txt, { scale: .94, duration: .25, ease: 'power2.out' }, tk - .28); tl.to(txt, { opacity: 0, scale: 1.08, duration: .35, ease: 'power2.in' }, tk);
+    o.forEach((d, i) => { const ax = 960 + (rnd() - .5) * 700, ay = 540 + (rnd() - .5) * 120;
+      for (let k = 0; k < 12; k++) { const sx = ax + (rnd() - .5) * 140, sy = ay + (rnd() - .5) * 90, p = el('div', '', { position: 'absolute', left: sx + 'px', top: sy + 'px', width: '12px', height: '12px', borderRadius: '50%', background: k % 3 ? PKc : '#fff', boxShadow: '0 0 18px ' + PKc, opacity: 0 }); g.appendChild(p);
+        const mx = (sx + rowX[i]) / 2 + (rnd() - .5) * 240, my = Math.min(sy, 540) - 140 - rnd() * 120, st = tk + .05 + rnd() * .15;
+        tl.set(p, { opacity: 1 }, st); tl.to(p, { x: mx - sx, y: my - sy, duration: .45, ease: 'power2.out' }, st); tl.to(p, { x: rowX[i] - sx, y: 540 - sy, duration: .45, ease: 'power2.in' }, st + .45); tl.to(p, { opacity: 0, duration: .15 }, st + .85); }
+      tl.fromTo(d, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(2)', immediateRender: false }, tk + .75 + i * .07); });
+    sfx(tk, 'whoosh', .6); sfx(tk + .8, 'tick', 1.6); toCards(tk + 1.55, 1.0);
+  } else if (v == 'b') {   // 글자가 빛 줄기가 되어 얼굴 원 5개를 잇고, 줄기가 갈라지며 카드가 열림
+    const svg = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }, '<svg width="1920" height="1080" style="position:absolute;left:0;top:0;overflow:visible"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="' + YL + '"/><stop offset=".5" stop-color="' + BL + '"/><stop offset="1" stop-color="' + OR + '"/></linearGradient></defs><line id="ln" x1="560" y1="540" x2="1360" y2="540" stroke="url(#lg)" stroke-width="10" stroke-linecap="round" style="filter:drop-shadow(0 0 14px #fff8)"/></svg>'); g.insertBefore(svg, g.children[1]);
+    const ln = svg.querySelector('#ln'); ln.setAttribute('stroke-dasharray', 800); ln.setAttribute('stroke-dashoffset', 800); tl.set(ln, { opacity: 0 }, 0);
+    tl.to(txt, { opacity: 0, letterSpacing: '40px', filter: 'blur(14px)', duration: .6, ease: 'power2.in' }, tk - .1);
+    tl.set(ln, { opacity: 1 }, tk + .2); tl.to(ln, { attr: { 'stroke-dashoffset': 0 }, duration: 1.0, ease: 'power2.inOut' }, tk + .2);
+    o.forEach((d, i) => tl.fromTo(d, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(2)', immediateRender: false }, tk + .3 + i * .17)); sfx(tk + .3, 'tick', 1.6);
+    tl.to(ln, { opacity: 0, duration: .5 }, tk + 1.55); toCards(tk + 1.6, 1.0);
+  } else {   // 글자가 얇은 빛 줄로 접혔다가, 위아래로 펼쳐지며 유리 카드가 되고 얼굴 원이 튀어나옴
+    tl.to(txt, { scaleY: .03, scaleX: 1.15, duration: .55, ease: 'power3.in' }, tk - .1); tl.to(txt, { opacity: 0, duration: .2 }, tk + .42);
+    const bar = el('div', '', { position: 'absolute', left: '420px', top: '534px', width: '1080px', height: '12px', borderRadius: '6px', background: 'linear-gradient(90deg,' + PKc + ',#fff,' + MT + ')', boxShadow: '0 0 40px #fff9', opacity: 0, transformOrigin: '50% 50%' }); g.appendChild(bar);
+    tl.fromTo(bar, { opacity: 0, scaleX: .3 }, { opacity: 1, scaleX: 1, duration: .4, ease: 'expo.out', immediateRender: false }, tk + .4);
+    tl.to(bar, { scaleX: .55, x: -300, duration: .5, ease: 'power3.inOut' }, tk + .95); const bar2 = bar.cloneNode(); g.appendChild(bar2); tl.fromTo(bar2, { opacity: 0, scaleX: .55, x: 0 }, { opacity: 1, x: 300, duration: .5, ease: 'power3.inOut', immediateRender: false }, tk + .95);
+    [cL, cR].forEach((c, i) => { c.style.transformOrigin = '50% 50%'; tl.fromTo(c, { opacity: 0, scaleY: .02 }, { opacity: 1, scaleY: 1, duration: .8, ease: 'expo.out', immediateRender: false }, tk + 1.35 + i * .1); tl.fromTo(c.firstChild, { left: '-60%' }, { left: '140%', duration: 1.3, ease: 'power2.inOut', immediateRender: false }, tk + 1.9 + i * .1); });
+    tl.to([bar, bar2], { opacity: 0, duration: .4 }, tk + 1.5);
+    o.forEach((d, i) => { tl.set(d, { x: fx[i] - rowX[i], y: fy - 540, scale: fs[i] }, 0); tl.fromTo(d, { opacity: 0, scale: .1 }, { opacity: 1, scale: fs[i], duration: .6, ease: 'back.out(2)', immediateRender: false }, tk + 1.7 + i * .12); });
+    tl.fromTo(nL, { opacity: 0, y: -20, scale: .8 }, { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'back.out(1.8)', immediateRender: false }, at(.66)); sfx(at(.66), 'ding', .6);
+    tl.fromTo(nR, { opacity: 0, y: -20, scale: .8 }, { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'back.out(1.8)', immediateRender: false }, at(.86)); sfx(at(.86), 'ding', .6); sfx(tk, 'whoosh', .6);
+  }
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.02, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(g, { opacity: 0, duration: .9 }, T.total - .9);
+}
+BUILDERS.c18d_a = (tl, T) => c18d(tl, T, 'a'); BUILDERS.c18d_b = (tl, T) => c18d(tl, T, 'b'); BUILDERS.c18d_c = (tl, T) => c18d(tl, T, 'c');
+
+
 // 2차 20번 쪽지(1:1, 실제 쪽지함 · 대화 화면, 말풍선이 하나씩 쌓임)
 BUILDERS.c20_note = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif', l1 = L('w20_01');
@@ -4056,7 +4117,7 @@ function build(tl, T) {
       if (!phs.length) return; const cam = phs[0].parentNode, G = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); cam.appendChild(G); phs.concat(svgs).forEach(e => G.appendChild(e));
       if (PZ == 'a') gsap.set(G, { scale: 1.25, x: 960 * -.25, y: 560 * -.25 });
       else { const Z = 1.4; fl.sort((p, q) => p.t - q.t).forEach((o, i) => { const cx = (o.box[0] + o.box[2]) / 2, cy = (o.box[1] + o.box[3]) / 2, nx = fl[i + 1]; tl2.to(G, { scale: Z, x: cx * (1 - Z), y: cy * (1 - Z), duration: .8, ease: 'power2.inOut' }, o.t - .2); tl2.to(G, { scale: 1, x: 0, y: 0, duration: .6, ease: 'power2.inOut' }, o.tOut - .2); }); } }; }
-  if (/^c(1[6-9]|2[0-8])(_|n|v|t|m|g|\d|i)/.test(window.SCENE)) {   // 3막: 「친구」 얼굴은 청소년.png(교복 남학생)로(2026-12-08 사용자)
+  if (/^c(1[6-9]|2[0-8])(_|n|v|t|m|g|\d|i|d)/.test(window.SCENE)) {   // 3막: 「친구」 얼굴은 청소년.png(교복 남학생)로(2026-12-08 사용자)
     const _f = BUILDERS[window.SCENE];
     BUILDERS[window.SCENE] = (tl2, T2) => { _f(tl2, T2); const sw = () => { document.querySelectorAll('#stage img').forEach(i => { if (/%EC%B9%9C%EA%B5%AC\.png|친구\.png/.test(i.src)) i.src = i.src.replace(/%EC%B9%9C%EA%B5%AC\.png|친구\.png/, '청소년.png'); });
       document.querySelectorAll('#stage *').forEach(d => { const b = d.style.backgroundImage; if (b && /친구\.png|%EC%B9%9C%EA%B5%AC\.png/.test(b)) d.style.backgroundImage = b.replace(/친구\.png|%EC%B9%9C%EA%B5%AC\.png/, '청소년.png'); }); }; sw(); };
