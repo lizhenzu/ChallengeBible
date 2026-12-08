@@ -3094,7 +3094,7 @@ function mergeN(tl, T, V) { const { S, cam, F } = fxBase(), G = '#34d399', G2 = 
     [-1, 1].forEach(sd => { const lf = el('div', '', { position: 'absolute', left: (x + (sd < 0 ? -68 : 4)) + 'px', top: (top + 26) + 'px', width: '64px', height: '34px', borderRadius: '34px 0 34px 0', background: G2, boxShadow: '0 0 16px ' + G2, transformOrigin: sd < 0 ? '100% 100%' : '0 100%', opacity: 0, zIndex: 4, transform: sd < 0 ? 'scaleX(-1)' : 'none' }); cam.appendChild(lf); tl.fromTo(lf, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(2)', immediateRender: false }, t2 + 1.0); });
     tl.to(e, { opacity: 0, duration: .4 }, t2 + 1.1); sfx(t2 + 1.0, 'ding', .5); });
   const f = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '850px', textAlign: 'center', font: '800 84px ' + F, color: '#fff', zIndex: 9 }, '<span style="color:' + G2 + '">믿음</span>이 자랍니다.'); cam.appendChild(f); soft(tl, f, t0 + 3.9, 1.0, 16); }
-BUILDERS.nA = (tl, T) => mergeN(tl, T, 'A'); BUILDERS.nB = (tl, T) => mergeN(tl, T, 'B'); BUILDERS.nC = (tl, T) => mergeN(tl, T, 'C');
+BUILDERS.nA = (tl, T) => mergeN(tl, T, 'A'); BUILDERS.nA2 = (tl, T) => mergeN(tl, T, 'A'); BUILDERS.nB = (tl, T) => mergeN(tl, T, 'B'); BUILDERS.nC = (tl, T) => mergeN(tl, T, 'C');
 
 function build(tl, T) {
   if (new URLSearchParams(location.search).get('fin')) {   // 2막 최종 적용: 왼쪽 진행 표시(번호 원 + 카드) · 오른쪽 키워드만 · 왼쪽 큰 단계 글자 숨김
