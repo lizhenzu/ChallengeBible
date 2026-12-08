@@ -1558,6 +1558,43 @@ BUILDERS.c16t_3 = (tl, T) => {
 };
 
 
+// 16번 합본 시안(2026-12-08): 표지 글자(「함께」 분홍)가 그대로 내려와 알약 → 원 → 「나」, 끝은 네 사람이 모여 「함께」 글자(3가지 끝맺음)
+function c16m(tl, T, kind) {
+  const S = $('#stage'), F = 'Pretendard, sans-serif', c = LN('act_3'), a = LN('w16_01');
+  c16core(tl, T, S); const cam = S.firstElementChild, b = LN('w16_02'), av = c16av(cam);
+  const tg = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '440px', textAlign: 'center', font: '800 120px ' + F, letterSpacing: '-2px', color: '#fff', zIndex: 60, opacity: 0, transformOrigin: '50% 50%' }, '<span style="color:' + CB.pk + '">함께</span> 걷는 길'); S.appendChild(tg);
+  tl.fromTo(tg, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1.0, immediateRender: false }, c.s - .2); sfx(c.s + .2, 'bell', .5);
+  const t0 = a.s - 1.5;   // 가운데에서 충분히 보여 준 뒤, 같은 글자가 그대로 내려감
+  tl.to(tg, { x: -660, y: 140, scale: .47, duration: 1.0, ease: 'power2.inOut' }, t0); sfx(t0, 'whoosh', .5);
+  const pill = el('div', '', { position: 'absolute', left: '40px', top: '535px', width: '520px', height: '110px', borderRadius: '55px', border: '4px solid ' + CB.pk, background: 'rgba(255,79,163,.16)', zIndex: 59, opacity: 0, boxSizing: 'border-box' }); S.appendChild(pill);
+  tl.fromTo(pill, { opacity: 0 }, { opacity: 1, duration: .35, immediateRender: false }, t0 + .9);
+  tl.to(tg, { opacity: 0, duration: .4 }, t0 + 1.35);
+  tl.to(pill, { left: 220, top: 620, width: 160, height: 160, borderRadius: 80, duration: .7, ease: 'power2.inOut' }, t0 + 1.2);
+  tl.to(pill, { opacity: 0, duration: .35 }, a.s + .4); sfx(a.s + .3, 'ding', .6);
+  // 끝맺음: 「나」가 한 팀이 된 뒤
+  const te = b.s + .9 + 2.1, grp = av.filter(d => d.style.width == '148px').concat(av.filter(d => d.style.width == '160px'));
+  [...cam.children].forEach(d => { if (!av.includes(d)) tl.to(d, { opacity: 0, duration: .5 }, te); });
+  const ctr = d => ({ x: parseFloat(d.style.left) + parseFloat(d.style.width) / 2, y: parseFloat(d.style.top) + parseFloat(d.style.width) / 2, me: d.style.width == '160px' });
+  const w = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '610px', textAlign: 'center', font: '800 150px ' + F, color: CB.pk, letterSpacing: '-2px', opacity: 0, zIndex: 41 }, '함께'); cam.appendChild(w);
+  if (kind == 'a') {   // 빛 한 덩어리로 모였다가 글자로
+    av.forEach(d => { const p = ctr(d); tl.to(d, { x: 960 - p.x, y: 700 - p.y, scale: .25, opacity: 0, duration: .8, ease: 'power2.in' }, te + .1); });
+    const glow = el('div', '', { position: 'absolute', left: '810px', top: '550px', width: '300px', height: '300px', borderRadius: '50%', background: 'radial-gradient(circle,rgba(255,255,255,.9),rgba(52,211,153,.5) 40%,transparent 70%)', opacity: 0, zIndex: 40 }); cam.appendChild(glow);
+    tl.fromTo(glow, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1.4, duration: .6, immediateRender: false }, te + .6); tl.to(glow, { opacity: 0, duration: .6 }, te + 1.3);
+    tl.fromTo(w, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(2)', immediateRender: false }, te + .9);
+  } else if (kind == 'b') {   // 네 원이 하나의 큰 분홍 원으로 이어지고 그 안에 글자
+    av.forEach(d => { const p = ctr(d); tl.to(d, { x: 960 - p.x, y: 700 - p.y, scale: .3, opacity: 0, duration: .9, ease: 'power2.inOut' }, te + .1); });
+    const ring = el('div', '', { position: 'absolute', left: '780px', top: '520px', width: '360px', height: '360px', borderRadius: '50%', border: '6px solid ' + CB.pk, background: 'rgba(255,79,163,.14)', boxShadow: '0 0 60px rgba(255,79,163,.5)', opacity: 0, zIndex: 40 }); cam.appendChild(ring);
+    tl.fromTo(ring, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .8, ease: 'power2.out', immediateRender: false }, te + .4);
+    tl.fromTo(w, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', immediateRender: false }, te + 1.0);
+  } else {   // 네 사람은 가운데에 나란히 남고, 글자는 위에서 내려와 앉음
+    const xs = [660, 860, 1060, 1260], order = [...av].sort((p, q) => ctr(p).x + (ctr(p).me ? 1010 : 0) - ctr(q).x - (ctr(q).me ? 1010 : 0));
+    order.forEach((d, i) => { const p = ctr(d); tl.to(d, { x: xs[i] - p.x, y: 760 - p.y, duration: .9, ease: 'power2.inOut' }, te + .1); });
+    tl.fromTo(w, { opacity: 0, y: -260, top: '420px' }, { opacity: 1, y: 0, duration: .7, ease: 'bounce.out', immediateRender: false }, te + .8); sfx(te + .8, 'ding', .8);
+  }
+}
+BUILDERS.c16m_a = (tl, T) => c16m(tl, T, 'a'); BUILDERS.c16m_b = (tl, T) => c16m(tl, T, 'b'); BUILDERS.c16m_c = (tl, T) => c16m(tl, T, 'c');
+
+
 // 2차 17번 멈춤과 다시 한 걸음: 졸린 「나」 + 이번 주 읽은 날 카드(4일 → 3일째 멈춤) → 엄마의 한마디 → 다시 시작
 BUILDERS.c17_pause = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif', l1 = L('w17_01'), l2 = L('w17_02'), l3 = L('w17_03'), l4 = L('w17_04'), l5 = L('w17_05');
@@ -3418,7 +3455,7 @@ function build(tl, T) {
       if (!phs.length) return; const cam = phs[0].parentNode, G = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); cam.appendChild(G); phs.concat(svgs).forEach(e => G.appendChild(e));
       if (PZ == 'a') gsap.set(G, { scale: 1.25, x: 960 * -.25, y: 560 * -.25 });
       else { const Z = 1.4; fl.sort((p, q) => p.t - q.t).forEach((o, i) => { const cx = (o.box[0] + o.box[2]) / 2, cy = (o.box[1] + o.box[3]) / 2, nx = fl[i + 1]; tl2.to(G, { scale: Z, x: cx * (1 - Z), y: cy * (1 - Z), duration: .8, ease: 'power2.inOut' }, o.t - .2); tl2.to(G, { scale: 1, x: 0, y: 0, duration: .6, ease: 'power2.inOut' }, o.tOut - .2); }); } }; }
-  if (/^c(1[6-9]|2[0-8])(_|n|v|t)/.test(window.SCENE)) {   // 3막: 「친구」 얼굴은 청소년.png(교복 남학생)로(2026-12-08 사용자)
+  if (/^c(1[6-9]|2[0-8])(_|n|v|t|m)/.test(window.SCENE)) {   // 3막: 「친구」 얼굴은 청소년.png(교복 남학생)로(2026-12-08 사용자)
     const _f = BUILDERS[window.SCENE];
     BUILDERS[window.SCENE] = (tl2, T2) => { _f(tl2, T2); const sw = () => { document.querySelectorAll('#stage img').forEach(i => { if (/%EC%B9%9C%EA%B5%AC\.png|친구\.png/.test(i.src)) i.src = i.src.replace(/%EC%B9%9C%EA%B5%AC\.png|친구\.png/, '청소년.png'); });
       document.querySelectorAll('#stage *').forEach(d => { const b = d.style.backgroundImage; if (b && /친구\.png|%EC%B9%9C%EA%B5%AC\.png/.test(b)) d.style.backgroundImage = b.replace(/친구\.png|%EC%B9%9C%EA%B5%AC\.png/, '청소년.png'); }); }; sw(); };
