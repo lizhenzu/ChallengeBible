@@ -1066,7 +1066,7 @@ function c12n(tl, T, V) {
   const PX = 765, PY = 110, ph = el('div', '', { position: 'absolute', left: PX + 'px', top: PY + 'px', width: '390px', height: '845px', borderRadius: '56px', background: '#11171a', padding: '14px', boxSizing: 'border-box', boxShadow: '0 50px 90px rgba(0,0,0,.45)', opacity: 0 }); cam.appendChild(ph);
   const scr = el('div', '', { position: 'relative', width: '100%', height: '100%', borderRadius: '44px', overflow: 'hidden', background: '#fff' }); ph.appendChild(scr);
   const SH = {}; ['app_mission_family', 'app_word_v2', 'app_quiz_v2b0', 'app_prayer', 'app_recite_v2'].forEach((n, i) => { const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', opacity: i ? 0 : 1 }); im.src = 'stills/' + n + '.png'; scr.appendChild(im); SH[n] = im; });
-  tl.fromTo(ph, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: (V == 'm' || V == 'k' || V == 'F') ? 1.2 : 1.8, ease: 'power3.out', immediateRender: false }, l2.s + .2); sfx(l2.s + .2, 'whoosh', .6);
+  tl.fromTo(ph, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: (V == 'm' || V == 'k' || V == 'F' || V == 'T') ? 1.2 : 1.8, ease: 'power3.out', immediateRender: false }, l2.s + .2); sfx(l2.s + .2, 'whoosh', .6);
   const X = u => PX + 14 - 7.75 + u * .968, Y = v => PY + 14 + v * .968, BX = (u0, v0, u1, v1) => [X(u0) - 8, Y(v0) - 8, X(u1) + 8, Y(v1) + 8];
   const FO = { w: 8, L: 34, g: 60, fade: .4, cap: 'butt', hr: .5, ul: 4, ulw: 6, dur: .8 };
   // 2) 미션 네 가지 도착
@@ -1107,6 +1107,7 @@ BUILDERS.c12n_a = (tl, T) => c12n(tl, T, 'a');
 BUILDERS.c12n_g = (tl, T) => c12n(tl, T, 'g');
 BUILDERS.c12n_n = (tl, T) => c12n(tl, T, 'n');
 BUILDERS.c12n_s = (tl, T) => c12n(tl, T, 'a');
+BUILDERS.c12n_t = (tl, T) => c12n(tl, T, 'T');   // 변신 시안용 12 시작(카드 없이 진행 표시에서 이어짐)
 BUILDERS.c12n_f = (tl, T) => c12n(tl, T, 'F');   // 2막 최종: 11b 카드가 가운데에서 머문 뒤 제목이 됨 + 원래 속도
 BUILDERS.c12n_m3 = (tl, T) => c12n(tl, T, 'k');   // 가+나 + 단계 표시, 음성 원래 속도
 BUILDERS.c12n_m2 = (tl, T) => c12n(tl, T, 'm');   // 가+나 더 줄인 안: 음성 1.12배속 + 폰 등장 빠르게
@@ -2398,8 +2399,39 @@ function c11f(tl, T, V) {
   tl.to(cards, { boxShadow: '0 0 70px rgba(255,210,90,.55)', y: -8, duration: .6, stagger: .08 }, t0 + 6.0);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   if (V == 'g') { const k = T.total - 1.6; tl.to(cards.slice(1), { opacity: .22, duration: .6 }, k); tl.to(cards[0], { scale: 1.06, boxShadow: '0 0 80px rgba(255,210,90,.7)', duration: .6 }, k); }   // 가: 1번 카드만 남기고 12로 이어짐(검게 꺼지지 않음)
+  else if (V && V[0] == 'T') {   // 변신 시안: 네 카드가 왼쪽 진행 표시 네 칸(번호 원 + 알약)으로 바뀐다. a=빛 알갱이, b=차례로 날아감, c=물결처럼 한꺼번에
+    const C4 = ['#ffd25a', '#6fe0b8', '#6aa8ff', '#ff4fa3'], N4 = ['미션', '통독', '필사', '365'], Y0 = 374, DY = 104, X = 100, R = 23, t1 = T.total - 2.6, kind = V[1];
+    const tg = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', zIndex: 80 }); S.appendChild(tg);
+    tg.appendChild(el('div', '', { position: 'absolute', left: (X - 3.5) + 'px', top: Y0 + 'px', width: '7px', height: DY * 3 + 'px', borderRadius: '4px', background: 'rgba(255,255,255,.22)', opacity: 0 }));
+    const circ = [], pill = [];
+    for (let i = 0; i < 4; i++) { const y = Y0 + i * DY, on = i == 0;
+      const c = el('div', '', Object.assign({ position: 'absolute', left: (X - R) + 'px', top: (y - R) + 'px', width: 2 * R + 'px', height: 2 * R + 'px', borderRadius: '50%', background: on ? C4[i] : '#2a3340', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '900 ' + R + 'px ' + F, color: '#10161c', paddingTop: '2px', opacity: 0 }, on ? { boxShadow: '0 0 26px ' + C4[i] } : {}), String(i + 1)); tg.appendChild(c); circ.push(c);
+      const p = el('div', '', Object.assign({ position: 'absolute', left: (X + 40) + 'px', top: (y - 32) + 'px', width: '189px', height: '65px', borderRadius: '17px', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '900 47px ' + F, opacity: 0 }, on ? { background: C4[i], color: '#10161c', boxShadow: '0 0 26px ' + C4[i] + '88' } : { background: 'transparent', color: 'rgba(255,255,255,.75)', border: '3px solid ' + C4[i] + '99' }), N4[i]); tg.appendChild(p); pill.push(p); }
+    const line = tg.firstChild; tl.to(line, { opacity: 1, duration: .6 }, t1 + 1.6);
+    sfx(t1, 'whoosh', .7);
+    cards.forEach((e, i) => { const cx = 300 + i * 440, cy = 510, px = X + 40 + 94.5, py = Y0 + i * DY, kids = [...e.children];
+      tl.to(kids, { opacity: 0, duration: .3 }, t1 + (kind == 'b' ? i * .35 : 0));
+      if (kind == 'a') {
+        tl.to(e, { scale: .12, opacity: 0, duration: .8, ease: 'power2.in' }, t1 + .2 + i * .12);
+        for (let k = 0; k < 6; k++) { const pt = el('div', '', { position: 'absolute', left: cx + 'px', top: cy + 'px', width: '16px', height: '16px', borderRadius: '50%', background: C4[i], boxShadow: '0 0 20px ' + C4[i], opacity: 0, zIndex: 85 }); cam.appendChild(pt);
+          const a = k * 1.05 + i, ox = Math.cos(a) * 90, oy = Math.sin(a) * 90, d0 = t1 + .4 + i * .12 + k * .04;
+          tl.fromTo(pt, { x: ox, y: oy, opacity: 0, scale: .4 }, { x: ox, y: oy, opacity: 1, scale: 1, duration: .25, immediateRender: false }, d0);
+          tl.to(pt, { x: px - cx, y: py - cy, scale: .6, duration: .9, ease: 'power3.inOut' }, d0 + .25); tl.to(pt, { opacity: 0, duration: .2 }, d0 + 1.1); }
+      } else if (kind == 'b') {
+        const d0 = t1 + .2 + i * .35;
+        tl.to(e, { x: px - cx, y: py - cy, scaleX: 189 / 400, scaleY: 65 / 420, duration: .9, ease: 'power3.inOut', boxShadow: '0 0 90px ' + C4[i] }, d0); tl.to(e, { opacity: 0, duration: .25 }, d0 + .8);
+      } else {
+        tl.to(e, { left: X + 40, top: py - 32, width: 189, height: 65, borderRadius: 17, duration: 1.1, ease: 'power3.inOut' }, t1 + .3 + i * .14); tl.to(e, { opacity: 0, duration: .25 }, t1 + 1.3 + i * .14);
+      }
+      const arr = kind == 'a' ? t1 + 1.2 + i * .12 : kind == 'b' ? t1 + .95 + i * .35 : t1 + 1.25 + i * .14;
+      tl.fromTo(pill[i], { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .3, ease: 'back.out(1.6)', immediateRender: false }, arr); tl.fromTo(circ[i], { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(2)', immediateRender: false }, arr + .1); sfx(arr, 'ding', .6); });
+    tl.to(cards, { boxShadow: '0 0 0px #0000', duration: .1 }, T.total);
+  }
   else tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 }
+BUILDERS.c11_four_ta = (tl, T) => c11f(tl, T, 'Ta');
+BUILDERS.c11_four_tb = (tl, T) => c11f(tl, T, 'Tb');
+BUILDERS.c11_four_tc = (tl, T) => c11f(tl, T, 'Tc');
 BUILDERS.c11_four = (tl, T) => c11f(tl, T);
 BUILDERS.c11_four_g = (tl, T) => c11f(tl, T, 'g');
 
@@ -2934,19 +2966,19 @@ BUILDERS.c15f = (tl, T) => c15fin(tl, T, true, 'w15_end');   // 2막 최종 마�
 
 function build(tl, T) {
   if (new URLSearchParams(location.search).get('fin')) {   // 2막 최종 적용: 왼쪽 진행 표시(번호 원 + 카드) · 오른쪽 키워드만 · 왼쪽 큰 단계 글자 숨김
-    const _b = BUILDERS[window.SCENE], K = { c12n_f: 0, c13n: 1, c14n: 2, c15n: 3 }[window.SCENE];
-    const KW = { c12n_f: ['오늘의 미션<br><b>네 가지</b>', '<b>읽기</b><br>미션의 중심', '<b>본문 퀴즈</b><br>점수', '<b>MIP</b><br>성품기도', '<b>대표 구절</b>'], c13n: ['창세기부터<br><b>요한계시록</b>', '<b>장마다</b><br>체크', '<b>진도율</b>', '멈춘 곳에서<br><b>이어서</b>'], c14n: ['<b>한 글자씩</b>', '틀린 글자는<br><b>빨갛게</b>'], c15n: ['자녀를 위한<br><b>축복 기도</b>', '<b>오늘의 말씀</b><br>기도문<br><b>마음을 담아</b>'] }[window.SCENE];
+    const _b = BUILDERS[window.SCENE], K = { c12n_f: 0, c12n_t: 0, c13n: 1, c14n: 2, c15n: 3 }[window.SCENE], TR = new URLSearchParams(location.search).get('tr');
+    const KW = { c12n_t: ['오늘의 미션<br><b>네 가지</b>', '<b>읽기</b><br>미션의 중심', '<b>본문 퀴즈</b><br>점수', '<b>MIP</b><br>성품기도', '<b>대표 구절</b>'], c12n_f: ['오늘의 미션<br><b>네 가지</b>', '<b>읽기</b><br>미션의 중심', '<b>본문 퀴즈</b><br>점수', '<b>MIP</b><br>성품기도', '<b>대표 구절</b>'], c13n: ['창세기부터<br><b>요한계시록</b>', '<b>장마다</b><br>체크', '<b>진도율</b>', '멈춘 곳에서<br><b>이어서</b>'], c14n: ['<b>한 글자씩</b>', '틀린 글자는<br><b>빨갛게</b>'], c15n: ['자녀를 위한<br><b>축복 기도</b>', '<b>오늘의 말씀</b><br>기도문<br><b>마음을 담아</b>'] }[window.SCENE];
     BUILDERS[window.SCENE] = (tl2, T2) => { _b(tl2, T2); const S = $('#stage'), F = 'Pretendard, sans-serif', C = ['#ffd25a', '#6fe0b8', '#6aa8ff', '#ff4fa3'], N = ['미션', '통독', '필사', '365'];
       const all = [...S.querySelectorAll('div')];
       all.forEach(d => { if (d.style.textAlign == 'right' && (d.innerHTML || '').includes('font:700 44px')) d.style.display = 'none'; if ((d.innerHTML || '').includes('padding:4px 16px') && d.style.width == '560px') d.style.display = 'none'; });
       all.filter(d => /600 (50|48)px/.test(d.style.font || '')).forEach((d, i) => { const h = KW[i]; if (!h) return; const n = h.split('<br>').length; d.innerHTML = h.replace(/<b>/g, '<span style="color:' + CB.pk + '">').replace(/<\/b>/g, '</span>'); Object.assign(d.style, { font: '800 ' + (n > 2 ? 80 : 92) + 'px ' + F, lineHeight: 1.25, color: '#fff', top: (530 - n * 58) + 'px', left: '1290px', width: '600px' }); });
-      const Y0 = 374, DY = 104, X = 100, R = 23, g = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', zIndex: 80, opacity: K ? 1 : 0 }); S.appendChild(g);
+      const Y0 = 374, DY = 104, X = 100, R = 23, g = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', zIndex: 80, opacity: (K || TR) ? 1 : 0 }); S.appendChild(g);
       g.appendChild(el('div', '', { position: 'absolute', left: (X - 3.5) + 'px', top: Y0 + 'px', width: '7px', height: DY * 3 + 'px', borderRadius: '4px', background: 'rgba(255,255,255,.22)' }));
       if (K) g.appendChild(el('div', '', { position: 'absolute', left: (X - 3.5) + 'px', top: Y0 + 'px', width: '7px', height: DY * K + 'px', borderRadius: '5px', background: 'linear-gradient(180deg,' + C[0] + ',' + C[K] + ')' }));
       for (let i = 0; i < 4; i++) { const on = i == K, y = Y0 + i * DY;
         g.appendChild(el('div', '', Object.assign({ position: 'absolute', left: (X - R) + 'px', top: (y - R) + 'px', width: 2 * R + 'px', height: 2 * R + 'px', borderRadius: '50%', background: i <= K ? C[i] : '#2a3340', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '900 ' + R + 'px ' + F, color: '#10161c', paddingTop: '2px' }, on ? { boxShadow: '0 0 26px ' + C[i] } : {}), String(i + 1)));
         g.appendChild(el('div', '', Object.assign({ position: 'absolute', left: (X + 40) + 'px', top: (y - 32) + 'px', width: '189px', height: '65px', borderRadius: '17px', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '900 47px ' + F }, on ? { background: C[i], color: '#10161c', boxShadow: '0 0 26px ' + C[i] + '88' } : { background: 'transparent', color: 'rgba(255,255,255,.75)', border: '3px solid ' + C[i] + '99' }), N[i])); }
-      if (!K) tl2.fromTo(g, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, 1.9);
+      if (!K && !TR) tl2.fromTo(g, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, 1.9);
       if (K == 3) tl2.to(g, { opacity: 0, duration: .5 }, T2.total - .5); }; }
   const MP = new URLSearchParams(location.search).get('mp');   // 12 「MIP 성품기도」 설명 시안: a=한 줄 설명 추가, b=문구를 풀어 씀(음성은 그대로)
   if (MP) { const _b = BUILDERS[window.SCENE], pk = '<span style="color:#ff4fa3">MIP</span>';
@@ -2963,7 +2995,7 @@ function build(tl, T) {
       if (PZ == 'a') gsap.set(G, { scale: 1.25, x: 960 * -.25, y: 560 * -.25 });
       else { const Z = 1.4; fl.sort((p, q) => p.t - q.t).forEach((o, i) => { const cx = (o.box[0] + o.box[2]) / 2, cy = (o.box[1] + o.box[3]) / 2, nx = fl[i + 1]; tl2.to(G, { scale: Z, x: cx * (1 - Z), y: cy * (1 - Z), duration: .8, ease: 'power2.inOut' }, o.t - .2); tl2.to(G, { scale: 1, x: 0, y: 0, duration: .6, ease: 'power2.inOut' }, o.tOut - .2); }); } }; }
   const AC = new URLSearchParams(location.search).get('ac');   // 2막 도전별 색 시안: a=제목·강조 모두, b=제목·단계 번호만
-  if (AC) { const _b = BUILDERS[window.SCENE], col = { c12n_f: '#ffd25a', c12n_m3: '#ffd25a', c13n: '#6fe0b8', c14n: '#6aa8ff', c15n: '#ff4fa3' }[window.SCENE];
+  if (AC) { const _b = BUILDERS[window.SCENE], col = { c12n_t: '#ffd25a', c12n_f: '#ffd25a', c12n_m3: '#ffd25a', c13n: '#6fe0b8', c14n: '#6aa8ff', c15n: '#ff4fa3' }[window.SCENE];
     BUILDERS[window.SCENE] = (tl2, T2) => { if (AC == 'a') { CB.pk = col; window.ACC = col; } _b(tl2, T2);
       if (AC == 'b') $('#stage').querySelectorAll('div').forEach(d => { if (d.style.color == 'rgb(255, 79, 163)' && d.style.letterSpacing) d.style.color = col; }); }; }
   const PG = new URLSearchParams(location.search).get('pg');   // 2막 진행 표시 시안: a=상단 왼쪽(로고 아래), b=왼쪽 중앙 세로, c=상단 오른쪽
