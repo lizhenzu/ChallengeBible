@@ -1105,6 +1105,12 @@ function c12n(tl, T, V) {
 BUILDERS.c12n_a = (tl, T) => c12n(tl, T, 'a');
 BUILDERS.c12n_g = (tl, T) => c12n(tl, T, 'g');
 BUILDERS.c12n_n = (tl, T) => c12n(tl, T, 'n');
+BUILDERS.c12n_s = (tl, T) => c12n(tl, T, 'a');   // 12 줄이기 시안: 음성 사이 쉼만 줄임(build_audio 의 c12n_s)
+BUILDERS.c12br = (tl, T) => {   // 12 나누기 시안: 숨 고르기 화면
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); gsap.set([bl, ct], { opacity: 1 });
+  const t = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '400px', textAlign: 'center', opacity: 0 }, '<div style="font:700 46px ' + F + ';color:' + CB.pk + ';letter-spacing:6px;margin-bottom:18px">성경미션</div><div style="font:800 100px ' + F + ';color:#fff">이어서, 기도와 암송</div>'); cam.appendChild(t);
+  tl.fromTo(t, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .5, immediateRender: false }, .15); tl.to(t, { opacity: 0, duration: .4 }, T.total - .45);
+};
 BUILDERS.c12n_t = (tl, T) => c12n(tl, T, 't');
 
 
