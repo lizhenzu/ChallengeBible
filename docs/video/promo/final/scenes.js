@@ -1066,7 +1066,7 @@ function c12n(tl, T, V) {
   const PX = 765, PY = 110, ph = el('div', '', { position: 'absolute', left: PX + 'px', top: PY + 'px', width: '390px', height: '845px', borderRadius: '56px', background: '#11171a', padding: '14px', boxSizing: 'border-box', boxShadow: '0 50px 90px rgba(0,0,0,.45)', opacity: 0 }); cam.appendChild(ph);
   const scr = el('div', '', { position: 'relative', width: '100%', height: '100%', borderRadius: '44px', overflow: 'hidden', background: '#fff' }); ph.appendChild(scr);
   const SH = {}; ['app_mission_family', 'app_word_v2', 'app_quiz_v2b0', 'app_prayer', 'app_recite_v2'].forEach((n, i) => { const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', opacity: i ? 0 : 1 }); im.src = 'stills/' + n + '.png'; scr.appendChild(im); SH[n] = im; });
-  tl.fromTo(ph, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: V == 'm' ? 1.0 : 1.8, ease: 'power3.out', immediateRender: false }, l2.s + .2); sfx(l2.s + .2, 'whoosh', .6);
+  tl.fromTo(ph, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: (V == 'm' || V == 'k') ? 1.2 : 1.8, ease: 'power3.out', immediateRender: false }, l2.s + .2); sfx(l2.s + .2, 'whoosh', .6);
   const X = u => PX + 14 - 7.75 + u * .968, Y = v => PY + 14 + v * .968, BX = (u0, v0, u1, v1) => [X(u0) - 8, Y(v0) - 8, X(u1) + 8, Y(v1) + 8];
   const FO = { w: 8, L: 34, g: 60, fade: .4, cap: 'butt', hr: .5, ul: 4, ulw: 6, dur: .8 };
   // 2) 미션 네 가지 도착
@@ -1083,6 +1083,7 @@ function c12n(tl, T, V) {
     swapShot(tl, SH[cur], SH[shot], t0 - .3); sfx(t0 - .3, 'page'); cur = shot;
     const ttl = el('div', '', { position: 'absolute', left: '120px', top: '380px', width: '560px', textAlign: 'right', opacity: 0 }, '<div style="font:700 44px ' + F + ';color:' + CB.pk + ';letter-spacing:4px">' + no + '</div><div style="font:800 140px ' + F + ';color:#fff">' + name + '</div>'); cam.appendChild(ttl);
     const outT = i < ST.length - 1 ? ST[i + 1][0] - .65 : t1e - .3; soft(tl, ttl, t0 - .3, .7); tl.to(ttl, { opacity: 0, y: -20, duration: .3 }, outT);
+    if (V == 'k') { const dots = el('div', '', { position: 'absolute', left: '120px', top: '585px', width: '560px', textAlign: 'right', opacity: 0, whiteSpace: 'nowrap' }, ST.map((r, j) => '<span style="display:inline-block;margin-left:14px;padding:4px 16px;border-radius:20px;font:700 26px ' + F + ';' + (j == i ? 'background:' + CB.pk + ';color:#10161c' : 'background:rgba(255,255,255,.10);color:rgba(255,255,255,.55)') + '">' + r[3] + '</span>').join('')); cam.appendChild(dots); soft(tl, dots, t0 - .3, .7, 10); tl.to(dots, { opacity: 0, duration: .3 }, outT); }   // 단계 표시 「말씀 퀴즈 기도 암송」(지금 단계만 분홍)
     { const it = indexTag(S, '성경미션', no, name); tl.to(it, { opacity: 1, duration: .5 }, t0 - .3); tl.to(it, { opacity: 0, duration: .3 }, outT); }
     const d = el('div', '', { position: 'absolute', left: '1240px', top: '430px', width: '620px', font: '600 50px ' + F, color: CB.sub, lineHeight: 1.45, opacity: 0 }, txt); cam.appendChild(d);
     soft(tl, d, t0 + .05, .6, 16); tl.to(d, { opacity: 0, duration: .3 }, outT);
@@ -1106,6 +1107,7 @@ BUILDERS.c12n_a = (tl, T) => c12n(tl, T, 'a');
 BUILDERS.c12n_g = (tl, T) => c12n(tl, T, 'g');
 BUILDERS.c12n_n = (tl, T) => c12n(tl, T, 'n');
 BUILDERS.c12n_s = (tl, T) => c12n(tl, T, 'a');
+BUILDERS.c12n_m3 = (tl, T) => c12n(tl, T, 'k');   // 가+나 + 단계 표시, 음성 원래 속도
 BUILDERS.c12n_m2 = (tl, T) => c12n(tl, T, 'm');   // 가+나 더 줄인 안: 음성 1.12배속 + 폰 등장 빠르게
 BUILDERS.c12n_m = (tl, T) => c12n(tl, T, 'a');   // 가+나 합친 안: 쉼은 줄이되 암송 뒤 도장 앞에서 한 번 쉼(build_audio 의 c12n_m)   // 12 줄이기 시안: 음성 사이 쉼만 줄임(build_audio 의 c12n_s)
 BUILDERS.c12br = (tl, T) => {   // 12 나누기 시안: 숨 고르기 화면
