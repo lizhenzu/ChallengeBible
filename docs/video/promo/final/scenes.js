@@ -1493,6 +1493,35 @@ BUILDERS.c16_together = (tl, T) => {
 };
 
 
+// 3막 16번 개선 시안(2026-12-08): ③ 대사를 빼고 「나」가 빈자리로 걸어가는 동작을 ② 말할 때로 당김
+function c16core(tl, T, S) {
+  const b = LN('w16_02'); TI.lines.push({ id: 'w16_03', text: '', s: b.s + .9, e: b.s + .9 });
+  BUILDERS.c16_together(tl, T);
+  S.querySelectorAll('div').forEach(d => { if (d.style.font && d.style.font.indexOf('76px') >= 0) { const k = d.children; if (k.length > 2) k[2].style.display = 'none'; } });
+}
+// 가: 표지는 따로(컷), 16번만 고침
+BUILDERS.c16v_a = (tl, T) => { c16core(tl, T, $('#stage')); };
+// 나: 표지 글귀 「함께 걷는 길」이 위로 올라가 16번의 제목 줄로 이어짐
+BUILDERS.c16v_b = (tl, T) => {
+  const S = $('#stage'), F = 'Pretendard, sans-serif', c = LN('act_3'), a = LN('w16_01');
+  const big = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '400px', textAlign: 'center', zIndex: 60, opacity: 0 }, '<div style="font:700 46px ' + F + ';color:' + CB.pk + ';letter-spacing:6px;margin-bottom:18px">끝까지 가는 힘</div><div style="font:800 120px ' + F + ';color:#fff;letter-spacing:-2px">함께 걷는 길</div>'); S.appendChild(big);
+  tl.fromTo(big, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1.0, immediateRender: false }, c.s - .2); sfx(c.s + .2, 'bell', .5);
+  tl.to(big.children[0], { opacity: 0, duration: .5 }, a.s - 1.0);
+  tl.to(big, { y: -330, scale: .34, duration: 1.0, ease: 'power2.inOut', transformOrigin: '50% 50%' }, a.s - .9);
+  c16core(tl, T, S);
+};
+// 다: 표지 없이 시작 — 2막 끝의 네 칸 표시(미션 · 통독 · 필사 · 365)가 모여 「나」 한 사람이 되며 16번 시작
+BUILDERS.c16v_c = (tl, T) => {
+  const S = $('#stage'), F = 'Pretendard, sans-serif', c = LN('act_3'), a = LN('w16_01'), col = ['#ffd25a', '#6fe0b8', '#6aa8ff', '#ff4fa3'], nm = ['미션', '통독', '필사', '365'];
+  const hd = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '110px', textAlign: 'center', zIndex: 60, opacity: 0, font: '700 44px ' + F, color: CB.pk, letterSpacing: '4px' }, '끝까지 가는 힘 · <span style="color:#fff">함께 걷는 길</span>'); S.appendChild(hd);
+  tl.fromTo(hd, { opacity: 0 }, { opacity: 1, duration: .9, immediateRender: false }, c.s); sfx(c.s + .2, 'bell', .5);
+  const ds = col.map((cc, i) => { const d = el('div', '', { position: 'absolute', left: '40px', top: (300 + i * 80) + 'px', zIndex: 60, opacity: 0, font: '800 34px ' + F, color: cc, whiteSpace: 'nowrap' }, '● ' + nm[i]); S.appendChild(d); return d; });
+  ds.forEach((d, i) => { tl.fromTo(d, { opacity: 0 }, { opacity: 1, duration: .4, immediateRender: false }, .1 + i * .1);
+    tl.to(d, { left: 300, top: 690, scale: .5, duration: 1.4, ease: 'power2.inOut' }, c.s + .6 + i * .12); tl.to(d, { opacity: 0, duration: .3 }, c.s + 1.9 + i * .12); });
+  c16core(tl, T, S);
+};
+
+
 // 2차 17번 멈춤과 다시 한 걸음: 졸린 「나」 + 이번 주 읽은 날 카드(4일 → 3일째 멈춤) → 엄마의 한마디 → 다시 시작
 BUILDERS.c17_pause = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif', l1 = L('w17_01'), l2 = L('w17_02'), l3 = L('w17_03'), l4 = L('w17_04'), l5 = L('w17_05');
