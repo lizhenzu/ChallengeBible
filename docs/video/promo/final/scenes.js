@@ -2905,4 +2905,10 @@ BUILDERS.c35f = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 2 }, T.total - 2);
 };
 
-function build(tl, T) { BUILDERS[window.SCENE](tl, T); if (!new URLSearchParams(location.search).has('keepbg')) $('#stage').style.background = BG_STD; }
+function build(tl, T) {
+  if (new URLSearchParams(location.search).get('xf')) {   // 겹쳐 넘기기: 끝에서 화면 전체가 검게 꺼지지 않고 내용만 옅어지며, 로고 · 교회 이름은 계속 남는다
+    const S = $('#stage'), tags = [], bt = brandTag, ct = churchTag; brandTag = (...a) => { const d = bt(...a); tags.push(d); return d; }; churchTag = (...a) => { const d = ct(...a); tags.push(d); return d; };
+    const tlp = new Proxy(tl, { get(t, k) { if (k == 'to') return (tg, v, pos) => (tg === S && v && v.opacity === 0) ? t.to(S.firstElementChild, { opacity: 0, duration: .5 }, T.total - .5) : t.to(tg, v, pos); const f = t[k]; return typeof f == 'function' ? f.bind(t) : f; } });
+    BUILDERS[window.SCENE](tlp, T); gsap.set(tags, { opacity: 1 }); $('#stage').style.background = BG_STD; return;
+  }
+  BUILDERS[window.SCENE](tl, T); if (!new URLSearchParams(location.search).has('keepbg')) $('#stage').style.background = BG_STD; }
