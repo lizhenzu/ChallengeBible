@@ -2916,6 +2916,12 @@ BUILDERS.c35f = (tl, T) => {
 };
 
 function build(tl, T) {
+  const PG = new URLSearchParams(location.search).get('pg');   // 2막 진행 표시 시안: a=위 가운데, b=로고 오른쪽
+  if (PG) { const _b = BUILDERS[window.SCENE], K = { c12n_m3: 0, c13n: 1, c14n: 2, c15n: 3 }[window.SCENE];
+    BUILDERS[window.SCENE] = (tl2, T2) => { _b(tl2, T2); const S = $('#stage'), F = 'Pretendard, sans-serif', C = ['#ffd25a', '#6fe0b8', '#6aa8ff', '#ff4fa3'], N = ['미션', '통독', '필사', '365'];
+      const d = el('div', '', Object.assign({ position: 'absolute', zIndex: 80, whiteSpace: 'nowrap', opacity: 0 }, PG == 'a' ? { left: 0, width: '1920px', textAlign: 'center', top: '966px' } : { left: '450px', top: '104px' }),
+        N.map((n, j) => '<span style="display:inline-block;margin:0 ' + (PG == 'a' ? 10 : 6) + 'px;padding:5px 18px;border-radius:22px;font:700 ' + (PG == 'a' ? 26 : 24) + 'px ' + F + ';' + (j == K ? 'background:' + C[j] + ';color:#10161c' : 'background:rgba(255,255,255,.09);color:rgba(255,255,255,.5)') + '">' + n + '</span>').join('')); S.appendChild(d);
+      tl2.fromTo(d, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, .4); }; }
   if (new URLSearchParams(location.search).get('xf')) {   // 겹쳐 넘기기: 끝에서 화면 전체가 검게 꺼지지 않고 내용만 옅어지며, 로고 · 교회 이름은 계속 남는다
     const S = $('#stage'), tags = [], bt = brandTag, ct = churchTag; brandTag = (...a) => { const d = bt(...a); tags.push(d); return d; }; churchTag = (...a) => { const d = ct(...a); tags.push(d); return d; };
     const tlp = new Proxy(tl, { get(t, k) { if (k == 'to') return (tg, v, pos) => (tg === S && v && v.opacity === 0) ? t.to(S.firstElementChild, { opacity: 0, duration: .5 }, T.total - .5) : t.to(tg, v, pos); const f = t[k]; return typeof f == 'function' ? f.bind(t) : f; } });
