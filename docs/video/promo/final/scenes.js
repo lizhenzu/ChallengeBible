@@ -3382,6 +3382,11 @@ function build(tl, T) {
       if (!phs.length) return; const cam = phs[0].parentNode, G = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); cam.appendChild(G); phs.concat(svgs).forEach(e => G.appendChild(e));
       if (PZ == 'a') gsap.set(G, { scale: 1.25, x: 960 * -.25, y: 560 * -.25 });
       else { const Z = 1.4; fl.sort((p, q) => p.t - q.t).forEach((o, i) => { const cx = (o.box[0] + o.box[2]) / 2, cy = (o.box[1] + o.box[3]) / 2, nx = fl[i + 1]; tl2.to(G, { scale: Z, x: cx * (1 - Z), y: cy * (1 - Z), duration: .8, ease: 'power2.inOut' }, o.t - .2); tl2.to(G, { scale: 1, x: 0, y: 0, duration: .6, ease: 'power2.inOut' }, o.tOut - .2); }); } }; }
+  if (/^c(1[6-9]|2[0-8])(_|n|v)/.test(window.SCENE)) {   // 3막: 「친구」 얼굴은 청소년.png(교복 남학생)로(2026-12-08 사용자)
+    const _f = BUILDERS[window.SCENE];
+    BUILDERS[window.SCENE] = (tl2, T2) => { _f(tl2, T2); const sw = () => { document.querySelectorAll('#stage img').forEach(i => { if (/%EC%B9%9C%EA%B5%AC\.png|친구\.png/.test(i.src)) i.src = i.src.replace(/%EC%B9%9C%EA%B5%AC\.png|친구\.png/, '청소년.png'); });
+      document.querySelectorAll('#stage *').forEach(d => { const b = d.style.backgroundImage; if (b && /친구\.png|%EC%B9%9C%EA%B5%AC\.png/.test(b)) d.style.backgroundImage = b.replace(/친구\.png|%EC%B9%9C%EA%B5%AC\.png/, '청소년.png'); }); }; sw(); };
+  }
   const AC = new URLSearchParams(location.search).get('ac');   // 2막 도전별 색 시안: a=제목·강조 모두, b=제목·단계 번호만
   if (AC) { const _b = BUILDERS[window.SCENE], col = { c12n_t: '#ffd25a', c12n_f: '#ffd25a', c12n_m3: '#ffd25a', c13n: '#6fe0b8', c14n: '#6aa8ff', c15n: '#ff4fa3', c12n_mg: '#ffd25a', c13n_mt: '#6fe0b8', c14n_mt: '#6aa8ff', c15n_mt: '#ff4fa3', c15f_mt: '#ff4fa3', c15f_tf: '#ff4fa3' }[window.SCENE];
     BUILDERS[window.SCENE] = (tl2, T2) => { if (AC == 'a') { CB.pk = col; } _b(tl2, T2);
