@@ -2916,6 +2916,12 @@ BUILDERS.c35f = (tl, T) => {
 };
 
 function build(tl, T) {
+  const PZ = new URLSearchParams(location.search).get('pz');   // 2막 폰 시안: a=폰 1.25배로 키움, b=강조 부분마다 폰이 확대
+  if (PZ) { const _b = BUILDERS[window.SCENE], _f = focusA, fl = []; focusA = (t, S, o) => { fl.push(o); return _f(t, S, o); };
+    BUILDERS[window.SCENE] = (tl2, T2) => { _b(tl2, T2); const S = $('#stage'), phs = [...S.querySelectorAll('div')].filter(d => d.style.width == '390px' && d.style.height == '845px'), svgs = [...S.querySelectorAll('svg')];
+      if (!phs.length) return; const cam = phs[0].parentNode, G = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); cam.appendChild(G); phs.concat(svgs).forEach(e => G.appendChild(e));
+      if (PZ == 'a') gsap.set(G, { scale: 1.25, x: 960 * -.25, y: 560 * -.25 });
+      else { const Z = 1.4; fl.sort((p, q) => p.t - q.t).forEach((o, i) => { const cx = (o.box[0] + o.box[2]) / 2, cy = (o.box[1] + o.box[3]) / 2, nx = fl[i + 1]; tl2.to(G, { scale: Z, x: cx * (1 - Z), y: cy * (1 - Z), duration: .8, ease: 'power2.inOut' }, o.t - .2); if (!nx || nx.t - o.tOut > 1.2) tl2.to(G, { scale: 1, x: 0, y: 0, duration: .8, ease: 'power2.inOut' }, o.tOut); }); } }; }
   const AC = new URLSearchParams(location.search).get('ac');   // 2막 도전별 색 시안: a=제목·강조 모두, b=제목·단계 번호만
   if (AC) { const _b = BUILDERS[window.SCENE], col = { c12n_m3: '#ffd25a', c13n: '#6fe0b8', c14n: '#6aa8ff', c15n: '#ff4fa3' }[window.SCENE];
     BUILDERS[window.SCENE] = (tl2, T2) => { if (AC == 'a') { CB.pk = col; window.ACC = col; } _b(tl2, T2);
