@@ -1058,8 +1058,10 @@ function c12n(tl, T, V) {
   const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.4, ease: 'sine.inOut' }, 0); sfx(0, 'swell');
   // 제목
   const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '360px', textAlign: 'center', font: '800 120px ' + F, color: '#fff', letterSpacing: '-2px', lineHeight: 1.25 }, '<div style="font:700 46px ' + F + ';color:' + CB.pk + ';letter-spacing:6px;margin-bottom:18px">첫 번째 도전</div><div>성경미션</div>'); cam.appendChild(t1);
-  soft(tl, t1.children[0], l1.s - .1, 1.0); soft(tl, t1.children[1], l1.s + .7, 1.2);
-  tl.to(t1, { opacity: 0, y: -30, duration: .8 }, l2.s - .3);
+  soft(tl, t1.children[0], l1.s - .1, V == 'n' ? .6 : 1.0); soft(tl, t1.children[1], l1.s + (V == 'n' ? .35 : .7), V == 'n' ? .7 : 1.2);
+  tl.to(t1, { opacity: 0, y: -30, duration: V == 'n' ? .5 : .8 }, l2.s - .3);
+  if (V == 'g') { const cd = el('div', '', { position: 'absolute', left: '100px', top: '300px', width: '400px', height: '420px', borderRadius: '36px', background: 'rgba(255,210,90,.16)', border: '5px solid #ffd25a', boxSizing: 'border-box', textAlign: 'center', boxShadow: '0 0 80px rgba(255,210,90,.7)', opacity: 1, zIndex: 2 }, '<div style="width:84px;height:84px;line-height:84px;margin:44px auto 0;border-radius:50%;background:#ffd25a;color:#10161c;font:900 52px ' + F + '">1</div><div style="height:80px;line-height:80px;font:900 62px/80px ' + F + ';color:#fff;margin-top:36px;white-space:nowrap">성경미션</div><div style="font:600 30px ' + F + ';color:#cfe3f5;margin-top:22px">말씀 · 퀴즈 · 기도 · 암송</div>'); cam.appendChild(cd); gsap.set(cd, { scale: 1.06, opacity: 1 });
+    tl.to(cd, { x: 560, scale: .9, duration: .8, ease: 'power2.inOut' }, .1); tl.to(cd, { opacity: 0, duration: .5 }, .6); }   // 가: 11b의 1번 카드가 가운데로 와서 제목이 됨
   // 폰(가운데)
   const PX = 765, PY = 110, ph = el('div', '', { position: 'absolute', left: PX + 'px', top: PY + 'px', width: '390px', height: '845px', borderRadius: '56px', background: '#11171a', padding: '14px', boxSizing: 'border-box', boxShadow: '0 50px 90px rgba(0,0,0,.45)', opacity: 0 }); cam.appendChild(ph);
   const scr = el('div', '', { position: 'relative', width: '100%', height: '100%', borderRadius: '44px', overflow: 'hidden', background: '#fff' }); ph.appendChild(scr);
@@ -1101,6 +1103,8 @@ function c12n(tl, T, V) {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 }
 BUILDERS.c12n_a = (tl, T) => c12n(tl, T, 'a');
+BUILDERS.c12n_g = (tl, T) => c12n(tl, T, 'g');
+BUILDERS.c12n_n = (tl, T) => c12n(tl, T, 'n');
 BUILDERS.c12n_t = (tl, T) => c12n(tl, T, 't');
 
 
@@ -2371,7 +2375,7 @@ BUILDERS.c10_slogan = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
-BUILDERS.c11_four = (tl, T) => {
+function c11f(tl, T, V) {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w11_01'), t0 = a.s;
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const lp = pool(cam, 960, 520, 700); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.5 }, 0);
@@ -2382,8 +2386,11 @@ BUILDERS.c11_four = (tl, T) => {
   // 끝: 네 장이 함께 빛남
   tl.to(cards, { boxShadow: '0 0 70px rgba(255,210,90,.55)', y: -8, duration: .6, stagger: .08 }, t0 + 6.0);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
-  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
-};
+  if (V == 'g') { const k = T.total - 1.6; tl.to(cards.slice(1), { opacity: .22, duration: .6 }, k); tl.to(cards[0], { scale: 1.06, boxShadow: '0 0 80px rgba(255,210,90,.7)', duration: .6 }, k); tl.to([bl, ct], { opacity: 0, duration: .5 }, T.total - .5); }   // 가: 1번 카드만 남기고 12로 이어짐(검게 꺼지지 않음)
+  else tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+}
+BUILDERS.c11_four = (tl, T) => c11f(tl, T);
+BUILDERS.c11_four_g = (tl, T) => c11f(tl, T, 'g');
 
 function c0910(tl, T, V) {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w09_01'), c = LN('w10_01'), d = LN('w10_02'), t0 = a.s;
