@@ -2915,6 +2915,21 @@ BUILDERS.c35f = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 2 }, T.total - 2);
 };
 
+
+// 12번 시안: 15 끝에 네 도전 카드가 다시 켜지는 마무리. c15f_g = 글자 한 줄 포함(음성은 재녹음 필요, 지금은 글자만), c15f_n = 카드만
+function c15fin(tl, T, cap) {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); gsap.set([bl, ct], { opacity: 1 });
+  const defs = [['성경미션', '말씀 · 퀴즈 · 기도 · 암송', '#ffd25a', 'rgba(255,210,90,.16)', 62], ['성경통독', '내 속도로 읽기', '#6fe0b8', 'rgba(111,224,184,.16)', 62], ['성경필사', '말씀 따라 쓰기', '#6aa8ff', 'rgba(106,168,255,.16)', 62], ['365축복기도', '자녀를 위한 기도', '#ff4fa3', 'rgba(255,79,163,.16)', 54]], cards = [];
+  defs.forEach(([t, sub, c, bg, fs], i) => { const x = 300 + i * 440;
+    const e = el('div', '', { position: 'absolute', left: (x - 200) + 'px', top: cap ? '250px' : '300px', width: '400px', height: '420px', borderRadius: '36px', background: bg, border: '5px solid ' + c, boxSizing: 'border-box', textAlign: 'center', boxShadow: '0 0 70px rgba(255,210,90,.45)', opacity: 0 }, '<div style="width:84px;height:84px;line-height:84px;margin:44px auto 0;border-radius:50%;background:' + c + ';color:#10161c;font:900 52px ' + F + '">' + (i + 1) + '</div><div style="height:80px;line-height:80px;font:900 ' + fs + 'px/80px ' + F + ';color:#fff;margin-top:36px;white-space:nowrap">' + t + '</div><div style="font:600 30px ' + F + ';color:#cfe3f5;margin-top:22px">' + sub + '</div>'); cam.appendChild(e); cards.push(e);
+    tl.fromTo(e, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .5, ease: 'power2.out', immediateRender: false }, .15 + i * .12); sfx(.15 + i * .12, 'ding', .5); });
+  if (cap) { const c = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '740px', textAlign: 'center', font: '800 74px ' + F, color: '#fff', opacity: 0 }, '네 가지 도전, 이제 <span style="color:#ff4fa3">함께</span> 걸어갑니다.'); cam.appendChild(c); soft(tl, c, 1.0, .8, 14); }
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(cam, { opacity: 0, duration: .4 }, T.total - .4);
+}
+BUILDERS.c15f_g = (tl, T) => c15fin(tl, T, true);
+BUILDERS.c15f_n = (tl, T) => c15fin(tl, T, false);
+
 function build(tl, T) {
   const MP = new URLSearchParams(location.search).get('mp');   // 12 「MIP 성품기도」 설명 시안: a=한 줄 설명 추가, b=문구를 풀어 씀(음성은 그대로)
   if (MP) { const _b = BUILDERS[window.SCENE], pk = '<span style="color:#ff4fa3">MIP</span>';
