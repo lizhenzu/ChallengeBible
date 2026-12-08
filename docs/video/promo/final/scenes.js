@@ -3302,21 +3302,21 @@ function build(tl, T) {
         // 1) 세로 표시가 가로로 펼쳐짐: 선·원은 사라지고 알약이 가로 한 줄로
         const tU = .5; ch[0].style.transformOrigin = '50% 0'; tl2.to([ch[0], ch[1]], { opacity: 0, duration: .5 }, tU); sfx(tU, 'whoosh', .7);
         for (let i = 0; i < 4; i++) { tl2.to(circ(i), { opacity: 0, scale: .3, duration: .5 }, tU + i * .08);
-          tl2.to(pill(i), { left: CXf(i) - 71, top: CY - 25, duration: 1.0, ease: 'power3.inOut' }, tU + i * .12); }
+          tl2.to(pill(i), { left: CXf(i) - 71, top: CY - 25, duration: 1.5, ease: 'power3.inOut' }, tU + i * .2); }
         // 2) 알약이 차례로 큰 카드로 변신
-        const tM = 1.9, gap = PV == '2' ? .5 : .65;
+        const tM = 2.9, gap = .9;
         if (PV == '2') { const bar = el('div', '', { position: 'absolute', left: (CXf(0) - 71) + 'px', top: (CY - 25) + 'px', width: '0px', height: '50px', borderRadius: '25px', background: 'linear-gradient(90deg,#ffd25a,#6fe0b8,#6aa8ff,#ff4fa3)', opacity: 0, boxShadow: '0 0 50px rgba(255,255,255,.5)' }); g.insertBefore(bar, wr[0]);
-          tl2.fromTo(bar, { opacity: 1, width: 142 }, { width: CXf(3) - CXf(0) + 142, duration: .6, ease: 'power2.inOut', immediateRender: false }, tM - .35); sfx(tM - .35, 'swell', .35); tl2.to(bar, { opacity: 0, duration: .3 }, tM + .3); }
+          tl2.fromTo(bar, { opacity: 1, width: 142 }, { width: CXf(3) - CXf(0) + 142, duration: .9, ease: 'power2.inOut', immediateRender: false }, tM - .5); sfx(tM - .5, 'swell', .35); tl2.to(bar, { opacity: 0, duration: .4 }, tM + .4); }
         for (let i = 0; i < 4; i++) { const t = tM + i * gap, c = C[i];
           tl2.call(() => { pill(i).textContent = FN[i]; }, null, t + .35);
-          tl2.to(pill(i), { left: CXf(i) - 170, top: 300, width: 340, height: 400, borderRadius: 34, backgroundColor: TN[i], color: '#ffffff', borderWidth: 5, borderColor: c, fontSize: FS[i], boxShadow: '0 0 40px ' + TN[i], duration: .8, ease: PV == '3' ? 'back.out(1.4)' : 'power3.inOut' }, t);
+          tl2.to(pill(i), { left: CXf(i) - 170, top: 300, width: 340, height: 400, borderRadius: 34, backgroundColor: TN[i], color: '#ffffff', borderWidth: 5, borderColor: c, fontSize: FS[i], boxShadow: '0 0 40px ' + TN[i], duration: 1.2, ease: PV == '3' ? 'back.out(1.4)' : 'power3.inOut' }, t);
           if (PV == '3') tl2.fromTo(pill(i), { rotationY: 90 }, { rotationY: 0, duration: .5, ease: 'power2.out', immediateRender: false }, t);
           tl2.fromTo(num[i], { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)', immediateRender: false }, t + .5); tl2.fromTo(sub[i], { opacity: 0 }, { opacity: 1, duration: .45, immediateRender: false }, t + .55);
           sfx(t, 'whoosh', .4); sfx(t + .6, 'ding', .8); }
         // 3) 카드가 사라짐
-        const tV = tM + 3 * gap + 1.3;
+        const tV = tM + 3 * gap + 2.0;
         if (PV == '1') wr.forEach((w, i) => { tl2.to(w, { opacity: 0, y: -60, scale: .85, duration: .6, ease: 'power2.in' }, tV + i * .12); }); 
-        if (PV == '2') { wr.forEach((w, i) => { tl2.to(w, { x: (960 - CXf(i)), y: 40, scale: .05, opacity: 0, duration: .8, ease: 'power3.in' }, tV + i * .06); }); const fl = el('div', '', { position: 'absolute', left: '860px', top: '440px', width: '200px', height: '200px', borderRadius: '50%', background: 'radial-gradient(circle,#fff,rgba(255,255,255,0) 70%)', opacity: 0 }); g.appendChild(fl); tl2.fromTo(fl, { opacity: 0, scale: .2 }, { opacity: 1, scale: 2.2, duration: .35, yoyo: true, repeat: 1, immediateRender: false }, tV + .75); sfx(tV + .8, 'tick', 2); }
+        if (PV == '2') { wr.forEach((w, i) => { tl2.to(w, { x: (960 - CXf(i)), y: 40, scale: .05, opacity: 0, duration: 1.2, ease: 'power3.in' }, tV + i * .1); }); const fl = el('div', '', { position: 'absolute', left: '860px', top: '440px', width: '200px', height: '200px', borderRadius: '50%', background: 'radial-gradient(circle,#fff,rgba(255,255,255,0) 70%)', opacity: 0 }); g.appendChild(fl); tl2.fromTo(fl, { opacity: 0, scale: .2 }, { opacity: 1, scale: 2.2, duration: .35, yoyo: true, repeat: 1, immediateRender: false }, tV + 1.1); sfx(tV + 1.15, 'tick', 2); }
         if (PV == '3') { const sw = el('div', '', { position: 'absolute', left: '300px', top: '270px', width: '160px', height: '460px', background: 'linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.8),rgba(255,255,255,0))', filter: 'blur(8px)', opacity: 0, zIndex: 5 }); g.appendChild(sw); tl2.fromTo(sw, { opacity: 1, x: 0 }, { x: 1500, duration: 1.0, ease: 'power1.inOut', immediateRender: false }, tV); tl2.to(sw, { opacity: 0, duration: .15 }, tV + 1.0); sfx(tV, 'whoosh', .6); wr.forEach((w, i) => { tl2.to(w, { opacity: 0, scale: 1.15, duration: .4, ease: 'power2.in' }, tV + .1 + i * .22); }); }
       }
       const MGV = new URLSearchParams(location.search).get('mg');
