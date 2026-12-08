@@ -1523,6 +1523,41 @@ BUILDERS.c16v_c = (tl, T) => {
 };
 
 
+// 16번 변신 시안 3종(2026-12-08)
+const c16av = cam => [...cam.querySelectorAll('div')].filter(d => d.querySelector('img') && /^(160|148)px$/.test(d.style.width) && d.style.borderRadius == '50%');
+// 1: 표지 글귀 → 알약 → 「나」 아바타로 변신
+BUILDERS.c16t_1 = (tl, T) => {
+  const S = $('#stage'), F = 'Pretendard, sans-serif', c = LN('act_3'), a = LN('w16_01');
+  const big = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '400px', textAlign: 'center', zIndex: 60, opacity: 0 }, '<div style="font:700 46px ' + F + ';color:' + CB.pk + ';letter-spacing:6px;margin-bottom:18px">끝까지 가는 힘</div><div style="font:800 120px ' + F + ';color:#fff;letter-spacing:-2px">함께 걷는 길</div>'); S.appendChild(big);
+  tl.fromTo(big, { opacity: 0, y: 20 }, { opacity: 1, duration: 1.0, immediateRender: false }, c.s - .2); sfx(c.s + .2, 'bell', .5);
+  c16core(tl, T, S);
+  const t0 = a.s - 1.0, pill = el('div', '', { position: 'absolute', left: '700px', top: '470px', width: '520px', height: '120px', borderRadius: '60px', border: '4px solid ' + CB.pk, background: 'rgba(255,79,163,.18)', zIndex: 61, opacity: 0, boxSizing: 'border-box', color: '#fff', font: '800 56px ' + F, textAlign: 'center', lineHeight: '112px', boxShadow: '0 0 40px rgba(255,79,163,.5)' }, '함께 걷는 길'); S.appendChild(pill);
+  tl.to(big, { opacity: 0, duration: .4 }, t0); tl.fromTo(pill, { opacity: 0 }, { opacity: 1, duration: .4, immediateRender: false }, t0); sfx(t0, 'whoosh', .6);
+  tl.to(pill, { left: 220, top: 620, width: 160, height: 160, borderRadius: 80, fontSize: 0, duration: 1.0, ease: 'power2.inOut' }, t0 + .45);
+  tl.to(pill, { opacity: 0, duration: .35 }, a.s + .45); sfx(a.s + .35, 'ding', .6);
+};
+// 2: 가족 · 친구가 빛 알갱이로 모여 사람으로 변신
+BUILDERS.c16t_2 = (tl, T) => {
+  const S = $('#stage'); c16core(tl, T, S); const cam = S.firstElementChild, b = LN('w16_02'), av = c16av(cam), G = av.filter(d => d.style.width == '148px');
+  G.forEach((g, i) => { const cx = parseFloat(g.style.left) + 74, cy = parseFloat(g.style.top) + 74, t1 = b.s + .5 + i * .3;
+    for (let k = 0; k < 9; k++) { const an = k / 9 * 6.283 + i, d = el('div', '', { position: 'absolute', left: (cx - 7) + 'px', top: (cy - 7) + 'px', width: '14px', height: '14px', borderRadius: '50%', background: k % 2 ? '#34d399' : '#fff', boxShadow: '0 0 16px #34d399', opacity: 0, zIndex: 40 }); cam.appendChild(d);
+      tl.fromTo(d, { x: Math.cos(an) * 190, y: Math.sin(an) * 190, opacity: 0, scale: .6 }, { x: 0, y: 0, opacity: 1, scale: 1, duration: .55, ease: 'power2.in', immediateRender: false }, t1 - .55); tl.to(d, { opacity: 0, duration: .2 }, t1); }
+    const ring = el('div', '', { position: 'absolute', left: (cx - 74) + 'px', top: (cy - 74) + 'px', width: '148px', height: '148px', borderRadius: '50%', border: '4px solid #34d399', opacity: 0, zIndex: 40 }); cam.appendChild(ring);
+    tl.fromTo(ring, { opacity: .9, scale: .8 }, { opacity: 0, scale: 1.8, duration: .6, immediateRender: false }, t1); });
+};
+// 3: 「나」가 한 팀이 된 뒤 네 사람이 빛으로 모여 「함께」 글자로 변신
+BUILDERS.c16t_3 = (tl, T) => {
+  const S = $('#stage'), F = 'Pretendard, sans-serif'; c16core(tl, T, S); const cam = S.firstElementChild, b = LN('w16_02'), av = c16av(cam), te = b.s + .9 + 2.1;
+  [...cam.children].forEach(d => { if (!av.includes(d)) tl.to(d, { opacity: 0, duration: .5 }, te); });
+  av.forEach(d => { const cx = parseFloat(d.style.left) + parseFloat(d.style.width) / 2, cy = parseFloat(d.style.top) + parseFloat(d.style.width) / 2, isMe = d.style.width == '160px';
+    tl.to(d, { x: (isMe ? 1010 : 0) + 960 - cx, y: 700 - cy, scale: .25, opacity: 0, duration: .8, ease: 'power2.in' }, te + .1); });
+  const glow = el('div', '', { position: 'absolute', left: '810px', top: '550px', width: '300px', height: '300px', borderRadius: '50%', background: 'radial-gradient(circle,rgba(255,255,255,.9),rgba(52,211,153,.5) 40%,transparent 70%)', opacity: 0, zIndex: 40 }); cam.appendChild(glow);
+  const w = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '610px', textAlign: 'center', font: '800 150px ' + F, color: '#fff', letterSpacing: '-2px', opacity: 0, zIndex: 41 }, '<span style="color:' + CB.pk + '">함께</span>'); cam.appendChild(w);
+  tl.fromTo(glow, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1.4, duration: .6, ease: 'power2.out', immediateRender: false }, te + .6); tl.to(glow, { opacity: 0, duration: .6 }, te + 1.3);
+  tl.fromTo(w, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(2)', immediateRender: false }, te + .9); sfx(te + .9, 'ding', .8);
+};
+
+
 // 2차 17번 멈춤과 다시 한 걸음: 졸린 「나」 + 이번 주 읽은 날 카드(4일 → 3일째 멈춤) → 엄마의 한마디 → 다시 시작
 BUILDERS.c17_pause = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif', l1 = L('w17_01'), l2 = L('w17_02'), l3 = L('w17_03'), l4 = L('w17_04'), l5 = L('w17_05');
@@ -3383,7 +3418,7 @@ function build(tl, T) {
       if (!phs.length) return; const cam = phs[0].parentNode, G = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); cam.appendChild(G); phs.concat(svgs).forEach(e => G.appendChild(e));
       if (PZ == 'a') gsap.set(G, { scale: 1.25, x: 960 * -.25, y: 560 * -.25 });
       else { const Z = 1.4; fl.sort((p, q) => p.t - q.t).forEach((o, i) => { const cx = (o.box[0] + o.box[2]) / 2, cy = (o.box[1] + o.box[3]) / 2, nx = fl[i + 1]; tl2.to(G, { scale: Z, x: cx * (1 - Z), y: cy * (1 - Z), duration: .8, ease: 'power2.inOut' }, o.t - .2); tl2.to(G, { scale: 1, x: 0, y: 0, duration: .6, ease: 'power2.inOut' }, o.tOut - .2); }); } }; }
-  if (/^c(1[6-9]|2[0-8])(_|n|v)/.test(window.SCENE)) {   // 3막: 「친구」 얼굴은 청소년.png(교복 남학생)로(2026-12-08 사용자)
+  if (/^c(1[6-9]|2[0-8])(_|n|v|t)/.test(window.SCENE)) {   // 3막: 「친구」 얼굴은 청소년.png(교복 남학생)로(2026-12-08 사용자)
     const _f = BUILDERS[window.SCENE];
     BUILDERS[window.SCENE] = (tl2, T2) => { _f(tl2, T2); const sw = () => { document.querySelectorAll('#stage img').forEach(i => { if (/%EC%B9%9C%EA%B5%AC\.png|친구\.png/.test(i.src)) i.src = i.src.replace(/%EC%B9%9C%EA%B5%AC\.png|친구\.png/, '청소년.png'); });
       document.querySelectorAll('#stage *').forEach(d => { const b = d.style.backgroundImage; if (b && /친구\.png|%EC%B9%9C%EA%B5%AC\.png/.test(b)) d.style.backgroundImage = b.replace(/친구\.png|%EC%B9%9C%EA%B5%AC\.png/, '청소년.png'); }); }; sw(); };
