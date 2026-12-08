@@ -1565,12 +1565,14 @@ function c16m(tl, T, kind) {
   const tg = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '440px', textAlign: 'center', font: '800 120px ' + F, letterSpacing: '-2px', color: '#fff', zIndex: 60, opacity: 0, transformOrigin: '50% 50%' }, '<span style="color:' + CB.pk + '">함께</span> 걷는 길'); S.appendChild(tg);
   tl.fromTo(tg, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1.0, immediateRender: false }, c.s - .2); sfx(c.s + .2, 'bell', .5);
   const t0 = a.s - 1.5;   // 가운데에서 충분히 보여 준 뒤, 같은 글자가 그대로 내려감
-  tl.to(tg, { x: -660, y: 140, scale: .47, duration: 1.0, ease: 'power2.inOut' }, t0); sfx(t0, 'whoosh', .5);
-  const pill = el('div', '', { position: 'absolute', left: '40px', top: '535px', width: '520px', height: '110px', borderRadius: '55px', border: '4px solid ' + CB.pk, background: 'rgba(255,79,163,.16)', zIndex: 59, opacity: 0, boxSizing: 'border-box' }); S.appendChild(pill);
-  tl.fromTo(pill, { opacity: 0 }, { opacity: 1, duration: .35, immediateRender: false }, t0 + .9);
-  tl.to(tg, { opacity: 0, duration: .4 }, t0 + 1.35);
-  tl.to(pill, { left: 220, top: 620, width: 160, height: 160, borderRadius: 80, duration: .7, ease: 'power2.inOut' }, t0 + 1.2);
-  tl.to(pill, { opacity: 0, duration: .35 }, a.s + .4); sfx(a.s + .3, 'ding', .6);
+  tl.to(tg, { x: -660, y: 188, scale: .47, duration: 1.0, ease: 'power2.inOut' }, t0); sfx(t0, 'whoosh', .5);
+  // 알약 없이: 내려온 글자가 분홍 빛 점으로 줄어들고, 점이 번져 원이 되며 「나」 얼굴이 나타남
+  const dot = el('div', '', { position: 'absolute', left: '292px', top: '692px', width: '16px', height: '16px', borderRadius: '50%', background: CB.pk, boxShadow: '0 0 30px ' + CB.pk, zIndex: 59, opacity: 0 }); S.appendChild(dot);
+  const ring = el('div', '', { position: 'absolute', left: '220px', top: '620px', width: '160px', height: '160px', borderRadius: '50%', border: '5px solid ' + CB.pk, background: 'rgba(255,79,163,.18)', zIndex: 59, opacity: 0 }); S.appendChild(ring);
+  tl.to(tg, { scale: .06, opacity: 0, duration: .4, ease: 'power2.in' }, t0 + 1.05);
+  tl.fromTo(dot, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .25, immediateRender: false }, t0 + 1.2); tl.to(dot, { opacity: 0, duration: .3 }, t0 + 1.55);
+  tl.fromTo(ring, { opacity: 0, scale: .1 }, { opacity: 1, scale: 1, duration: .55, ease: 'power2.out', immediateRender: false }, t0 + 1.35);
+  tl.to(ring, { opacity: 0, duration: .4 }, a.s + .45); sfx(a.s + .3, 'ding', .6);
   // 끝맺음: 「나」가 한 팀이 된 뒤
   const te = b.s + .9 + 2.1, grp = av.filter(d => d.style.width == '148px').concat(av.filter(d => d.style.width == '160px'));
   [...cam.children].forEach(d => { if (!av.includes(d)) tl.to(d, { opacity: 0, duration: .5 }, te); });
