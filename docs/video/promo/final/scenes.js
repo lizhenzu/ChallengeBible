@@ -2054,6 +2054,83 @@ BUILDERS.c18s = (tl, T) => {
 };
 
 
+// 18번 새 구성(2026-12-08): 개요(팀 두 종류) → 친구팀(같은 부서, 나 포함 2명) → 가족팀(부서 달라도) → 한눈에. 변신 방식 3가지(split · sand · burst)
+function c18x(tl, T, style) {
+  const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif', PKc = CB.pk, MT = '#34d399', YL = '#ffd25a';
+  const l1 = L('w18x_01'), l2 = L('w18x_02'), l3 = L('w18_04t'), l3b = L('w18x_03'), l4 = L('w18n_04');
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.0 }, 0); sfx(0, 'swell', .7);
+  let z = 3; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647;
+  const grp = () => { const d = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', opacity: 0, transformOrigin: '50% 50%' }); cam.appendChild(d); return d; };
+  const AV = (p, n, x, y, r) => { const d = el('div', '', { position: 'absolute', left: (x - r) + 'px', top: (y - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', overflow: 'hidden', border: '6px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 20px 40px rgba(0,0,0,.4)' }, '<img src="assets/' + n + '.png" style="width:100%;height:100%">'); p.appendChild(d); return d; };
+  const TAG = (p, t, x, y, c) => { const d = el('div', '', { position: 'absolute', left: (x - 110) + 'px', top: y + 'px', width: '220px', textAlign: 'center', padding: '8px 0', borderRadius: '30px', background: c, color: '#06261c', font: '800 30px ' + F }, t); p.appendChild(d); return d; };
+  const TX = (p, t, x, y, sz, c) => { const d = el('div', '', { position: 'absolute', left: (x - 600) + 'px', top: y + 'px', width: '1200px', textAlign: 'center', font: '800 ' + sz + 'px ' + F, color: c, letterSpacing: '-2px', whiteSpace: 'nowrap' }, t); p.appendChild(d); return d; };
+  const CARD = (p, x, y, w, h, t, c) => { const d = el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: '40px', border: '6px solid ' + c, background: 'rgba(255,255,255,.08)', boxSizing: 'border-box', textAlign: 'center', font: '800 84px ' + F, color: '#fff', paddingTop: (h / 2 - 60) + 'px', boxShadow: '0 0 40px ' + c + '55' }, t); p.appendChild(d); return d; };
+  const confetti = (cx, cy, t, n) => { const cols = [PKc, MT, YL, '#fff', '#6aa8ff']; for (let k = 0; k < n; k++) { const an = rnd() * 6.2832, r = 160 + rnd() * 240, d = el('div', '', { position: 'absolute', left: cx + 'px', top: cy + 'px', width: '14px', height: '14px', borderRadius: rnd() > .5 ? '50%' : '3px', background: cols[k % 5], opacity: 0, zIndex: 80 }); cam.appendChild(d);
+      tl.fromTo(d, { x: 0, y: 0, opacity: 1, rotation: 0 }, { x: Math.cos(an) * r, y: Math.sin(an) * r + 80, opacity: 0, rotation: rnd() * 540, duration: .9 + rnd() * .3, ease: 'power2.out', immediateRender: false }, t); } };
+  // 장면 바꾸기: 같은 화면에서 모양이 변신해 다음 화면이 됨(방식 3가지)
+  const swap = (a, ra, b, rb, t, kind) => {
+    if (style == 'sand') {
+      const n = 240, cols = [PKc, MT, YL, '#fff'], g = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', zIndex: 70 }); cam.appendChild(g);
+      tl.to(a, { opacity: 0, duration: .25 }, t);
+      for (let k = 0; k < n; k++) { const sx = ra[0] + rnd() * ra[2], sy = ra[1] + rnd() * ra[3], ex = rb[0] + rnd() * rb[2], ey = rb[1] + rnd() * rb[3], d = el('div', '', { position: 'absolute', left: sx + 'px', top: sy + 'px', width: '9px', height: '9px', borderRadius: '50%', background: cols[k % 4], boxShadow: '0 0 8px ' + cols[k % 4], opacity: 0 }); g.appendChild(d);
+        tl.fromTo(d, { x: 0, y: 0, opacity: 0 }, { opacity: 1, duration: .1, immediateRender: false }, t + rnd() * .25); tl.to(d, { x: ex - sx, y: ey - sy, duration: .7 + rnd() * .3, ease: 'power2.inOut' }, t + rnd() * .25); tl.to(d, { opacity: 0, duration: .25 }, t + 1.0 + rnd() * .15); }
+      tl.fromTo(b, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, t + .85);
+    } else if (style == 'burst') {
+      tl.to(a, { scale: .15, opacity: 0, duration: .35, ease: 'back.in(2.5)' }, t);
+      tl.fromTo(b, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(2.8)', immediateRender: false }, t + .3); confetti(rb[0] + rb[2] / 2, rb[1] + rb[3] / 2, t + .35, 26);
+    } else {
+      tl.to(a, { opacity: 0, x: -260, rotation: -6, scale: .85, duration: .5, ease: 'power2.in' }, t);
+      tl.fromTo(b, { opacity: 0, x: 260, rotation: 6, scale: .85 }, { opacity: 1, x: 0, rotation: 0, scale: 1, duration: .65, ease: 'power3.out', immediateRender: false }, t + .35);
+      const fl = el('div', '', { position: 'absolute', left: '930px', top: '200px', width: '60px', height: '680px', background: 'linear-gradient(#fff0,#fff,#fff0)', filter: 'blur(14px)', opacity: 0, zIndex: 70 }); cam.appendChild(fl); tl.fromTo(fl, { opacity: 0 }, { opacity: .9, duration: .15, yoyo: true, repeat: 1, immediateRender: false }, t + .3);
+    }
+    sfx(t + .35, 'pop', .7);
+  };
+  const plate = el('img', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', zIndex: 75, transformOrigin: '50% 50%' }); plate.src = 'stills/plate_17end.jpg'; S.appendChild(plate);
+  const cap = (t, s, e) => { const d = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '930px', textAlign: 'center', font: '700 54px ' + F, color: '#fff', opacity: 0, zIndex: 60 }, t); cam.appendChild(d); soft(tl, d, s, .6, 12); tl.to(d, { opacity: 0, duration: .35 }, e); };
+  const idx = (no, name, s, e) => { const it = indexTag(S, '함께 걷는 길', no, name); tl.to(it, { opacity: 1, duration: .5 }, s); tl.to(it, { opacity: 0, duration: .4 }, e); };
+  // 1. 개요
+  const g1 = grp(), R1 = [740, 360, 440, 360]; const big = TX(g1, '<span style="color:' + PKc + '">팀</span>', 960, 330, 320, '#fff');
+  tl.to(plate, { opacity: 0, scale: .9, duration: .6, ease: 'power2.in' }, .15); tl.fromTo(g1, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .7, ease: 'back.out(2.6)', immediateRender: false }, .5); sfx(.55, 'pop', .8);
+  cap('팀은 두 가지로 만들 수 있어요. 가족팀, 친구팀.', l1.s, l2.s - .3); idx('01', '팀', l1.s - .3, l2.s - .3);
+  // 2. 두 카드
+  const g2 = grp(), R2 = [260, 330, 1400, 420]; const cF = CARD(g2, 260, 330, 600, 420, '가족팀', MT), cU = CARD(g2, 1060, 330, 600, 420, '친구팀', PKc);
+  const ic = [AV(g2, '엄마', 460, 330, 70), AV(g2, '유년부', 660, 330, 70), AV(g2, '나', 1260, 330, 70), AV(g2, '청소년', 1460, 330, 70)]; ic.forEach(d => gsap.set(d, { opacity: 0 }));
+  swap(g1, R1, g2, R2, l1.s + 1.0);
+  ic.forEach((d, i) => { tl.fromTo(d, { opacity: 0, scale: .3, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: .5, ease: 'back.out(3)', immediateRender: false }, l1.s + 2.4 + i * .18); sfx(l1.s + 2.5 + i * .18, 'tick', 1.6); });
+  // 3. 친구팀
+  const g3 = grp(), R3 = [520, 380, 880, 380]; const pa = AV(g3, '나', 600, 540, 130), pb = AV(g3, '청소년', 1320, 540, 130), ta = TAG(g3, '유년부', 600, 700, YL), tb = TAG(g3, '유년부', 1320, 700, YL);
+  const jj = TX(g3, '짝!', 960, 200, 150, PKc); gsap.set(jj, { opacity: 0 });
+  const stp = el('div', '', { position: 'absolute', left: '1230px', top: '260px', width: '290px', height: '290px', border: '12px solid ' + MT, borderRadius: '50%', color: MT, font: '800 72px ' + F, textAlign: 'center', paddingTop: '78px', boxSizing: 'border-box', opacity: 0, background: 'rgba(52,211,153,.12)' }, '같은<br>부서'); g3.appendChild(stp);
+  swap(g2, R2, g3, R3, l2.s - .3); cap('친구팀은 같은 부서 친구와 짝이 되어 만들어요.', l2.s, l3.s - .3); idx('02', '친구팀', l2.s - .3, l3.s - .3);
+  tl.to(pa, { x: 220, duration: .9, ease: 'power3.inOut' }, l2.s + 2.0); tl.to(pb, { x: -220, duration: .9, ease: 'power3.inOut' }, l2.s + 2.0); tl.to([ta, tb], { x: 0, opacity: 0, duration: .3 }, l2.s + 2.0);
+  tl.fromTo(jj, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(3)', immediateRender: false }, l2.s + 2.7); sfx(l2.s + 2.8, 'ding', .7); if (style == 'burst') confetti(960, 540, l2.s + 2.8, 22);
+  tl.fromTo(stp, { opacity: 0, scale: 3, rotation: -30 }, { opacity: 1, scale: 1, rotation: -14, duration: .35, ease: 'power4.in', immediateRender: false }, l2.s + 3.3); sfx(l2.s + 3.6, 'stamp', .9);
+  tl.fromTo(g3, { x: 0 }, { x: 8, duration: .05, yoyo: true, repeat: 3, immediateRender: false }, l2.s + 3.62);
+  // 4. 가족팀
+  const g4 = grp(), R4 = [380, 360, 1160, 380]; const fa = AV(g4, '엄마', 400, 540, 130), fb = AV(g4, '유년부', 1520, 540, 130), tfa = TAG(g4, '영아부 교사', 400, 700, PKc), tfb = TAG(g4, '유년부 아이', 1520, 700, YL);
+  const ring = el('div', '', { position: 'absolute', left: '400px', top: '340px', width: '1120px', height: '400px', borderRadius: '200px', border: '8px solid ' + MT, boxShadow: '0 0 50px ' + MT + '88', opacity: 0 }); g4.appendChild(ring);
+  const fam = TX(g4, '한 가족!', 960, 150, 130, MT); gsap.set(fam, { opacity: 0 });
+  const fc = [AV(g4, '아빠', 960, 540, 110), AV(g4, '할머니', 960, 540, 110)]; fc.forEach(d => gsap.set(d, { opacity: 0 }));
+  swap(g3, R3, g4, R4, l3.s - .3); cap('가족팀은 부서가 달라도 괜찮아요.', l3.s, l3b.s - .3); cap('예를 들어 영아부 교사와 유년부 아이도 한 가족이에요.', l3b.s, l4.s - .5); idx('03', '가족팀', l3.s - .3, l4.s - .5);
+  tl.fromTo(fa, { x: -500 }, { x: 0, duration: .8, ease: 'back.out(1.6)', immediateRender: false }, l3.s + .1); tl.fromTo(fb, { x: 500 }, { x: 0, duration: .8, ease: 'back.out(1.6)', immediateRender: false }, l3.s + .1);
+  tl.to(fa, { x: 360, duration: .9, ease: 'power3.inOut' }, l3b.s + 1.6); tl.to(fb, { x: -360, duration: .9, ease: 'power3.inOut' }, l3b.s + 1.6); tl.to([tfa, tfb], { x: 0, opacity: 0, duration: .3 }, l3b.s + 1.6);
+  tl.fromTo(ring, { opacity: 0, scaleX: .3 }, { opacity: 1, scaleX: 1, duration: .7, ease: 'power3.out', immediateRender: false }, l3b.s + 2.3); sfx(l3b.s + 2.4, 'ding', .7);
+  fc.forEach((d, i) => { tl.fromTo(d, { opacity: 0, scale: .2, x: 0 }, { opacity: 1, scale: 1, x: i ? 410 : -410, duration: .6, ease: 'back.out(3)', immediateRender: false }, l3b.s + 2.9 + i * .2); sfx(l3b.s + 3.0 + i * .2, 'tick', 1.6); });
+  tl.fromTo(fam, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(3)', immediateRender: false }, l3b.s + 3.2); if (style == 'burst') confetti(960, 540, l3b.s + 3.3, 26);
+  // 5. 한눈에(폰 화면)
+  const PX = 765, PY = 110, g5 = grp(), R5 = [PX, PY, 390, 845]; const ph = el('div', '', { position: 'absolute', left: PX + 'px', top: PY + 'px', width: '390px', height: '845px', borderRadius: '56px', background: '#11171a', padding: '14px', boxSizing: 'border-box', boxShadow: '0 50px 90px rgba(0,0,0,.45)' }); g5.appendChild(ph);
+  const scr = el('div', '', { position: 'relative', width: '100%', height: '100%', borderRadius: '44px', overflow: 'hidden', background: '#fff' }); ph.appendChild(scr); const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }); im.src = 'stills/app_family_a.png'; scr.appendChild(im);
+  swap(g4, R4, g5, R5, l4.s - .6); cap('누가 오늘 읽었는지, 한눈에 보입니다.', l4.s, T.total - 1.0); idx('04', '한눈에', l4.s - .5, T.total - 1.0);
+  const X = u => PX + 14 - 7.75 + u * .968, Y = v => PY + 14 + v * .968, BX = (u0, v0, u1, v1) => [X(u0) - 8, Y(v0) - 8, X(u1) + 8, Y(v1) + 8];
+  const hz = el('div', '', { position: 'absolute', left: '60px', top: '430px', width: '620px', textAlign: 'right', font: '800 130px ' + F, color: '#fff', opacity: 0 }, '한눈에'); cam.appendChild(hz); soft(tl, hz, l4.s + .1, .7, 20); tl.to(hz, { opacity: 0, duration: .4 }, T.total - 1.0);
+  focusA(tl, cam, { box: BX(252, 440, 284, 690), t: l4.s + .3, tOut: l4.e - .3, w: 8, L: 18, hr: .5, g: 60, fade: .6, cap: 'butt', ul: 4, ulw: 6 }); sfx(l4.s + .4, 'ding', .6);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0); S.style.background = BG_ACT3;
+}
+BUILDERS.c18x_a = (tl, T) => c18x(tl, T, 'split'); BUILDERS.c18x_b = (tl, T) => c18x(tl, T, 'sand'); BUILDERS.c18x_c = (tl, T) => c18x(tl, T, 'burst');
+
+
 // 2차 20번 쪽지(1:1, 실제 쪽지함 · 대화 화면, 말풍선이 하나씩 쌓임)
 BUILDERS.c20_note = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif', l1 = L('w20_01');
