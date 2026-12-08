@@ -1060,13 +1060,13 @@ function c12n(tl, T, V) {
   const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '360px', textAlign: 'center', font: '800 120px ' + F, color: '#fff', letterSpacing: '-2px', lineHeight: 1.25 }, '<div style="font:700 46px ' + F + ';color:' + CB.pk + ';letter-spacing:6px;margin-bottom:18px">첫 번째 도전</div><div>성경미션</div>'); cam.appendChild(t1);
   soft(tl, t1.children[0], l1.s - .1, V == 'n' ? .6 : 1.0); soft(tl, t1.children[1], l1.s + (V == 'n' ? .35 : .7), V == 'n' ? .7 : 1.2);
   tl.to(t1, { opacity: 0, y: -30, duration: V == 'n' ? .5 : .8 }, l2.s - .3);
-  if (V == 'g') { const cd = el('div', '', { position: 'absolute', left: '100px', top: '300px', width: '400px', height: '420px', borderRadius: '36px', background: 'rgba(255,210,90,.16)', border: '5px solid #ffd25a', boxSizing: 'border-box', textAlign: 'center', boxShadow: '0 0 80px rgba(255,210,90,.7)', opacity: 1, zIndex: 2 }, '<div style="width:84px;height:84px;line-height:84px;margin:44px auto 0;border-radius:50%;background:#ffd25a;color:#10161c;font:900 52px ' + F + '">1</div><div style="height:80px;line-height:80px;font:900 62px/80px ' + F + ';color:#fff;margin-top:36px;white-space:nowrap">성경미션</div><div style="font:600 30px ' + F + ';color:#cfe3f5;margin-top:22px">말씀 · 퀴즈 · 기도 · 암송</div>'); cam.appendChild(cd); gsap.set(cd, { scale: 1.06, opacity: 1 });
-    tl.to(cd, { x: 560, scale: .9, duration: .8, ease: 'power2.inOut' }, .1); tl.to(cd, { opacity: 0, duration: .5 }, .6); }   // 가: 11b의 1번 카드가 가운데로 와서 제목이 됨
+  if (V == 'g' || V == 'F') { const cd = el('div', '', { position: 'absolute', left: '100px', top: '300px', width: '400px', height: '420px', borderRadius: '36px', background: 'rgba(255,210,90,.16)', border: '5px solid #ffd25a', boxSizing: 'border-box', textAlign: 'center', boxShadow: '0 0 80px rgba(255,210,90,.7)', opacity: 1, zIndex: 2 }, '<div style="width:84px;height:84px;line-height:84px;margin:44px auto 0;border-radius:50%;background:#ffd25a;color:#10161c;font:900 52px ' + F + '">1</div><div style="height:80px;line-height:80px;font:900 62px/80px ' + F + ';color:#fff;margin-top:36px;white-space:nowrap">성경미션</div><div style="font:600 30px ' + F + ';color:#cfe3f5;margin-top:22px">말씀 · 퀴즈 · 기도 · 암송</div>'); cam.appendChild(cd); gsap.set(cd, { scale: 1.06, opacity: 1 });
+    if (V == 'F') { tl.to(cd, { x: 560, scale: .95, duration: 1.0, ease: 'power2.inOut' }, .1); tl.to(cd, { opacity: 0, duration: .5 }, 1.25); } else { tl.to(cd, { x: 560, scale: .9, duration: .8, ease: 'power2.inOut' }, .1); tl.to(cd, { opacity: 0, duration: .5 }, .6); } }   // 가: 11b의 1번 카드가 가운데로 와서 제목이 됨
   // 폰(가운데)
   const PX = 765, PY = 110, ph = el('div', '', { position: 'absolute', left: PX + 'px', top: PY + 'px', width: '390px', height: '845px', borderRadius: '56px', background: '#11171a', padding: '14px', boxSizing: 'border-box', boxShadow: '0 50px 90px rgba(0,0,0,.45)', opacity: 0 }); cam.appendChild(ph);
   const scr = el('div', '', { position: 'relative', width: '100%', height: '100%', borderRadius: '44px', overflow: 'hidden', background: '#fff' }); ph.appendChild(scr);
   const SH = {}; ['app_mission_family', 'app_word_v2', 'app_quiz_v2b0', 'app_prayer', 'app_recite_v2'].forEach((n, i) => { const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', opacity: i ? 0 : 1 }); im.src = 'stills/' + n + '.png'; scr.appendChild(im); SH[n] = im; });
-  tl.fromTo(ph, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: (V == 'm' || V == 'k') ? 1.2 : 1.8, ease: 'power3.out', immediateRender: false }, l2.s + .2); sfx(l2.s + .2, 'whoosh', .6);
+  tl.fromTo(ph, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: (V == 'm' || V == 'k' || V == 'F') ? 1.2 : 1.8, ease: 'power3.out', immediateRender: false }, l2.s + .2); sfx(l2.s + .2, 'whoosh', .6);
   const X = u => PX + 14 - 7.75 + u * .968, Y = v => PY + 14 + v * .968, BX = (u0, v0, u1, v1) => [X(u0) - 8, Y(v0) - 8, X(u1) + 8, Y(v1) + 8];
   const FO = { w: 8, L: 34, g: 60, fade: .4, cap: 'butt', hr: .5, ul: 4, ulw: 6, dur: .8 };
   // 2) 미션 네 가지 도착
@@ -1107,6 +1107,7 @@ BUILDERS.c12n_a = (tl, T) => c12n(tl, T, 'a');
 BUILDERS.c12n_g = (tl, T) => c12n(tl, T, 'g');
 BUILDERS.c12n_n = (tl, T) => c12n(tl, T, 'n');
 BUILDERS.c12n_s = (tl, T) => c12n(tl, T, 'a');
+BUILDERS.c12n_f = (tl, T) => c12n(tl, T, 'F');   // 2막 최종: 11b 카드가 가운데에서 머문 뒤 제목이 됨 + 원래 속도
 BUILDERS.c12n_m3 = (tl, T) => c12n(tl, T, 'k');   // 가+나 + 단계 표시, 음성 원래 속도
 BUILDERS.c12n_m2 = (tl, T) => c12n(tl, T, 'm');   // 가+나 더 줄인 안: 음성 1.12배속 + 폰 등장 빠르게
 BUILDERS.c12n_m = (tl, T) => c12n(tl, T, 'a');   // 가+나 합친 안: 쉼은 줄이되 암송 뒤 도장 앞에서 한 번 쉼(build_audio 의 c12n_m)   // 12 줄이기 시안: 음성 사이 쉼만 줄임(build_audio 의 c12n_s)
@@ -1151,7 +1152,7 @@ BUILDERS.c13n = (tl, T) => {
   });
   sfx(l2.s + .9, 'ding', .7);
   tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l4.s - .5);
-  const fin = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '400px', textAlign: 'center', font: '800 92px ' + F, color: '#fff', lineHeight: 1.3, letterSpacing: '-2px' }, '<div>각자 읽지만,</div><div>' + pkT('함께') + ' 걷는 길입니다.</div>'); cam.appendChild(fin);
+  const fin = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '400px', textAlign: 'center', font: '800 92px ' + F, color: '#fff', lineHeight: 1.3, letterSpacing: '-2px' }, '<div>읽은 만큼 쌓이고,</div><div>멈춘 곳에서 ' + pkT('이어집니다') + '.</div>'); cam.appendChild(fin);
   soft(tl, fin.children[0], l4.s - .1, 1.1); soft(tl, fin.children[1], l4.s + 1.1, 1.2); sfx(l4.s + 1.2, 'bell', .7);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.04, duration: T.total, ease: 'none', immediateRender: false }, 0);
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
@@ -2396,7 +2397,7 @@ function c11f(tl, T, V) {
   // 끝: 네 장이 함께 빛남
   tl.to(cards, { boxShadow: '0 0 70px rgba(255,210,90,.55)', y: -8, duration: .6, stagger: .08 }, t0 + 6.0);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
-  if (V == 'g') { const k = T.total - 1.6; tl.to(cards.slice(1), { opacity: .22, duration: .6 }, k); tl.to(cards[0], { scale: 1.06, boxShadow: '0 0 80px rgba(255,210,90,.7)', duration: .6 }, k); tl.to([bl, ct], { opacity: 0, duration: .5 }, T.total - .5); }   // 가: 1번 카드만 남기고 12로 이어짐(검게 꺼지지 않음)
+  if (V == 'g') { const k = T.total - 1.6; tl.to(cards.slice(1), { opacity: .22, duration: .6 }, k); tl.to(cards[0], { scale: 1.06, boxShadow: '0 0 80px rgba(255,210,90,.7)', duration: .6 }, k); }   // 가: 1번 카드만 남기고 12로 이어짐(검게 꺼지지 않음)
   else tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 }
 BUILDERS.c11_four = (tl, T) => c11f(tl, T);
@@ -2917,20 +2918,36 @@ BUILDERS.c35f = (tl, T) => {
 
 
 // 12번 시안: 15 끝에 네 도전 카드가 다시 켜지는 마무리. c15f_g = 글자 한 줄 포함(음성은 재녹음 필요, 지금은 글자만), c15f_n = 카드만
-function c15fin(tl, T, cap) {
+function c15fin(tl, T, cap, vid) {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); gsap.set([bl, ct], { opacity: 1 });
   const defs = [['성경미션', '말씀 · 퀴즈 · 기도 · 암송', '#ffd25a', 'rgba(255,210,90,.16)', 62], ['성경통독', '내 속도로 읽기', '#6fe0b8', 'rgba(111,224,184,.16)', 62], ['성경필사', '말씀 따라 쓰기', '#6aa8ff', 'rgba(106,168,255,.16)', 62], ['365축복기도', '자녀를 위한 기도', '#ff4fa3', 'rgba(255,79,163,.16)', 54]], cards = [];
   defs.forEach(([t, sub, c, bg, fs], i) => { const x = 300 + i * 440;
     const e = el('div', '', { position: 'absolute', left: (x - 200) + 'px', top: cap ? '250px' : '300px', width: '400px', height: '420px', borderRadius: '36px', background: bg, border: '5px solid ' + c, boxSizing: 'border-box', textAlign: 'center', boxShadow: '0 0 70px rgba(255,210,90,.45)', opacity: 0 }, '<div style="width:84px;height:84px;line-height:84px;margin:44px auto 0;border-radius:50%;background:' + c + ';color:#10161c;font:900 52px ' + F + '">' + (i + 1) + '</div><div style="height:80px;line-height:80px;font:900 ' + fs + 'px/80px ' + F + ';color:#fff;margin-top:36px;white-space:nowrap">' + t + '</div><div style="font:600 30px ' + F + ';color:#cfe3f5;margin-top:22px">' + sub + '</div>'); cam.appendChild(e); cards.push(e);
     tl.fromTo(e, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .5, ease: 'power2.out', immediateRender: false }, .15 + i * .12); sfx(.15 + i * .12, 'ding', .5); });
-  if (cap) { const c = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '740px', textAlign: 'center', font: '800 74px ' + F, color: '#fff', opacity: 0 }, '네 가지 도전, 이제 <span style="color:#ff4fa3">함께</span> 걸어갑니다.'); cam.appendChild(c); soft(tl, c, 1.0, .8, 14); }
+  if (cap) { const c = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '740px', textAlign: 'center', font: '800 74px ' + F, color: '#fff', opacity: 0 }, (vid ? '네 가지 도전, 이제 <span style="color:#ff4fa3">같이</span> 해 보면 어떨까요?' : '네 가지 도전, 이제 <span style="color:#ff4fa3">함께</span> 걸어갑니다.')); cam.appendChild(c); soft(tl, c, vid ? LN(vid).s : 1.0, .8, 14); }
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   tl.to(cam, { opacity: 0, duration: .4 }, T.total - .4);
 }
 BUILDERS.c15f_g = (tl, T) => c15fin(tl, T, true);
 BUILDERS.c15f_n = (tl, T) => c15fin(tl, T, false);
+BUILDERS.c15f = (tl, T) => c15fin(tl, T, true, 'w15_end');   // 2막 최종 마무리(새 녹음 w15_end)
 
 function build(tl, T) {
+  if (new URLSearchParams(location.search).get('fin')) {   // 2막 최종 적용: 왼쪽 진행 표시(번호 원 + 카드) · 오른쪽 키워드만 · 왼쪽 큰 단계 글자 숨김
+    const _b = BUILDERS[window.SCENE], K = { c12n_f: 0, c13n: 1, c14n: 2, c15n: 3 }[window.SCENE];
+    const KW = { c12n_f: ['오늘의 미션<br><b>네 가지</b>', '<b>읽기</b><br>미션의 중심', '<b>본문 퀴즈</b><br>점수', '<b>MIP</b><br>성품기도', '<b>대표 구절</b>'], c13n: ['창세기부터<br><b>요한계시록</b>', '<b>장마다</b><br>체크', '<b>진도율</b>', '멈춘 곳에서<br><b>이어서</b>'], c14n: ['<b>한 글자씩</b>', '틀린 글자는<br><b>빨갛게</b>'], c15n: ['자녀를 위한<br><b>축복 기도</b>', '<b>오늘의 말씀</b><br>기도문<br><b>마음을 담아</b>'] }[window.SCENE];
+    BUILDERS[window.SCENE] = (tl2, T2) => { _b(tl2, T2); const S = $('#stage'), F = 'Pretendard, sans-serif', C = ['#ffd25a', '#6fe0b8', '#6aa8ff', '#ff4fa3'], N = ['미션', '통독', '필사', '365'];
+      const all = [...S.querySelectorAll('div')];
+      all.forEach(d => { if (d.style.textAlign == 'right' && (d.innerHTML || '').includes('font:700 44px')) d.style.display = 'none'; if ((d.innerHTML || '').includes('padding:4px 16px') && d.style.width == '560px') d.style.display = 'none'; });
+      all.filter(d => /600 (50|48)px/.test(d.style.font || '')).forEach((d, i) => { const h = KW[i]; if (!h) return; const n = h.split('<br>').length; d.innerHTML = h.replace(/<b>/g, '<span style="color:' + CB.pk + '">').replace(/<\/b>/g, '</span>'); Object.assign(d.style, { font: '800 ' + (n > 2 ? 80 : 92) + 'px ' + F, lineHeight: 1.25, color: '#fff', top: (530 - n * 58) + 'px', left: '1290px', width: '600px' }); });
+      const Y0 = 290, DY = 160, X = 100, R = 36, g = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', zIndex: 80, opacity: K ? 1 : 0 }); S.appendChild(g);
+      g.appendChild(el('div', '', { position: 'absolute', left: (X - 5) + 'px', top: Y0 + 'px', width: '10px', height: DY * 3 + 'px', borderRadius: '5px', background: 'rgba(255,255,255,.22)' }));
+      if (K) g.appendChild(el('div', '', { position: 'absolute', left: (X - 5) + 'px', top: Y0 + 'px', width: '10px', height: DY * K + 'px', borderRadius: '5px', background: 'linear-gradient(180deg,' + C[0] + ',' + C[K] + ')' }));
+      for (let i = 0; i < 4; i++) { const on = i == K, y = Y0 + i * DY;
+        g.appendChild(el('div', '', Object.assign({ position: 'absolute', left: (X - R) + 'px', top: (y - R) + 'px', width: 2 * R + 'px', height: 2 * R + 'px', borderRadius: '50%', background: i <= K ? C[i] : '#2a3340', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '900 ' + R + 'px ' + F, color: '#10161c' }, on ? { boxShadow: '0 0 40px ' + C[i] } : {}), String(i + 1)));
+        g.appendChild(el('div', '', Object.assign({ position: 'absolute', left: (X + 62) + 'px', top: (y - 50) + 'px', width: '290px', height: '100px', borderRadius: '26px', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '900 72px ' + F }, on ? { background: C[i], color: '#10161c', boxShadow: '0 0 40px ' + C[i] + '88' } : { background: 'transparent', color: 'rgba(255,255,255,.75)', border: '4px solid ' + C[i] + '99' }), N[i])); }
+      if (!K) tl2.fromTo(g, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, 1.9);
+      if (K == 3) tl2.to(g, { opacity: 0, duration: .5 }, T2.total - .5); }; }
   const MP = new URLSearchParams(location.search).get('mp');   // 12 「MIP 성품기도」 설명 시안: a=한 줄 설명 추가, b=문구를 풀어 씀(음성은 그대로)
   if (MP) { const _b = BUILDERS[window.SCENE], pk = '<span style="color:#ff4fa3">MIP</span>';
     BUILDERS[window.SCENE] = (tl2, T2) => { _b(tl2, T2); [...$('#stage').querySelectorAll('div')].forEach(d => { if (/600 50px/.test(d.style.font || '') && (d.innerHTML || '').includes('MIP')) d.innerHTML = MP == 'a' ? pk + '<br>성품기도<div style="font:500 34px Pretendard,sans-serif;color:rgba(255,255,255,.7);margin-top:12px;line-height:1.3">성품을 닮아 가는 기도</div>' : '성품을 닮아 가는<br>' + pk + ' 기도'; }); }; }
@@ -2946,7 +2963,7 @@ function build(tl, T) {
       if (PZ == 'a') gsap.set(G, { scale: 1.25, x: 960 * -.25, y: 560 * -.25 });
       else { const Z = 1.4; fl.sort((p, q) => p.t - q.t).forEach((o, i) => { const cx = (o.box[0] + o.box[2]) / 2, cy = (o.box[1] + o.box[3]) / 2, nx = fl[i + 1]; tl2.to(G, { scale: Z, x: cx * (1 - Z), y: cy * (1 - Z), duration: .8, ease: 'power2.inOut' }, o.t - .2); if (!nx || nx.t - o.tOut > 1.2) tl2.to(G, { scale: 1, x: 0, y: 0, duration: .8, ease: 'power2.inOut' }, o.tOut); }); } }; }
   const AC = new URLSearchParams(location.search).get('ac');   // 2막 도전별 색 시안: a=제목·강조 모두, b=제목·단계 번호만
-  if (AC) { const _b = BUILDERS[window.SCENE], col = { c12n_m3: '#ffd25a', c13n: '#6fe0b8', c14n: '#6aa8ff', c15n: '#ff4fa3' }[window.SCENE];
+  if (AC) { const _b = BUILDERS[window.SCENE], col = { c12n_f: '#ffd25a', c12n_m3: '#ffd25a', c13n: '#6fe0b8', c14n: '#6aa8ff', c15n: '#ff4fa3' }[window.SCENE];
     BUILDERS[window.SCENE] = (tl2, T2) => { if (AC == 'a') { CB.pk = col; window.ACC = col; } _b(tl2, T2);
       if (AC == 'b') $('#stage').querySelectorAll('div').forEach(d => { if (d.style.color == 'rgb(255, 79, 163)' && d.style.letterSpacing) d.style.color = col; }); }; }
   const PG = new URLSearchParams(location.search).get('pg');   // 2막 진행 표시 시안: a=상단 왼쪽(로고 아래), b=왼쪽 중앙 세로, c=상단 오른쪽
