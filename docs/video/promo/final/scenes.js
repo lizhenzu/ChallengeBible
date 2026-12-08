@@ -1135,7 +1135,7 @@ BUILDERS.c13n = BUILDERS.c13n_mt = (tl, T) => {
   const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '360px', textAlign: 'center', font: '800 120px ' + F, color: '#fff', letterSpacing: '-2px', lineHeight: 1.25 }, '<div style="font:700 46px ' + F + ';color:' + CB.pk + ';letter-spacing:6px;margin-bottom:18px">두 번째 도전</div><div>성경통독</div>'); cam.appendChild(t1);
   soft(tl, t1.children[0], l1.s - .1, 1.0); soft(tl, t1.children[1], l1.s + .7, 1.2);
   tl.to(t1, { opacity: 0, y: -30, duration: .8 }, l2.s - .3);
-  const PX = 765, PY = 110, ph = el('div', '', { position: 'absolute', left: PX + 'px', top: PY + 'px', width: '390px', height: '845px', borderRadius: '56px', background: '#11171a', padding: '14px', boxSizing: 'border-box', boxShadow: '0 50px 90px rgba(0,0,0,.45)', opacity: 0 }); cam.appendChild(ph);
+  const LO = window.SCENE == 'c13n_mt' ? new URLSearchParams(location.search).get('lo') : null, PX2 = 1165; const PX = LO ? 945 : 765, PY = 110, ph = el('div', '', { position: 'absolute', left: PX + 'px', top: PY + 'px', width: '390px', height: '845px', borderRadius: '56px', background: '#11171a', padding: '14px', boxSizing: 'border-box', boxShadow: '0 50px 90px rgba(0,0,0,.45)', opacity: 0 }); cam.appendChild(ph);
   const scr = el('div', '', { position: 'relative', width: '100%', height: '100%', borderRadius: '44px', overflow: 'hidden', background: '#f4f6f0' }); ph.appendChild(scr);
   const SH = {}; ['app_read_list', 'app_read_chapter', 'app_read_home'].forEach((n, i) => { const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', opacity: i ? 0 : 1 }); im.src = 'stills/' + n + '.png'; scr.appendChild(im); SH[n] = im; });
   tl.fromTo(ph, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: 1.8, ease: 'power3.out', immediateRender: false }, l2.s + .2); sfx(l2.s + .2, 'whoosh', .6);
@@ -1154,21 +1154,22 @@ BUILDERS.c13n = BUILDERS.c13n_mt = (tl, T) => {
     { const it = indexTag(S, '성경통독', no, name); tl.to(it, { opacity: 1, duration: .5 }, t0 - .3); tl.to(it, { opacity: 0, duration: .3 }, outT); }
     const d = el('div', '', { position: 'absolute', left: '1240px', top: '430px', width: '620px', font: '600 50px ' + F, color: CB.sub, lineHeight: 1.45, opacity: 0 }, txt); cam.appendChild(d);
     soft(tl, d, t0 + (i ? .05 : .7), .6, 16); tl.to(d, { opacity: 0, duration: .3 }, outT);
-    focusA(tl, cam, Object.assign({ box: BX.apply(null, box), t: t0 + bo, tOut: t1e - .3 }, FO));
+    focusA(tl, cam, Object.assign({ box: BX.apply(null, box).map((v, j) => (j % 2 == 0 && LO && i >= 1) ? v + (PX2 - PX) : v), t: t0 + bo, tOut: t1e - .3 }, FO));
   });
+  if (LO) tl.to(ph, { x: PX2 - PX, duration: 1.0, ease: 'power3.inOut' }, ST[1][0] - .3);   // 링이 나올 때 폰이 오른쪽으로 슬라이드
   const MT = window.SCENE == 'c13n_mt' ? new URLSearchParams(location.search).get('mt') : null;
   if (MT >= '2' && MT <= '7') {   // 통독 변신: 진도율 원이 폰에서 떠올라 차오른 뒤 돌아감(3안은 장 체크 점들이 날아와 원을 채움)
-    const RC = [500, 540], RS = 300, W = MT == '5' || MT == '7', R6 = MT == '6' || MT == '7', o = { p: 0 }, tA = MT != '2' ? l2.s + 3.9 : l3.s - .3, tF = MT != '2' ? l2.s + 4.4 : l3.s + .1, tB = l3.s + 2.5;
+    const RC = LO ? [875, 540] : [500, 540], RS = 300, DX = LO ? PX2 - 765 : 0, W = MT == '5' || MT == '7', R6 = MT == '6' || MT == '7', o = { p: 0 }, tA = MT != '2' ? l2.s + 3.9 : l3.s - .3, tF = MT != '2' ? l2.s + 4.4 : l3.s + .1, tB = LO ? l4.s - .6 : l3.s + 2.5;
     const ring = el('div', '', { position: 'absolute', left: (RC[0] - RS / 2) + 'px', top: (RC[1] - RS / 2) + 'px', width: RS + 'px', height: RS + 'px', borderRadius: '50%', opacity: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 80px rgba(111,224,184,.35)' }); cam.appendChild(ring);
     const inn = el('div', '', { width: (RS - 70) + 'px', height: (RS - 70) + 'px', borderRadius: '50%', background: '#07120d', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', font: '900 76px ' + F, color: '#fff' }); ring.appendChild(inn);
     const num = el('div', '', {}, '0%'), lab = el('div', '', { font: '700 32px ' + F, color: '#6fe0b8' }, '진도율'); inn.appendChild(num); inn.appendChild(lab);
     let paint = () => { ring.style.background = 'conic-gradient(#6fe0b8 ' + o.p + '%, rgba(255,255,255,.14) 0)'; num.textContent = Math.round(o.p) + '%'; }; paint();
-    const FX0 = 370, FY0 = -305;   // 폰 안 진도율 원이 있는 자리(근사값)
+    const FX0 = LO ? 395 : 370, FY0 = -305;   // 폰 안 진도율 원이 있는 자리(근사값)
     tl.fromTo(ring, { opacity: 0, scale: .25, x: FX0, y: FY0 }, { opacity: 1, scale: 1, x: 0, y: 0, duration: 1.0, ease: 'back.out(1.4)', immediateRender: false }, tA); sfx(tA, 'whoosh', .7);
-    if (MT == '3') for (let k = 0; k < 6; k++) { const d = el('div', '', { position: 'absolute', left: (820 + (k % 3) * 62) + 'px', top: (420 + Math.floor(k / 3) * 70) + 'px', width: '30px', height: '30px', borderRadius: '50%', background: '#6fe0b8', boxShadow: '0 0 18px #6fe0b8', opacity: 0, zIndex: 61, font: '900 20px ' + F, color: '#07120d', display: 'flex', alignItems: 'center', justifyContent: 'center' }, '✓'); cam.appendChild(d); const t = tA + .5 + k * .2;
-      tl.fromTo(d, { opacity: 1, x: 0, y: 0, scale: 1 }, { x: RC[0] - (820 + (k % 3) * 62) - 15, y: RC[1] - (420 + Math.floor(k / 3) * 70) - 15, scale: .5, duration: .9, ease: 'power2.inOut', immediateRender: false }, t); tl.to(d, { opacity: 0, duration: .15 }, t + .85); sfx(t + .8, 'tick', 1.6); }
+    if (MT == '3') for (let k = 0; k < 6; k++) { const d = el('div', '', { position: 'absolute', left: (820 + DX + (k % 3) * 62) + 'px', top: (420 + Math.floor(k / 3) * 70) + 'px', width: '30px', height: '30px', borderRadius: '50%', background: '#6fe0b8', boxShadow: '0 0 18px #6fe0b8', opacity: 0, zIndex: 61, font: '900 20px ' + F, color: '#07120d', display: 'flex', alignItems: 'center', justifyContent: 'center' }, '✓'); cam.appendChild(d); const t = tA + .5 + k * .2;
+      tl.fromTo(d, { opacity: 1, x: 0, y: 0, scale: 1 }, { x: RC[0] - (820 + DX + (k % 3) * 62) - 15, y: RC[1] - (420 + Math.floor(k / 3) * 70) - 15, scale: .5, duration: .9, ease: 'power2.inOut', immediateRender: false }, t); tl.to(d, { opacity: 0, duration: .15 }, t + .85); sfx(t + .8, 'tick', 1.6); }
     if (MT >= '4') {   // 더 화려한 변신 3종: 4 별빛 소용돌이 · 5 물이 차오름 · 6 마법진 + 폭죽
-      const cols = ['#ffd25a', '#ff4fa3', '#6aa8ff', '#6fe0b8', '#fff'], sp = k => [820 + (k % 4) * 55, 400 + Math.floor(k / 4) * 60], rnd = k => (Math.sin(k * 127.1) * 43758.5453) % 1;
+      const cols = ['#ffd25a', '#ff4fa3', '#6aa8ff', '#6fe0b8', '#fff'], sp = k => [820 + DX + (k % 4) * 55, 400 + Math.floor(k / 4) * 60], rnd = k => (Math.sin(k * 127.1) * 43758.5453) % 1;
       let wat = null;
       if (W) { inn.style.position = 'relative'; inn.style.overflow = 'hidden'; wat = el('div', '', { position: 'absolute', left: '-10%', bottom: 0, width: '120%', height: '0%', background: 'linear-gradient(180deg,rgba(111,224,184,.55),rgba(52,211,153,.8))', borderRadius: '45% 55% 0 0 / 14% 14% 0 0', zIndex: 0 }); inn.insertBefore(wat, inn.firstChild); [num, lab].forEach(e => { e.style.position = 'relative'; e.style.zIndex = 2; }); const _p = paint; paint = () => { _p(); wat.style.height = (o.p * 1.5) + '%'; }; paint(); }
       if (R6) { const rn = el('div', '', { position: 'absolute', left: (RC[0] - RS / 2 - 40) + 'px', top: (RC[1] - RS / 2 - 40) + 'px', width: (RS + 80) + 'px', height: (RS + 80) + 'px', borderRadius: '50%', border: '4px dashed #ffe98a', opacity: 0, zIndex: 59 }); cam.appendChild(rn); tl.fromTo(rn, { opacity: .9, rotation: 0, scale: 1.4 }, { opacity: .9, rotation: 360, scale: 1, duration: 3.6, ease: 'power1.out', immediateRender: false }, tA + .2); tl.to(rn, { opacity: 0, duration: .5 }, tB - .6); }
@@ -3164,6 +3165,11 @@ function build(tl, T) {
         g.appendChild(el('div', '', Object.assign({ position: 'absolute', left: (X - R) + 'px', top: (y - R) + 'px', width: 2 * R + 'px', height: 2 * R + 'px', borderRadius: '50%', background: i <= K ? C[i] : '#2a3340', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '900 ' + R + 'px ' + F, color: '#10161c', paddingTop: '2px' }, on ? { boxShadow: '0 0 26px ' + C[i] } : {}), String(i + 1)));
         g.appendChild(el('div', '', Object.assign({ position: 'absolute', left: (X + 40) + 'px', top: (y - 32) + 'px', width: '189px', height: '65px', borderRadius: '17px', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '900 47px ' + F }, on ? { background: C[i], color: '#10161c', boxShadow: '0 0 26px ' + C[i] + '88' } : { background: 'transparent', color: 'rgba(255,255,255,.75)', border: '3px solid ' + C[i] + '99' }), N[i])); }
       if (!K && !TR) tl2.fromTo(g, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, 1.9);
+      const LOV = new URLSearchParams(location.search).get('lo');   // 1 키워드 없음 · 2 앞 단계만 폰 아래 작게 · 3 앞 단계만 오른쪽 그대로(원 단계는 없음)
+      if (LOV && window.SCENE == 'c13n_mt') { const kd = [...S.querySelectorAll('div')].filter(d => d.style.left == '1290px');
+        kd.forEach((d, i) => { if (LOV == '1' || i >= 1 && i != 0 && i > 1) { d.style.display = 'none'; return; }
+          if (LOV == '2') Object.assign(d.style, { left: '350px', width: '500px', textAlign: 'right', top: '440px', font: '800 54px ' + F, lineHeight: 1.25 });
+          if (LOV == '3') Object.assign(d.style, { left: '1400px', width: '500px', font: '800 76px ' + F }); }); }
       const TKV = new URLSearchParams(location.search).get('tk');   // 1 알약 작게 · 2 지금 단계 이름만 · 3 번호 원만(지금 단계 크게)
       if (TKV && window.SCENE == 'c13n_mt') { const ch = [...g.children];
         for (let i = 0; i < 4; i++) { const cr = ch[2 + 2 * i], pl = ch[3 + 2 * i], y = Y0 + i * DY;
