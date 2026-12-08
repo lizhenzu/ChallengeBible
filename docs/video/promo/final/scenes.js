@@ -1275,7 +1275,8 @@ BUILDERS.c14_copy = (tl, T) => {
 
 
 // 3단계 14번 성경필사(새 대사 A안: 기존 녹음 3줄)
-BUILDERS.c14n = (tl, T) => {
+BUILDERS.c14n = BUILDERS.c14n_mt = (tl, T) => {
+  const PV = window.SCENE == 'c14n_mt' ? new URLSearchParams(location.search).get('pv') : null;
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif';
   const l1 = L('w14_01'), l2 = L('w14_02'), l6 = { s: L('w14_03').e + .8 }, V3 = new URLSearchParams(location.search).get('v') !== '0';
   if (V3) { const bl = brandTag(S, '성경말씀', 'L', 50); tl.to(bl, { opacity: 1, duration: .8 }, l1.s - .2); const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, l1.s + .3); }
@@ -1283,7 +1284,7 @@ BUILDERS.c14n = (tl, T) => {
   const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '360px', textAlign: 'center', font: '800 120px ' + F, color: '#fff', letterSpacing: '-2px', lineHeight: 1.25 }, '<div style="font:700 46px ' + F + ';color:' + CB.pk + ';letter-spacing:6px;margin-bottom:18px">세 번째 도전</div><div>성경필사</div>'); cam.appendChild(t1);
   soft(tl, t1.children[0], l1.s - .1, 1.0); soft(tl, t1.children[1], l1.s + .7, 1.2);
   tl.to(t1, { opacity: 0, y: -30, duration: .8 }, l2.s - .5);
-  const PX = 765, PY = 110, ph = el('div', '', { position: 'absolute', left: PX + 'px', top: PY + 'px', width: '390px', height: '845px', borderRadius: '56px', background: '#11171a', padding: '14px', boxSizing: 'border-box', boxShadow: '0 50px 90px rgba(0,0,0,.45)', opacity: 0 }); cam.appendChild(ph);
+  const PX = PV ? 945 : 765, PY = 110, ph = el('div', '', { position: 'absolute', left: PX + 'px', top: PY + 'px', width: '390px', height: '845px', borderRadius: '56px', background: '#11171a', padding: '14px', boxSizing: 'border-box', boxShadow: '0 50px 90px rgba(0,0,0,.45)', opacity: 0 }); cam.appendChild(ph);
   const scr = el('div', '', { position: 'relative', width: '100%', height: '100%', borderRadius: '44px', overflow: 'hidden', background: '#f7f3ea' }); ph.appendChild(scr);
   const SH = {}; ['cw_s0', 'cw_s1', 'cw_s2', 'cw_s3', 'cw_s4', 'cw_s5', 'cw_s6', 'copy_books'].forEach((n, i) => { const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', opacity: i ? 0 : 1 }); im.src = 'stills/app_' + n + '.png'; scr.appendChild(im); SH[n] = im; });
   tl.fromTo(ph, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: 1.6, ease: 'power3.out', immediateRender: false }, l2.s - .4); sfx(l2.s - .4, 'whoosh', .6);
@@ -1301,8 +1302,27 @@ BUILDERS.c14n = (tl, T) => {
     seq.forEach(([n, o]) => go(n, l.s + o, n === 'copy_books'));
     const d = el('div', '', { position: 'absolute', left: '1240px', top: '430px', width: '620px', font: '600 50px ' + F, color: CB.sub, lineHeight: 1.45 }, txt); cam.appendChild(d);
     soft(tl, d, l.s + .1, .8, 16); tl.to(d, { opacity: 0, duration: .45 }, endT);
-    focusA(tl, cam, Object.assign({ box: BX.apply(null, box), t: l.s + .1, tOut: l.e - .5, w: 8, L: 34, g: 60, fade: .6, cap: 'butt', hr: V3 ? .5 : 1, ul: V3 ? 4 : 22, ulw: V3 ? 6 : 0 }, V3 && fo ? fo : {}));
+    focusA(tl, cam, Object.assign({ box: BX.apply(null, box).map((v, j) => (j % 2 == 0 && PV && PV != '1' && i == 1) ? v + (420 - PX) : v), t: l.s + .1, tOut: (PV == '1' && i == 1) ? l.s + .5 : l.e - .5, w: 8, L: 34, g: 60, fade: .6, cap: 'butt', hr: V3 ? .5 : 1, ul: V3 ? 4 : 22, ulw: V3 ? 6 : 0 }, V3 && fo ? fo : {}));
   });
+  if (PV) {   // 필사 개선: 1 폰이 예시 화면으로 변신 · 2 폰이 왼쪽으로, 오른쪽에 예시 · 3 지시선 + 예시를 쓰는 효과
+    const l3 = L('w14_03'), PXL = 420, c = PV == '1' ? [1140, 540, 1100, 420, 80] : [1370, 540, 900, 420, 62], [cx, cy, pw, phh, fs] = c, tp = l3.s;
+    const panel = el('div', '', { position: 'absolute', left: (cx - pw / 2) + 'px', top: (cy - phh / 2) + 'px', width: pw + 'px', height: phh + 'px', borderRadius: '36px', background: 'rgba(255,255,255,.07)', border: '4px solid rgba(255,255,255,.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 ' + fs + 'px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0, zIndex: 30 }); cam.appendChild(panel);
+    const mk = (t, st) => { const e = el('span', '', Object.assign({ display: 'inline-block', whiteSpace: 'pre' }, st || {}), t); panel.appendChild(e); return e; };
+    const pre = '하나님이 세상 '.split('').map(ch => mk(ch)), slot = mk('', { position: 'relative', width: (fs * .95) + 'px', height: (fs * 1.2) + 'px' }), post = ' 사랑하사'.split('').map(ch => mk(ch));
+    const bad = el('span', '', { position: 'absolute', left: 0, top: 0, width: '100%', textAlign: 'center', color: '#ff3b3b', opacity: 0 }, '늘'), good = el('span', '', { position: 'absolute', left: 0, top: 0, width: '100%', textAlign: 'center', opacity: 0 }, '을'); slot.appendChild(bad); slot.appendChild(good);
+    const cap = el('div', '', { position: 'absolute', left: (cx - 450) + 'px', width: '900px', top: (cy + phh / 2 + 36) + 'px', textAlign: 'center', font: '800 54px ' + F, color: '#fff', opacity: 0, zIndex: 30 }, '틀린 글자는 <span style="color:#ff3b3b">빨갛게</span> 알려 줘요'); cam.appendChild(cap);
+    const tBad = tp + 1.8, tFix = tp + 3.6, typed = PV == '3';
+    if (PV == '1') { tl.to(ph, { opacity: 0, scale: .9, duration: 1.0, ease: 'power2.in' }, tp + .2); tl.fromTo(panel, { opacity: 0, scale: .35, y: 75 }, { opacity: 1, scale: 1, y: 0, duration: 1.1, ease: 'power3.out', immediateRender: false }, tp + .3); sfx(tp + .3, 'whoosh', .6); }
+    else { tl.to(ph, { x: PXL - PX, duration: 1.0, ease: 'power3.inOut' }, tp - .4); tl.fromTo(panel, { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .7, ease: 'back.out(1.4)', immediateRender: false }, tp + .6); sfx(tp + .6, 'whoosh', .6);
+      const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); sv.setAttribute('width', 1920); sv.setAttribute('height', 1080); Object.assign(sv.style, { position: 'absolute', left: 0, top: 0, zIndex: 29, pointerEvents: 'none' }); cam.appendChild(sv);
+      const lines = PV == '3' ? [[800, 561, 920, 330], [800, 668, 920, 750], [800, 615, 920, 540]] : [[800, 615, 920, 540]];
+      lines.forEach(([x0, y0, x1, y1], k) => { const ln = document.createElementNS(NS, 'line'), len = Math.hypot(x1 - x0, y1 - y0); ln.setAttribute('x1', x0); ln.setAttribute('y1', y0); ln.setAttribute('x2', x1); ln.setAttribute('y2', y1); ln.setAttribute('stroke', '#6aa8ff'); ln.setAttribute('stroke-width', 4); ln.setAttribute('stroke-linecap', 'round'); ln.style.strokeDasharray = len; ln.style.strokeDashoffset = len; sv.appendChild(ln);
+        tl.fromTo(ln, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: .6, ease: 'power2.out', immediateRender: false }, tp + .5 + k * .12); tl.to(ln, { opacity: 0, duration: .5 }, tp + 4.5); }); }
+    if (typed) { pre.forEach((e, k) => { gsap.set(e, { opacity: 0 }); tl.to(e, { opacity: 1, duration: .08 }, tp + 1.0 + k * .09); sfx(tp + 1.0 + k * .09, 'tick', 2.2); }); post.forEach((e, k) => { gsap.set(e, { opacity: 0 }); tl.to(e, { opacity: 1, duration: .08 }, tFix + .5 + k * .1); sfx(tFix + .5 + k * .1, 'tick', 2.2); }); }
+    tl.fromTo(bad, { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: .3, ease: 'power3.out', immediateRender: false }, tBad); sfx(tBad + .1, 'stamp', .6); tl.to(bad, { x: 6, duration: .06, yoyo: true, repeat: 5 }, tBad + .3); tl.to(panel, { borderColor: '#ff3b3b', duration: .3 }, tBad);
+    soft(tl, cap, tBad + .1, .6, 12);
+    tl.to(bad, { opacity: 0, duration: .25 }, tFix); tl.fromTo(good, { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(2)', immediateRender: false }, tFix + .05); tl.to(panel, { borderColor: 'rgba(255,255,255,.2)', duration: .4 }, tFix); sfx(tFix + .1, 'ding', .8);
+    tl.to([panel, cap], { opacity: 0, duration: .6 }, l6.s - .5); }
   tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l6.s - .5);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.04, duration: T.total, ease: 'none', immediateRender: false }, 0);
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
@@ -3152,8 +3172,8 @@ BUILDERS.opA = (tl, T) => opening(tl, T, 'A'); BUILDERS.opB = (tl, T) => opening
 
 function build(tl, T) {
   if (new URLSearchParams(location.search).get('fin')) {   // 2막 최종 적용: 왼쪽 진행 표시(번호 원 + 카드) · 오른쪽 키워드만 · 왼쪽 큰 단계 글자 숨김
-    const _b = BUILDERS[window.SCENE], K = { c12n_f: 0, c12n_t: 0, c12n_mg: 0, c13n: 1, c13n_mt: 1, c14n: 2, c15n: 3 }[window.SCENE], TR = new URLSearchParams(location.search).get('tr');
-    const KW = { c13n_mt: ['창세기부터<br><b>요한계시록</b>', '<b>장마다</b><br>체크', '<b>진도율</b>', '멈춘 곳에서<br><b>이어서</b>'], c12n_mg: ['오늘의 미션<br><b>네 가지</b>', '<b>읽기</b><br>미션의 중심', '<b>본문 퀴즈</b><br>점수', '<b>MIP</b><br>성품기도', '<b>대표 구절</b>'], c12n_t: ['오늘의 미션<br><b>네 가지</b>', '<b>읽기</b><br>미션의 중심', '<b>본문 퀴즈</b><br>점수', '<b>MIP</b><br>성품기도', '<b>대표 구절</b>'], c12n_f: ['오늘의 미션<br><b>네 가지</b>', '<b>읽기</b><br>미션의 중심', '<b>본문 퀴즈</b><br>점수', '<b>MIP</b><br>성품기도', '<b>대표 구절</b>'], c13n: ['창세기부터<br><b>요한계시록</b>', '<b>장마다</b><br>체크', '<b>진도율</b>', '멈춘 곳에서<br><b>이어서</b>'], c14n: ['<b>한 글자씩</b>', '틀린 글자는<br><b>빨갛게</b>'], c15n: ['자녀를 위한<br><b>축복 기도</b>', '<b>오늘의 말씀</b><br>기도문<br><b>마음을 담아</b>'] }[window.SCENE];
+    const _b = BUILDERS[window.SCENE], K = { c12n_f: 0, c12n_t: 0, c12n_mg: 0, c13n: 1, c13n_mt: 1, c14n_mt: 2, c14n: 2, c15n: 3 }[window.SCENE], TR = new URLSearchParams(location.search).get('tr');
+    const KW = { c14n_mt: ['<b>한 글자씩</b>', '틀린 글자는<br><b>빨갛게</b>'], c13n_mt: ['창세기부터<br><b>요한계시록</b>', '<b>장마다</b><br>체크', '<b>진도율</b>', '멈춘 곳에서<br><b>이어서</b>'], c12n_mg: ['오늘의 미션<br><b>네 가지</b>', '<b>읽기</b><br>미션의 중심', '<b>본문 퀴즈</b><br>점수', '<b>MIP</b><br>성품기도', '<b>대표 구절</b>'], c12n_t: ['오늘의 미션<br><b>네 가지</b>', '<b>읽기</b><br>미션의 중심', '<b>본문 퀴즈</b><br>점수', '<b>MIP</b><br>성품기도', '<b>대표 구절</b>'], c12n_f: ['오늘의 미션<br><b>네 가지</b>', '<b>읽기</b><br>미션의 중심', '<b>본문 퀴즈</b><br>점수', '<b>MIP</b><br>성품기도', '<b>대표 구절</b>'], c13n: ['창세기부터<br><b>요한계시록</b>', '<b>장마다</b><br>체크', '<b>진도율</b>', '멈춘 곳에서<br><b>이어서</b>'], c14n: ['<b>한 글자씩</b>', '틀린 글자는<br><b>빨갛게</b>'], c15n: ['자녀를 위한<br><b>축복 기도</b>', '<b>오늘의 말씀</b><br>기도문<br><b>마음을 담아</b>'] }[window.SCENE];
     BUILDERS[window.SCENE] = (tl2, T2) => { _b(tl2, T2); const S = $('#stage'), F = 'Pretendard, sans-serif', C = ['#ffd25a', '#6fe0b8', '#6aa8ff', '#ff4fa3'], N = ['미션', '통독', '필사', '365'];
       const all = [...S.querySelectorAll('div')];
       all.forEach(d => { if (d.style.textAlign == 'right' && (d.innerHTML || '').includes('font:700 44px')) d.style.display = 'none'; if ((d.innerHTML || '').includes('padding:4px 16px') && d.style.width == '560px') d.style.display = 'none'; });
@@ -3170,8 +3190,9 @@ function build(tl, T) {
         kd.forEach((d, i) => { if (LOV == '1' || i >= 1 && i != 0 && i > 1) { d.style.display = 'none'; return; }
           if (LOV == '2') Object.assign(d.style, { left: '350px', width: '500px', textAlign: 'right', top: '440px', font: '800 54px ' + F, lineHeight: 1.25 });
           if (LOV == '3') Object.assign(d.style, { left: '1400px', width: '500px', font: '800 76px ' + F }); }); }
+      if (window.SCENE == 'c14n_mt') { const kd = [...S.querySelectorAll('div')].filter(d => d.style.left == '1290px'); kd.forEach((d, i) => { if (i >= 1) d.style.display = 'none'; else Object.assign(d.style, { left: '1520px', width: '380px', font: '800 62px ' + F }); }); }
       const TKV = new URLSearchParams(location.search).get('tk');   // 1 알약 작게 · 2 지금 단계 이름만 · 3 번호 원만(지금 단계 크게)
-      if (TKV && window.SCENE == 'c13n_mt') { const ch = [...g.children];
+      if (TKV && (window.SCENE == 'c13n_mt' || window.SCENE == 'c14n_mt')) { const ch = [...g.children];
         for (let i = 0; i < 4; i++) { const cr = ch[2 + 2 * i], pl = ch[3 + 2 * i], y = Y0 + i * DY;
           if (TKV == '1') Object.assign(pl.style, { width: '142px', height: '50px', left: (X + 34) + 'px', top: (y - 25) + 'px', font: '900 36px ' + F, borderRadius: '13px' });
           if (TKV == '2' && i != K) pl.style.opacity = 0;
@@ -3184,6 +3205,11 @@ function build(tl, T) {
         tl2.fromTo(tr, { opacity: 1, scaleY: 0 }, { scaleY: 1, duration: dur, ease: MTV == '1' ? 'sine.inOut' : 'power2.inOut', immediateRender: false }, tE);
         if (MTV != '1') tl2.fromTo(cm, { opacity: 1, y: 0 }, { y: DY, duration: dur, ease: 'power2.inOut', immediateRender: false }, tE);
         sw(tE + .1, 1, false); sw(tE + dur, 2, true); if (MTV != '1') tl2.to([tr, cm], { opacity: 0, duration: .3 }, tE + dur + .1); sfx(tE + dur, 'ding', .8); }
+      if (window.SCENE == 'c14n_mt') { const ch = [...g.children], cr = i => ch[2 + 2 * i], pl = i => ch[3 + 2 * i], tE = LN('w14_03').e + .3;
+        const sw = (t, i, on) => { tl2.to(pl(i), { backgroundColor: on ? C[i] : 'rgba(0,0,0,0)', color: on ? '#10161c' : 'rgba(255,255,255,.75)', borderColor: on ? C[i] : C[i] + '99', boxShadow: on ? '0 0 26px ' + C[i] + '88' : '0 0 0px #0000', duration: .4 }, t); tl2.to(cr(i), { backgroundColor: on || i < 3 ? C[i] : '#2a3340', boxShadow: on ? '0 0 26px ' + C[i] : '0 0 0px #0000', duration: .4 }, t); };
+        const tr = el('div', '', { position: 'absolute', left: (X - 5) + 'px', top: (Y0 + 2 * DY) + 'px', width: '10px', height: DY + 'px', borderRadius: '5px', background: 'linear-gradient(180deg,' + C[2] + ',' + C[3] + ')', transformOrigin: '50% 0', opacity: 0 }), cm = el('div', '', { position: 'absolute', left: (X - 13) + 'px', top: (Y0 + 2 * DY - 13) + 'px', width: '26px', height: '26px', borderRadius: '50%', background: '#fff', boxShadow: '0 0 40px 14px ' + C[3], opacity: 0, zIndex: 5 }); g.appendChild(tr); g.appendChild(cm);
+        sfx(tE, 'whoosh', .6); tl2.fromTo(tr, { opacity: 1, scaleY: 0 }, { scaleY: 1, duration: 1.0, ease: 'power2.inOut', immediateRender: false }, tE); tl2.fromTo(cm, { opacity: 1, y: 0 }, { y: DY, duration: 1.0, ease: 'power2.inOut', immediateRender: false }, tE);
+        sw(tE + .1, 2, false); sw(tE + 1.0, 3, true); tl2.to([tr, cm], { opacity: 0, duration: .3 }, tE + 1.1); sfx(tE + 1.0, 'ding', .8); }
       const MGV = new URLSearchParams(location.search).get('mg');
       if (MGV && window.SCENE == 'c12n_mg') { const ch = [...g.children], cr = i => ch[1 + 2 * i], pl = i => ch[2 + 2 * i], tE = LN('w12n_06').s + (MGV == '2' ? 3.0 : 5.0);
         const sw = (t, i, on) => { tl2.to(pl(i), { backgroundColor: on ? C[i] : 'rgba(0,0,0,0)', color: on ? '#10161c' : 'rgba(255,255,255,.75)', borderColor: on ? C[i] : C[i] + '99', boxShadow: on ? '0 0 26px ' + C[i] + '88' : '0 0 0px #0000', duration: .4 }, t); tl2.to(cr(i), { backgroundColor: on || i == 0 ? C[i] : '#2a3340', boxShadow: on ? '0 0 26px ' + C[i] : '0 0 0px #0000', duration: .4 }, t); };
