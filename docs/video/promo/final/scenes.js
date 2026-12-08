@@ -2464,6 +2464,43 @@ function c18k(tl, T, k) {
 [1, 2, 3, 4, 5, 6].forEach(k => { BUILDERS['c18k_' + k] = (tl, T) => c18k(tl, T, k); });
 
 
+// 19번(쪽지) ① 장면 샘플 3가지(2026-12-09): a 접힌 줄이 펼쳐져 봉투 · b 빛 조각이 모여 봉투 · c 하트가 커지며 봉투
+function c19s(tl, T, v) {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', PKc = CB.pk, MT = '#34d399';
+  const l = LN('w19_01'), at = f => l.s + f * (l.e - l.s);
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
+  const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.0 }, 0); sfx(0, 'swell', .7);
+  const g = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); cam.appendChild(g);
+  const glow = el('div', '', { position: 'absolute', left: '480px', top: '240px', width: '960px', height: '600px', borderRadius: '50%', background: PKc, filter: 'blur(120px)', opacity: 0 }); g.appendChild(glow); tl.fromTo(glow, { opacity: 0 }, { opacity: .16, duration: 1.2 }, l.s - .3);
+  // 봉투(쪽지): 크림색 종이 + 덮개 + 하트
+  const W = 480, H = 320, ENV = el('div', '', { position: 'absolute', left: (960 - W / 2) + 'px', top: (500 - H / 2) + 'px', width: W + 'px', height: H + 'px', borderRadius: '36px', background: 'linear-gradient(160deg,#fffdf7,#f4ead6)', boxShadow: '0 24px 50px rgba(0,0,0,.55),0 0 60px ' + PKc + '77', opacity: 0, transformOrigin: '50% 50%', overflow: 'hidden' });
+  ENV.innerHTML = '<div style="position:absolute;inset:0;clip-path:polygon(0 0,50% 58%,100% 0,100% 11%,50% 70%,0 11%);background:' + PKc + '55"></div><div style="position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font:900 120px ' + F + ';color:' + PKc + ';line-height:1">♥</div>'; g.appendChild(ENV);
+  const lab = el('div', '', { position: 'absolute', left: '560px', top: '730px', width: '800px', textAlign: 'center', font: '800 110px ' + F, color: PKc, letterSpacing: '-2px', textShadow: '0 0 34px ' + PKc + '77', opacity: 0 }, '쪽지'); g.appendChild(lab);
+  const rise = (d, t, y = 22) => tl.fromTo(d, { opacity: 0, y }, { opacity: 1, y: 0, duration: .7, ease: 'expo.out', immediateRender: false }, t);
+  let z = 5; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647;
+  if (v == 'a') {   // 접힌 줄이 그 자리에서 위아래로 펼쳐져 봉투가 됨(18번과 같은 방식)
+    const bar = el('div', '', { position: 'absolute', left: (960 - W / 2) + 'px', top: '494px', width: W + 'px', height: '12px', borderRadius: '6px', background: 'linear-gradient(90deg,' + PKc + ',#fff,' + MT + ')', boxShadow: '0 0 40px #fff9', opacity: 0, transformOrigin: '50% 50%' }); g.appendChild(bar);
+    tl.fromTo(bar, { opacity: 0, scaleX: .3 }, { opacity: 1, scaleX: 1, duration: .5, ease: 'expo.out', immediateRender: false }, l.s - .5); sfx(l.s - .5, 'whoosh', .5);
+    tl.set(ENV, { opacity: 1, scaleY: .02 }, l.s); tl.to(ENV, { scaleY: 1, duration: .85, ease: 'expo.out' }, l.s); tl.to(bar, { opacity: 0, duration: .45 }, l.s + .05);
+    tl.to(ENV, { y: -14, duration: .9, ease: 'sine.inOut', yoyo: true, repeat: 1 }, at(.6)); rise(lab, at(.55)); sfx(at(.55), 'ding', .6);
+  } else if (v == 'b') {   // 분홍 · 흰 빛 조각이 사방에서 날아와 봉투 모양으로 모임
+    const pts = []; for (let k = 0; k < 90; k++) pts.push([960 - W / 2 + rnd() * W, 500 - H / 2 + rnd() * H]);
+    pts.forEach((p, k) => { const sx = p[0] + (rnd() - .5) * 1400, sy = p[1] + (rnd() - .5) * 800, d = el('div', '', { position: 'absolute', left: p[0] + 'px', top: p[1] + 'px', width: '12px', height: '12px', borderRadius: '50%', background: k % 3 ? PKc : '#fff', boxShadow: '0 0 16px ' + PKc, opacity: 0 }); g.appendChild(d);
+      const st = l.s - .35 + rnd() * .5; tl.set(d, { opacity: 1, x: sx - p[0], y: sy - p[1] }, st); tl.to(d, { x: 0, y: 0, duration: .8, ease: 'power3.out' }, st); tl.to(d, { opacity: 0, duration: .3 }, st + .85); });
+    tl.fromTo(ENV, { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: .6, ease: 'power2.out', immediateRender: false }, l.s + .75); sfx(l.s - .2, 'whoosh', .5); sfx(l.s + .8, 'ding', .6);
+    tl.to(ENV, { y: -14, duration: .9, ease: 'sine.inOut', yoyo: true, repeat: 1 }, at(.6)); rise(lab, at(.62));
+  } else {   // 작은 하트가 맥박처럼 뛰다가 커지며 봉투로 변신
+    const h = el('div', '', { position: 'absolute', left: '710px', top: '400px', width: '500px', textAlign: 'center', font: '900 230px ' + F, color: PKc, lineHeight: 1, textShadow: '0 0 60px ' + PKc, opacity: 0, transformOrigin: '50% 55%' }, '♥'); g.appendChild(h);
+    tl.fromTo(h, { opacity: 0, scale: .2 }, { opacity: 1, scale: .7, duration: .5, ease: 'back.out(2)', immediateRender: false }, l.s - .5); tl.to(h, { scale: .95, duration: .25, yoyo: true, repeat: 3, ease: 'sine.inOut' }, l.s - .05); sfx(l.s - .1, 'tick', 1.6);
+    tl.to(h, { scale: 2.2, opacity: 0, duration: .5, ease: 'power3.in' }, at(.3)); tl.fromTo(ENV, { opacity: 0, scale: .2, rotation: -12 }, { opacity: 1, scale: 1, rotation: 0, duration: .8, ease: 'back.out(1.8)', immediateRender: false }, at(.3) + .25); sfx(at(.3) + .3, 'pop', .7);
+    rise(lab, at(.62)); tl.to(ENV, { y: -14, duration: .9, ease: 'sine.inOut', yoyo: true, repeat: 1 }, at(.7));
+  }
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.02, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(g, { opacity: 0, duration: .9 }, T.total - .9);
+}
+BUILDERS.c19s_a = (tl, T) => c19s(tl, T, 'a'); BUILDERS.c19s_b = (tl, T) => c19s(tl, T, 'b'); BUILDERS.c19s_c = (tl, T) => c19s(tl, T, 'c');
+
+
 // 2차 20번 쪽지(1:1, 실제 쪽지함 · 대화 화면, 말풍선이 하나씩 쌓임)
 BUILDERS.c20_note = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif', l1 = L('w20_01');
