@@ -1,0 +1,43 @@
+<meta charset=utf-8><style>
+@font-face{font-family:P;src:url(assets/PretendardVariable.woff2);font-weight:100 900}
+body{margin:0;background:#0b1428;color:#fff;font-family:P,sans-serif;width:1700px;padding:24px;box-sizing:border-box}
+h1{font-size:34px;margin:0 0 4px}h2{font-size:27px;margin:16px 0 4px;color:#fbbf24}.s{color:#9fb3d9;font-size:20px}.d{color:#9fb3d9;font-size:20px;margin-bottom:6px}
+.fs{display:flex;gap:10px}.f{flex:1}.l{font-size:17px;color:#9fb3d9;margin-bottom:4px;min-height:44px}
+.i{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:radial-gradient(ellipse at 50% 38%,#12284d 0%,#071226 60%,#030812 100%)}
+.w{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}.hl{outline:4px solid #34d399}
+.cap{position:absolute;left:0;width:1920px;text-align:center;font:700 56px P;color:#fff}
+</style>
+<h1>18번 새 구성 — 변신으로 재미있게 (정지 그림 시안)</h1>
+<div class=s>초록 테두리 = 이번에 새로 만드는 변신 장면 · 글자는 화면에 보이는 자막입니다(새 녹음 전까지 글자만).</div>
+<script>
+const A=(n,x,y,r=80,extra='')=>`<div style="position:absolute;left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;background:#fdfcf7 url(assets/${n}.png) center/cover;border:6px solid #fff;${extra}"></div>`;
+const T=(t,y,sz=120,c='#fff',extra='')=>`<div style="position:absolute;left:0;top:${y}px;width:1920px;text-align:center;font:800 ${sz}px P;color:${c};letter-spacing:-2px;${extra}">${t}</div>`;
+const CARD=(x,y,w,h,t,c,sub='')=>`<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:40px;border:6px solid ${c};background:rgba(255,255,255,.07);text-align:center;font:800 76px P;color:#fff;padding-top:${h/2-70}px;box-sizing:border-box">${t}<div style="font:600 36px P;color:${c};margin-top:8px">${sub}</div></div>`;
+const TAG=(x,y,t,c)=>`<div style="position:absolute;left:${x-90}px;top:${y}px;width:180px;text-align:center;padding:8px 0;border-radius:30px;background:${c};color:#06261c;font:800 30px P">${t}</div>`;
+const PK='#ff4fa3',MT='#34d399',YL='#ffd25a';
+const rows=[
+['① 개요 — 「팀」 글자가 둘로 쪼개져 두 카드가 됨','「팀은 두 가지로 만들 수 있어요. 가족팀, 친구팀.」',[
+ ['「팀」 큰 글자가 가운데에 나타남',T('<span style="color:'+PK+'">팀</span>',400,300)],
+ ['글자가 가운데부터 쩍 갈라짐(번쩍)',T('<span style="color:'+PK+'">티</span>',400,300,'#fff','transform:translateX(-160px) rotate(-8deg)')+T('<span style="color:'+PK+'">ㅁ</span>',400,300,'#fff','transform:translateX(160px) rotate(8deg)')+'<div style="position:absolute;left:940px;top:300px;width:40px;height:460px;background:linear-gradient(#fff0,#fff,#fff0);filter:blur(10px)"></div>'],
+ ['두 조각이 카드로 변신해 날아 내려앉음',CARD(260,330,600,420,'가족팀',MT)+CARD(1060,330,600,420,'친구팀',PK)],
+ ['「뽕」 하며 카드 위에 아이콘이 톡 튐',CARD(260,330,600,420,'가족팀',MT)+CARD(1060,330,600,420,'친구팀',PK)+A('엄마',560,300,70)+A('유년부',760,300,70)+A('나',1360,300,70)+A('청소년',1560,300,70)]]],
+['② 친구팀 — 같은 부서 친구와 짝 (나 포함 2명)','「친구팀은 같은 부서 친구와 짝이 되어 만들어요.」',[
+ ['가족팀 카드는 접혀 사라지고 친구팀 카드가 가운데로',CARD(560,330,800,420,'친구팀',PK)],
+ ['카드가 둘로 나뉘어 「나」와 친구 두 원이 됨',A('나',640,540,130)+A('청소년',1280,540,130)+TAG(640,700,'유년부',YL)+TAG(1280,700,'유년부',YL)],
+ ['두 원이 가까워지며 「짝!」 하고 하나로 합쳐짐',A('나',860,540,130)+A('청소년',1060,540,130)+T('짝!',150,140,PK)+TAG(960,720,'같은 부서만',MT)],
+ ['「같은 부서」 도장이 쾅 찍힘',A('나',860,540,130)+A('청소년',1060,540,130)+'<div style="position:absolute;left:1220px;top:380px;width:260px;height:260px;border:10px solid '+MT+';border-radius:50%;color:'+MT+';font:800 64px P;text-align:center;padding-top:80px;box-sizing:border-box;transform:rotate(-14deg)">같은<br>부서</div>']]],
+['③ 가족팀 — 부서가 달라도 괜찮아요 (예: 영아부 교사 + 유년부 아이)','「가족팀은 부서가 달라도 괜찮아요. 예를 들어 영아부 교사와 유년부 아이도 한 가족이에요.」',[
+ ['친구팀 도장이 뒤집히며 가족팀 카드로 변신',CARD(560,330,800,420,'가족팀',MT)],
+ ['카드가 갈라져 서로 다른 부서 두 사람이 양쪽에서 날아옴',A('엄마',400,540,130)+A('유년부',1520,540,130)+TAG(400,700,'영아부 교사',PK)+TAG(1520,700,'유년부 아이',YL)],
+ ['두 사람 사이로 가족 테두리가 쭉 늘어나 하나로 묶임',A('엄마',760,540,130)+A('유년부',1160,540,130)+'<div style="position:absolute;left:560px;top:340px;width:800px;height:420px;border-radius:210px;border:8px solid '+MT+';box-shadow:0 0 50px '+MT+'88"></div>'+TAG(760,720,'영아부 교사',PK)+TAG(1160,720,'유년부 아이',YL)],
+ ['「한 가족!」 아빠 · 할머니도 톡톡 들어옴(반짝)',A('엄마',640,540,110)+A('유년부',860,540,110)+A('아빠',1080,540,110)+A('할머니',1300,540,110)+'<div style="position:absolute;left:480px;top:360px;width:960px;height:360px;border-radius:180px;border:8px solid '+MT+';box-shadow:0 0 50px '+MT+'88"></div>'+T('한 가족!',130,120,MT)]]],
+['④ 한눈에 — 가족팀 테두리가 접혀 폰 화면으로 변신','「누가 오늘 읽었는지 한눈에 보여요.」(기존 음성)',[
+ ['가족팀 카드가 세로로 길어지며 폰 모양으로',CARD(740,170,440,740,'',MT)],
+ ['폰 화면이 켜지고 팀 기록이 나타남','<div style="position:absolute;left:765px;top:110px;width:390px;height:845px;border-radius:56px;background:#11171a;border:14px solid #11171a"><div style="width:100%;height:100%;border-radius:44px;background:#fff url(stills/app_family_a.png) top/cover"></div></div>'],
+ ['읽은 사람 칸이 하나씩 초록 체크(반짝)','<div style="position:absolute;left:765px;top:110px;width:390px;height:845px;border-radius:56px;background:#11171a;border:14px solid #11171a"><div style="width:100%;height:100%;border-radius:44px;background:#fff url(stills/app_family_a.png) top/cover"></div></div>'+T('✓',330,200,MT,'left:560px;width:300px;text-shadow:0 0 30px '+MT)],
+ ['「한눈에」 글자가 왼쪽에서 튀어나옴','<div style="position:absolute;left:765px;top:110px;width:390px;height:845px;border-radius:56px;background:#11171a;border:14px solid #11171a"><div style="width:100%;height:100%;border-radius:44px;background:#fff url(stills/app_family_a.png) top/cover"></div></div><div style="position:absolute;left:60px;top:430px;width:620px;text-align:right;font:800 130px P">한눈에</div>']]]
+];
+let h='';rows.forEach(([t,d,fr],ri)=>{h+=`<h2>${t}</h2><div class=d>${d}</div><div class=fs>`;fr.forEach(([l,body],i)=>{h+=`<div class=f><div class=l>${l}</div><div class="i hl"><div class=w>${body}</div></div></div>`});h+='</div>'});
+document.write(h);
+addEventListener('load',()=>document.querySelectorAll('.i').forEach(i=>{i.firstChild.style.transform='scale('+(i.clientWidth/1920)+')'}));
+</script>
