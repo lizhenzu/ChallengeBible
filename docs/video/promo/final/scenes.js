@@ -2418,17 +2418,19 @@ function c18k(tl, T, k) {
   const orb = (d, t, sc = 1) => tl.fromTo(d, { opacity: 0, scale: .1 }, { opacity: 1, scale: sc, duration: .6, ease: 'back.out(2)', immediateRender: false }, t);
   const rise = (d, t, y = 22) => tl.fromTo(d, { opacity: 0, y }, { opacity: 1, y: 0, duration: .7, ease: 'expo.out', immediateRender: false }, t);
   // 빛 줄이 먼저 나타났다 사라진 뒤(겹치지 않게), 위아래로 펼쳐지며 카드가 됨
-  const lineIn = (cx, cy, w, t) => { const b = BAR(cx - w / 2, cy, w); tl.fromTo(b, { opacity: 0, scaleX: .3 }, { opacity: 1, scaleX: 1, duration: .4, ease: 'expo.out', immediateRender: false }, t); tl.to(b, { opacity: 0, duration: .25 }, t + .4); sfx(t, 'whoosh', .5); };
-  const unfold = (c, cx, cy, w, t) => { c.style.transformOrigin = '50% 50%'; lineIn(cx, cy, w * .8, t); tl.fromTo(c, { opacity: 0, scaleY: .02 }, { opacity: 1, scaleY: 1, duration: .8, ease: 'expo.out', immediateRender: false }, t + .62); };
+  // 접힌 줄 = 카드(글자) 자신: 줄이 카드와 같은 폭 · 같은 자리에 나타나 그 자리에서 위아래로 펼쳐짐
+  const unfold = (c, cx, cy, w, t, fromX = 0) => { c.style.transformOrigin = '50% 50%'; const b = BAR(cx - w / 2, cy, w); tl.fromTo(b, { opacity: 0, scaleX: .3, x: fromX }, { opacity: 1, scaleX: 1, x: 0, duration: .5, ease: 'expo.out', immediateRender: false }, t); sfx(t, 'whoosh', .5);
+    tl.set(c, { opacity: 1, scaleY: .02, x: 0 }, t + .5); tl.to(c, { scaleY: 1, duration: .8, ease: 'expo.out' }, t + .5); tl.to(b, { opacity: 0, duration: .45 }, t + .55); };
+  const foldText = (tx, t) => { const r = document.createRange(); r.selectNodeContents(tx); const w = Math.max(300, r.getBoundingClientRect().width), bx = tx.getBoundingClientRect(); const cy = bx.top + bx.height * .55; unfold(tx, bx.left + bx.width / 2, cy, w, t); };
   if (k == 1) {
     gbg(PKc); const tx = TXT('<span style="color:' + PKc + '">하나의</span> 팀', 960, 300, 210, '#fff'); const xs = [720, 880, 1040, 1200], nm = ['엄마', '나', '청소년', '할머니'], dc = [BL, YL, PKc, PU];
-    lineIn(960, 430, 1000, l.s - .6); tl.fromTo(tx, { opacity: 0, scaleY: .03 }, { opacity: 1, scaleY: 1, duration: .8, ease: 'expo.out', immediateRender: false }, l.s - .05);
+    foldText(tx, l.s - .6);
     nm.forEach((n, i) => orb(ORB(n, xs[i], 760, 72, dc[i]), at(.6) + i * .1)); sfx(at(.6), 'tick', 1.6);
   } else if (k == 2) {
     gbg(MT); const cL = GLASS(230, 250, 640, 580), cR = GLASS(1050, 250, 640, 580), nL = TXT('친구팀', 550, 300, 84, PKc, 560), nR = TXT('가족팀', 1370, 300, 84, MT, 560);
     const fl = [ORB('나', 460, 590, 80, YL), ORB('청소년', 640, 590, 80, YL)], fr = [ORB('엄마', 1180, 590, 70, BL), ORB('유년부', 1370, 590, 70, YL), ORB('아빠', 1560, 590, 70, OR)];
     const tx = TXT('<span style="color:' + PKc + '">하나의</span> 팀', 960, 380, 200, '#fff'); tl.fromTo(tx, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .9, ease: 'expo.out', immediateRender: false }, l.s - .3); tl.to(tx, { opacity: 0, scaleY: .03, scaleX: 1.1, duration: .5, ease: 'power3.in' }, at(.24));
-    lineIn(960, 540, 900, at(.3)); unfold(cL, 550, 540, 640, at(.3) + .35); unfold(cR, 1370, 540, 640, at(.3) + .45); rise(nL, at(.66), 14); fl.forEach((d, i) => orb(d, at(.62) + i * .12)); sfx(at(.66), 'ding', .6); rise(nR, at(.86), 14); fr.forEach((d, i) => orb(d, at(.82) + i * .1)); sfx(at(.86), 'ding', .6);
+    unfold(cL, 550, 540, 640, at(.3) + .3, 410); unfold(cR, 1370, 540, 640, at(.3) + .3, -410); rise(nL, at(.66), 14); fl.forEach((d, i) => orb(d, at(.62) + i * .12)); sfx(at(.66), 'ding', .6); rise(nR, at(.86), 14); fr.forEach((d, i) => orb(d, at(.82) + i * .1)); sfx(at(.86), 'ding', .6);
   } else if (k == 3) {
     gbg(PKc); const card = GLASS(560, 230, 800, 620), lab = TXT('친구팀', 960, 262, 88, PKc, 700), a = ORB('나', 760, 520, 100, YL), bb = ORB('청소년', 1160, 520, 100, YL), pa = PILL('유년부', 760, 650, YL), pb = PILL('유년부', 1160, 650, YL);
     const bd = hid(el('div', '', { position: 'absolute', left: '780px', top: '740px', width: '360px', textAlign: 'center', padding: '8px 0', borderRadius: '34px', background: 'linear-gradient(' + MT + ',' + MT + 'cc)', color: '#06261c', font: '800 42px ' + F, boxShadow: '0 10px 24px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.5)' }, '같은 부서')); g.appendChild(bd);
@@ -2451,7 +2453,7 @@ function c18k(tl, T, k) {
     unfold(card, 960, 540, 840, l.s - .6); rise(lab, l.s + .3); orbs.forEach((d, i) => orb(d, at(.25) + i * .1)); sfx(at(.25), 'tick', 1.6);
     LINE(850, 1070, 500, '#fff', at(.45)); LINE(850, 1070, 730, '#fff', at(.49)); tl.fromTo(b1, { opacity: 0, scale: .3, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: .6, ease: 'back.out(2)', immediateRender: false }, at(.6)); tl.fromTo(b2, { opacity: 0, scale: .3, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: .6, ease: 'back.out(2)', immediateRender: false }, at(.7)); sfx(at(.6), 'pop', .7); sfx(at(.7), 'pop', .7);
     [card, lab, ...orbs, b1, b2].forEach(d => grpc.appendChild(d));
-    tl.to(grpc, { opacity: 0, scale: .9, duration: .6, ease: 'power2.in' }, at(.84)); tl.fromTo(fin, { opacity: 0, scaleY: .03 }, { opacity: 1, scaleY: 1, duration: .8, ease: 'expo.out', immediateRender: false }, at(.84) + .65); sfx(at(.84) + .65, 'ding', .8);
+    tl.to(grpc, { opacity: 0, scale: .9, duration: .6, ease: 'power2.in' }, at(.84)); foldText(fin, at(.84) + .3); sfx(at(.84) + .95, 'ding', .8);
   }
   tl.fromTo(cam, { scale: 1 }, { scale: 1.02, duration: T.total, ease: 'none', immediateRender: false }, 0);
   tl.to(g, { opacity: 0, duration: .9 }, T.total - .9);
