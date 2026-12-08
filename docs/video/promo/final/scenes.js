@@ -2916,6 +2916,9 @@ BUILDERS.c35f = (tl, T) => {
 };
 
 function build(tl, T) {
+  const MP = new URLSearchParams(location.search).get('mp');   // 12 「MIP 성품기도」 설명 시안: a=한 줄 설명 추가, b=문구를 풀어 씀(음성은 그대로)
+  if (MP) { const _b = BUILDERS[window.SCENE], pk = '<span style="color:#ff4fa3">MIP</span>';
+    BUILDERS[window.SCENE] = (tl2, T2) => { _b(tl2, T2); [...$('#stage').querySelectorAll('div')].forEach(d => { if (/600 50px/.test(d.style.font || '') && (d.innerHTML || '').includes('MIP')) d.innerHTML = MP == 'a' ? pk + '<br>성품기도<div style="font:500 34px Pretendard,sans-serif;color:rgba(255,255,255,.7);margin-top:12px;line-height:1.3">성품을 닮아 가는 기도</div>' : '성품을 닮아 가는<br>' + pk + ' 기도'; }); }; }
   const DM = new URLSearchParams(location.search).get('dm');   // 2막 글자 밝기 시안: a=제목만, b=제목+설명. 사라질 때까지 밝게 두고 어두운 구간을 짧게
   if (DM) { const _b = BUILDERS[window.SCENE], hit = tg => tg && tg.nodeType == 1 && tg.tagName == 'DIV' && ((tg.innerHTML || '').includes('140px') || (DM == 'b' && /600 (50|48)px/.test(tg.style.font || '')));
     BUILDERS[window.SCENE] = (tl2, T2) => _b(new Proxy(tl2, { get(t, k) { if (k == 'fromTo') return (tg, f, v, p) => hit(tg) && v && v.opacity === 1 && f && f.opacity === 0 ? t.fromTo(tg, f, Object.assign({}, v, { duration: Math.min(v.duration || .6, .4), ease: 'power3.out' }), p) : t.fromTo(tg, f, v, p);
