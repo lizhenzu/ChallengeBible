@@ -1761,7 +1761,8 @@ BUILDERS.c1617 = (tl, T) => {
   const card = el('div', '', { position: 'absolute', left: '1130px', top: '300px', width: '620px', padding: '40px 30px', borderRadius: '40px', background: '#0e1a30', border: '2px solid #1c2c4c', boxShadow: '0 40px 80px rgba(0,0,0,.35)', boxSizing: 'border-box', opacity: 0 }, h); cam.appendChild(card);
   const cks = [...card.querySelectorAll('.ck')], st1 = card.querySelector('.st1'), st2 = card.querySelector('.st2');
   const KW = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '860px', height: '80px', textAlign: 'center' }); cam.appendChild(KW);
-  const kw = (t, s, e) => { const d = el('div', '', { position: 'absolute', left: 0, width: '1920px', font: '700 52px ' + F, color: '#fff' }, t); KW.appendChild(d); soft(tl, d, s, .8, 14); tl.to(d, { opacity: 0, duration: .4 }, e); };
+  const kw = (t, s, e) => { return; // 2026-12-09 사용자: 화면 아래 글자 뺌(자막 금지)
+    const d = el('div', '', { position: 'absolute', left: 0, width: '1920px', font: '700 52px ' + F, color: '#fff' }, t); KW.appendChild(d); soft(tl, d, s, .8, 14); tl.to(d, { opacity: 0, duration: .4 }, e); };
   // w17_01
   tl.fromTo(sleepy, { opacity: 0, scale: .94 }, { opacity: 1, scale: 1, duration: 1.0, immediateRender: false }, l1.s - .4);
   soft(tl, clock, l1.s, .8, 0); soft(tl, card, l1.s + .1, .9);
@@ -2470,7 +2471,7 @@ function c19k(tl, T, k) {
   const TXT = (t, x, y, sz, c, w = 1500) => hid(g.appendChild(el('div', '', { position: 'absolute', left: (x - w / 2) + 'px', top: y + 'px', width: w + 'px', textAlign: 'center', font: '800 ' + sz + 'px ' + F, color: c, letterSpacing: '-2px', whiteSpace: 'nowrap', textShadow: '0 0 34px ' + c + '66', transformOrigin: '50% 55%' }, t)));
   const BAR = (x, y, w) => hid(g.appendChild(el('div', '', { position: 'absolute', left: x + 'px', top: (y - 6) + 'px', width: w + 'px', height: '12px', borderRadius: '6px', background: 'linear-gradient(90deg,' + PKc + ',#fff,' + MT + ')', boxShadow: '0 0 40px #fff9', transformOrigin: '50% 50%' })));
   const BUB = (t, x, y, sz = 44) => hid(g.appendChild(el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', padding: '18px 38px', borderRadius: '44px', background: '#fffdf7', color: '#0f1f3a', font: '700 ' + sz + 'px ' + F, boxShadow: '0 14px 30px rgba(0,0,0,.4)', whiteSpace: 'nowrap', transformOrigin: '50% 50%' }, t)));
-  const W = 480, H = 320, ENV = (cx, cy, sc = 1) => { const e = hid(el('div', '', { position: 'absolute', left: (cx - W / 2) + 'px', top: (cy - H / 2) + 'px', width: W + 'px', height: H + 'px', borderRadius: '36px', background: 'linear-gradient(160deg,#fffdf7,#f4ead6)', boxShadow: '0 24px 50px rgba(0,0,0,.55),0 0 60px ' + PKc + '77', transformOrigin: '50% 50%', overflow: 'hidden' })); e.innerHTML = '<div style="position:absolute;inset:0;clip-path:polygon(0 0,50% 58%,100% 0,100% 11%,50% 70%,0 11%);background:' + PKc + '55"></div><div style="position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font:900 120px ' + F + ';color:' + PKc + ';line-height:1">♥</div>'; g.appendChild(e); if (sc != 1) gsap.set(e, { scale: sc }); return e; };
+  const W = 480, H = 320, ENV = (cx, cy, sc = 1) => { const e = hid(el('div', '', { position: 'absolute', left: (cx - W / 2) + 'px', top: (cy - H / 2) + 'px', width: W + 'px', height: H + 'px', borderRadius: '36px', background: 'linear-gradient(160deg,#fffdf7,#f4ead6)', boxShadow: '0 24px 50px rgba(0,0,0,.55),0 0 60px ' + PKc + '77', transformOrigin: '50% 50%', overflow: 'hidden' })); e.innerHTML = '<div style="position:absolute;inset:0;clip-path:polygon(0 0,50% 58%,100% 0,100% 11%,50% 70%,0 11%);background:' + PKc + '55"></div>'; g.appendChild(e); if (sc != 1) gsap.set(e, { scale: sc }); return e; };
   const orb = (d, t, sc = 1) => tl.fromTo(d, { opacity: 0, scale: .1 }, { opacity: 1, scale: sc, duration: .6, ease: 'back.out(2)', immediateRender: false }, t);
   const rise = (d, t, y = 22) => tl.fromTo(d, { opacity: 0, y }, { opacity: 1, y: 0, duration: .7, ease: 'expo.out', immediateRender: false }, t);
   const pop = (d, t, sc = 1) => tl.fromTo(d, { opacity: 0, scale: .3, y: 20 }, { opacity: 1, scale: sc, y: 0, duration: .6, ease: 'back.out(2)', immediateRender: false }, t);
@@ -2481,14 +2482,14 @@ function c19k(tl, T, k) {
     gbg(PKc); const e = ENV(960, 500), lab = TXT('쪽지', 960, 730, 110, PKc, 800); unfold(e, 960, 500, W, l.s - .6);
     tl.to(e, { y: -14, duration: .9, ease: 'sine.inOut', yoyo: true, repeat: 1 }, at(.6)); rise(lab, at(.55)); sfx(at(.55), 'ding', .6);
   } else if (k == 2) {
-    gbg(MT); const card = GLASS(480, 270, 960, 580), me = ORB('나', 720, 580, 105, YL), book = TXT('📖', 1180, 480, 190, '#fff', 300), th = BUB('♥ …', 760, 330, 52), env = ENV(1160, 470, .42);
+    gbg(MT); const card = GLASS(480, 270, 960, 580), me = ORB('나', 720, 580, 105, YL), book = TXT('📖', 1180, 480, 190, '#fff', 300), th = BUB('…', 760, 330, 52), env = ENV(1160, 470, .42);
     unfold(card, 960, 560, 960, l.s - .6); orb(me, at(.2)); pop(book, at(.32)); pop(th, at(.6), 1); sfx(at(.6), 'pop', .7);
     tl.to(th, { scale: .3, opacity: 0, duration: .35, ease: 'power2.in' }, at(.82)); tl.fromTo(env, { opacity: 0, scale: .1 }, { opacity: 1, scale: .42, duration: .5, ease: 'back.out(2)', immediateRender: false }, at(.84)); sfx(at(.84), 'ding', .6);
   } else if (k == 3) {
-    gbg(PKc); const a = ORB('나', 420, 560, 110, YL), b = ORB('엄마', 1500, 560, 110, BL), e = ENV(640, 500, .34), hh = TXT('♥', 1500, 300, 120, PKc, 200);
+    gbg(PKc); const a = ORB('나', 420, 560, 110, YL), b = ORB('엄마', 1500, 560, 110, BL), e = ENV(640, 500, .34);
     orb(a, l.s + .1); orb(b, l.s + .25); tl.fromTo(e, { opacity: 0, scale: .1 }, { opacity: 1, scale: .34, duration: .5, ease: 'back.out(2)', immediateRender: false }, at(.28)); sfx(at(.28), 'pop', .7);
     for (let i = 0; i < 6; i++) { const d = hid(g.appendChild(el('div', '', { position: 'absolute', left: '630px', top: '490px', width: (16 - i * 2) + 'px', height: (16 - i * 2) + 'px', borderRadius: '50%', background: PKc, boxShadow: '0 0 14px ' + PKc }))); const t0 = at(.4) + .05 * (i + 1); tl.set(d, { opacity: .8 - i * .1 }, t0); flight(d, [[360, -190, 0, .45], [640, 10, 0, .45]], t0); tl.to(d, { opacity: 0, duration: .2 }, t0 + .9); }
-    flight(e, [[360, -190, -8, .45], [640, 10, 0, .45]], at(.4)); tl.to(e, { scale: .3, opacity: 0, duration: .3 }, at(.4) + .95); pop(hh, at(.74)); sfx(at(.74), 'ding', .7);
+    flight(e, [[360, -190, -8, .45], [640, 10, 0, .45]], at(.4)); tl.to(e, { scale: .3, opacity: 0, duration: .3 }, at(.4) + .95); sfx(at(.74), 'ding', .7);
   } else if (k == 4) {
     gbg(YL); const q = BUB('?', 900, 420, 110), m1 = BUB('오늘도 한 장, 같이 읽어요', 480, 330, 50), m2 = BUB('당신이 자랑스러워요', 880, 560, 50), ck = TXT('✓', 1560, 330, 190, MT, 300);
     pop(q, l.s + .1); tl.to(q, { rotation: 8, duration: .12, yoyo: true, repeat: 5, ease: 'sine.inOut' }, at(.15)); tl.to(q, { scale: .3, opacity: 0, duration: .3, ease: 'power2.in' }, at(.42)); pop(m1, at(.47)); sfx(at(.47), 'pop', .7); pop(m2, at(.68)); sfx(at(.68), 'pop', .7); pop(ck, at(.86)); sfx(at(.86), 'ding', .7);
