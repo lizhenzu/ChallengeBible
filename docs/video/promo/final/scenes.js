@@ -2813,7 +2813,7 @@ function c20k(tl, T, k) {
       const co = cloverEl(g, 960, 300, 330), t3 = TXT('잠실새내교회', 960, 820, 56, '#6fe0b8', 1500); t3.style.letterSpacing = '6px';
       bloomClover(tl, co, .2, .25); [0, 1, 2, 3].forEach(i => sfx(.3 + i * .5, 'ding', .5 + i * .08));
       tl.fromTo(t3, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, O(2.4)); sfx(O(2.4), 'bell', .6);
-      tl.to(co.root, { scale: 1.04, duration: 1.0, yoyo: true, repeat: 4, ease: 'sine.inOut', svgOrigin: '960 300' }, O(1.6));
+      tl.to(co.root, { scale: 1.09, rotation: 5, duration: 1.0, yoyo: true, repeat: 5, ease: 'sine.inOut', svgOrigin: '960 300' }, O(1.6));
     } else if (k == 1402) {
       const NM = ['영아부', '유아부', '유치부', '유년부', '초등부', '청소년', '청년', '엄마', '아빠', '할머니'], CC2 = [YL, MT, BL, OR, PU, PKc, YL, BL, OR, PU], X0 = 960 - 4.5 * 170;
       const fs = NM.map((n, i) => ORB(n, X0 + i * 170, 760, 64, CC2[i]));
@@ -2823,7 +2823,7 @@ function c20k(tl, T, k) {
       const me = ORB('나', 960, 330, 130, YL), t3 = TXT('잠실새내교회', 960, 820, 56, '#6fe0b8', 1500); t3.style.letterSpacing = '6px';
       tl.fromTo(me, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(2)', immediateRender: false }, O(.1));
       tl.to(me, { y: 28, rotation: 14, duration: .5, ease: 'power2.inOut' }, O(1.2)); tl.to(me, { y: 0, rotation: 0, duration: .6, ease: 'back.out(2)' }, O(1.75)); sfx(O(1.2), 'ding', .7);
-      tl.to(me, { y: -14, duration: .8, yoyo: true, repeat: 3, ease: 'sine.inOut' }, O(2.6));
+      tl.to(me, { y: -26, rotation: 6, duration: .8, yoyo: true, repeat: 5, ease: 'sine.inOut' }, O(2.6));
       tl.fromTo(t3, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, O(2.4)); sfx(O(2.4), 'bell', .6);
     }
   } else if (k >= 1301 && k <= 1303) {
