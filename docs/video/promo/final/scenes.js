@@ -2749,14 +2749,20 @@ function c20k(tl, T, k) {
       tl.fromTo(dot, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(3)', immediateRender: false }, l.s - .5); tl.to(dot, { scale: 1.6, duration: .35, yoyo: true, repeat: 1, ease: 'sine.inOut' }, l.s - .05); tl.to(dot, { opacity: 0, duration: .25 }, l.s + .45); sfx(l.s - .5, 'pop', .8);
       foldText(fin, l.s + .15); sfx(l.s + .2, 'whoosh', .6);
     } else if (k == 702) {
-      dust(960, 520, 150, l.s - .5, ['#ffffff', '#ffd25a', '#ff4fa3', '#34d399']); dust(960, 520, 110, l.s - .2, ['#ffffff', '#a0c8ff', '#ffaacd']);
-      tl.fromTo(fin, { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .8, ease: 'power2.out', immediateRender: false }, l.s + 1.1); sfx(l.s + 1.1, 'ding', .7);
+      // 글자 모양 그대로 모래가 모임(2026-12-09 사용자): 획 자리로 알갱이가 날아가 모래 글씨가 되고, 같은 자리에서 단단한 글자로 바뀜
+      const cvW = 1700, cvH = 300, cv = document.createElement('canvas'); cv.width = cvW; cv.height = cvH; const cx = cv.getContext('2d'); cx.font = '800 190px Pretendard, sans-serif'; cx.textBaseline = 'middle'; try { cx.letterSpacing = '-2px'; } catch (e) { }
+      const segs = [['도전', '#ffffff'], ['!', '#ff4fa3'], ['!', '#ffd25a'], ['!', '#34d399'], ['성경말씀', '#ffffff']], ws = segs.map(sg => cx.measureText(sg[0]).width), tw = ws.reduce((p, q) => p + q, 0); let xx = (cvW - tw) / 2; segs.forEach((sg, q) => { cx.fillStyle = sg[1]; cx.fillText(sg[0], xx, cvH / 2); xx += ws[q]; });
+      const img = cx.getImageData(0, 0, cvW, cvH).data, px = []; for (let y = 0; y < cvH; y += 3) for (let x = 0; x < cvW; x += 3) { const o = (y * cvW + x) * 4; if (img[o + 3] > 140) px.push([x, y, 'rgb(' + img[o] + ',' + img[o + 1] + ',' + img[o + 2] + ')']); }
+      cv.style.cssText = 'position:absolute;left:110px;top:' + (440 + 95 - cvH / 2) + 'px;width:' + cvW + 'px;height:' + cvH + 'px;opacity:0'; g.appendChild(cv); window.__cv29 = cv;
+      const pick = px.length > 2200 ? px.filter((_, q) => rnd() < 2200 / px.length) : px;
+      pick.forEach(([x, y, col]) => { const tx = 110 + x, ty = 440 + 95 - cvH / 2 + y, sx = 960 + (rnd() - .5) * 2200, sy = 540 + (rnd() - .5) * 900, d = el('div', '', { position: 'absolute', left: (tx - 2.5) + 'px', top: (ty - 2.5) + 'px', width: '5px', height: '5px', borderRadius: '50%', background: col, opacity: 0 }); g.appendChild(d); const st = l.s - .5 + (x / cvW) * .9 + rnd() * .3; tl.set(d, { opacity: 1, x: sx - tx, y: sy - ty }, st); tl.to(d, { x: 0, y: 0, duration: .85, ease: 'power3.out' }, st); tl.to(d, { opacity: 0, duration: .45 }, l.s + 1.75); });
+      sfx(l.s - .5, 'whoosh', .6); tl.fromTo(cv, { opacity: 0 }, { opacity: 1, duration: .6, ease: 'power1.out', immediateRender: false }, l.s + 1.6); sfx(l.s + 1.7, 'ding', .7);
     } else {
       const LN4 = (x, y, w, h, vert, c, fx, fy) => { const d = hid(g.appendChild(el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: '5px', background: 'linear-gradient(' + (vert ? '180deg' : '90deg') + ',' + c + ')', boxShadow: '0 0 30px #fff9' }))); tl.set(d, { opacity: 1 }, l.s - .55); tl.fromTo(d, { x: fx, y: fy }, { x: 0, y: 0, duration: .75, ease: 'power3.out', immediateRender: false }, l.s - .55); tl.to(d, { opacity: 0, duration: .3 }, l.s + .35); return d; };
       LN4(60, 536, 900, 8, false, CB.pk + ',#fff', -1000, 0); LN4(960, 536, 900, 8, false, '#fff,#34d399', 1000, 0); LN4(956, 270, 8, 270, true, CB.pk + ',#fff', 0, -520); LN4(956, 540, 8, 270, true, '#fff,#34d399', 0, 520);
       sfx(l.s - .55, 'whoosh', .7); foldText(fin, l.s + .25); sfx(l.s + .25, 'ding', .8);
     }
-    tl.to(fin, { scale: 1.04, duration: 1.2, yoyo: true, repeat: 2, ease: 'sine.inOut' }, l.s + 1.4);
+    tl.to(k == 702 ? window.__cv29 : fin, { scale: 1.04, duration: 1.2, yoyo: true, repeat: 2, ease: 'sine.inOut' }, l.s + 2.2);
   } else if (k == 100) {
     // 20번 전체를 한 장면으로(2026-12-09 사용자): 어두워짐 · 장면 끊김 없이, 혼자 있던 얼굴이 그대로 문자 장면 → 깨어남 → 걸음으로 이어짐
     const L1 = LN('w23_01'), L2 = LN('w23_02'), L3 = LN('w24_01'), L4 = LN('w24_02'), L5 = LN('w24_03'), A = (L, f) => L.s + f * (L.e - L.s);
