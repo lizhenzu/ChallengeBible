@@ -2698,13 +2698,14 @@ function c20k(tl, T, k) {
     const branch = (host, px, py, pr, x, y, r, c, t0) => { const dx = x - px, dy = y - py, ll = Math.hypot(dx, dy), ux = dx / ll, uy = dy / ll, sx = px + ux * (pr + 6), sy = py + uy * (pr + 6), len = ll - pr - r - 12, d = hid(host.appendChild(el('div', '', { position: 'absolute', left: sx + 'px', top: (sy - 3) + 'px', width: len + 'px', height: '6px', borderRadius: '3px', background: 'linear-gradient(90deg,#fff,' + c + ')', boxShadow: '0 0 18px ' + c, transformOrigin: '0 50%' }))); gsap.set(d, { rotation: Math.atan2(dy, dx) * 180 / Math.PI }); tl.fromTo(d, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .38, ease: 'power2.inOut', immediateRender: false }, t0); };
     NS.forEach((o, idx) => { const ring = idx < 3 ? 0 : idx < 7 ? 1 : 2, t0 = at(ring == 0 ? .15 + idx * .07 : ring == 1 ? .42 + (idx - 3) * .06 : .7 + (idx - 7) * .05), pp = o.p < 0 ? [960, 540, 85] : [NS[o.p].x, NS[o.p].y, NS[o.p].r]; branch(net, pp[0], pp[1], pp[2], o.x, o.y, o.r, o.c, t0); arrive(fs[idx], t0 + .42); });
     // ② 길이 넓어짐: 지금까지의 그림이 물러나고(0.62배), 바깥에 더 많은 사람이 이어짐
-    const SC = .62, S = (x, y) => [960 + (x - 960) * SC, 540 + (y - 540) * SC];
+    const SC = .78, S = (x, y) => [960 + (x - 960) * SC, 540 + (y - 540) * SC];
     tl.to(net, { scale: SC, duration: 1.1, ease: 'power2.inOut' }, A2(.02));
-    const OUT = [{ n: '아빠', x: 300, y: 240, p: 7, c: OR }, { n: '청년', x: 190, y: 540, p: 3, c: PKc }, { n: '할머니', x: 300, y: 850, p: 9, c: PU }, { n: '엄마', x: 1620, y: 240, p: 8, c: BL }, { n: '청소년', x: 1730, y: 540, p: 4, c: OR }, { n: '친구', x: 1620, y: 850, p: 10, c: MT }, { n: '유년부', x: 960, y: 110, p: 2, c: YL }, { n: '초등부', x: 960, y: 980, p: -2, c: YL }];
-    const outF = OUT.map((o, q) => { const F = mkFace(o.n, o.x, o.y, 42, o.c, null), pp = o.p == -2 ? [960, 540, 85] : [NS[o.p].x, NS[o.p].y, NS[o.p].r], sp = S(pp[0], pp[1]), t0 = A2(.38) + q * .06; branch(g, sp[0], sp[1], pp[2] * SC, o.x, o.y, 42, o.c, t0); arrive(F, t0 + .42); return F; });
+    const NM = ['아빠', '청년', '할머니', '엄마', '청소년', '친구', '영아부', '유아부'], CL = [OR, PKc, PU, BL, OR, MT, YL, YL];
+    const OUT = NM.map((n, q) => { const par = NS[3 + q], sp = S(par.x, par.y), dx = sp[0] - 960, dy = sp[1] - 540, dl = Math.hypot(dx, dy); return { n, x: Math.max(80, Math.min(1840, sp[0] + dx / dl * 210)), y: Math.max(130, Math.min(950, sp[1] + dy / dl * 210)), p: 3 + q, c: CL[q], sp, pr: par.r * SC }; });
+    const outF = OUT.map((o, q) => { const F = mkFace(o.n, o.x, o.y, 38, o.c, null), t0 = A2(.45) + q * .07; branch(g, o.sp[0], o.sp[1], o.pr, o.x, o.y, 38, o.c, t0); arrive(F, t0 + .42); return F; });
     // ③ 영아부부터 장년부까지: 왼쪽에서 오른쪽으로 빛의 물결이 지나감
     const all = fs.map((F, q) => ({ F, x: S(NS[q].x, NS[q].y)[0] })).concat([{ F: { f: me }, x: 960 }]).concat(outF.map((F, q) => ({ F, x: OUT[q].x }))).sort((a, b) => a.x - b.x);
-    all.forEach((o, q) => tl.fromTo(o.F.f, { scale: 1 }, { scale: 1.18, duration: .3, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, A3(.08) + q / all.length * (A3(.8) - A3(.08))));
+    all.forEach((o, q) => tl.fromTo(o.F.f, { scale: 1 }, { scale: 1.3, duration: .35, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, A3(.08) + q / all.length * (A3(.8) - A3(.08))));
     sfx(A3(.08), 'whoosh', .6);
     all.forEach((o, q) => tl.to(o.F.f, { y: '-=6', duration: .8, yoyo: true, repeat: 5, ease: 'sine.inOut' }, A3(.85) + (q % 5) * .1));
   } else if (k == 100) {
