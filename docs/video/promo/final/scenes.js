@@ -2586,7 +2586,7 @@ BUILDERS.c20s_a = (tl, T) => c20s(tl, T, 'a'); BUILDERS.c20s_b = (tl, T) => c20s
 // 20번 확정 방식 「나」(빛 알갱이가 모여 만들어짐) — ① ~ ⑤, 마지막 글자만 접힌 줄에서 펼쳐짐 (2026-12-09)
 function c20k(tl, T, k) {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', PKc = CB.pk, MT = '#34d399', YL = '#ffd25a', BL = '#6aa8ff', OR = '#fb923c', PU = '#c084fc';
-  const IDS = { 1: 'w23_01', 2: 'w23_02', 3: 'w24_01', 4: 'w24_02', 5: 'w24_03', 45: 'w24_02', 23: 'w23_02', 100: 'w23_01', 201: 'w25_01', 202: 'w25_01', 203: 'w25_01', 300: 'w25_01', 401: 'w27_02', 402: 'w27_02', 403: 'w27_02', 500: 'w27_02', 600: 'w27_02', 701: 'w29_01t', 702: 'w29_01t', 703: 'w29_01t', 800: 'w29_01t', 901: 'w30_01', 902: 'w30_01', 903: 'w30_01', 1001: 'm13_1t', 1002: 'm13_1t', 1003: 'm13_1t', 1101: 'w32_01', 1200: 'w23_01', 1102: 'w32_01', 1103: 'w32_01' }, l = LN(IDS[k]), at = f => l.s + f * (l.e - l.s);
+  const IDS = { 1: 'w23_01', 2: 'w23_02', 3: 'w24_01', 4: 'w24_02', 5: 'w24_03', 45: 'w24_02', 23: 'w23_02', 100: 'w23_01', 201: 'w25_01', 202: 'w25_01', 203: 'w25_01', 300: 'w25_01', 401: 'w27_02', 402: 'w27_02', 403: 'w27_02', 500: 'w27_02', 600: 'w27_02', 701: 'w29_01t', 702: 'w29_01t', 703: 'w29_01t', 800: 'w29_01t', 901: 'w30_01', 902: 'w30_01', 903: 'w30_01', 1001: 'm13_1t', 1002: 'm13_1t', 1003: 'm13_1t', 1101: 'w32_01', 1301: 'w33_01', 1302: 'w33_01', 1303: 'w33_01', 1200: 'w23_01', 1102: 'w32_01', 1103: 'w32_01' }, l = LN(IDS[k]), at = f => l.s + f * (l.e - l.s);
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: k == 4 || k == 45 ? 1 : 0 }, { opacity: 1, duration: 2.0 }, 0); sfx(0, 'swell', .7);
   const g = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); cam.appendChild(g);
@@ -2802,6 +2802,42 @@ function c20k(tl, T, k) {
     TS.forEach((t, q) => { if (q > 0) { const dx = nd[q].x - nd[q - 1].x, dy = nd[q].my - nd[q - 1].my; tl.to(me, { x: '+=' + dx, duration: .44, ease: 'power1.inOut' }, t - .3); tl.to(me, { y: '+=' + (dy - 90), duration: .22, ease: 'sine.out' }, t - .3); tl.to(me, { y: '+=90', duration: .22, ease: 'sine.in' }, t - .08); }
       const e = els[q]; tl.to(e.n, { opacity: 1, duration: .25 }, t + .12); tl.fromTo(e.n, { scale: 1 }, { scale: 1.14, duration: .2, yoyo: true, repeat: 1, ease: 'sine.out', immediateRender: false }, t + .12); tl.fromTo(e.lb, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .45, ease: 'expo.out', immediateRender: false }, t + .15); sfx(t + .12, 'ding', .7); });
     const tF = TS[4] + .4; [me].concat(els.map(e => e.n)).forEach((f, q) => tl.to(f, { y: '-=14', duration: .7, yoyo: true, repeat: 5, ease: 'sine.inOut' }, tF + (q % 3) * .1));
+  } else if (k >= 1301 && k <= 1303) {
+    // 33번 「지금, 여기서 도전하세요.」 시안 3가지(2026-12-09): 1301 아이콘이 단어마다 켜짐 · 1302 접힌 줄로 한 줄씩 + 얼굴들이 폴짝 · 1303 빛의 문이 열리며 글자가 드러남
+    const O = t => l.s + t, TW = [.2, .7, .98], PK2 = '#ff4fa3';
+    gbg(MT);
+    const mkLine = (top, sz) => { const d = hid(g.appendChild(el('div', '', { position: 'absolute', left: 0, width: '1920px', top: top + 'px', textAlign: 'center', font: '800 ' + sz + 'px ' + F, color: '#fff', whiteSpace: 'nowrap', letterSpacing: '-3px', textShadow: '0 0 30px #ffffff44', transformOrigin: '50% 55%' }, '<span class="w1" style="display:inline-block">지금,</span> <span class="w2" style="display:inline-block">여기서</span> <span class="w3" style="display:inline-block;margin-left:28px;color:' + MT + '">도전하세요</span>'))); d.style.opacity = 1; return d; };
+    const gr = g.getBoundingClientRect();
+    if (k == 1301) {
+      const line = mkLine(470, 150), sp = [1, 2, 3].map(q => line.querySelector('.w' + q)); sp.forEach(e => e.style.opacity = 0);
+      const C = sp.map(e => { const r = e.getBoundingClientRect(); return [r.left - gr.left + r.width / 2, r.top - gr.top]; });
+      const IC = ['<circle cx="20" cy="20" r="13"/><path d="M20 12v9l6 3"/>', '<path d="M20 35s-11-10-11-18a11 11 0 0122 0c0 8-11 18-11 18z"/><circle cx="20" cy="17" r="4"/>', '<path d="M11 6v30"/><path d="M11 8h20l-5 7 5 7H11"/>'], CL = [BL, OR, MT];
+      sp.forEach((e, q) => {
+        const t = O(TW[q]); const ic = hid(g.appendChild(el('div', '', { position: 'absolute', left: (C[q][0] - 64) + 'px', top: '300px', width: '128px', height: '128px', borderRadius: '50%', background: CL[q] + '33', border: '5px solid ' + CL[q], boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center' }, '<svg width="70" height="70" viewBox="0 0 40 40" fill="none" stroke="' + CL[q] + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + IC[q] + '</svg>')));
+        tl.fromTo(ic, { opacity: 0, scale: .3, y: -40 }, { opacity: 1, scale: 1, y: 0, duration: .5, ease: 'back.out(2)', immediateRender: false }, t - .1);
+        tl.fromTo(e, { opacity: 0, y: 40, scale: .8 }, { opacity: 1, y: 0, scale: 1, duration: .5, ease: 'back.out(1.8)', immediateRender: false }, t); sfx(t, 'pop', .7);
+        tl.to(ic, { y: -12, duration: .7, yoyo: true, repeat: 5, ease: 'sine.inOut' }, t + .6);
+      });
+      tl.to(sp[2], { scale: 1.12, duration: .4, ease: 'back.out(3)' }, O(1.45)); sfx(O(1.45), 'ding', .8);
+      tl.to(sp[2], { scale: 1.06, duration: .8, yoyo: true, repeat: 3, ease: 'sine.inOut' }, O(1.9));
+    } else if (k == 1302) {
+      const W = [['지금,', 150, 120, '#fff'], ['여기서', 320, 120, '#fff'], ['도전하세요', 490, 190, MT]], els = W.map(w => TXT(w[0], 960, w[1], w[2], w[3], 1500));
+      els.forEach((e, q) => foldText(e, O(TW[q]))); sfx(O(TW[0]), 'tick', 1.2); sfx(O(TW[1]), 'tick', 1.2); sfx(O(TW[2]), 'ding', .8);
+      const FC = [['엄마', BL], ['아빠', OR], ['친구', PU], ['나', YL]], fs = FC.map((f, q) => ORB(f[0], 560 + q * 270, 860, q == 3 ? 78 : 66, f[1]));
+      fs.forEach((f, q) => { const t = O(1.45) + q * .12; tl.fromTo(f, { opacity: 0, scale: .3, y: 80 }, { opacity: 1, scale: 1, y: 0, duration: .5, ease: 'back.out(2)', immediateRender: false }, t); tl.to(f, { y: -34, duration: .3, yoyo: true, repeat: 5, ease: 'sine.out' }, t + .6 + q * .1); });
+      sfx(O(1.45), 'pop', .8);
+    } else {
+      const line = mkLine(460, 150); line.style.opacity = 0; const sp = [1, 2, 3].map(q => line.querySelector('.w' + q));
+      const ph = (side) => hid(g.appendChild(el('div', '', { position: 'absolute', left: side ? '960px' : '0px', top: 0, width: '960px', height: '1080px', background: 'linear-gradient(' + (side ? '90deg' : '270deg') + ',#0e1626,#060a12)', zIndex: 5 }))), pl = ph(0), pr = ph(1);
+      const seam = hid(g.appendChild(el('div', '', { position: 'absolute', left: '954px', top: '72px', width: '12px', height: '936px', borderRadius: '6px', background: 'linear-gradient(' + MT + ',#fff,' + MT + ')', boxShadow: '0 0 40px ' + MT, zIndex: 6, transformOrigin: '50% 50%' })));
+      [pl, pr].forEach(p => gsap.set(p, { opacity: 1 }));
+      tl.fromTo(seam, { opacity: 0, scaleY: .05 }, { opacity: 1, scaleY: 1, duration: .5, ease: 'power2.out', immediateRender: false }, O(0));
+      line.style.opacity = 1; sp.forEach(e => e.style.opacity = 0);
+      tl.to(pl, { x: -960, duration: .9, ease: 'power3.inOut' }, O(.15)); tl.to(pr, { x: 960, duration: .9, ease: 'power3.inOut' }, O(.15)); tl.to(seam, { scaleX: 14, opacity: 0, duration: .8, ease: 'power2.out' }, O(.15)); sfx(O(.15), 'whoosh', .8);
+      sp.forEach((e, q) => { tl.fromTo(e, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .55, ease: 'back.out(1.8)', immediateRender: false }, O(TW[q] + .05)); });
+      sfx(O(TW[2]), 'ding', .8); tl.to(sp[2], { scale: 1.12, duration: .4, ease: 'back.out(3)' }, O(1.45));
+      tl.to(sp[2], { scale: 1.06, duration: .8, yoyo: true, repeat: 3, ease: 'sine.inOut' }, O(1.9));
+    }
   } else if (k >= 1101 && k <= 1103) {
     // 32번 「멈춘 자리에서, 응원이 도착합니다. 그래서 다시, 한 걸음.」 시안 3가지(2026-12-09): 1101 「나」 길 위 쪽지 · 1102 곡선 길 세 칸 · 1103 곁에 모이는 얼굴들
     const O = t => l.s + t, tA = 1.4, tB = 3.16, tC = 4.2, PK2 = '#ff4fa3';
@@ -2999,6 +3035,7 @@ BUILDERS.c21_all = (tl, T) => c20k(tl, T, 300);
 BUILDERS.c22_all = (tl, T) => c20k(tl, T, 500);
 BUILDERS.c22_final = (tl, T) => c20k(tl, T, 600);
 BUILDERS.c29_all = (tl, T) => c20k(tl, T, 800);
+['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c33s_' + v] = (tl, T) => c20k(tl, T, 1301 + q); });
 ['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c32s_' + v] = (tl, T) => c20k(tl, T, 1101 + q); });
 ['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c31s_' + v] = (tl, T) => c20k(tl, T, 1001 + q); });
 ['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c30s_' + v] = (tl, T) => c20k(tl, T, 901 + q); });
