@@ -8,7 +8,7 @@ function av(parent, name, cx, cy, r, extra) { const d = el('div', 'av', { left: 
 function stars(parent, list) { return list.map(([x, y, s]) => { const e = el('div', 'star', { left: x + 'px', top: y + 'px', transform: 'scale(' + (s || 1) + ')' }); parent.appendChild(e); return e; }); }
 function twinkle(arr) { arr.forEach((e, i) => master.fromTo(e, { opacity: .25 }, { opacity: 1, duration: .8, yoyo: true, repeat: Math.ceil(TI.total / .8), ease: 'sine.inOut' }, i * .23)); }
 // 네잎 클로버(앱 로고와 같은 하트 모양 잎 넷 + 줄기), 맑은 색 · 납작한 면
-const CLV = { P: 'M20 38C6 28 0 20 0 12C0 5 5 0 11 0C15 0 18 2 20 6C22 2 25 0 29 0C35 0 40 5 40 12C40 20 34 28 20 38Z', cols: ['#fd638d', '#33b26c', '#f89d26', '#3589f5'], pos: [['47 47', -45], ['53 47', 45], ['47 53', -135], ['53 53', 135]] };
+const CLV = { P: 'M20 38C6 28 0 20 0 12C0 5 5 0 11 0C15 0 18 2 20 6C22 2 25 0 29 0C35 0 40 5 40 12C40 20 34 28 20 38Z', cols: ['#EC4899', '#22C55E', '#F97316', '#3B82F6'], pos: [['47 47', -45], ['53 47', 45], ['47 53', -135], ['53 53', 135]] };
 function cloverEl(parent, cx, cy, size) {
   const d = el('div', '', { position: 'absolute', left: (cx - size / 2) + 'px', top: (cy - size / 2) + 'px', width: size + 'px', height: size + 'px' });
   let h = '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="overflow:visible">';
