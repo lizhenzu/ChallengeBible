@@ -2584,7 +2584,7 @@ BUILDERS.c20s_a = (tl, T) => c20s(tl, T, 'a'); BUILDERS.c20s_b = (tl, T) => c20s
 
 
 // 20번 확정 방식 「나」(빛 알갱이가 모여 만들어짐) — ① ~ ⑤, 마지막 글자만 접힌 줄에서 펼쳐짐 (2026-12-09)
-function c32poster(tl, S, O) {
+function c32poster(tl, S, O, TMp) {
   const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 540px' }); S.insertBefore(cam, S.firstChild); gsap.set(cam, { opacity: 0 }); tl.set(cam, { opacity: 1 }, 0);
   const lay = (k, x, y, w, h, css) => { const im = el('img', '', Object.assign({ position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: 0 }, css || {})); im.src = (window.POSTER_DIR || 'stills/poster/') + k + (k == 'bg' ? '.jpg' : '.png'); cam.appendChild(im); return im; };
   const FADE = 'linear-gradient(#000 30%, transparent 46%)', PX4 = [285, 735, 1185, 1635], V = ({ A: [.8, 1.15, 1.1, 1.1, 1.2], B: [.76, 1.28, 1.2, 1.2, 1.35], C: [.78, 1.22, 1.15, 1.3, 1.28] })[new URLSearchParams(location.search).get('pv') || 'B'], K = V[0], sP = V[1], sT = V[2], sG = V[3], sB = V[4];
@@ -2610,19 +2610,19 @@ function c32poster(tl, S, O) {
   tl.set(cam, { scale: K }, 0);
   to(stars, { opacity: 1 }, 0, 1.4); to(spark, { opacity: 1 }, .4, 1.6); tl.fromTo(spark, { scale: .96, transformOrigin: '50% 50%' }, { scale: 1.05, duration: 3, yoyo: true, repeat: 4, ease: 'sine.inOut', immediateRender: false }, 0);
   // 1) 폰 · 알약 · 설명
-  ph.forEach((p, i) => tl.fromTo(p, { opacity: 0 }, { opacity: 1, duration: .35, immediateRender: false }, 1.15 + i * .5));
-  pl.forEach((p, i) => { tl.fromTo(p, { opacity: 0, scaleX: .08 * sP, scaleY: .5 * sP }, { opacity: 1, scaleX: sP, scaleY: sP, duration: .7, ease: 'back.out(1.7)', immediateRender: false }, 1.2 + i * .5);  });
-  to(dots, { opacity: 1 }, 3.4, 1.0); tl.fromTo(title, { opacity: 0, scaleX: .3, scaleY: .3 * 1 }, { opacity: 1, scaleX: sT, scaleY: sT, duration: .9, ease: 'back.out(1.6)', immediateRender: false }, 3.6);
+  ph.forEach((p, i) => tl.fromTo(p, { opacity: 0 }, { opacity: 1, duration: .35, immediateRender: false }, 1.15 + i * .06));
+  pl.forEach((p, i) => { tl.fromTo(p, { opacity: 0, scaleX: .08 * sP, scaleY: .5 * sP }, { opacity: 1, scaleX: sP, scaleY: sP, duration: .7, ease: 'back.out(1.7)', immediateRender: false }, 1.5 + i * .5);  });
+  to(dots, { opacity: 1 }, 3.7, 1.0); tl.fromTo(title, { opacity: 0, scaleX: .3, scaleY: .3 * 1 }, { opacity: 1, scaleX: sT, scaleY: sT, duration: .9, ease: 'back.out(1.6)', immediateRender: false }, 3.9);
   // 2) 가족팀 · 친구팀 띠
-  tl.fromTo(band, { opacity: 0, scaleX: .1 * sB, scaleY: .4 * sB }, { opacity: 1, scaleX: sB, scaleY: sB, duration: .8, ease: 'back.out(1.7)', immediateRender: false }, 5.0);
+  tl.fromTo(band, { opacity: 0, scaleX: .1 * sB, scaleY: .4 * sB }, { opacity: 1, scaleX: sB, scaleY: sB, duration: .8, ease: 'back.out(1.7)', immediateRender: false }, (TMp ? TMp.band : 5.0));
   // 3) 얼굴 줄
-  tl.fromTo(kids, { opacity: 0, scaleX: .1 * sB, scaleY: .4 * sB }, { opacity: 1, scaleX: sB, scaleY: sB, duration: .8, ease: 'back.out(1.7)', immediateRender: false }, 7.0);
+  tl.fromTo(kids, { opacity: 0, scaleX: .1 * sB, scaleY: .4 * sB }, { opacity: 1, scaleX: sB, scaleY: sB, duration: .8, ease: 'back.out(1.7)', immediateRender: false }, (TMp ? TMp.kids : 7.0));
   // 4) 하나의 말씀 · 하나의 팀 · 하나의 도전
-  tags.forEach((e, i) => { tl.fromTo(e, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(3)', immediateRender: false }, 9.4 + i * .7); sfx(O + 9.4 + i * .7, 'pop', .9); });
+  tags.forEach((e, i) => { tl.fromTo(e, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(3)', immediateRender: false }, (TMp ? TMp.tag[i] : 9.4 + i * .7)); sfx(O + (TMp ? TMp.tag[i] : 9.4 + i * .7), 'pop', .9); });
   gsap.set(tagW, { scale: sG }); gsap.set(title, { scale: sT, transformOrigin: '387px 58px' }); gsap.set(band, { scale: sB, transformOrigin: '960px 804px' }); gsap.set(kids, { scale: sB, transformOrigin: '960px ' + (865 + (sB - 1) * 70) + 'px' });
   // 완성 뒤 숨쉬기
   tl.to(pl, { y: -8, duration: .9, yoyo: true, repeat: 5, ease: 'sine.inOut', stagger: .1 }, 8.6); tl.to(kids, { y: -8, duration: 1.0, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 8.2);
-  sfx(O, 'swell', .5); sfx(O + .5, 'whoosh', .6); sfx(O + 7.0, 'pop', .7); [0, 1, 2, 3].forEach(i => sfx(O + 1.2 + i * .5, 'pop', .6)); sfx(O + 3.6, 'ding', .7); sfx(O + 5.0, 'ding', .7);  sfx(O + 11.6, 'bell', .6);
+  sfx(O, 'swell', .5); sfx(O + .5, 'whoosh', .6); sfx(O + 7.0, 'pop', .7); [0, 1, 2, 3].forEach(i => sfx(O + 1.5 + i * .5, 'pop', .6)); sfx(O + 3.9, 'ding', .7); sfx(O + 5.0, 'ding', .7);  sfx(O + 11.6, 'bell', .6);
   return cam;
 }
 function c20k(tl, T, k) {
@@ -2986,10 +2986,10 @@ function c20k(tl, T, k) {
         tl.to([frame].concat(phs.map(o => o.ph)), { opacity: 0, scale: .7, duration: .45, ease: 'power2.in' }, L4.s - .35);
       }
       foldText(title, L4.s + .1); sfx(L4.s + .15, 'ding', .8);
-      if (k == 1500) { const P0 = L2.e + .1, sub = gsap.timeline(), pc = c32poster(sub, S, P0); tl.add(sub, P0); tl.to(bl, { opacity: 0, duration: .6 }, P0);
+      if (k == 1500) { const P0 = L2.e + .1, sub = gsap.timeline(), Lb = LN('w32p_01'), Lk = LN('w32p_02'), Lt = LN('w32p_03'), pc = c32poster(sub, S, P0, { band: Lb.s + .05 - P0, kids: Lk.s + .05 - P0, tag: [Lt.s + .2 - P0, Lt.s + 1.4 - P0, Lt.s + 2.4 - P0] }); tl.add(sub, P0); tl.to(bl, { opacity: 0, duration: .6 }, P0);
         // 변신: 큰 폰이 네 대로 갈라져 포스터의 폰 자리로 날아가 포스터 폰이 됨
         const KS = .8, PXp = [285, 735, 1185, 1635]; PXp.forEach((x, q) => { const cl = hid(el('div', '', { position: 'absolute', left: '845px', top: '330px', width: '230px', height: '420px', borderRadius: '44px', background: 'linear-gradient(160deg,' + CCL[q] + '44,#0d1526)', border: '7px solid ' + CCL[q], boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 ' + (q == 3 ? 56 : 70) + 'px ' + F, color: '#fff', textAlign: 'center', transformOrigin: '50% 50%' }, GLY[q])); g.appendChild(cl);
-          tl.fromTo(cl, { opacity: 0, scale: .6, x: 0, y: 0 }, { opacity: 1, scale: .6, duration: .15, immediateRender: false }, P0); tl.to(cl, { x: (960 + (x - 960) * KS) - 960, y: (540 + (738 - 540) * KS) - 540, scale: 1.39, duration: 1.0, ease: 'power3.inOut' }, P0 + .1 + q * .5); tl.to(cl, { opacity: 0, duration: .4 }, P0 + 1.0 + q * .5); });
+          tl.fromTo(cl, { opacity: 0, scale: .6, x: 0, y: 0 }, { opacity: 1, scale: .6, duration: .15, immediateRender: false }, P0); tl.to(cl, { x: (960 + (x - 960) * KS) - 960, y: (540 + (738 - 540) * KS) - 540, scale: 1.39, duration: 1.0, ease: 'power3.inOut' }, P0 + .1 + q * .06); tl.to(cl, { opacity: 0, duration: .5 }, P0 + 1.0 + q * .06); });
         tl.to(pc, { opacity: .18, duration: .7 }, L4.s - .4); tl.to(pc, { opacity: 0, duration: .9 }, T.total - .9); }
     }
     tl.to(title, { scale: 1.04, duration: 1.1, yoyo: true, repeat: 3, ease: 'sine.inOut' }, L4.e - .3);
