@@ -2646,7 +2646,7 @@ function c20k(tl, T, k) {
     const fl = hid(el('div', '', { position: 'absolute', left: '560px', top: '140px', width: '800px', height: '800px', borderRadius: '50%', background: '#fff', filter: 'blur(70px)' })); g.appendChild(fl);
     const road = BAR(300, 664, 1320), me = ORB('나', 760, 560, 95, YL), sps = [], fin = TXT('다시 <span style="color:' + MT + '">한 걸음</span>', 960, 400, 170, '#fff'); gsap.set(road, { transformOrigin: '50% 50%' });
     tl.to([mm, ph], { opacity: 0, duration: .5 }, L4.s - .35); tl.to(face, { x: 0, scale: 440 / 150, duration: .85, ease: 'power3.inOut' }, L4.s - .3); sfx(L4.s - .3, 'whoosh', .6);
-    tl.fromTo(fl, { opacity: 0, scale: .4 }, { opacity: .1, scale: 1.0, duration: .2, ease: 'power2.out', immediateRender: false }, A(L4, .2)); tl.to(fl, { opacity: 0, duration: .3 }, A(L4, .2) + .2); tl.set(aw, { opacity: 1 }, A(L4, .22)); tl.set(face, { opacity: 0 }, A(L4, .22)); sfx(A(L4, .2), 'ding', .8);
+    tl.fromTo(fl, { opacity: 0, scale: .4 }, { opacity: .05, scale: .9, duration: .15, ease: 'power2.out', immediateRender: false }, A(L4, .2)); tl.to(fl, { opacity: 0, duration: .2 }, A(L4, .2) + .15); tl.set(aw, { opacity: 1 }, A(L4, .22)); tl.set(face, { opacity: 0 }, A(L4, .22)); sfx(A(L4, .2), 'ding', .8);
     const tl0 = A(L4, .52); tl.to(aw, { x: -200, y: 20, scale: 190 / 440, duration: .7, ease: 'power3.inOut' }, tl0); tl.set(me, { opacity: 1 }, tl0 + .7); tl.set(aw, { opacity: 0 }, tl0 + .7);
     tl.fromTo(road, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .8, ease: 'power2.out', immediateRender: false }, tl0 + .7); sfx(tl0 + .72, 'tick', 1.6);
     // ⑤ 걷는다(발자국 3개) → 「다시 한 걸음」
