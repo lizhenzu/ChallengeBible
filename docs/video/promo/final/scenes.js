@@ -880,51 +880,6 @@ BUILDERS.c33_cta = (tl, T) => {
   twinkle(stars(S, [[1800, 90, 1.4]]));
 };
 
-// 34번 행동 유발(안 3): 질문이 한가운데 크게, 아래에 얼굴 다섯이 하나씩 떠오르고, 둘째 문장에서 한 얼굴이 커지며 「오늘의 첫 도전」이 된다. 밝은 남색 배경, 분홍 강조.
-BUILDERS.n29_act = (tl, T) => {
-  const S = $('#stage'), a = LN('i01'), b = LN('i02'), PK = '#ff4fa3';
-  S.style.background = '#050d20';
-  S.appendChild(el('div', '', { position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,.04) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.04) 2px,transparent 2px)', backgroundSize: '96px 96px' }));
-  const TX = (txt, top, fs, col, extra) => { const d = el('div', '', Object.assign({ position: 'absolute', left: 0, width: '1920px', top: top + 'px', textAlign: 'center', fontSize: fs + 'px', fontWeight: 900, color: col, whiteSpace: 'nowrap', opacity: 0 }, extra || {}), txt); S.appendChild(d); return d; };
-  const q1 = TX('오늘, 누구에게', 130, 100, '#fff'), q2 = TX('응원 한마디', 250, 180, PK), q3 = TX('보낼까요?', 490, 100, '#fff');
-  const up = (e, t) => tl.fromTo(e, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .6, ease: 'power3.out', immediateRender: false }, t);
-  const d = (a.e - a.s) / 3; up(q1, a.s - .05); up(q2, a.s + d * .9); up(q3, a.s + d * 1.9);
-  const NM = ['나', '친구', '할머니', '청년', '유년부'], XS = [360, 660, 960, 1260, 1560], faces = [];
-  NM.forEach((n, i) => { const im = el('img', '', { position: 'absolute', left: (XS[i] - 104) + 'px', top: '756px', width: '208px', height: '208px', borderRadius: '50%', border: '8px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', opacity: 0 }); im.src = 'assets/' + n + '.png'; S.appendChild(im); faces.push(im);
-    tl.fromTo(im, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .7, ease: 'back.out(1.7)', immediateRender: false }, a.e - .2 + i * .22); });
-  // 둘째 문장: 질문이 사라지고 「오늘의 첫 도전」, 가운데 얼굴이 커지고 나머지는 흐려진다
-  tl.to([q1, q2, q3], { opacity: 0, y: -30, duration: .4 }, b.s - .1);
-  const k1 = TX('떠오르는 그 사람이', 120, 68, '#cfe3f5'), k2 = TX('오늘의 첫 도전', 220, 168, '#34d399'), k3 = TX('첫 번째 도전이에요', 880, 68, '#fff');
-  tl.fromTo(k1, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5, ease: 'power3.out', immediateRender: false }, b.s + .1);
-  tl.fromTo(k2, { opacity: 0, y: 40, scale: .92 }, { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'back.out(1.6)', immediateRender: false }, b.s + .5);
-  tl.fromTo(k3, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5, ease: 'power3.out', immediateRender: false }, b.s + 2.3);
-  faces.forEach((f, i) => { if (i == 0) { tl.to(f, { x: 600, y: -200, scale: 1.7, duration: .9, ease: 'power3.inOut' }, b.s + .9); } else tl.to(f, { opacity: 0, y: 40, duration: .6 }, b.s + .8); });
-  twinkle(stars(S, [[1700, 130, 1.5], [450, 240, 1.3], [1790, 880, 1.4], [980, 990, 1]])); tl.to(S, { opacity: 0, duration: .5 }, T.total - .5);
-};
-
-
-// 34번 2차 행동 유발: n29_act 를 2차 표준(남색 배경 · 검은 띠 · 교회 표시)으로 옮긴 판. 대사는 기존 i01 · i02 그대로.
-BUILDERS.c34_act = (tl, T) => {
-  const S = $('#stage'), a = LN('i01'), b = LN('i02'), PK = '#ff4fa3';
-  S.style.background = BG_STD; ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 }))); const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1); const bl34 = brandTag(S, '성경말씀', 'L', 50); tl.to(bl34, { opacity: 1, duration: .8 }, .1); sfx(0, 'swell', .7);
-  S.appendChild(el('div', '', { position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,.04) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.04) 2px,transparent 2px)', backgroundSize: '96px 96px' }));
-  const TX = (txt, top, fs, col, extra) => { const d = el('div', '', Object.assign({ position: 'absolute', left: 0, width: '1920px', top: top + 'px', textAlign: 'center', fontSize: fs + 'px', fontWeight: 900, color: col, whiteSpace: 'nowrap', opacity: 0 }, extra || {}), txt); S.appendChild(d); return d; };
-  const q1 = TX('오늘, 누구에게', 130, 100, '#fff'), q2 = TX('응원 한마디', 250, 180, PK), q3 = TX('보낼까요?', 490, 100, '#fff');
-  const up = (e, t) => tl.fromTo(e, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .6, ease: 'power3.out', immediateRender: false }, t);
-  const d = (a.e - a.s) / 3; up(q1, a.s - .05); up(q2, a.s + d * .9); up(q3, a.s + d * 1.9);
-  const NM = ['나', '친구', '할머니', '청년', '유년부'], XS = [360, 660, 960, 1260, 1560], faces = [];
-  NM.forEach((n, i) => { const im = el('img', '', { position: 'absolute', left: (XS[i] - 104) + 'px', top: '726px', width: '208px', height: '208px', borderRadius: '50%', border: '8px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', opacity: 0 }); im.src = 'assets/' + n + '.png'; S.appendChild(im); faces.push(im);
-    tl.fromTo(im, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .7, ease: 'back.out(1.7)', immediateRender: false }, a.e - .2 + i * .22); });
-  // 둘째 문장: 질문이 사라지고 「오늘의 첫 도전」, 가운데 얼굴이 커지고 나머지는 흐려진다
-  tl.to([q1, q2, q3], { opacity: 0, y: -30, duration: .4 }, b.s - .1);
-  const k1 = TX('떠오르는 그 사람이', 120, 68, '#cfe3f5'), k2 = TX('오늘의 첫 도전', 220, 168, '#34d399'), k3 = TX('첫 번째 도전이에요', 905, 68, '#fff');
-  tl.fromTo(k1, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5, ease: 'power3.out', immediateRender: false }, b.s + .1);
-  tl.fromTo(k2, { opacity: 0, y: 40, scale: .92 }, { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'back.out(1.6)', immediateRender: false }, b.s + .5);
-  tl.fromTo(k3, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5, ease: 'power3.out', immediateRender: false }, b.s + 2.3);
-  faces.forEach((f, i) => { if (i == 0) { tl.to(f, { x: 600, y: -200, scale: 1.7, duration: .9, ease: 'power3.inOut' }, b.s + .9); } else tl.to(f, { opacity: 0, y: 40, duration: .6 }, b.s + .8); });
-  twinkle(stars(S, [[1700, 130, 1.5], [450, 250, 1.3], [1790, 880, 1.4], [980, 990, 1]])); sfx(a.s + d * .9, 'tick', 1.2); sfx(a.s + d * 1.9, 'tick', 1.2); sfx(a.e - .2, 'whoosh', .7); sfx(b.s + .5, 'ding', .9); sfx(b.e, 'bell', .8); tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
-};
-
 
 // 폰 화면 바꾸기: 앱에서 화면이 넘어가듯 새 화면이 오른쪽에서 밀려 들어와 덮는다(반투명 겹침 없음)
 let _shotZ = 1;
@@ -2867,44 +2822,6 @@ function c20k(tl, T, k) {
       tl.to(me, { y: -26, rotation: 6, duration: .8, yoyo: true, repeat: 5, ease: 'sine.inOut' }, O(2.6));
       tl.fromTo(t3, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, O(2.4)); sfx(O(2.4), 'bell', .6);
     }
-  } else if (k >= 1301 && k <= 1303) {
-    // 33번 「지금, 여기서 도전하세요.」 시안 3가지(2026-12-09): 1301 아이콘이 단어마다 켜짐 · 1302 접힌 줄로 한 줄씩 + 얼굴들이 폴짝 · 1303 빛의 문이 열리며 글자가 드러남
-    const O = t => l.s + t, TW = [.2, .7, .98], PK2 = '#ff4fa3';
-    gbg(MT);
-    const mkLine = (top, sz) => { const d = hid(g.appendChild(el('div', '', { position: 'absolute', left: 0, width: '1920px', top: top + 'px', textAlign: 'center', font: '800 ' + sz + 'px ' + F, color: '#fff', whiteSpace: 'nowrap', letterSpacing: '-3px', textShadow: '0 0 30px #ffffff44', transformOrigin: '50% 55%' }, '<span class="w1" style="display:inline-block">지금,</span> <span class="w2" style="display:inline-block">여기서</span> <span class="w3" style="display:inline-block;margin-left:28px;color:' + MT + '">도전하세요</span>'))); d.style.opacity = 1; return d; };
-    const gr = g.getBoundingClientRect();
-    if (k == 1301) {
-      const line = mkLine(470, 150), sp = [1, 2, 3].map(q => line.querySelector('.w' + q)); sp.forEach(e => e.style.opacity = 0);
-      const C = sp.map(e => { const r = e.getBoundingClientRect(); return [r.left - gr.left + r.width / 2, r.top - gr.top]; });
-      const IC = ['<circle cx="20" cy="20" r="13"/><path d="M20 12v9l6 3"/>', '<path d="M20 35s-11-10-11-18a11 11 0 0122 0c0 8-11 18-11 18z"/><circle cx="20" cy="17" r="4"/>', '<path d="M11 6v30"/><path d="M11 8h20l-5 7 5 7H11"/>'], CL = [BL, OR, MT];
-      sp.forEach((e, q) => {
-        const t = O(TW[q]); const ic = hid(g.appendChild(el('div', '', { position: 'absolute', left: (C[q][0] - 64) + 'px', top: '300px', width: '128px', height: '128px', borderRadius: '50%', background: CL[q] + '33', border: '5px solid ' + CL[q], boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center' }, '<svg width="70" height="70" viewBox="0 0 40 40" fill="none" stroke="' + CL[q] + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + IC[q] + '</svg>')));
-        tl.fromTo(ic, { opacity: 0, scale: .3, y: -40 }, { opacity: 1, scale: 1, y: 0, duration: .5, ease: 'back.out(2)', immediateRender: false }, t - .1);
-        tl.fromTo(e, { opacity: 0, y: 40, scale: .8 }, { opacity: 1, y: 0, scale: 1, duration: .5, ease: 'back.out(1.8)', immediateRender: false }, t); sfx(t, 'pop', .7);
-        tl.to(ic, { y: -12, duration: .7, yoyo: true, repeat: 5, ease: 'sine.inOut' }, t + .6);
-      });
-      tl.to(sp[2], { scale: 1.12, duration: .4, ease: 'back.out(3)' }, O(1.45)); sfx(O(1.45), 'ding', .8);
-      tl.to(sp[2], { scale: 1.06, duration: .8, yoyo: true, repeat: 3, ease: 'sine.inOut' }, O(1.9));
-      sp.forEach((e, q) => tl.to(e, { y: -10, duration: .7, yoyo: true, repeat: 5, ease: 'sine.inOut' }, O(2.0) + q * .15));
-    } else if (k == 1302) {
-      const W = [['지금,', 150, 120, '#fff'], ['여기서', 320, 120, '#fff'], ['도전하세요', 490, 190, MT]], els = W.map(w => TXT(w[0], 960, w[1], w[2], w[3], 1500));
-      els.forEach((e, q) => foldText(e, O(TW[q]) - .4)); sfx(O(TW[0]), 'tick', 1.2); sfx(O(TW[1]), 'tick', 1.2); sfx(O(TW[2]), 'ding', .8);
-      const FC = [['엄마', BL], ['아빠', OR], ['친구', PU], ['나', YL]], fs = FC.map((f, q) => ORB(f[0], 560 + q * 270, 860, q == 3 ? 78 : 66, f[1]));
-      fs.forEach((f, q) => { const t = O(1.45) + q * .12; tl.fromTo(f, { opacity: 0, scale: .3, y: 80 }, { opacity: 1, scale: 1, y: 0, duration: .5, ease: 'back.out(2)', immediateRender: false }, t); tl.to(f, { y: -34, duration: .3, yoyo: true, repeat: 5, ease: 'sine.out' }, t + .6 + q * .1); });
-      sfx(O(1.45), 'pop', .8);
-    } else {
-      const line = mkLine(460, 150); line.style.opacity = 0; const sp = [1, 2, 3].map(q => line.querySelector('.w' + q));
-      const ph = (side) => hid(g.appendChild(el('div', '', { position: 'absolute', left: side ? '960px' : '0px', top: 0, width: '960px', height: '1080px', background: 'linear-gradient(' + (side ? '90deg' : '270deg') + ',#07090d,#030406)', zIndex: 5 }))), pl = ph(0), pr = ph(1);
-      const seam = hid(g.appendChild(el('div', '', { position: 'absolute', left: '954px', top: '72px', width: '12px', height: '936px', borderRadius: '6px', background: 'linear-gradient(' + MT + ',#fff,' + MT + ')', boxShadow: '0 0 14px ' + MT + '88', zIndex: 6, transformOrigin: '50% 50%' })));
-      [pl, pr].forEach(p => gsap.set(p, { opacity: 1 }));
-      tl.fromTo(seam, { opacity: 0, scaleY: .05 }, { opacity: 1, scaleY: 1, duration: .5, ease: 'power2.out', immediateRender: false }, O(0));
-      line.style.opacity = 1; sp.forEach(e => e.style.opacity = 0);
-      tl.to(pl, { x: -960, duration: .9, ease: 'power3.inOut' }, O(.15)); tl.to(pr, { x: 960, duration: .9, ease: 'power3.inOut' }, O(.15)); tl.to(seam, { scaleX: 14, opacity: 0, duration: .8, ease: 'power2.out' }, O(.15)); sfx(O(.15), 'whoosh', .8);
-      sp.forEach((e, q) => { tl.fromTo(e, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .55, ease: 'back.out(1.8)', immediateRender: false }, O(TW[q] + .05)); });
-      sfx(O(TW[2]), 'ding', .8); tl.to(sp[2], { scale: 1.12, duration: .4, ease: 'back.out(3)' }, O(1.45));
-      tl.to(sp[2], { scale: 1.06, duration: .8, yoyo: true, repeat: 3, ease: 'sine.inOut' }, O(1.9));
-      sp.forEach((e, q) => tl.to(e, { y: -10, duration: .7, yoyo: true, repeat: 5, ease: 'sine.inOut' }, O(2.0) + q * .15));
-    }
   } else if (k >= 1101 && k <= 1103) {
     // 32번 「멈춘 자리에서, 응원이 도착합니다. 그래서 다시, 한 걸음.」 시안 3가지(2026-12-09): 1101 「나」 길 위 쪽지 · 1102 곡선 길 세 칸 · 1103 곁에 모이는 얼굴들
     const O = t => l.s + t, tA = 1.4, tB = 3.16, tC = 4.2, PK2 = '#ff4fa3';
@@ -3123,7 +3040,6 @@ BUILDERS.c22_all = (tl, T) => c20k(tl, T, 500);
 BUILDERS.c22_final = (tl, T) => c20k(tl, T, 600);
 BUILDERS.c29_all = (tl, T) => c20k(tl, T, 800);
 ['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c35s_' + v] = (tl, T) => c20k(tl, T, 1401 + q); });
-['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c33s_' + v] = (tl, T) => c20k(tl, T, 1301 + q); });
 ['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c32s_' + v] = (tl, T) => c20k(tl, T, 1101 + q); });
 ['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c31s_' + v] = (tl, T) => c20k(tl, T, 1001 + q); });
 ['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c30s_' + v] = (tl, T) => c20k(tl, T, 901 + q); });
