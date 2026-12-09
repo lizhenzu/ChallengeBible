@@ -2586,7 +2586,7 @@ BUILDERS.c20s_a = (tl, T) => c20s(tl, T, 'a'); BUILDERS.c20s_b = (tl, T) => c20s
 // 20번 확정 방식 「나」(빛 알갱이가 모여 만들어짐) — ① ~ ⑤, 마지막 글자만 접힌 줄에서 펼쳐짐 (2026-12-09)
 function c20k(tl, T, k) {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', PKc = CB.pk, MT = '#34d399', YL = '#ffd25a', BL = '#6aa8ff', OR = '#fb923c', PU = '#c084fc';
-  const IDS = { 1: 'w23_01', 2: 'w23_02', 3: 'w24_01', 4: 'w24_02', 5: 'w24_03', 45: 'w24_02', 23: 'w23_02', 100: 'w23_01', 201: 'w25_01', 202: 'w25_01', 203: 'w25_01', 300: 'w25_01', 401: 'w27_02', 402: 'w27_02', 403: 'w27_02', 500: 'w27_02', 600: 'w27_02' }, l = LN(IDS[k]), at = f => l.s + f * (l.e - l.s);
+  const IDS = { 1: 'w23_01', 2: 'w23_02', 3: 'w24_01', 4: 'w24_02', 5: 'w24_03', 45: 'w24_02', 23: 'w23_02', 100: 'w23_01', 201: 'w25_01', 202: 'w25_01', 203: 'w25_01', 300: 'w25_01', 401: 'w27_02', 402: 'w27_02', 403: 'w27_02', 500: 'w27_02', 600: 'w27_02', 701: 'w29_01t', 702: 'w29_01t', 703: 'w29_01t' }, l = LN(IDS[k]), at = f => l.s + f * (l.e - l.s);
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: k == 4 || k == 45 ? 1 : 0 }, { opacity: 1, duration: 2.0 }, 0); sfx(0, 'swell', .7);
   const g = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); cam.appendChild(g);
@@ -2741,6 +2741,22 @@ function c20k(tl, T, k) {
     const FL = (x, y, w, h, vert, org, c) => { const d = hid(g.appendChild(el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: '5px', background: 'linear-gradient(' + (vert ? '180deg' : '90deg') + ',' + c + ')', boxShadow: '0 0 30px #fff9', transformOrigin: org }))); tl.fromTo(d, { opacity: 1, [vert ? 'scaleY' : 'scaleX']: 0 }, { [vert ? 'scaleY' : 'scaleX']: 1, duration: .38, ease: 'expo.out', immediateRender: false }, tB); tl.to(d, { opacity: 0, duration: .45, ease: 'power2.in' }, tB + .5); return d; };
     FL(60, 536, 900, 8, false, '100% 50%', PKc + ',#fff'); FL(960, 536, 900, 8, false, '0 50%', '#fff,' + MT); FL(956, 270, 8, 270, true, '50% 100%', PKc + ',#fff'); FL(956, 540, 8, 270, true, '50% 0', '#fff,' + MT); sfx(tB, 'whoosh', .6); tl.to([bl, ct], { opacity: 0, duration: .5 }, tB);
     const cov = hid(g.appendChild(el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', background: '#000', zIndex: 85 }))); tl.to(cov, { opacity: 1, duration: .7 }, tB + .5);
+  } else if (k >= 701 && k <= 703) {
+    // 29번(4막 시작) 앞부분 시안 3가지(2026-12-09): 22번 끝 검은 화면에서 「도전!!!성경말씀」이 나타남 — 701 점에서 접힌 선이 펼쳐져 글자 · 702 별빛이 모여 글자 · 703 네 갈래 선이 가운데로 모여 글자
+    const TT = '도전<span style="color:#ff4fa3">!</span><span style="color:#ffd25a">!</span><span style="color:#34d399">!</span>성경말씀', fin = TXT(TT, 960, 440, 190, '#fff', 1700);
+    if (k == 701) {
+      const dot = hid(g.appendChild(el('div', '', { position: 'absolute', left: '950px', top: '530px', width: '20px', height: '20px', borderRadius: '50%', background: '#fff', transformOrigin: '50% 50%' })));
+      tl.fromTo(dot, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(3)', immediateRender: false }, l.s - .5); tl.to(dot, { scale: 1.6, duration: .35, yoyo: true, repeat: 1, ease: 'sine.inOut' }, l.s - .05); tl.to(dot, { opacity: 0, duration: .25 }, l.s + .45); sfx(l.s - .5, 'pop', .8);
+      foldText(fin, l.s + .15); sfx(l.s + .2, 'whoosh', .6);
+    } else if (k == 702) {
+      dust(960, 520, 150, l.s - .5, ['#ffffff', '#ffd25a', '#ff4fa3', '#34d399']); dust(960, 520, 110, l.s - .2, ['#ffffff', '#a0c8ff', '#ffaacd']);
+      tl.fromTo(fin, { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .8, ease: 'power2.out', immediateRender: false }, l.s + .45); sfx(l.s + .45, 'ding', .7);
+    } else {
+      const LN4 = (x, y, w, h, vert, c, fx, fy) => { const d = hid(g.appendChild(el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: '5px', background: 'linear-gradient(' + (vert ? '180deg' : '90deg') + ',' + c + ')', boxShadow: '0 0 30px #fff9' }))); tl.set(d, { opacity: 1 }, l.s - .55); tl.fromTo(d, { x: fx, y: fy }, { x: 0, y: 0, duration: .75, ease: 'power3.out', immediateRender: false }, l.s - .55); tl.to(d, { opacity: 0, duration: .3 }, l.s + .35); return d; };
+      LN4(60, 536, 900, 8, false, CB.pk + ',#fff', -1000, 0); LN4(960, 536, 900, 8, false, '#fff,#34d399', 1000, 0); LN4(956, 270, 8, 270, true, CB.pk + ',#fff', 0, -520); LN4(956, 540, 8, 270, true, '#fff,#34d399', 0, 520);
+      sfx(l.s - .55, 'whoosh', .7); foldText(fin, l.s + .25); sfx(l.s + .25, 'ding', .8);
+    }
+    tl.to(fin, { scale: 1.04, duration: 1.2, yoyo: true, repeat: 2, ease: 'sine.inOut' }, l.s + 1.4);
   } else if (k == 100) {
     // 20번 전체를 한 장면으로(2026-12-09 사용자): 어두워짐 · 장면 끊김 없이, 혼자 있던 얼굴이 그대로 문자 장면 → 깨어남 → 걸음으로 이어짐
     const L1 = LN('w23_01'), L2 = LN('w23_02'), L3 = LN('w24_01'), L4 = LN('w24_02'), L5 = LN('w24_03'), A = (L, f) => L.s + f * (L.e - L.s);
@@ -2816,6 +2832,7 @@ BUILDERS.c20_all = (tl, T) => c20k(tl, T, 100);
 BUILDERS.c21_all = (tl, T) => c20k(tl, T, 300);
 BUILDERS.c22_all = (tl, T) => c20k(tl, T, 500);
 BUILDERS.c22_final = (tl, T) => c20k(tl, T, 600);
+['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c29s_' + v] = (tl, T) => c20k(tl, T, 701 + q); });
 ['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c22s_' + v] = (tl, T) => c20k(tl, T, 401 + q); });
 ['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c21s_' + v] = (tl, T) => c20k(tl, T, 201 + q); });
 
