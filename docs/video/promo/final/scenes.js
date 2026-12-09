@@ -2820,16 +2820,17 @@ function c20k(tl, T, k) {
       });
       tl.to(sp[2], { scale: 1.12, duration: .4, ease: 'back.out(3)' }, O(1.45)); sfx(O(1.45), 'ding', .8);
       tl.to(sp[2], { scale: 1.06, duration: .8, yoyo: true, repeat: 3, ease: 'sine.inOut' }, O(1.9));
+      sp.forEach((e, q) => tl.to(e, { y: -10, duration: .7, yoyo: true, repeat: 5, ease: 'sine.inOut' }, O(2.0) + q * .15));
     } else if (k == 1302) {
       const W = [['지금,', 150, 120, '#fff'], ['여기서', 320, 120, '#fff'], ['도전하세요', 490, 190, MT]], els = W.map(w => TXT(w[0], 960, w[1], w[2], w[3], 1500));
-      els.forEach((e, q) => foldText(e, O(TW[q]))); sfx(O(TW[0]), 'tick', 1.2); sfx(O(TW[1]), 'tick', 1.2); sfx(O(TW[2]), 'ding', .8);
+      els.forEach((e, q) => foldText(e, O(TW[q]) - .4)); sfx(O(TW[0]), 'tick', 1.2); sfx(O(TW[1]), 'tick', 1.2); sfx(O(TW[2]), 'ding', .8);
       const FC = [['엄마', BL], ['아빠', OR], ['친구', PU], ['나', YL]], fs = FC.map((f, q) => ORB(f[0], 560 + q * 270, 860, q == 3 ? 78 : 66, f[1]));
       fs.forEach((f, q) => { const t = O(1.45) + q * .12; tl.fromTo(f, { opacity: 0, scale: .3, y: 80 }, { opacity: 1, scale: 1, y: 0, duration: .5, ease: 'back.out(2)', immediateRender: false }, t); tl.to(f, { y: -34, duration: .3, yoyo: true, repeat: 5, ease: 'sine.out' }, t + .6 + q * .1); });
       sfx(O(1.45), 'pop', .8);
     } else {
       const line = mkLine(460, 150); line.style.opacity = 0; const sp = [1, 2, 3].map(q => line.querySelector('.w' + q));
-      const ph = (side) => hid(g.appendChild(el('div', '', { position: 'absolute', left: side ? '960px' : '0px', top: 0, width: '960px', height: '1080px', background: 'linear-gradient(' + (side ? '90deg' : '270deg') + ',#0e1626,#060a12)', zIndex: 5 }))), pl = ph(0), pr = ph(1);
-      const seam = hid(g.appendChild(el('div', '', { position: 'absolute', left: '954px', top: '72px', width: '12px', height: '936px', borderRadius: '6px', background: 'linear-gradient(' + MT + ',#fff,' + MT + ')', boxShadow: '0 0 40px ' + MT, zIndex: 6, transformOrigin: '50% 50%' })));
+      const ph = (side) => hid(g.appendChild(el('div', '', { position: 'absolute', left: side ? '960px' : '0px', top: 0, width: '960px', height: '1080px', background: 'linear-gradient(' + (side ? '90deg' : '270deg') + ',#07090d,#030406)', zIndex: 5 }))), pl = ph(0), pr = ph(1);
+      const seam = hid(g.appendChild(el('div', '', { position: 'absolute', left: '954px', top: '72px', width: '12px', height: '936px', borderRadius: '6px', background: 'linear-gradient(' + MT + ',#fff,' + MT + ')', boxShadow: '0 0 14px ' + MT + '88', zIndex: 6, transformOrigin: '50% 50%' })));
       [pl, pr].forEach(p => gsap.set(p, { opacity: 1 }));
       tl.fromTo(seam, { opacity: 0, scaleY: .05 }, { opacity: 1, scaleY: 1, duration: .5, ease: 'power2.out', immediateRender: false }, O(0));
       line.style.opacity = 1; sp.forEach(e => e.style.opacity = 0);
@@ -2837,6 +2838,7 @@ function c20k(tl, T, k) {
       sp.forEach((e, q) => { tl.fromTo(e, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .55, ease: 'back.out(1.8)', immediateRender: false }, O(TW[q] + .05)); });
       sfx(O(TW[2]), 'ding', .8); tl.to(sp[2], { scale: 1.12, duration: .4, ease: 'back.out(3)' }, O(1.45));
       tl.to(sp[2], { scale: 1.06, duration: .8, yoyo: true, repeat: 3, ease: 'sine.inOut' }, O(1.9));
+      sp.forEach((e, q) => tl.to(e, { y: -10, duration: .7, yoyo: true, repeat: 5, ease: 'sine.inOut' }, O(2.0) + q * .15));
     }
   } else if (k >= 1101 && k <= 1103) {
     // 32번 「멈춘 자리에서, 응원이 도착합니다. 그래서 다시, 한 걸음.」 시안 3가지(2026-12-09): 1101 「나」 길 위 쪽지 · 1102 곡선 길 세 칸 · 1103 곁에 모이는 얼굴들
