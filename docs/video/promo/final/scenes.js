@@ -2602,10 +2602,10 @@ function c32poster(tl, S, O) {
     DXs.forEach((x, i) => { const cx = x * .96; const im = el('img', '', { position: 'absolute', left: (cx - 31) + 'px', top: '835px', width: '62px', height: '62px' }); im.src = PD + 'dept_' + i + '.png'; w.appendChild(im);
       w.appendChild(el('div', '', { position: 'absolute', left: (cx - 60) + 'px', width: '120px', top: '902px', textAlign: 'center', font: '800 24px ' + FF, color: '#fff', whiteSpace: 'nowrap' }, DN[i])); });
     return w; };
-  const title = lay('title', 573, 24, 773, 116), band = mkBand(), kids = mkKids(), tag = lay('tag', 0, 0, 1920, 1080);
+  const title = lay('title', 573, 24, 773, 116), band = mkBand(), kids = mkKids(), tags = [637, 959, 1284].map((cx, i) => lay('tag' + (i + 1), 0, 0, 1920, 1080, { transformOrigin: cx + 'px 990px' }));
   const to = (e, o, t, d, ease) => tl.to(e, Object.assign({ duration: d || .8, ease: ease || 'power2.out' }, o), t);
   // 카메라: 한 번만 물러남(1.18 → 1.0), 이후 아주 느린 푸시
-  tl.fromTo(cam, { scale: 1.18 * K }, { scale: K, duration: 8.0, ease: 'power2.inOut', immediateRender: false }, 0); tl.to(cam, { scale: 1.03 * K, duration: 5.0, ease: 'none' }, 8.0);
+  tl.set(cam, { scale: K }, 0);
   to(stars, { opacity: 1 }, 0, 1.4); to(spark, { opacity: 1 }, .4, 1.6); tl.fromTo(spark, { scale: .96, transformOrigin: '50% 50%' }, { scale: 1.05, duration: 3, yoyo: true, repeat: 4, ease: 'sine.inOut', immediateRender: false }, 0);
   // 1) 폰 · 알약 · 설명
   ph.forEach((p, i) => tl.fromTo(p, { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', immediateRender: false }, .5 + i * .3));
@@ -2616,10 +2616,10 @@ function c32poster(tl, S, O) {
   // 3) 얼굴 줄
   tl.fromTo(kids, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.4, ease: 'power3.out', immediateRender: false }, 4.2);
   // 4) 하나의 말씀 · 하나의 팀 · 하나의 도전
-  tl.fromTo(tag, { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 1.4, ease: 'power3.out', immediateRender: false }, 9.6);
+  tags.forEach((e, i) => { tl.fromTo(e, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(3)', immediateRender: false }, 9.4 + i * .7); sfx(O + 9.4 + i * .7, 'pop', .9); });
   // 완성 뒤 숨쉬기
   tl.to(pl, { y: -8, duration: .9, yoyo: true, repeat: 5, ease: 'sine.inOut', stagger: .1 }, 8.6); tl.to(kids, { y: -8, duration: 1.0, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 6.0);
-  sfx(O, 'swell', .5); sfx(O + .5, 'whoosh', .6); sfx(O + 4.2, 'pop', .7); sfx(O + 7.0, 'ding', .7); sfx(O + 9.6, 'bell', .8);
+  sfx(O, 'swell', .5); sfx(O + .5, 'whoosh', .6); sfx(O + 4.2, 'pop', .7); sfx(O + 7.0, 'ding', .7); sfx(O + 11.6, 'bell', .6);
   return cam;
 }
 function c20k(tl, T, k) {
@@ -2985,8 +2985,8 @@ function c20k(tl, T, k) {
       foldText(title, L4.s + .1); sfx(L4.s + .15, 'ding', .8);
       if (k == 1500) { const P0 = L2.e + .1, sub = gsap.timeline(), pc = c32poster(sub, S, P0); tl.add(sub, P0); tl.to(bl, { opacity: 0, duration: .6 }, P0);
         // 변신: 큰 폰이 네 대로 갈라져 포스터의 폰 자리로 날아가 포스터 폰이 됨
-        const KS = 1.18 * .88, PXp = [285, 735, 1185, 1635]; PXp.forEach((x, q) => { const cl = hid(el('div', '', { position: 'absolute', left: '845px', top: '330px', width: '230px', height: '420px', borderRadius: '44px', background: 'linear-gradient(160deg,' + CCL[q] + '44,#0d1526)', border: '7px solid ' + CCL[q], boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 ' + (q == 3 ? 56 : 70) + 'px ' + F, color: '#fff', textAlign: 'center', transformOrigin: '50% 50%' }, GLY[q])); g.appendChild(cl);
-          tl.fromTo(cl, { opacity: 0, scale: .6, x: 0, y: 0 }, { opacity: 1, scale: .6, duration: .15, immediateRender: false }, P0); tl.to(cl, { x: (960 + (x - 960) * KS) - 960, y: (540 + (724 - 540) * KS) - 540, scale: 1.7, duration: 1.0, ease: 'power3.inOut' }, P0 + .1 + q * .06); tl.to(cl, { opacity: 0, duration: .5 }, P0 + 1.0 + q * .06); });
+        const KS = .88, PXp = [285, 735, 1185, 1635]; PXp.forEach((x, q) => { const cl = hid(el('div', '', { position: 'absolute', left: '845px', top: '330px', width: '230px', height: '420px', borderRadius: '44px', background: 'linear-gradient(160deg,' + CCL[q] + '44,#0d1526)', border: '7px solid ' + CCL[q], boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 ' + (q == 3 ? 56 : 70) + 'px ' + F, color: '#fff', textAlign: 'center', transformOrigin: '50% 50%' }, GLY[q])); g.appendChild(cl);
+          tl.fromTo(cl, { opacity: 0, scale: .6, x: 0, y: 0 }, { opacity: 1, scale: .6, duration: .15, immediateRender: false }, P0); tl.to(cl, { x: (960 + (x - 960) * KS) - 960, y: (540 + (724 - 540) * KS) - 540, scale: 1.53, duration: 1.0, ease: 'power3.inOut' }, P0 + .1 + q * .06); tl.to(cl, { opacity: 0, duration: .5 }, P0 + 1.0 + q * .06); });
         tl.to(pc, { opacity: .18, duration: .7 }, L4.s - .4); tl.to(pc, { opacity: 0, duration: .9 }, T.total - .9); }
     }
     tl.to(title, { scale: 1.04, duration: 1.1, yoyo: true, repeat: 3, ease: 'sine.inOut' }, L4.e - .3);
