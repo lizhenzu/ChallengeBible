@@ -4424,16 +4424,49 @@ BUILDERS.c08w = (tl, T) => {
   // 둘째 문장: 오늘 하루 → 계단 → 말씀
   const day = el('div', '', { position: 'absolute', left: '120px', top: '190px', padding: '10px 36px', borderRadius: '40px', background: 'rgba(255,210,90,.16)', border: '4px solid #ffd25a', font: '800 64px ' + F, color: '#ffd25a', opacity: 0 }, '읽고 · 쓰고 · 기도하며'); cam.appendChild(day);
   tl.fromTo(day, { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: .5, immediateRender: false }, b.s + .15);
-  const N = 5, X0 = 430, DX = 230, BY = 790, SH = 60, steps = [];
+  const DZv = new URLSearchParams(location.search).get('dz') || 'a2', N = 5, X0 = 430, DX = 230, BY = /^a[123]$/.test(DZv) ? 800 : 790, SH = DZv == 'a1' ? 45 : DZv == 'a2' ? 44 : DZv == 'a3' ? 40 : 60, steps = [];   // a1~a3: 계단을 낮춘 A 강화 시안
   for (let i = 0; i < N; i++) { const st = el('div', '', { position: 'absolute', left: (X0 + i * DX - 100) + 'px', top: (BY - (i + 1) * SH) + 'px', width: '200px', height: ((i + 1) * SH) + 'px', borderRadius: '14px 14px 0 0', background: 'linear-gradient(180deg,rgba(255,210,90,.55),rgba(255,210,90,.14))', border: '3px solid #ffd25a', borderBottom: '0', boxSizing: 'border-box', opacity: 0 }); cam.appendChild(st); steps.push(st);
     tl.fromTo(st, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .4, immediateRender: false }, b.s + 1.0 + i * .12); }
   const book = el('div', '', { position: 'absolute', left: (X0 + 4 * DX + (new URLSearchParams(location.search).get('fc') != '0' ? 200 : 130)) + 'px', top: (BY - 5 * SH - 120) + 'px', width: '180px', height: '130px', borderRadius: '14px', background: 'linear-gradient(135deg,#e6b94a,#c4932a)', border: '4px solid #fff2c4', boxSizing: 'border-box', textAlign: 'center', boxShadow: '0 0 60px rgba(255,210,90,.7)', opacity: 0 }, '<div style="font:800 52px ' + F + ';color:#3a2a08;margin-top:34px">말씀</div>'); cam.appendChild(book);
   tl.fromTo(book, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.7)', immediateRender: false }, b.s + 1.1);
+  // 12-09: 「읽고 · 쓰고 · 기도하며」 배치 + 은은한 여러 색. 확정 a2(기본), 다른 시안 &dz=a|a1|a3|b|c, 옛 모습 &dz=x
+  { const DZ = new URLSearchParams(location.search).get('dz') || 'a2';   // 12-09 사용자 확정: A2(기본), 옛 모습은 &dz=x
+    if (DZ != 'x') {
+      const PAL = ['#ffd25a', '#6fe0b8', '#7cb4ff', '#b49cff', '#ff7eb8'], A = (h, a) => h + Math.round(a * 255).toString(16).padStart(2, '0');
+      const ICO = { r: c => '<svg viewBox="0 0 40 40" width="46" height="46" fill="none" stroke="' + c + '" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="M20 10C15 7 9 7 5 9V32C9 30 15 30 20 33C25 30 31 30 35 32V9C31 7 25 7 20 10Z"/><path d="M20 10V33"/></svg>',
+        w: c => '<svg viewBox="0 0 40 40" width="46" height="46" fill="none" stroke="' + c + '" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="M8 32L10 25L27 8L32 13L15 30Z"/><path d="M24 11L29 16"/><path d="M8 32L14 30"/></svg>',
+        p: c => '<svg viewBox="0 0 40 40" width="46" height="46" fill="none" stroke="' + c + '" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"><path d="M20 5V35"/><path d="M10 14H30"/></svg>' };
+      const ACT = [['읽고', 'r', PAL[0]], ['쓰고', 'w', PAL[1]], ['기도하며', 'p', PAL[4]]];
+      gsap.set(day, { display: 'none' });
+      // 계단: 왼쪽부터 노랑 → 청록 → 하늘 → 보라 → 분홍, 옅은 채움 + 색 테두리
+      steps.forEach((st, q) => { const c = PAL[q]; Object.assign(st.style, DZ == 'c'
+        ? { background: 'linear-gradient(180deg,' + A(c, .22) + ',' + A(c, .04) + ')', border: '2px solid rgba(255,255,255,.18)', borderTop: '8px solid ' + c, borderBottom: '0', boxShadow: '0 -10px 30px ' + A(c, .35) }
+        : { background: 'linear-gradient(180deg,' + A(c, .42) + ',' + A(c, .08) + ')', border: '3px solid ' + A(c, .9), borderBottom: '0', boxShadow: '0 -8px 28px ' + A(c, .25) }); });
+      Object.assign(book.style, { background: 'linear-gradient(135deg,#fff3c4,#ffd25a)', border: '4px solid #fff', boxShadow: '0 0 50px rgba(255,210,90,.6)' });
+      if (DZ[0] == 'a') {       // 가: 세 동작 알약(색 · 아이콘), 차례로 등장. a1 가운데 한 줄(조금 아래) · a2 계단처럼 비스듬히 올라감 · a3 세로 카드(아이콘 위 · 글자 아래)
+        const pill = (t, ic, c, css, vert) => el('div', '', Object.assign({ display: 'flex', flexDirection: vert ? 'column' : 'row', alignItems: 'center', gap: vert ? '6px' : '14px', padding: vert ? '18px 30px 14px' : '12px 34px 12px 24px', borderRadius: vert ? '30px' : '44px', background: A(c, .14), border: '3px solid ' + A(c, .85), font: '800 ' + (vert ? 46 : 54) + 'px ' + F, color: c, opacity: 0 }, css), ICO[ic](c) + '<span>' + t + '</span>');
+        const show = (p, q) => { tl.fromTo(p, { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: .45, ease: 'back.out(1.8)', immediateRender: false }, b.s + .15 + q * .25); sfx(b.s + .15 + q * .25, 'tick', .6); };
+        if (DZ == 'a2') ACT.forEach(([t, ic, c], q) => { const p = pill(t, ic, c, { position: 'absolute', left: [400, 720, 1000][q] + 'px', top: [470, 395, 300][q] + 'px' }); cam.appendChild(p); show(p, q); });
+        else { const row = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: DZ == 'a' ? '205px' : DZ == 'a3' ? '295px' : '300px', display: 'flex', justifyContent: 'center', gap: DZ == 'a3' ? '40px' : '28px' }); cam.appendChild(row);
+          ACT.forEach(([t, ic, c], q) => { const p = pill(t, ic, c, {}, DZ == 'a3'); row.appendChild(p); show(p, q); }); }
+      } else if (DZ == 'b') {   // 나: 계단 아래 바닥에 세 동작이 길처럼(왼쪽 → 오른쪽), 색 띠로 이어짐
+        const road = el('div', '', { position: 'absolute', left: (X0 - 100) + 'px', top: (BY + 6) + 'px', width: (4 * DX + 200) + 'px', height: '8px', borderRadius: '4px', background: 'linear-gradient(90deg,' + PAL.join(',') + ')', opacity: 0 }); cam.appendChild(road);
+        tl.fromTo(road, { opacity: 1, scaleX: 0, transformOrigin: '0 50%' }, { scaleX: 1, duration: .8, immediateRender: false }, b.s + .2);
+        [[0, 0], [1, 2], [2, 4]].forEach(([q, si]) => { const [t, ic, c] = ACT[q], lb = el('div', '', { position: 'absolute', left: (X0 + si * DX - 150) + 'px', width: '300px', top: (BY + 18) + 'px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px', font: '800 42px ' + F, color: c, opacity: 0 }, ICO[ic](c) + '<span>' + t + '</span>'); cam.appendChild(lb);
+          tl.fromTo(lb, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .45, immediateRender: false }, b.s + .3 + q * .3); sfx(b.s + .3 + q * .3, 'tick', .6); });
+      } else {                  // 다: 왼쪽 위에 아이콘 카드 세 장(유리 카드 + 색 원), 점선으로 이어짐
+        ACT.forEach(([t, ic, c], q) => { const x = 110 + q * 340, cd = el('div', '', { position: 'absolute', left: x + 'px', top: '205px', width: '300px', height: '118px', borderRadius: '28px', background: 'linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04))', border: '2px solid ' + A(c, .6), boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: '14px', padding: '0 22px', font: '800 46px ' + F, color: '#fff', opacity: 0 },
+            '<div style="width:66px;height:66px;border-radius:50%;background:' + A(c, .22) + ';border:3px solid ' + c + ';display:flex;align-items:center;justify-content:center;flex:none">' + ICO[ic](c) + '</div><span style="white-space:nowrap">' + t + '</span>'); cam.appendChild(cd);
+          tl.fromTo(cd, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: .45, ease: 'power2.out', immediateRender: false }, b.s + .15 + q * .25); sfx(b.s + .15 + q * .25, 'tick', .6);
+          if (q < 2) { const dl = el('div', '', { position: 'absolute', left: (x + 302) + 'px', top: '262px', width: '36px', height: '0', borderTop: '4px dotted ' + A(c, .8), opacity: 0 }); cam.appendChild(dl); tl.to(dl, { opacity: 1, duration: .3 }, b.s + .3 + q * .25); } });
+      }
+    } }
   const px = i => X0 + i * DX, py = i => BY - (i + 1) * SH - 70, FC = new URLSearchParams(location.search).get('fc') != '0', who = FC ? [['나', 0], ['청소년', -1], ['엄마', 1]] : [['나', 0], ['청소년', 1], ['엄마', 2]], fs = [];   // 기본 켬(12-08 승인): 얼굴 3명이 마지막 막대 위 가운데(엄마 · 나 · 청소년). 옛 모습은 &fc=0
   who.forEach(([img, off], k) => { const f = circ(img, 0, 0, 62, 5); f.style.left = (px(0) - 62 - off * 90) + 'px'; f.style.top = (py(0) - 62) + 'px'; cam.appendChild(f); fs.push(f);
     tl.fromTo(f, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(1.8)', immediateRender: false }, b.s + .9 + k * .12);
     for (let i = 1; i < N; i++) tl.to(f, { x: px(i) - px(0), y: py(i) - py(0), duration: .38, ease: 'power2.out' }, b.s + 1.25 + (i - 1) * .5 + k * .09); });
   const T1 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '880px', textAlign: 'center', font: '800 74px ' + F, color: '#fff', opacity: 0 }, '매일 <span style="color:#ff4fa3">한 걸음씩</span> 나아갑니다'); cam.appendChild(T1); soft(tl, T1, b.s + 1.6, .8, 14); sfx(b.s + 1.6, 'swell', .7);
+  if (new URLSearchParams(location.search).get('dz') == 'b') Object.assign(T1.style, { top: '935px', fontSize: '58px' });   // 나 시안: 바닥 이름표 자리
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   if (TX1 && TG) {   // 이음 ⑫: 위 진행 표시 세 칸이 내려오며 커져 09 의 세 카드(말씀 · 팀 · 도전)가 됨
     const t0 = T.total - 1.4, X = [560, 960, 1360], CL = [['#ffd25a', 'rgba(255,210,90,.18)'], ['#6fe0b8', 'rgba(111,224,184,.18)'], ['#ff4fa3', 'rgba(255,79,163,.18)']];
@@ -4495,6 +4528,7 @@ BUILDERS.c06b = (tl, T) => {
   [['말씀', 560, '#ffd25a', 'rgba(255,210,90,.18)', 0], ['팀', 960, '#6fe0b8', 'rgba(111,224,184,.18)', .5], ['도전', 1360, '#ff4fa3', 'rgba(255,79,163,.18)', 1.0]].forEach(([t, x, c, bg, d], i) => {
     const e = el('div', '', { position: 'absolute', left: (x - 150) + 'px', top: '540px', width: '300px', height: '200px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '36px', background: bg, border: '5px solid ' + c, boxSizing: 'border-box', font: '900 96px ' + F, color: '#fff', boxShadow: '0 0 40px ' + bg, opacity: 0 }, t); cam.appendChild(e);
     KC.push(e); tl.fromTo(e, { opacity: 0, y: 30, scale: .85 }, { opacity: 1, y: 0, scale: 1, duration: .5, ease: 'back.out(1.7)', immediateRender: false }, LN('w09s_' + (i + 1)).s); sfx(LN('w09s_' + (i + 1)).s, 'stamp', .8); sfx(LN('w09s_' + (i + 1)).s, 'ding', .4); });   // 읽을 때마다 카드 + 효과음
+  gsap.set(cam, { scale: 1.03 });   // 12-09: 첫 프레임부터 06 끝과 같은 크기(첫 프레임 떨림 방지)
   tl.fromTo(cam, { scale: 1.03 }, { scale: 1.05, duration: T.total, ease: 'none', immediateRender: false }, 0);
   if (TX1 && V7) {   // 이음 ⑨: 세 카드가 위로 날아가 진행 표시 세 칸이 됨 → 07a 는 이 표시에서 시작
     const t0 = T.total - 1.4, tg = stepTag(S, 0, tl, t0 + .7), sp = [...tg.children], k = 1.05;
