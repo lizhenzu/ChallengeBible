@@ -2643,13 +2643,13 @@ function c20k(tl, T, k) {
       // ② 답장: 「나」가 엄마에게 봉투를 돌려보냄 → ③ 주고받을수록 커짐 → ④ 힘을 얻고, 멈춘 사람이 다시 일어남
       const L2 = LN('w26_01n'), L3 = LN('w26_02'), L4 = LN('w26_03'), A2 = f => L2.s + f * (L2.e - L2.s), A4 = f => L4.s + f * (L4.e - L4.s);
       tl.to([os[1], os[3], os[4]], { opacity: .3, duration: .5 }, L2.s - .1);
-      const arc = (e, dir, t, sc) => { const dx = dir * 560; tl.fromTo(e, { opacity: 0, scale: .1 }, { opacity: 1, scale: sc, duration: .25, ease: 'back.out(2)', immediateRender: false }, t); tl.to(e, { x: dx / 2, y: -70, rotation: dir * 10, duration: .3, ease: 'power2.out' }, t + .2); tl.to(e, { x: dx, y: 95, rotation: 0, duration: .3, ease: 'power2.in' }, t + .5); tl.to(e, { scale: .15, opacity: 0, duration: .15 }, t + .8); sfx(t, 'pop', .6); };
+      const arc = (e, dir, t, sc) => { const dx = dir * 560; tl.fromTo(e, { opacity: 0, scale: .1 }, { opacity: 1, scale: sc, duration: .25, ease: 'back.out(2)', immediateRender: false }, t); tl.to(e, { x: dx / 2, y: -60, rotation: dir * 10, duration: .3, ease: 'power2.out' }, t + .2); tl.to(e, { x: dx, y: 40, rotation: 0, duration: .3, ease: 'power2.in' }, t + .5); tl.to(e, { scale: .15, opacity: 0, duration: .15 }, t + .8); sfx(t, 'pop', .6); };
       const bump = (f, t, sc) => { tl.to(f, { scale: sc, duration: .25, ease: 'back.out(2)' }, t); sfx(t, 'ding', .6); };
-      const eA = ENV(960, 350, .45), eB = ENV(400, 350, .5), eC = ENV(960, 350, .55), eD = ENV(400, 350, .6);
+      const eA = ENV(960, 280, .45), eB = ENV(400, 280, .5), eC = ENV(960, 280, .55), eD = ENV(400, 280, .6);
       arc(eA, -1, A2(.05), .45); tl.to(os[0], { y: -12, duration: .5, yoyo: true, repeat: 5, ease: 'sine.inOut' }, L2.s); tl.to(a2, { y: -8, duration: .55, yoyo: true, repeat: 5, ease: 'sine.inOut' }, L2.s); bump(os[0], A2(.05) + .85, 1.1);
       arc(eB, 1, L3.s - .05, .5); bump(a2, L3.s + .8, 1.1);
-      arc(eC, -1, L3.s + .6, .55); bump(os[0], L3.s + 1.45, 1.2);
-      arc(eD, 1, L3.s + 1.15, .6); bump(a2, L3.s + 2.0, 1.2);
+      arc(eC, -1, L3.s + .75, .55); bump(os[0], L3.s + 1.6, 1.2);
+      arc(eD, 1, L3.s + 1.45, .6); bump(a2, L3.s + 2.3, 1.2);
       const bw = [[1075, 1145, YL, 3], [1315, 1435, PU, 4]].map(([x0, x1, c]) => { const d = hid(g.appendChild(el('div', '', { position: 'absolute', left: x0 + 'px', top: '536px', width: (x1 - x0) + 'px', height: '8px', borderRadius: '4px', background: 'linear-gradient(90deg,#fff,' + c + ')', boxShadow: '0 0 22px ' + c, transformOrigin: '0 50%' }))); return d; });
       tl.to(a2, { scale: 1.35, duration: .5, ease: 'back.out(2)' }, A4(.08)); dust(960, 540, 18, A4(.05), [YL]); sfx(A4(.1), 'ding', .8);
       tl.fromTo(bw[0], { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .35, ease: 'power2.inOut', immediateRender: false }, A4(.52)); tl.to(os[3], { opacity: 1, duration: .3 }, A4(.52) + .3);
