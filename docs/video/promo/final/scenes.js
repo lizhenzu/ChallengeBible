@@ -2750,7 +2750,7 @@ function c20k(tl, T, k) {
       foldText(fin, l.s + .15); sfx(l.s + .2, 'whoosh', .6);
     } else if (k == 702) {
       dust(960, 520, 150, l.s - .5, ['#ffffff', '#ffd25a', '#ff4fa3', '#34d399']); dust(960, 520, 110, l.s - .2, ['#ffffff', '#a0c8ff', '#ffaacd']);
-      tl.fromTo(fin, { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .8, ease: 'power2.out', immediateRender: false }, l.s + .45); sfx(l.s + .45, 'ding', .7);
+      tl.fromTo(fin, { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .8, ease: 'power2.out', immediateRender: false }, l.s + .85); sfx(l.s + .85, 'ding', .7);
     } else {
       const LN4 = (x, y, w, h, vert, c, fx, fy) => { const d = hid(g.appendChild(el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: '5px', background: 'linear-gradient(' + (vert ? '180deg' : '90deg') + ',' + c + ')', boxShadow: '0 0 30px #fff9' }))); tl.set(d, { opacity: 1 }, l.s - .55); tl.fromTo(d, { x: fx, y: fy }, { x: 0, y: 0, duration: .75, ease: 'power3.out', immediateRender: false }, l.s - .55); tl.to(d, { opacity: 0, duration: .3 }, l.s + .35); return d; };
       LN4(60, 536, 900, 8, false, CB.pk + ',#fff', -1000, 0); LN4(960, 536, 900, 8, false, '#fff,#34d399', 1000, 0); LN4(956, 270, 8, 270, true, CB.pk + ',#fff', 0, -520); LN4(956, 540, 8, 270, true, '#fff,#34d399', 0, 520);
