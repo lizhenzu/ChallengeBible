@@ -2817,11 +2817,11 @@ function c20k(tl, T, k) {
       // 나 가 길 위에 멈춰 있다 → 쪽지가 날아와 앉고 → 나가 폴짝 한 걸음씩
       const road = BAR(250, 640, 1420), me = ORB('나', 560, 520, 95, YL), env = ENV(1500, 440, .2), sps = [];
       tl.fromTo(road, { opacity: .5, scaleX: 0 }, { scaleX: 1, duration: .8, ease: 'power2.out', immediateRender: false }, O(0));
-      tl.fromTo(me, { opacity: 0, scale: .3 }, { opacity: .8, scale: .95, duration: .5, ease: 'back.out(2)', immediateRender: false }, O(.2));
+      tl.fromTo(me, { opacity: 0, scale: .3 }, { opacity: .8, scale: 1, duration: .5, ease: 'back.out(2)', immediateRender: false }, O(.2));
       tl.to(me, { y: 14, duration: .9, yoyo: true, repeat: 1, ease: 'sine.inOut' }, O(.7));
       tl.fromTo(env, { opacity: 0, scale: .15, rotation: 12 }, { opacity: 1, scale: .4, duration: .3, ease: 'back.out(2)', immediateRender: false }, O(tA)); sfx(O(tA), 'whoosh', .6);
       tl.to(env, { x: -720, y: 60, rotation: -8, duration: .7, ease: 'power2.inOut' }, O(tA + .25));
-      tl.to(env, { scale: .05, opacity: 0, duration: .3, ease: 'power2.in' }, O(tA + .95)); tl.to(me, { opacity: 1, scale: 1.1, duration: .35, ease: 'back.out(3)' }, O(tA + .95)); sfx(O(tA + .95), 'pop', .7);
+      tl.to(env, { scale: .05, opacity: 0, duration: .3, ease: 'power2.in' }, O(tA + .95)); tl.to(me, { opacity: 1, scale: 1.1, duration: .2, yoyo: true, repeat: 1, ease: 'sine.out' }, O(tA + .95)); sfx(O(tA + .95), 'pop', .7);
       [0, 1, 2, 3].forEach(q => { const t0 = O(tB + .1) + q * .55, sp = STEP(760 + q * 200, 650, PK2); tl.to(me, { x: 200 * (q + 1), duration: .46, ease: 'power2.inOut' }, t0); tl.to(me, { y: -40, duration: .23, yoyo: true, repeat: 1, ease: 'sine.out' }, t0); tl.fromTo(sp, { opacity: 0, scale: .4 }, { opacity: .9, scale: 1, duration: .25, immediateRender: false }, t0 + .4); sps.push(sp); sfx(t0 + .4, 'tick', 1.2); });
       tl.to(me, { y: '-=12', duration: .6, yoyo: true, repeat: 3, ease: 'sine.inOut' }, O(tB + 2.5));
     } else if (k == 1102) {
