@@ -2614,15 +2614,15 @@ function c32poster(tl, S, O) {
   pl.forEach((p, i) => { tl.fromTo(p, { opacity: 0, scaleX: .08 * sP, scaleY: .5 * sP }, { opacity: 1, scaleX: sP, scaleY: sP, duration: .7, ease: 'back.out(1.7)', immediateRender: false }, 1.2 + i * .5);  });
   to(dots, { opacity: 1 }, 3.4, 1.0); tl.fromTo(title, { opacity: 0, scaleX: .3, scaleY: .3 * 1 }, { opacity: 1, scaleX: sT, scaleY: sT, duration: .9, ease: 'back.out(1.6)', immediateRender: false }, 3.6);
   // 2) 가족팀 · 친구팀 띠
-  tl.fromTo(band, { opacity: 0, scaleX: .1 * sB, scaleY: .4 * sB }, { opacity: 1, scaleX: sB, scaleY: sB, duration: .8, ease: 'back.out(1.7)', immediateRender: false }, 7.0);
+  tl.fromTo(band, { opacity: 0, scaleX: .1 * sB, scaleY: .4 * sB }, { opacity: 1, scaleX: sB, scaleY: sB, duration: .8, ease: 'back.out(1.7)', immediateRender: false }, 5.0);
   // 3) 얼굴 줄
-  tl.fromTo(kids, { opacity: 0, scaleX: .1 * sB, scaleY: .4 * sB }, { opacity: 1, scaleX: sB, scaleY: sB, duration: .8, ease: 'back.out(1.7)', immediateRender: false }, 5.0);
+  tl.fromTo(kids, { opacity: 0, scaleX: .1 * sB, scaleY: .4 * sB }, { opacity: 1, scaleX: sB, scaleY: sB, duration: .8, ease: 'back.out(1.7)', immediateRender: false }, 7.0);
   // 4) 하나의 말씀 · 하나의 팀 · 하나의 도전
   tags.forEach((e, i) => { tl.fromTo(e, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(3)', immediateRender: false }, 9.4 + i * .7); sfx(O + 9.4 + i * .7, 'pop', .9); });
   gsap.set(tagW, { scale: sG }); gsap.set(title, { scale: sT, transformOrigin: '387px 58px' }); gsap.set(band, { scale: sB, transformOrigin: '960px 804px' }); gsap.set(kids, { scale: sB, transformOrigin: '960px ' + (865 + (sB - 1) * 70) + 'px' });
   // 완성 뒤 숨쉬기
-  tl.to(pl, { y: -8, duration: .9, yoyo: true, repeat: 5, ease: 'sine.inOut', stagger: .1 }, 8.6); tl.to(kids, { y: -8, duration: 1.0, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 6.2);
-  sfx(O, 'swell', .5); sfx(O + .5, 'whoosh', .6); sfx(O + 5.0, 'pop', .7); [0, 1, 2, 3].forEach(i => sfx(O + 1.2 + i * .5, 'pop', .6)); sfx(O + 3.6, 'ding', .7); sfx(O + 7.0, 'ding', .7); sfx(O + 11.6, 'bell', .6);
+  tl.to(pl, { y: -8, duration: .9, yoyo: true, repeat: 5, ease: 'sine.inOut', stagger: .1 }, 8.6); tl.to(kids, { y: -8, duration: 1.0, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 8.2);
+  sfx(O, 'swell', .5); sfx(O + .5, 'whoosh', .6); sfx(O + 7.0, 'pop', .7); [0, 1, 2, 3].forEach(i => sfx(O + 1.2 + i * .5, 'pop', .6)); sfx(O + 3.6, 'ding', .7); sfx(O + 5.0, 'ding', .7);  sfx(O + 11.6, 'bell', .6);
   return cam;
 }
 function c20k(tl, T, k) {
