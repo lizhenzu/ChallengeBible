@@ -56,3 +56,11 @@
 - 단계마다 슬라이드 1장(B안): 영상 2는 45장. 대표장(MISSION 0N / 04)은 양옆 선 없음
 - 낭독 용어: 「눌러요」(클릭 · 그래프 쓰지 않음), 점수 숫자 말하지 않음. 나레이션은 `ppt_content_video2.js` · `tts/lines.csv`(49문장)
 - 도구: `VideoDump.cs.txt`(화면 저장, 기도문 이름은 「철수」로) → `ppt_gen_assets_v3.js`(SC · WWW · OUT 환경 변수) → `ppt_build_v3.js`(CONTENT · OUT)
+
+## 8. 자료 위치(2026-12-09 정리 — 이전 대화방은 삭제됨)
+- 영상 2 음성 54개: `docs/video/tts/video2_voice/m00_1.mp3` ~ (사용자가 TypeCast로 만든 것)
+- 영상 2 화면 HTML(최신 소스 기준, 시험 데이터): `docs/video/tools/screens_video2/` — 렌더링 스크립트의 `SC` 경로로 지정
+- 폰 홈 화면 이미지: `docs/video/tools/assets_video2/shot-home.png` (렌더링 전 `out/` 폴더에 복사)
+- 영상 2 장면 타임라인(음성 길이 반영): `docs/video/tools/tl_video2.json`, 장면 내용: `units_video2.json`
+- 큰 파일(mp4 · pptx)은 저장소에 없음. 사용자가 PC에 받아 둔 `영상2_최종_1.2배속.mp4` 가 완성본. 기도 장면만 고쳐서 다시 합성하면 됨
+- 영상 2 렌더링을 다시 하려면: 최신 소스를 `git worktree`로 받아 그 `wwwroot` 를 `WWW` 로 지정(새 CSS), 글꼴은 `npm i pretendard`, `NODE_PATH=/opt/node-tools/node_modules`, 렌더링 `node video_render.js [장면id]` → `python assemble_video.py units_video2.json tl_video2.json 영상2.mp4 1.2`
