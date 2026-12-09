@@ -4810,3 +4810,64 @@ function build(tl, T) {
     BUILDERS[window.SCENE](tlp, T); gsap.set(tags, { opacity: 1 }); $('#stage').style.background = BG_STD; return;
   }
   BUILDERS[window.SCENE](tl, T); if (!new URLSearchParams(location.search).has('keepbg')) $('#stage').style.background = BG_STD; }
+
+// 32번(새) 포스터 영화 연출(2026-12-09, 음성 없이 먼저): 포스터 레이어를 카메라 이동(돌리 인 → 틸트 → 풀백 → 푸시) · 시차 · 초점 흐림 · 폰→알약 변신 · 접힌 줄 글자로 살아 움직이게 보여 준다.
+BUILDERS.c32p = (tl, T) => {
+  const S = $('#stage'), F = 'Pretendard, sans-serif', MT = '#34d399';
+  S.style.background = BG_STD;
+  const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 540px' }); S.appendChild(cam);
+  const lay = (k, x, y, w, h, css, par) => { const im = el('img', '', Object.assign({ position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: 0 }, css || {})); im.src = (window.POSTER_DIR || 'stills/poster/') + k + (k == 'bg' ? '.jpg' : '.png'); (par || cam).appendChild(im); return im; };
+  const wrap = (css, par) => { const d = el('div', '', Object.assign({ position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }, css)); (par || cam).appendChild(d); return d; };
+  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
+  const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .2);
+  const FADE = 'linear-gradient(#000 38%, transparent 56%)', PX4 = [285, 735, 1185, 1635];
+  // 먼 층(별 · 빛) / 중간 층(폰 · 알약 · 설명) / 앞 층(띠 · 얼굴 줄 · 문구)
+  const far = wrap({}), mid = wrap({}), front = wrap({});
+  const stars = lay('stars', 0, 0, 1920, 1080, {}, far), spark = lay('spark', 0, 0, 1920, 1080, { filter: 'hue-rotate(-125deg) saturate(.6)' }, far), moon = lay('moon', 0, 0, 1920, 1080, {}, far), beam = lay('beam', 0, 0, 1920, 1080, { filter: 'hue-rotate(-125deg) saturate(.75) brightness(.9)' }, far), meteor = lay('meteor', 0, 0, 1920, 1080, {}, far);
+  const dots = lay('dots', 0, 0, 1920, 1080, {}, mid), ph = [], pl = [], ds = [];
+  for (let i = 0; i < 4; i++) { ph.push(lay('p' + (i + 1), PX4[i] - 200, 298, 400, 784, { transformOrigin: '50% 100%', webkitMaskImage: FADE, maskImage: FADE }, mid)); pl.push(lay('a' + (i + 1), PX4[i] - 158.5, 150, 317, 80, { transformOrigin: '50% 50%' }, mid)); ds.push(lay('d' + (i + 1), PX4[i] - 118, 230, 236, 38, {}, mid)); }
+  const title = lay('title', 513, 36, 893, 134, {}, front), band = lay('band', 614, 704, 692, 118, { transformOrigin: '50% 50%' }, front), kids = lay('kids', 0, 0, 1920, 1080, {}, front), tag = lay('tag', 0, 0, 1920, 1080, { transformOrigin: '960px 926px' }, front);
+  
+  const to = (e, o, t, d, ease) => tl.to(e, Object.assign({ duration: d || .8, ease: ease || 'power2.out' }, o), t);
+  const K = .88;   // 위아래 검은 띠 안에 포스터가 다 들어오게 하는 기본 배율
+  // ── 카메라: 돌리 인 → 틸트(얼굴 줄) → 띠 → 문구 → 풀백 → 푸시
+  const camTo = (t, d, sc, y, x) => tl.to(cam, { scale: sc * K, y: y, x: x || 0, duration: d, ease: 'power2.inOut' }, t);
+  tl.set(cam, { scale: 1.5 * K, y: -40 });
+  camTo(0, 2.0, 1.62, -50); camTo(2.0, 3.6, 1.36, -300); camTo(6.0, 3.4, 1.30, -250); camTo(10.0, 2.6, 1.32, -330, 0); camTo(13.0, 2.0, 1.0, 0); camTo(15.0, 4.2, 1.0, 0);
+  tl.to(cam, { scale: 1.04 * K, duration: 3.6, ease: 'none' }, 19.0);
+  // ── 0~2초: 별가루와 폰 실루엣
+  to(stars, { opacity: 1 }, 0, 1.4); to(spark, { opacity: 1 }, .4, 1.6); to(moon, { opacity: .8 }, .8, 1.6);
+  tl.fromTo(meteor, { x: -240, y: 80, opacity: 0 }, { x: 260, y: -20, opacity: .8, duration: 2.2, ease: 'power1.out' }, .5); tl.to(meteor, { opacity: 0, duration: .8 }, 2.4);
+  tl.fromTo(spark, { scale: .94, transformOrigin: '50% 50%' }, { scale: 1.05, duration: 3, yoyo: true, repeat: 6, ease: 'sine.inOut' }, 0);
+  tl.set(mid, { filter: 'blur(9px)' });
+  ph.forEach((p, i) => { tl.fromTo(p, { opacity: 0, y: 90 }, { opacity: .45, y: 0, duration: 1.3, ease: 'power3.out', immediateRender: false }, .2 + i * .22); });
+  to(beam, { opacity: .6 }, 1.0, 1.4);
+  // ── 2~6초: 얼굴 줄이 왼쪽에서 오른쪽으로 물결치듯 열림, 폰은 뒤로 흐려짐
+  tl.fromTo(kids, { opacity: 0, x: -260 }, { opacity: 1, x: 0, duration: 2.6, ease: 'power3.out', immediateRender: false }, 2.4);
+    to(mid, { filter: 'blur(11px)' }, 2.0, 1.2); tl.to(ph, { opacity: .25, duration: 1.2 }, 2.0);
+  // ── 6~10초: 폰 네 알약이 가운데로 모이며 가족팀 · 친구팀 띠로 변신
+  pl.forEach((p, i) => { tl.fromTo(p, { opacity: 0, scale: .6 }, { opacity: .9, scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, 5.6 + i * .12); });
+  pl.forEach((p, i) => { const cx = PX4[i], dx = 960 - cx, dy = 763 - 190; tl.to(p, { x: dx, y: dy, scale: .5, duration: 1.0, ease: 'power3.inOut' }, 6.6 + i * .05); tl.to(p, { opacity: 0, duration: .35 }, 7.4 + i * .05); });
+  tl.set(band, { opacity: 0, scaleX: .15 }); tl.to(band, { opacity: 1, duration: .3 }, 7.2); tl.to(band, { scaleX: 1, duration: .9, ease: 'back.out(1.4)' }, 7.2);
+  tl.fromTo(beam, { opacity: .6 }, { opacity: 1, duration: .5, yoyo: true, repeat: 1 }, 7.6);
+  // ── 10~13초: 「하나의 말씀 · 하나의 팀 · 하나의 도전」이 세 마디로 열림, 폰이 다시 또렷해짐
+  tl.fromTo(tag, { opacity: 0, scale: 1.1 }, { opacity: 1, scale: 1, duration: 1.4, ease: 'power3.out', immediateRender: false }, 10.4);
+  [[0, 10.4], [1, 11.4], [2, 12.4]].forEach(([i, t]) => { to(ph[i], { opacity: .85 }, t, .8); });
+  to(ph[3], { opacity: .85 }, 12.4, .8);
+  to(mid, { filter: 'blur(0px)' }, 12.6, 1.2);
+  // ── 13~15초: 풀백으로 포스터 전체, 제목 · 폰 · 알약 · 설명이 켜짐
+  tl.to(ph, { opacity: 1, duration: 1.0 }, 13.2);
+  to(title, { opacity: 1, y: 0 }, 13.4, 1.0); tl.fromTo(title, { y: -24 }, { y: 0, duration: 1.0, ease: 'power3.out', immediateRender: false }, 13.4);
+  pl.forEach((p, i) => { tl.set(p, { x: 0, y: 0, scale: 1 }, 13.0); tl.fromTo(p, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, 13.6 + i * .15); tl.fromTo(ds[i], { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .6, ease: 'power2.out', immediateRender: false }, 13.9 + i * .15); });
+  to(dots, { opacity: 1 }, 14.0, 1.0); to(beam, { opacity: 1 }, 13.4, 1.2);
+  // 빛줄기 한 번 훑고 지나감
+  const sw = el('div', '', { position: 'absolute', left: '200px', top: '120px', width: '160px', height: '840px', background: 'linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.35),rgba(255,255,255,0))', opacity: 0, filter: 'blur(8px)', zIndex: 5 }); cam.appendChild(sw);
+  tl.fromTo(sw, { opacity: .9, x: 0 }, { x: 1400, duration: 1.8, ease: 'power1.inOut', immediateRender: false }, 15.4); tl.to(sw, { opacity: 0, duration: .3 }, 17.0);
+  // ── 15~19초: 제자리에서 살아 숨 쉬듯 움직임(알약 · 얼굴 줄 · 띠)
+  tl.to(pl, { y: -8, duration: .9, yoyo: true, repeat: 4, ease: 'sine.inOut', stagger: .12 }, 15.0);
+  tl.to(kids, { y: -8, duration: 1.1, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 15.2);
+  tl.to(band, { scale: 1.04, duration: 1.0, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 15.0);
+  tl.to(tag, { y: -6, duration: 1.2, yoyo: true, repeat: 2, ease: 'sine.inOut' }, 15.4);
+  sfx(0, 'swell', .8); sfx(2.4, 'whoosh', .7); sfx(7.2, 'whoosh', .8); sfx(7.9, 'ding', .8); [10.4, 11.4, 12.4].forEach(t => sfx(t + .1, 'ding', .8)); sfx(13.6, 'bell', .7);
+  tl.to(S, { opacity: 0, duration: 1.2 }, T.total - 1.2);
+};
