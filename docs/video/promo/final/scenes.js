@@ -2586,7 +2586,7 @@ BUILDERS.c20s_a = (tl, T) => c20s(tl, T, 'a'); BUILDERS.c20s_b = (tl, T) => c20s
 // 20번 확정 방식 「나」(빛 알갱이가 모여 만들어짐) — ① ~ ⑤, 마지막 글자만 접힌 줄에서 펼쳐짐 (2026-12-09)
 function c20k(tl, T, k) {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', PKc = CB.pk, MT = '#34d399', YL = '#ffd25a', BL = '#6aa8ff', OR = '#fb923c', PU = '#c084fc';
-  const IDS = { 1: 'w23_01', 2: 'w23_02', 3: 'w24_01', 4: 'w24_02', 5: 'w24_03', 45: 'w24_02', 23: 'w23_02', 100: 'w23_01', 201: 'w25_01', 202: 'w25_01', 203: 'w25_01', 300: 'w25_01' }, l = LN(IDS[k]), at = f => l.s + f * (l.e - l.s);
+  const IDS = { 1: 'w23_01', 2: 'w23_02', 3: 'w24_01', 4: 'w24_02', 5: 'w24_03', 45: 'w24_02', 23: 'w23_02', 100: 'w23_01', 201: 'w25_01', 202: 'w25_01', 203: 'w25_01', 300: 'w25_01', 401: 'w27_02', 402: 'w27_02', 403: 'w27_02' }, l = LN(IDS[k]), at = f => l.s + f * (l.e - l.s);
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: k == 4 || k == 45 ? 1 : 0 }, { opacity: 1, duration: 2.0 }, 0); sfx(0, 'swell', .7);
   const g = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); cam.appendChild(g);
@@ -2664,6 +2664,23 @@ function c20k(tl, T, k) {
       // 끝 구간: 얼굴이 살짝 위아래로 흔들림
       [os[0], os[1], os[3], a2].forEach(f => tl.to(f, { y: '-=8', duration: .7, yoyo: true, repeat: 5, ease: 'sine.inOut' }, tR + .2)); tl.to(os[4], { y: '-=8', duration: .7, yoyo: true, repeat: 3, ease: 'sine.inOut' }, tR + 1.5);
     }
+  } else if (k >= 401 && k <= 403) {
+    // 22번 ① 「한 사람에게 간 응원이, 가족에게, 친구에게, 우리 모임 전체로 번져 가요」 시안 3가지(2026-12-09): 401 빛 알갱이 · 402 빛줄기 가지치기 · 403 봉투 갈라짐
+    const NS = [
+      { n: '엄마', x: 630, y: 540, r: 62, c: BL, p: -1 }, { n: '할머니', x: 1290, y: 540, r: 62, c: PU, p: -1 }, { n: '아빠', x: 960, y: 330, r: 62, c: OR, p: -1 },
+      { n: '친구', x: 400, y: 380, r: 55, c: MT, p: 0 }, { n: '청년', x: 1520, y: 380, r: 55, c: PKc, p: 1 }, { n: '청소년', x: 400, y: 700, r: 55, c: OR, p: 0 }, { n: '유년부', x: 1520, y: 700, r: 55, c: YL, p: 1 },
+      { n: '영아부', x: 700, y: 170, r: 48, c: YL, p: 3 }, { n: '유아부', x: 1220, y: 170, r: 48, c: YL, p: 4 }, { n: '유치부', x: 700, y: 910, r: 48, c: YL, p: 5 }, { n: '초등부', x: 1220, y: 910, r: 48, c: YL, p: 6 }];
+    gbg(YL); const me = ORB('나', 960, 540, 85, YL); make(me, 960, 540, l.s - .35, [YL], 1, 40);
+    const fs = NS.map(o => ORB(o.n, o.x, o.y, o.r, o.c)), bls = fs.map(f => { f.insertAdjacentHTML('beforeend', '<div style="position:absolute;left:10%;top:58%;width:30%;height:19%;border-radius:50%;background:radial-gradient(#ff6f91,#ff6f9100 70%);opacity:0"></div><div style="position:absolute;left:60%;top:58%;width:30%;height:19%;border-radius:50%;background:radial-gradient(#ff6f91,#ff6f9100 70%);opacity:0"></div>'); const ch = f.children; return [ch[ch.length - 2], ch[ch.length - 1]]; });
+    const arrive = (idx, t) => { tl.fromTo(fs[idx], { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)', immediateRender: false }, t); tl.to(bls[idx], { opacity: .85, duration: .35 }, t + .25); sfx(t, 'pop', .6); };
+    const P = idx => NS[idx].p < 0 ? [960, 540] : [NS[NS[idx].p].x, NS[NS[idx].p].y];
+    NS.forEach((o, idx) => {
+      const ring = idx < 3 ? 0 : idx < 7 ? 1 : 2, t0 = at(ring == 0 ? .15 + idx * .07 : ring == 1 ? .42 + (idx - 3) * .06 : .7 + (idx - 7) * .05), [px, py] = P(idx);
+      if (k == 401) { for (let q = 0; q < 14; q++) { const d = el('div', '', { position: 'absolute', left: (px + (rnd() - .5) * 20) + 'px', top: (py + (rnd() - .5) * 20) + 'px', width: '10px', height: '10px', borderRadius: '50%', background: q % 3 ? o.c : '#fff', boxShadow: '0 0 12px ' + o.c, opacity: 0 }); g.appendChild(d); const st = t0 + rnd() * .15; tl.set(d, { opacity: 1 }, st); tl.to(d, { x: o.x - px + (rnd() - .5) * 40, y: o.y - py + (rnd() - .5) * 40, duration: .5, ease: 'power2.out' }, st); tl.to(d, { opacity: 0, duration: .12 }, st + .5); } arrive(idx, t0 + .5); }
+      else if (k == 402) { const dx = o.x - px, dy = o.y - py, len = Math.hypot(dx, dy), d = hid(g.appendChild(el('div', '', { position: 'absolute', left: px + 'px', top: (py - 3) + 'px', width: len + 'px', height: '6px', borderRadius: '3px', background: 'linear-gradient(90deg,#fff,' + o.c + ')', boxShadow: '0 0 18px ' + o.c, transformOrigin: '0 50%' }))); gsap.set(d, { rotation: Math.atan2(dy, dx) * 180 / Math.PI }); tl.fromTo(d, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .38, ease: 'power2.inOut', immediateRender: false }, t0); tl.to(d, { opacity: 0, duration: .4 }, t0 + .6); arrive(idx, t0 + .35); }
+      else { const e = ENV(px, py, .26 + (2 - ring) * .06); tl.set(e, { opacity: 1 }, t0); tl.to(e, { x: o.x - px, y: o.y - py, rotation: (idx % 2 ? 1 : -1) * 14, duration: .5, ease: 'power1.inOut' }, t0); tl.set(e, { opacity: 0 }, t0 + .5); arrive(idx, t0 + .5); }
+    });
+    [me].concat(fs).forEach((f, q) => tl.to(f, { y: '-=8', duration: .7, yoyo: true, repeat: 3, ease: 'sine.inOut' }, at(.95) + (q % 4) * .1));
   } else if (k == 100) {
     // 20번 전체를 한 장면으로(2026-12-09 사용자): 어두워짐 · 장면 끊김 없이, 혼자 있던 얼굴이 그대로 문자 장면 → 깨어남 → 걸음으로 이어짐
     const L1 = LN('w23_01'), L2 = LN('w23_02'), L3 = LN('w24_01'), L4 = LN('w24_02'), L5 = LN('w24_03'), A = (L, f) => L.s + f * (L.e - L.s);
@@ -2737,6 +2754,7 @@ function c20k(tl, T, k) {
 [1, 2, 3, 4, 5, 23, 45].forEach(k => { BUILDERS['c20k_' + k] = (tl, T) => c20k(tl, T, k); });
 BUILDERS.c20_all = (tl, T) => c20k(tl, T, 100);
 BUILDERS.c21_all = (tl, T) => c20k(tl, T, 300);
+['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c22s_' + v] = (tl, T) => c20k(tl, T, 401 + q); });
 ['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c21s_' + v] = (tl, T) => c20k(tl, T, 201 + q); });
 
 
