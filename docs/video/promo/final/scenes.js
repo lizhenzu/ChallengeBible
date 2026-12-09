@@ -2586,7 +2586,7 @@ BUILDERS.c20s_a = (tl, T) => c20s(tl, T, 'a'); BUILDERS.c20s_b = (tl, T) => c20s
 // 20번 확정 방식 「나」(빛 알갱이가 모여 만들어짐) — ① ~ ⑤, 마지막 글자만 접힌 줄에서 펼쳐짐 (2026-12-09)
 function c20k(tl, T, k) {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', PKc = CB.pk, MT = '#34d399', YL = '#ffd25a', BL = '#6aa8ff', OR = '#fb923c', PU = '#c084fc';
-  const IDS = { 1: 'w23_01', 2: 'w23_02', 3: 'w24_01', 4: 'w24_02', 5: 'w24_03', 45: 'w24_02', 23: 'w23_02', 100: 'w23_01', 201: 'w25_01', 202: 'w25_01', 203: 'w25_01', 300: 'w25_01', 401: 'w27_02', 402: 'w27_02', 403: 'w27_02', 500: 'w27_02', 600: 'w27_02', 701: 'w29_01t', 702: 'w29_01t', 703: 'w29_01t' }, l = LN(IDS[k]), at = f => l.s + f * (l.e - l.s);
+  const IDS = { 1: 'w23_01', 2: 'w23_02', 3: 'w24_01', 4: 'w24_02', 5: 'w24_03', 45: 'w24_02', 23: 'w23_02', 100: 'w23_01', 201: 'w25_01', 202: 'w25_01', 203: 'w25_01', 300: 'w25_01', 401: 'w27_02', 402: 'w27_02', 403: 'w27_02', 500: 'w27_02', 600: 'w27_02', 701: 'w29_01t', 702: 'w29_01t', 703: 'w29_01t', 800: 'w29_01t' }, l = LN(IDS[k]), at = f => l.s + f * (l.e - l.s);
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: k == 4 || k == 45 ? 1 : 0 }, { opacity: 1, duration: 2.0 }, 0); sfx(0, 'swell', .7);
   const g = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); cam.appendChild(g);
@@ -2763,6 +2763,30 @@ function c20k(tl, T, k) {
       sfx(l.s - .55, 'whoosh', .7); foldText(fin, l.s + .25); sfx(l.s + .25, 'ding', .8);
     }
     tl.to(k == 702 ? window.__cv29 : fin, { scale: 1.04, duration: 1.2, yoyo: true, repeat: 2, ease: 'sine.inOut' }, l.s + 2.2);
+  } else if (k == 800) {
+    // 29번 전체(2026-12-09 「나」 확정): ① 글자 모양 모래 → 「도전!!!성경말씀」 ② 하루 5분(타이머 고리) · 폰 바로가기(아이콘이 홈 화면에 들어감)
+    const L2 = LN('w29_02'), A2 = f => L2.s + f * (L2.e - L2.s);
+      // 글자 모양 그대로 모래가 모임(2026-12-09 사용자): 획 자리로 알갱이가 날아가 모래 글씨가 되고, 같은 자리에서 단단한 글자로 바뀜
+      const cvW = 1700, cvH = 300, cv = document.createElement('canvas'); cv.width = cvW; cv.height = cvH; const cx = cv.getContext('2d'); cx.font = '800 190px Pretendard, sans-serif'; cx.textBaseline = 'middle'; try { cx.letterSpacing = '-2px'; } catch (e) { }
+      const segs = [['도전', '#ffffff'], ['!', '#ff4fa3'], ['!', '#ffd25a'], ['!', '#34d399'], ['성경말씀', '#ffffff']], ws = segs.map(sg => cx.measureText(sg[0]).width), tw = ws.reduce((p, q) => p + q, 0); let xx = (cvW - tw) / 2; segs.forEach((sg, q) => { cx.fillStyle = sg[1]; cx.fillText(sg[0], xx, cvH / 2); xx += ws[q]; });
+      const img = cx.getImageData(0, 0, cvW, cvH).data, px = []; for (let y = 0; y < cvH; y += 3) for (let x = 0; x < cvW; x += 3) { const o = (y * cvW + x) * 4; if (img[o + 3] > 140) px.push([x, y, 'rgb(' + img[o] + ',' + img[o + 1] + ',' + img[o + 2] + ')']); }
+      cv.style.cssText = 'position:absolute;left:110px;top:' + (440 + 95 - cvH / 2) + 'px;width:' + cvW + 'px;height:' + cvH + 'px;opacity:0'; g.appendChild(cv); window.__cv29 = cv;
+      const pick = px.length > 2200 ? px.filter((_, q) => rnd() < 2200 / px.length) : px;
+      pick.forEach(([x, y, col]) => { const tx = 110 + x, ty = 440 + 95 - cvH / 2 + y, sx = 960 + (rnd() - .5) * 2200, sy = 540 + (rnd() - .5) * 740, d = el('div', '', { position: 'absolute', left: (tx - 2.5) + 'px', top: (ty - 2.5) + 'px', width: '5px', height: '5px', borderRadius: '50%', background: col, opacity: 0 }); g.appendChild(d); const st = l.s - .5 + (x / cvW) * .9 + rnd() * .3; tl.set(d, { opacity: 1, x: sx - tx, y: sy - ty }, st); tl.to(d, { x: 0, y: 0, duration: .85, ease: 'power3.out' }, st); tl.to(d, { opacity: 0, duration: .45 }, l.s + 1.75); });
+      sfx(l.s - .5, 'whoosh', .6); tl.fromTo(cv, { opacity: 0 }, { opacity: 1, duration: .6, ease: 'power1.out', immediateRender: false }, l.s + 1.6); sfx(l.s + 1.7, 'ding', .7);
+      const tt = window.__cv29;
+      // ② 하루 5분이면 충분해요
+      tl.to(tt, { opacity: 0, scale: .9, duration: .5, ease: 'power2.in' }, L2.s - .15);
+      const RC = [620, 540], ring = hid(g.appendChild(el('div', '', { position: 'absolute', left: (RC[0] - 170) + 'px', top: (RC[1] - 170) + 'px', width: '340px', height: '340px' }))); ring.innerHTML = '<svg width="340" height="340" viewBox="0 0 340 340"><circle cx="170" cy="170" r="140" fill="none" stroke="#ffffff22" stroke-width="18"/><circle id="r5" cx="170" cy="170" r="140" fill="none" stroke="#ff4fa3" stroke-width="18" stroke-linecap="round" stroke-dasharray="880" stroke-dashoffset="880" transform="rotate(-90 170 170)"/></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 120px ' + F + ';color:#fff;letter-spacing:-3px">5<span style="font-size:64px;margin-left:6px">분</span></div>';
+      const r5 = ring.querySelector('#r5');
+      tl.fromTo(ring, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(2)', immediateRender: false }, L2.s + .05); tl.to(r5, { strokeDashoffset: 0, duration: 1.7, ease: 'power1.inOut' }, L2.s + .3); sfx(L2.s + .05, 'pop', .7); sfx(L2.s + 2.0, 'ding', .7);
+      // 폰에 바로가기만 만들어 두세요
+      const PH = hid(g.appendChild(el('div', '', { position: 'absolute', left: '1130px', top: '250px', width: '300px', height: '560px', borderRadius: '48px', background: 'linear-gradient(160deg,#1b2740,#0d1526)', border: '8px solid #e8eefc', boxShadow: '0 24px 50px rgba(0,0,0,.5)' })));
+      const ICC = ['#6aa8ff', '#fb923c', '#c084fc', '#34d399', '#ffd25a', '#ff4fa3', '#6aa8ff', '#fb923c', '#c084fc', '#34d399'], slots = []; for (let q = 0; q < 12; q++) { const cx = q % 3, cy = Math.floor(q / 3), x = 26 + cx * 90, y = 60 + cy * 100; slots.push([x, y]); if (q == 7) continue; PH.appendChild(el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', width: '64px', height: '64px', borderRadius: '16px', background: ICC[q % ICC.length], opacity: .38 })); }
+      const ICO = hid(g.appendChild(el('div', '', { position: 'absolute', left: '0px', top: '0px', width: '64px', height: '64px', borderRadius: '16px', background: '#0a1020', border: '3px solid #fff', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 15px ' + F, color: '#fff', textAlign: 'center', lineHeight: '1.1' }, '도전<span style="color:#ff4fa3">!</span><span style="color:#ffd25a">!</span><span style="color:#34d399">!</span>'))), slot = slots[7], tx = 1130 + 8 + slot[0], ty = 250 + 8 + slot[1];
+      tl.to(ring, { x: -120, duration: .8, ease: 'power2.inOut' }, A2(.45)); tl.fromTo(PH, { opacity: 0, x: 220 }, { opacity: 1, x: 0, duration: .8, ease: 'power3.out', immediateRender: false }, A2(.45)); sfx(A2(.45), 'whoosh', .6);
+      gsap.set(ICO, { left: tx + 'px', top: ty + 'px', transformOrigin: '50% 50%' }); tl.fromTo(ICO, { opacity: 0, scale: 3.2, y: -420 }, { opacity: 1, scale: 1, y: 0, duration: .6, ease: 'bounce.out', immediateRender: false }, A2(.66)); sfx(A2(.66) + .45, 'pop', .9); tl.fromTo(ICO, { scale: 1 }, { scale: 1.18, duration: .22, yoyo: true, repeat: 1, ease: 'sine.out', immediateRender: false }, A2(.66) + .75);
+      tl.to([ring, PH, ICO], { y: '-=8', duration: .8, yoyo: true, repeat: 3, ease: 'sine.inOut' }, A2(.9));
   } else if (k == 100) {
     // 20번 전체를 한 장면으로(2026-12-09 사용자): 어두워짐 · 장면 끊김 없이, 혼자 있던 얼굴이 그대로 문자 장면 → 깨어남 → 걸음으로 이어짐
     const L1 = LN('w23_01'), L2 = LN('w23_02'), L3 = LN('w24_01'), L4 = LN('w24_02'), L5 = LN('w24_03'), A = (L, f) => L.s + f * (L.e - L.s);
@@ -2838,6 +2862,7 @@ BUILDERS.c20_all = (tl, T) => c20k(tl, T, 100);
 BUILDERS.c21_all = (tl, T) => c20k(tl, T, 300);
 BUILDERS.c22_all = (tl, T) => c20k(tl, T, 500);
 BUILDERS.c22_final = (tl, T) => c20k(tl, T, 600);
+BUILDERS.c29_all = (tl, T) => c20k(tl, T, 800);
 ['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c29s_' + v] = (tl, T) => c20k(tl, T, 701 + q); });
 ['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c22s_' + v] = (tl, T) => c20k(tl, T, 401 + q); });
 ['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c21s_' + v] = (tl, T) => c20k(tl, T, 201 + q); });
