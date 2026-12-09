@@ -2539,7 +2539,7 @@ function c19k(tl, T, k) {
     pop(q, l.s + .1); tl.to(q, { rotation: 8, duration: .12, yoyo: true, repeat: 5, ease: 'sine.inOut' }, at(.15)); tl.to(q, { scale: .3, opacity: 0, duration: .3, ease: 'power2.in' }, at(.42)); pop(m1, at(.47)); sfx(at(.47), 'pop', .7); pop(m2, at(.68)); sfx(at(.68), 'pop', .7); pop(ck, at(.86)); sfx(at(.86), 'ding', .7);
   } else {
     gbg(PKc); const m1 = BUB('오늘도 한 장, 같이 읽어요', 480, 330, 50), m2 = BUB('당신이 자랑스러워요', 880, 560, 50);
-    const road = hid(g.appendChild(el('div', '', { position: 'absolute', left: '300px', top: '534px', width: '1320px', height: '12px', borderRadius: '6px', background: 'linear-gradient(90deg,' + YL + ',' + PKc + ',' + MT + ')', boxShadow: '0 0 40px #fff9', transformOrigin: '0 50%' })));
+    const road = hid(g.appendChild(el('div', '', { position: 'absolute', left: '400px', top: '534px', width: '1120px', height: '12px', borderRadius: '6px', background: 'linear-gradient(90deg,' + YL + ',' + PKc + ',' + MT + ')', boxShadow: '0 0 40px #fff9', transformOrigin: '0 50%' })));
     const xs = [520, 760, 1000, 1240], nm = ['나', '엄마', '청년', '할머니'], dc = [YL, BL, OR, PU], os = nm.map((n, i) => ORB(n, xs[i], 450, 70, dc[i])); const fin = TXT('<span style="color:' + PKc + '">함께</span> 걷는 길', 960, 400, 170, '#fff');
     gsap.set([m1, m2], { opacity: 1 }); tl.to([m1, m2], { opacity: 0, scale: .2, duration: .5, ease: 'power2.in' }, l.s + .1); sfx(l.s + .1, 'whoosh', .5);
     tl.fromTo(road, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .9, ease: 'power2.inOut', immediateRender: false }, at(.1)); os.forEach((d, i) => orb(d, at(.3) + i * .12)); sfx(at(.3), 'tick', 1.6);
