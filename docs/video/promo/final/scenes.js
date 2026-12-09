@@ -2650,8 +2650,8 @@ function c20k(tl, T, k) {
     const tl0 = A(L4, .52); tl.to(aw, { x: -200, y: 20, scale: 190 / 440, duration: .7, ease: 'power3.inOut' }, tl0); tl.set(me, { opacity: 1 }, tl0 + .7); tl.set(aw, { opacity: 0 }, tl0 + .7);
     tl.fromTo(road, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .8, ease: 'power2.out', immediateRender: false }, tl0 + .7); sfx(tl0 + .72, 'tick', 1.6);
     // ⑤ 걷는다(발자국 3개) → 「다시 한 걸음」
-    [0, 1, 2].forEach(q => { const t0 = A(L5, .15) + q * .46, sp = STEP(880 + q * 180, 700, '#fff'); tl.to(me, { x: 180 * (q + 1), duration: .42, ease: 'power2.inOut' }, t0); tl.to(me, { y: -26, duration: .21, yoyo: true, repeat: 1, ease: 'sine.out' }, t0); tl.fromTo(sp, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .3, ease: 'back.out(2)', immediateRender: false }, t0 + .3); sfx(t0 + .3, 'tick', 1.6); sps.push(sp); });
-    tl.to([road, me].concat(sps), { opacity: 0, duration: .4 }, A(L5, .72)); foldText(fin, A(L5, .82)); sfx(A(L5, .92), 'ding', .8);
+    [0, 1, 2].forEach(q => { const t0 = A(L5, .15) + q * .78, sp = STEP(880 + q * 180, 700, '#fff'); tl.to(me, { x: 180 * (q + 1), duration: .66, ease: 'power2.inOut' }, t0); tl.to(me, { y: -30, duration: .33, yoyo: true, repeat: 1, ease: 'sine.out' }, t0); tl.fromTo(sp, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(2)', immediateRender: false }, t0 + .5); sfx(t0 + .5, 'tick', 1.6); sps.push(sp); });
+    const tE = L5.s + 2.75; tl.to([road, me].concat(sps), { opacity: 0, duration: .5 }, tE); foldText(fin, tE + .35); sfx(tE + .45, 'ding', .8);
   } else if (k == 23) {
     // ② 엄마가 입력 중 + ③ 문자 보냄을 한 장면으로(2026-12-09 사용자): 어두워짐 없이 이어짐, 아이 머리 위 하트 없음
     const l3 = LN('w24_01'), at3 = f => l3.s + f * (l3.e - l3.s);
