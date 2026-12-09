@@ -4855,8 +4855,8 @@ function c21x(tl, T, V) {
 BUILDERS.c21x_a = (tl, T) => c21x(tl, T, 'a'); BUILDERS.c21x_b = (tl, T) => c21x(tl, T, 'b'); BUILDERS.c21x_c = (tl, T) => c21x(tl, T, 'c');
 
 function build(tl, T) {
-  { const TX3_OUT = { c1617: 1, c18k_2: 1, c18k_3: 1, c18k_4: 1, c18k_5: 1, c18k_6: 1, c19k_1: 1, c19k_2: 1, c19k_3: 1, c19k_4: 1, c19k_5: 1, c20_curve: 1, c21_all: 1 },
-      TX3_IN = { c18k_1: 1, c18k_3: 1, c18k_4: 1, c18k_5: 1, c18k_6: 1, c19k_1: 1, c19k_2: 1, c19k_3: 1, c19k_4: 1, c19k_5: 1, c20_curve: 1, c21_all: 1, c22_final: 1 }, sc = window.SCENE;
+  { const TX3_OUT = { c1617: 1, c18k_2: 1, c18k_3: 1, c18k_4: 1, c18k_5: 1, c18k_6: 1, c19k_1: 1, c19k_2: 1, c19k_3: 1, c19k_4: 1, c19k_5: 1, c20_curve: 1, c21_all: 1, c21x_c: 1 },
+      TX3_IN = { c18k_1: 1, c18k_3: 1, c18k_4: 1, c18k_5: 1, c18k_6: 1, c19k_1: 1, c19k_2: 1, c19k_3: 1, c19k_4: 1, c19k_5: 1, c20_curve: 1, c21_all: 1, c21x_c: 1, c22_final: 1 }, sc = window.SCENE;
     if (TX1 && (TX3_OUT[sc] || TX3_IN[sc])) {   // 12-09: 3막 이음을 접히는 가로선으로(옛 모습 &tx=0). 18-1→18-2 는 원래 이어짐이라 제외, 16 시작 · 22 끝은 막 경계라 그대로
       const _b = BUILDERS[sc];
       BUILDERS[sc] = (tl2, T2) => { _b(tl2, T2); const S = $('#stage'), cam = S.firstElementChild, Y = 540, W = 900;
