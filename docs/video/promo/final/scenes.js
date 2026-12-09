@@ -2689,7 +2689,7 @@ function c20k(tl, T, k) {
       { n: '엄마', x: 630, y: 540, r: 62, c: BL, p: -1 }, { n: '할머니', x: 1290, y: 540, r: 62, c: PU, p: -1 }, { n: '아빠', x: 960, y: 330, r: 62, c: OR, p: -1 },
       { n: '친구', x: 400, y: 380, r: 55, c: MT, p: 0 }, { n: '청년', x: 1520, y: 380, r: 55, c: PKc, p: 1 }, { n: '청소년', x: 400, y: 700, r: 55, c: OR, p: 0 }, { n: '유년부', x: 1520, y: 700, r: 55, c: YL, p: 1 },
       { n: '영아부', x: 700, y: 170, r: 48, c: YL, p: 3 }, { n: '유아부', x: 1220, y: 170, r: 48, c: YL, p: 4 }, { n: '유치부', x: 700, y: 910, r: 48, c: YL, p: 5 }, { n: '초등부', x: 1220, y: 910, r: 48, c: YL, p: 6 }];
-    const net = g.appendChild(el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '50% 50%' }));
+    const world = g.appendChild(el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '50% 50%' })), net = world.appendChild(el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '50% 50%' })), sky = g.insertBefore(el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }), world);
     gbg(YL); const me = ORB('나', 960, 540, 85, YL); net.appendChild(me); make(me, 960, 540, l.s - .35, [YL], 1, 40);
     const blushHTML = '<div style="position:absolute;left:10%;top:58%;width:30%;height:19%;border-radius:50%;background:radial-gradient(#ff6f91,#ff6f9100 70%);opacity:0"></div><div style="position:absolute;left:60%;top:58%;width:30%;height:19%;border-radius:50%;background:radial-gradient(#ff6f91,#ff6f9100 70%);opacity:0"></div>';
     const mkFace = (n, x, y, r, c, host) => { const f = ORB(n, x, y, r, c); if (host) host.appendChild(f); f.insertAdjacentHTML('beforeend', blushHTML); const ch = f.children; return { f, bl: [ch[ch.length - 2], ch[ch.length - 1]] }; };
@@ -2702,11 +2702,13 @@ function c20k(tl, T, k) {
     tl.to(net, { scale: SC, duration: 1.1, ease: 'power2.inOut' }, A2(.02));
     const NM = ['아빠', '청년', '할머니', '엄마', '청소년', '친구', '영아부', '유아부'], CL = [OR, PKc, PU, BL, OR, MT, YL, YL];
     const OUT = NM.map((n, q) => { const par = NS[3 + q], sp = S(par.x, par.y), dx = sp[0] - 960, dy = sp[1] - 540, dl = Math.hypot(dx, dy); return { n, x: Math.max(80, Math.min(1840, sp[0] + dx / dl * 210)), y: Math.max(130, Math.min(950, sp[1] + dy / dl * 210)), p: 3 + q, c: CL[q], sp, pr: par.r * SC }; });
-    const outF = OUT.map((o, q) => { const F = mkFace(o.n, o.x, o.y, 38, o.c, null), t0 = A2(.45) + q * .07; branch(g, o.sp[0], o.sp[1], o.pr, o.x, o.y, 38, o.c, t0); arrive(F, t0 + .42); return F; });
-    // ③ 영아부부터 장년부까지: 왼쪽에서 오른쪽으로 빛의 물결이 지나감
-    const all = fs.map((F, q) => ({ F, x: S(NS[q].x, NS[q].y)[0] })).concat([{ F: { f: me }, x: 960 }]).concat(outF.map((F, q) => ({ F, x: OUT[q].x }))).sort((a, b) => a.x - b.x);
-    all.forEach((o, q) => tl.fromTo(o.F.f, { scale: 1 }, { scale: 1.3, duration: .35, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, A3(.08) + q / all.length * (A3(.8) - A3(.08))));
-    sfx(A3(.08), 'whoosh', .6);
+    const outF = OUT.map((o, q) => { const F = mkFace(o.n, o.x, o.y, 38, o.c, world), t0 = A2(.45) + q * .07; branch(world, o.sp[0], o.sp[1], o.pr, o.x, o.y, 38, o.c, t0); arrive(F, t0 + .42); return F; });
+    // ③ 우주(2026-12-09 사용자 「나」 확정): 10초부터 화면이 확 물러나 나무가 가운데 작은 별무리가 되고, 작은 점(별)이 사방으로 늘어남
+    const all = fs.map((F, q) => ({ F, x: S(NS[q].x, NS[q].y)[0] })).concat([{ F: { f: me }, x: 960 }]).concat(outF.map((F, q) => ({ F, x: OUT[q].x })));
+    const tZ = L3.s - .1; tl.to(world, { scale: .3, duration: 2.7, ease: 'power3.inOut' }, tZ); sfx(tZ, 'whoosh', .8); sfx(tZ + .3, 'swell', .6);
+    const PALS = ['#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffe28a', '#ffaacd', '#82f0c3', '#a0c8ff', '#ffc88c'];
+    const stars = []; for (let q = 0; q < 1700; q++) { const Rr = Math.abs((rnd() + rnd() + rnd() - 1.5) * 1100) + 80, an = rnd() * Math.PI * 2, x = 960 + Math.cos(an) * Rr * 1.55, y = 520 + Math.sin(an) * Rr * .58; if (!(50 < x && x < 1870 && 100 < y && y < 980)) continue; if (Math.abs(x - 960) < 330 && Math.abs(y - 520) < 215) continue; stars.push({ x, y, d: Math.hypot((x - 960) / 1.55, (y - 520) / .58), r: [1.4, 1.4, 1.8, 1.8, 2.3, 2.9, 3.8][Math.floor(rnd() * 7)], c: PALS[Math.floor(rnd() * PALS.length)], a: .35 + rnd() * .65 }); }
+    stars.sort((p, q) => p.d - q.d); stars.forEach((st, q) => { const dEl = el('div', '', { position: 'absolute', left: (st.x - st.r) + 'px', top: (st.y - st.r) + 'px', width: 2 * st.r + 'px', height: 2 * st.r + 'px', borderRadius: '50%', background: st.c, opacity: 0 }); sky.appendChild(dEl); const t0 = tZ + .3 + Math.pow(q / stars.length, .8) * 2.2; tl.fromTo(dEl, { opacity: 0, scale: .2 }, { opacity: st.a, scale: 1, duration: .35, ease: 'back.out(2)', immediateRender: false }, t0); if (q % 4 == 0) tl.to(dEl, { opacity: st.a * .3, duration: .7 + (q % 7) * .1, yoyo: true, repeat: 7, ease: 'sine.inOut' }, t0 + .6); if (q % 3 == 0) tl.fromTo(dEl, { scale: 1 }, { scale: 2.4, duration: .3, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, A3(.5) + st.x / 1920 * 1.2); });
     all.forEach((o, q) => tl.to(o.F.f, { y: '-=6', duration: .8, yoyo: true, repeat: 5, ease: 'sine.inOut' }, A3(.85) + (q % 5) * .1));
   } else if (k == 100) {
     // 20번 전체를 한 장면으로(2026-12-09 사용자): 어두워짐 · 장면 끊김 없이, 혼자 있던 얼굴이 그대로 문자 장면 → 깨어남 → 걸음으로 이어짐
