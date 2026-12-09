@@ -2586,7 +2586,7 @@ BUILDERS.c20s_a = (tl, T) => c20s(tl, T, 'a'); BUILDERS.c20s_b = (tl, T) => c20s
 // 20번 확정 방식 「나」(빛 알갱이가 모여 만들어짐) — ① ~ ⑤, 마지막 글자만 접힌 줄에서 펼쳐짐 (2026-12-09)
 function c20k(tl, T, k) {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', PKc = CB.pk, MT = '#34d399', YL = '#ffd25a', BL = '#6aa8ff', OR = '#fb923c', PU = '#c084fc';
-  const IDS = { 1: 'w23_01', 2: 'w23_02', 3: 'w24_01', 4: 'w24_02', 5: 'w24_03', 45: 'w24_02', 23: 'w23_02', 100: 'w23_01', 201: 'w25_01', 202: 'w25_01', 203: 'w25_01', 300: 'w25_01', 401: 'w27_02', 402: 'w27_02', 403: 'w27_02', 500: 'w27_02', 600: 'w27_02', 701: 'w29_01t', 702: 'w29_01t', 703: 'w29_01t', 800: 'w29_01t' }, l = LN(IDS[k]), at = f => l.s + f * (l.e - l.s);
+  const IDS = { 1: 'w23_01', 2: 'w23_02', 3: 'w24_01', 4: 'w24_02', 5: 'w24_03', 45: 'w24_02', 23: 'w23_02', 100: 'w23_01', 201: 'w25_01', 202: 'w25_01', 203: 'w25_01', 300: 'w25_01', 401: 'w27_02', 402: 'w27_02', 403: 'w27_02', 500: 'w27_02', 600: 'w27_02', 701: 'w29_01t', 702: 'w29_01t', 703: 'w29_01t', 800: 'w29_01t', 901: 'w30_01', 902: 'w30_01', 903: 'w30_01' }, l = LN(IDS[k]), at = f => l.s + f * (l.e - l.s);
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: k == 4 || k == 45 ? 1 : 0 }, { opacity: 1, duration: 2.0 }, 0); sfx(0, 'swell', .7);
   const g = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); cam.appendChild(g);
@@ -2787,6 +2787,21 @@ function c20k(tl, T, k) {
       tl.to(ring, { x: -120, duration: .8, ease: 'power2.inOut' }, A2(.45)); tl.fromTo(PH, { opacity: 0, x: 220, scale: 1.35 }, { opacity: 1, x: 0, scale: 1.35, duration: .8, ease: 'power3.out', immediateRender: false }, A2(.45)); sfx(A2(.45), 'whoosh', .6);
       gsap.set(ICO, { left: tx + 'px', top: ty + 'px', transformOrigin: '50% 50%' }); tl.fromTo(ICO, { opacity: 0, scale: 1.8, y: -90 }, { opacity: 1, scale: 1, y: 0, duration: .55, ease: 'bounce.out', immediateRender: false }, A2(.66)); sfx(A2(.66) + .45, 'pop', .9); tl.fromTo(ICO, { scale: 1 }, { scale: 1.18, duration: .22, yoyo: true, repeat: 1, ease: 'sine.out', immediateRender: false }, A2(.66) + .75);
       tl.to([ring, PH, ICO], { y: '-=8', duration: .8, yoyo: true, repeat: 3, ease: 'sine.inOut' }, A2(.9));
+  } else if (k >= 901 && k <= 903) {
+    // 30번 「시작은 다섯 걸음이면 돼요」 시안 3가지(2026-12-09): 901 걷는 길 · 902 계단 · 903 징검다리 — 「나」가 다섯 걸음을 하나씩 밟을 때마다 단계가 켜짐
+    const Ls = LN('w30_01'), L2 = LN('w30_02n'), L3 = LN('w30_05t'), LB = ['회원가입', '바로가기 설치', '부서 참여', '첫 미션 시작', '가족팀 만들기'], CC = [BL, OR, PU, MT, PKc];
+    const TS = [L2.s + .24 - .15, L2.s + 1.24 - .15, L2.s + 3.26 - .15, L2.s + 5.46 - .15, L3.s + 1.14 - .15];
+    gbg(YL); const nd = [];
+    if (k == 901) { for (let q = 0; q < 5; q++) nd.push({ x: 300 + q * 340, y: 600, my: 480, ly: 705 }); const road = BAR(150, 600, 1620); tl.fromTo(road, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .9, ease: 'power2.inOut', immediateRender: false }, Ls.s - .1); }
+    else if (k == 902) { for (let q = 0; q < 5; q++) { const top = 800 - q * 95; nd.push({ x: 300 + q * 330, y: top + 70, top, my: top - 75, ly: top + 70 }); } }
+    else { const ys = [720, 570, 720, 570, 720]; for (let q = 0; q < 5; q++) nd.push({ x: 300 + q * 330, y: ys[q], my: ys[q] - 120, ly: ys[q] + 112 }); const rv = hid(g.appendChild(el('div', '', { position: 'absolute', left: '130px', top: '300px', width: '1660px', height: '560px' }))); rv.innerHTML = '<svg width="1660" height="560" viewBox="0 0 1660 560"><path d="M0 420 C 260 320, 330 520, 500 420 S 830 320, 1000 420 S 1330 520, 1660 400" fill="none" stroke="#6aa8ff" stroke-width="86" stroke-linecap="round" opacity=".22"/></svg>'; tl.fromTo(rv, { opacity: 0 }, { opacity: 1, duration: .8, immediateRender: false }, Ls.s - .1); }
+    const els = nd.map((o, q) => { let n; if (k == 902) { n = hid(g.appendChild(el('div', '', { position: 'absolute', left: (o.x - 125) + 'px', top: o.top + 'px', width: '250px', height: (925 - o.top) + 'px', borderRadius: '24px 24px 0 0', background: CC[q] + '55', border: '4px solid ' + CC[q], boxSizing: 'border-box' }))); n.innerHTML = '<div style="position:absolute;left:0;right:0;top:12px;text-align:center;font:800 70px ' + F + ';color:#fff;line-height:1">' + (q + 1) + '</div>'; } else { n = hid(g.appendChild(el('div', '', { position: 'absolute', left: (o.x - 58) + 'px', top: (o.y - 58) + 'px', width: '116px', height: '116px', borderRadius: '50%', background: CC[q] + '55', border: '5px solid ' + CC[q], boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 64px ' + F, color: '#fff' }, String(q + 1)))); }
+      const lb = hid(g.appendChild(el('div', '', { position: 'absolute', left: (o.x - 190) + 'px', top: (k == 902 ? o.top + 100 : o.ly - 30) + 'px', width: '380px', textAlign: 'center', font: '800 ' + (k == 902 ? 40 : 46) + 'px ' + F, color: '#fff', whiteSpace: 'nowrap', transformOrigin: '50% 50%' }, LB[q]))); return { n, lb }; });
+    els.forEach((e, q) => tl.fromTo(e.n, { opacity: 0, scale: .4 }, { opacity: .45, scale: 1, duration: .4, ease: 'back.out(2)', immediateRender: false }, Ls.s + .1 + q * .28)); sfx(Ls.s + .1, 'tick', 1.6);
+    const me = ORB('나', nd[0].x, nd[0].my, 60, YL); tl.fromTo(me, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', immediateRender: false }, Ls.s + 1.0);
+    TS.forEach((t, q) => { if (q > 0) { const dx = nd[q].x - nd[q - 1].x, dy = nd[q].my - nd[q - 1].my; tl.to(me, { x: '+=' + dx, duration: .44, ease: 'power1.inOut' }, t - .3); tl.to(me, { y: '+=' + (dy - 90), duration: .22, ease: 'sine.out' }, t - .3); tl.to(me, { y: '+=90', duration: .22, ease: 'sine.in' }, t - .08); }
+      const e = els[q]; tl.to(e.n, { opacity: 1, duration: .25 }, t + .12); tl.fromTo(e.n, { scale: 1 }, { scale: 1.14, duration: .2, yoyo: true, repeat: 1, ease: 'sine.out', immediateRender: false }, t + .12); tl.fromTo(e.lb, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .45, ease: 'expo.out', immediateRender: false }, t + .15); sfx(t + .12, 'ding', .7); });
+    const tF = L3.e + .3; [me].concat(els.map(e => e.n)).forEach((f, q) => tl.to(f, { y: '-=8', duration: .7, yoyo: true, repeat: 3, ease: 'sine.inOut' }, tF + (q % 3) * .1));
   } else if (k == 100) {
     // 20번 전체를 한 장면으로(2026-12-09 사용자): 어두워짐 · 장면 끊김 없이, 혼자 있던 얼굴이 그대로 문자 장면 → 깨어남 → 걸음으로 이어짐
     const L1 = LN('w23_01'), L2 = LN('w23_02'), L3 = LN('w24_01'), L4 = LN('w24_02'), L5 = LN('w24_03'), A = (L, f) => L.s + f * (L.e - L.s);
@@ -2863,6 +2878,7 @@ BUILDERS.c21_all = (tl, T) => c20k(tl, T, 300);
 BUILDERS.c22_all = (tl, T) => c20k(tl, T, 500);
 BUILDERS.c22_final = (tl, T) => c20k(tl, T, 600);
 BUILDERS.c29_all = (tl, T) => c20k(tl, T, 800);
+['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c30s_' + v] = (tl, T) => c20k(tl, T, 901 + q); });
 ['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c29s_' + v] = (tl, T) => c20k(tl, T, 701 + q); });
 ['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c22s_' + v] = (tl, T) => c20k(tl, T, 401 + q); });
 ['a', 'b', 'c'].forEach((v, q) => { BUILDERS['c21s_' + v] = (tl, T) => c20k(tl, T, 201 + q); });
