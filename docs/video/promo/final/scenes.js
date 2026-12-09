@@ -2587,7 +2587,7 @@ BUILDERS.c20s_a = (tl, T) => c20s(tl, T, 'a'); BUILDERS.c20s_b = (tl, T) => c20s
 function c32poster(tl, S, O) {
   const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 540px' }); S.insertBefore(cam, S.firstChild); gsap.set(cam, { opacity: 0 }); tl.set(cam, { opacity: 1 }, 0);
   const lay = (k, x, y, w, h, css) => { const im = el('img', '', Object.assign({ position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: 0 }, css || {})); im.src = (window.POSTER_DIR || 'stills/poster/') + k + (k == 'bg' ? '.jpg' : '.png'); cam.appendChild(im); return im; };
-  const FADE = 'linear-gradient(#000 30%, transparent 46%)', PX4 = [285, 735, 1185, 1635], K = .8;
+  const FADE = 'linear-gradient(#000 30%, transparent 46%)', PX4 = [285, 735, 1185, 1635], V = ({ A: [.8, 1.15, 1.1, 1.1, 1.2], B: [.76, 1.28, 1.2, 1.2, 1.35], C: [.78, 1.22, 1.15, 1.3, 1.28] })[new URLSearchParams(location.search).get('pv') || 'A'], K = V[0], sP = V[1], sT = V[2], sG = V[3], sB = V[4];
   const stars = lay('stars', 0, 0, 1920, 1080), spark = lay('spark', 0, 0, 1920, 1080, { filter: 'hue-rotate(-125deg) saturate(.6)' }), dots = lay('dots', 0, 0, 1920, 1080), ph = [], pl = [], ds = [];
   for (let i = 0; i < 4; i++) { ph.push(lay('p' + (i + 1), PX4[i] - 200, 346, 400, 784, { transformOrigin: '50% 100%', webkitMaskImage: FADE, maskImage: FADE })); pl.push(lay('a' + (i + 1), PX4[i] - 158.5, 201, 317, 80)); ds.push(lay('d' + (i + 1), PX4[i] - 118, 264, 236, 38)); }
 
@@ -2598,19 +2598,20 @@ function c32poster(tl, S, O) {
     [['가족팀', 758, 36, '#fff', 800], ['친구팀', 954, 36, '#fff', 800], ['직접 만들어 함께 모아요', 1146, 24, '#cfe3df', 600]].forEach(([tx, x, fs, c, fw]) => w.appendChild(el('div', '', { position: 'absolute', left: (x - 160) + 'px', width: '320px', top: (804 - fs * .62) + 'px', textAlign: 'center', font: fw + ' ' + fs + 'px ' + FF, color: c, whiteSpace: 'nowrap' }, tx)));
     return w; };
   const mkKids = () => { const w = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', opacity: 0 }); cam.appendChild(w);
-    w.appendChild(el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '850px', textAlign: 'center', font: '800 30px ' + FF, color: '#fff', whiteSpace: 'nowrap' }, '영아부터 장년까지, <span style="color:#ffd25a">누구나 함께</span>'));
+    w.appendChild(el('div', '', { position: 'absolute', left: 0, width: '1920px', top: (850 + (sB - 1) * 70) + 'px', textAlign: 'center', font: '800 30px ' + FF, color: '#fff', whiteSpace: 'nowrap' }, '영아부터 장년까지, <span style="color:#ffd25a">누구나 함께</span>'));
     /* 연령대 사진 삭제 */ [].forEach((x, i) => { const cx = x * .96; const im = el('img', '', { position: 'absolute', left: (cx - 31) + 'px', top: '835px', width: '62px', height: '62px', borderRadius: '50%', border: '4px solid ' + DCs[i], boxSizing: 'border-box', background: '#fdfcf7' }); im.src = 'assets/' + ['영아부', '유아부', '유치부', '유년부', '초등부', '청소년', '친구', '청년', '할머니'][i] + '.png'; w.appendChild(im);
       w.appendChild(el('div', '', { position: 'absolute', left: (cx - 60) + 'px', width: '120px', top: '902px', textAlign: 'center', font: '800 24px ' + FF, color: '#fff', whiteSpace: 'nowrap' }, DN[i])); });
     return w; };
   ds.forEach(d => { d.style.display = 'none'; }); gsap.set(dots, { y: 17 });
   const title = lay('title', 573, 20, 773, 116), band = mkBand(), kids = mkKids(), tags = [637, 959, 1284].map((cx, i) => lay('tag' + (i + 1), 0, 0, 1920, 1080, { transformOrigin: cx + 'px 990px' }));
+  const tagW = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 990px' }); cam.appendChild(tagW); tags.forEach(e => tagW.appendChild(e));
   const to = (e, o, t, d, ease) => tl.to(e, Object.assign({ duration: d || .8, ease: ease || 'power2.out' }, o), t);
   // 카메라: 한 번만 물러남(1.18 → 1.0), 이후 아주 느린 푸시
   tl.set(cam, { scale: K }, 0);
   to(stars, { opacity: 1 }, 0, 1.4); to(spark, { opacity: 1 }, .4, 1.6); tl.fromTo(spark, { scale: .96, transformOrigin: '50% 50%' }, { scale: 1.05, duration: 3, yoyo: true, repeat: 4, ease: 'sine.inOut', immediateRender: false }, 0);
   // 1) 폰 · 알약 · 설명
   ph.forEach((p, i) => tl.fromTo(p, { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', immediateRender: false }, .5 + i * .3));
-  pl.forEach((p, i) => { tl.fromTo(p, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, .9 + i * .3); tl.fromTo(ds[i], { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .6, immediateRender: false }, 1.2 + i * .3); });
+  pl.forEach((p, i) => { tl.fromTo(p, { opacity: 0, scale: .6 * sP }, { opacity: 1, scale: sP, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, .9 + i * .3); tl.fromTo(ds[i], { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .6, immediateRender: false }, 1.2 + i * .3); });
   to(dots, { opacity: 1 }, 2.2, 1.0); tl.fromTo(title, { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 1.0, ease: 'power3.out', immediateRender: false }, 2.4);
   // 2) 가족팀 · 친구팀 띠
   tl.fromTo(band, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .9, ease: 'power3.out', immediateRender: false }, 7.0);
@@ -2618,6 +2619,7 @@ function c32poster(tl, S, O) {
   tl.fromTo(kids, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.4, ease: 'power3.out', immediateRender: false }, 4.2);
   // 4) 하나의 말씀 · 하나의 팀 · 하나의 도전
   tags.forEach((e, i) => { tl.fromTo(e, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(3)', immediateRender: false }, 9.4 + i * .7); sfx(O + 9.4 + i * .7, 'pop', .9); });
+  gsap.set(tagW, { scale: sG }); gsap.set(title, { scale: sT, transformOrigin: '387px 58px' }); gsap.set(band, { scale: sB, transformOrigin: '960px 804px' }); gsap.set(kids, { scale: sB, transformOrigin: '960px ' + (865 + (sB - 1) * 70) + 'px' });
   // 완성 뒤 숨쉬기
   tl.to(pl, { y: -8, duration: .9, yoyo: true, repeat: 5, ease: 'sine.inOut', stagger: .1 }, 8.6); tl.to(kids, { y: -8, duration: 1.0, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 6.0);
   sfx(O, 'swell', .5); sfx(O + .5, 'whoosh', .6); sfx(O + 4.2, 'pop', .7); sfx(O + 7.0, 'ding', .7); sfx(O + 11.6, 'bell', .6);
