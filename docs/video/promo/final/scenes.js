@@ -4868,6 +4868,11 @@ BUILDERS.c32p = (tl, T) => {
   tl.to(kids, { y: -8, duration: 1.1, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 15.2);
   tl.to(band, { scale: 1.04, duration: 1.0, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 15.0);
   tl.to(tag, { y: -6, duration: 1.2, yoyo: true, repeat: 2, ease: 'sine.inOut' }, 15.4);
+  // 4~13초 정지 구간에 움직임: 얼굴 줄 물결 · 흐린 폰 천천히 흐름 · 띠 숨쉬기 · 별가루 흐름
+  tl.to(kids, { y: -10, duration: .9, yoyo: true, repeat: 9, ease: 'sine.inOut' }, 5.2);
+  tl.to(mid, { x: -40, duration: 9, ease: 'none' }, 3.0); tl.to(far, { x: 30, duration: 10, ease: 'none' }, 3.0);
+  tl.to(band, { y: -6, duration: .8, yoyo: true, repeat: 5, ease: 'sine.inOut' }, 8.4);
+  tl.to(tag, { y: -6, duration: .9, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 11.8);
   sfx(0, 'swell', .8); sfx(2.4, 'whoosh', .7); sfx(7.2, 'whoosh', .8); sfx(7.9, 'ding', .8); [10.4, 11.4, 12.4].forEach(t => sfx(t + .1, 'ding', .8)); sfx(13.6, 'bell', .7);
-  tl.to(S, { opacity: 0, duration: 1.2 }, T.total - 1.2);
+  tl.to(cam, { opacity: 0, duration: 1.2 }, T.total - 1.2);
 };
