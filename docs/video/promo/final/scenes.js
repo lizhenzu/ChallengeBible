@@ -2948,8 +2948,9 @@ function c20k(tl, T, k) {
     const tl0 = A(L4, .52); tl.to(aw, { x: -400, y: -70, scale: 140 / 440, duration: .7, ease: 'power3.inOut' }, tl0); tl.set(me, { opacity: 1 }, tl0 + .7); tl.set(aw, { opacity: 0 }, tl0 + .7);
     popN(nds[0], tl0 + .7);
     // ⑤ 곡선 길(32번 나안): 응원 도착 칸 → 출발 칸으로 「나」가 옮겨 간다
-    tl.to(sgA, { opacity: 1, duration: .6 }, A(L5, .1)); popN(nds[1], A(L5, .15)); tl.to(me, { x: 400, y: -120, duration: .8, ease: 'power2.inOut' }, A(L5, .3));
-    tl.to(sgB, { opacity: 1, duration: .6 }, A(L5, .5)); popN(nds[2], A(L5, .55)); tl.to(me, { x: 800, y: 0, duration: .8, ease: 'power2.inOut' }, A(L5, .65)); sfx(A(L5, .65), 'tick', 1.3);
+    tl.to(me, { y: '-=14', duration: .5, yoyo: true, repeat: 3, ease: 'sine.inOut' }, tl0 + 1.0); tl.to(nds[0].d, { scale: .94, duration: .5, yoyo: true, repeat: 3, ease: 'sine.inOut' }, tl0 + 1.0);
+    tl.to(sgA, { opacity: 1, duration: .6 }, A(L5, .0)); popN(nds[1], A(L5, .05)); tl.to(me, { x: 400, y: -120, duration: .8, ease: 'power2.inOut' }, A(L5, .15));
+    tl.to(sgB, { opacity: 1, duration: .6 }, A(L5, .3)); popN(nds[2], A(L5, .35)); tl.to(me, { x: 800, y: 0, duration: .8, ease: 'power2.inOut' }, A(L5, .45)); sfx(A(L5, .45), 'tick', 1.3);
     const tE = L5.s + 2.75; tl.to([me, sgA, sgB].concat(nds.map(n => n.d), nds.map(n => n.lb)), { opacity: 0, duration: .5 }, tE); foldText(fin, tE + .35); sfx(tE + .45, 'ding', .8);
   } else if (k == 23) {
     // ② 엄마가 입력 중 + ③ 문자 보냄을 한 장면으로(2026-12-09 사용자): 어두워짐 없이 이어짐, 아이 머리 위 하트 없음
