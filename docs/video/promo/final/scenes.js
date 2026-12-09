@@ -4826,7 +4826,7 @@ BUILDERS.c32p = (tl, T) => {
   const stars = lay('stars', 0, 0, 1920, 1080, {}, far), spark = lay('spark', 0, 0, 1920, 1080, { filter: 'hue-rotate(-125deg) saturate(.6)' }, far), moon = lay('moon', 0, 0, 1920, 1080, {}, far), beam = lay('beam', 0, 0, 1920, 1080, { filter: 'hue-rotate(-125deg) saturate(.75) brightness(.9)' }, far), meteor = lay('meteor', 0, 0, 1920, 1080, {}, far);
   const dots = lay('dots', 0, 0, 1920, 1080, {}, mid), ph = [], pl = [], ds = [];
   for (let i = 0; i < 4; i++) { ph.push(lay('p' + (i + 1), PX4[i] - 200, 298, 400, 784, { transformOrigin: '50% 100%', webkitMaskImage: FADE, maskImage: FADE }, mid)); pl.push(lay('a' + (i + 1), PX4[i] - 158.5, 150, 317, 80, { transformOrigin: '50% 50%' }, mid)); ds.push(lay('d' + (i + 1), PX4[i] - 118, 230, 236, 38, {}, mid)); }
-  const title = lay('title', 513, 36, 893, 134, {}, front), band = lay('band', 614, 704, 692, 118, { transformOrigin: '50% 50%' }, front), kids = lay('kids', 0, 0, 1920, 1080, {}, front), tag = lay('tag', 0, 0, 1920, 1080, { transformOrigin: '960px 926px' }, front);
+  const title = lay('title', 573, 24, 773, 116, {}, front), band = lay('band', 614, 704, 692, 118, { transformOrigin: '50% 50%' }, front), kids = lay('kids', 0, 0, 1920, 1080, {}, front), tag = lay('tag', 0, 0, 1920, 1080, { transformOrigin: '960px 926px' }, front);
   
   const to = (e, o, t, d, ease) => tl.to(e, Object.assign({ duration: d || .8, ease: ease || 'power2.out' }, o), t);
   const K = .88;   // 위아래 검은 띠 안에 포스터가 다 들어오게 하는 기본 배율
@@ -4839,7 +4839,7 @@ BUILDERS.c32p = (tl, T) => {
   to(stars, { opacity: 1 }, 0, 1.4); to(spark, { opacity: 1 }, .4, 1.6); to(moon, { opacity: .8 }, .8, 1.6);
   tl.fromTo(meteor, { x: -240, y: 80, opacity: 0 }, { x: 260, y: -20, opacity: .8, duration: 2.2, ease: 'power1.out' }, .5); tl.to(meteor, { opacity: 0, duration: .8 }, 2.4);
   tl.fromTo(spark, { scale: .94, transformOrigin: '50% 50%' }, { scale: 1.05, duration: 3, yoyo: true, repeat: 6, ease: 'sine.inOut' }, 0);
-  tl.set(mid, { filter: 'blur(9px)' });
+  tl.set(mid, { filter: 'blur(9px)', y: 34 });
   ph.forEach((p, i) => { tl.fromTo(p, { opacity: 0, y: 90 }, { opacity: .45, y: 0, duration: 1.3, ease: 'power3.out', immediateRender: false }, .2 + i * .22); });
   to(beam, { opacity: .6 }, 1.0, 1.4);
   // ── 2~6초: 얼굴 줄이 왼쪽에서 오른쪽으로 물결치듯 열림, 폰은 뒤로 흐려짐
@@ -4847,7 +4847,7 @@ BUILDERS.c32p = (tl, T) => {
     to(mid, { filter: 'blur(11px)' }, 2.0, 1.2); tl.to(ph, { opacity: .25, duration: 1.2 }, 2.0);
   // ── 6~10초: 폰 네 알약이 가운데로 모이며 가족팀 · 친구팀 띠로 변신
   pl.forEach((p, i) => { tl.fromTo(p, { opacity: 0, scale: .6 }, { opacity: .9, scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, 5.6 + i * .12); });
-  pl.forEach((p, i) => { const cx = PX4[i], dx = 960 - cx, dy = 763 - 190; tl.to(p, { x: dx, y: dy, scale: .5, duration: 1.0, ease: 'power3.inOut' }, 6.6 + i * .05); tl.to(p, { opacity: 0, duration: .35 }, 7.4 + i * .05); });
+  pl.forEach((p, i) => { const cx = PX4[i], dx = 960 - cx, dy = 763 - 190 - 34; tl.to(p, { x: dx, y: dy, scale: .5, duration: 1.0, ease: 'power3.inOut' }, 6.6 + i * .05); tl.to(p, { opacity: 0, duration: .35 }, 7.4 + i * .05); });
   tl.set(band, { opacity: 0, scaleX: .15 }); tl.to(band, { opacity: 1, duration: .3 }, 7.2); tl.to(band, { scaleX: 1, duration: .9, ease: 'back.out(1.4)' }, 7.2);
   tl.fromTo(beam, { opacity: .6 }, { opacity: 1, duration: .5, yoyo: true, repeat: 1 }, 7.6);
   // ── 10~13초: 「하나의 말씀 · 하나의 팀 · 하나의 도전」이 세 마디로 열림, 폰이 다시 또렷해짐
@@ -4870,7 +4870,7 @@ BUILDERS.c32p = (tl, T) => {
   tl.to(tag, { y: -6, duration: 1.2, yoyo: true, repeat: 2, ease: 'sine.inOut' }, 15.4);
   // 4~13초 정지 구간에 움직임: 얼굴 줄 물결 · 흐린 폰 천천히 흐름 · 띠 숨쉬기 · 별가루 흐름
   tl.to(kids, { y: -10, duration: .9, yoyo: true, repeat: 9, ease: 'sine.inOut' }, 5.2);
-  tl.to(mid, { x: -40, duration: 9, ease: 'none' }, 3.0); tl.to(far, { x: 30, duration: 10, ease: 'none' }, 3.0);
+  tl.to(mid, { x: -40, duration: 9, ease: 'none' }, 3.0); tl.to(mid, { x: 0, duration: 1.6, ease: 'power2.inOut' }, 12.6); tl.to(far, { x: 30, duration: 10, ease: 'none' }, 3.0);
   tl.to(band, { y: -6, duration: .8, yoyo: true, repeat: 5, ease: 'sine.inOut' }, 8.4);
   tl.to(tag, { y: -6, duration: .9, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 11.8);
   sfx(0, 'swell', .8); sfx(2.4, 'whoosh', .7); sfx(7.2, 'whoosh', .8); sfx(7.9, 'ding', .8); [10.4, 11.4, 12.4].forEach(t => sfx(t + .1, 'ding', .8)); sfx(13.6, 'bell', .7);
