@@ -2917,7 +2917,7 @@ function c20k(tl, T, k) {
     const tE = L5.s + 2.75; tl.to([road, me].concat(sps), { opacity: 0, duration: .5 }, tE); foldText(fin, tE + .35); sfx(tE + .45, 'ding', .8);
   } else if (k == 1200) {
     // 20번 전체를 한 장면으로(2026-12-09 사용자): 어두워짐 · 장면 끊김 없이, 혼자 있던 얼굴이 그대로 문자 장면 → 깨어남 → 걸음으로 이어짐
-    const L1 = LN('w23_01'), L2 = LN('w23_02'), L3 = LN('w24_01'), L4 = LN('w24_02'), L5 = LN('w24_03'), A = (L, f) => L.s + f * (L.e - L.s);
+    const L1 = LN('w23_01'), L2 = LN('w23_02'), L3 = LN('w24_01'), L4 = LN('w24_02'), L5 = LN('w24_03n'), A = (L, f) => L.s + f * (L.e - L.s);
     const xs = [500, 730, 960, 1190, 1420], nm = ['엄마', '청년', '나_졸음', '유년부', '할머니'], dc = [BL, OR, YL, YL, PU];
     gbg(YL); const fs = nm.map((n, i) => ORB(n, xs[i], 540, 75, dc[i])), face = fs[2];
     fs.forEach((f, i) => { dust(xs[i], 540, 22, L1.s - .45 + i * .08, [dc[i]]); tl.fromTo(f, { opacity: 0, scale: .4 }, { opacity: .38, scale: 1, duration: .55, ease: 'back.out(2)', immediateRender: false }, L1.s + .3 + i * .08); });
@@ -2938,7 +2938,7 @@ function c20k(tl, T, k) {
     const aw = hid(el('div', '', { position: 'absolute', left: '740px', top: '320px', width: '440px', height: '440px', borderRadius: '50%', background: 'url(assets/나_번쩍.png) center/cover', border: '6px solid #fff', boxShadow: '0 24px 40px rgba(0,0,0,.55)', transformOrigin: '50% 50%' })); g.appendChild(aw);
     const fl = hid(el('div', '', { position: 'absolute', left: '560px', top: '140px', width: '800px', height: '800px', borderRadius: '50%', background: '#fff', filter: 'blur(70px)' })); g.appendChild(fl);
     const me = ORB('나', 560, 470, 70, YL), sps = [], fin = TXT('다시 <span style="color:' + MT + '">한 걸음</span>', 960, 400, 170, '#fff');
-    const PS = [[560, 620], [960, 500], [1360, 620]], FC = ['#1f3a63', '#0e8f66', '#ff4fa3'], BC = ['#5b7fb5', MT, '#ffd0e6'], LBS = ['멈춘 자리', '응원 도착', '출발'], IC = ['<rect x="9" y="7" width="7" height="26" rx="2"/><rect x="24" y="7" width="7" height="26" rx="2"/>', '<rect x="5" y="9" width="30" height="22" rx="4"/><path d="M6 12l14 11 14-11"/>', '<path d="M8 30h10l3-8h11"/><path d="M26 16l6 6-6 6"/>'];
+    const PS = [[560, 620], [960, 500], [1360, 620]], FC = ['#1f3a63', '#0e8f66', '#ff4fa3'], BC = ['#5b7fb5', MT, '#ffd0e6'], LBS = ['멈춘 자리', '문자 도착', '출발'], IC = ['<rect x="9" y="7" width="7" height="26" rx="2"/><rect x="24" y="7" width="7" height="26" rx="2"/>', '<rect x="5" y="9" width="30" height="22" rx="4"/><path d="M6 12l14 11 14-11"/>', '<path d="M8 30h10l3-8h11"/><path d="M26 16l6 6-6 6"/>'];
     const sgA = hid(g.appendChild(el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }))); sgA.innerHTML = '<svg width="1920" height="1080"><path d="M560 620 C660 500 810 440 960 500" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="8" stroke-dasharray="4 22" stroke-linecap="round"/></svg>';
     const sgB = hid(g.appendChild(el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }))); sgB.innerHTML = '<svg width="1920" height="1080"><path d="M960 500 C1110 440 1260 500 1360 620" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="8" stroke-dasharray="4 22" stroke-linecap="round"/></svg>';
     const nds = PS.map((q, i) => { const d = hid(g.appendChild(el('div', '', { position: 'absolute', left: (q[0] - 78) + 'px', top: (q[1] - 78) + 'px', width: '156px', height: '156px', borderRadius: '50%', background: FC[i], border: '6px solid ' + BC[i], boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center' }, '<svg width="84" height="84" viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + IC[i] + '</svg>'))); const lb = hid(g.appendChild(el('div', '', { position: 'absolute', left: (q[0] - 200) + 'px', width: '400px', top: (q[1] + 94) + 'px', textAlign: 'center', font: '700 52px ' + F, color: BC[i] }, LBS[i]))); return { d, lb }; });
@@ -2949,9 +2949,9 @@ function c20k(tl, T, k) {
     popN(nds[0], tl0 + .7);
     // ⑤ 곡선 길(32번 나안): 응원 도착 칸 → 출발 칸으로 「나」가 옮겨 간다
     tl.to(me, { y: '-=14', duration: .5, yoyo: true, repeat: 3, ease: 'sine.inOut' }, tl0 + 1.0); tl.to(nds[0].d, { scale: .94, duration: .5, yoyo: true, repeat: 3, ease: 'sine.inOut' }, tl0 + 1.0);
-    tl.to(sgA, { opacity: 1, duration: .6 }, A(L5, .0)); popN(nds[1], A(L5, .05)); tl.to(me, { x: 400, y: -120, duration: .8, ease: 'power2.inOut' }, A(L5, .15));
-    tl.to(sgB, { opacity: 1, duration: .6 }, A(L5, .3)); popN(nds[2], A(L5, .35)); tl.to(me, { x: 800, y: 0, duration: .8, ease: 'power2.inOut' }, A(L5, .45)); sfx(A(L5, .45), 'tick', 1.3);
-    const tE = L5.s + 2.75; tl.to([me, sgA, sgB].concat(nds.map(n => n.d), nds.map(n => n.lb)), { opacity: 0, duration: .5 }, tE); foldText(fin, tE + .35); sfx(tE + .45, 'ding', .8);
+    tl.to(sgA, { opacity: 1, duration: .6 }, L5.s + 1.3); popN(nds[1], L5.s + 1.4); tl.to(me, { x: 400, y: -120, duration: .8, ease: 'power2.inOut' }, L5.s + 1.5);
+    tl.to(sgB, { opacity: 1, duration: .6 }, L5.s + 2.6); popN(nds[2], L5.s + 2.65); tl.to(me, { x: 800, y: 0, duration: .8, ease: 'power2.inOut' }, L5.s + 2.75); sfx(L5.s + 2.75, 'tick', 1.3);
+    const tE = L5.s + 3.6; tl.to([me, sgA, sgB].concat(nds.map(n => n.d), nds.map(n => n.lb)), { opacity: 0, duration: .5 }, tE); foldText(fin, tE + .35); sfx(tE + .45, 'ding', .8);
   } else if (k == 23) {
     // ② 엄마가 입력 중 + ③ 문자 보냄을 한 장면으로(2026-12-09 사용자): 어두워짐 없이 이어짐, 아이 머리 위 하트 없음
     const l3 = LN('w24_01'), at3 = f => l3.s + f * (l3.e - l3.s);
