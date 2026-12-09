@@ -4802,7 +4802,17 @@ function build(tl, T) {
           tw.forEach(t => { if (t.startTime() >= T2.total - 1.3 && t.vars && t.vars.opacity === 0 && tgs(t).some(e => e === S || e === cam || (e.parentNode === fw && e.style && e.style.width == '1920px'))) t.kill(); });
           const t0 = T2.total - 1.0, ln = txLine(S, 960, Y, W); tl2.to(fw, { scaleY: .02, duration: .45, ease: 'power2.in' }, t0); tl2.to(fw, { opacity: 0, duration: .08 }, t0 + .42);
           tl2.fromTo(ln, { opacity: 0, scaleX: .7 }, { opacity: 1, scaleX: 1, duration: .2, immediateRender: false }, t0 + .38); sfx(t0 + .1, 'whoosh', .5); }
-        if (TX3_IN[sc]) {   // 첫 그림이 나오는 순간 빛 줄에서 펼침(그 전까지 빛 줄이 살짝 숨 쉼)
+        const SELF = { c18k_1: 1, c19k_1: 1, c19k_2: 1 };   // 12-09: 자기 접힌 줄로 시작하는 장면 — 이음 줄이 그 줄 자리로 미끄러져 그대로 넘겨줌(줄이 두 개 보이지 않게)
+        let selfDone = false;
+        if (TX3_IN[sc] && SELF[sc]) {
+          let bar = null, ta = 99, bt = null;
+          tw.forEach(t => { const v = t.vars || {}; if (v.opacity > 0 && t.startTime() < ta) tgs(t).forEach(e => { if (e.style && e.style.height == '12px' && /linear-gradient/.test(e.style.background || e.style.backgroundImage || '') && fw.contains(e) && t.startTime() < ta) { bar = e; ta = t.startTime(); bt = t; } }); });
+          if (bar) { const r = bar.getBoundingClientRect(), ln = txLine(S, 960, Y, W); gsap.set(ln, { opacity: 1 }); bt.kill();
+            tw.forEach(t => { if (t !== bt && tgs(t).includes(bar) && Math.abs(t.startTime() - ta) < .05 && (t.vars || {}).scaleX != null) t.kill(); });
+            const te = Math.max(ta, .75); gsap.set(bar, { opacity: 0 }); tl2.to(ln, { left: r.left, top: r.top + r.height / 2 - 6, width: r.width, duration: te - .05, ease: 'sine.inOut' }, .05);   // 0.7초 이상 천천히 미끄러짐
+            tl2.set(bar, { opacity: 1, scaleX: 1 }, te); tl2.set(ln, { opacity: 0 }, te); selfDone = true; }
+        }
+        if (TX3_IN[sc] && !selfDone) {   // 첫 그림이 나오는 순간 빛 줄에서 펼침(그 전까지 빛 줄이 살짝 숨 쉼)
           const glow = e => e.style && (/blur/.test(e.style.filter || '') || /radial-gradient/.test(e.style.background || e.style.backgroundImage || ''));   // 배경 번짐 · 빛 웅덩이는 「첫 그림」으로 치지 않음
           let tf = 99; tw.forEach(t => { const v = t.vars || {}; if (v.opacity > 0 && t.startTime() > .02 && tgs(t).some(e => e !== fw && fw.contains(e) && !glow(e))) tf = Math.min(tf, t.startTime()); });
           tf = Math.min(Math.max(tf, .3), 3); const ln = txLine(S, 960, Y, W); gsap.set(ln, { opacity: 1 }); gsap.set(fw, { scaleY: .03 });
