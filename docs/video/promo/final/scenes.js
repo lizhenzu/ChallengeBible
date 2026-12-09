@@ -2628,7 +2628,7 @@ function c20k(tl, T, k) {
     gbg(YL); const bars = [], rk = i => fam.indexOf(i);
     if (k == 201 || k == 300) pairs.forEach(([sI, dI]) => { const lf = xs[dI] < xs[sI], x0 = lf ? xs[dI] + 85 : xs[sI] + RR(sI), x1 = lf ? xs[sI] - RR(sI) : xs[dI] - 85, d = hid(g.appendChild(el('div', '', { position: 'absolute', left: x0 + 'px', top: '536px', width: (x1 - x0) + 'px', height: '8px', borderRadius: '4px', background: 'linear-gradient(90deg,' + (lf ? dc[dI] + ',#fff' : '#fff,' + dc[dI]) + ')', boxShadow: '0 0 22px ' + dc[dI], transformOrigin: lf ? '100% 50%' : '0 50%' }))); bars.push(d); });
     const line = k == 202 ? hid(g.appendChild(el('div', '', { position: 'absolute', left: '300px', top: '534px', width: '1320px', height: '12px', borderRadius: '6px', background: 'linear-gradient(90deg,' + BL + ',#fff,' + PU + ')', boxShadow: '0 0 40px #fff9', transformOrigin: '50% 50%' }))) : null;
-    const os = nm.map((n, i) => ORB(n, xs[i], 540, RR(i), dc[i])), c0 = os[2], a2 = ORB('나_번쩍', 960, 540, 115, YL);
+    const os = nm.map((n, i) => ORB(n, xs[i], 540, RR(i), dc[i])), c0 = os[2], a2 = ORB(k == 300 ? '나' : '나_번쩍', 960, 540, 115, YL);
     make(c0, 960, 540, l.s - .35, [YL], 1, 40);
     const tw = at(.3); tl.set(a2, { opacity: 1 }, tw); tl.set(c0, { opacity: 0 }, tw); tl.fromTo(a2, { scale: 1.18 }, { scale: 1, duration: .45, ease: 'back.out(2)', immediateRender: false }, tw); sfx(tw, 'ding', .8); tl.to(a2, { scale: 1.05, duration: .6, yoyo: true, repeat: k == 300 ? 3 : 5, ease: 'sine.inOut' }, tw + .5);
     const wake = (f, t) => { tl.to(f, { opacity: 1, duration: .3 }, t); tl.fromTo(f, { scale: 1 }, { scale: 1.12, duration: .2, yoyo: true, repeat: 1, ease: 'sine.out', immediateRender: false }, t); sfx(t, 'pop', .6); };
@@ -2640,21 +2640,30 @@ function c20k(tl, T, k) {
     });
     if (k == 202) { tl.fromTo(line, { opacity: 0, scaleX: .1 }, { opacity: 1, scaleX: 1, duration: .6, ease: 'expo.out', immediateRender: false }, at(.34)); tl.to(line, { opacity: 0, duration: .5 }, at(.34) + 1.0); sfx(at(.34), 'whoosh', .5); }
     if (k == 300) {
-      // ② 답장: 「나」가 엄마에게 봉투를 돌려보냄 → ③ 주고받을수록 커짐 → ④ 힘을 얻고, 멈춘 사람이 다시 일어남
+      // 21번(2026-12-09 사용자 수정): 서로 주고받음(여러 쌍이 동시에 오감) → 옆으로 번져 감, 놀란 얼굴 대신 일반 얼굴, 받으면 표정이 환해짐(홍조 · 반짝이)
       const L2 = LN('w26_01n'), L3 = LN('w26_02'), L4 = LN('w26_03'), A2 = f => L2.s + f * (L2.e - L2.s), A4 = f => L4.s + f * (L4.e - L4.s);
-      tl.to([os[1], os[3], os[4]], { opacity: .3, duration: .5 }, L2.s - .1);
-      const arc = (e, dir, t, sc) => { const dx = dir * 560; tl.fromTo(e, { opacity: 0, scale: .1 }, { opacity: 1, scale: sc, duration: .25, ease: 'back.out(2)', immediateRender: false }, t); tl.to(e, { x: dx / 2, y: -60, rotation: dir * 10, duration: .3, ease: 'power2.out' }, t + .2); tl.to(e, { x: dx, y: 40, rotation: 0, duration: .3, ease: 'power2.in' }, t + .5); tl.to(e, { scale: .15, opacity: 0, duration: .15 }, t + .8); sfx(t, 'pop', .6); };
-      const bump = (f, t, sc) => { tl.to(f, { scale: sc, duration: .25, ease: 'back.out(2)' }, t); sfx(t, 'ding', .6); };
-      const eA = ENV(960, 280, .45), eB = ENV(400, 280, .5), eC = ENV(960, 280, .55), eD = ENV(400, 280, .6);
-      arc(eA, -1, A2(.05), .45); tl.to(os[0], { y: -12, duration: .5, yoyo: true, repeat: 5, ease: 'sine.inOut' }, L2.s); tl.to(a2, { y: -8, duration: .55, yoyo: true, repeat: 5, ease: 'sine.inOut' }, L2.s); bump(os[0], A2(.05) + .85, 1.1);
-      arc(eB, 1, L3.s - .05, .5); bump(a2, L3.s + .8, 1.1);
-      arc(eC, -1, L3.s + .75, .55); bump(os[0], L3.s + 1.6, 1.2);
-      arc(eD, 1, L3.s + 1.45, .6); bump(a2, L3.s + 2.3, 1.2);
-      const bw = [[1075, 1145, YL, 3], [1315, 1435, PU, 4]].map(([x0, x1, c]) => { const d = hid(g.appendChild(el('div', '', { position: 'absolute', left: x0 + 'px', top: '536px', width: (x1 - x0) + 'px', height: '8px', borderRadius: '4px', background: 'linear-gradient(90deg,#fff,' + c + ')', boxShadow: '0 0 22px ' + c, transformOrigin: '0 50%' }))); return d; });
+      const faces = [os[0], os[1], a2, os[3], os[4]], dec = new Map(), done = new Set();
+      faces.forEach(f => { const r = parseFloat(f.style.width) / 2; f.insertAdjacentHTML('beforeend', '<div style="position:absolute;left:10%;top:58%;width:30%;height:19%;border-radius:50%;background:radial-gradient(#ff6f91,#ff6f9100 70%);opacity:0"></div><div style="position:absolute;left:60%;top:58%;width:30%;height:19%;border-radius:50%;background:radial-gradient(#ff6f91,#ff6f9100 70%);opacity:0"></div><div style="position:absolute;left:74%;top:-14%;font:900 ' + Math.round(r * .8) + 'px ' + F + ';color:#ffe28a;text-shadow:0 0 14px #ffd25a;opacity:0;line-height:1">✦</div>'); const ch = f.children; dec.set(f, [ch[ch.length - 3], ch[ch.length - 2], ch[ch.length - 1]]); });
+      const glad = (f, t) => { if (done.has(f)) return; done.add(f); const [b1, b2, sp] = dec.get(f); tl.to(f, { opacity: 1, duration: .25 }, t); tl.to([b1, b2], { opacity: .85, duration: .35 }, t); tl.fromTo(sp, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(2)', immediateRender: false }, t); tl.to(sp, { y: -14, duration: 1.1, ease: 'sine.out' }, t); tl.to(sp, { opacity: 0, duration: .4 }, t + 1.2); tl.fromTo(f, { scale: 1 }, { scale: 1.14, duration: .2, yoyo: true, repeat: 1, ease: 'sine.out', immediateRender: false }, t); sfx(t, 'ding', .6); };
+      // 봉투: x0 → x1, 얼굴 줄 위 호(apex 높이 다르게), 받는 얼굴은 도착 때 환해짐
+      const arc = (x0, x1, t, sc, ap, rcv) => { const e = ENV(x0, 390, sc), dx = x1 - x0, dr = dx < 0 ? -1 : 1; tl.set(e, { opacity: 1 }, t); tl.fromTo(e, { scale: sc * .6 }, { scale: sc, duration: .22, ease: 'power2.out', immediateRender: false }, t); tl.to(e, { x: dx / 2, y: ap, rotation: dr * 10, duration: .3, ease: 'power2.out' }, t + .2); tl.to(e, { x: dx, y: 15, rotation: 0, duration: .3, ease: 'power2.in' }, t + .5); tl.to(e, { scale: sc * .6, duration: .12 }, t + .8); tl.set(e, { opacity: 0 }, t + .93); sfx(t, 'pop', .6); if (rcv) glad(rcv, t + .85); };
+      tl.to(os[0], { y: -12, duration: .5, yoyo: true, repeat: 5, ease: 'sine.inOut' }, L2.s); tl.to(a2, { y: -8, duration: .55, yoyo: true, repeat: 5, ease: 'sine.inOut' }, L2.s);
+      // ② 답장: 나 → 엄마
+      arc(960, 400, A2(.05), .42, -90, os[0]);
+      // ③ 주고받을수록: 서로 동시에 오가고, 점점 넓게
+      const t3 = L3.s - .05;
+      arc(400, 960, t3, .38, -30, a2); arc(960, 400, t3, .38, -170, null);
+      arc(690, 1230, t3 + .7, .42, -30, os[3]); arc(1230, 690, t3 + .7, .42, -170, os[1]);
+      arc(400, 690, t3 + 1.55, .46, -30, null); arc(690, 400, t3 + 1.55, .46, -170, null); arc(1230, 1520, t3 + 1.55, .46, -30, os[4]); arc(1520, 1230, t3 + 1.55, .46, -170, null);
+      // ④ 번져 감: 나는 힘을 얻고, 빛이 양옆으로 퍼지며 모두 환해짐, 멈춘 사람(유년부)이 일어남
+      tl.to(os[4], { opacity: .3, y: 25, duration: .4 }, L4.s - .3);
       tl.to(a2, { scale: 1.35, duration: .5, ease: 'back.out(2)' }, A4(.08)); dust(960, 540, 18, A4(.05), [YL]); sfx(A4(.1), 'ding', .8);
-      tl.fromTo(bw[0], { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .35, ease: 'power2.inOut', immediateRender: false }, A4(.52)); tl.to(os[3], { opacity: 1, duration: .3 }, A4(.52) + .3);
-      tl.fromTo(bw[1], { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .35, ease: 'power2.inOut', immediateRender: false }, A4(.62)); tl.to(os[4], { opacity: 1, duration: .3 }, A4(.62) + .3); tl.to(os[4], { y: -60, scale: 1.2, duration: .5, ease: 'back.out(2)' }, A4(.62) + .3); sfx(A4(.62) + .3, 'pop', .7);
-      tl.to(bw, { opacity: 0, duration: .4 }, A4(.62) + .8);
+      [[0, A4(.48)], [1, A4(.48)], [2, A4(.62)], [3, A4(.62)]].forEach(([m, t]) => { tl.fromTo(bars[m], { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .35, ease: 'power2.inOut', immediateRender: false }, t); tl.to(bars[m], { opacity: 0, duration: .4 }, t + .8); });
+      glad(os[1], A4(.48) + .3); glad(os[0], A4(.62) + .3);
+      tl.to(os[4], { opacity: 1, y: -60, scale: 1.2, duration: .5, ease: 'back.out(2)' }, A4(.62) + .3); sfx(A4(.62) + .3, 'pop', .7);
+          // 끝 구간: 얼굴이 살짝 위아래로 흔들리고 별이 천천히 올라감
+      [os[0], os[1], os[3], a2].forEach(f => tl.to(f, { y: '-=10', duration: .7, yoyo: true, repeat: 5, ease: 'sine.inOut' }, A4(.7)));
+      [400, 690, 960, 1230].forEach((x, q) => [0, 1].forEach(w => { const st = el('div', '', { position: 'absolute', left: (x - 10 + (w ? 26 : -26)) + 'px', top: '440px', font: '900 34px ' + F, color: '#ffe28a', textShadow: '0 0 14px #ffd25a', opacity: 0, lineHeight: 1 }, '✦'); g.appendChild(st); const t0 = A4(.72) + q * .25 + w * .8; tl.fromTo(st, { opacity: 0, y: 0 }, { opacity: 1, y: -50, duration: .5, ease: 'sine.out', immediateRender: false }, t0); tl.to(st, { opacity: 0, y: -110, duration: .9, ease: 'sine.in' }, t0 + .5); }));
     }
   } else if (k == 100) {
     // 20번 전체를 한 장면으로(2026-12-09 사용자): 어두워짐 · 장면 끊김 없이, 혼자 있던 얼굴이 그대로 문자 장면 → 깨어남 → 걸음으로 이어짐
