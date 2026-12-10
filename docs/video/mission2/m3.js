@@ -305,8 +305,8 @@
   };
 
   // ══════ 영상 1 · 다섯 걸음 도입 (장면 번호 101~103) ══════
-  const S5 = ['회원가입', '바로가기 설치', '부서 참여', '첫 미션 시작', '가족팀 만들기'], SC5 = ['#3B82F6', '#F59E0B', '#8B5CF6', '#14B8A6', '#EC4899'];
-  const NX = i => 240 + i * 360, NY = 520;
+  const S5 = ['회원가입', '바로가기<br>설치', '부서<br>참여', '첫 미션<br>시작', '가족팀<br>만들기'], SC5 = ['#3B82F6', '#F59E0B', '#8B5CF6', '#14B8A6', '#EC4899'];
+  const NX = i => 280 + i * 340, NY = 520;
   // 다섯 걸음 길(가로): 마디 5개 + 이름. 반환: 마디 · 이름 · 진행선
   function path5(top) {
     const out = { nodes: [], names: [] };
@@ -315,8 +315,8 @@
     const fill = $(`<div style="position:absolute;left:${NX(0)}px;top:${top}px;width:${NX(4) - NX(0)}px;height:12px;border-radius:12px;background:linear-gradient(90deg,${SC5.join(',')});transform-origin:0 50%;transform:scaleX(0);opacity:0"></div>`);
     out.base = base; out.fill = fill;
     S5.forEach((nm, i) => {
-      const nd = $(`<div style="position:absolute;left:${NX(i) - 80}px;top:${top + 6 - 80}px;width:160px;height:160px;border-radius:50%;border:9px solid ${SC5[i]};background:#0d1117;box-shadow:0 0 34px ${SC5[i]}55;display:grid;place-items:center;font:900 84px Pre;color:#fff;opacity:0"><span class=nn>${i + 1}</span><svg class=ck viewBox="0 0 48 48" width="84" height="84" fill="none" stroke="${SC5[i]}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;opacity:0"><path d="M11 25l9 9 18-20"/></svg></div>`);
-      const na = $(`<div style="position:absolute;left:${NX(i) - 175}px;top:${top + 120}px;width:350px;text-align:center;font:800 54px/1.2 Pre;color:#fff;opacity:0">${nm}</div>`);
+      const nd = $(`<div style="position:absolute;left:${NX(i) - 95}px;top:${top + 6 - 95}px;width:190px;height:190px;border-radius:50%;border:10px solid ${SC5[i]};background:#0d1117;box-shadow:0 0 34px ${SC5[i]}55;display:grid;place-items:center;font:900 100px Pre;color:#fff;opacity:0"><span class=nn>${i + 1}</span><svg class=ck viewBox="0 0 48 48" width="100" height="100" fill="none" stroke="${SC5[i]}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;opacity:0"><path d="M11 25l9 9 18-20"/></svg></div>`);
+      const na = $(`<div style="position:absolute;left:${NX(i) - 165}px;top:${top + 125}px;width:330px;text-align:center;font:800 64px/1.2 Pre;color:#fff;opacity:0">${nm}</div>`);
       out.nodes.push(nd); out.names.push(na);
     });
     return out;
@@ -337,11 +337,13 @@
     master.from('.bar', { y: -520, opacity: 0, duration: .8, ease: 'bounce.out', stagger: .14 }, T0 + .12);
     master.from('#l2', { y: 70, opacity: 0, duration: .5, ease: 'back.out(1.6)' }, T0 + .4);
     [0, 2].forEach(i => sfx(T0 + .12 + i * .14 + .38, 'pop', .8, 1 + i * .25)); sfx(T0 - .1, 'whoosh', .6);
+    master.to(logo, { scale: 1.04, duration: .35, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 1.9);
     const L = LN(101, 1);
-    const sub = $(`<div class=dim style="position:absolute;left:0;width:1920px;top:540px;text-align:center;font:800 84px Pre;color:#fff;opacity:0">시작은 <span style="color:#3B82F6">다</span><span style="color:#F59E0B">섯</span> <span style="color:#8B5CF6">걸</span><span style="color:#14B8A6">음</span>이면 돼요</div>`);
+    const sub = $(`<div class=dim style="position:absolute;left:0;width:1920px;top:560px;text-align:center;font:800 96px Pre;color:#fff;opacity:0">시작은 <span style="color:#3B82F6">다</span><span style="color:#F59E0B">섯</span> <span style="color:#8B5CF6">걸</span><span style="color:#14B8A6">음</span>이면 돼요</div>`);
     master.fromTo(sub, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out' }, L.s + 1.6);
-    SC5.forEach((c, i) => { const d = $(`<div style="position:absolute;left:${960 + (i - 2) * 110 - 26}px;top:760px;width:52px;height:52px;border-radius:50%;background:${c};box-shadow:0 0 24px ${c}88;opacity:0"></div>`);
-      master.fromTo(d, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(2.2)' }, L.s + 2.3 + i * .2); sfx(L.s + 2.35 + i * .2, 'tick', .8); });
+    SC5.forEach((c, i) => { const d = $(`<div style="position:absolute;left:${960 + (i - 2) * 110 - 26}px;top:800px;width:64px;height:64px;border-radius:50%;background:${c};box-shadow:0 0 24px ${c}88;opacity:0"></div>`);
+      master.fromTo(d, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(2.2)' }, L.s + 2.3 + i * .2); sfx(L.s + 2.35 + i * .2, 'tick', .8);
+      master.to(d, { y: -26, duration: .25, yoyo: true, repeat: 1, ease: 'power2.out' }, L.s + 3.5 + (4 - i) * .18); });
     fold(TOT[101] - .58);
   };
   M[102] = () => {
@@ -349,7 +351,7 @@
     blobs([[SC5[0], 300, 300, 240], [SC5[2], 1500, 800, 250], [SC5[4], 1620, 250, 220]]);
     const title = $(`<div style="position:absolute;left:0;width:1920px;top:150px;text-align:center;opacity:0"><div class=h1 style="font-size:96px">시작은 다섯 걸음</div></div>`);
     master.fromTo(title, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out' }, .8);
-    const P = path5(540);
+    const P = path5(560);
     const A = LN(102, 1), B = LN(102, 2), D = LN(102, 3);
     master.to([P.base], { opacity: 1, duration: .5 }, .9);
     master.set(P.fill, { opacity: 1 }, .9);
@@ -358,11 +360,12 @@
     // 「네 번째는 첫 미션 시작, 다섯 번째는 가족팀 만들기예요.」
     [B.s + .1, B.s + 2.8].forEach((t, i) => lightOn(P, i + 3, t));
     // 「하나씩 차근차근 따라오면 돼요.」 — 빛 점이 1번부터 5번까지 걸어간다
-    const dot = $(`<div style="position:absolute;left:${NX(0) - 26}px;top:${540 + 6 - 26}px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#fff 35%,#ff4fa3 70%,transparent 75%);box-shadow:0 0 40px #ff4fa3;opacity:0;z-index:5"></div>`);
+    const dot = $(`<div style="position:absolute;left:${NX(0) - 26}px;top:${560 + 6 - 26}px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#fff 35%,#ff4fa3 70%,transparent 75%);box-shadow:0 0 40px #ff4fa3;opacity:0;z-index:5"></div>`);
     master.set(dot, { opacity: 1 }, D.s + .1);
     master.to(dot, { left: NX(4) - 26, duration: D.d - .1, ease: 'power1.inOut' }, D.s + .1);
     master.to(dot, { opacity: 0, duration: .25 }, D.s + .1 + (D.d - .1) * .86);
     P.nodes.forEach((n, i) => master.to(n, { scale: 1.12, duration: .22, yoyo: true, repeat: 1 }, D.s + .1 + (D.d - .1) * i / 4));
+    P.nodes.forEach((n, i) => master.to(n, { y: -9, duration: 1.1, yoyo: true, repeat: 5, ease: 'sine.inOut' }, [A.s + .6, A.s + 2.2, A.s + 4.2, B.s + .6, B.s + 3.3][i]));
     fold(TOT[102] - .58);
   };
   M[103] = () => {
@@ -379,6 +382,10 @@
     const big = $(`<div style="position:absolute;left:0;width:1920px;top:640px;text-align:center;opacity:0"><div style="font:900 190px/1.1 Pre;background:linear-gradient(180deg,#fff 45%,color-mix(in srgb,${SC5[3]} 60%,#fff));-webkit-background-clip:text;color:transparent">네 번째 걸음</div><div class=sub style="margin-top:20px;font-size:64px">첫 미션 시작</div></div>`);
     master.fromTo(big, { y: 60, opacity: 0, scale: .94 }, { y: 0, opacity: 1, scale: 1, duration: .7, ease: 'expo.out' }, L.s + .1); sfx(L.s + .15, 'pop', .8, .9);
     master.to(P.nodes[3], { scale: 1.3, boxShadow: `0 0 60px ${SC5[3]}`, duration: .6, ease: 'back.out(1.8)' }, L.s + .2); sfx(L.s + .3, 'ding', .6);
+    master.to(P.nodes[3], { scale: 1.4, duration: .9, yoyo: true, repeat: 5, ease: 'sine.inOut' }, L.s + 1.0);
+    const lt = $(`<div style="position:absolute;left:${NX(2) - 20}px;top:${300 + 6 - 20}px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#fff,${SC5[3]} 55%,transparent 72%);box-shadow:0 0 30px ${SC5[3]};opacity:0;z-index:2"></div>`);
+    [0, 1, 2].forEach(k => { master.set(lt, { opacity: 1, left: NX(2) - 20 }, L.s + .6 + k * 1.3); master.to(lt, { left: NX(3) - 20, duration: .8, ease: 'power1.in' }, L.s + .6 + k * 1.3); master.to(lt, { opacity: 0, duration: .15 }, L.s + 1.4 + k * 1.3); });
+    master.to(big, { y: -8, duration: 1.2, yoyo: true, repeat: 3, ease: 'sine.inOut' }, L.s + .9);
     fold(TOT[103] - .58);
   };
   window.M3 = M;
