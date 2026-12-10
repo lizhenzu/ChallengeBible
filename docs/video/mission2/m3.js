@@ -162,7 +162,7 @@
       ${av('나', '#10B981', 905, 250, 1.1)}
       <div style="position:absolute;left:300px;top:470px;width:520px;height:190px;border-radius:36px;background:rgba(255,255,255,.07);border:3px solid ${MC[2]};display:grid;place-items:center;font:900 80px Pre;color:#fff">가족팀</div>
       <div style="position:absolute;left:1100px;top:470px;width:520px;height:190px;border-radius:36px;background:rgba(255,255,255,.07);border:3px solid ${MC[1]};display:grid;place-items:center;font:900 80px Pre;color:#fff">친구팀</div>
-      <svg style="position:absolute;left:0;top:0" width="1920" height="1080" fill="none" stroke-width="8" stroke-linecap="round"><path d="M900 380 L640 460" stroke="#10B981"/><path d="M1020 380 L1280 460" stroke="#64748B" stroke-dasharray="14 16"/><path d="M1660 500 L1760 600 M1760 500 L1660 600" stroke="#EF4444"/></svg>
+      <svg style="position:absolute;left:0;top:0" width="1920" height="1080" fill="none" stroke-width="8" stroke-linecap="round"><path d="M900 380 L640 460" stroke="#10B981"/><path d="M1020 380 L1280 460" stroke="#64748B" stroke-dasharray="14 16"/><path d="M1110 370 L1200 460 M1200 370 L1110 460" stroke="#EF4444"/></svg>
       ${cap('한 사람은 한 곳에만 들어갈 수 있어요')}`);
     // 4 들어가는 길 두 가지
     const way = (x, n, t1, t2, c) => `<div style="position:absolute;left:${x}px;top:240px;width:640px;height:430px;border-radius:40px;background:rgba(255,255,255,.07);border:3px solid ${c};text-align:center;padding-top:40px"><div style="display:inline-grid;place-items:center;width:90px;height:90px;border-radius:50%;border:6px solid ${c};font:800 50px Pre;color:#fff">${n}</div><div style="margin-top:30px;font:900 78px/1.2 Pre;color:#fff">${t1}</div><div style="margin-top:20px;font:700 44px/1.35 Pre;color:#CBD5E1">${t2}</div></div>`;
@@ -184,7 +184,7 @@
   M[6] = () => phoneScene(6, 0, '1-2  가족팀 만들기', '재미있는 이름을<br>지어요', 'newFamily', [
     { l: 1, o: .4, g: '이름 쓰기', fx: { c: '#nm' } },
     { l: 1, f: .62, g: '비우면 내 이름으로', fx: { t: '이름을 비우면' } },
-    { l: 2, o: .3, h: '내 역할을<br>골라요', g: '나는 누구인가요?', fx: [{ t: '나는 누구인가요?' }, { c: '.rl' }] },
+    { l: 2, o: .1, h: '내 역할을<br>골라요', g: '나는 누구인가요?', fx: [{ t: '나는 누구인가요?' }, { c: '.rl' }] },
     { l: 3, o: .7, h: '처음 만든 사람이<br>방장이에요', g: '만들고 학생으로 시작하기', fx: { t: '만들고 학생으로 시작하기' }, tp: { t: '만들고 학생으로 시작하기' }, to: 1.6 },
     { l: 3, f: .8, sw: 'family0n', fx: { t: '웃음폭탄네' }, ding: 1 }]);
   // ── 7 친구팀 만들기 ──
@@ -215,7 +215,7 @@
     { l: 3, o: .3, h: '어려우면<br>다음에 해도 돼요', g: '다음에 할래요', fx: { t: '다음에 할래요' } }]);
   // ── 13 수락 ──
   M[13] = () => phoneScene(13, 2, '3-2  수락', '초대한 사람과<br>팀 이름 확인', 'received', [
-    { l: 1, o: .3, g: '팀 이름 · 초대한 사람', fx: [{ c: '#tn' }, { t: '김철수', up: 2 }] },
+    { l: 1, o: .3, g: '팀 이름 · 초대한 사람', fx: [{ c: '#tn' }, { c: '.card .li', i: 0 }] },
     { l: 2, o: .3, h: '내 역할이 다르면<br>바꿔요', g: '나는 누구인가요?', fx: [{ t: '나는 누구인가요?' }, { c: '.rl' }] },
     { l: 3, o: .3, h: '마음이 정해지면<br>수락해요', g: '엄마로 수락', fx: { t: '엄마로 수락' }, tp: { t: '엄마로 수락' }, to: 1.4 }]);
   // ── 14 합류 완료 ──
@@ -233,7 +233,7 @@
   M[16] = () => phoneScene(16, 2, '3-5  신청 수락', '팀원이<br>신청을 받아요', 'reqIn', [
     { l: 1, o: .4, g: '합류 신청이 와 있어요', fx: { c: '#rb' } },
     { l: 2, o: .3, h: '수락을 누르면<br>바로 팀원이 돼요', g: '수락', fx: { t: '수락', e: 1 }, tp: { t: '수락', e: 1 }, to: .8 },
-    { l: 2, f: .75, sw: 'reqDone', g: '박민지가 팀원이 됐어요', fx: { t: '박민지', up: 2 }, ding: 1 }]);
+    { l: 2, f: .75, sw: 'reqDone', g: '박민지가 팀원이 됐어요', fx: { t: '박민지', up: 2, a: [0, -10, 0, 14] }, ding: 1 }]);
   M[17] = cover(17, 3, '가족팀 화면', '우리 팀을 살펴봐요');
   // ── 18 팀 화면 ──
   M[18] = () => phoneScene(18, 3, '4-1  팀 화면', '우리 팀을<br>한눈에', 'family', [
@@ -256,7 +256,7 @@
     { l: 3, f: .62, sw: 'manage2', fx: { c: '#lv2', a: [-10, -8, 20, 16] } }]);
   // ── 21 이름 바꾸기와 나가기 ──
   M[21] = () => phoneScene(21, 3, '4-4  이름 · 나가기', '팀 이름을<br>바꿔요', 'manage', [
-    { l: 1, o: .3, g: '이름 바꾸기', fx: { t: '이름 바꾸기', e: 1 }, tp: { t: '이름 바꾸기', e: 1 }, to: .9 },
+    { l: 1, o: .3, g: '이름 바꾸기', fx: { c: '#rn2', a: [-10, -8, 20, 16] }, tp: { c: '#rn2' }, to: .9 },
     { l: 2, o: .1, sw: 'manage2', h: '팀을 나가요', g: '팀 나가기', fx: { c: '#lv2', a: [-10, -8, 20, 16] }, tp: { c: '#lv2' }, to: 1.1 },
     { l: 2, f: .55, g: '내 점수는 그대로', fx: [{ t: '구성원 2명' }, { c: '.card', i: 1 }] },
     { l: 3, o: .2, sw: 'find', h: '마지막 한 명이<br>나가면 팀이 사라져요', g: '팀 사라짐', off: 1 }]);
