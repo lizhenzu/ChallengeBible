@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>영상 1 화면 다시 그리기 시안</title>
+<style>
+@font-face{font-family:Pre;src:url(../lib/PretendardVariable.woff2);font-weight:100 900}
+:root{--T:#0E7C66;--T2:#34D399;--INK:#0F2F28;--MUT:#5B7B72;--BG:#F1F7F5;--LN:#DCEBE6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0d12;font:500 15px Pre,sans-serif;color:#e8edf3;padding:28px}
+h1{font:800 26px Pre;margin-bottom:6px} .sub{color:#8a97ad;margin-bottom:24px;font-size:15px}
+.grid{display:flex;gap:26px;align-items:flex-start}
+.col{width:calc(390px*var(--s));flex:none}
+.col h2{font:700 17px Pre;margin-bottom:4px;display:flex;gap:8px;align-items:center}
+.col h2 em{font-style:normal;background:#ff4fa3;color:#0a0d12;border-radius:99px;min-width:26px;height:26px;display:grid;place-items:center;font-weight:800;font-size:15px}
+.col p{color:#8a97ad;font-size:13px;margin-bottom:8px;height:36px}
+.lab{font:700 12px Pre;color:#8a97ad;margin:8px 0 4px;letter-spacing:.04em}
+.box{width:calc(390px*var(--s));height:calc(844px*var(--s));position:relative;border-radius:calc(22px*var(--s));overflow:hidden;background:#12161d;border:1px solid #2a323e}
+.box img{width:100%;height:100%;object-fit:cover;object-position:top}
+.box .none{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#6b7686;font-size:13px;padding:16px}
+.fit{width:390px;height:844px;transform:scale(var(--s));transform-origin:0 0}
+/* ---- 다시 그린 앱 화면 ---- */
+.a{position:relative;width:390px;height:844px;background:var(--BG);color:var(--INK);letter-spacing:-.02em;overflow:hidden}
+.a .st{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:700 15px Pre}
+.brand{font:800 18px Pre}.brand i{font-style:normal}.e1{color:#10B981}.e2{color:#3B82F6}.e3{color:#EC4899}
+.btn{height:54px;border-radius:27px;display:grid;place-items:center;font:800 17px Pre;background:var(--T);color:#fff;box-shadow:0 8px 18px rgba(14,124,102,.22)}
+.btn.g{background:#fff;color:var(--INK);border:1.5px solid var(--LN);box-shadow:none}
+.fld{margin-bottom:14px}.fld b{display:block;font:700 13px Pre;color:var(--MUT);margin-bottom:6px}
+.inp{height:50px;border-radius:25px;background:#fff;border:1.5px solid var(--LN);display:flex;align-items:center;justify-content:space-between;padding:0 20px;color:#9bb3ab;font-size:15px}
+.inp u{text-decoration:none;color:var(--T);font:700 13px Pre}
+.ic76{width:84px;height:84px;border-radius:22px;background:linear-gradient(145deg,#12a58a,#0b6a58);display:grid;place-items:center;box-shadow:0 12px 24px rgba(14,124,102,.28)}
+</style></head><body>
+<h1>영상 1 · 화면 다시 그리기 시안</h1>
+<p class="sub">위 = 실제 앱 캡처(없는 화면은 소스 코드 기준), 아래 = 다시 그린 화면. 분홍 번호 = 영상 1 의 걸음.</p>
+
+<div id="rows"></div>
+
+<script>
+const S = new URLSearchParams(location.search).get('s') || '.5';
+document.documentElement.style.setProperty('--s', S);
+const ICO = {
+ book:'<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.6 4 5v13c3-.4 6 0 8 1.5 2-1.5 5-1.9 8-1.5V5c-3-.4-6 0-8 1.5z"/><path d="M12 6.5v13"/></svg>',
+ lock:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B7B72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+ share:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>',
+ plus:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>',
+ dl:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+ arr:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+ bolt:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E7C66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
+ full:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E7C66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>',
+ chev:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'
+};
+const BR = '도전<i class="e1">!</i><i class="e2">!</i><i class="e3">!</i> 성경말씀';
+const ST = '<div class="st"><span>9:41</span><span>● ● ●</span></div>'.replace('● ● ●','<svg width="52" height="14" viewBox="0 0 52 14"><rect x="0" y="8" width="3" height="5" rx="1" fill="#0F2F28"/><rect x="6" y="5" width="3" height="8" rx="1" fill="#0F2F28"/><rect x="12" y="2" width="3" height="11" rx="1" fill="#0F2F28"/><rect x="26" y="1" width="24" height="12" rx="3.5" fill="none" stroke="#0F2F28" stroke-width="1.4"/><rect x="28" y="3" width="17" height="8" rx="2" fill="#0F2F28"/></svg>');
+
+const screens = [
+ {n:1, t:'사이트 접속', d:'주소창에 주소를 써요', cap:null, note:'앱 화면이 아니라서 새로 그림',
+  html:`<div class="a" style="background:#fff">${ST}
+   <div style="margin:10px 16px 0;height:60px;border-radius:30px;background:var(--BG);border:2.5px solid var(--T);display:flex;align-items:center;gap:10px;padding:0 20px;box-shadow:0 0 0 6px rgba(14,124,102,.12)">${ICO.lock}<span style="font:800 21px Pre;color:var(--INK)">www.wordcamp.co.kr</span></div>
+   <div style="margin-top:150px;text-align:center"><div class="ic76" style="margin:0 auto 22px">${ICO.book}</div><div class="brand" style="font-size:30px;line-height:1.3">${BR}</div><p style="margin-top:14px;color:var(--MUT);font-size:16px">4가지 도전, 하나의 말씀</p></div></div>`},
+ {n:2, t:'바로가기 설치', d:'안드로이드', cap:null, note:'소스(설치 화면) 기준',
+  html:`<div class="a" style="background:linear-gradient(#F1F7F5,#E6F2EE)">${ST}
+   <div style="margin:150px 24px 0;background:#fff;border-radius:30px;padding:34px 26px 28px;text-align:center;box-shadow:0 20px 40px rgba(14,60,50,.12)">
+    <div class="ic76" style="margin:0 auto 20px">${ICO.book}</div>
+    <div class="brand" style="font-size:26px;line-height:1.35">${BR}<br>바로가기 설치해요</div>
+    <p style="margin:12px 0 22px;color:var(--MUT);font-size:15px;line-height:1.5">한 번만 설치하면 아이콘을 눌러<br>바로 오늘의 미션으로 가요.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;text-align:left;margin-bottom:22px">
+     <div style="display:flex;gap:12px;align-items:center;font-size:14px;color:var(--INK)"><span style="width:36px;height:36px;border-radius:12px;background:#E3F3EE;display:grid;place-items:center;flex:none">${ICO.full}</span>주소창 없이 말씀에만 집중해요</div>
+     <div style="display:flex;gap:12px;align-items:center;font-size:14px;color:var(--INK)"><span style="width:36px;height:36px;border-radius:12px;background:#E3F3EE;display:grid;place-items:center;flex:none">${ICO.bolt}</span>아이콘 클릭 한 번이면 끝</div></div>
+    <div class="btn" style="gap:8px;display:flex;align-items:center;justify-content:center">${ICO.dl}바로가기 설치하기</div>
+    <div style="display:flex;justify-content:center;gap:16px;margin-top:16px;color:#8aa39b;font-size:13px"><span>이미 설치했어요</span><span>|</span><span>나중에 할게요</span></div></div></div>`},
+ {n:2, t:'바로가기 설치', d:'아이폰', cap:null, note:'소스(설치 화면) 기준',
+  html:`<div class="a" style="background:linear-gradient(#F1F7F5,#E6F2EE)">${ST}
+   <div style="margin:96px 24px 0;background:#fff;border-radius:30px;padding:30px 24px 26px;box-shadow:0 20px 40px rgba(14,60,50,.12)">
+    <div class="ic76" style="margin:0 auto 18px;width:70px;height:70px;border-radius:18px">${ICO.book.replace(/46/g,'38')}</div>
+    <div class="brand" style="font-size:24px;line-height:1.35;text-align:center;margin-bottom:22px">아이폰은 이렇게<br>설치해요</div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+     <div style="display:flex;gap:14px;align-items:flex-start"><em style="font-style:normal;width:32px;height:32px;border-radius:50%;background:var(--T);color:#fff;display:grid;place-items:center;font:800 15px Pre;flex:none">1</em><div style="font:700 16px Pre;line-height:1.45">화면 아래 <span style="display:inline-flex;align-items:center;gap:4px;background:#E3F3EE;color:var(--T);border-radius:8px;padding:2px 8px;vertical-align:middle">공유 ${ICO.share}</span> 버튼을 눌러요<small style="display:block;font:500 13px Pre;color:var(--MUT);margin-top:2px">안 보이면 ··· 를 먼저 눌러요</small></div></div>
+     <div style="display:flex;gap:14px;align-items:flex-start"><em style="font-style:normal;width:32px;height:32px;border-radius:50%;background:var(--T);color:#fff;display:grid;place-items:center;font:800 15px Pre;flex:none">2</em><div style="font:700 16px Pre;line-height:1.45">목록을 내려 <span style="display:inline-flex;align-items:center;gap:4px;background:#E3F3EE;color:var(--T);border-radius:8px;padding:2px 8px;vertical-align:middle">${ICO.plus} 홈 화면에 추가</span></div></div>
+     <div style="display:flex;gap:14px;align-items:flex-start"><em style="font-style:normal;width:32px;height:32px;border-radius:50%;background:var(--T);color:#fff;display:grid;place-items:center;font:800 15px Pre;flex:none">3</em><div style="font:700 16px Pre;line-height:1.45">오른쪽 위 <span style="background:#E3F3EE;color:var(--T);border-radius:8px;padding:2px 8px">추가</span> 를 누르면 끝!</div></div></div></div>
+   <div style="position:absolute;left:0;right:0;bottom:0;height:92px;background:rgba(255,255,255,.92);border-top:1px solid var(--LN);display:flex;justify-content:center;padding-top:14px"><span style="width:44px;height:44px;border-radius:14px;background:#E3F3EE;color:var(--T);display:grid;place-items:center">${ICO.share}</span></div></div>`},
+ {n:3, t:'회원가입', d:'가입 화면만 보여 줘요', cap:'../shots/03-회원가입.png', note:'',
+  html:`<div class="a">${ST}
+   <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 24px 0"><div class="brand">${BR}</div><span style="font:700 14px Pre;color:var(--MUT)">로그인</span></div>
+   <div style="display:flex;gap:6px;justify-content:center;margin:22px 0 18px"><i style="width:26px;height:4px;border-radius:2px;background:var(--T)"></i><i style="width:26px;height:4px;border-radius:2px;background:var(--LN)"></i></div>
+   <div style="text-align:center;margin-bottom:24px"><div style="font:800 26px Pre">반가워요, 함께 시작해요</div><p style="margin-top:8px;color:var(--MUT);font-size:14px;line-height:1.5">필수 항목만 채우면<br>바로 시작할 수 있어요.</p></div>
+   <div style="padding:0 24px"><div class="fld"><b>이름</b><div class="inp">홍길동</div></div><div class="fld"><b>이메일</b><div class="inp">name@example.com</div></div><div class="fld"><b>비밀번호</b><div class="inp">4자 이상<u>보기</u></div></div><div class="fld"><b>비밀번호 확인</b><div class="inp">한 번 더 입력</div></div>
+   <div class="btn" style="margin-top:22px">가입하기</div></div></div>`},
+ {n:4, t:'부서 참여', d:'내 부서를 골라요', cap:'../shots/04-참여신청.png', note:'',
+  html:`<div class="a" style="background:linear-gradient(#fff,#F1F7F5)">${ST}
+   <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 22px 14px;border-bottom:1px solid var(--LN)"><span style="display:flex;gap:6px;align-items:center;font:800 18px Pre">${ICO.chev}부서 참여 신청</span></div>
+   <div style="padding:26px 24px 0"><div style="font:800 14px Pre;color:var(--T);letter-spacing:.12em;margin-bottom:6px">참여 신청</div><div style="font:800 28px Pre;line-height:1.25">어느 부서에서<br>함께할까요?</div><p style="margin:10px 0 22px;color:var(--MUT);font-size:15px">내 부서를 골라 주세요. 승인 없이 바로 시작해요.</p>
+   <div style="border:2px solid var(--T);background:#E8F5F1;border-radius:22px;padding:18px;display:flex;gap:14px;align-items:center"><span style="width:52px;height:52px;border-radius:14px;background:var(--T);color:#fff;display:grid;place-items:center;font:800 22px Pre;flex:none">유</span><div style="flex:1"><div style="font-size:13px;color:var(--MUT)">잠실새내교회</div><div style="font:800 20px Pre;margin:1px 0 8px">유년부</div><div style="display:flex;flex-wrap:wrap;gap:5px"><span style="background:#fff;border-radius:8px;padding:3px 8px;font:700 11px Pre;color:var(--MUT)">도전!!!성경미션</span><span style="background:#fff;border-radius:8px;padding:3px 8px;font:700 11px Pre;color:var(--MUT)">도전!!!성경통독</span><span style="background:#fff;border-radius:8px;padding:3px 8px;font:700 11px Pre;color:var(--MUT)">도전!!!성경필사</span></div></div><span style="width:24px;height:24px;border-radius:50%;background:var(--T);display:grid;place-items:center;flex:none"><i style="width:9px;height:9px;border-radius:50%;background:#fff"></i></span></div>
+   <div style="font:800 17px Pre;margin:26px 0 10px">이 부서에서 나는</div>
+   <div style="display:flex;gap:8px"><span style="flex:1;height:46px;border-radius:14px;border:2px solid var(--T);background:#E8F5F1;color:var(--T);display:grid;place-items:center;font:800 15px Pre">학생</span><span style="flex:1;height:46px;border-radius:14px;border:1.5px solid var(--LN);background:#fff;display:grid;place-items:center;font:700 15px Pre">교사</span><span style="flex:1;height:46px;border-radius:14px;border:1.5px solid var(--LN);background:#fff;display:grid;place-items:center;font:700 15px Pre">학부모</span><span style="flex:1;height:46px;border-radius:14px;border:1.5px solid var(--LN);background:#fff;display:grid;place-items:center;font:700 15px Pre">기타</span></div>
+   <div style="display:flex;gap:10px;margin-top:26px"><div class="btn g" style="width:110px">돌아가기</div><div class="btn" style="flex:1">부서 참여하기</div></div></div></div>`},
+ {n:5, t:'로그인', d:'로그인해요', cap:'../shots/02-로그인.png', note:'',
+  html:`<div class="a">${ST}
+   <div style="padding:8px 24px 0"><div class="brand">${BR}</div></div>
+   <div style="margin:22px 24px 0;height:120px;border-radius:30px;background:linear-gradient(135deg,#E6F5F0,#D5EEE6);display:grid;place-items:center"><div class="ic76" style="width:66px;height:66px;border-radius:18px">${ICO.book.replace(/46/g,'34')}</div></div>
+   <div style="text-align:center;margin:26px 0 22px"><div style="font:800 26px Pre;line-height:1.3">성경미션에 오신 걸<br>환영해요</div><p style="margin-top:8px;color:var(--MUT);font-size:14px">오늘도 말씀과 함께 시작해 볼까요?</p></div>
+   <div style="padding:0 24px"><div class="fld"><b>이메일 또는 아이디</b><div class="inp">name@example.com</div></div><div class="fld"><b>비밀번호</b><div class="inp">비밀번호</div></div>
+   <div class="btn" style="margin-top:20px">로그인</div><div class="btn g" style="margin-top:10px;height:50px;font-size:16px">회원가입</div></div></div>`},
+ {n:5, t:'도전 시작', d:'4가지 도전에서 성경미션', cap:'../shots/05-부서홈.png', note:'캡처에는 365축복기도 줄이 아래로 잘려 있음',
+  html:`<div class="a" style="background:#fff">${ST}
+   <div style="padding:4px 24px 0;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:12px;color:var(--MUT)">대한예수교장로회</div><div style="font:800 17px Pre;color:var(--T)">잠실새내교회</div></div><span style="width:40px;height:40px;border-radius:50%;background:#E3F3EE;color:var(--T);display:grid;place-items:center;font:800 16px Pre">김</span></div>
+   <div style="padding:14px 24px 0"><div style="font-size:14px;color:var(--MUT)">안녕하세요 <b style="color:var(--INK);font:800 15px Pre">김철수</b> 님</div><div style="font:800 34px Pre;line-height:1.1;margin:8px 0 6px">도전<i class="e1" style="font-style:normal">!</i><i class="e2" style="font-style:normal">!</i><i class="e3" style="font-style:normal">!</i><br>성경말씀</div><p style="font-size:13px;color:var(--MUT);line-height:1.5">4가지 도전, 하나의 말씀.<br>하루 5분, 말씀과 함께 자라요.</p></div>
+   <div style="padding:20px 24px 0"><div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--INK);padding-bottom:8px"><div style="font:800 21px Pre">4가지 도전</div><div style="font-size:12px;color:var(--MUT)">어느 것부터 해도 좋아요</div></div>
+   ${[['01','도전!!!','성경미션','매일 하나씩 주어지는 말씀 미션을 풀어요','#10B981','#E3F6EE'],['02','도전!!!','성경통독','계획표를 따라 하루 몇 장씩, 끝까지 읽어요','#3B82F6','#E6EEFC'],['03','도전!!!','성경필사','말씀을 한 절씩 따라 쓰며 마음에 새겨요','#F59E0B','#FDF1DC'],['04','자녀를 위한','365축복기도','매일 한 가지 주제로 자녀를 위해 기도해요','#EC4899','#FCE6F1']].map(r=>`<div style="display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--LN)"><span style="font:800 22px Pre;color:${r[4]};width:34px">${r[0]}</span><div style="flex:1"><div style="font-size:11px;color:var(--MUT);font-weight:700">${r[1]}</div><div style="font:800 19px Pre">${r[2]}</div><div style="font-size:12px;color:var(--MUT);margin-top:2px">${r[3]}</div></div><span style="width:38px;height:38px;border-radius:50%;background:${r[5]};color:${r[4]};display:grid;place-items:center;flex:none">${ICO.arr}</span></div>`).join('')}</div></div>`}
+];
+const rows = document.getElementById('rows');
+const mk = (list) => { const g = document.createElement('div'); g.className='grid'; g.style.marginBottom='34px';
+ g.innerHTML = list.map(s=>`<div class="col"><h2><em>${s.n}</em>${s.t}</h2><p>${s.d}${s.note?'<br><span style="color:#6b7686">'+s.note+'</span>':''}</p>
+  <div class="lab">앱 캡처</div><div class="box">${s.cap?`<img src="${s.cap}">`:'<div class="none">캡처 없음<br>(소스 코드 기준으로 그림)</div>'}</div>
+  <div class="lab">다시 그린 화면</div><div class="box"><div class="fit">${s.html}</div></div></div>`).join('');
+ rows.appendChild(g); };
+const half = (new URLSearchParams(location.search).get('part'))||'all';
+if (half==='1') mk(screens.slice(0,4)); else if (half==='2') mk(screens.slice(4)); else { mk(screens.slice(0,4)); mk(screens.slice(4)); }
+</script></body></html>
