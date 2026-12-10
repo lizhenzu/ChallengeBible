@@ -21,11 +21,11 @@ body{width:1920px;height:1080px;overflow:hidden;font-family:Pre,sans-serif;posit
 .lnk{width:22px;height:4px;border-radius:2px;background:#C9D8EA}
 .st{width:46px;height:46px}
 /* phone */
-.phone{position:absolute;width:438px;height:914px;left:741px;top:96px;background:#111827;border-radius:64px;padding:14px;box-shadow:0 30px 60px rgba(10,40,90,.35),0 0 0 3px rgba(255,255,255,.6)}
-.scr{position:relative;width:410px;height:886px;border-radius:52px;overflow:hidden;background:#fff}
-.scr img{position:absolute;left:0;top:0;width:410px}
+.phone{position:absolute;width:438px;height:938px;left:741px;top:80px;background:#111827;border-radius:64px;padding:14px;box-shadow:0 30px 60px rgba(10,40,90,.35),0 0 0 3px rgba(255,255,255,.6)}
+.scr{position:relative;width:410px;height:910px;border-radius:52px;overflow:hidden;background:#fff}
+.scr img{position:absolute;left:10px;top:0;width:390px}
 .sbar{position:absolute;left:0;top:0;width:410px;height:46px;background:#fff;z-index:4;font:700 17px Pre;color:#111;padding:14px 0 0 40px}
-.view{position:absolute;left:0;top:46px;width:410px;height:840px;overflow:hidden}
+.view{position:absolute;left:0;top:46px;width:410px;height:844px;overflow:hidden}
 .spot{position:absolute;border-radius:14px;box-shadow:0 0 0 2000px rgba(8,20,45,.58)}
 .brk{position:absolute;border:0}
 .brk i{position:absolute;width:30px;height:30px;border-color:#ff4fa3;border-style:solid;border-width:0}
@@ -43,7 +43,7 @@ body{width:1920px;height:1080px;overflow:hidden;font-family:Pre,sans-serif;posit
 const F=new URLSearchParams(location.search).get('f')||'A';
 const C={w:'#20B058',q:'#3878F0',p:'#E84088',r:'#F5A524'};
 const $=h=>document.getElementById('root').insertAdjacentHTML('beforeend',h);
-function clouds(seed){[[80,820,420,90],[1380,860,520,110],[-60,560,300,70],[1560,420,280,60],[360,300,220,50],[1180,210,240,55],[700,960,600,120]].forEach(([x,y,w,h],i)=>$(`<div class=cloud style="left:${x+seed*i%40}px;top:${y}px;width:${w}px;height:${h}px;opacity:${.55+.08*(i%4)}"></div>`));
+function clouds(seed){[[80,820,420,90],[1380,860,520,110],[-60,560,300,70],[1560,420,280,60],[360,300,220,50],[1500,150,240,55],[700,960,600,120]].forEach(([x,y,w,h],i)=>$(`<div class=cloud style="left:${x+seed*i%40}px;top:${y}px;width:${w}px;height:${h}px;opacity:${.55+.08*(i%4)}"></div>`));
  for(let i=0;i<26;i++)$(`<div class=dust style="left:${(i*271)%1900}px;top:${(i*157)%1000}px;opacity:${.3+(i%5)*.12};transform:scale(${.6+(i%3)*.4})"></div>`)}
 // 말씀이: 펼친 성경책 캐릭터
 function mascot(x,y,s=1,pose='wave',flip=false){
@@ -62,7 +62,7 @@ function mascot(x,y,s=1,pose='wave',flip=false){
  <ellipse cx="50" cy="146" rx="11" ry="7" fill="#FCA5A5"/><ellipse cx="150" cy="146" rx="11" ry="7" fill="#FCA5A5"/>
  <path d="M84 148 Q100 168 116 148" stroke="#1F2937" stroke-width="6" fill="#F87171" stroke-linecap="round"/>
  <path d="M100 40 L100 14 M88 24 L112 24" stroke="#F5A524" stroke-width="7" stroke-linecap="round"/></svg>`)}
-function logo(x,y,s){$(`<div style="position:absolute;left:${x}px;top:${y}px;transform:scale(${s});transform-origin:50% 50%;display:flex;align-items:flex-end;gap:10px" class=title>
+function logo(x,y,s,host){const H=host?document.getElementById(host):document.getElementById('root');H.insertAdjacentHTML('beforeend',`<div style="position:relative;left:${x}px;top:${y}px;transform:scale(${s});transform-origin:50% 50%;display:flex;align-items:flex-end;gap:10px" class=title>
  <span style="font-size:110px;color:#fff;text-shadow:0 8px 0 #1E3A66">도전</span>
  ${[C.w,C.q,C.p].map((c,i)=>`<svg width="34" height="120" style="transform:translateY(${[-10,-26,-6][i]}px) rotate(${[-6,2,8][i]}deg)"><rect x="3" y="0" width="28" height="78" rx="14" fill="${c}" stroke="#1E3A66" stroke-width="5"/><circle cx="17" cy="102" r="15" fill="${c}" stroke="#1E3A66" stroke-width="5"/></svg>`).join('')}
  <span style="font-size:110px;color:#FFE27A;text-shadow:0 8px 0 #1E3A66">성경미션</span></div>`)}
@@ -70,14 +70,14 @@ function hud(cur,done,stars){
  const ks=['w','q','p','r'];
  $(`<div class="hud map"><span class=lb>미션</span>${ks.map((k,i)=>`${i?'<span class=lnk></span>':''}<span class="dot ${i===cur?'on':i<done?'done':''}" style="--c:${C[k]}">${i<done&&i!==cur?'✓':i+1}</span>`).join('')}</div>`);
  $(`<div class="hud star">${[0,1,2,3].map(i=>`<svg class=st viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="${i<stars?'#FFC83D':'#E3EBF5'}" stroke="${i<stars?'#C27C00':'#B9C8DB'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`).join('')}</div>`)}
-function phone(img,top,spot,s=410/390){
- const X=741+14,Y=96+14+46; let sp='';
- if(spot){const l=spot[0]*s-8,t=(spot[1]-top)*s-8,w=spot[2]*s+16,h=spot[3]*s+16;
+function phone(img,top,spot,s=1){
+ const X=741+14+10,Y=80+14+46; let sp='';
+ if(spot){const l=10+spot[0]*s-8,t=(spot[1]-top)*s-8,w=spot[2]*s+16,h=spot[3]*s+16;
   sp=`<div class=spot style="left:${l}px;top:${t}px;width:${w}px;height:${h}px"></div>`;
-  window._brk=`<div class=brk style="position:absolute;z-index:20;left:${X+l}px;top:${Y+t}px;width:${w}px;height:${h}px"><i></i><i></i><i></i><i></i></div>`;}
+  window._brk=`<div class=brk style="position:absolute;z-index:20;left:${X-10+l}px;top:${Y+t}px;width:${w}px;height:${h}px"><i></i><i></i><i></i><i></i></div>`;}
  $(`<div class=phone><div class=scr><div class=sbar>9:41</div><div class=view><img src="shots/${img}_full.png" style="top:${-top*s}px">${sp}</div><div class=notch></div></div></div>`);
  if(window._brk)$(window._brk)}
-function finger(x,y){$(`<svg style="position:absolute;left:${x}px;top:${y}px" width="110" height="130" viewBox="0 0 110 130"><circle cx="34" cy="20" r="18" fill="rgba(255,79,163,.35)"/><path d="M28 20 L28 74 L18 66 Q6 60 4 72 L30 112 L84 112 L92 70 Q94 56 82 56 L76 56 Q74 44 62 46 Q58 36 46 40 L46 20 Q46 8 37 8 Q28 8 28 20 Z" fill="#FFE1C4" stroke="#7A3E14" stroke-width="5" stroke-linejoin="round"/></svg>`)}
+function finger(x,y,k=1){$(`<svg style="position:absolute;left:${x}px;top:${y}px;transform:scale(${k});transform-origin:34px 20px;z-index:30" width="110" height="130" viewBox="0 0 110 130"><circle cx="34" cy="20" r="18" fill="rgba(255,79,163,.35)"/><path d="M28 20 L28 74 L18 66 Q6 60 4 72 L30 112 L84 112 L92 70 Q94 56 82 56 L76 56 Q74 44 62 46 Q58 36 46 40 L46 20 Q46 8 37 8 Q28 8 28 20 Z" fill="#FFE1C4" stroke="#7A3E14" stroke-width="5" stroke-linejoin="round"/></svg>`)}
 function island(x,y,w,c,icon,lab,lit=true,flag=false){
  $(`<svg style="position:absolute;left:${x-w/2}px;top:${y}px;overflow:visible" width="${w}" height="${w*.7}" viewBox="0 0 200 140">
  <path d="M10 40 Q100 20 190 40 L150 110 Q100 150 50 110 Z" fill="#B7834F" stroke="#6B4423" stroke-width="5" stroke-linejoin="round"/>
@@ -86,7 +86,7 @@ function island(x,y,w,c,icon,lab,lit=true,flag=false){
  <ellipse cx="80" cy="32" rx="40" ry="7" fill="rgba(255,255,255,.35)"/>
  ${flag?`<path d="M150 34 L150 -18" stroke="#1E3A66" stroke-width="5"/><path d="M150 -18 L182 -8 L150 2 Z" fill="#FFC83D" stroke="#1E3A66" stroke-width="4" stroke-linejoin="round"/>`:''}</svg>
  <div style="position:absolute;left:${x-55}px;top:${y-92}px;width:110px;height:110px;border-radius:50%;background:#fff;border:6px solid ${lit?c:'#9FB6CC'};display:grid;place-items:center;font-size:56px;box-shadow:0 6px 0 rgba(20,60,120,.2)">${icon}</div>
- <div class=title style="position:absolute;left:${x-120}px;width:240px;text-align:center;top:${y+w*.42}px;font-size:46px;color:#fff;text-shadow:0 5px 0 #1E3A66">${lab}</div>`)}
+ <div style="position:absolute;left:${x-120}px;width:240px;top:${y+w*.72}px;display:flex;justify-content:center"><span class=title style="background:#fff;border-radius:30px;padding:4px 30px;font-size:44px;color:${lit?c:'#7C93AB'};box-shadow:0 5px 0 rgba(20,60,120,.2)">${lab}</span></div>`)}
 const IC={w:'📖',q:'❓',p:'🙏',r:'🎵'};
 function ic(k,c){const m={w:'<path d="M6 10 Q24 4 32 10 Q40 4 58 10 L58 50 Q40 44 32 50 Q24 44 6 50Z" fill="#fff" stroke="C" stroke-width="5" stroke-linejoin="round"/><path d="M32 10 V50" stroke="C" stroke-width="5"/>',
  q:'<path d="M20 22 Q20 8 32 8 Q46 8 46 21 Q46 30 34 34 L34 40" fill="none" stroke="C" stroke-width="7" stroke-linecap="round"/><circle cx="34" cy="52" r="5" fill="C"/>',
@@ -96,25 +96,25 @@ function ic(k,c){const m={w:'<path d="M6 10 Q24 4 32 10 Q40 4 58 10 L58 50 Q40 4
 
 clouds(7);
 if(F==='A'){ // 01 오프닝
- logo(410,330,1.25);
- $(`<div class=card style="left:690px;top:560px;font:800 44px Pre;padding:18px 40px;border-radius:40px">4가지 미션, 자세히 알아봐요!</div>`);
+ $(`<div id=lg style="position:absolute;left:160px;width:1200px;top:300px;display:flex;justify-content:center"></div>`);logo(0,0,1.25,'lg');
+ $(`<div style="position:absolute;left:160px;width:1200px;top:560px;display:flex;justify-content:center"><div class=card style="position:relative;font:800 44px Pre;padding:18px 40px;border-radius:40px">4가지 미션, 자세히 알아봐요!</div></div>`);
  mascot(1290,620,1.35,'wave');
  [[C.w,330,180],[C.q,1560,200],[C.p,250,760],[C.r,1650,780]].forEach(([c,x,y])=>$(`<svg style="position:absolute;left:${x}px;top:${y}px" width="70" height="70" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="${c}" stroke="#fff" stroke-width="1.5"/></svg>`));
  $(`<div class=sid>01 · 0:02</div>`);
 }
 if(F==='B'){ // 02 월드 지도
- $(`<svg style="position:absolute;left:0;top:0" width="1920" height="1080"><path d="M330 640 C520 520 640 760 800 640 S1080 500 1180 620 S1460 760 1600 600" stroke="#fff" stroke-width="18" fill="none" stroke-dasharray="2 34" stroke-linecap="round" opacity=".95"/></svg>`);
+ $(`<svg style="position:absolute;left:0;top:0" width="1920" height="1080"><path d="M330 720 C520 640 600 800 760 740 S1040 640 1180 700 S1460 780 1600 690" stroke="#fff" stroke-width="18" fill="none" stroke-dasharray="2 34" stroke-linecap="round" opacity=".95"/></svg>`);
  island(330,620,300,C.w,ic('w',C.w),'말씀');island(760,640,300,C.q,ic('q',C.q),'퀴즈');
  island(1180,600,300,C.p,ic('p',C.p),'기도');island(1600,580,300,C.r,ic('r',C.r),'암송');
  $(`<div class="big title" style="left:0;width:1920px;text-align:center;top:170px;font-size:92px">오늘의 4가지 미션</div>`);
- mascot(120,790,.9,'point');
+ mascot(20,850,.8,'wave');
  hud(0,0,0);
  $(`<div class=sid>02 · 0:16</div>`);
 }
 if(F==='C'){ // 06 말씀 완료 — 탭
  document.body.style.background='linear-gradient(180deg,#2FBF6E 0%,#8BE0AE 55%,#E6FAEE 100%)';
- const b=[20,565,350,52];phone('07-말씀_pre',0,b);
- finger(741+14+190*1.051,96+14+46+(565+30)*1.051);
+ phone('07-말씀_pre',0,[20,565,350,116]);
+ finger(765+250,140+565+18,.75);
  $(`<div class="big title" style="left:120px;top:300px;font-size:84px;line-height:1.15">미션 1<br><span style="font-size:110px">말씀</span></div>`);
  $(`<div class=card style="left:120px;top:600px;font:800 36px Pre;line-height:1.45">혼자 읽었어요<br><span style="color:#94A3B8;font-weight:700">또는</span> 부모님께 읽어드렸어요</div>`);
  mascot(1440,640,1.1,'point',true);
@@ -126,8 +126,8 @@ if(F==='C'){ // 06 말씀 완료 — 탭
 }
 if(F==='D'){ // 09 퀴즈 정답
  document.body.style.background='linear-gradient(180deg,#2E6EEA 0%,#7FB0FF 55%,#E5EFFF 100%)';
- phone('08b-퀴즈-정답',0,[20,306,350,362]);
- for(let i=0;i<22;i++){const a=i/22*Math.PI*2,r=300+(i%3)*60;$(`<div style="position:absolute;left:${960+Math.cos(a)*r*1.4}px;top:${300+Math.sin(a)*r*.7}px;width:${14+(i%3)*6}px;height:${26+(i%2)*10}px;border-radius:4px;background:${[C.w,C.q,C.p,C.r,'#fff'][i%5]};transform:rotate(${i*37}deg)"></div>`)}
+ phone('08b-퀴즈-정답_first',0,[20,306,350,362]);
+ for(let i=0;i<22;i++){const a=i/22*Math.PI*2,r=300+(i%3)*60,cx=960+Math.cos(a)*r*1.4;if(cx>700&&cx<1220)continue;$(`<div style="position:absolute;left:${960+Math.cos(a)*r*1.4}px;top:${300+Math.sin(a)*r*.7}px;width:${14+(i%3)*6}px;height:${26+(i%2)*10}px;border-radius:4px;background:${[C.w,C.q,C.p,C.r,'#fff'][i%5]};transform:rotate(${i*37}deg)"></div>`)}
  $(`<div class="title" style="position:absolute;left:560px;top:160px;width:800px;text-align:center;font-size:190px;color:#FFE27A;text-shadow:0 10px 0 #1E3A66,0 0 0 #000;transform:rotate(-6deg)">정답!</div>`);
  $(`<div class="big title" style="left:120px;top:300px;font-size:84px;line-height:1.15">미션 2<br><span style="font-size:110px">퀴즈</span></div>`);
  mascot(1450,640,1.1,'cheer',true);

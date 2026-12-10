@@ -252,12 +252,12 @@ details.create > summary::-webkit-details-marker { display: none; }
 .pick b { flex: 1; min-width: 0; font-size: calc(16px * var(--fs)); font-weight: 800; }
 .pick .ck { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--rule); display: grid; place-items: center; color: transparent; font-size: 13px; font-weight: 900; }
 .pick .pt { flex: none; font-size: 13px; color: var(--accent-tx, var(--accent)); font-weight: 800; }
-.pick[aria-pressed="false"] { background: var(--soft); cursor: default; }
-.pick[aria-pressed="false"] b { color: var(--dim2); }
-.pick[aria-pressed="false"] .pt { color: var(--green-tx, var(--green)); }
-.pick[aria-pressed="false"] .ck { background: var(--green); border-color: var(--green); color: var(--bg); }
+.pick[aria-pressed="true"] { background: var(--soft); cursor: default; }
+.pick[aria-pressed="true"] b { color: var(--dim2); }
+.pick[aria-pressed="true"] .pt { color: var(--green-tx, var(--green)); }
+.pick[aria-pressed="true"] .ck { background: var(--green); border-color: var(--green); color: var(--bg); }
 .pick:disabled { cursor: default; }
-.pick:disabled:not([aria-pressed="false"]) { opacity: .55; }
+.pick:disabled:not([aria-pressed="true"]) { opacity: .55; }
 .pnote { margin: 0; font-size: 12.5px; color: var(--dim); text-align: center; }
 .choices { display: flex; flex-direction: column; gap: 8px; }
 .choice { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); text-align: left; font-size: calc(15.5px * var(--fs)); }
@@ -652,7 +652,7 @@ a.td::after { content: "›"; margin-left: auto; font-size: 22px; color: var(--d
 .ah-stats b { color: var(--fg); }
 .ah-chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .ah-chips a { min-height: 44px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; }
-.ah-chips a[aria-pressed="false"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.ah-chips a[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
 .ah-miss { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .ah-miss li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
 .ah-miss li:first-child { border-top: 0; }
@@ -670,8 +670,8 @@ a.td::after { content: "›"; margin-left: auto; font-size: 22px; color: var(--d
 .rdv .vt { position: relative; }
 .vbtn { display: inline-flex; gap: 6px; margin-left: 8px; vertical-align: middle; }
 .vm { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--soft); color: var(--dim); font-size: 15px; font-weight: 900; display: inline-grid; place-items: center; }
-.vm.rd[aria-pressed="false"] { background: var(--green); color: var(--bg); }
-.vm.st[aria-pressed="false"] { background: var(--warn-bg); color: #b8500d; }
+.vm.rd[aria-pressed="true"] { background: var(--green); color: var(--bg); }
+.vm.st[aria-pressed="true"] { background: var(--warn-bg); color: #b8500d; }
 .vm:disabled { opacity: .6; }
 .rdall { margin-top: 16px; width: 100%; min-height: 52px; border-radius: 14px; border: 2px solid var(--green); background: var(--bg); color: var(--green-tx, var(--green)); font-size: 16px; font-weight: 800; }
 .rdall.on { background: var(--soft); border-color: var(--rule); color: var(--dim); }
@@ -2050,7 +2050,7 @@ body:has(main.w760) .top .wrap, body:has(main.w760) .admintop .wrap.hd, body:has
 .cp-chips button.w { border-color: var(--warn); color: var(--warn); }
 .cp-chips button.b { border-color: var(--bad); color: var(--bad); }
 .cp-chips button[disabled] { border-color: var(--rule); color: var(--dim); opacity: .6; cursor: default; }
-.cp-chips button[aria-pressed="false"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.cp-chips button[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
 .cp-check { min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--accent-tx, var(--accent)); text-decoration: none; }
 .cp-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .cp-rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; }
@@ -5146,10 +5146,10 @@ body:has(.mbody) .wlnk em { font-size: 17px; }
 body:has(.mbody) .pick { min-height: 0; padding: 13px 14px; background: #EAF7EF; }
 body:has(.mbody) .pick b { font-size: calc(15.5px * var(--fs)); color: #1F2937; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body:has(.mbody) .pick .pt { font-size: 12.5px; color: #1f55c0; }
-body:has(.mbody) .pick[aria-pressed="false"] { background: #F4F6F9; }
-body:has(.mbody) .pick[aria-pressed="false"] b { color: #6B7280; }
-body:has(.mbody) .pick[aria-pressed="false"] .pt { color: #15803D; }
-body:has(.mbody) .pick:disabled:not([aria-pressed="false"]) { opacity: .5; }
+body:has(.mbody) .pick[aria-pressed="true"] { background: #F4F6F9; }
+body:has(.mbody) .pick[aria-pressed="true"] b { color: #6B7280; }
+body:has(.mbody) .pick[aria-pressed="true"] .pt { color: #15803D; }
+body:has(.mbody) .pick:disabled:not([aria-pressed="true"]) { opacity: .5; }
 body:has(.mbody) .pnote { font-size: 12px; color: #6e6e75; }
 
 /* 기도: 본문(접힘, 절 번호 흐린 파랑) · 기도문(크게, 이름은 연한 노랑 밑줄) */
@@ -5246,7 +5246,7 @@ body:has(.mbody) .toast { bottom: calc(24px + env(safe-area-inset-bottom, 0px));
 @media (prefers-reduced-motion: reduce) { .okpop .okpop-close i { transition: none; } }
 
 /* 완료 취소(확정 시안 미션완료취소 ①, R-24): 오늘이면 완료 버튼을 다시 누를 수 있음 → 확인 창 */
-body:has(.mbody) .pick[aria-pressed="false"]:not(:disabled) { cursor: pointer; }
+body:has(.mbody) .pick[aria-pressed="true"]:not(:disabled) { cursor: pointer; }
 body:has(.mbody) .uhint { margin: 0; font-size: 12px; color: #6e6e75; }
 body:has(.mbody) .uhint[hidden] { display: none; }
 .okpop.undo { padding: 22px 20px 16px; }
@@ -5364,8 +5364,8 @@ body:has(.mbody) .pick, body:has(.mbody) .qopt { border-radius: 10px; }
 <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Jhwnrkn-dJDjdXo8V9wg07-5QlbOTPrbiwbG1fgtB1suj0LCt9GRrmjrrrOERi4uAqeXHtrAWXf4PQj0YAqwaTbdXp6GdVrjTtHvX2uKvT2IzAxiNBhVLx0kFZzrMtGTp70uiPs3nJ3JjWcd26tSBHycBTd0Qw_rLrZ2joADF6RiBBgztQeqkZGXVQjEUrvXA" />
 <nav class="mnav" aria-label="미션">
         <a href="/jamsil-kids/word" class="dn" aria-current="false" data-nav="word"><span class="L">말씀</span><span class="S done">완료</span></a>
-        <a href="/jamsil-kids/quiz" class="" aria-current="false" data-nav="quiz"><span class="L">퀴즈</span><span class="S ">아직</span></a>
-        <a href="/jamsil-kids/prayer" class="" aria-current="false" data-nav="prayer"><span class="L">기도</span><span class="S ">아직</span></a>
+        <a href="/jamsil-kids/quiz" class="dn" aria-current="false" data-nav="quiz"><span class="L">퀴즈</span><span class="S done">완료</span></a>
+        <a href="/jamsil-kids/prayer" class="dn" aria-current="false" data-nav="prayer"><span class="L">기도</span><span class="S done">완료</span></a>
         <a href="/jamsil-kids/recite" class="" aria-current="page" data-nav="recite"><span class="L">암송</span><span class="S ">진행중</span></a>
     <a href="/jamsil-kids/word-mission" class="hm" data-nav="home"><span class="L">미션홈</span><span class="S">돌아가기</span></a>
 </nav>
