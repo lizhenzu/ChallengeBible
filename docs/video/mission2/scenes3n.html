@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Pre;src:url(lib/PretendardVariable.woff2) format('woff2');font-weight:100 900}
+*{margin:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#05080c}
+body{font-family:Pre,sans-serif;position:relative;color:#F1F5F9;letter-spacing:-.02em}
+#W{position:absolute;inset:0;transform-origin:50% 50%;background:radial-gradient(ellipse at 50% 38%,#0a0d12,#05080c 60%,#020406);overflow:hidden}
+.grain{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px);background-size:22px 22px}
+#line{position:absolute;left:260px;top:537px;width:1400px;height:6px;border-radius:3px;opacity:0;z-index:50;background:linear-gradient(90deg,transparent,#3B82F6,#F59E0B,#8B5CF6,#14B8A6,#EC4899,transparent);box-shadow:0 0 40px rgba(255,255,255,.5)}
+#sid{position:absolute;right:40px;top:36px;font:800 32px Pre;color:#fff;background:rgba(0,0,0,.55);padding:8px 18px;border-radius:14px;z-index:99}
+.phone{position:absolute;width:438px;height:915px;background:#0B0F19;border-radius:66px;padding:14px;box-shadow:0 60px 120px rgba(0,0,0,.7),0 0 0 2px #2A3142}
+.scr{position:relative;width:410px;height:887px;border-radius:54px;overflow:hidden;background:#fff}
+.layer{position:absolute;left:0;top:0;width:390px;height:844px;transform:scale(1.0513);transform-origin:0 0}
+.notch{position:absolute;left:50%;top:11px;width:116px;height:32px;margin-left:-58px;background:#0B0F19;border-radius:20px;z-index:5}
+.kw{position:absolute;left:110px;font:900 200px/1 Pre;letter-spacing:-.05em;color:#fff}
+.tgp{display:inline-flex;align-items:center;gap:14px;height:76px;padding:0 34px;border-radius:38px;font:800 40px Pre;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.14)}
+.tgp i{width:16px;height:16px;border-radius:50%;background:var(--c,#fff)}
+.rail{position:absolute;display:flex;align-items:flex-start;z-index:30}
+.rn{position:relative;width:150px;text-align:center}
+.rn .c{width:64px;height:64px;margin:0 auto;border-radius:50%;border:5px solid var(--c);display:grid;place-items:center;font:800 30px Pre;color:#fff;background:#05080c;position:relative;z-index:2}
+.rn .l{margin-top:12px;font:700 24px/1.25 Pre;color:#94A3B8}
+.rn.on .c{box-shadow:0 0 0 8px color-mix(in srgb,var(--c) 22%,transparent),0 0 34px color-mix(in srgb,var(--c) 70%,transparent);background:var(--c)}
+.rn.on .l{color:#fff}
+.rn.dn .c{background:#05080c;opacity:.7}
+.rn .bar{position:absolute;left:50%;top:32px;width:150px;height:4px;background:#1E293B;z-index:1}
+.rn:last-child .bar{display:none}
+.rn.dn .bar,.rn.on .bar{background:linear-gradient(90deg,var(--c),var(--cn))}
+</style><style id=a1css></style></head><body>
+<div id="W"><div class="grain"></div></div>
+<div id="HL" style="position:absolute;inset:0;pointer-events:none;z-index:30"></div>
+<div id="line"></div><div id="sid"></div>
+<script src="lib/gsap.min.js"></script>
+<script src="redraw3/app3.js"></script>
+<script>
+document.getElementById('a1css').textContent = A3.css;
+const P = new URLSearchParams(location.search);
+const SC = P.get('s') || '1'; if (P.get('final')) document.getElementById('sid').style.display = 'none';
+</script>
+<script src="tl3n.js"></script>
+<script>
+const TLS = TL1[SC], D = TLS.D;
+const LN = k => { const l = TLS.lines[k - 1]; return { s: l.s, e: l.s + l.d, d: l.d } };
+window.SFX = []; const sfx = (t, type, vol = 1, f = 1) => SFX.push({ t, type, vol, f });
+const master = gsap.timeline({ paused: true }); window.master = master; window.TOTAL = D;
+const W = document.getElementById('W'), HL = document.getElementById('HL');
+const $ = h => { const d = document.createElement('div'); d.innerHTML = h.trim(); const e = d.firstChild; W.appendChild(e); return e; };
+const SCOL = ['#3B82F6', '#F59E0B', '#8B5CF6'], SNM = ['팀 만들기', '초대하기', '수락하기'];
+const MC = ['#10B981', '#3B82F6', '#EC4899', '#F59E0B'], MNM = ['말씀', '퀴즈', '기도', '암송'];
+const CHK = c => `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+
+// 접히는 가로선 이음(기본 방식)
+function unfold() { gsap.set(W, { scaleY: .004 }); gsap.set('#line', { opacity: 1 });
+  master.to('#line', { opacity: 0, duration: .14, ease: 'power1.in' }, .06);
+  master.to(W, { scaleY: 1, duration: .55, ease: 'power2.inOut' }, .16); sfx(0, 'whoosh', .6); }
+function fold(t) {
+  master.to(W, { scaleY: .004, duration: .5, ease: 'power2.inOut' }, t);
+  master.fromTo('#line', { opacity: 0 }, { opacity: 1, duration: .1, ease: 'power1.out', immediateRender: false }, t + .47);
+  sfx(t, 'whoosh', .6, .8); }
+
+// 진행 표시(다섯 걸음). active: 0~4, doneUntil: 앞의 몇 개가 끝났는지, scale
+function rail(x, y, active, doneUntil, scale = 1) {
+  const h = SNM.map((n, i) => `<div class="rn ${i === active ? 'on' : ''} ${i < doneUntil ? 'dn' : ''}" style="--c:${SCOL[i]};--cn:${SCOL[Math.min(2, i + 1)]}"><div class=bar></div><div class=c>${i < doneUntil ? CHK(SCOL[i]) : i + 1}</div><div class=l>${n}</div></div>`).join('');
+  const e = $(`<div class=rail style="left:${x}px;top:${y}px;transform:scale(${scale});transform-origin:0 0">${h}</div>`);
+  return e;
+}
+function phone(x, y, key) {
+  const p = $(`<div class=phone style="left:${x}px;top:${y}px"><div class=scr><div class=notch></div></div></div>`), scr = p.querySelector('.scr');
+  const layers = {}; let cur = null;
+  const mk = k => { const l = document.createElement('div'); l.className = 'layer'; l.innerHTML = A3.S[k](); scr.insertBefore(l, scr.querySelector('.notch')); gsap.set(l, { opacity: 0 }); layers[k] = l; return l; };
+  const show = (t, k, d = .12) => { const l = layers[k] || mk(k); if (cur) master.to(layers[cur], { opacity: 0, duration: d }, t); master.to(l, { opacity: 1, duration: d }, t); cur = k; };
+  return { el: p, scr, mk, show, layers };
+}
+const rectOf = el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+const byText = (root, txt, tag) => { let best = null; root.querySelectorAll(tag || '*').forEach(e => { if (e.textContent.trim() === txt && (!best || best.contains(e))) best = e; }); return best; };
+const union = rs => [Math.min(...rs.map(r => r[0])), Math.min(...rs.map(r => r[1])), Math.max(...rs.map(r => r[2])), Math.max(...rs.map(r => r[3]))];
+// 홍보 영상과 같은 강조 사각 괄호(분홍 #ff4fa3 고정) + 파란 밑줄
+let curF = null;
+function focus(t, rc, pad = 12) {
+  const [x0, y0, x1, y1] = [rc[0] - pad, rc[1] - pad, rc[2] + pad, rc[3] + pad];
+  if (curF) master.to(curF, { opacity: 0, duration: .3 }, t);
+  const NS = 'http://www.w3.org/2000/svg', mn = Math.min(x1 - x0, y1 - y0), L = mn >= 104 ? 52 : Math.max(22, mn * .4), Wd = mn > 120 ? 15 : 11, G = 92, Dd = .9;
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', 1920); svg.setAttribute('height', 1080); svg.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;overflow:visible;opacity:0'; HL.appendChild(svg);
+  const mkp = (d, st) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('stroke', st || '#ff4fa3'); e.setAttribute('stroke-width', Wd); e.setAttribute('stroke-linecap', 'round'); e.setAttribute('stroke-linejoin', 'round'); e.setAttribute('fill', 'none'); svg.appendChild(e); return e; };
+  [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(c => {
+    const e = mkp('M' + c[0] + ' ' + (c[1] + c[3] * L) + ' L' + c[0] + ' ' + c[1] + ' L' + (c[0] + c[2] * L) + ' ' + c[1]);
+    master.fromTo(e, { x: -c[2] * G, y: -c[3] * G, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: Dd, ease: 'back.out(2.2)', immediateRender: false }, t); });
+  const ul = mkp('M' + (x0 + 20) + ' ' + (y1 + 22) + ' L' + (x1 - 20) + ' ' + (y1 + 22), '#1f6bff'); ul.setAttribute('pathLength', 1); ul.style.strokeDasharray = '1'; ul.style.strokeDashoffset = '1';
+  master.set(ul, { opacity: 1 }, t + Dd - .3); master.to(ul, { strokeDashoffset: 0, duration: Dd * .6, ease: 'power2.inOut' }, t + Dd - .3);
+  master.set(svg, { opacity: 1 }, t); sfx(t, 'tok', .9); curF = svg; return svg;
+}
+const unfocus = t => { if (curF) master.to(curF, { opacity: 0, duration: .4 }, t); curF = null; };
+const reveal = (el, t, o = {}) => master.fromTo(el, { y: o.y ?? 36, opacity: 0, scale: o.sc ?? 1 }, { y: 0, opacity: 1, scale: 1, duration: o.d ?? .6, ease: o.e ?? 'power3.out' }, t);
+
+
+const PX = 1090, PY = 82;
+// 홈 화면: 「4가지 도전」 칸이 비어 있어서 네 줄을 채운다(실제 홈과 같은 목록)
+(() => { const orig = A3.S.homeBand; const rows = [['01', '성경미션', '#10B981'], ['02', '성경통독', '#3B82F6'], ['03', '성경필사', '#F59E0B'], ['04', '365축복기도', '#EC4899']].map(r => `<div style="display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #DCEBE6"><span style="font:800 20px Pre;color:${r[2]};width:30px">${r[0]}</span><div style="font:800 17px Pre;color:#0F2F28">${r[1]}</div></div>`).join('');
+  const nf = A3.S.newFamily; A3.S.newFamily = () => nf().split('웃음폭탄네').join('철수네 가족');
+  A3.S.homeBand2 = () => orig().replace('<p class=s>어느 것부터 해도 좋아요</p></div>', '<p class=s>어느 것부터 해도 좋아요</p>' + rows + '</div>'); })();
+function stepScene(idx, word, key) {
+  const r = rail(48, 40, idx, idx, 1);
+  const kw = $(`<div class=kw style="top:360px;--c:${SCOL[idx]}">${word}</div>`); gsap.set(kw, { opacity: 0 });
+  const ph = phone(PX, PY, key); ph.show(0, key, .01);
+  const enter = () => master.fromTo(ph.el, { x: 140, opacity: 0 }, { x: 0, opacity: 1, duration: .75, ease: 'power3.out' }, .35);
+  reveal(kw, LN(1).s, { y: 50, d: .7, sc: .96 });
+  const ul = $(`<div style="position:absolute;left:112px;top:585px;width:170px;height:12px;border-radius:6px;background:${SCOL[idx]};opacity:0;box-shadow:0 0 30px ${SCOL[idx]}"></div>`);
+  master.fromTo(ul, { scaleX: 0, opacity: 0, transformOrigin: '0 50%' }, { scaleX: 1, opacity: 1, duration: .6, ease: 'power2.out' }, LN(1).s + .35);
+  sfx(LN(1).s + .1, 'ding', .5);
+  return { r, kw, ph, enter };
+}
+const q1 = (root, sel) => rectOf(root.querySelector(sel));
+const tag = (txt, c) => `<div class=tgp style="--c:${c}"><i></i>${txt}</div>`;
+function s1() {
+  const L1 = LN(1), L2 = LN(2), L3 = LN(3);
+  const card = (t, sub, c, x) => $(`<div style="position:absolute;left:${x}px;top:330px;width:520px;height:340px;border-radius:44px;border:4px solid ${c};background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;font:900 112px Pre;color:#fff;box-shadow:0 0 60px color-mix(in srgb,${c} 35%,transparent);opacity:0">${t}<div class=sb style="font:700 40px Pre;color:#CBD5E1;opacity:0;height:56px;display:flex;gap:16px;align-items:center">${sub}</div></div>`);
+  const dot = (c, n) => `<span style="width:56px;height:56px;border-radius:50%;background:${c};color:#fff;display:inline-grid;place-items:center;font:800 28px Pre">${n}</span>`;
+  const c1 = card('가족팀', `${dot('#10B981', '김')}${dot('#EC4899', '엄')}${dot('#3B82F6', '아')}${dot('#F59E0B', '할')}`, '#EC4899', 330), c2 = card('친구팀', `${dot('#3B82F6', '김')}${dot('#14B8A6', '이')}`, '#3B82F6', 1070);
+  reveal(c1, L1.s + .2, { y: 60, sc: .9, e: 'back.out(1.6)' }); reveal(c2, L1.s + .6, { y: 60, sc: .9, e: 'back.out(1.6)' }); sfx(L1.s + .3, 'pop', .6); sfx(L1.s + .7, 'pop', .6, 1.2);
+  // 한 곳에만: 가족팀이 켜졌다가 친구팀으로 옮겨 감
+  master.to(c2, { opacity: .35, duration: .4 }, L2.s + .2); master.to(c1, { scale: 1.05, duration: .4 }, L2.s + .2);
+  master.to(c1, { opacity: .35, scale: 1, duration: .4 }, L2.s + 2.3); master.to(c2, { opacity: 1, scale: 1.05, duration: .4 }, L2.s + 2.3);
+  // 친구팀 두 명, 가족팀 여러 명
+  master.to(c1.querySelector('.sb'), { opacity: 1, duration: .5 }, L2.s + .5); master.to(c2.querySelector('.sb'), { opacity: 1, duration: .5 }, L3.s + .2);
+  unfold(); fold(D - .55);
+}
+function s2() {
+  const { ph, enter } = stepScene(0, '팀 고르기', 'find'), L1 = LN(1), L2 = LN(2), L = ph.layers.find;
+  focus(L1.s + 1.1, rectOf(byText(L, '팀보기')), 14);
+  focus(L2.s + .1, q1(L, '.seg'), 10);
+  unfocus(D - 1.9); enter(); unfold(); fold(D - .55);
+}
+function s3() {
+  const { ph, enter, kw } = stepScene(0, '팀 만들기', 'find'), L1 = LN(1), L2 = LN(2);
+  ph.mk('newFamily'); ph.mk('family0');
+  focus(L1.s + .5, q1(ph.layers.find, '#nw'), 10); unfocus(L2.s - .25);
+  ph.show(L2.s - .1, 'newFamily', .12);
+  focus(L2.s + .1, q1(ph.layers.newFamily, '#nm'), 10);
+  focus(L2.s + 1.0, rectOf(byText(ph.layers.newFamily, '만들고 학생으로 시작하기')), 12); unfocus(L2.s + 2.3);
+  ph.show(L2.s + 2.35, 'family0', .12);
+  const b = $(`<div style="position:absolute;left:112px;top:660px;opacity:0">${tag('방장', '#F59E0B')}</div>`); reveal(b, L2.s + 2.5, { y: 24, d: .5 });
+  unfocus(D - 1.9); enter(); unfold(); fold(D - .55);
+}
+function s4() {
+  const { ph, enter } = stepScene(1, '초대하기', 'family0'), L1 = LN(1), L2 = LN(2), L3 = LN(3);
+  ph.mk('invFind');
+  focus(L1.s + .4, q1(ph.layers.family0, '.menu .li'), 8); unfocus(L2.s - .3);
+  ph.show(L2.s - .1, 'invFind', .12);
+  focus(L2.s + .2, union([q1(ph.layers.invFind, '#q'), q1(ph.layers.invFind, '.row .bt')]), 10);
+  focus(L3.s + .1, q1(ph.layers.invFind, '#pk'), 8);
+  focus(L3.s + 1.4, q1(ph.layers.invFind, '#sd'), 10);
+  unfocus(D - 1.9); enter(); unfold(); fold(D - .55);
+}
+function s5() {
+  const { ph, enter } = stepScene(2, '수락하기', 'homeBand2'), L1 = LN(1), L2 = LN(2);
+  ph.mk('received'); ph.mk('joined');
+  const b = $(`<div style="position:absolute;left:112px;top:660px;opacity:0">${tag('받은 사람 폰', '#EC4899')}</div>`); reveal(b, LN(1).s + .3, { y: 24, d: .5 });
+  focus(L1.s + 1.0, q1(ph.layers.homeBand2, '#bd'), 8);
+  focus(L1.s + 2.3, q1(ph.layers.homeBand2, '#ck'), 10); unfocus(L2.s - .3);
+  ph.show(L2.s - .1, 'received', .12);
+  focus(L2.s + .1, rectOf(byText(ph.layers.received, '엄마로 수락')), 12); unfocus(L2.s + 1.5);
+  ph.show(L2.s + 1.6, 'joined', .12);
+  focus(L2.s + 1.7, q1(ph.layers.joined, '#jn'), 10);
+  unfocus(D - 1.9); enter(); unfold(); fold(D - .55);
+}
+function s6() {
+  const L1 = LN(1);
+  const r = rail(622, 430, -1, 0, 1.5);
+  const t = $(`<div style="position:absolute;left:0;width:1920px;top:210px;text-align:center;font:900 110px Pre;opacity:0">팀 완성</div>`);
+  reveal(t, L1.s + .1, { y: 36 });
+  const cue = [1.4, 2.3, 3.2];
+  r.querySelectorAll('.rn').forEach((n, i) => { const c = n.querySelector('.c');
+    c.innerHTML = CHK(SCOL[i]); gsap.set(c, { opacity: 0 }); gsap.set(n.querySelector('.l'), { opacity: .6 });
+    master.fromTo(c, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: 'back.out(2.2)' }, L1.s + cue[i]);
+    master.set(n, { className: 'rn dn' }, L1.s + cue[i]); sfx(L1.s + cue[i] + .05, 'ding', .45, 1 + i * .12); });
+  unfold(); fold(D - .55);
+}
+Promise.all([500, 700, 800, 900].map(w => document.fonts.load(w + ' 30px Pre', '가나다 0123 도전 성경'))).then(() => document.fonts.ready).then(() => {
+  ({ 1: s1, 2: s2, 3: s3, 4: s4, 5: s5, 6: s6 })[SC]();
+  window.READY = true;
+});
+</script></body></html>
