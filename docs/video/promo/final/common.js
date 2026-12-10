@@ -8,12 +8,12 @@ function av(parent, name, cx, cy, r, extra) { const d = el('div', 'av', { left: 
 function stars(parent, list) { return list.map(([x, y, s]) => { const e = el('div', 'star', { left: x + 'px', top: y + 'px', transform: 'scale(' + (s || 1) + ')' }); parent.appendChild(e); return e; }); }
 function twinkle(arr) { arr.forEach((e, i) => master.fromTo(e, { opacity: .25 }, { opacity: 1, duration: .8, yoyo: true, repeat: Math.ceil(TI.total / .8), ease: 'sine.inOut' }, i * .23)); }
 // 네잎 클로버(앱 로고와 같은 하트 모양 잎 넷 + 줄기), 맑은 색 · 납작한 면
-const CLV = { P: 'M20 38C6 28 0 20 0 12C0 5 5 0 11 0C15 0 18 2 20 6C22 2 25 0 29 0C35 0 40 5 40 12C40 20 34 28 20 38Z', cols: ['#EC4899', '#22C55E', '#F97316', '#3B82F6'], pos: [['47 47', -45], ['53 47', 45], ['47 53', -135], ['53 53', 135]] };
+const CLV = { P: 'M20 38C6 28 0 20 0 12C0 5 5 0 11 0C15 0 18 2 20 6C22 2 25 0 29 0C35 0 40 5 40 12C40 20 34 28 20 38Z', cols: ['#FF2E93', '#10D45A', '#FF7A00', '#2E7BFF'], pos: [['47 47', -45], ['53 47', 45], ['47 53', -135], ['53 53', 135]] };
 function cloverEl(parent, cx, cy, size) {
   const d = el('div', '', { position: 'absolute', left: (cx - size / 2) + 'px', top: (cy - size / 2) + 'px', width: size + 'px', height: size + 'px' });
   let h = '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" style="overflow:visible">';
   CLV.pos.forEach(([t, r], i) => { h += '<g class="lf" data-o="' + t + '"><g transform="translate(' + t + ') rotate(' + r + ') scale(.95) translate(-20 -38)"><path d="' + CLV.P + '" fill="' + CLV.cols[i] + '"/><path d="M20 34C9 26 4 19 4 12C4 8 7 4 11 4" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></g></g>'; });
-  h += '<path class="stem" d="M49.5 50Q50 74 61 92" fill="none" stroke="#2fbf8f" stroke-width="3.4" stroke-linecap="round"/></svg>';
+  h += '<path class="stem" d="M61 92Q50 74 49.5 50" fill="none" stroke="#18b85a" stroke-width="4.8" stroke-linecap="round"/></svg>';
   d.innerHTML = h; parent.appendChild(d);
   const o = { root: d, leaves: [...d.querySelectorAll('.lf')], stem: d.querySelector('.stem') };
   o.leaves.forEach(g => gsap.set(g, { opacity: 0 })); gsap.set(o.stem, { opacity: 0 }); return o;

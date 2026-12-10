@@ -1023,7 +1023,7 @@ function c12n(tl, T, V) {
   soft(tl, t1.children[0], l1.s - .1, V == 'n' ? .6 : 1.0); soft(tl, t1.children[1], l1.s + (V == 'n' ? .35 : .7), V == 'n' ? .7 : 1.2);
   tl.to(t1, { opacity: 0, y: -30, duration: V == 'n' ? .5 : .8 }, l2.s - .3);
   const H1 = new URLSearchParams(location.search).get('h1');
-  if (V == 'g' || V == 'F' || H1) { const cd = el('div', '', { position: 'absolute', left: '100px', top: '300px', width: '400px', height: '420px', borderRadius: '36px', background: 'rgba(255,210,90,.16)', border: '5px solid #ffd25a', boxSizing: 'border-box', textAlign: 'center', boxShadow: '0 0 80px rgba(255,210,90,.7)', opacity: 1, zIndex: 2 }, '<div style="width:84px;height:84px;display:flex;align-items:center;justify-content:center;padding-top:5px;margin:44px auto 0;border-radius:50%;background:#ffd25a;color:#10161c;font:900 52px ' + F + '">1</div><div style="height:80px;line-height:80px;font:900 62px/80px ' + F + ';color:#fff;margin-top:36px;white-space:nowrap">성경미션</div><div style="font:600 30px ' + F + ';color:#cfe3f5;margin-top:22px">말씀 · 퀴즈 · 기도 · 암송</div>'); cam.appendChild(cd); gsap.set(cd, { scale: 1.06, opacity: 1 });
+  if (V == 'g' || V == 'F') { const cd = el('div', '', { position: 'absolute', left: '100px', top: '300px', width: '400px', height: '420px', borderRadius: '36px', background: 'rgba(255,210,90,.16)', border: '5px solid #ffd25a', boxSizing: 'border-box', textAlign: 'center', boxShadow: '0 0 80px rgba(255,210,90,.7)', opacity: 1, zIndex: 2 }, '<div style="width:84px;height:84px;display:flex;align-items:center;justify-content:center;padding-top:5px;margin:44px auto 0;border-radius:50%;background:#ffd25a;color:#10161c;font:900 52px ' + F + '">1</div><div style="height:80px;line-height:80px;font:900 62px/80px ' + F + ';color:#fff;margin-top:36px;white-space:nowrap">성경미션</div><div style="font:600 30px ' + F + ';color:#cfe3f5;margin-top:22px">말씀 · 퀴즈 · 기도 · 암송</div>'); cam.appendChild(cd); gsap.set(cd, { scale: 1.06, opacity: 1 });
     if (H1) { gsap.set(cd, { left: '760px', scale: 1 }); tl.to(cd, { opacity: 0, duration: .8 }, .6); }
     else if (V == 'F') { tl.to(cd, { x: 560, scale: .95, duration: 1.0, ease: 'power2.inOut' }, .1); tl.to(cd, { opacity: 0, duration: .5 }, 1.25); } else { tl.to(cd, { x: 560, scale: .9, duration: .8, ease: 'power2.inOut' }, .1); tl.to(cd, { opacity: 0, duration: .5 }, .6); } }   // 가: 11b의 1번 카드가 가운데로 와서 제목이 됨
   // 폰(가운데)
@@ -1067,7 +1067,7 @@ function c12n(tl, T, V) {
   const fin = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '400px', textAlign: 'center', font: '800 92px ' + F, color: '#fff', lineHeight: 1.3, letterSpacing: '-2px' }, '<div>이렇게 매일,</div><div>' + pkT('믿음') + '이 자랍니다.</div>'); cam.appendChild(fin);
   soft(tl, fin.children[0], l6.s - .1, 1.0); soft(tl, fin.children[1], l6.s + 1.2, 1.1); sfx(l6.s + 1.3, 'ding', .6);
   }
-  if (MG) mergeN(tl, T, 'A', { S, cam, F, ph, O: l5.s - .1 });
+  if (MG) { tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l5.s - .4); c12x(tl, T, 'c1a', { S, cam }); }   // 12-10: 도장 → 줄기 대신 「다1-가」(날아오는 점수 · 계단 · 색종이)
   tl.fromTo(cam, { scale: 1 }, { scale: 1.04, duration: T.total, ease: 'none', immediateRender: false }, 0);
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 }
@@ -1414,7 +1414,7 @@ BUILDERS.c15n = BUILDERS.c15n_mt = (tl, T) => {
           const real = el('div', '', { position: 'absolute', left: 0, top: 0, opacity: 0 }, '<div style="font:800 40px ' + F + ';color:' + P3 + ';line-height:60px">' + PL1 + '</div><div style="font:700 34px ' + F + ';color:#fff;line-height:62px;white-space:nowrap">' + PL2 + '</div>'); pr.appendChild(real);
           tl.to(real, { opacity: 1, duration: .5 }, tt + 1.7); tl.to(mine, { opacity: 0, duration: .5 }, tt + 2.0); endE += 3.2; } }
       const sub = el('div', '', { font: '800 52px ' + F, color: '#fff', marginTop: PV == '6' ? '26px' : (PV == '7' || PV == '8') ? '170px' : '60px', opacity: 0, whiteSpace: 'nowrap' }, '오늘 하루, <span style="color:' + P3 + '">한 편</span>의 기도'); panel.appendChild(sub); soft(tl, sub, endE + .3, .7, 12); sfx(endE + .4, 'ding', .8);
-      tl.to(panel, { opacity: 0, duration: .6 }, endE + 2.6); tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, endE + 2.6); window.__tSweep = endE + 3.4; }
+      tl.to(panel, { opacity: 0, duration: .6 }, endE + 2.6); tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, endE + 2.6); window.__tSweep = endE + 2.2; }   // 12-10: 불 켜짐을 앞당겨 마무리로 바로 이어짐(빈 구간 줄임)
   }
   sfx(L('w15_03').s + .2, 'ding', .7);
   if (!(PV >= '4')) tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l7.s - .5);
@@ -2423,14 +2423,14 @@ function c18k(tl, T, k) {
     unfold(card, 960, 540, 1440, l.s - .6); rise(lab, l.s + .3); orbs.forEach((d, i) => orb(d, at(.22) + i * .1)); sfx(at(.22), 'tick', 1.6); pills.forEach((d, i) => rise(d, at(.5) + i * .12, 12)); sfx(at(.5), 'ding', .6);
   } else if (k == 5) {
     gbg(MT); const a = ORB('엄마', 640, 500, 140, BL), b = ORB('유년부', 1280, 500, 140, YL), pa = PILL('영아부 교사', 640, 670, BL), pb = PILL('유년부 아이', 1280, 670, YL);
-    const ring = hid(g.appendChild(el('div', '', { position: 'absolute', left: '300px', top: '270px', width: '1320px', height: '540px', borderRadius: '70px', border: '4px solid ' + MT + 'cc', background: MT + '10', boxShadow: '0 0 40px ' + MT + '44' }))); const heart = TXT('♥', 960, 410, 120, PKc, 200);
-    orb(a, at(.26)); rise(pa, at(.32), 12); orb(b, at(.52)); rise(pb, at(.58), 12); sfx(at(.26), 'tick', 1.6); sfx(at(.52), 'tick', 1.6); LINE(790, 1130, 500, MT, at(.7)); tl.fromTo(ring, { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .9, ease: 'expo.out', immediateRender: false }, at(.76)); tl.fromTo(heart, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(3)', immediateRender: false }, at(.84)); sfx(at(.78), 'ding', .7);
+    const ring = hid(g.appendChild(el('div', '', { position: 'absolute', left: '300px', top: '270px', width: '1320px', height: '540px', borderRadius: '70px', border: '4px solid ' + MT + 'cc', background: MT + '10', boxShadow: '0 0 40px ' + MT + '44' })));
+    orb(a, at(.26)); rise(pa, at(.32), 12); orb(b, at(.52)); rise(pb, at(.58), 12); sfx(at(.26), 'tick', 1.6); sfx(at(.52), 'tick', 1.6); LINE(790, 1130, 500, MT, at(.7)); tl.fromTo(ring, { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .9, ease: 'expo.out', immediateRender: false }, at(.76)); sfx(at(.78), 'ding', .7);   // 12-10: 두 사람 사이 ♥ 없앰(선만)
   } else {
     gbg(MT); const grpc = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '50% 50%' }); g.appendChild(grpc);
     const card = GLASS(540, 230, 840, 620), lab = TXT('하나의 팀', 960, 262, 80, '#fff', 800); const P = [[760, 500], [1160, 500], [760, 730], [1160, 730]], nm = ['엄마', '유년부', '청년', '할머니'], dc = [BL, YL, OR, PU];
     const orbs = P.map((p, i) => ORB(nm[i], p[0], p[1], 85, dc[i]));
     const bub = (t, x, y) => hid(g.appendChild(el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', padding: '14px 30px', borderRadius: '36px', background: '#fffdf7', color: '#0f1f3a', font: '700 38px ' + F, boxShadow: '0 14px 30px rgba(0,0,0,.4)', whiteSpace: 'nowrap' }, t)));
-    const b1 = bub('오늘도 힘내요 ♥', 590, 345), b2 = bub('같이 가요!', 1060, 805); const fin = TXT('끝까지 <span style="color:' + PKc + '">함께</span>', 960, 400, 190, '#fff');
+    const b1 = bub('오늘도 힘내요', 590, 345), b2 = bub('같이 가요!', 1060, 805); const fin = TXT('끝까지 <span style="color:' + PKc + '">함께</span>', 960, 400, 190, '#fff');
     unfold(card, 960, 540, 840, l.s - .6); rise(lab, l.s + .3); orbs.forEach((d, i) => orb(d, at(.25) + i * .1)); sfx(at(.25), 'tick', 1.6);
     const ln1 = LINE(850, 1070, 500, '#fff', at(.45)), ln2 = LINE(850, 1070, 730, '#fff', at(.49)); tl.fromTo(b1, { opacity: 0, scale: .3, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: .6, ease: 'back.out(2)', immediateRender: false }, at(.6)); tl.fromTo(b2, { opacity: 0, scale: .3, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: .6, ease: 'back.out(2)', immediateRender: false }, at(.7)); sfx(at(.6), 'pop', .7); sfx(at(.7), 'pop', .7);
     [card, lab, ...orbs, b1, b2, ln1, ln2].forEach(d => grpc.appendChild(d));
@@ -2765,7 +2765,7 @@ function c20k(tl, T, k) {
     const cov = hid(g.appendChild(el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', background: '#000', zIndex: 85 }))); tl.to(cov, { opacity: 1, duration: .7 }, tB + .5);
   } else if (k >= 701 && k <= 703) {
     // 29번(4막 시작) 앞부분 시안 3가지(2026-12-09): 22번 끝 검은 화면에서 「도전!!!성경말씀」이 나타남 — 701 점에서 접힌 선이 펼쳐져 글자 · 702 별빛이 모여 글자 · 703 네 갈래 선이 가운데로 모여 글자
-    const TT = '도전<span style="color:#ff4fa3">!</span><span style="color:#ffd25a">!</span><span style="color:#34d399">!</span>성경말씀', fin = TXT(TT, 960, 440, 190, '#fff', 1700);
+    const TT = '도전<span style="color:#22b35e">!</span><span style="color:#3b7cf0">!</span><span style="color:#e8458f">!</span>성경말씀', fin = TXT(TT, 960, 440, 190, '#fff', 1700);
     if (k == 701) {
       const dot = hid(g.appendChild(el('div', '', { position: 'absolute', left: '950px', top: '530px', width: '20px', height: '20px', borderRadius: '50%', background: '#fff', transformOrigin: '50% 50%' })));
       tl.fromTo(dot, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(3)', immediateRender: false }, l.s - .5); tl.to(dot, { scale: 1.6, duration: .35, yoyo: true, repeat: 1, ease: 'sine.inOut' }, l.s - .05); tl.to(dot, { opacity: 0, duration: .25 }, l.s + .45); sfx(l.s - .5, 'pop', .8);
@@ -2773,7 +2773,7 @@ function c20k(tl, T, k) {
     } else if (k == 702) {
       // 글자 모양 그대로 모래가 모임(2026-12-09 사용자): 획 자리로 알갱이가 날아가 모래 글씨가 되고, 같은 자리에서 단단한 글자로 바뀜
       const cvW = 1700, cvH = 300, cv = document.createElement('canvas'); cv.width = cvW; cv.height = cvH; const cx = cv.getContext('2d'); cx.font = '800 190px Pretendard, sans-serif'; cx.textBaseline = 'middle'; try { cx.letterSpacing = '-2px'; } catch (e) { }
-      const segs = [['도전', '#ffffff'], ['!', '#ff4fa3'], ['!', '#ffd25a'], ['!', '#34d399'], ['성경말씀', '#ffffff']], ws = segs.map(sg => cx.measureText(sg[0]).width), tw = ws.reduce((p, q) => p + q, 0); let xx = (cvW - tw) / 2; segs.forEach((sg, q) => { cx.fillStyle = sg[1]; cx.fillText(sg[0], xx, cvH / 2); xx += ws[q]; });
+      const segs = [['도전', '#ffffff'], ['!', '#22b35e'], ['!', '#3b7cf0'], ['!', '#e8458f'], ['성경말씀', '#ffffff']], ws = segs.map(sg => cx.measureText(sg[0]).width), tw = ws.reduce((p, q) => p + q, 0); let xx = (cvW - tw) / 2; segs.forEach((sg, q) => { cx.fillStyle = sg[1]; cx.fillText(sg[0], xx, cvH / 2); xx += ws[q]; });
       const img = cx.getImageData(0, 0, cvW, cvH).data, px = []; for (let y = 0; y < cvH; y += 3) for (let x = 0; x < cvW; x += 3) { const o = (y * cvW + x) * 4; if (img[o + 3] > 140) px.push([x, y, 'rgb(' + img[o] + ',' + img[o + 1] + ',' + img[o + 2] + ')']); }
       cv.style.cssText = 'position:absolute;left:110px;top:' + (440 + 95 - cvH / 2) + 'px;width:' + cvW + 'px;height:' + cvH + 'px;opacity:0'; g.appendChild(cv); window.__cv29 = cv;
       const pick = px.length > 2200 ? px.filter((_, q) => rnd() < 2200 / px.length) : px;
@@ -2790,7 +2790,7 @@ function c20k(tl, T, k) {
     const L2 = LN('w29_02'), A2 = f => L2.s + f * (L2.e - L2.s);
       // 글자 모양 그대로 모래가 모임(2026-12-09 사용자): 획 자리로 알갱이가 날아가 모래 글씨가 되고, 같은 자리에서 단단한 글자로 바뀜
       const cvW = 1700, cvH = 300, cv = document.createElement('canvas'); cv.width = cvW; cv.height = cvH; const cx = cv.getContext('2d'); cx.font = '800 190px Pretendard, sans-serif'; cx.textBaseline = 'middle'; try { cx.letterSpacing = '-2px'; } catch (e) { }
-      const segs = [['도전', '#ffffff'], ['!', '#ff4fa3'], ['!', '#ffd25a'], ['!', '#34d399'], ['성경말씀', '#ffffff']], ws = segs.map(sg => cx.measureText(sg[0]).width), tw = ws.reduce((p, q) => p + q, 0); let xx = (cvW - tw) / 2; segs.forEach((sg, q) => { cx.fillStyle = sg[1]; cx.fillText(sg[0], xx, cvH / 2); xx += ws[q]; });
+      const segs = [['도전', '#ffffff'], ['!', '#22b35e'], ['!', '#3b7cf0'], ['!', '#e8458f'], ['성경말씀', '#ffffff']], ws = segs.map(sg => cx.measureText(sg[0]).width), tw = ws.reduce((p, q) => p + q, 0); let xx = (cvW - tw) / 2; segs.forEach((sg, q) => { cx.fillStyle = sg[1]; cx.fillText(sg[0], xx, cvH / 2); xx += ws[q]; });
       const img = cx.getImageData(0, 0, cvW, cvH).data, px = []; for (let y = 0; y < cvH; y += 3) for (let x = 0; x < cvW; x += 3) { const o = (y * cvW + x) * 4; if (img[o + 3] > 140) px.push([x, y, 'rgb(' + img[o] + ',' + img[o + 1] + ',' + img[o + 2] + ')']); }
       cv.style.cssText = 'position:absolute;left:110px;top:' + (440 + 95 - cvH / 2) + 'px;width:' + cvW + 'px;height:' + cvH + 'px;opacity:0'; g.appendChild(cv); window.__cv29 = cv;
       const pick = px.length > 2200 ? px.filter((_, q) => rnd() < 2200 / px.length) : px;
@@ -2805,7 +2805,7 @@ function c20k(tl, T, k) {
       // 폰에 바로가기만 만들어 두세요
       const PH = hid(g.appendChild(el('div', '', { position: 'absolute', left: '1130px', top: '250px', width: '300px', height: '560px', borderRadius: '48px', background: 'linear-gradient(160deg,#1b2740,#0d1526)', border: '8px solid #e8eefc', boxShadow: '0 24px 50px rgba(0,0,0,.5)' })));
       const ICC = ['#6aa8ff', '#fb923c', '#c084fc', '#34d399', '#ffd25a', '#ff4fa3', '#6aa8ff', '#fb923c', '#c084fc', '#34d399'], slots = []; for (let q = 0; q < 12; q++) { const cx = q % 3, cy = Math.floor(q / 3), x = 26 + cx * 90, y = 60 + cy * 100; slots.push([x, y]); if (q == 7) continue; PH.appendChild(el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', width: '64px', height: '64px', borderRadius: '16px', background: ICC[q % ICC.length], opacity: .38 })); }
-      const ICO = hid(PH.appendChild(el('div', '', { position: 'absolute', left: '0px', top: '0px', width: '64px', height: '64px', borderRadius: '16px', background: '#0a1020', border: '3px solid #fff', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 18px ' + F, color: '#fff', textAlign: 'center', lineHeight: '1.1' }, '도전<span style="color:#ff4fa3">!</span><span style="color:#ffd25a">!</span><span style="color:#34d399">!</span>'))), slot = slots[7], tx = slot[0], ty = slot[1];
+      const ICO = hid(PH.appendChild(el('div', '', { position: 'absolute', left: '0px', top: '0px', width: '64px', height: '64px', borderRadius: '16px', background: '#0a1020', border: '3px solid #fff', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 18px ' + F, color: '#fff', textAlign: 'center', lineHeight: '1.1' }, '도전<span style="color:#22b35e">!</span><span style="color:#3b7cf0">!</span><span style="color:#e8458f">!</span>'))), slot = slots[7], tx = slot[0], ty = slot[1];
       tl.to(ring, { x: -120, duration: .8, ease: 'power2.inOut' }, A2(.45)); tl.fromTo(PH, { opacity: 0, x: 220, scale: 1.35 }, { opacity: 1, x: 0, scale: 1.35, duration: .8, ease: 'power3.out', immediateRender: false }, A2(.45)); sfx(A2(.45), 'whoosh', .6);
       gsap.set(ICO, { left: tx + 'px', top: ty + 'px', transformOrigin: '50% 50%' }); tl.fromTo(ICO, { opacity: 0, scale: 1.8, y: -90 }, { opacity: 1, scale: 1, y: 0, duration: .55, ease: 'bounce.out', immediateRender: false }, A2(.66)); sfx(A2(.66) + .45, 'pop', .9); tl.fromTo(ICO, { scale: 1 }, { scale: 1.18, duration: .22, yoyo: true, repeat: 1, ease: 'sine.out', immediateRender: false }, A2(.66) + .75);
       tl.to([ring, PH, ICO], { y: '-=8', duration: .8, yoyo: true, repeat: 3, ease: 'sine.inOut' }, A2(.9));
@@ -2833,7 +2833,8 @@ function c20k(tl, T, k) {
     foldText(t2, O(1.2)); sfx(O(1.3), 'stamp', .8);
     if (k == 1401) {
       const co = cloverEl(g, 960, 300, 330), t3 = TXT('잠실새내교회', 960, 820, 56, '#6fe0b8', 1500); t3.style.letterSpacing = '6px';
-      bloomClover(tl, co, .2, .25); [0, 1, 2, 3].forEach(i => sfx(.3 + i * .5, 'ding', .5 + i * .08));
+      co.stem.style.strokeDasharray = '70'; co.stem.style.strokeDashoffset = '70'; tl.set(co.stem, { opacity: 1 }, .2); tl.to(co.stem, { strokeDashoffset: 0, duration: .8, ease: 'power1.inOut' }, .2); sfx(.2, 'whoosh', .4);   // 12-10: 줄기가 먼저 그려지고 그 끝에서 잎이 하나씩 붙음
+      co.leaves.forEach((g2, i) => tl.fromTo(g2, { scale: 0, opacity: 0, svgOrigin: g2.dataset.o }, { scale: 1, opacity: 1, svgOrigin: g2.dataset.o, duration: .6, ease: 'back.out(2)', immediateRender: false }, 1.0 + i * .28)); [0, 1, 2, 3].forEach(i => sfx(1.05 + i * .28, 'ding', .5 + i * .08));
       tl.fromTo(t3, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, O(2.4)); sfx(O(2.4), 'bell', .6);
       tl.to(co.root, { scale: 1.09, rotation: 5, duration: 1.0, yoyo: true, repeat: 5, ease: 'sine.inOut', svgOrigin: '960 300' }, O(1.6));
     } else if (k == 1402) {
@@ -2898,7 +2899,7 @@ function c20k(tl, T, k) {
   } else if ((k >= 1001 && k <= 1003) || k == 1500) {
     // 31번 엔딩 첫 장면 시안 3가지(2026-12-09, 새 문구): 「말씀, 통독, 필사, 365축복기도.」가 하나씩 켜지고 → 「하나의 플랫폼에서, 네 가지 도전을 함께해요」에서 네 도전이 하나로 합쳐지고 → 제목 「도전!!! 성경말씀 플랫폼」 — 1001 폰 네 대가 큰 폰 하나로 · 1002 카드 네 장이 하나의 화면으로 · 1003 네잎 클로버
     const ED = k == 1500 && new URLSearchParams(location.search).get('ed') != '0', L1 = LN('m13_1t'), L2 = LN('w31_02n'), L4 = LN('m13_4'), TW = [L1.s + .22, L1.s + 1.02, L1.s + 1.5, L1.s + 2.36], TM = L2.s + .2, TF = L2.s + 1.62, CCL = ['#EC4899', '#22C55E', '#F97316', '#3B82F6'], NMS = ['말씀', '통독', '필사', '365축복기도'], GLY = ['말씀', '통독', '필사', '365'];
-    gbg(YL); const title = TXT('도전<span style="color:#22c55e">!</span><span style="color:#5b9bff">!</span><span style="color:#ff6fae">!</span> <span style="color:#3df2a6">성경말씀</span> 플랫폼', 960, k == 1003 ? 690 : 400, 150, '#fff', 1800);
+    gbg(YL); const title = TXT('도전<span style="color:#22b35e">!</span><span style="color:#3b7cf0">!</span><span style="color:#e8458f">!</span> <span style="color:#3df2a6">성경말씀</span> 플랫폼', 960, k == 1003 ? 690 : 400, 150, '#fff', 1800);
     if (k == 1003) {
       const co = cloverEl(g, 960, 470, 560), clo = co.root;
       co.leaves.forEach((gq, q) => tl.fromTo(gq, { scale: 0, opacity: 0, svgOrigin: gq.dataset.o }, { scale: 1, opacity: 1, svgOrigin: gq.dataset.o, duration: .6, ease: 'back.out(2)', immediateRender: false }, TW[q] - .1)); if (co.stem) tl.fromTo(co.stem, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, TW[3] + .3);
@@ -5056,8 +5057,8 @@ function build(tl, T) {
       const d = el('div', '', Object.assign({ position: 'absolute', zIndex: 80, whiteSpace: 'nowrap', opacity: 0, display: 'flex', flexDirection: V ? 'column' : 'row', gap: V ? '16px' : '30px', font: '800 ' + (V ? 34 : 36) + 'px ' + F }, pos),
         N.map((n, j) => '<span style="color:' + (j == K ? C[j] : 'rgba(255,255,255,.55)') + ';' + (j == K ? 'text-shadow:0 0 18px ' + C[j] + '99' : '') + '">' + (j == K ? '●' : '○') + ' ' + n + '</span>').join('')); S.appendChild(d);
       tl2.fromTo(d, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, .4); }; }
-  const TX2 = new URLSearchParams(location.search).get('tx') != '0', TX2_OUT = { c12n_mg: 1, c13n_mt: 1, c14n_mt: 1 }, TX2_IN = { c12n_mg: 'w12_01', c13n_mt: 'w13_01', c14n_mt: 'w14_01', c15n_mt: 'w15_01' }, TX2_FORCE = { opA: 1 };   // opA: 끝이 비어 있어 빛 줄이 가운데서 자라나 12 제목으로   // 12-09: 2막 이음 12→13 · 13→14 · 14→15 를 접히는 가로선으로(옛 모습 &tx=0)
-  let foldOut = TX2 && !!TX2_FORCE[window.SCENE];
+  const TX2 = new URLSearchParams(location.search).get('tx') != '0', TX2_OUT = { c12n_mg: 1, c13n_mt: 1, c14n_mt: 1 }, TX2_IN = { c12n_mg: 'w12_01', c13n_mt: 'w13_01', c14n_mt: 'w14_01', c15n_mt: 'w15_01' }, TX2_FORCE = new URLSearchParams(location.search).get('h1') ? {} : { opA: 1 };   // opA: 끝이 비어 있어 빛 줄이 가운데서 자라나 12 제목으로   // 12-09: 2막 이음 12→13 · 13→14 · 14→15 를 접히는 가로선으로(옛 모습 &tx=0)
+  let foldOut = TX2 && (!!TX2_FORCE[window.SCENE] || (!!new URLSearchParams(location.search).get('h1') && window.SCENE == 'opA'));   // 12-10: 1번 소개 중복 — 11 의 「성경미션」 카드가 가운데로 와서 접혀 빛 줄이 되고 12 제목으로 펼쳐짐
   if (new URLSearchParams(location.search).get('xf')) {   // 겹쳐 넘기기: 끝에서 화면 전체가 검게 꺼지지 않고 내용만 옅어지며, 로고 · 교회 이름은 계속 남는다
     const S = $('#stage'), tags = [], bt = brandTag, ct = churchTag; brandTag = (...a) => { const d = bt(...a); tags.push(d); return d; }; churchTag = (...a) => { const d = ct(...a); tags.push(d); return d; };
     const tlp = new Proxy(tl, { get(t, k) { if (k == 'to') return (tg, v, pos) => (tg === S && v && v.opacity === 0) ? (TX2 && TX2_OUT[window.SCENE] ? (foldOut = true, t) : t.to(S.firstElementChild, { opacity: 0, duration: .5 }, T.total - .5)) : t.to(tg, v, pos); const f = t[k]; return typeof f == 'function' ? f.bind(t) : f; } });
@@ -5172,9 +5173,9 @@ BUILDERS.c32q = (tl, T) => {
 BUILDERS.c3132 = (tl, T) => c20k(tl, T, 1500);
 
 // 12-10 2막 「점수가 쌓여서 믿음이 자란다」 표현 시안(12번 끝, 도장 · 점수 → 믿음이 자랍니다): 가(c12x_a) 새싹 → 나무 → 숲 · 나(c12x_b) 별 모으기 → 별자리 · 다(c12x_c) 점수 계단 → 깃발
-function c12x(tl, T, V) {
-  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', l1 = LN('w12n_05'), l2 = LN('w12n_06'), G = '#34d399', G2 = '#6fe0b8', YL = '#ffd25a';
-  const CC = ['#EC4899', '#22C55E', '#F97316', '#3B82F6'], bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); gsap.set([bl, ct], { opacity: 1 });
+function c12x(tl, T, V, ctx) {   // ctx 가 있으면 12번 본편 안에서 쓰는 끝 부분(로고 · 배경 · 끝 페이드는 본편 것)
+  const S = ctx ? ctx.S : $('#stage'), cam = ctx ? ctx.cam : cineBase(S), F = 'Pretendard, sans-serif', l1 = LN('w12n_05'), l2 = LN('w12n_06'), G = '#34d399', G2 = '#6fe0b8', YL = '#ffd25a';
+  const CC = ['#EC4899', '#22C55E', '#F97316', '#3B82F6']; if (!ctx) { const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); gsap.set([bl, ct], { opacity: 1 }); }
   let z = 11; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647, put = (css, html) => cam.appendChild(el('div', '', Object.assign({ position: 'absolute' }, css), html));
   const SX = [645, 855, 1065, 1275], SY = 640, D = 110, tG = l1.e + .15;
   // 점수 표시
@@ -5275,8 +5276,8 @@ function c12x(tl, T, V) {
     }
     if (V == 'c1a') {   // 다1-가: 점수 숫자가 위에서 날아와 칸에 내려앉음, 꼭대기에서는 색종이
       BX.forEach((x, i) => { const t0 = tG + i * .8; gsap.set(blk[i], { color: 'rgba(255,255,255,0)' });
-        put({ left: '900px', top: '160px', font: '800 54px ' + F, color: CC[i] == '#3B82F6' ? '#8fb0ff' : CC[i], textShadow: '0 0 20px ' + CC[i], opacity: 0, zIndex: 12 }, '+' + sc4[i]); const tk = cam.lastChild;
-        tl.fromTo(tk, { opacity: 0, x: 0, y: 0, scale: 1.3 }, { opacity: 1, duration: .15, immediateRender: false }, t0 + .1); tl.to(tk, { x: (x + 40) - 900, y: (ST(i) + 14) - 160, scale: 1, duration: .6, ease: 'power2.in' }, t0 + .25);
+        put({ left: '900px', top: '250px', font: '800 54px ' + F, color: CC[i] == '#3B82F6' ? '#8fb0ff' : CC[i], textShadow: '0 0 20px ' + CC[i], opacity: 0, zIndex: 12 }, '+' + sc4[i]); const tk = cam.lastChild;
+        tl.fromTo(tk, { opacity: 0, x: 0, y: 0, scale: 1.3 }, { opacity: 1, duration: .15, immediateRender: false }, t0 + .1); tl.to(tk, { x: (x + 40) - 900, y: (ST(i) + 14) - 250, scale: 1, duration: .6, ease: 'power2.in' }, t0 + .25);
         tl.to(tk, { opacity: 0, duration: .1 }, t0 + .85); tl.to(blk[i], { color: '#fff', duration: .15 }, t0 + .85); sfx(t0 + .85, 'pop', .5); });
       const cx = BX[3] + BW / 2, cy = ST(3) - 60; sfx(tF + .2, 'ding', .8); sfx(tF + .2, 'whoosh', .5); tl.to(hr, { scale: 1.3, duration: .4, ease: 'back.out(2)' }, tF + .3);
       for (let k = 0; k < 40; k++) { const col = [CC[0], CC[1], CC[2], CC[3], YL][k % 5]; put({ left: cx + 'px', top: cy + 'px', width: '12px', height: '18px', borderRadius: '2px', background: col, opacity: 0, zIndex: 11 }); const e = cam.lastChild, vx = (rnd() - .5) * 700, up = 160 + rnd() * 220;
@@ -5301,6 +5302,6 @@ function c12x(tl, T, V) {
       const cx = BX[3] + BW - 34; [0, .4].forEach(d => ring(cx, ST(3) - 90, tF + .2 + d, G2, 5)); sfx(tF + .2, 'ding', .8);
     }
   }
-  tl.to(S, { opacity: 0, duration: .8 }, T.total - .8);
+  if (!ctx) tl.to(S, { opacity: 0, duration: .8 }, T.total - .8);
 }
 BUILDERS.c12x_c1a = (tl, T) => c12x(tl, T, 'c1a'); BUILDERS.c12x_c1b = (tl, T) => c12x(tl, T, 'c1b'); BUILDERS.c12x_c1c = (tl, T) => c12x(tl, T, 'c1c'); BUILDERS.c12x_c1 = (tl, T) => c12x(tl, T, 'c1'); BUILDERS.c12x_c2 = (tl, T) => c12x(tl, T, 'c2'); BUILDERS.c12x_c3 = (tl, T) => c12x(tl, T, 'c3'); BUILDERS.c12x_a = (tl, T) => c12x(tl, T, 'a'); BUILDERS.c12x_b = (tl, T) => c12x(tl, T, 'b'); BUILDERS.c12x_c = (tl, T) => c12x(tl, T, 'c');
