@@ -1385,20 +1385,35 @@ BUILDERS.c15n = BUILDERS.c15n_mt = (tl, T) => {
       tl.to(panel, { left: cx - pw / 2, top: cy - phh / 2, width: pw, height: phh, borderRadius: 36, duration: 1.2, ease: 'power3.inOut' }, tp + .6); sfx(tp + .6, 'whoosh', .7);
       const lab = el('div', '', { font: '700 30px ' + F, color: P3, letterSpacing: '3px', opacity: 0, whiteSpace: 'nowrap' }, '365일 · 하루 한 편'); panel.appendChild(lab); soft(tl, lab, tp + 1.6, .6, 10);
       const GW = 788, grid = el('div', '', { position: 'relative', width: GW + 'px', height: (PV == '6' ? 120 : 64) + 'px', marginTop: '40px' }); panel.appendChild(grid);
-      const dots = [], pos = [], cw = 8, st = 10.6;
+      const RN = PV == '5' || PV == '7' || PV == '8', dots = [], pos = [], cw = 8, st = 10.6;
       if (PV == '6') { const md = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]; md.forEach((n, m) => { for (let d = 0; d < n; d++) pos.push([m * 65 + (d % 5) * st, Math.floor(d / 5) * st, m]); }); }
       else for (let k = 0; k < 365; k++) pos.push([(k % 73) * st, Math.floor(k / 73) * st, 0]);
-      pos.forEach(([x, y], k) => { const d = el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', width: cw + 'px', height: cw + 'px', borderRadius: '50%', background: PV == '5' ? P3 : 'rgba(255,255,255,.16)', opacity: PV == '5' ? 0 : 1 }); grid.appendChild(d); dots.push(d); });
+      pos.forEach(([x, y], k) => { const d = el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', width: cw + 'px', height: cw + 'px', borderRadius: '50%', background: RN ? P3 : 'rgba(255,255,255,.16)', opacity: RN ? 0 : 1 }); grid.appendChild(d); dots.push(d); });
       const [tx, ty] = pos[4], ring = el('div', '', { position: 'absolute', left: (tx + cw / 2 - 16) + 'px', top: (ty + cw / 2 - 16) + 'px', width: '32px', height: '32px', borderRadius: '50%', border: '4px solid #ffd25a', boxShadow: '0 0 24px #ffd25a', opacity: 0, zIndex: 3 }); grid.appendChild(ring);
       const t0 = tp + 2.2, ST = (each, from) => ({ each, grid: [5, 73], from }); let endE = t0 + 4;
       if (PV == '4') { tl.fromTo(ring, { opacity: 0, scale: 2.6 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', immediateRender: false }, t0 - .2); sfx(t0 - .1, 'stamp', .6); sfx(t0, 'swell', .5);
         tl.to(dots, { backgroundColor: '#fff', scale: 1.8, duration: .25, stagger: ST(.05, 4) }, t0); tl.to(dots, { backgroundColor: P3, scale: 1, duration: .5, stagger: ST(.05, 4) }, t0 + .25); endE = t0 + 4.3; }
-      if (PV == '5') { tl.fromTo(dots, { y: -170, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'bounce.out', stagger: { each: .008, from: 'random' }, immediateRender: false }, t0); for (let k = 0; k < 18; k++) sfx(t0 + .4 + k * .17, 'tick', 1.2 + (k % 3) * .3); endE = t0 + 4.7;
+      if (RN) { tl.fromTo(dots, { y: -170, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'bounce.out', stagger: { each: .008, from: 'random' }, immediateRender: false }, t0); for (let k = 0; k < 18; k++) sfx(t0 + .4 + k * .17, 'tick', 1.2 + (k % 3) * .3); endE = t0 + 4.7;
         tl.fromTo(ring, { opacity: 0, scale: 2.6 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', immediateRender: false }, t0 + 4.0); sfx(t0 + 4.1, 'stamp', .6); }
       if (PV == '6') { const mn = el('div', '', { position: 'absolute', left: 0, top: '84px', width: GW + 'px', height: '30px' }); grid.appendChild(mn); for (let m = 0; m < 12; m++) { const l2 = el('div', '', { position: 'absolute', left: (m * 65) + 'px', width: '53px', textAlign: 'center', font: '700 20px ' + F, color: '#cfe3f5', opacity: 0 }, (m + 1) + '월'); mn.appendChild(l2); soft(tl, l2, t0 + m * .55, .4, 6); }
         tl.fromTo(ring, { opacity: 0, scale: 2.6 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', immediateRender: false }, t0 - .2); sfx(t0 - .1, 'stamp', .6);
         for (let m = 0; m < 12; m++) { const md2 = dots.filter((_, k) => pos[k][2] == m), t = t0 + m * .55; tl.to(md2, { backgroundColor: '#fff', scale: 1.7, duration: .18, stagger: .016 }, t); tl.to(md2, { backgroundColor: P3, scale: 1, duration: .4, stagger: .016 }, t + .18); sfx(t, 'tick', 1.1 + m * .06); } endE = t0 + 7.2; }
-      const sub = el('div', '', { font: '800 52px ' + F, color: '#fff', marginTop: PV == '6' ? '26px' : '60px', opacity: 0, whiteSpace: 'nowrap' }, '오늘 하루, <span style="color:' + P3 + '">한 편</span>의 기도'); panel.appendChild(sub); soft(tl, sub, endE + .3, .7, 12); sfx(endE + .4, 'ding', .8);
+      if (PV == '7' || PV == '8') {   // 12-10 365 상자 시안: 7 점 사이로 실제 기도문이 한 글자씩 써짐 · 8 흩어진 점이 모여 기도문 글자가 됨 (앱 화면의 실제 기도문)
+        const PL1 = '사랑의 하나님,', PL2 = '오늘도 우리 아이들을 지켜 주셔서 감사합니다.', tt = t0 + 4.9;
+        const pr = el('div', '', { position: 'absolute', left: '56px', top: '236px', width: '788px', height: '130px', zIndex: 5 }); panel.appendChild(pr);
+        tl.to(dots, { opacity: .22, duration: .7 }, tt - .2);
+        if (PV == '7') { const ch = (t, st) => '<div style="' + st + '">' + [...t].map(c => '<span style="opacity:0">' + (c == ' ' ? '&nbsp;' : c) + '</span>').join('') + '</div>';
+          pr.innerHTML = ch(PL1, 'font:800 40px ' + F + ';color:' + P3) + ch(PL2, 'font:700 34px ' + F + ';color:#fff;margin-top:10px;white-space:nowrap');
+          const sp = pr.querySelectorAll('span'); tl.to(sp, { opacity: 1, duration: .05, stagger: .07 }, tt); for (let k = 0; k < sp.length; k += 3) sfx(tt + k * .07, 'tick', 1.2); endE += 3.2; }
+        if (PV == '8') { const cv = document.createElement('canvas'); cv.width = 788; cv.height = 130; const c2 = cv.getContext('2d'); c2.textBaseline = 'middle'; c2.fillStyle = '#fff'; c2.font = '800 40px Pretendard, sans-serif'; c2.fillText(PL1, 0, 30); c2.font = '700 34px Pretendard, sans-serif'; c2.fillText(PL2, 0, 92);
+          const im = c2.getImageData(0, 0, 788, 130).data, pts = []; for (let y = 0; y < 130; y += 3) for (let x = 0; x < 788; x += 3) if (im[(y * 788 + x) * 4 + 3] > 140) pts.push([x, y]);
+          let z = 5; const rr = () => (z = (z * 16807) % 2147483647) / 2147483647, pick = pts.length > 1100 ? pts.filter(() => rr() < 1100 / pts.length) : pts, mine = [];
+          pick.forEach(([x, y]) => { const d = el('div', '', { position: 'absolute', left: (x - 2) + 'px', top: (y - 2) + 'px', width: '5px', height: '5px', borderRadius: '50%', background: y < 60 ? P3 : '#fff', opacity: 0 }); pr.appendChild(d); mine.push(d); const st = tt + (x / 788) * .9 + rr() * .25;
+            tl.set(d, { opacity: 1, x: (rr() - .5) * 700 - x + 394, y: -110 - rr() * 60 - y }, st); tl.to(d, { x: 0, y: 0, duration: .9, ease: 'power3.out' }, st); });
+          sfx(tt, 'whoosh', .6); sfx(tt + 1.4, 'ding', .6);
+          const real = el('div', '', { position: 'absolute', left: 0, top: 0, opacity: 0 }, '<div style="font:800 40px ' + F + ';color:' + P3 + ';line-height:60px">' + PL1 + '</div><div style="font:700 34px ' + F + ';color:#fff;line-height:62px;white-space:nowrap">' + PL2 + '</div>'); pr.appendChild(real);
+          tl.to(real, { opacity: 1, duration: .5 }, tt + 1.7); tl.to(mine, { opacity: 0, duration: .5 }, tt + 2.0); endE += 3.2; } }
+      const sub = el('div', '', { font: '800 52px ' + F, color: '#fff', marginTop: PV == '6' ? '26px' : (PV == '7' || PV == '8') ? '170px' : '60px', opacity: 0, whiteSpace: 'nowrap' }, '오늘 하루, <span style="color:' + P3 + '">한 편</span>의 기도'); panel.appendChild(sub); soft(tl, sub, endE + .3, .7, 12); sfx(endE + .4, 'ding', .8);
       tl.to(panel, { opacity: 0, duration: .6 }, endE + 2.6); tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, endE + 2.6); window.__tSweep = endE + 3.4; }
   }
   sfx(L('w15_03').s + .2, 'ding', .7);
