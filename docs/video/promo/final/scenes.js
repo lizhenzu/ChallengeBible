@@ -2568,6 +2568,7 @@ function c32poster(tl, S, O, TMp) {
   ds.forEach(d => { d.style.display = 'none'; }); gsap.set(dots, { y: 17 });
   const title = lay('title', 573, 20, 773, 116), band = mkBand(), kids = mkKids(), tags = [637, 959, 1284].map((cx, i) => lay('tag' + (i + 1), 0, 0, 1920, 1080, { transformOrigin: cx + 'px 990px' }));
   const tagW = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 990px' }); cam.appendChild(tagW); tags.forEach(e => tagW.appendChild(e));
+  const low = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); cam.appendChild(low); [].concat(ph, pl, ds, [dots, band, kids, tagW]).forEach(e => low.appendChild(e)); cam.__low = low; cam.__title = title;   // 12-10 끝 장면 시안(&ed=1): 아래쪽을 한 묶음으로(모래처럼 사라짐)
   const to = (e, o, t, d, ease) => tl.to(e, Object.assign({ duration: d || .8, ease: ease || 'power2.out' }, o), t);
   // 카메라: 한 번만 물러남(1.18 → 1.0), 이후 아주 느린 푸시
   tl.set(cam, { scale: K }, 0);
@@ -2575,8 +2576,9 @@ function c32poster(tl, S, O, TMp) {
   // 1) 폰 · 알약 · 설명
   if (!(TMp && TMp.noPh)) ph.forEach((p, i) => tl.fromTo(p, { opacity: 0 }, { opacity: 1, duration: .35, immediateRender: false }, 3.0 + i * .08));   // noPh: 상자 → 폰 전환 시안이 폰을 직접 드러냄
   cam.__ph = ph;
-  pl.forEach((p, i) => { tl.fromTo(p, { opacity: 0, scaleX: .08 * sP, scaleY: .5 * sP }, { opacity: 1, scaleX: sP, scaleY: sP, duration: .7, ease: 'back.out(1.7)', immediateRender: false }, 3.3 + i * .5);  });
-  to(dots, { opacity: 1 }, 5.5, 1.0); if (!(TMp && TMp.noTitle)) tl.fromTo(title, { opacity: 0, scaleX: .3, scaleY: .3 * 1 }, { opacity: 1, scaleX: sT, scaleY: sT, duration: .9, ease: 'back.out(1.6)', immediateRender: false }, 5.7);   // noTitle: 제목은 끝(m13_4)에 한 번만
+  const PLT = i => (TMp && TMp.titleAt != null) ? 4.6 + i * .65 : 3.3 + i * .5;
+  pl.forEach((p, i) => { tl.fromTo(p, { opacity: 0, scaleX: .08 * sP, scaleY: .5 * sP }, { opacity: 1, scaleX: sP, scaleY: sP, duration: .7, ease: 'back.out(1.7)', immediateRender: false }, PLT(i));  });
+  to(dots, { opacity: 1 }, 5.5, 1.0); if (!(TMp && TMp.noTitle)) { if (TMp && TMp.titleAt != null) { tl.fromTo(title, { opacity: 0, scaleX: sT, scaleY: .03 }, { opacity: 1, scaleX: sT, scaleY: sT, duration: .9, ease: 'expo.out', immediateRender: false }, TMp.titleAt); sfx(O + TMp.titleAt + .1, 'ding', .7); } else tl.fromTo(title, { opacity: 0, scaleX: .3, scaleY: .3 * 1 }, { opacity: 1, scaleX: sT, scaleY: sT, duration: .9, ease: 'back.out(1.6)', immediateRender: false }, 5.7); }   // 12-10: 제목이 제일 먼저(접힌 줄에서 펼침)   // noTitle: 제목은 끝(m13_4)에 한 번만
   // 2) 가족팀 · 친구팀 띠
   tl.fromTo(band, { opacity: 0, scaleX: .1 * sB, scaleY: .4 * sB }, { opacity: 1, scaleX: sB, scaleY: sB, duration: .8, ease: 'back.out(1.7)', immediateRender: false }, (TMp ? TMp.band : 5.0));
   // 3) 얼굴 줄
@@ -2586,7 +2588,7 @@ function c32poster(tl, S, O, TMp) {
   gsap.set(tagW, { scale: sG }); gsap.set(title, { scale: sT, transformOrigin: '387px 58px' }); gsap.set(band, { scale: sB, transformOrigin: '960px 804px' }); gsap.set(kids, { scale: sB, transformOrigin: '960px ' + (865 + (sB - 1) * 70) + 'px' });
   // 완성 뒤 숨쉬기
   tl.to(pl, { y: -8, duration: .9, yoyo: true, repeat: 5, ease: 'sine.inOut', stagger: .1 }, 8.6); tl.to(kids, { y: -8, duration: 1.0, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 8.2);
-  sfx(O, 'swell', .5); sfx(O + .5, 'whoosh', .6); sfx(O + 7.0, 'pop', .7); [0, 1, 2, 3].forEach(i => sfx(O + 3.3 + i * .5, 'pop', .6)); sfx(O + 5.7, 'ding', .7); sfx(O + 5.0, 'ding', .7);  sfx(O + 11.6, 'bell', .6);
+  sfx(O, 'swell', .5); sfx(O + .5, 'whoosh', .6); sfx(O + 7.0, 'pop', .7); [0, 1, 2, 3].forEach(i => sfx(O + PLT(i), 'pop', .6)); if (!(TMp && TMp.titleAt != null)) sfx(O + 5.7, 'ding', .7); sfx(O + 5.0, 'ding', .7);  sfx(O + 11.6, 'bell', .6);
   return cam;
 }
 function c20k(tl, T, k) {
@@ -2880,7 +2882,7 @@ function c20k(tl, T, k) {
     }
   } else if ((k >= 1001 && k <= 1003) || k == 1500) {
     // 31번 엔딩 첫 장면 시안 3가지(2026-12-09, 새 문구): 「말씀, 통독, 필사, 365축복기도.」가 하나씩 켜지고 → 「하나의 플랫폼에서, 네 가지 도전을 함께해요」에서 네 도전이 하나로 합쳐지고 → 제목 「도전!!! 성경말씀 플랫폼」 — 1001 폰 네 대가 큰 폰 하나로 · 1002 카드 네 장이 하나의 화면으로 · 1003 네잎 클로버
-    const L1 = LN('m13_1t'), L2 = LN('w31_02n'), L4 = LN('m13_4'), TW = [L1.s + .22, L1.s + 1.02, L1.s + 1.5, L1.s + 2.36], TM = L2.s + .2, TF = L2.s + 1.62, CCL = ['#EC4899', '#22C55E', '#F97316', '#3B82F6'], NMS = ['말씀', '통독', '필사', '365축복기도'], GLY = ['말씀', '통독', '필사', '365'];
+    const ED = k == 1500 && new URLSearchParams(location.search).get('ed') != '0', L1 = LN('m13_1t'), L2 = LN('w31_02n'), L4 = LN('m13_4'), TW = [L1.s + .22, L1.s + 1.02, L1.s + 1.5, L1.s + 2.36], TM = L2.s + .2, TF = L2.s + 1.62, CCL = ['#EC4899', '#22C55E', '#F97316', '#3B82F6'], NMS = ['말씀', '통독', '필사', '365축복기도'], GLY = ['말씀', '통독', '필사', '365'];
     gbg(YL); const title = TXT('도전<span style="color:#22c55e">!</span><span style="color:#5b9bff">!</span><span style="color:#ff6fae">!</span> <span style="color:#3df2a6">성경말씀</span> 플랫폼', 960, k == 1003 ? 690 : 400, 150, '#fff', 1800);
     if (k == 1003) {
       const co = cloverEl(g, 960, 470, 560), clo = co.root;
@@ -2913,8 +2915,8 @@ function c20k(tl, T, k) {
         phs.forEach(o => tl.to(o.ph, { color: '#ffffff', duration: .3 }, TM + .75)); tl.fromTo(frame, { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, TM + .75); phs.forEach((o, q) => { tl.fromTo(o.ph, { scale: 1 }, { scale: 1.16, duration: .25, yoyo: true, repeat: 1, ease: 'sine.out', immediateRender: false }, TF + q * .3); tl.to(frame, { borderColor: CCL[q], duration: .2, yoyo: true, repeat: 1 }, TF + q * .3); }); sfx(TF, 'ding', .8);
         tl.to([frame].concat(phs.map(o => o.ph)), { opacity: 0, scale: .7, duration: .45, ease: 'power2.in' }, L4.s - .35);
       }
-      foldText(title, L4.s + .1); sfx(L4.s + .15, 'ding', .8);
-      if (k == 1500) { const P0 = L2.e + .1, sub = gsap.timeline(), Lb = LN('w32p_01'), Lk = LN('w32p_02'), Lt = LN('w32p_03'), PT = new URLSearchParams(location.search).get('pt') || (TX1 ? 'b' : ''), pc = c32poster(sub, S, P0, { noPh: !!PT, noTitle: TX1, band: Lb.s + .05 - P0, kids: Lk.s + .05 - P0, tag: [Lt.s + .2 - P0, Lt.s + 1.4 - P0, Lt.s + 2.4 - P0] }); tl.add(sub, P0); if (!TX1) tl.to(bl, { opacity: 0, duration: .6 }, P0);   // 12-09: 로고는 끊기지 않게 유지
+      if (!ED) foldText(title, L4.s + .1); sfx(L4.s + .15, 'ding', .8);
+      if (k == 1500) { const P0 = L2.e + .1, sub = gsap.timeline(), Lb = LN('w32p_01'), Lk = LN('w32p_02'), Lt = LN('w32p_03'), PT = new URLSearchParams(location.search).get('pt') || (TX1 ? 'b' : ''), pc = c32poster(sub, S, P0, { noPh: !!PT, noTitle: TX1 && !ED, titleAt: .7, band: Lb.s + .05 - P0, kids: Lk.s + .05 - P0, tag: [Lt.s + .2 - P0, Lt.s + 1.4 - P0, Lt.s + 2.4 - P0] }); tl.add(sub, P0); if (!TX1) tl.to(bl, { opacity: 0, duration: .6 }, P0);   // 12-09: 로고는 끊기지 않게 유지
         // 변신(9~12초): 큰 폰이 천천히 포스터의 네 폰으로 바뀐다 — a 큰 폰이 흔들리며 네 폰으로 회전하며 갈라짐 · c 큰 폰이 네 줄기 빛 알갱이로 흘러 폰이 됨
         const TV = new URLSearchParams(location.search).get('tv') || 'a', KS = .76, PXp = [285, 735, 1185, 1635], tx = q => 960 + (PXp[q] - 960) * KS, ty = 540 + (738 - 540) * KS;
         const mkPh = (q, w, h, br) => hid(g.appendChild(el('div', '', { position: 'absolute', left: (960 - w / 2) + 'px', top: (540 - h / 2) + 'px', width: w + 'px', height: h + 'px', borderRadius: br + 'px', background: 'linear-gradient(160deg,' + CCL[q] + '44,#0d1526)', border: '7px solid ' + CCL[q], boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 ' + (q == 3 ? 56 : 70) + 'px ' + F, color: '#fff', textAlign: 'center', transformOrigin: '50% 50%' }, GLY[q])));
@@ -2932,15 +2934,15 @@ function c20k(tl, T, k) {
             tl.to(cl, { x: tx(q) - 960, y: ty - 540, scale: 1.39, duration: 2.3, ease: 'power2.inOut' }, P0 + .5 + q * .12); }
             if (!PT) { tl.to(cl, { opacity: 0, duration: .5 }, P0 + 2.8 + q * .12); return; }
             // 12-09 상자 → 실제 폰 전환 시안(&pt=a|b|c): 상자가 먼저 실제 폰 보이는 자리 · 크기로 맞춰진 뒤 천천히 바뀜(폰마다 0.3초 차례)
-            const ph = pc.__ph[q], t = P0 + 3.6 + q * .3, cx = tx(q), VY = 545, PW = 304, VH = 300;
+            const ph = pc.__ph[q], t = P0 + 3.5 + q * .65, cx = tx(q), VY = 545, PW = 304, VH = 300;
             tl.to(cl, { y: VY - 540, scaleX: PW / 230, scaleY: VH / 420, duration: .5, ease: 'power2.inOut' }, P0 + 3.0);   // 네 상자를 동시에 폰 자리 · 크기로 맞춘 뒤 차례로 변신
             if (PT == 'a') {   // 가: 카드처럼 뒤집히며 뒷면이 실제 폰
               tl.to(cl, { rotationY: 90, duration: .45, ease: 'power2.in', transformPerspective: 2600 }, t + .1); tl.set(cl, { opacity: 0 }, t + .55);
               tl.fromTo(ph, { opacity: 1, rotationY: -90, transformPerspective: 2600, transformOrigin: '50% 23%' }, { rotationY: 0, duration: .55, ease: 'power2.out', immediateRender: false }, t + .55); sfx(t + .1, 'whoosh', .35); sfx(t + .55, 'tick', .8);
             } else if (PT == 'b') {   // 나: 위아래로 접혀 빛 줄 → 그 줄에서 실제 폰이 펼쳐짐
               const ln = hid(g.appendChild(el('div', '', { position: 'absolute', left: (cx - PW / 2) + 'px', top: (VY - 6) + 'px', width: PW + 'px', height: '12px', borderRadius: '6px', background: 'linear-gradient(90deg,' + CCL[q] + ',#fff,' + CCL[q] + ')', boxShadow: '0 0 30px ' + CCL[q], zIndex: 6 })));
-              tl.to(cl, { scaleY: .01, duration: .4, ease: 'power2.in' }, t + .1); tl.set(cl, { opacity: 0 }, t + .5); tl.fromTo(ln, { opacity: 0, scaleX: .8 }, { opacity: 1, scaleX: 1, duration: .2, immediateRender: false }, t + .42);
-              tl.fromTo(ph, { opacity: 1, scaleY: .02, transformOrigin: '50% 23%' }, { scaleY: 1, duration: .6, ease: 'expo.out', immediateRender: false }, t + .65); tl.to(ln, { opacity: 0, scaleX: 1.1, duration: .25 }, t + .7); sfx(t + .1, 'whoosh', .35);
+              tl.to(cl, { scaleY: .01, duration: .6, ease: 'power2.in' }, t + .1); tl.set(cl, { opacity: 0 }, t + .7); tl.fromTo(ln, { opacity: 0, scaleX: .8 }, { opacity: 1, scaleX: 1, duration: .25, immediateRender: false }, t + .6);
+              tl.fromTo(ph, { opacity: 1, scaleY: .02, transformOrigin: '50% 23%' }, { scaleY: 1, duration: .9, ease: 'expo.out', immediateRender: false }, t + .85); tl.to(ln, { opacity: 0, scaleX: 1.1, duration: .3 }, t + .9); sfx(t + .1, 'whoosh', .35);
             } else {   // 다: 트랜스포머 — 상자가 폰 모양으로(모서리 · 노치), 글자가 빠지고 화면이 아래에서 위로 채워짐
               const notch = hid(g.appendChild(el('div', '', { position: 'absolute', left: (cx - 40) + 'px', top: (VY - VH / 2 + 12) + 'px', width: '80px', height: '20px', borderRadius: '10px', background: '#05080c', zIndex: 6 })));
               tl.to(cl, { borderRadius: 30, color: 'rgba(255,255,255,0)', duration: .5, ease: 'power2.inOut' }, t + .1); tl.to(notch, { opacity: 1, duration: .2 }, t + .45); sfx(t + .1, 'whoosh', .35);
@@ -2955,9 +2957,23 @@ function c20k(tl, T, k) {
               tl.fromTo(dot, { opacity: 0, x: (rnd() - .5) * 60, y: (rnd() - .5) * 80, scale: .6 }, { opacity: 1, scale: 1, duration: .3, immediateRender: false }, t0); tl.to(dot, { x: ex, duration: 1.9, ease: 'power2.out' }, t0); tl.to(dot, { y: ey, duration: 1.9, ease: 'power1.in' }, t0); tl.to(dot, { opacity: 0, scale: .3, duration: .4 }, t0 + 1.9); }
             tl.fromTo(cl, { opacity: 0, scale: .9 }, { opacity: 1, scale: 1.39, duration: .9, ease: 'back.out(1.6)', immediateRender: false }, P0 + 2.3 + q * .1); tl.to(cl, { opacity: 0, duration: .6 }, P0 + 3.4 + q * .1); });
         }
-        tl.to(pc, { opacity: .18, duration: .7 }, L4.s - .4); tl.to(pc, { opacity: 0, duration: .9 }, T.total - .9); }
+        if (!ED) tl.to(pc, { opacity: .18, duration: .7 }, L4.s - .4); tl.to(pc, { opacity: 0, duration: .9 }, T.total - .9);
+        if (ED) {   // 12-10 끝 장면 시안: 아래쪽(앱 띠 · 폰 · 팀 띠 · 글줄)이 왼쪽부터 모래로 부서져 흩어지고, 위쪽 제목이 가운데로 내려오며 커짐 — 모래 일부는 제목으로 빨려 들어감
+          const low = pc.__low, ttl = pc.__title, W0 = L4.s - .8, WD = 1.1, K = .76, cs = v => 960 + (v - 960) * K, ys = v => 540 + (v - 540) * K;
+          low.style.setProperty('--m', '-12%'); low.style.webkitMaskImage = low.style.maskImage = 'linear-gradient(90deg,transparent var(--m),#000 calc(var(--m) + 12%))';
+          tl.fromTo(low, { '--m': '-12%' }, { '--m': '100%', duration: WD, ease: 'none', immediateRender: false }, W0); sfx(W0, 'whoosh', .6);
+          const r = document.createRange(); r.selectNodeContents(title); const tb = r.getBoundingClientRect(), TCX = tb.left + tb.width / 2, TCY = tb.top + tb.height * .52, TW = tb.width, PW0 = 773 * 1.2 * K, PCY = ys(78);
+          tl.to(ttl, { x: (TCX - 960) / K, y: (TCY - PCY) / K, scale: 1.2 * TW / PW0, duration: 1.1, ease: 'power2.inOut' }, W0 + WD + .05); sfx(W0 + WD, 'swell', .5); sfx(W0 + WD + 1.1, 'ding', .8);   // 아래쪽이 다 흩어진 뒤 내려옴(겹침 없음)
+          tl.to(ttl, { y: '-=' + (10 / K), duration: 1.0, yoyo: true, repeat: 2, ease: 'sine.inOut' }, W0 + WD + 1.2);
+          const RG = [[201, 281, 126, 1794, ['#f5a623', '#4f8ff7', '#d08a3a', '#8b5cf6', '#ffffff'], 1], [346, 700, 85, 1835, ['#e8eefc', '#ffffff', '#3d7a5a', '#a0612e', '#cfd8e8'], 4], [771, 837, 615, 1305, ['#3df2a6', '#ffffff', '#3df2a6'], 1], [850, 895, 700, 1220, ['#ffffff', '#ffd25a'], .6], [930, 1040, 450, 1470, ['#ffffff', '#ffd25a', '#6fe0b8', '#ff4fa3'], 1.4]], tot = RG.reduce((a, q) => a + q[5], 0);
+          for (let n = 0; n < 1500; n++) { let u = rnd() * tot, R = RG[0]; for (const q of RG) { if ((u -= q[5]) <= 0) { R = q; break; } } const x = cs(R[2] + rnd() * (R[3] - R[2])), y = ys(R[0] + rnd() * (R[1] - R[0])), col = R[4][Math.floor(rnd() * R[4].length)];
+            const d = g.appendChild(el('div', '', { position: 'absolute', left: (x - 2.5) + 'px', top: (y - 2.5) + 'px', width: '5px', height: '5px', borderRadius: '50%', background: col, opacity: 0 })), t0 = W0 + WD * ((x + 230) / 1920) * .88 + rnd() * .08;
+            tl.set(d, { opacity: 1 }, t0);
+            if (rnd() < .3) { const ex = TCX + (rnd() - .5) * TW * .9 - x, ey = TCY + (rnd() - .5) * 90 - y; tl.to(d, { x: ex, y: ey, duration: .9 + rnd() * .4, ease: 'power2.in' }, t0 + .05); tl.to(d, { opacity: 0, duration: .25 }, t0 + .95 + rnd() * .3); }
+            else { tl.to(d, { x: (rnd() - .3) * 140, duration: 1.4, ease: 'power1.out' }, t0); tl.to(d, { y: 90 + rnd() * 220, duration: 1.4, ease: 'power2.in' }, t0); tl.to(d, { opacity: 0, duration: .6 }, t0 + .7 + rnd() * .5); } }
+        } }
     }
-    tl.to(title, { scale: 1.04, duration: 1.1, yoyo: true, repeat: 3, ease: 'sine.inOut' }, L4.e - .3);
+    if (!ED) tl.to(title, { scale: 1.04, duration: 1.1, yoyo: true, repeat: 3, ease: 'sine.inOut' }, L4.e - .3);
   } else if (k == 100) {
     // 20번 전체를 한 장면으로(2026-12-09 사용자): 어두워짐 · 장면 끊김 없이, 혼자 있던 얼굴이 그대로 문자 장면 → 깨어남 → 걸음으로 이어짐
     const L1 = LN('w23_01'), L2 = LN('w23_02'), L3 = LN('w24_01'), L4 = LN('w24_02'), L5 = LN('w24_03'), A = (L, f) => L.s + f * (L.e - L.s);
