@@ -50,11 +50,11 @@
     const ZX = 150, ZY = 610, ZW = 1000, ZH = 410, ZP = 26;
     const zoom = (t, name, r, ssy) => {
       let z = Math.min((ZW - 2 * ZP) / r[2], (ZH - 2 * ZP) / r[3]); z = Math.max(1, Math.min(2.0, z));
-      const cw = r[2] * z, ch = r[3] * z, ox = (ZW - cw) / 2 - r[0] * z, oy = ch > ZH - 2 * ZP ? ZP - r[1] * z : (ZH - ch) / 2 - r[1] * z;
+      const cw = r[2] * z, ch = r[3] * z, ox = 410 * z <= ZW - 2 * ZP ? (ZW - 410 * z) / 2 : (ZW - cw) / 2 - r[0] * z, oy = ch > ZH - 2 * ZP ? ZP - r[1] * z : (ZH - ch) / 2 - r[1] * z;
       const el = $(`<div style="position:absolute;left:${ZX}px;top:${ZY}px;width:${ZW}px;height:${ZH}px;border-radius:34px;overflow:hidden;background:#F1F7F5;border:4px solid #ff4fa3;box-shadow:0 30px 70px rgba(0,0,0,.6);opacity:0;z-index:10">
         <div style="position:absolute;inset:0;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%)"><div style="position:absolute;inset:0;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%)">
         <div class=zs style="position:absolute;left:0;top:0;width:410px;height:864px;transform-origin:0 0;transform:translate(${ox}px,${oy}px) scale(${z})">${A3.html(name)}</div>
-        <div style="position:absolute;left:${(ZW - cw) / 2 - 10}px;top:${(ch > ZH - 2 * ZP ? ZP : (ZH - ch) / 2) - 10}px;width:${cw + 20}px;height:${Math.min(ch, ZH - 2 * ZP) + 20}px;border-radius:18px;box-shadow:0 0 0 2000px rgba(15,23,42,.38)"></div></div></div></div>`);
+        <div style="position:absolute;left:${ox + r[0] * z - 10}px;top:${oy + r[1] * z - 10}px;width:${cw + 20}px;height:${ch + 20}px;border-radius:18px;box-shadow:0 0 0 2000px rgba(15,23,42,.38)"></div></div></div></div>`);
       if (ssy) { const sc = el.querySelector('.sc'); sc.style.top = -ssy + 'px'; }
       if (zc) master.to(zc, { opacity: 0, duration: .12 }, t);
       master.fromTo(el, { opacity: 0, y: 20, scale: .97 }, { opacity: 1, y: 0, scale: 1, duration: .3, ease: 'power3.out', immediateRender: false }, t + (zc ? .13 : 0));
