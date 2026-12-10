@@ -27,14 +27,16 @@ def make(k):
     if k == 'pop':
         n = int(.35 * SR); t = np.arange(n) / SR
         return np.sin(2 * np.pi * (260 + 520 * np.exp(-t * 30)) * t) * env(n, .002, .09) * .5
+    if k == 'tick':
+        n = int(.05 * SR); s = rng.standard_normal(n); return (s - lp(s, .3)) * env(n, .0003, .004) * .08
     if k == 'tok':
         n = int(.12 * SR); t = np.arange(n) / SR
         return (np.sin(2 * np.pi * (520 - 1500 * t) * t) * env(n, .001, .03) * .35 + rng.standard_normal(n) * env(n, .0005, .004) * .03)
     raise SystemExit('모르는 효과음 ' + k)
-MAP = {'tick': 'tok', 'tap': 'tok'}
+MAP = {'tap': 'tok'}
 ev = [dict(e, type=MAP.get(e['type'], e['type'])) for e in sfx]
-ev = [e for e in ev if not (e['type'] == 'tok' and any(d['type'] == 'ding' and abs(d['t'] - e['t']) < .4 for d in ev))]   # 딩이 나는 곳은 똑을 뺀다(홍보와 같은 규칙)
-for e in ev: put(make(e['type']), e['t'], 1.0 if e['type'] == 'tok' else e['vol'])
+ev = [e for e in ev if not (e['type'] == 'tok' and any(d['type'] == 'ding' and abs(d['t'] - e['t']) < .41 for d in ev))]   # 딩이 나는 곳은 똑을 뺀다(홍보와 같은 규칙)
+for e in ev: put(make(e['type']), e['t'], e['vol'])
 tmp = []
 for L in TL[IDS[S][0]]['lines']:
     f = R / L['file']; w = f'/tmp/_v_{S}_{L["k"]}.wav'

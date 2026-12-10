@@ -157,7 +157,7 @@
     const { ph, L, set, head, tagH } = B, L1 = L(1), L2 = L(2), L3 = L(3);
     pill('틀렸을 때 예시');
     ph.spot(L1.s + .6, R1('08-퀴즈', '오답'), .4); set(L1.s + .6, tagH('틀리면 오답', '#EF4444'));
-    master.fromTo('#ht', { x: 0 }, { x: 14, duration: .06, yoyo: true, repeat: 7 }, L1.s + .65); sfx(L1.s + .65, 'tap', .5);
+    master.fromTo('#ht', { x: 0 }, { x: 14, duration: .06, yoyo: true, repeat: 7 }, L1.s + .65);
     ph.spot(L2.s + .1, R1('08-퀴즈', '남음'), .5); head(L2.s - .05, '1번<br>남았어요'); set(L2.s + .1, tagH('1번 남았어요'));
     head(L3.s - .05, '한 번 더<br>도전!');
     const ic = $(`<div style="position:absolute;left:150px;top:700px;width:110px;height:110px;opacity:0">${IC.retry(MC[1])}</div>`);
@@ -271,7 +271,7 @@
     head(L3.s - .05, '어제까지는<br>이어서 할 수 있어요');
     const clock = $(`<div style="position:absolute;left:150px;top:700px;width:130px;height:130px;opacity:0"><svg viewBox="0 0 48 48" fill="none" stroke="${MC[4]}" stroke-width="3.4" stroke-linecap="round"><circle cx="24" cy="24" r="18"/><g id="hand" style="transform-origin:24px 24px"><path d="M24 24V11"/></g><path d="M24 24l7 4"/></svg></div>`);
     master.fromTo(clock, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)' }, L3.s + .1);
-    master.fromTo(clock.querySelector('#hand'), { rotation: 0 }, { rotation: -330, duration: 1.4, ease: 'power2.inOut' }, L3.s + .6); sfx(L3.s + .6, 'tick', .5); sfx(L3.s + 1.1, 'tick', .5); sfx(L3.s + 1.6, 'tick', .5); sfx(L3.s + 2.0, 'ding', .6);
+    master.fromTo(clock.querySelector('#hand'), { rotation: 0 }, { rotation: -330, duration: 1.4, ease: 'power2.inOut' }, L3.s + .6); sfx(L3.s + .6, 'tick', 1.6); sfx(L3.s + 1.1, 'tick', 1.6); sfx(L3.s + 1.6, 'tick', 1.6); sfx(L3.s + 2.0, 'ding', .6);
     ph.off(L3.e + .1); endFold(21);
   };
   // 22 정리 · 엔딩
@@ -283,7 +283,7 @@
     master.fromTo(t0, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out' }, L1.s);
     const cs = cardSlots(380); const ver = ['읽고', '풀고', '기도하고', '외워요'], off = [.0, 1.25, 2.4, 3.6];
     cs.forEach((c, i) => { master.set(c.slot, { opacity: 0 }, 0);
-      master.fromTo(c.card, { y: 70, opacity: 0, scale: .9 }, { y: 0, opacity: 1, scale: 1, duration: .55, ease: 'back.out(1.7)' }, L1.s + .5 + i * .25); sfx(L1.s + .6 + i * .25, 'pop', .7, 1 + i * .15);
+      master.fromTo(c.card, { y: 70, opacity: 0, scale: .9 }, { y: 0, opacity: 1, scale: 1, duration: .55, ease: 'back.out(1.7)' }, L1.s + .5 + i * .25); if (i % 2 === 0) sfx(L1.s + .6 + i * .25, 'pop', .7, 1 + i * .15);
       const v = $(`<div class=glass style="position:absolute;left:${150 + i * 420}px;top:830px;width:380px;padding:16px 0;border-radius:26px;text-align:center;font:800 44px Pre;color:${MC[i]};opacity:0">${ver[i]}</div>`);
       master.fromTo(v, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .45, ease: 'back.out(1.6)' }, L2.s + off[i]);
       master.to(c.card, { boxShadow: `0 0 0 4px ${MC[i]},0 20px 50px rgba(0,0,0,.4)`, y: -14, duration: .35 }, L2.s + off[i]); sfx(L2.s + off[i] + .1, 'ding', .5, 1 + i * .12); });
