@@ -84,7 +84,7 @@ body.wh,html:has(body.wh){background:#fff}.wh #W{background:#fff}.wh .blob{displ
 <script src="lib/gsap.min.js"></script>
 <script>
 const S = new URLSearchParams(location.search).get('s') || '1';
-const BG = new URLSearchParams(location.search).get('bg'); if (BG) document.body.classList.add(BG);
+const BG = new URLSearchParams(location.search).get('bg'); document.body.classList.add(BG && BG !== 'cl' ? BG : (BG ? 'cl' : 'dk'));
 const C = { w: '#10B981', q: '#3B82F6', p: '#EC4899', r: '#F59E0B' };
 const W = document.getElementById('W'), $ = h => { const d = document.createElement('div'); d.innerHTML = h.trim(); const e = d.firstChild; W.appendChild(e); return e; };
 const ICON = {
