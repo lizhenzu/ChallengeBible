@@ -291,7 +291,7 @@
       master.fromTo(v, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .45, ease: 'back.out(1.6)' }, L2.s + off[i]);
       master.to(c.card, { boxShadow: `0 0 0 4px ${MC[i]},0 20px 50px rgba(0,0,0,.4)`, y: -14, duration: .35 }, L2.s + off[i]); sfx(L2.s + off[i] + .1, 'ding', .5, 1 + i * .12); });
     master.to([t0], { opacity: 0, duration: .4 }, L3.s - .15);
-    const fin = $(`<div style="position:absolute;left:0;width:1920px;top:150px;text-align:center;opacity:0"><div class=h1 style="font-size:130px">매일 함께 도전해요</div></div>`);
+    const fin = $(`<div style="position:absolute;left:0;width:1920px;top:150px;text-align:center;opacity:0"><div class=h1 style="font-size:130px">말씀과 함께 자라요</div></div>`);
     master.fromTo(fin, { scale: .7, opacity: 0 }, { scale: 1, opacity: 1, duration: .6, ease: 'back.out(1.8)' }, L3.s); sfx(L3.s + .05, 'pop', .8, .9);
     master.fromTo(st, { scale: 1 }, { scale: 1.12, duration: .25, yoyo: true, repeat: 3 }, L3.s + .3); sfx(L3.s + .4, 'ding', .6, 1.5);
     fold(TOT[22] - .58);
