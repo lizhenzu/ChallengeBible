@@ -10,16 +10,16 @@ body{font-family:Pre,sans-serif;position:relative;color:#0F172A;letter-spacing:-
 .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
 #line{position:absolute;left:260px;top:537px;width:1400px;height:6px;border-radius:3px;opacity:0;z-index:50;background:linear-gradient(90deg,transparent,#10B981,#3B82F6,#EC4899,#F59E0B,transparent);box-shadow:0 0 40px rgba(59,130,246,.6)}
 .glass{background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.9);box-shadow:0 20px 50px rgba(15,23,42,.10),0 2px 6px rgba(15,23,42,.05)}
-.hud{position:absolute;top:40px;left:56px;display:flex;gap:8px;padding:8px;border-radius:22px;z-index:30}
-.hud .s{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:15px;font:700 24px Pre;color:#64748B}
-.hud .s i{width:11px;height:11px;border-radius:50%;background:#94A3B8}
+.hud{position:absolute;top:36px;left:48px;display:flex;gap:10px;padding:10px;border-radius:26px;z-index:30}
+.hud .s{display:flex;align-items:center;gap:10px;padding:14px 22px;border-radius:18px;font:800 36px Pre;color:#64748B}
+.hud .s i{width:14px;height:14px;border-radius:50%;background:#94A3B8}
 .hud .s.on{background:#fff;color:#0F172A;box-shadow:0 4px 14px rgba(15,23,42,.1)}
 .hud .s.on i{background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
 .hud .s.done i{background:var(--c)}
-.hud .s u{width:22px;text-decoration:none;visibility:hidden}.hud .s.done u{visibility:visible}
-.stars{position:absolute;top:40px;right:200px;display:flex;gap:10px;padding:12px 18px;border-radius:22px;z-index:30}
-.stars svg{width:36px;height:36px}
-#sid{position:absolute;right:26px;top:22px;font:700 22px Pre;color:#fff;background:rgba(0,0,0,.55);padding:4px 12px;border-radius:8px;z-index:99}
+.hud .s u{width:30px;text-decoration:none;visibility:hidden}.hud .s.done u{visibility:visible}
+.stars{position:absolute;top:36px;right:340px;display:flex;gap:14px;padding:14px 22px;border-radius:26px;z-index:30}
+.stars svg{width:52px;height:52px}
+#sid{position:absolute;right:40px;top:36px;font:800 36px Pre;color:#fff;background:rgba(0,0,0,.55);padding:10px 22px;border-radius:14px;z-index:99}
 .phone{position:absolute;width:438px;height:938px;background:#0B0F19;border-radius:66px;padding:14px;box-shadow:0 60px 120px rgba(15,23,42,.28),0 12px 30px rgba(15,23,42,.18),inset 0 0 0 2px #2A3142}
 .scr{position:relative;width:410px;height:910px;border-radius:54px;overflow:hidden;background:#fff}
 .sbar{position:absolute;left:0;top:0;width:410px;height:46px;background:#fff;z-index:4;font:700 17px Pre;color:#111;padding:14px 0 0 40px}
@@ -71,16 +71,17 @@ body{font-family:Pre,sans-serif;position:relative;color:#0F172A;letter-spacing:-
 body.dk{--off:#334155;--offs:#475569;color:#F1F5F9}body.dk,body.dk html,html:has(body.dk){background:#05080c}
 .dk #W{background:radial-gradient(ellipse at 50% 38%,#0d1117,#05080c 60%,#020406)}
 .dk .grain{background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px)}
-.dk .blob{opacity:.035}
+.dk .blob{display:none}
 .dk .glass{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .dk .hud .s{color:#94A3B8}.dk .hud .s.on{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
-.dk .sub{color:#94A3B8}.dk .tag{color:#F1F5F9}.dk .eyebrow{color:#CBD5E1 !important}.dk .eyebrow b{background:rgba(255,255,255,.1)}
+.dk .sub{color:#CBD5E1}.dk .tag{color:#F1F5F9}.dk .eyebrow{color:#CBD5E1 !important}.dk .eyebrow b{background:rgba(255,255,255,.1)}
 .dk .dim{color:#CBD5E1 !important}
 .dk .phone{box-shadow:0 60px 120px rgba(0,0,0,.7),0 0 0 2px #2A3142}
 body.wh,html:has(body.wh){background:#fff}.wh #W{background:#fff}.wh .blob{display:none}.wh .grain{opacity:.6}
 .wh .glass{box-shadow:0 16px 40px rgba(15,23,42,.10),0 0 0 1px #E8ECF2}
 </style></head><body>
 <div id="W"><div class="grain"></div></div>
+<div id="HL" style="position:absolute;inset:0;pointer-events:none;z-index:30"></div>
 <div id="line"></div>
 <div id="sid"></div>
 <script src="lib/gsap.min.js"></script>
@@ -91,6 +92,7 @@ body.wh,html:has(body.wh){background:#fff}.wh #W{background:#fff}.wh .blob{displ
 const S = new URLSearchParams(location.search).get('s') || '1';
 const BG = new URLSearchParams(location.search).get('bg'); document.body.classList.add(BG && BG !== 'cl' ? BG : (BG ? 'cl' : 'dk'));
 const C = { w: '#10B981', q: '#3B82F6', p: '#EC4899', r: '#F59E0B' };
+const HL = document.getElementById('HL'), $H = h => { const d = document.createElement('div'); d.innerHTML = h.trim(); const e = d.firstChild; HL.appendChild(e); return e; };
 const W = document.getElementById('W'), $ = h => { const d = document.createElement('div'); d.innerHTML = h.trim(); const e = d.firstChild; W.appendChild(e); return e; };
 const ICON = {
  w: c => `<svg viewBox="0 0 48 48" fill="none" stroke="${c}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 11c7-3 13-3 18 1 5-4 11-4 18-1v27c-7-3-13-3-18 1-5-4-11-4-18-1z"/><path d="M24 12v27"/></svg>`,
@@ -116,9 +118,9 @@ function fold(t) {
   master.fromTo('#line', { opacity: 0 }, { opacity: 1, duration: .1, ease: 'power1.out', immediateRender: false }, t + .47);
   sfx(t, 'whoosh', .6, .8); }
 function hud(cur, done, stars) {
-  const h = $(`<div class="hud glass">${KS.map((k, i) => `<span class="s ${i === cur ? 'on' : ''} ${i < done ? 'done' : ''}" style="--c:${C[k]}"><i></i>${NM[i]}<u><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></u></span>`).join('')}</div>`);
+  const h = $H(`<div class="hud glass">${KS.map((k, i) => `<span class="s ${i === cur ? 'on' : ''} ${i < done ? 'done' : ''}" style="--c:${C[k]}"><i></i>${NM[i]}<u><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></u></span>`).join('')}</div>`);
   const RG = (i, on) => { const c = [C.w, C.q, C.p, C.r][i]; return `<svg viewBox="0 0 40 40" class=rg><circle cx="20" cy="20" r="15" fill="none" stroke="var(--off,#E2E8F0)" stroke-width="4"/><circle class=pg2 cx="20" cy="20" r="15" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="${on ? 0 : 94.25}" transform="rotate(-90 20 20)"/><circle class=dt cx="20" cy="20" r="5.5" fill="${c}" opacity="${on ? 1 : 0}"/></svg>`; };
-  const s = $(`<div class="stars glass">${[0, 1, 2, 3].map(i => RG(i, i < stars)).join('')}</div>`);
+  const s = $H(`<div class="stars glass">${[0, 1, 2, 3].map(i => RG(i, i < stars)).join('')}</div>`);
   return [h, s];
 }
 function phone(x, y, img, scroll) {
@@ -160,7 +162,7 @@ function tap(x, y, t) { const d = $(`<div class=tap style="left:${x - 32}px;top:
 function sc1() {
   blobs([[C.w, 360, 800, 230], [C.q, 760, 850, 230], [C.p, 1180, 850, 230], [C.r, 1580, 800, 230]]);
   const h = 150, bw = h * .2;
-  const logo = $(`<div style="position:absolute;left:0;width:1920px;top:330px;display:flex;justify-content:center;align-items:flex-end;gap:${h * .06}px;font:900 ${h}px/1 Pre;letter-spacing:-.04em;white-space:nowrap">
+  const logo = $(`<div style="position:absolute;left:0;width:1920px;top:300px;display:flex;justify-content:center;align-items:flex-end;gap:${h * .06}px;font:900 ${h}px/1 Pre;letter-spacing:-.04em;white-space:nowrap">
    <span id=l1>도전</span>
    <span style="display:inline-flex;gap:${h * .07}px;margin:0 ${h * .04}px ${h * .04}px">${[C.w, C.q, C.p].map((c, i) => `<span class=bar style="display:flex;flex-direction:column;align-items:center;gap:${h * .08}px"><i style="width:${bw}px;height:${h * .6}px;border-radius:${bw}px;background:${c}"></i><i style="width:${bw}px;height:${bw}px;border-radius:50%;background:${c}"></i></span>`).join('')}</span>
    <span id=l2>성경미션</span></div>`);
@@ -169,10 +171,12 @@ function sc1() {
   master.from('#l2', { y: 70, opacity: 0, duration: .5, ease: 'back.out(1.6)' }, T0 + .4);
   [0, 2].forEach(i => sfx(T0 + .12 + i * .14 + .38, 'pop', .8, 1 + i * .25)); sfx(T0 - .1, 'whoosh', .6);
   master.to(logo, { scale: 1.04, duration: .35, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 1.9);
-  const sub = $(`<div class=dim style="position:absolute;left:0;width:1920px;top:570px;text-align:center;font:600 40px Pre;color:#334155;opacity:0">4가지 미션, 자세히 알아봐요</div>`);
+  const sub = $(`<div class=dim style="position:absolute;left:0;width:1920px;top:520px;text-align:center;font:600 44px Pre;color:#CBD5E1;opacity:0">4가지 미션, 자세히 알아봐요</div>`);
   master.fromTo(sub, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power2.out' }, 2.8);
-  [['w', 300, 700], ['q', 700, 760], ['p', 1120, 760], ['r', 1520, 700]].forEach(([k, x, y], i) => {
-    const t = $(`<div style="position:absolute;left:${x}px;top:${y}px;width:120px;opacity:0"><div class=glass style="width:120px;height:120px;border-radius:32px;display:grid;place-items:center"><div style="width:58px;height:58px">${ICON[k](C[k])}</div></div><div class=dim style="margin-top:14px;text-align:center;font:700 26px Pre;color:#334155">${NM[i]}</div></div>`);
+  [['w', 360], ['q', 760], ['p', 1160], ['r', 1560]].forEach(([k, cx], i) => {
+    const t = $(`<div style="position:absolute;left:${cx - 150}px;top:650px;width:300px;opacity:0;text-align:center">
+      <div style="width:96px;height:96px;margin:0 auto;border-radius:50%;border:6px solid ${C[k]};box-shadow:0 0 28px ${C[k]}55;display:grid;place-items:center;font:800 52px Pre;color:#fff">${i + 1}</div>
+      <div style="margin-top:20px;font:800 64px Pre;color:#fff">${NM[i]}</div></div>`);
     master.fromTo(t, { y: 60, opacity: 0, scale: .8 }, { y: 0, opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.8)' }, 3.7 + i * .25); if (i % 2 === 0) sfx(3.7 + i * .25 + .1, 'pop', .6, 1 + i * .12);
     master.to(t, { y: -10, duration: 1, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 4.9 + i * .1);
   });
@@ -183,10 +187,10 @@ const CARDS = [[20, 1107, 170, 178], [200, 1107, 170, 178], [20, 1295, 170, 196]
 function cardSlots(top) {
   return KS.map((k, i) => {
     const x = 150 + i * 420;
-    const slot = $(`<div style="position:absolute;left:${x}px;top:${top}px;width:380px;height:420px;border-radius:36px;border:3px dashed #CBD5E1;opacity:0;display:grid;place-items:center"><div style="width:110px;height:110px;opacity:0">${ICON[k](C[k])}</div></div>`);
-    const card = $(`<div class=glass style="position:absolute;left:${x}px;top:${top}px;width:380px;height:420px;border-radius:36px;padding:40px;opacity:0">
-      <div style="display:flex;justify-content:space-between;align-items:center"><div style="width:84px;height:84px;border-radius:24px;background:color-mix(in srgb,${C[k]} 14%,#fff);display:grid;place-items:center"><div style="width:50px;height:50px">${ICON[k](C[k])}</div></div><span style="font:800 26px Pre;color:${C[k]}">0${i + 1}</span></div>
-      <div style="font:800 56px Pre;margin-top:44px">${NM[i]}</div><div class=sub style="margin-top:12px;font-size:28px">${['오늘 이야기와<br>성경 본문 읽기', '문제를 읽고<br>답 고르기', '기도문을 읽고<br>마음 모아 기도', '이번 주 구절<br>소리 내어 외우기'][i]}</div></div>`);
+    const slot = $(`<div style="position:absolute;left:${x}px;top:${top}px;width:380px;height:420px;border-radius:36px;border:3px dashed #3A4557;opacity:0;display:grid;place-items:center"><div style="font:800 120px/1 Pre;color:${C[k]};opacity:0;margin-top:-30px">${i + 1}</div></div>`);
+    const card = $(`<div class=glass style="position:absolute;left:${x}px;top:${top}px;width:380px;height:420px;border-radius:36px;padding:28px;opacity:0">
+      <span style="display:inline-block;height:56px;line-height:56px;padding:0 24px;border-radius:28px;background:color-mix(in srgb,${C[k]} 22%,transparent);font:800 34px Pre;color:${C[k]}">미션 ${i + 1}</span>
+      <div style="font:800 76px/1.1 Pre;margin-top:24px">${NM[i]}</div><div class=sub style="margin-top:16px;font-size:34px;line-height:1.4">${['오늘 이야기와<br>성경 본문 읽기', '문제를 읽고<br>답 고르기', '기도문을 읽고<br>마음 모아 기도', '이번 주 구절<br>소리 내어 외우기'][i]}</div></div>`);
     return { slot, card, ic: slot.firstChild, k };
   });
 }

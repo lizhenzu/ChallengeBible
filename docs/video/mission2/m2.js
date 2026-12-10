@@ -40,7 +40,7 @@
     const ph = phone(PX, PY, init, scroll || 0); gsap.set(ph.el, { rotateY: -8 });
     master.fromTo(ph.el, { y: 70, opacity: 0 }, { y: 0, opacity: 1, duration: .55, ease: 'power3.out' }, .2);
     const left = $(`<div style="position:absolute;left:150px;top:290px;width:760px;--c:${MC[i]}">
-      <span class=eyebrow style="--c:#475569"><b>${iconOf(i)(MC[i])}</b>${eb}</span>
+      <span class=eyebrow style="--c:#475569"><b style="font:800 30px Pre;color:${MC[i]};width:52px;height:52px;display:grid;place-items:center">${i + 1}</b>${eb}</span>
       <div id=ht class=h1 style="margin-top:26px">${head}</div>
       <div id=ht2 class=sub style="margin-top:30px;min-height:90px"></div></div>`);
     master.from(left, { x: -60, opacity: 0, duration: .6, ease: 'power3.out' }, .3);
@@ -55,20 +55,27 @@
   // ── 표지 장면(미션 번호 + 이름) ──
   function cover(n, i, chip, title, sub, hudCur, hudDone_, hudStars) {
     return () => {
-      unfold(); const c = MC[i];
-      blobs([[c, 960, 520, 420], [c, 300, 820, 230], [c, 1640, 300, 230]]);
+      unfold(); const c = MC[i], hl = i === 4 ? 3 : i;
       hud(hudCur, hudDone_, hudStars);
-      const tile = $(`<div class=glass style="position:absolute;left:810px;top:170px;width:300px;height:300px;border-radius:84px;display:grid;place-items:center;opacity:0"><div style="width:150px;height:150px">${iconOf(i)(c)}</div></div>`);
-      master.fromTo(tile, { y: -420, opacity: 0, scale: .8 }, { y: 0, opacity: 1, scale: 1, duration: .85, ease: 'bounce.out' }, .25); sfx(.85, 'pop', .8, .9);
-      // 작은 빛 점이 타일 둘레를 천천히 돈다
-      const orb = $(`<div style="position:absolute;left:960px;top:320px;width:0;height:0;opacity:0">${[0, 1, 2, 3].map(k => `<i style="position:absolute;left:${Math.round(210 * Math.cos(k * Math.PI / 2)) - 7}px;top:${Math.round(210 * Math.sin(k * Math.PI / 2)) - 7}px;width:14px;height:14px;border-radius:50%;background:${c}"></i>`).join('')}</div>`);
-      master.to(orb, { opacity: .9, duration: .4 }, 1.0); master.to(orb, { rotation: 270, duration: TOT[n] - 1.0, ease: 'none' }, 1.0);
-      const pillE = $(`<div style="position:absolute;left:0;width:1920px;top:520px;display:flex;justify-content:center;opacity:0"><span class=glass style="padding:10px 30px;border-radius:30px;font:800 36px Pre;color:${c}">${chip}</span></div>`);
-      master.fromTo(pillE, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power3.out' }, .55);
-      const tt = $(`<div class=h1 style="position:absolute;left:0;width:1920px;top:590px;text-align:center;font-size:200px;opacity:0">${title}</div>`);
-      master.fromTo(tt, { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .6, ease: 'back.out(1.6)' }, .65); sfx(.7, 'pop', .8, .8);
-      const ss = $(`<div class=sub style="position:absolute;left:0;width:1920px;top:850px;text-align:center;opacity:0;font-size:46px">${sub}</div>`);
-      master.fromTo(ss, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .5 }, 1.7);
+      const lab = $(`<div style="position:absolute;left:260px;top:250px;font:700 44px Pre;color:#94A3B8;opacity:0">${i === 4 ? chip : '4가지 중 ' + ['첫', '두', '세', '네'][i] + ' 번째'}</div>`);
+      master.to(lab, { opacity: 1, duration: .35 }, .1);
+      const segs = NM.map((nm, k) => { const done = i === 4 ? true : k < i;
+        const col = i === 4 ? (k === hl ? c : MC[k]) : (k === hl ? c : MC[k]);
+        const sg = $(`<div style="position:absolute;left:${260 + k * 340}px;top:330px;width:300px;height:24px;border-radius:24px;background:${done || k === hl ? col : '#27303d'};opacity:${done && k !== hl ? 1 : 1};transform-origin:0 50%"></div>`);
+        master.fromTo(sg, { scaleX: 0 }, { scaleX: 1, duration: .4, ease: 'power3.out' }, .15 + k * .1);
+        return sg; });
+      const lbs = NM.map((nm, k) => { const l = $(`<div style="position:absolute;left:${260 + k * 340}px;top:370px;width:300px;text-align:center;font:700 40px Pre;color:${k === hl ? '#fff' : '#64748B'};opacity:0">${nm}</div>`);
+        master.to(l, { opacity: 1, duration: .3 }, .45 + k * .08); return l; });
+      sfx(.2, 'pop', .7, .9);
+      master.to(segs[hl], { boxShadow: `0 0 36px ${c}`, duration: .3 }, .75); sfx(.8, 'ding', .6, 1);
+      master.to([...segs.filter((_, k) => k !== hl), ...lbs], { opacity: 0, y: 16, duration: .3, stagger: .03 }, 1.0);
+      master.to(segs[hl], { left: 300, width: 1320, top: 820, height: 20, duration: .65, ease: 'power3.inOut' }, 1.2);
+      master.to(lab, { opacity: 1, duration: .1 }, 1.2);
+      const fs = title.length >= 4 ? 300 : 400;
+      const mask = $(`<div style="position:absolute;left:0;top:380px;width:1920px;height:440px;overflow:hidden"><div style="position:absolute;left:0;width:1920px;top:0;text-align:center;font:900 ${fs}px/1.1 Pre;letter-spacing:-.03em;background:linear-gradient(180deg,#fff 45%,color-mix(in srgb,${c} 55%,#fff));-webkit-background-clip:text;color:transparent;opacity:0">${title}</div></div>`);
+      master.fromTo(mask.firstChild, { y: 460, opacity: 1 }, { y: i === 4 ? 40 : 0, duration: .7, ease: 'expo.out' }, 1.4); sfx(1.45, 'pop', .8, .8);
+      const ss = $(`<div class=sub style="position:absolute;left:0;width:1920px;top:880px;text-align:center;opacity:0;font-size:52px">${sub}</div>`);
+      master.fromTo(ss, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .5 }, 2.0);
       fold(TOT[n] - .58);
     };
   }
@@ -139,11 +146,6 @@
     ph.spot(L1.s + .7, R1('08b-퀴즈-정답', '정답'), .4); set(L1.s + .7, tagH('정답!'));
     master.fromTo('#ht', { scale: .5 }, { scale: 1, duration: .5, ease: 'back.out(2)', transformOrigin: '0 50%' }, L1.s + .7);
     sfx(L1.s + .7, 'ding', .7);
-    for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, d = 160 + (k % 3) * 60, c = [MC[0], MC[1], MC[2], MC[3]][k % 4];
-      const f = $(`<i style="position:absolute;left:420px;top:420px;width:16px;height:16px;border-radius:5px;background:${c};opacity:0"></i>`);
-      master.set(f, { opacity: 0 }, 0); master.set(f, { opacity: 1 }, L1.s + .75);
-      master.fromTo(f, { x: 0, y: 0, rotation: 0 }, { x: Math.cos(a) * d, y: Math.sin(a) * d, rotation: 200, duration: .9, ease: 'power2.out', immediateRender: false }, L1.s + .75);
-      master.to(f, { opacity: 0, duration: .3 }, L1.s + 1.35); }
     head(L2.s - .05, '해설도<br>읽어요');
     ph.spot(L2.s + .1, R1('08b-퀴즈-정답', '해설'), .5); set(L2.s + .1, tagH('해설'));
     head(L3.s - .05, '점수도<br>올라가요');
