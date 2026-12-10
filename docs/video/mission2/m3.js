@@ -3,7 +3,7 @@
   const MC = ['#10B981', '#3B82F6', '#EC4899', '#F59E0B', '#8B5CF6'];            // 5걸음 색
   const CN = ['팀 만들기', '초대하기', '초대 받기', '가족팀 화면', '친구팀'];     // 표지 레일 이름
   const HN = ['만들기', '초대', '받기', '가족팀', '친구팀'];                      // 왼쪽 진행 표시(짧게)
-  const PX = 1080, PY = 80;
+  const PX = 1250, PY = 80;
   document.head.insertAdjacentHTML('beforeend', '<style>.hud{gap:6px}.hud .s{padding:14px 16px;gap:8px}</style>');
   const CHK = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10.5"/><path d="M7 12.5l3.5 3.5 6.5-7.5"/></svg>';
   const CHKB = c => `<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-7"/></svg>`;
@@ -39,29 +39,42 @@
     master.fromTo(ph.el, { y: 70, opacity: 0 }, { y: 0, opacity: 1, duration: .55, ease: 'power3.out' }, .2);
     const ex = $(`<div style="position:absolute;left:${PX + 14}px;top:24px;width:410px;display:flex;justify-content:center;opacity:0"><span class=glass style="padding:8px 22px;border-radius:30px;font:700 24px Pre;color:#CBD5E1">예시 화면</span></div>`);
     master.to(ex, { opacity: 1, duration: .5 }, 1.0);
-    const left = $(`<div style="position:absolute;left:150px;top:330px;width:860px;--c:${MC[ch]}">
+    const left = $(`<div style="position:absolute;left:150px;top:150px;width:1000px;--c:${MC[ch]}">
       <span class=eyebrow style="--c:#475569"><b style="font:800 36px Pre;color:${MC[ch]};width:auto;min-width:60px;padding:0 18px;height:64px;display:grid;place-items:center">${eb}</b></span>
       <div id=ht class=h1 style="margin-top:30px;font-size:104px;line-height:1.14">${head0}</div>
-      <div id=ht2 class=sub style="margin-top:36px;min-height:90px"></div></div>`);
+      <div id=ht2 class=sub style="margin-top:24px;min-height:70px"></div></div>`);
     master.from(left, { x: -60, opacity: 0, duration: .6, ease: 'power3.out' }, .3);
     const view = ph.el.querySelector('.view');
-    let root = view.querySelector('.a3'), sy = 0;
+    let root = view.querySelector('.a3'), sy = 0, curName = init, zc = null;
+    // 확대 카드: 같은 화면을 한 벌 더 그려, 괄호 친 곳이 카드에 크게 보이게 맞춘다
+    const ZX = 150, ZY = 610, ZW = 1000, ZH = 410, ZP = 26;
+    const zoom = (t, name, r, ssy) => {
+      let z = Math.min((ZW - 2 * ZP) / r[2], (ZH - 2 * ZP) / r[3]); z = Math.max(1, Math.min(2.6, z));
+      const cw = r[2] * z, ch = r[3] * z, ox = (ZW - cw) / 2 - r[0] * z, oy = ch > ZH - 2 * ZP ? ZP - r[1] * z : (ZH - ch) / 2 - r[1] * z;
+      const el = $(`<div style="position:absolute;left:${ZX}px;top:${ZY}px;width:${ZW}px;height:${ZH}px;border-radius:34px;overflow:hidden;background:#F1F7F5;border:4px solid #ff4fa3;box-shadow:0 30px 70px rgba(0,0,0,.6);opacity:0;z-index:10">
+        <div class=zs style="position:absolute;left:0;top:0;width:410px;height:864px;transform-origin:0 0;transform:translate(${ox}px,${oy}px) scale(${z})">${A3.html(name)}</div>
+        <div style="position:absolute;left:${(ZW - cw) / 2 - 10}px;top:${(ch > ZH - 2 * ZP ? ZP : (ZH - ch) / 2) - 10}px;width:${cw + 20}px;height:${Math.min(ch, ZH - 2 * ZP) + 20}px;border-radius:18px;box-shadow:0 0 0 2000px rgba(15,23,42,.38)"></div></div>`);
+      if (ssy) { const sc = el.querySelector('.sc'); sc.style.top = -ssy + 'px'; }
+      if (zc) master.to(zc, { opacity: 0, duration: .25 }, t);
+      master.fromTo(el, { opacity: 0, y: 24, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: .4, ease: 'power3.out', immediateRender: false }, t + .05);
+      zc = el;
+    };
     const tagH = s => `<span class=tag style="--c:${MC[ch]};font-size:40px;padding:18px 28px"><i style="width:18px;height:18px"></i>${s}</span>`;
     const setT = (t, id, html) => master.call(() => { document.getElementById(id).innerHTML = html; }, null, t);
     const tOf = st => LN(n, st.l || 1).s + (st.f ? st.f * LN(n, st.l || 1).d : 0) + (st.o === undefined ? .2 : st.o);
     steps.forEach((st, si) => {
       const L = LN(n, st.l || 1), t = L.s + (st.f ? st.f * L.d : 0) + (st.o === undefined ? .2 : st.o);
-      if (st.sw) { const w = ph.swapHTML(t, A3.html(st.sw)); root = w.firstChild; sy = 0; }
+      if (st.sw) { const w = ph.swapHTML(t, A3.html(st.sw)); root = w.firstChild; sy = 0; curName = st.sw; }
       if (st.sy !== undefined) { const sc = root.querySelector('.sc'); master.to(sc, { top: -st.sy, duration: .8, ease: 'power2.inOut' }, t); sy = st.sy; }
       if (st.h) setT(t, 'ht', st.h);
       if (st.g) setT(t, 'ht2', tagH(st.g));
       const rc = tg => Array.isArray(tg) ? tg.map(x => rectOf(root, x, sy)).reduce(UN) : rectOf(root, tg, sy);
       const dly = st.sw ? .35 : 0;
-      if (st.fx) { ph.spot(t + dly + (st.sy !== undefined ? .8 : 0), rc(st.fx), .45);
+      if (st.fx) { const rr = rc(st.fx); ph.spot(t + dly + (st.sy !== undefined ? .8 : 0), rr, .45); zoom(t + dly + (st.sy !== undefined ? .8 : 0) + .15, curName, rr, sy);
         const nx = steps[si + 1] ? tOf(steps[si + 1]) : TOT[n] - .6, gap = nx - t; if (gap > 3.2) ph.pulse(t + dly + 1.7, Math.min(3, Math.floor((gap - 1.7) / .9))); }
       if (st.tp) { const r = rc(st.tp), p = ph.pt(r); tap(p[0], p[1], t + dly + (st.to || .9)); }
       if (st.ding) sfx(t + dly + .6, 'ding', .5);
-      if (st.off) ph.off(t);
+      if (st.off) { ph.off(t); if (zc) master.to(zc, { opacity: 0, duration: .3 }, t); }
     });
     fold(TOT[n] - .58);
   }

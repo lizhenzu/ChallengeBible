@@ -263,6 +263,7 @@ function sc3() {
   ph.off(D.e + .1);
   fold(TOT[3] - .58);
 }
+Promise.all([document.fonts.load('500 20px Pre'), document.fonts.load('800 20px Pre')]).then(() => {
 window.M3[S]();
 // 디버그 번호(확인본 전용: 「장 번호 · 분:초」)
 const sid = document.getElementById('sid');
@@ -271,4 +272,6 @@ master.set({}, {}, TOT[S]);  // 길이 고정
 sid.textContent = String(S).padStart(2, '0') + ' · 0:00';
 window.READY = true;
 document.fonts.ready.then(() => { window.READY = true; });
+
+});
 </script></body></html>
