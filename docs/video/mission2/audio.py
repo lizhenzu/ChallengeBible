@@ -3,7 +3,7 @@
 import json, sys, subprocess, numpy as np, wave, pathlib, os
 S = int(sys.argv[1]); sfx = json.load(open(sys.argv[2])); out = sys.argv[3]
 HERE = pathlib.Path(__file__).parent; R = HERE.parent.parent.parent
-IDS = {1: ['c-title'], 2: ['c-toc'], 3: ['2-1']}
+IDS = {i + 1: [k] for i, k in enumerate(['c-title','c-toc','2-1','c-s1','2-2','2-3','c-s2','2-4','2-5','2-6','c-s3','2-7','2-8','2-9','c-s4','2-10','2-11','2-12','c-s5','2-13','2-14','c-sum'])}
 TL = json.load(open(R / 'docs/video/tools/tl_video2.json'))
 SR = 44100; D = TL[IDS[S][0]]['D']; N = int(SR * D)
 mix = np.zeros(N, dtype=np.float32)

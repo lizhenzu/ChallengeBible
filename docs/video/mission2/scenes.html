@@ -23,6 +23,7 @@ body{font-family:Pre,sans-serif;position:relative;color:#0F172A;letter-spacing:-
 .phone{position:absolute;width:438px;height:938px;background:#0B0F19;border-radius:66px;padding:14px;box-shadow:0 60px 120px rgba(15,23,42,.28),0 12px 30px rgba(15,23,42,.18),inset 0 0 0 2px #2A3142}
 .scr{position:relative;width:410px;height:910px;border-radius:54px;overflow:hidden;background:#fff}
 .sbar{position:absolute;left:0;top:0;width:410px;height:46px;background:#fff;z-index:4;font:700 17px Pre;color:#111;padding:14px 0 0 40px}
+.view img{filter:saturate(1.06) contrast(1.02)}
 .view{position:absolute;left:0;top:46px;width:410px;height:864px;overflow:hidden}
 .view img{position:absolute;left:10px;width:390px}
 .notch{position:absolute;left:50%;top:11px;width:116px;height:32px;margin-left:-58px;background:#0B0F19;border-radius:20px;z-index:5}
@@ -84,6 +85,8 @@ body.wh,html:has(body.wh){background:#fff}.wh #W{background:#fff}.wh .blob{displ
 <div id="sid"></div>
 <script src="lib/gsap.min.js"></script>
 <script src="tl.js"></script>
+<script src="bx.js"></script>
+<script src="m2.js"></script>
 <script>
 const S = new URLSearchParams(location.search).get('s') || '1';
 const BG = new URLSearchParams(location.search).get('bg'); document.body.classList.add(BG && BG !== 'cl' ? BG : (BG ? 'cl' : 'dk'));
@@ -96,7 +99,8 @@ const ICON = {
  r: c => `<svg viewBox="0 0 48 48" fill="none" stroke="${c}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="M18 8h12a4 4 0 0 1 4 4v14a10 10 0 0 1-20 0V12a4 4 0 0 1 4-4z"/><path d="M10 24a14 14 0 0 0 28 0M24 38v4"/></svg>` };
 const KS = ['w', 'q', 'p', 'r'], NM = ['말씀', '퀴즈', '기도', '암송'];
 window.SFX = []; const sfx = (t, type, vol = 1, f = 1) => SFX.push({ t, type, vol, f });
-const ID = { 1: 'c-title', 2: 'c-toc', 3: '2-1' }, TOT = { 1: TL['c-title'].D, 2: TL['c-toc'].D, 3: TL['2-1'].D };
+const TLK = ['c-title','c-toc','2-1','c-s1','2-2','2-3','c-s2','2-4','2-5','2-6','c-s3','2-7','2-8','2-9','c-s4','2-10','2-11','2-12','c-s5','2-13','2-14','c-sum'];
+const ID = {}, TOT = {}; TLK.forEach((k, i) => { ID[i + 1] = k; TOT[i + 1] = TL[k].D; });
 const LN = (id, k) => { const l = TL[id].lines[k - 1]; return { s: l.s, e: l.s + l.d, d: l.d }; };
 const master = gsap.timeline({ paused: true }); window.master = master; window.TOTAL = TOT[S];
 const T0 = 0.6;
@@ -112,20 +116,26 @@ function hud(cur, done, stars) {
   return [h, s];
 }
 function phone(x, y, img, scroll) {
-  const H = img.startsWith('<');
-  const p = $(`<div class=phone style="left:${x}px;top:${y}px"><div class=scr><div class=sbar>9:41</div><div class=view>${H ? img : `<img src="shots/${img}_full.png" style="top:${-scroll}px">`}<div class=spot style="opacity:0"></div></div><div class=notch></div></div></div>`);
+  const H0 = img.startsWith('<');
+  const p = $(`<div class=phone style="left:${x}px;top:${y}px"><div class=scr><div class=sbar>9:41</div><div class=view>${H0 ? img : `<img src="shots/${img}_full.png" style="top:${-(scroll || 0)}px">`}<div class=spot style="opacity:0"></div></div><div class=notch></div></div></div>`);
   const brk = $(`<div class=brk style="opacity:0"><i></i><i></i><i></i><i></i></div>`);
-  const sp = p.querySelector('.spot'), o = { x: x + 14, y: y + 14 + 46, scroll }; let vis = false;
-  // 스포트라이트: 폰 속 그림 좌표(rect = [x,y,w,h], 그림 전체 기준)로 이동
-  const spot = (t, rect, d = .45, hold = null) => {
-    const l = (H ? 0 : 10) + rect[0] - 8, tp = rect[1] - (H ? 0 : scroll) - 8, w = rect[2] + 16, h = rect[3] + 16;
+  const view = p.querySelector('.view'), sp = p.querySelector('.spot'), o = { x: x + 14, y: y + 14 + 46 };
+  const cur = { H: H0, scroll: scroll || 0, img: H0 ? null : view.querySelector('img') }; let vis = false;
+  const lay = (t, el, d) => { view.insertBefore(el, sp); gsap.set(el, { opacity: 0 }); master.to(el, { opacity: 1, duration: d }, t); };
+  // 폰 속 그림 좌표(rect = [x,y,w,h]) -> 장면 좌표
+  const pt = r => [o.x + (cur.H ? 0 : 10) + r[0] + r[2] / 2, o.y + r[1] - (cur.H ? 0 : cur.scroll) + r[3] / 2];
+  const spot = (t, rect, d = .45) => {
+    const l = (cur.H ? 0 : 10) + rect[0] - 8, tp = rect[1] - (cur.H ? 0 : cur.scroll) - 8, w = rect[2] + 16, h = rect[3] + 16;
     if (!vis) { master.set(sp, { left: l, top: tp, width: w, height: h }, t); master.set(brk, { left: o.x + l, top: o.y + tp, width: w, height: h }, t); master.to([sp, brk], { opacity: 1, duration: .3 }, t); vis = true; }
     else { master.to(sp, { opacity: 1, left: l, top: tp, width: w, height: h, duration: d, ease: 'power2.out' }, t);
     master.to(brk, { opacity: 1, left: o.x + l, top: o.y + tp, width: w, height: h, duration: d, ease: 'power2.out' }, t); }
     sfx(t, 'tick', .5);
   };
   const off = t => { master.to([sp, brk], { opacity: 0, duration: .25 }, t); vis = false; };
-  return { el: p, spot, off, o };
+  const swap = (t, name, sc = 0, d = .3) => { const im = document.createElement('img'); im.src = `shots/${name}_full.png`; im.style.top = -sc + 'px'; lay(t, im, d); cur.H = false; cur.scroll = sc; cur.img = im; };
+  const swapHTML = (t, html, d = .3) => { const w = document.createElement('div'); w.style.cssText = 'position:absolute;inset:0'; w.innerHTML = html; lay(t, w, d); cur.H = true; cur.img = null; return w; };
+  const scrollTo = (t, sc, d = .8) => { master.to(cur.img, { top: -sc, duration: d, ease: 'power2.inOut' }, t); cur.scroll = sc; };
+  return { el: p, spot, off, o, pt, swap, swapHTML, scrollTo };
 }
 function tap(x, y, t) { const d = $(`<div class=tap style="left:${x - 32}px;top:${y - 32}px;opacity:0"></div>`); master.fromTo(d, { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: .25, ease: 'power2.out' }, t); master.to(d, { scale: .75, duration: .12, yoyo: true, repeat: 1 }, t + .3); master.to(d, { opacity: 0, duration: .25 }, t + .85); sfx(t + .3, 'tap', .8); return d; }
 
@@ -179,10 +189,11 @@ function sc2() {
   const [h, st] = hud(0, 0, 0); master.from([h, st], { y: -140, opacity: 0, duration: .55, ease: 'back.out(1.4)' }, 11.45); sfx(11.5, 'ding', .6);
   fold(13.7);
 }
-function homeHTML() {
+function homeHTML(dn = [1, 0, 0, 1]) {
+  const PTS = ['1점', '1점', '2점', '1점'], NN = dn.filter(Boolean).length;
   const cd = (i, st, t, l1, l2, pt) => `<div id=c${i} class="cd ${st}"><span class=no>0${i + 1}</span><div class=bd id=b${i}>${st === 'done' ? '완료' : '미완료'}</div><h3>${t}</h3><p>${l1}<br>${l2}</p><span class=pt>${pt}</span></div>`;
-  return `<div class=ap><div class=hd><b>오늘의 미션</b><span><b style="font-size:18px;color:#0E7C66">2</b> / 4 완료</span></div><div class=pg><i></i></div>
-  <div class=grid id=gr>${cd(0, 'done', '말씀', '창세기 24장 1~9절', '믿음의 종의 기도', '+1점')}${cd(1, 'todo', '퀴즈', '오늘 말씀에서 한 문제', '1번 도전할 수 있어요', '1점')}${cd(2, 'todo', '기도', '신뢰', '잠언 3장 5~6절', '2점')}${cd(3, 'done', '암송', '요한복음 3:16', '하나님은 우리를 얼마나 사랑하실까요?', '1점')}</div>
+  return `<div class=ap><div class=hd><b>오늘의 미션</b><span><b style="font-size:18px;color:#0E7C66">${NN}</b> / 4 완료</span></div><div class=pg><i style="width:${NN * 25}%"></i></div>
+  <div class=grid id=gr>${cd(0, dn[0] ? 'done' : 'todo', '말씀', '창세기 24장 1~9절', '믿음의 종의 기도', dn[0] ? '+1점' : PTS[0])}${cd(1, dn[1] ? 'done' : 'todo', '퀴즈', '오늘 말씀에서 한 문제', '1번 도전할 수 있어요', PTS[1])}${cd(2, dn[2] ? 'done' : 'todo', '기도', '신뢰', '잠언 3장 5~6절', PTS[2])}${cd(3, dn[3] ? 'done' : 'todo', '암송', '요한복음 3:16', '하나님은 우리를 얼마나 사랑하실까요?', PTS[3])}</div>
   <div class=wk><b>최근 7일 <span style="color:#0E7C66">7점</span></b><div class=bars>${[0, 0, 0, 0, 0, 6, 1].map((v, i) => `<div class="bc ${i === 6 ? 'td' : ''}"><span class=v>${v}</span><i class="${v ? 'on' : ''}" id=w${i} style="height:${v ? Math.max(14, v * 9) : 3}px"></i><em>${['수', '목', '금', '토', '일', '월', '오늘'][i]}<br><b>${[30, 31, 1, 2, 3, 4, 5][i]}</b></em></div>`).join('')}</div></div>
   <div class=nv>${[['미션홈', 'M8 22 24 8l16 14v18H8z M20 40V28h8v12', 1], ['선물함', 'M8 20h32v8H8z M10 28h28v12H10z M24 20v20 M24 20c-6-9-12-3-6 0 M24 20c6-9 12-3 6 0', 0], ['팀보기', 'M17 22a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M5 40c0-7 5-12 12-12s12 5 12 12 M32 22a5 5 0 1 0 0-10 M34 28c5 1 9 5 9 12', 0], ['참여자', 'M18 22a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M6 40c0-7 5-12 12-12s12 5 12 12 M32 14h12 M32 22h12 M32 30h10', 0]].map(([t, d, on]) => `<span class="${on ? 'd' : ''}"><svg viewBox="0 0 48 48" fill="none" stroke="${on ? '#0E7C66' : '#64748B'}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>${t}</span>`).join('')}</div></div>`;
 }
@@ -229,12 +240,12 @@ function sc3() {
   ph.off(D.e + .1);
   fold(TOT[3] - .58);
 }
-({ 1: sc1, 2: sc2, 3: sc3 })[S]();
+({ 1: sc1, 2: sc2, 3: sc3, ...window.M2 })[S]();
 // 디버그 번호(확인본 전용: 「장 번호 · 분:초」)
 const sid = document.getElementById('sid');
-master.eventCallback('onUpdate', () => { const t = master.time(); sid.textContent = '0' + S + ' · ' + Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); });
+master.eventCallback('onUpdate', () => { const t = master.time(); sid.textContent = String(S).padStart(2, '0') + ' · ' + Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); });
 master.set({}, {}, TOT[S]);  // 길이 고정
-sid.textContent = '0' + S + ' · 0:00';
+sid.textContent = String(S).padStart(2, '0') + ' · 0:00';
 window.READY = true;
 document.fonts.ready.then(() => { window.READY = true; });
 </script></body></html>
