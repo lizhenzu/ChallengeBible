@@ -29,7 +29,7 @@
     master.to(c, { filter: `drop-shadow(0 0 9px ${col})`, duration: .3 }, t + 1.05); master.to(c, { filter: `drop-shadow(0 0 3px ${col})`, duration: .6 }, t + 1.6);
     sfx(t + .05, 'pop', .7, 1.2); sfx(t + 1.05, 'ding', .6, 1 + idx * .12);
   }
-  const hudDone = (h, i, t) => { master.set(h.children[i], { className: '+=done' }, t); };
+  const hudDone = (h, i, t) => { master.call(() => { h.children[i].classList.add('done'); }, null, t); };
   const pill = (txt, color = '#CBD5E1') => { const e = $(`<div style="position:absolute;left:${PX + 14}px;top:24px;width:410px;display:flex;justify-content:center;opacity:0"><span class=glass style="padding:8px 22px;border-radius:30px;font:700 24px Pre;color:${color}">${txt}</span></div>`); master.to(e, { opacity: 1, duration: .5 }, 1.0); return e; };
 
   // 한 장면의 공통 틀: 이음 · 배경 · 진행 표시 · 폰 · 왼쪽 글
@@ -56,7 +56,8 @@
   function cover(n, i, chip, title, sub, hudCur, hudDone_, hudStars) {
     return () => {
       unfold(); const c = MC[i], hl = i === 4 ? 3 : i;
-      hud(hudCur, hudDone_, hudStars);
+      { const prev = i >= 1 ? (i === 4 ? 3 : i - 1) : hudCur, [hh] = hud(prev, hudDone_, hudStars);
+        if (prev !== hudCur) master.call(() => { hh.children[prev] && hh.children[prev].classList.remove('on'); if (hh.children[hudCur]) hh.children[hudCur].classList.add('on'); }, null, .3); }
       const lab = $(`<div style="position:absolute;left:260px;top:250px;font:700 44px Pre;color:#94A3B8;opacity:0">${i === 4 ? chip : '4가지 중 ' + ['첫', '두', '세', '네'][i] + ' 번째'}</div>`);
       master.to(lab, { opacity: 1, duration: .35 }, .1);
       const segs = NM.map((nm, k) => { const done = i === 4 ? true : k < i;
