@@ -1,0 +1,18 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>영상 2 화면 시안</title><style>
+@font-face{font-family:Pre;src:url(../lib/PretendardVariable.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#0a0d12;color:#e8edf3;font:500 15px Pre,sans-serif;padding:28px}
+h1{font:800 26px Pre;margin-bottom:6px}.sub{color:#8a97ad;margin-bottom:24px}
+.grid{display:flex;gap:26px;align-items:flex-start;margin-bottom:34px}.col{width:calc(390px*var(--s));flex:none}
+.col h2{font:700 17px Pre;margin-bottom:4px}.col p{color:#8a97ad;font-size:13px;margin-bottom:8px;height:20px}
+.lab{font:700 12px Pre;color:#8a97ad;margin:8px 0 4px}
+.box{width:calc(390px*var(--s));height:calc(844px*var(--s));position:relative;border-radius:calc(22px*var(--s));overflow:hidden;background:#fff;border:1px solid #2a323e}
+.box img{width:100%;height:100%;object-fit:cover;object-position:top}.fit{width:390px;height:844px;transform:scale(var(--s));transform-origin:0 0;position:relative}
+</style></head><body><h1>영상 2 · 폰 화면 다시 그리기 시안</h1><p class="sub">위 = 실제 앱 캡처, 아래 = 다시 그린 화면(미션 색을 화면마다 입힘).</p><div id="rows"></div>
+<script src="app2.js"></script><script>
+const S=new URLSearchParams(location.search).get('s')||'.62';document.documentElement.style.setProperty('--s',S);
+const st=document.createElement('style');st.textContent=A2.css;document.head.appendChild(st);
+const L=[['말씀 · 읽기 전','07-말씀_pre','wordPre'],['말씀 · 완료','07-말씀_done','wordDone'],['퀴즈 · 문제 풀기 전','08-퀴즈_pre','quizPre'],['퀴즈 · 답 고름','08-퀴즈_sel','quizSel'],['퀴즈 · 정답','08b-퀴즈-정답_first','quizOk'],['퀴즈 · 오답','08-퀴즈_wrong','quizBad'],['기도 · 전','09-기도_s','prayPre'],['기도 · 완료','09b-기도-완료_s','prayDone'],['암송 · 전','10-암송_pre','recitePre'],['암송 · 완료','10b-암송-완료_s','reciteDone']];
+const mk=a=>{const g=document.createElement('div');g.className='grid';g.innerHTML=a.map(x=>`<div class="col"><h2>${x[0]}</h2><p></p><div class="lab">앱 캡처</div><div class="box"><img src="../shots/${x[1]}_full.png"></div><div class="lab">다시 그린 화면</div><div class="box"><div class="fit">${A2.html(x[2])}</div></div></div>`).join('');document.getElementById('rows').appendChild(g)};
+const part=new URLSearchParams(location.search).get('part')||'1';
+const P={1:L.slice(0,4),2:L.slice(4,8),3:L.slice(8)};mk(P[part]);
+</script></body></html>
