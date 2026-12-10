@@ -49,14 +49,15 @@
     // 확대 카드: 같은 화면을 한 벌 더 그려, 괄호 친 곳이 카드에 크게 보이게 맞춘다
     const ZX = 150, ZY = 610, ZW = 1000, ZH = 410, ZP = 26;
     const zoom = (t, name, r, ssy) => {
-      let z = Math.min((ZW - 2 * ZP) / r[2], (ZH - 2 * ZP) / r[3]); z = Math.max(1, Math.min(2.6, z));
+      let z = Math.min((ZW - 2 * ZP) / r[2], (ZH - 2 * ZP) / r[3]); z = Math.max(1, Math.min(2.0, z));
       const cw = r[2] * z, ch = r[3] * z, ox = (ZW - cw) / 2 - r[0] * z, oy = ch > ZH - 2 * ZP ? ZP - r[1] * z : (ZH - ch) / 2 - r[1] * z;
       const el = $(`<div style="position:absolute;left:${ZX}px;top:${ZY}px;width:${ZW}px;height:${ZH}px;border-radius:34px;overflow:hidden;background:#F1F7F5;border:4px solid #ff4fa3;box-shadow:0 30px 70px rgba(0,0,0,.6);opacity:0;z-index:10">
+        <div style="position:absolute;inset:0;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%)"><div style="position:absolute;inset:0;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%)">
         <div class=zs style="position:absolute;left:0;top:0;width:410px;height:864px;transform-origin:0 0;transform:translate(${ox}px,${oy}px) scale(${z})">${A3.html(name)}</div>
-        <div style="position:absolute;left:${(ZW - cw) / 2 - 10}px;top:${(ch > ZH - 2 * ZP ? ZP : (ZH - ch) / 2) - 10}px;width:${cw + 20}px;height:${Math.min(ch, ZH - 2 * ZP) + 20}px;border-radius:18px;box-shadow:0 0 0 2000px rgba(15,23,42,.38)"></div></div>`);
+        <div style="position:absolute;left:${(ZW - cw) / 2 - 10}px;top:${(ch > ZH - 2 * ZP ? ZP : (ZH - ch) / 2) - 10}px;width:${cw + 20}px;height:${Math.min(ch, ZH - 2 * ZP) + 20}px;border-radius:18px;box-shadow:0 0 0 2000px rgba(15,23,42,.38)"></div></div></div></div>`);
       if (ssy) { const sc = el.querySelector('.sc'); sc.style.top = -ssy + 'px'; }
-      if (zc) master.to(zc, { opacity: 0, duration: .25 }, t);
-      master.fromTo(el, { opacity: 0, y: 24, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: .4, ease: 'power3.out', immediateRender: false }, t + .05);
+      if (zc) master.to(zc, { opacity: 0, duration: .12 }, t);
+      master.fromTo(el, { opacity: 0, y: 20, scale: .97 }, { opacity: 1, y: 0, scale: 1, duration: .3, ease: 'power3.out', immediateRender: false }, t + (zc ? .13 : 0));
       zc = el;
     };
     const tagH = s => `<span class=tag style="--c:${MC[ch]};font-size:40px;padding:18px 28px"><i style="width:18px;height:18px"></i>${s}</span>`;
@@ -70,7 +71,7 @@
       if (st.g) setT(t, 'ht2', tagH(st.g));
       const rc = tg => Array.isArray(tg) ? tg.map(x => rectOf(root, x, sy)).reduce(UN) : rectOf(root, tg, sy);
       const dly = st.sw ? .35 : 0;
-      if (st.fx) { const rr = rc(st.fx); ph.spot(t + dly + (st.sy !== undefined ? .8 : 0), rr, .45); zoom(t + dly + (st.sy !== undefined ? .8 : 0) + .15, curName, rr, sy);
+      if (st.fx) { const rr = rc(st.fx); ph.spot(t + dly + (st.sy !== undefined ? .8 : 0), rr, .45); zoom(zc ? t + dly + (st.sy !== undefined ? .8 : 0) + .1 : Math.min(.7, t + dly), curName, rr, sy);
         const nx = steps[si + 1] ? tOf(steps[si + 1]) : TOT[n] - .6, gap = nx - t; if (gap > 3.2) ph.pulse(t + dly + 1.7, Math.min(3, Math.floor((gap - 1.7) / .9))); }
       if (st.tp) { const r = rc(st.tp), p = ph.pt(r); tap(p[0], p[1], t + dly + (st.to || .9)); }
       if (st.ding) sfx(t + dly + .6, 'ding', .5);
@@ -272,7 +273,7 @@
     { l: 1, o: .3, g: '이름 바꾸기', fx: { c: '#rn2', a: [-10, -8, 20, 16] }, tp: { c: '#rn2' }, to: .9 },
     { l: 2, o: .1, sw: 'manage2', h: '팀을 나가요', g: '팀 나가기', fx: { c: '#lv2', a: [-10, -8, 20, 16] }, tp: { c: '#lv2' }, to: 1.1 },
     { l: 2, f: .55, g: '내 점수는 그대로', fx: [{ t: '구성원 2명' }, { c: '.card', i: 1 }] },
-    { l: 3, o: .2, sw: 'find', h: '마지막 한 명이<br>나가면 팀이 사라져요', g: '팀 사라짐', off: 1 }]);
+    { l: 3, o: .2, sw: 'find', h: '마지막 한 명이<br>나가면 팀이 사라져요', g: '팀 사라짐', fx: { t: '팀 찾기', e: 1, i: 0 } }]);
   M[22] = cover(22, 4, '친구팀', '친구와 둘이서 함께해요');
   // ── 23 친구 초대 ──
   M[23] = () => phoneScene(23, 4, '5-1  친구 초대', '친구를<br>초대해요', 'invFriend', [
