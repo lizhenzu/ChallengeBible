@@ -2576,7 +2576,7 @@ function c32poster(tl, S, O, TMp) {
   if (!(TMp && TMp.noPh)) ph.forEach((p, i) => tl.fromTo(p, { opacity: 0 }, { opacity: 1, duration: .35, immediateRender: false }, 3.0 + i * .08));   // noPh: 상자 → 폰 전환 시안이 폰을 직접 드러냄
   cam.__ph = ph;
   pl.forEach((p, i) => { tl.fromTo(p, { opacity: 0, scaleX: .08 * sP, scaleY: .5 * sP }, { opacity: 1, scaleX: sP, scaleY: sP, duration: .7, ease: 'back.out(1.7)', immediateRender: false }, 3.3 + i * .5);  });
-  to(dots, { opacity: 1 }, 5.5, 1.0); tl.fromTo(title, { opacity: 0, scaleX: .3, scaleY: .3 * 1 }, { opacity: 1, scaleX: sT, scaleY: sT, duration: .9, ease: 'back.out(1.6)', immediateRender: false }, 5.7);
+  to(dots, { opacity: 1 }, 5.5, 1.0); if (!(TMp && TMp.noTitle)) tl.fromTo(title, { opacity: 0, scaleX: .3, scaleY: .3 * 1 }, { opacity: 1, scaleX: sT, scaleY: sT, duration: .9, ease: 'back.out(1.6)', immediateRender: false }, 5.7);   // noTitle: 제목은 끝(m13_4)에 한 번만
   // 2) 가족팀 · 친구팀 띠
   tl.fromTo(band, { opacity: 0, scaleX: .1 * sB, scaleY: .4 * sB }, { opacity: 1, scaleX: sB, scaleY: sB, duration: .8, ease: 'back.out(1.7)', immediateRender: false }, (TMp ? TMp.band : 5.0));
   // 3) 얼굴 줄
@@ -2797,7 +2797,7 @@ function c20k(tl, T, k) {
     const Ls = LN('w30_01'), L2 = LN('w30_02n'), L3 = LN('w30_05t'), LB = ['회원가입', '바로가기 설치', '부서 참여', '첫 미션 시작', '가족팀 만들기'], CC = [BL, OR, PU, MT, PKc];
     const TS = [L2.s + .24 - .15, L2.s + 1.24 - .15, L2.s + 3.26 - .15, L2.s + 5.46 - .15, L3.s + 1.14 - .15];
     gbg(YL); const nd = [];
-    if (k == 901) { for (let q = 0; q < 5; q++) nd.push({ x: 300 + q * 340, y: 600, my: 500, ly: 705 }); const road = BAR(150, 600, 1620); tl.fromTo(road, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .9, ease: 'power2.inOut', immediateRender: false }, Ls.s - .1); }
+    if (k == 901) { for (let q = 0; q < 5; q++) nd.push({ x: 300 + q * 340, y: 600, my: 500, ly: 705 }); const road = BAR(150, 600, 1620); road.dataset.self = 1; tl.fromTo(road, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .9, ease: 'power2.inOut', immediateRender: false }, Ls.s - .1); }
     else if (k == 902) { for (let q = 0; q < 5; q++) { const top = 720 - q * 80; nd.push({ x: 300 + q * 330, y: top + 70, top, my: top - 75, ly: top + 70 }); } }
     else { const ys = [730, 650, 730, 650, 730]; for (let q = 0; q < 5; q++) nd.push({ x: 300 + q * 330, y: ys[q], my: ys[q] - 120, ly: ys[q] + 112 }); const rv = hid(g.appendChild(el('div', '', { position: 'absolute', left: '130px', top: '300px', width: '1660px', height: '560px' }))); const pts = [[-130, ys[0] - 300]].concat(ys.map((y, q) => [300 + q * 330 - 130, y - 300])).concat([[1660, ys[4] - 300]]); let d = 'M' + pts[0][0] + ' ' + (pts[0][1] - 0); for (let q = 1; q < pts.length - 1; q++) { const mx = (pts[q][0] + pts[q + 1][0]) / 2, my = (pts[q][1] + pts[q + 1][1]) / 2; d += ' Q' + pts[q][0] + ' ' + pts[q][1] + ' ' + mx + ' ' + my; } d += ' T' + pts[pts.length - 1][0] + ' ' + pts[pts.length - 1][1]; rv.innerHTML = '<svg width="1660" height="560" viewBox="0 0 1660 560"><path d="' + d + '" fill="none" stroke="#6aa8ff" stroke-width="86" stroke-linecap="round" opacity=".22"/></svg>'; tl.fromTo(rv, { opacity: 0 }, { opacity: 1, duration: .8, immediateRender: false }, Ls.s - .1); }
     const els = nd.map((o, q) => { let n; if (k == 902) { n = hid(g.appendChild(el('div', '', { position: 'absolute', left: (o.x - 125) + 'px', top: o.top + 'px', width: '250px', height: (860 - o.top) + 'px', borderRadius: '24px 24px 0 0', background: CC[q] + '55', border: '4px solid ' + CC[q], boxSizing: 'border-box' }))); n.innerHTML = '<div style="position:absolute;left:0;right:0;top:12px;text-align:center;font:800 62px ' + F + ';color:#fff;line-height:1">' + (q + 1) + '</div>'; } else { n = hid(g.appendChild(el('div', '', { position: 'absolute', left: (o.x - 58) + 'px', top: (o.y - 58) + 'px', width: '116px', height: '116px', borderRadius: '50%', background: CC[q] + '55', border: '5px solid ' + CC[q], boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 64px ' + F, color: '#fff' }, String(q + 1)))); }
@@ -2914,7 +2914,7 @@ function c20k(tl, T, k) {
         tl.to([frame].concat(phs.map(o => o.ph)), { opacity: 0, scale: .7, duration: .45, ease: 'power2.in' }, L4.s - .35);
       }
       foldText(title, L4.s + .1); sfx(L4.s + .15, 'ding', .8);
-      if (k == 1500) { const P0 = L2.e + .1, sub = gsap.timeline(), Lb = LN('w32p_01'), Lk = LN('w32p_02'), Lt = LN('w32p_03'), PT = new URLSearchParams(location.search).get('pt'), pc = c32poster(sub, S, P0, { noPh: !!PT, band: Lb.s + .05 - P0, kids: Lk.s + .05 - P0, tag: [Lt.s + .2 - P0, Lt.s + 1.4 - P0, Lt.s + 2.4 - P0] }); tl.add(sub, P0); tl.to(bl, { opacity: 0, duration: .6 }, P0);
+      if (k == 1500) { const P0 = L2.e + .1, sub = gsap.timeline(), Lb = LN('w32p_01'), Lk = LN('w32p_02'), Lt = LN('w32p_03'), PT = new URLSearchParams(location.search).get('pt') || (TX1 ? 'b' : ''), pc = c32poster(sub, S, P0, { noPh: !!PT, noTitle: TX1, band: Lb.s + .05 - P0, kids: Lk.s + .05 - P0, tag: [Lt.s + .2 - P0, Lt.s + 1.4 - P0, Lt.s + 2.4 - P0] }); tl.add(sub, P0); if (!TX1) tl.to(bl, { opacity: 0, duration: .6 }, P0);   // 12-09: 로고는 끊기지 않게 유지
         // 변신(9~12초): 큰 폰이 천천히 포스터의 네 폰으로 바뀐다 — a 큰 폰이 흔들리며 네 폰으로 회전하며 갈라짐 · c 큰 폰이 네 줄기 빛 알갱이로 흘러 폰이 됨
         const TV = new URLSearchParams(location.search).get('tv') || 'a', KS = .76, PXp = [285, 735, 1185, 1635], tx = q => 960 + (PXp[q] - 960) * KS, ty = 540 + (738 - 540) * KS;
         const mkPh = (q, w, h, br) => hid(g.appendChild(el('div', '', { position: 'absolute', left: (960 - w / 2) + 'px', top: (540 - h / 2) + 'px', width: w + 'px', height: h + 'px', borderRadius: br + 'px', background: 'linear-gradient(160deg,' + CCL[q] + '44,#0d1526)', border: '7px solid ' + CCL[q], boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 ' + (q == 3 ? 56 : 70) + 'px ' + F, color: '#fff', textAlign: 'center', transformOrigin: '50% 50%' }, GLY[q])));
@@ -2922,7 +2922,7 @@ function c20k(tl, T, k) {
           // 큰 폰이 천천히 옅어지며 네 대로 갈라져, 한 대씩 제자리로 부드럽게 간다(회전 · 떨림 없음)
           tl.to(bigEl, { scale: 1.2, opacity: 0, duration: 1.5, ease: 'power1.inOut' }, P0 + .2);
           PXp.forEach((x, q) => { const cl = mkPh(q, 230, 420, 44); tl.fromTo(cl, { opacity: 0, scale: .55, x: 0, y: 0 }, { opacity: 1, scale: .55, duration: .6, immediateRender: false }, P0 + .2 + q * .12);
-            tl.to(cl, { x: tx(q) - 960, y: ty - 540, scale: 1.39, duration: 2.3, ease: 'power2.inOut' }, P0 + .5 + q * .12);
+            tl.to(cl, PT ? { x: tx(q) - 960, y: 5, scaleX: 304 / 230, scaleY: 300 / 420, duration: 2.3, ease: 'power2.inOut' } : { x: tx(q) - 960, y: ty - 540, scale: 1.39, duration: 2.3, ease: 'power2.inOut' }, P0 + .5 + q * .12);   // 12-09: 상자가 곧바로 실제 폰 보이는 자리 · 크기로
             if (!PT) { tl.to(cl, { opacity: 0, duration: .5 }, P0 + 2.8 + q * .12); return; }
             // 12-09 상자 → 실제 폰 전환 시안(&pt=a|b|c): 상자가 먼저 실제 폰 보이는 자리 · 크기로 맞춰진 뒤 천천히 바뀜(폰마다 0.3초 차례)
             const ph = pc.__ph[q], t = P0 + 3.6 + q * .3, cx = tx(q), VY = 545, PW = 304, VH = 300;
@@ -4873,27 +4873,30 @@ function c21x(tl, T, V) {
 BUILDERS.c21x_a = (tl, T) => c21x(tl, T, 'a'); BUILDERS.c21x_b = (tl, T) => c21x(tl, T, 'b'); BUILDERS.c21x_c = (tl, T) => c21x(tl, T, 'c');
 
 function build(tl, T) {
-  { const TX3_OUT = { c1617: 1, c18k_2: 1, c18k_3: 1, c18k_4: 1, c18k_5: 1, c18k_6: 1, c19k_1: 1, c19k_2: 1, c19k_3: 1, c19k_4: 1, c19k_5: 1, c20_curve: 1, c21_all: 1, c21x_c: 1 },
-      TX3_IN = { c18k_1: 1, c18k_3: 1, c18k_4: 1, c18k_5: 1, c18k_6: 1, c19k_1: 1, c19k_2: 1, c19k_3: 1, c19k_4: 1, c19k_5: 1, c20_curve: 1, c21_all: 1, c21x_c: 1, c22_final: 1 }, sc = window.SCENE;
+  { const TX3_OUT = { c1617: 1, c18k_2: 1, c18k_3: 1, c18k_4: 1, c18k_5: 1, c18k_6: 1, c19k_1: 1, c19k_2: 1, c19k_3: 1, c19k_4: 1, c19k_5: 1, c20_curve: 1, c21_all: 1, c21x_c: 1, c29_all: 1, c30s_a: 1, c3132: 1 },
+      TX3_IN = { c18k_1: 1, c18k_3: 1, c18k_4: 1, c18k_5: 1, c18k_6: 1, c19k_1: 1, c19k_2: 1, c19k_3: 1, c19k_4: 1, c19k_5: 1, c20_curve: 1, c21_all: 1, c21x_c: 1, c22_final: 1, c30s_a: 1, c3132: 1, c35s_a: 1 }, sc = window.SCENE, ACT4 = { c29_all: 1, c30s_a: 1, c3132: 1, c35s_a: 1 };
     if (TX1 && (TX3_OUT[sc] || TX3_IN[sc])) {   // 12-09: 3막 이음을 접히는 가로선으로(옛 모습 &tx=0). 18-1→18-2 는 원래 이어짐이라 제외, 16 시작 · 22 끝은 막 경계라 그대로
       const _b = BUILDERS[sc];
       BUILDERS[sc] = (tl2, T2) => { _b(tl2, T2); const S = $('#stage'), cam = S.firstElementChild, Y = 540, W = 900;
-        const fw = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 540px' }); while (cam.firstChild) fw.appendChild(cam.firstChild); cam.appendChild(fw);
+        const fw = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 540px' });
+        if (ACT4[sc]) { [...S.children].filter(d => d.style.zIndex != '80' && d.style.zIndex != '90').forEach(d => fw.appendChild(d)); S.insertBefore(fw, S.firstChild); }   // 4막: 포스터 층까지 함께 접힘
+        else { while (cam.firstChild) fw.appendChild(cam.firstChild); cam.appendChild(fw); }
         const tw = tl2.getChildren(true, true, false), tgs = t => (t.targets ? t.targets() : []);
         const tags = [...S.children].filter(d => d.style.zIndex == '80'); gsap.set(tags, { opacity: 1 });   // 상표 · 교회 이름은 앞 장면에서 이어져 처음부터 켜짐
         if (TX3_OUT[sc]) {   // 끝의 화면 · 내용 페이드를 없애고 내용 전체를 빛 줄로 접음
-          tw.forEach(t => { if (t.startTime() >= T2.total - 1.3 && t.vars && t.vars.opacity === 0 && tgs(t).some(e => e === S || e === cam || (e.parentNode === fw && e.style && e.style.width == '1920px'))) t.kill(); });
+          tw.forEach(t => { if (t.startTime() >= T2.total - 1.3 && t.vars && t.vars.opacity === 0 && tgs(t).some(e => e === S || e === cam || (e.parentNode === fw && e.style && e.style.width == '1920px') || (ACT4[sc] && e.style && e.style.width == '1920px' && fw.contains(e)))) t.kill(); });
           const t0 = T2.total - 1.0, ln = txLine(S, 960, Y, W); tl2.to(fw, { scaleY: .02, duration: .45, ease: 'power2.in' }, t0); tl2.to(fw, { opacity: 0, duration: .08 }, t0 + .42);
-          tl2.fromTo(ln, { opacity: 0, scaleX: .7 }, { opacity: 1, scaleX: 1, duration: .2, immediateRender: false }, t0 + .38); sfx(t0 + .1, 'whoosh', .5); }
-        const SELF = { c18k_1: 1, c19k_1: 1, c19k_2: 1 };   // 12-09: 자기 접힌 줄로 시작하는 장면 — 이음 줄이 그 줄 자리로 미끄러져 그대로 넘겨줌(줄이 두 개 보이지 않게)
+          tl2.fromTo(ln, { opacity: 0, scaleX: .7 }, { opacity: 1, scaleX: 1, duration: .2, immediateRender: false }, t0 + .38); sfx(t0 + .1, 'whoosh', .5); if (ACT4[sc]) { sfx(t0 + .5, 'swell', .5); sfx(t0 - 1.0, 'swell', .35); if (sc == 'c3132') sfx(t0 - 2.0, 'bell', .4); } }   // 4막: 이음 무음 구간을 빛 줄 소리로 채움
+        const SELF = { c18k_1: 1, c19k_1: 1, c19k_2: 1, c30s_a: 1 };   // 12-09: 자기 접힌 줄로 시작하는 장면 — 이음 줄이 그 줄 자리로 미끄러져 그대로 넘겨줌(줄이 두 개 보이지 않게)
         let selfDone = false;
         if (TX3_IN[sc] && SELF[sc]) {
-          let bar = null, ta = 99, bt = null;
-          tw.forEach(t => { const v = t.vars || {}; if (v.opacity > 0 && t.startTime() < ta) tgs(t).forEach(e => { if (e.style && e.style.height == '12px' && /linear-gradient/.test(e.style.background || e.style.backgroundImage || '') && fw.contains(e) && t.startTime() < ta) { bar = e; ta = t.startTime(); bt = t; } }); });
+          let bar = null, ta = 99, bt = null; const mk = fw.querySelector('[data-self]');   // 장면이 넘겨받을 줄을 직접 지정했으면 그것을 씀
+          if (mk) tw.forEach(t => { if (tgs(t).includes(mk) && t.startTime() < ta) { bar = mk; ta = t.startTime(); bt = t; } });
+          if (!mk) tw.forEach(t => { const v = t.vars || {}; if (v.opacity > 0 && t.startTime() < ta) tgs(t).forEach(e => { if (e.style && e.style.height == '12px' && /linear-gradient/.test(e.style.background || e.style.backgroundImage || '') && fw.contains(e) && t.startTime() < ta) { bar = e; ta = t.startTime(); bt = t; } }); });
           if (bar) { const r = bar.getBoundingClientRect(), ln = txLine(S, 960, Y, W); gsap.set(ln, { opacity: 1 }); bt.kill();
             tw.forEach(t => { if (t !== bt && tgs(t).includes(bar) && Math.abs(t.startTime() - ta) < .05 && (t.vars || {}).scaleX != null) t.kill(); });
             const te = Math.max(ta, .75); gsap.set(bar, { opacity: 0 }); tl2.to(ln, { left: r.left, top: r.top + r.height / 2 - 6, width: r.width, duration: te - .05, ease: 'sine.inOut' }, .05);   // 0.7초 이상 천천히 미끄러짐
-            tl2.set(bar, { opacity: 1, scaleX: 1 }, te); tl2.set(ln, { opacity: 0 }, te); selfDone = true; }
+            tl2.set(bar, { opacity: 1, scaleX: 1 }, te); tl2.set(ln, { opacity: 0 }, te); selfDone = true; if (ACT4[sc]) sfx(.05, 'swell', .45); }
         }
         if (TX3_IN[sc] && !selfDone) {   // 첫 그림이 나오는 순간 빛 줄에서 펼침(그 전까지 빛 줄이 살짝 숨 쉼)
           const glow = e => e.style && (/blur/.test(e.style.filter || '') || /radial-gradient/.test(e.style.background || e.style.backgroundImage || ''));   // 배경 번짐 · 빛 웅덩이는 「첫 그림」으로 치지 않음
