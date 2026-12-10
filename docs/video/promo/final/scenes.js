@@ -5224,6 +5224,41 @@ function c12x(tl, T, V) {
     for (let k = 0; k < 24; k++) { const a = rnd() * 6.283, r = 80 + rnd() * 200, d = put({ left: fx + 'px', top: ftop + 'px', width: '12px', height: '12px', borderRadius: '2px', background: [CC[0], CC[1], CC[2], CC[3], YL][k % 5], opacity: 0, zIndex: 10 }); tl.fromTo(cam.lastChild, { opacity: 1, x: 0, y: 0, rotation: 0 }, { x: Math.cos(a) * r, y: Math.sin(a) * r * .6 + 90, rotation: 360 * rnd(), opacity: 0, duration: 1.4, ease: 'power2.out', immediateRender: false }, tF + 1.2 + rnd() * .2); }
     tl.to(hr, { y: '-=18', duration: .35, yoyo: true, repeat: 5, ease: 'sine.out' }, tF + 1.3);
   }
+  if (V == 'c1' || V == 'c2' || V == 'c3') {   // 다 개선(깃발 없음): c1 빛나는 계단(칸마다 +10, 꼭대기에서 빛이 터짐) · c2 계단이 계속 이어짐(카메라가 물러나 별 하늘까지) · c3 「나」가 올라갈수록 커짐
+    const BX = [610, 800, 990, 1180], BW = 180, BH = [90, 190, 290, 390], BY = 830, ST = i => BY - BH[i], sc4 = [10, 20, 30, 40];
+    const blk = BX.map((x, i) => { put({ left: x + 'px', top: ST(i) + 'px', width: BW + 'px', height: BH[i] + 'px', borderRadius: '14px 14px 0 0', background: 'linear-gradient(180deg,' + CC[i] + ',' + CC[i] + '77)', boxShadow: '0 0 30px ' + CC[i] + '66', opacity: 0, zIndex: 3, transformOrigin: '50% 100%', font: '800 54px ' + F, color: '#fff', textAlign: 'center', paddingTop: '14px', boxSizing: 'border-box' }, V == 'c1' ? '+' + sc4[i] : ''); return cam.lastChild; });
+    const HS = V == 'c3' ? [1, 1.35, 1.8, 2.4] : [1, 1, 1, 1];
+    put({ left: '0px', top: '0px', width: '84px', height: '84px', borderRadius: '50%', background: '#fff3b8', border: '5px solid ' + YL, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 34px ' + F, color: '#0f1f3a', zIndex: 9, opacity: 0, boxShadow: '0 0 30px ' + YL + 'aa', transformOrigin: '50% 100%' }, '나'); const hr = cam.lastChild;
+    const hx = i => BX[i] + BW / 2 - 42, hy = i => ST(i) - 84 - 4;
+    gsap.set(hr, { x: 470, y: BY - 84 }); tl.fromTo(hr, { opacity: 0 }, { opacity: 1, duration: .4, immediateRender: false }, tG - .1);
+    const ring = (x, y, t, col, r) => { put({ left: (x - 40) + 'px', top: (y - 40) + 'px', width: '80px', height: '80px', borderRadius: '50%', border: '5px solid ' + col, boxSizing: 'border-box', opacity: 0, zIndex: 8 }); tl.fromTo(cam.lastChild, { opacity: .9, scale: .4 }, { opacity: 0, scale: r || 3, duration: .9, ease: 'power2.out', immediateRender: false }, t); };
+    BX.forEach((x, i) => { const t0 = tG + i * .8;
+      tl.to(stamps[i], { y: (ST(i) + 40) - SY, x: (x + BW / 2) - SX[i], scale: .6, duration: .7, ease: 'power2.in' }, t0 - .2); tl.to(stamps[i], { opacity: 0, duration: .2 }, t0 + .5);
+      tl.fromTo(blk[i], { opacity: 0, scaleY: 0 }, { opacity: 1, scaleY: 1, duration: .55, ease: 'back.out(1.5)', immediateRender: false }, t0 + .45); sfx(t0 + .5, 'stamp', .6);
+      tl.to(hr, { x: hx(i), duration: .55, ease: 'power1.inOut' }, t0 + .8); tl.to(hr, { y: hy(i), duration: .55, ease: 'bounce.out' }, t0 + .85); sfx(t0 + 1.1, 'tick', 1.4);
+      if (V == 'c1') { ring(x + BW / 2, ST(i) + 6, t0 + 1.35, CC[i], 3.2); tl.fromTo(blk[i], { filter: 'brightness(1)' }, { filter: 'brightness(1.6)', duration: .2, yoyo: true, repeat: 1, immediateRender: false }, t0 + 1.35);
+        for (let k = 0; k < 5; k++) { put({ left: (hx(i) + 34 - k * 10) + 'px', top: (hy(i) + 30 + k * 6) + 'px', width: '8px', height: '8px', borderRadius: '50%', background: '#fff7c8', boxShadow: '0 0 12px #ffe98a', opacity: 0, zIndex: 8 }); tl.fromTo(cam.lastChild, { opacity: 1, y: 0 }, { opacity: 0, y: 30 + k * 6, duration: .7, immediateRender: false }, t0 + .95 + k * .05); } }
+      if (V == 'c3') { tl.to(hr, { scale: HS[i], duration: .5, ease: 'back.out(2)' }, t0 + 1.2); tl.to(hr, { boxShadow: '0 0 ' + (30 + i * 28) + 'px ' + YL + 'cc', duration: .5 }, t0 + 1.2); } });
+    const tF = l2.s - .5;
+    if (V == 'c1') {   // 꼭대기에서 빛이 터지고 계단이 왼쪽부터 차례로 켜짐
+      const cx = BX[3] + BW / 2, cy = ST(3) - 46;
+      for (let k = 0; k < 10; k++) { put({ left: (cx - 4) + 'px', top: (cy - 300) + 'px', width: '8px', height: '300px', background: 'linear-gradient(180deg,rgba(255,233,138,0),rgba(255,233,138,.7))', transformOrigin: '50% 100%', rotation: 0, opacity: 0, zIndex: 1 }); tl.fromTo(cam.lastChild, { opacity: 0, rotation: k * 36, scaleY: .2 }, { opacity: .8, scaleY: 1, duration: .8, ease: 'power2.out', immediateRender: false }, tF + .1); tl.to(cam.lastChild, { opacity: 0, duration: 1.0 }, tF + 1.4); }
+      [0, .3, .6].forEach(d => ring(cx, cy, tF + .2 + d, YL, 5)); sfx(tF + .2, 'whoosh', .6); sfx(tF + .5, 'ding', .8); tl.to(hr, { scale: 1.5, duration: .5, ease: 'back.out(2)' }, tF + .3);
+      blk.forEach((b, i) => tl.fromTo(b, { filter: 'brightness(1)' }, { filter: 'brightness(1.7)', duration: .25, yoyo: true, repeat: 1, immediateRender: false }, tF + .4 + i * .18));
+    }
+    if (V == 'c2') {   // 카메라가 물러나며 계단이 위로 계속 이어지고 하늘에 별이 켜짐
+      const EX = [1370, 1560, 1750], EH = [490, 590, 690], ext = EX.map((x, i) => { put({ left: x + 'px', top: (BY - EH[i]) + 'px', width: BW + 'px', height: EH[i] + 'px', borderRadius: '14px 14px 0 0', background: 'linear-gradient(180deg,#8fb0ff,rgba(143,176,255,.12))', boxShadow: '0 0 24px #8fb0ff55', opacity: 0, zIndex: 3, transformOrigin: '50% 100%' }); return cam.lastChild; });
+      tl.to(cam, { scale: .74, transformOrigin: '1060px 600px', duration: 2.2, ease: 'power2.inOut' }, tF); sfx(tF, 'whoosh', .5);
+      ext.forEach((b, i) => { tl.fromTo(b, { opacity: 0, scaleY: 0 }, { opacity: 1, scaleY: 1, duration: .6, ease: 'back.out(1.4)', immediateRender: false }, tF + .8 + i * .55); tl.to(hr, { x: EX[i] + BW / 2 - 42, duration: .5, ease: 'power1.inOut' }, tF + 1.2 + i * .55); tl.to(hr, { y: BY - EH[i] - 88, duration: .5, ease: 'bounce.out' }, tF + 1.25 + i * .55); sfx(tF + 1.6 + i * .55, 'tick', 1.4); });
+      for (let k = 0; k < 40; k++) { const x = 200 + rnd() * 1700, y = -250 + rnd() * 520, sz = 6 + rnd() * 12; put({ left: x + 'px', top: y + 'px', width: sz + 'px', height: sz + 'px', borderRadius: '50%', background: '#fff', boxShadow: '0 0 ' + sz + 'px #fff', opacity: 0, zIndex: 1 }); tl.fromTo(cam.lastChild, { opacity: 0 }, { opacity: .3 + rnd() * .6, duration: .8, immediateRender: false }, tF + 1.0 + rnd() * 2); }
+    }
+    if (V == 'c3') {   // 가장 높은 칸에서 「나」가 가장 크고 환하게
+      const cx = BX[3] + BW / 2, cy = ST(3) - 90 * HS[3] / 1.2;
+      [0, .35, .7].forEach(d => ring(cx, cy, tF + .2 + d, YL, 6)); sfx(tF + .2, 'whoosh', .6); sfx(tF + .5, 'ding', .8);
+      const sun = put({ left: (cx - 300) + 'px', top: (cy - 300) + 'px', width: '600px', height: '600px', borderRadius: '50%', background: 'radial-gradient(closest-side,rgba(255,233,138,.45),rgba(255,233,138,0))', opacity: 0, zIndex: 1 }); tl.fromTo(cam.lastChild, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: 1.4, ease: 'power2.out', immediateRender: false }, tF + .2);
+      tl.to(hr, { y: '-=14', duration: .45, yoyo: true, repeat: 5, ease: 'sine.out' }, tF + .8);
+    }
+  }
   tl.to(S, { opacity: 0, duration: .8 }, T.total - .8);
 }
-BUILDERS.c12x_a = (tl, T) => c12x(tl, T, 'a'); BUILDERS.c12x_b = (tl, T) => c12x(tl, T, 'b'); BUILDERS.c12x_c = (tl, T) => c12x(tl, T, 'c');
+BUILDERS.c12x_c1 = (tl, T) => c12x(tl, T, 'c1'); BUILDERS.c12x_c2 = (tl, T) => c12x(tl, T, 'c2'); BUILDERS.c12x_c3 = (tl, T) => c12x(tl, T, 'c3'); BUILDERS.c12x_a = (tl, T) => c12x(tl, T, 'a'); BUILDERS.c12x_b = (tl, T) => c12x(tl, T, 'b'); BUILDERS.c12x_c = (tl, T) => c12x(tl, T, 'c');
