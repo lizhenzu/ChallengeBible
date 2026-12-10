@@ -2777,8 +2777,8 @@ function c20k(tl, T, k) {
       const img = cx.getImageData(0, 0, cvW, cvH).data, px = []; for (let y = 0; y < cvH; y += 3) for (let x = 0; x < cvW; x += 3) { const o = (y * cvW + x) * 4; if (img[o + 3] > 140) px.push([x, y, 'rgb(' + img[o] + ',' + img[o + 1] + ',' + img[o + 2] + ')']); }
       cv.style.cssText = 'position:absolute;left:110px;top:' + (440 + 95 - cvH / 2) + 'px;width:' + cvW + 'px;height:' + cvH + 'px;opacity:0'; g.appendChild(cv); window.__cv29 = cv;
       const pick = px.length > 2200 ? px.filter((_, q) => rnd() < 2200 / px.length) : px;
-      pick.forEach(([x, y, col]) => { const tx = 110 + x, ty = 440 + 95 - cvH / 2 + y, sx = 960 + (rnd() - .5) * 2200, sy = 540 + (rnd() - .5) * 740, d = el('div', '', { position: 'absolute', left: (tx - 2.5) + 'px', top: (ty - 2.5) + 'px', width: '5px', height: '5px', borderRadius: '50%', background: col, opacity: 0 }); g.appendChild(d); const st = l.s - .5 + (x / cvW) * .9 + rnd() * .3; tl.set(d, { opacity: 1, x: sx - tx, y: sy - ty }, st); tl.to(d, { x: 0, y: 0, duration: .85, ease: 'power3.out' }, st); tl.to(d, { opacity: 0, duration: .45 }, l.s + 1.75); });
-      sfx(l.s - .5, 'whoosh', .6); tl.fromTo(cv, { opacity: 0 }, { opacity: 1, duration: .6, ease: 'power1.out', immediateRender: false }, l.s + 1.6); sfx(l.s + 1.7, 'ding', .7);
+      pick.forEach(([x, y, col]) => { const tx = 110 + x, ty = 440 + 95 - cvH / 2 + y, sx = 960 + (rnd() - .5) * 2200, sy = 540 + (rnd() - .5) * 740, d = el('div', '', { position: 'absolute', left: (tx - 2.5) + 'px', top: (ty - 2.5) + 'px', width: '5px', height: '5px', borderRadius: '50%', background: col, opacity: 0 }); g.appendChild(d); const st = l.s - .5 + (x / cvW) * .9 + rnd() * .3; tl.set(d, { opacity: 1, x: sx - tx, y: sy - ty }, st); tl.to(d, { x: 0, y: 0, duration: .85, ease: 'power3.out' }, st); tl.to(d, { opacity: 0, duration: .35 }, Math.max(st + 1.0, l.s + .75 + .9 * x / cvW)); });   // 12-10: 알갱이가 도착하는 대로 그 자리에서 글자로 바뀜(멈춤 없음)
+      sfx(l.s - .5, 'whoosh', .6); cv.style.setProperty('--m', '0%'); cv.style.webkitMaskImage = cv.style.maskImage = 'linear-gradient(90deg,#000 calc(var(--m) - 12%),transparent var(--m))'; tl.set(cv, { opacity: 1 }, l.s + .55); tl.fromTo(cv, { '--m': '0%' }, { '--m': '112%', duration: 1.15, ease: 'none', immediateRender: false }, l.s + .55); sfx(l.s + 1.6, 'ding', .7);   // 12-10: 모래가 모이는 물결을 따라 왼쪽부터 단단한 글자로
       const tt = window.__cv29;
       // ② 하루 5분이면 충분해요
       tl.to(tt, { opacity: 0, scale: .9, duration: .4, ease: 'power2.in' }, L2.s - .5);
@@ -2920,9 +2920,16 @@ function c20k(tl, T, k) {
         const mkPh = (q, w, h, br) => hid(g.appendChild(el('div', '', { position: 'absolute', left: (960 - w / 2) + 'px', top: (540 - h / 2) + 'px', width: w + 'px', height: h + 'px', borderRadius: br + 'px', background: 'linear-gradient(160deg,' + CCL[q] + '44,#0d1526)', border: '7px solid ' + CCL[q], boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 ' + (q == 3 ? 56 : 70) + 'px ' + F, color: '#fff', textAlign: 'center', transformOrigin: '50% 50%' }, GLY[q])));
         if (TV == 'a') {
           // 큰 폰이 천천히 옅어지며 네 대로 갈라져, 한 대씩 제자리로 부드럽게 간다(회전 · 떨림 없음)
-          tl.to(bigEl, { scale: 1.2, opacity: 0, duration: 1.5, ease: 'power1.inOut' }, P0 + .2);
-          PXp.forEach((x, q) => { const cl = mkPh(q, 230, 420, 44); tl.fromTo(cl, { opacity: 0, scale: .55, x: 0, y: 0 }, { opacity: 1, scale: .55, duration: .6, immediateRender: false }, P0 + .2 + q * .12);
-            tl.to(cl, PT ? { x: tx(q) - 960, y: 5, scaleX: 304 / 230, scaleY: 300 / 420, duration: 2.3, ease: 'power2.inOut' } : { x: tx(q) - 960, y: ty - 540, scale: 1.39, duration: 2.3, ease: 'power2.inOut' }, P0 + .5 + q * .12);   // 12-09: 상자가 곧바로 실제 폰 보이는 자리 · 크기로
+          tl.to(bigEl, PT ? { opacity: 0, duration: .3, ease: 'power1.in' } : { scale: 1.2, opacity: 0, duration: 1.5, ease: 'power1.inOut' }, P0 + .2);   // 12-10: 상자 테두리는 칸이 움직이기 전에 사라짐(겹침 없음)
+          PXp.forEach((x, q) => { const cl = mkPh(q, 230, 420, 44); if (PT) {   // 12-10: 가운데에 새 카드를 만들지 않음 — 상자 안 네 칸이 제자리에서 그대로 나와 ① 줄마다 옆으로 벌어지고 ② 아래로 내려가 폰 크기가 됨(서로 겹치지 않음)
+              const BS = 1.25, dx = (-81 + 154 * (q % 2)) * BS, dy = (-116 + 210 * Math.floor(q / 2)) * BS;
+              cl.style.background = CCL[q] + '66'; cl.innerHTML = '<span style="display:inline-block;transform-origin:50% 50%">' + cl.innerHTML + '</span>'; const gq = cl.firstChild, SX = 136 * BS / 230, SY = 190 * BS / 420, BW = 4 * BS, FS = (q == 3 ? 34 : 44) * BS / SX;   // 12-10: 바뀌기 직전 칸과 화면에서 똑같은 모양(크기 · 테두리 · 모서리 · 글자) — 즉시 바뀌어도 튐 없음
+              tl.set(cl, { opacity: 1, x: dx, y: dy, scaleX: SX, scaleY: SY, borderLeftWidth: BW / SX, borderRightWidth: BW / SX, borderTopWidth: BW / SY, borderBottomWidth: BW / SY, borderRadius: (26 * BS / SX) + 'px / ' + (26 * BS / SY) + 'px', fontSize: FS }, P0 + .15); tl.set(gq, { scaleY: SX / SY }, P0 + .15); if (bigEl && bigEl.children[q]) tl.set(bigEl.children[q], { opacity: 0 }, P0 + .15);
+              tl.to(cl, { borderLeftWidth: 7, borderRightWidth: 7, borderTopWidth: 7, borderBottomWidth: 7, borderRadius: '44px / 44px', fontSize: q == 3 ? 56 : 70, duration: 1.3, ease: 'power2.inOut' }, P0 + 1.5); tl.to(gq, { scaleY: 1, duration: 1.3, ease: 'power2.inOut' }, P0 + 1.5);
+              tl.to(cl, { x: tx(q) - 960, duration: 1.1, ease: 'power2.inOut' }, P0 + .5);
+              tl.to(cl, { y: 5, scaleX: 304 / 230, scaleY: 300 / 420, duration: 1.3, ease: 'power2.inOut' }, P0 + 1.5);
+            } else { tl.fromTo(cl, { opacity: 0, scale: .55, x: 0, y: 0 }, { opacity: 1, scale: .55, duration: .6, immediateRender: false }, P0 + .2 + q * .12);
+            tl.to(cl, { x: tx(q) - 960, y: ty - 540, scale: 1.39, duration: 2.3, ease: 'power2.inOut' }, P0 + .5 + q * .12); }
             if (!PT) { tl.to(cl, { opacity: 0, duration: .5 }, P0 + 2.8 + q * .12); return; }
             // 12-09 상자 → 실제 폰 전환 시안(&pt=a|b|c): 상자가 먼저 실제 폰 보이는 자리 · 크기로 맞춰진 뒤 천천히 바뀜(폰마다 0.3초 차례)
             const ph = pc.__ph[q], t = P0 + 3.6 + q * .3, cx = tx(q), VY = 545, PW = 304, VH = 300;
