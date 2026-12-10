@@ -5155,3 +5155,75 @@ BUILDERS.c32q = (tl, T) => {
   tl.to(cam, { opacity: 0, duration: 1.2 }, T.total - 1.2);
 };
 BUILDERS.c3132 = (tl, T) => c20k(tl, T, 1500);
+
+// 12-10 2막 「점수가 쌓여서 믿음이 자란다」 표현 시안(12번 끝, 도장 · 점수 → 믿음이 자랍니다): 가(c12x_a) 새싹 → 나무 → 숲 · 나(c12x_b) 별 모으기 → 별자리 · 다(c12x_c) 점수 계단 → 깃발
+function c12x(tl, T, V) {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', l1 = LN('w12n_05'), l2 = LN('w12n_06'), G = '#34d399', G2 = '#6fe0b8', YL = '#ffd25a';
+  const CC = ['#EC4899', '#22C55E', '#F97316', '#3B82F6'], bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); gsap.set([bl, ct], { opacity: 1 });
+  let z = 11; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647, put = (css, html) => cam.appendChild(el('div', '', Object.assign({ position: 'absolute' }, css), html));
+  const SX = [645, 855, 1065, 1275], SY = 640, D = 110, tG = l1.e + .15;
+  // 점수 표시
+  const sc = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '150px', textAlign: 'center', font: '800 84px ' + F, color: '#fff', opacity: 0 }, '점수 <span style="color:' + YL + '">0</span>'); cam.appendChild(sc); const sn = sc.querySelector('span'), cnt = { v: 0 };
+  soft(tl, sc, l1.s + .2, .6, 12);
+  // 도장 4개 찍힘
+  const stamps = SX.map((x, i) => { const e = put({ left: (x - D / 2) + 'px', top: (SY - D / 2) + 'px', width: D + 'px', height: D + 'px', borderRadius: '50%', border: '7px solid ' + CC[i], boxSizing: 'border-box', background: 'rgba(255,255,255,.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 34px ' + F, color: '#fff', opacity: 0, zIndex: 8, boxShadow: '0 0 30px ' + CC[i] + '88' }, '완료'); return cam.lastChild; });
+  stamps.forEach((e, i) => { const t = l1.s + .8 + i * .85; tl.fromTo(e, { opacity: 0, scale: 2.2 }, { opacity: 1, scale: 1, duration: .25, ease: 'power3.in', immediateRender: false }, t); sfx(t + .15, 'stamp', .9);
+    tl.to(cnt, { v: (i + 1) * 10, duration: .3, ease: 'none', onUpdate: () => { sn.textContent = Math.round(cnt.v); } }, t + .2); tl.fromTo(sc, { scale: 1 }, { scale: 1.12, duration: .15, yoyo: true, repeat: 1, immediateRender: false }, t + .2); });
+  const cap = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '905px', textAlign: 'center', font: '800 84px ' + F, color: '#fff', zIndex: 9 }, '<span style="color:' + G2 + '">믿음</span>이 자랍니다.'); cam.appendChild(cap); soft(tl, cap, l2.s + 1.2, 1.0, 16); sfx(l2.s + 1.3, 'ding', .6);
+  const GY = 800;   // 땅 높이
+  if (V == 'a') {   // 가: 새싹 → 나무 → 숲
+    const gr = put({ left: '0px', top: GY + 'px', width: '1920px', height: '10px', background: 'linear-gradient(90deg,transparent,#2f6f4f 20%,#3fa070 50%,#2f6f4f 80%,transparent)', opacity: 0, transformOrigin: '50% 50%' }); const gl = cam.lastChild; tl.fromTo(gl, { opacity: 0, scaleX: .1 }, { opacity: 1, scaleX: 1, duration: .8, ease: 'power2.out', immediateRender: false }, tG - .1);
+    const tree = (x, s, col, t, dur) => { const g = el('div', '', { position: 'absolute', left: x + 'px', top: GY + 'px', width: '0px', height: '0px', opacity: 0, zIndex: 5 }); cam.appendChild(g);
+      g.appendChild(el('div', '', { position: 'absolute', left: (-9 * s) + 'px', top: (-130 * s) + 'px', width: 18 * s + 'px', height: 130 * s + 'px', borderRadius: 8 * s + 'px', background: 'linear-gradient(90deg,#7a4b2a,#a8693a)' }));
+      [[0, -170, 78], [-52, -135, 56], [52, -135, 56], [0, -215, 52]].forEach(([dx, dy, r]) => g.appendChild(el('div', '', { position: 'absolute', left: ((dx - r) * s) + 'px', top: ((dy - r) * s) + 'px', width: 2 * r * s + 'px', height: 2 * r * s + 'px', borderRadius: '50%', background: 'radial-gradient(circle at 35% 30%,' + col + ',' + col + 'cc 60%,#1d5a3d)', boxShadow: '0 0 24px ' + col + '66' })));
+      gsap.set(g, { transformOrigin: '0px 0px', scale: 0 }); tl.fromTo(g, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: dur, ease: 'back.out(1.4)', immediateRender: false }, t); return g; };
+    SX.forEach((x, i) => { const t0 = tG + i * .25;   // ① 도장이 씨앗으로 떨어짐 → 새싹
+      tl.to(stamps[i], { y: GY - SY - 20, scale: .3, duration: .6, ease: 'power2.in' }, t0); tl.to(stamps[i], { opacity: 0, duration: .2 }, t0 + .55); sfx(t0 + .55, 'tick', 1.2);
+      const st = el('div', '', { position: 'absolute', left: (x - 4) + 'px', top: GY + 'px', width: '8px', height: '0px', borderRadius: '4px', background: G2, boxShadow: '0 0 12px ' + G2, zIndex: 4 }); cam.appendChild(st);
+      tl.to(st, { top: GY - 90, height: 90, duration: .7, ease: 'power2.out' }, t0 + .7);
+      [-1, 1].forEach(sd => { const lf = el('div', '', { position: 'absolute', left: (x + (sd < 0 ? -46 : 2)) + 'px', top: (GY - 96) + 'px', width: '44px', height: '24px', borderRadius: '24px 0 24px 0', background: G2, boxShadow: '0 0 12px ' + G2, zIndex: 4, opacity: 0, transform: sd < 0 ? 'scaleX(-1)' : 'none', transformOrigin: sd < 0 ? '100% 100%' : '0 100%' }); cam.appendChild(lf); tl.fromTo(lf, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', immediateRender: false }, t0 + 1.1); tl.to(lf, { opacity: 0, duration: .3 }, t0 + 2.0); });
+      tl.to(st, { opacity: 0, duration: .3 }, t0 + 2.0); sfx(t0 + 1.1, 'pop', .6);
+      tree(x, 1, ['#3fbf7f', '#34d399', '#5fd08a', '#2fb2a0'][i], t0 + 2.0, 1.1); sfx(t0 + 2.0, 'ding', .5); });
+    // ③ 숲: 카메라가 물러나며 뒤에 나무가 줄줄이 늘어남
+    const f0 = l2.s - .6; const trees = [];
+    for (let k = 0; k < 16; k++) { const x = 140 + k * 108 + (rnd() - .5) * 40, s = .45 + rnd() * .3; if (Math.abs(x - 960) < 360 && Math.abs(x - 960) % 210 < 110) { } trees.push([x, s, ['#2f9e6b', '#3fbf7f', '#27865a', '#34d399'][k % 4]]); }
+    trees.sort((a, b) => Math.abs(a[0] - 960) - Math.abs(b[0] - 960)); trees.forEach(([x, s, col], k) => { const g = tree(x, s, col, f0 + .15 + k * .12, .8); g.style.zIndex = 2; sfx(f0 + .15 + k * .12, 'pop', .25); });
+    tl.to(cam, { scale: .86, transformOrigin: '960px 760px', duration: 2.4, ease: 'power2.inOut' }, f0);
+    for (let k = 0; k < 26; k++) { const fx = 100 + rnd() * 1720, fy = 380 + rnd() * 400, d = el('div', '', { position: 'absolute', left: fx + 'px', top: fy + 'px', width: '8px', height: '8px', borderRadius: '50%', background: '#fff7c8', boxShadow: '0 0 14px #ffe98a', opacity: 0, zIndex: 7 }); cam.appendChild(d); const t = f0 + 1.0 + rnd() * 1.6; tl.fromTo(d, { opacity: 0, y: 0 }, { opacity: 1, y: -40 - rnd() * 50, duration: 1.6, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, t); }
+  }
+  if (V == 'b') {   // 나: 별 모으기 → 별자리
+    const PT = [[730, 510], [905, 410], [1075, 500], [1250, 400]], star = (c, sz) => '<div style="font:900 ' + sz + 'px ' + F + ';color:' + c + ';text-shadow:0 0 30px ' + c + ';line-height:1">✦</div>';
+    const svg = put({ left: 0, top: 0, width: '1920px', height: '1080px', zIndex: 3 }, '<svg width="1920" height="1080">' + PT.slice(1).map((p, i) => '<line id="cl' + i + '" x1="' + PT[i][0] + '" y1="' + PT[i][1] + '" x2="' + p[0] + '" y2="' + p[1] + '" stroke="#ffe98a" stroke-width="4" stroke-linecap="round" stroke-dasharray="400" stroke-dashoffset="400" opacity=".85"/>').join('') + '</svg>');
+    const sv = cam.lastChild;
+    const sp = PT.map(([x, y], i) => { const e = put({ left: (x - 40) + 'px', top: (y - 40) + 'px', width: '80px', height: '80px', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0, zIndex: 6 }, star(CC[i] == '#3B82F6' ? '#6aa8ff' : CC[i], 80)); return cam.lastChild; });
+    SX.forEach((x, i) => { const t0 = tG + i * .45, [px, py] = PT[i];   // 도장이 별이 되어 하늘로
+      tl.to(stamps[i], { y: py - SY, x: px - x, scale: .4, duration: 1.0, ease: 'power2.inOut' }, t0); tl.to(stamps[i], { opacity: 0, duration: .25 }, t0 + .8);
+      tl.fromTo(sp[i], { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(2.5)', immediateRender: false }, t0 + .8); sfx(t0 + .8, 'ding', .5);
+      tl.fromTo(sp[i], { rotation: 0 }, { rotation: 90, duration: 3, ease: 'none', immediateRender: false }, t0 + .8);
+      if (i) { const ln = sv.querySelector('#cl' + (i - 1)); tl.to(ln, { strokeDashoffset: 0, duration: .5, ease: 'power1.out' }, t0 + 1.0); } });
+    // 작은 별들이 하나둘 켜지며 하늘이 채워짐
+    for (let k = 0; k < 70; k++) { const x = 80 + rnd() * 1760, y = 90 + rnd() * 600, sz = 8 + rnd() * 14, d = put({ left: x + 'px', top: y + 'px', width: sz + 'px', height: sz + 'px', borderRadius: '50%', background: '#fff', boxShadow: '0 0 ' + sz + 'px #fff', opacity: 0, zIndex: 2 }); const e = cam.lastChild, t = tG + 1.5 + k * .055 + rnd() * .3; tl.fromTo(e, { opacity: 0, scale: .2 }, { opacity: .35 + rnd() * .6, scale: 1, duration: .5, immediateRender: false }, t); tl.to(e, { opacity: .2, duration: 1 + rnd(), yoyo: true, repeat: 3, ease: 'sine.inOut' }, t + .6); }
+    sfx(tG + 1.6, 'swell', .5);
+    const m0 = l2.s - .4; sp.forEach((e, i) => { tl.to(e, { scale: 1.9, duration: 1.4, ease: 'sine.inOut' }, m0 + i * .15); }); tl.to(sv, { opacity: .5, duration: 1 }, m0);
+    const halo = put({ left: '660px', top: '180px', width: '640px', height: '400px', borderRadius: '50%', background: 'radial-gradient(closest-side,rgba(255,233,138,.28),rgba(255,233,138,0))', opacity: 0, zIndex: 1 }); tl.fromTo(cam.lastChild, { opacity: 0 }, { opacity: 1, duration: 1.8 }, m0); sfx(m0, 'whoosh', .5);
+  }
+  if (V == 'c') {   // 다: 점수 계단 → 깃발
+    const BX = [610, 800, 990, 1180], BW = 180, BH = [90, 190, 290, 390], BY = 830, ST = i => BY - BH[i];
+    const blk = BX.map((x, i) => { const b = put({ left: x + 'px', top: ST(i) + 'px', width: BW + 'px', height: BH[i] + 'px', borderRadius: '14px 14px 0 0', background: 'linear-gradient(180deg,' + CC[i] + ',' + CC[i] + '77)', boxShadow: '0 0 30px ' + CC[i] + '66', opacity: 0, zIndex: 3, transformOrigin: '50% 100%' }); return cam.lastChild; });
+    const hero = put({ left: '0px', top: '0px', width: '84px', height: '84px', borderRadius: '50%', background: '#fff3b8', border: '5px solid ' + YL, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 34px ' + F, color: '#0f1f3a', zIndex: 9, opacity: 0, boxShadow: '0 0 30px ' + YL + 'aa' }, '나'); const hr = cam.lastChild;
+    const hx = i => BX[i] + BW / 2 - 42, hy = i => ST(i) - 84 - 4;
+    gsap.set(hr, { x: 470, y: BY - 84 }); tl.fromTo(hr, { opacity: 0 }, { opacity: 1, duration: .4, immediateRender: false }, tG - .1);
+    BX.forEach((x, i) => { const t0 = tG + i * .8;   // 도장 하나 = 계단 한 칸
+      tl.to(stamps[i], { y: (ST(i) + 40) - SY, x: (x + BW / 2) - SX[i], scale: .6, duration: .7, ease: 'power2.in' }, t0 - .2); tl.to(stamps[i], { opacity: 0, duration: .2 }, t0 + .5);
+      tl.fromTo(blk[i], { opacity: 0, scaleY: 0 }, { opacity: 1, scaleY: 1, duration: .55, ease: 'back.out(1.5)', immediateRender: false }, t0 + .45); sfx(t0 + .5, 'stamp', .6);
+      tl.to(hr, { x: hx(i), duration: .55, ease: 'power1.inOut' }, t0 + .8); tl.to(hr, { y: hy(i), duration: .55, ease: 'bounce.out' }, t0 + .85); sfx(t0 + 1.1, 'tick', 1.4); });
+    const fx = BX[3] + BW - 30, ftop = ST(3) - 260;   // 꼭대기 깃발
+    const pole = put({ left: fx + 'px', top: ftop + 'px', width: '8px', height: '0px', borderRadius: '4px', background: '#e8eefc', zIndex: 4 }); const pl = cam.lastChild; const flag = put({ left: (fx + 8) + 'px', top: (ftop + 6) + 'px', width: '170px', height: '100px', background: 'linear-gradient(90deg,#ff4fa3,#ff7ec0)', clipPath: 'polygon(0 0,100% 12%,82% 50%,100% 88%,0 100%)', transformOrigin: '0 50%', opacity: 0, zIndex: 4 }); const fl = cam.lastChild;
+    const tF = l2.s - .5; tl.to(pl, { height: 260, duration: .7, ease: 'power2.out' }, tF); tl.fromTo(fl, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .8, ease: 'back.out(1.6)', immediateRender: false }, tF + .6); sfx(tF + .6, 'whoosh', .5); sfx(tF + 1.2, 'ding', .7);
+    tl.to(fl, { scaleX: .88, duration: .4, yoyo: true, repeat: 6, ease: 'sine.inOut' }, tF + 1.5);
+    for (let k = 0; k < 24; k++) { const a = rnd() * 6.283, r = 80 + rnd() * 200, d = put({ left: fx + 'px', top: ftop + 'px', width: '12px', height: '12px', borderRadius: '2px', background: [CC[0], CC[1], CC[2], CC[3], YL][k % 5], opacity: 0, zIndex: 10 }); tl.fromTo(cam.lastChild, { opacity: 1, x: 0, y: 0, rotation: 0 }, { x: Math.cos(a) * r, y: Math.sin(a) * r * .6 + 90, rotation: 360 * rnd(), opacity: 0, duration: 1.4, ease: 'power2.out', immediateRender: false }, tF + 1.2 + rnd() * .2); }
+    tl.to(hr, { y: '-=18', duration: .35, yoyo: true, repeat: 5, ease: 'sine.out' }, tF + 1.3);
+  }
+  tl.to(S, { opacity: 0, duration: .8 }, T.total - .8);
+}
+BUILDERS.c12x_a = (tl, T) => c12x(tl, T, 'a'); BUILDERS.c12x_b = (tl, T) => c12x(tl, T, 'b'); BUILDERS.c12x_c = (tl, T) => c12x(tl, T, 'c');
