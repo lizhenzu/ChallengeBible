@@ -14,18 +14,19 @@
     three: c => svg('<circle cx="24" cy="15" r="6"/><path d="M13 38c0-7 5-11 11-11s11 4 11 11"/><circle cx="9" cy="20" r="4.5"/><path d="M2 36c0-5 3-8 7-8"/><circle cx="39" cy="20" r="4.5"/><path d="M46 36c0-5-3-8-7-8"/>', c),
     help: c => svg('<circle cx="24" cy="24" r="18"/><path d="M18.5 19a5.5 5.5 0 1 1 7.6 5.1c-1.4.6-2.1 1.6-2.1 3v1.4"/><circle cx="24" cy="34" r=".8" fill="' + c + '"/>', c)
   };
-  const starSVG = (s = 80, f = '#FBBF24') => `<svg viewBox="0 0 24 24" width="${s}" height="${s}"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z" fill="${f}" stroke="#F59E0B" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
   const iconOf = i => (i === 4 ? IC.clock : ICON[KS[i]]);
 
-  // 별이 날아가 위 별 칸에 박힌다
+  // 빛 알갱이가 날아가 위 고리 칸을 도전별 색으로 채운다(별 모양은 쓰지 않는다)
   function starFly(st, t, fx, fy, idx) {
-    const c = st.children[idx], tx = st.offsetLeft + c.offsetLeft + 18, ty = st.offsetTop + c.offsetTop + 18;
-    const el = $(`<div style="position:absolute;left:${fx - 40}px;top:${fy - 40}px;width:80px;height:80px;opacity:0;z-index:40">${starSVG()}</div>`);
+    const c = st.children[idx], tx = st.offsetLeft + c.offsetLeft + 18, ty = st.offsetTop + c.offsetTop + 18, col = MC[idx];
+    const el = $(`<div style="position:absolute;left:${fx - 26}px;top:${fy - 26}px;width:52px;height:52px;border-radius:50%;opacity:0;z-index:40;background:radial-gradient(circle,#fff 0%,${col} 45%,transparent 72%);box-shadow:0 0 30px ${col}"></div>`);
     master.fromTo(el, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1.3, duration: .3, ease: 'back.out(2)' }, t);
-    master.to(el, { left: tx - 40, top: ty - 40, scale: .45, duration: .7, ease: 'power2.inOut' }, t + .35);
+    master.to(el, { left: tx - 26, top: ty - 26, scale: .5, duration: .7, ease: 'power2.inOut' }, t + .35);
     master.to(el, { opacity: 0, duration: .12 }, t + 1.03);
-    master.set(c.querySelector('path'), { attr: { fill: '#FBBF24', stroke: '#F59E0B' } }, t + 1.05);
-    master.fromTo(c, { scale: 1 }, { scale: 1.45, duration: .2, yoyo: true, repeat: 1 }, t + 1.05);
+    master.to(c.querySelector('.pg2'), { attr: { 'stroke-dashoffset': 0 }, duration: .55, ease: 'power2.out' }, t + 1.05);
+    master.fromTo(c.querySelector('.dt'), { opacity: 0, scale: .2, transformOrigin: '20px 20px' }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(2.4)', immediateRender: false }, t + 1.15);
+    master.fromTo(c, { scale: 1 }, { scale: 1.4, duration: .2, yoyo: true, repeat: 1 }, t + 1.05);
+    master.to(c, { filter: `drop-shadow(0 0 9px ${col})`, duration: .3 }, t + 1.05); master.to(c, { filter: `drop-shadow(0 0 3px ${col})`, duration: .6 }, t + 1.6);
     sfx(t + .05, 'pop', .7, 1.2); sfx(t + 1.05, 'ding', .6, 1 + idx * .12);
   }
   const hudDone = (h, i, t) => { master.set(h.children[i], { className: '+=done' }, t); };

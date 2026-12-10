@@ -10,22 +10,31 @@ mix = np.zeros(N, dtype=np.float32)
 def put(sig, t, g):
     i = int(t * SR); sig = sig[: max(0, N - i)]
     if i < N: mix[i:i + len(sig)] += sig * g
-def tone(f0, f1, d, dec=8):
-    t = np.linspace(0, d, int(SR * d), False); f = np.linspace(f0, f1, len(t)); ph = 2 * np.pi * np.cumsum(f) / SR
-    return (np.sin(ph) * np.exp(-dec * t)).astype(np.float32)
-def noise(d, lo, hi):
-    n = np.random.RandomState(1).randn(int(SR * d)); sp = np.fft.rfft(n); fr = np.fft.rfftfreq(len(n), 1 / SR)
-    sp[(fr < lo) | (fr > hi)] = 0; x = np.fft.irfft(sp, len(n)); x /= np.abs(x).max() + 1e-9
-    t = np.linspace(0, 1, len(x)); return (x * np.sin(np.pi * t) ** 2).astype(np.float32)
-def make(tp, f):
-    if tp == 'pop': return tone(500 * f, 900 * f, .14, 18) * .8
-    if tp == 'tick': return tone(1200, 900, .07, 45) * .55
-    if tp == 'tap': return tone(260, 120, .12, 30) * .9
-    if tp == 'ding':
-        a, b = tone(1318, 1318, .6, 6), tone(1976, 1976, .5, 7) * .5; a[:len(b)] += b; return a * .5
-    if tp == 'whoosh': return noise(.55, 400 * f, 3500 * f) * .55
-    return tone(440, 440, .1)
-for e in sfx: put(make(e['type'], e['f']), e['t'], .28 * e['vol'])
+rng = np.random.default_rng(7)
+def env(n, a, d): t = np.arange(n) / SR; return np.minimum(t / a, 1) * np.exp(-t / d)
+def lp(s, k):
+    y = np.copy(s)
+    for i in range(1, len(y)): y[i] = y[i - 1] + k * (s[i] - y[i - 1])
+    return y
+# 홍보 영상(docs/video/promo/final/sfx.py)과 같은 효과음. tick(괄호) → 똑, tap → 똑
+def make(k):
+    if k == 'whoosh':
+        n = int(.9 * SR); t = np.arange(n) / SR; e = np.sin(np.pi * t / .9) ** 2
+        return lp(rng.standard_normal(n), .05) * e * .5
+    if k == 'ding':
+        n = int(1.4 * SR); t = np.arange(n) / SR
+        return (np.sin(2 * np.pi * 1318.5 * t) + .4 * np.sin(2 * np.pi * 2637 * t)) * env(n, .003, .35) * .10
+    if k == 'pop':
+        n = int(.35 * SR); t = np.arange(n) / SR
+        return np.sin(2 * np.pi * (260 + 520 * np.exp(-t * 30)) * t) * env(n, .002, .09) * .5
+    if k == 'tok':
+        n = int(.12 * SR); t = np.arange(n) / SR
+        return (np.sin(2 * np.pi * (520 - 1500 * t) * t) * env(n, .001, .03) * .35 + rng.standard_normal(n) * env(n, .0005, .004) * .03)
+    raise SystemExit('모르는 효과음 ' + k)
+MAP = {'tick': 'tok', 'tap': 'tok'}
+ev = [dict(e, type=MAP.get(e['type'], e['type'])) for e in sfx]
+ev = [e for e in ev if not (e['type'] == 'tok' and any(d['type'] == 'ding' and abs(d['t'] - e['t']) < .4 for d in ev))]   # 딩이 나는 곳은 똑을 뺀다(홍보와 같은 규칙)
+for e in ev: put(make(e['type']), e['t'], 1.0 if e['type'] == 'tok' else e['vol'])
 tmp = []
 for L in TL[IDS[S][0]]['lines']:
     f = R / L['file']; w = f'/tmp/_v_{S}_{L["k"]}.wav'
