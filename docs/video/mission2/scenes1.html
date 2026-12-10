@@ -152,7 +152,7 @@ function s4() {
   const a = $(`<div style="position:absolute;left:112px;top:660px;opacity:0">${tag('안드로이드', '#10B981')}</div>`), b = $(`<div style="position:absolute;left:112px;top:660px;opacity:0">${tag('아이폰', '#94A3B8')}</div>`);
   reveal(a, L2.s + .1, { y: 24, d: .5 }); master.to(a, { opacity: 0, y: -12, duration: .3 }, L3.s - .15); reveal(b, L3.s + .05, { y: 24, d: .5 });
   focus(L2.s + .6, rc(ph, 'andr', 'div[style*="#18181B"]'), 12); unfocus(L3.s - .3);
-  ph.show(L3.s - .1, 'ios', .3);
+  ph.show(L3.s - .1, 'ios', .12);
   focus(L3.s + .4, rectOf(ph.layers.ios.querySelector('div[style*="bottom:0"] span')), 12);
   focus(L3.s + 2.7, rectOf(byText(ph.layers.ios, '홈 화면에 추가', 'span')), 10);
   unfocus(D - 1.9); enter(); unfold(); fold(D - .55);
