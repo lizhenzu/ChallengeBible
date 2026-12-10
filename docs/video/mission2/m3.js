@@ -3,9 +3,9 @@
   const MC = ['#10B981', '#3B82F6', '#EC4899', '#F59E0B', '#8B5CF6'];            // 5걸음 색
   const CN = ['팀 만들기', '초대하기', '초대 받기', '가족팀 화면', '친구팀'];     // 표지 레일 이름
   const HN = ['만들기', '초대', '받기', '가족팀', '친구팀'];                      // 왼쪽 진행 표시(짧게)
-  const PX = 1000, PY = 80;
+  const PX = 1080, PY = 80;
   document.head.insertAdjacentHTML('beforeend', '<style>.hud{gap:6px}.hud .s{padding:14px 16px;gap:8px}</style>');
-  const CHK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const CHK = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10.5"/><path d="M7 12.5l3.5 3.5 6.5-7.5"/></svg>';
   const CHKB = c => `<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-7"/></svg>`;
   // 왼쪽 진행 표시(5칸). 한 번 나온 뒤 사라지지 않는다.
   function hud3(cur, done) {
@@ -39,16 +39,17 @@
     master.fromTo(ph.el, { y: 70, opacity: 0 }, { y: 0, opacity: 1, duration: .55, ease: 'power3.out' }, .2);
     const ex = $(`<div style="position:absolute;left:${PX + 14}px;top:24px;width:410px;display:flex;justify-content:center;opacity:0"><span class=glass style="padding:8px 22px;border-radius:30px;font:700 24px Pre;color:#CBD5E1">예시 화면</span></div>`);
     master.to(ex, { opacity: 1, duration: .5 }, 1.0);
-    const left = $(`<div style="position:absolute;left:150px;top:290px;width:760px;--c:${MC[ch]}">
-      <span class=eyebrow style="--c:#475569"><b style="font:800 28px Pre;color:${MC[ch]};width:auto;min-width:52px;padding:0 14px;height:52px;display:grid;place-items:center">${eb}</b></span>
-      <div id=ht class=h1 style="margin-top:26px">${head0}</div>
-      <div id=ht2 class=sub style="margin-top:30px;min-height:90px"></div></div>`);
+    const left = $(`<div style="position:absolute;left:150px;top:330px;width:860px;--c:${MC[ch]}">
+      <span class=eyebrow style="--c:#475569"><b style="font:800 36px Pre;color:${MC[ch]};width:auto;min-width:60px;padding:0 18px;height:64px;display:grid;place-items:center">${eb}</b></span>
+      <div id=ht class=h1 style="margin-top:30px;font-size:104px;line-height:1.14">${head0}</div>
+      <div id=ht2 class=sub style="margin-top:36px;min-height:90px"></div></div>`);
     master.from(left, { x: -60, opacity: 0, duration: .6, ease: 'power3.out' }, .3);
     const view = ph.el.querySelector('.view');
     let root = view.querySelector('.a3'), sy = 0;
-    const tagH = s => `<span class=tag style="--c:${MC[ch]}"><i></i>${s}</span>`;
+    const tagH = s => `<span class=tag style="--c:${MC[ch]};font-size:40px;padding:18px 28px"><i style="width:18px;height:18px"></i>${s}</span>`;
     const setT = (t, id, html) => master.call(() => { document.getElementById(id).innerHTML = html; }, null, t);
-    steps.forEach(st => {
+    const tOf = st => LN(n, st.l || 1).s + (st.f ? st.f * LN(n, st.l || 1).d : 0) + (st.o === undefined ? .2 : st.o);
+    steps.forEach((st, si) => {
       const L = LN(n, st.l || 1), t = L.s + (st.f ? st.f * L.d : 0) + (st.o === undefined ? .2 : st.o);
       if (st.sw) { const w = ph.swapHTML(t, A3.html(st.sw)); root = w.firstChild; sy = 0; }
       if (st.sy !== undefined) { const sc = root.querySelector('.sc'); master.to(sc, { top: -st.sy, duration: .8, ease: 'power2.inOut' }, t); sy = st.sy; }
@@ -56,7 +57,8 @@
       if (st.g) setT(t, 'ht2', tagH(st.g));
       const rc = tg => Array.isArray(tg) ? tg.map(x => rectOf(root, x, sy)).reduce(UN) : rectOf(root, tg, sy);
       const dly = st.sw ? .35 : 0;
-      if (st.fx) ph.spot(t + dly + (st.sy !== undefined ? .8 : 0), rc(st.fx), .45);
+      if (st.fx) { ph.spot(t + dly + (st.sy !== undefined ? .8 : 0), rc(st.fx), .45);
+        const nx = steps[si + 1] ? tOf(steps[si + 1]) : TOT[n] - .6, gap = nx - t; if (gap > 3.2) ph.pulse(t + dly + 1.7, Math.min(3, Math.floor((gap - 1.7) / .9))); }
       if (st.tp) { const r = rc(st.tp), p = ph.pt(r); tap(p[0], p[1], t + dly + (st.to || .9)); }
       if (st.ding) sfx(t + dly + .6, 'ding', .5);
       if (st.off) ph.off(t);
@@ -71,7 +73,7 @@
       const prev = i >= 1 ? i - 1 : 0, hh = hud3(prev, i);
       if (prev !== i) master.call(() => { hh.children[prev].classList.remove('on'); hh.children[i].classList.add('on'); }, null, .3);
       const c = MC[i], SX = 210, ST = 300, BW = 260;
-      const lab = $(`<div style="position:absolute;left:${SX}px;top:250px;font:700 44px Pre;color:#94A3B8;opacity:0">5걸음 중 ${i + 1}번째</div>`);
+      const lab = $(`<div style="position:absolute;left:${SX}px;top:240px;font:700 56px Pre;color:#CBD5E1;opacity:0">5걸음 중 ${i + 1}번째</div>`);
       master.to(lab, { opacity: 1, duration: .35 }, .1);
       const segs = CN.map((nm, k) => { const col = MC[k];
         const sg = $(`<div style="position:absolute;left:${SX + k * ST}px;top:330px;width:${BW}px;height:24px;border-radius:24px;background:${k <= i ? col : '#27303d'};transform-origin:0 50%"></div>`);
@@ -85,7 +87,7 @@
       const fs = title.length >= 6 ? 230 : title.length >= 4 ? 300 : 400;
       const mask = $(`<div style="position:absolute;left:0;top:380px;width:1920px;height:440px;overflow:hidden"><div style="position:absolute;left:0;width:1920px;top:0;text-align:center;font:900 ${fs}px/1.1 Pre;letter-spacing:-.03em;background:linear-gradient(180deg,#fff 45%,color-mix(in srgb,${c} 55%,#fff));-webkit-background-clip:text;color:transparent;opacity:0">${title}</div></div>`);
       master.fromTo(mask.firstChild, { y: 460, opacity: 1 }, { y: fs === 230 ? 80 : 0, duration: .7, ease: 'expo.out' }, 1.4); sfx(1.45, 'pop', .8, .8);
-      const ss = $(`<div class=sub style="position:absolute;left:0;width:1920px;top:880px;text-align:center;opacity:0;font-size:52px">${sub}</div>`);
+      const ss = $(`<div class=sub style="position:absolute;left:0;width:1920px;top:880px;text-align:center;opacity:0;font-size:62px">${sub}</div>`);
       master.fromTo(ss, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .5 }, 2.0);
       fold(TOT[n] - .58);
     };
@@ -105,11 +107,11 @@
     [0, 2].forEach(i => sfx(T0 + .12 + i * .14 + .38, 'pop', .8, 1 + i * .25)); sfx(T0 - .1, 'whoosh', .6);
     // 이번에는 가족팀과 친구팀
     const L1 = LN(1, 1), L2 = LN(1, 2);
-    const mk = (txt, c, x) => $(`<div style="position:absolute;left:${x}px;top:560px;width:420px;height:150px;border-radius:30px;background:rgba(255,255,255,.07);border:3px solid ${c};box-shadow:0 0 30px ${c}44;display:grid;place-items:center;font:900 76px Pre;color:#fff;opacity:0">${txt}</div>`);
+    const mk = (txt, c, x) => $(`<div style="position:absolute;left:${x}px;top:560px;width:420px;height:150px;border-radius:30px;background:rgba(255,255,255,.07);border:3px solid ${c};box-shadow:0 0 30px ${c}44;display:grid;place-items:center;font:900 90px Pre;color:#fff;opacity:0">${txt}</div>`);
     const a = mk('가족팀', MC[2], 440), b = mk('친구팀', MC[1], 1060);
     master.fromTo(a, { y: 50, opacity: 0, scale: .85 }, { y: 0, opacity: 1, scale: 1, duration: .55, ease: 'back.out(1.8)' }, L1.s + 1.6); sfx(L1.s + 1.7, 'pop', .8);
     master.fromTo(b, { y: 50, opacity: 0, scale: .85 }, { y: 0, opacity: 1, scale: 1, duration: .55, ease: 'back.out(1.8)' }, L1.s + 2.3); sfx(L1.s + 2.4, 'pop', .8, 1.2);
-    const sub = $(`<div class=dim style="position:absolute;left:0;width:1920px;top:810px;text-align:center;font:600 52px Pre;color:#CBD5E1;opacity:0">팀을 만드는 방법</div>`);
+    const sub = $(`<div class=dim style="position:absolute;left:0;width:1920px;top:810px;text-align:center;font:700 68px Pre;color:#CBD5E1;opacity:0">팀을 만드는 방법</div>`);
     master.fromTo(sub, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .5 }, L2.s + .2);
     fold(TOT[1] - .58);
   };
@@ -123,13 +125,13 @@
     const cue = [.9, 2.3, 4.0, 5.6, 7.0].map(x => L1.s + x);   // 「팀 만들기, 팀원 초대하기, 초대 받고 들어가기, 가족팀 화면, 그리고 친구팀」
     CN.forEach((nm, i) => {
       const x = 80 + i * 350;
-      const e = $(`<div style="position:absolute;left:${x}px;top:430px;width:330px;text-align:center;opacity:0">
-        <div style="width:110px;height:110px;margin:0 auto;border-radius:50%;border:7px solid ${MC[i]};box-shadow:0 0 30px ${MC[i]}55;display:grid;place-items:center;font:800 60px Pre;color:#fff">${i + 1}</div>
-        <div style="margin-top:26px;font:800 52px/1.2 Pre;color:#fff">${nm}</div></div>`);
+      const e = $(`<div style="position:absolute;left:${x}px;top:400px;width:330px;text-align:center;opacity:0">
+        <div style="width:150px;height:150px;margin:0 auto;border-radius:50%;border:8px solid ${MC[i]};box-shadow:0 0 30px ${MC[i]}55;display:grid;place-items:center;font:800 80px Pre;color:#fff">${i + 1}</div>
+        <div style="margin-top:30px;font:800 58px/1.2 Pre;color:#fff">${nm}</div></div>`);
       master.fromTo(e, { y: 60, opacity: 0, scale: .8 }, { y: 0, opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.8)' }, cue[i]); sfx(cue[i] + .1, 'pop', .7, 1 + i * .1);
       master.to(e, { y: -14, duration: .5, yoyo: true, repeat: 1, ease: 'sine.inOut' }, L2.s + .3 + i * .45);
     });
-    const sub = $(`<div class=sub style="position:absolute;left:0;width:1920px;top:760px;text-align:center;opacity:0;font-size:52px">하나씩 같이 해 봐요</div>`);
+    const sub = $(`<div class=sub style="position:absolute;left:0;width:1920px;top:800px;text-align:center;opacity:0;font-size:68px">하나씩 같이 해 봐요</div>`);
     master.fromTo(sub, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .5 }, L2.s + .1);
     fold(TOT[2] - .58);
   };
@@ -160,7 +162,7 @@
       ${av('나', '#10B981', 905, 250, 1.1)}
       <div style="position:absolute;left:300px;top:470px;width:520px;height:190px;border-radius:36px;background:rgba(255,255,255,.07);border:3px solid ${MC[2]};display:grid;place-items:center;font:900 80px Pre;color:#fff">가족팀</div>
       <div style="position:absolute;left:1100px;top:470px;width:520px;height:190px;border-radius:36px;background:rgba(255,255,255,.07);border:3px solid ${MC[1]};display:grid;place-items:center;font:900 80px Pre;color:#fff">친구팀</div>
-      <svg style="position:absolute;left:0;top:0" width="1920" height="1080" fill="none" stroke-width="8" stroke-linecap="round"><path d="M900 380 L640 460" stroke="#10B981"/><path d="M1020 380 L1280 460" stroke="#64748B" stroke-dasharray="14 16"/><path d="M1300 520 L1420 620 M1420 520 L1300 620" stroke="#EF4444"/></svg>
+      <svg style="position:absolute;left:0;top:0" width="1920" height="1080" fill="none" stroke-width="8" stroke-linecap="round"><path d="M900 380 L640 460" stroke="#10B981"/><path d="M1020 380 L1280 460" stroke="#64748B" stroke-dasharray="14 16"/><path d="M1660 500 L1760 600 M1760 500 L1660 600" stroke="#EF4444"/></svg>
       ${cap('한 사람은 한 곳에만 들어갈 수 있어요')}`);
     // 4 들어가는 길 두 가지
     const way = (x, n, t1, t2, c) => `<div style="position:absolute;left:${x}px;top:240px;width:640px;height:430px;border-radius:40px;background:rgba(255,255,255,.07);border:3px solid ${c};text-align:center;padding-top:40px"><div style="display:inline-grid;place-items:center;width:90px;height:90px;border-radius:50%;border:6px solid ${c};font:800 50px Pre;color:#fff">${n}</div><div style="margin-top:30px;font:900 78px/1.2 Pre;color:#fff">${t1}</div><div style="margin-top:20px;font:700 44px/1.35 Pre;color:#CBD5E1">${t2}</div></div>`;
@@ -181,10 +183,10 @@
   // ── 6 가족팀 만들기 ──
   M[6] = () => phoneScene(6, 0, '1-2  가족팀 만들기', '재미있는 이름을<br>지어요', 'newFamily', [
     { l: 1, o: .4, g: '이름 쓰기', fx: { c: '#nm' } },
-    { l: 1, f: .62, g: '비우면 내 이름으로', fx: { c: '.chips' } },
+    { l: 1, f: .62, g: '비우면 내 이름으로', fx: { t: '이름을 비우면' } },
     { l: 2, o: .3, h: '내 역할을<br>골라요', g: '나는 누구인가요?', fx: [{ t: '나는 누구인가요?' }, { c: '.rl' }] },
     { l: 3, o: .7, h: '처음 만든 사람이<br>방장이에요', g: '만들고 학생으로 시작하기', fx: { t: '만들고 학생으로 시작하기' }, tp: { t: '만들고 학생으로 시작하기' }, to: 1.6 },
-    { l: 3, f: .8, sw: 'family0', fx: { t: '철수네 가족' }, ding: 1 }]);
+    { l: 3, f: .8, sw: 'family0n', fx: { t: '웃음폭탄네' }, ding: 1 }]);
   // ── 7 친구팀 만들기 ──
   M[7] = () => phoneScene(7, 0, '1-3  친구팀 만들기', '친구와 함께라면<br>친구팀', 'find', [
     { l: 1, o: .2, g: '친구팀 누르기', fx: { c: '.seg>div', i: 1 }, tp: { c: '.seg>div', i: 1 }, to: .9 },
@@ -213,7 +215,7 @@
     { l: 3, o: .3, h: '어려우면<br>다음에 해도 돼요', g: '다음에 할래요', fx: { t: '다음에 할래요' } }]);
   // ── 13 수락 ──
   M[13] = () => phoneScene(13, 2, '3-2  수락', '초대한 사람과<br>팀 이름 확인', 'received', [
-    { l: 1, o: .3, g: '팀 이름 · 초대한 사람', fx: { c: '.card', i: 0 } },
+    { l: 1, o: .3, g: '팀 이름 · 초대한 사람', fx: [{ c: '#tn' }, { t: '김철수', up: 2 }] },
     { l: 2, o: .3, h: '내 역할이 다르면<br>바꿔요', g: '나는 누구인가요?', fx: [{ t: '나는 누구인가요?' }, { c: '.rl' }] },
     { l: 3, o: .3, h: '마음이 정해지면<br>수락해요', g: '엄마로 수락', fx: { t: '엄마로 수락' }, tp: { t: '엄마로 수락' }, to: 1.4 }]);
   // ── 14 합류 완료 ──
@@ -231,7 +233,7 @@
   M[16] = () => phoneScene(16, 2, '3-5  신청 수락', '팀원이<br>신청을 받아요', 'reqIn', [
     { l: 1, o: .4, g: '합류 신청이 와 있어요', fx: { c: '#rb' } },
     { l: 2, o: .3, h: '수락을 누르면<br>바로 팀원이 돼요', g: '수락', fx: { t: '수락', e: 1 }, tp: { t: '수락', e: 1 }, to: .8 },
-    { l: 2, f: .75, sw: 'joined', fx: { c: '#jn' }, ding: 1 }]);
+    { l: 2, f: .75, sw: 'reqDone', g: '박민지가 팀원이 됐어요', fx: { t: '박민지', up: 2 }, ding: 1 }]);
   M[17] = cover(17, 3, '가족팀 화면', '우리 팀을 살펴봐요');
   // ── 18 팀 화면 ──
   M[18] = () => phoneScene(18, 3, '4-1  팀 화면', '우리 팀을<br>한눈에', 'family', [
@@ -244,18 +246,18 @@
     { l: 2, o: .1, sw: 'others', h: '순서를<br>바꿔 봐요', g: '점수순 · 수행날짜순', fx: { c: '.sort' } },
     { l: 2, f: .45, fx: { t: '점수순' } },
     { l: 2, f: .75, fx: { t: '수행날짜순' } },
-    { l: 3, o: .3, h: '다른 팀의<br>점수 구경', g: '팀 이름 · 점수', fx: { c: '.rk', i: 0 } }]);
+    { l: 3, o: .3, h: '다른 팀의<br>점수 구경', g: '팀 이름 · 점수', fx: { t: '2위', up: 1 } }]);
   // ── 20 방장 ──
   M[20] = () => phoneScene(20, 3, '4-3  방장', '방장에게만<br>있는 일', 'family', [
     { l: 1, o: .3, g: '구성원 관리', fx: { t: '구성원 관리', up: 2 }, tp: { t: '구성원 관리', up: 2 }, to: .9 },
     { l: 2, o: .1, sw: 'manage', h: '방장만<br>내보낼 수 있어요', g: '처음 만든 사람이 방장', fx: { t: '방장', e: 1 } },
     { l: 2, f: .7, fx: { t: '내보내기', e: 1 } },
-    { l: 3, o: .3, h: '방장 넘긴 뒤<br>나갈 수 있어요', g: '방장 넘기기', fx: { t: '방장 넘기기' } },
-    { l: 3, f: .62, sw: 'manage2', fx: { t: '팀 나가기' } }]);
+    { l: 3, o: .3, h: '방장 넘긴 뒤<br>나갈 수 있어요', g: '방장 넘기기', fx: { c: '#hd2', a: [-10, -8, 20, 16] } },
+    { l: 3, f: .62, sw: 'manage2', fx: { c: '#lv2', a: [-10, -8, 20, 16] } }]);
   // ── 21 이름 바꾸기와 나가기 ──
   M[21] = () => phoneScene(21, 3, '4-4  이름 · 나가기', '팀 이름을<br>바꿔요', 'manage', [
     { l: 1, o: .3, g: '이름 바꾸기', fx: { t: '이름 바꾸기', e: 1 }, tp: { t: '이름 바꾸기', e: 1 }, to: .9 },
-    { l: 2, o: .1, sw: 'manage2', h: '팀을 나가요', g: '팀 나가기', fx: { t: '팀 나가기' }, tp: { t: '팀 나가기' }, to: 1.1 },
+    { l: 2, o: .1, sw: 'manage2', h: '팀을 나가요', g: '팀 나가기', fx: { c: '#lv2', a: [-10, -8, 20, 16] }, tp: { c: '#lv2' }, to: 1.1 },
     { l: 2, f: .55, g: '내 점수는 그대로', fx: [{ t: '구성원 2명' }, { c: '.card', i: 1 }] },
     { l: 3, o: .2, sw: 'find', h: '마지막 한 명이<br>나가면 팀이 사라져요', g: '팀 사라짐', off: 1 }]);
   M[22] = cover(22, 4, '친구팀', '친구와 둘이서 함께해요');
@@ -269,7 +271,7 @@
   M[24] = () => phoneScene(24, 4, '5-2  친구 수락', '초대를<br>받은 친구', 'friendIn', [
     { l: 1, o: .4, g: '팀 이름 · 초대한 친구', fx: { c: '.card', i: 0 } },
     { l: 2, o: .3, h: '수락하면<br>친구팀이 돼요', g: '수락', fx: { t: '수락', e: 1 }, tp: { t: '수락', e: 1 }, to: 1.0 },
-    { l: 2, f: .8, g: '친구팀은 두 명까지', fx: { c: '.chips' }, off: 1 }]);
+    { l: 2, f: .8, g: '친구팀은 두 명까지', fx: { c: '.seg>div', i: 1 } }]);
   // ── 25 정리 ──
   M[25] = () => {
     unfold();
