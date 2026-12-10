@@ -66,14 +66,14 @@ body{font-family:Pre,sans-serif;position:relative;color:#0F172A;letter-spacing:-
 .ap .nv span{flex:1;text-align:center;padding-top:14px;font:700 16px Pre;color:#334155}.ap .nv span small{display:block;margin-top:4px;font:600 12px Pre;color:#94A3B8}.ap .nv span.d small{color:#0E7C66}
 
 /* 배경 안: ?bg=dk(홍보 영상과 같은 거의 검정) / ?bg=wh(흰색) */
-body.dk{color:#F1F5F9}body.dk,body.dk html,html:has(body.dk){background:#05080c}
+body.dk{--off:#334155;--offs:#475569;color:#F1F5F9}body.dk,body.dk html,html:has(body.dk){background:#05080c}
 .dk #W{background:radial-gradient(ellipse at 50% 38%,#0d1117,#05080c 60%,#020406)}
 .dk .grain{background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px)}
 .dk .blob{opacity:.16}
 .dk .glass{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .dk .hud .s{color:#94A3B8}.dk .hud .s.on{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
 .dk .sub{color:#94A3B8}.dk .tag{color:#F1F5F9}.dk .eyebrow{color:#CBD5E1 !important}.dk .eyebrow b{background:rgba(255,255,255,.1)}
-.dk [style*="#334155"]{color:#CBD5E1 !important}
+.dk .dim{color:#CBD5E1 !important}
 .dk .phone{box-shadow:0 60px 120px rgba(0,0,0,.7),0 0 0 2px #2A3142,0 0 80px rgba(16,185,129,.12)}
 body.wh,html:has(body.wh){background:#fff}.wh #W{background:#fff}.wh .blob{display:none}.wh .grain{opacity:.6}
 .wh .glass{box-shadow:0 16px 40px rgba(15,23,42,.10),0 0 0 1px #E8ECF2}
@@ -105,7 +105,7 @@ function unfold() { gsap.set(W, { scaleY: .004 }); gsap.set('#line', { opacity: 
 function fold(t) { master.to('#line', { opacity: 1, duration: .2 }, t); master.to(W, { scaleY: .004, duration: .5, ease: 'power3.in' }, t + .08); sfx(t, 'whoosh', .6, .8); }
 function hud(cur, done, stars) {
   const h = $(`<div class="hud glass">${KS.map((k, i) => `<span class="s ${i === cur ? 'on' : ''} ${i < done ? 'done' : ''}" style="--c:${C[k]}"><i></i>${NM[i]}<u>✓</u></span>`).join('')}</div>`);
-  const s = $(`<div class="stars glass">${[0, 1, 2, 3].map(i => `<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z" fill="${i < stars ? '#FBBF24' : '#E2E8F0'}" stroke="${i < stars ? '#F59E0B' : '#CBD5E1'}" stroke-width="1.2" stroke-linejoin="round"/></svg>`).join('')}</div>`);
+  const s = $(`<div class="stars glass">${[0, 1, 2, 3].map(i => `<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z" fill="${i < stars ? '#FBBF24' : 'var(--off,#E2E8F0)'}" stroke="${i < stars ? '#F59E0B' : 'var(--offs,#CBD5E1)'}" stroke-width="1.2" stroke-linejoin="round"/></svg>`).join('')}</div>`);
   return [h, s];
 }
 function phone(x, y, img, scroll) {
@@ -137,10 +137,10 @@ function sc1() {
   master.from('#l2', { y: 70, opacity: 0, duration: .5, ease: 'back.out(1.6)' }, T0 + .4);
   [0, 1, 2].forEach(i => sfx(T0 + .12 + i * .14 + .38, 'pop', .8, 1 + i * .25)); sfx(T0 - .1, 'whoosh', .6);
   master.to(logo, { scale: 1.04, duration: .35, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 1.9);
-  const sub = $(`<div style="position:absolute;left:0;width:1920px;top:570px;text-align:center;font:600 40px Pre;color:#334155;opacity:0">4가지 미션, 자세히 알아봐요</div>`);
+  const sub = $(`<div class=dim style="position:absolute;left:0;width:1920px;top:570px;text-align:center;font:600 40px Pre;color:#334155;opacity:0">4가지 미션, 자세히 알아봐요</div>`);
   master.fromTo(sub, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power2.out' }, 2.8);
   [['w', 300, 700], ['q', 700, 760], ['p', 1120, 760], ['r', 1520, 700]].forEach(([k, x, y], i) => {
-    const t = $(`<div style="position:absolute;left:${x}px;top:${y}px;width:120px;opacity:0"><div class=glass style="width:120px;height:120px;border-radius:32px;display:grid;place-items:center"><div style="width:58px;height:58px">${ICON[k](C[k])}</div></div><div style="margin-top:14px;text-align:center;font:700 26px Pre;color:#334155">${NM[i]}</div></div>`);
+    const t = $(`<div style="position:absolute;left:${x}px;top:${y}px;width:120px;opacity:0"><div class=glass style="width:120px;height:120px;border-radius:32px;display:grid;place-items:center"><div style="width:58px;height:58px">${ICON[k](C[k])}</div></div><div class=dim style="margin-top:14px;text-align:center;font:700 26px Pre;color:#334155">${NM[i]}</div></div>`);
     master.fromTo(t, { y: 60, opacity: 0, scale: .8 }, { y: 0, opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.8)' }, 3.7 + i * .25); sfx(3.7 + i * .25 + .1, 'pop', .6, 1 + i * .12);
     master.to(t, { y: -10, duration: 1, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 4.9 + i * .1);
   });
