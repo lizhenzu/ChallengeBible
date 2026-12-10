@@ -138,6 +138,9 @@ public partial class VideoDump(WebApplicationFactory<Program> factory) : IClassF
         Pts("cheolsu", 400); Pts("younghee", 300);
         await VideoDumpIO.Save(cs, S + "/family-team", "t15-가족팀");
         await VideoDumpIO.Save(cs, S + "/ranking?t=team", "t16-순위-가족팀");
+        await VideoDumpIO.Save(cs, S + "/family-team/manage", "t17-팀관리-방장");
+        await VideoDumpIO.Save(ys, S + "/family-team/manage", "t19-팀관리-구성원");
+        await VideoDumpIO.Save(cs, S + "/family-team/others", "t20-다른팀구경");
 
         // ── 4. 친구팀 ──
         Assert.Equal(FamilyError.None, await As("seojun").CreateAsync("말씀 단짝", "", friend: true));
