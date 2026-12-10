@@ -1,0 +1,20 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>영상 3 압축판 화면 시안</title><style>
+@font-face{font-family:Pre;src:url(../lib/PretendardVariable.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#0a0d12;color:#e8edf3;font:500 15px Pre,sans-serif;padding:28px}
+h1{font:800 26px Pre;margin-bottom:6px}.sub{color:#8a97ad;margin-bottom:24px}
+.grid{display:flex;gap:26px;align-items:flex-start;margin-bottom:34px}
+.col{width:calc(390px*var(--s));flex:none}.col h2{font:700 17px Pre;margin-bottom:4px;display:flex;gap:8px;align-items:center}
+.col h2 em{font-style:normal;background:#ff4fa3;color:#0a0d12;border-radius:99px;min-width:26px;height:26px;display:grid;place-items:center;font-weight:800;font-size:15px}
+.col p{color:#8a97ad;font-size:13px;margin-bottom:8px;height:40px}.lab{font:700 12px Pre;color:#8a97ad;margin:8px 0 4px;letter-spacing:.04em}
+.box{width:calc(390px*var(--s));height:calc(844px*var(--s));position:relative;border-radius:calc(22px*var(--s));overflow:hidden;background:#12161d;border:1px solid #2a323e}
+.box img{width:100%;height:100%;object-fit:cover;object-position:top}.fit{width:390px;height:844px;transform:scale(var(--s));transform-origin:0 0;position:relative}
+</style></head><body><h1>영상 3 압축판 · 폰 화면 시안</h1><p class="sub">위 = 실제 앱 캡처, 아래 = 다시 그린 화면. 분홍 번호 = 장면 번호.</p><div id="rows"></div>
+<script src="../redraw3/app3.js"></script><script>
+const S=new URLSearchParams(location.search).get('s')||'.62';document.documentElement.style.setProperty('--s',S);
+const st=document.createElement('style');st.textContent=A3.css;document.head.appendChild(st);
+const L=[[2,'팀 고르기','「팀보기」 → 가족팀/친구팀 고르기','t01-팀찾기','find'],[3,'팀 만들기','「새 가족팀 만들기」 → 이름','t02-새가족팀','newFamily'],[3,'만든 뒤(방장)','팀이 만들어진 화면','t05-가족팀-처음','family0'],[4,'초대하기','이름 쓰고 「찾기」','t06-초대찾기','invFind'],
+[5,'초대 알림(받은 사람 폰)','홈 맨 위 초대 띠','t09-홈-초대띠','homeBand'],[5,'초대 확인(받은 사람 폰)','「초대 확인하기」 뒤 화면','t10-받은초대','received'],[5,'합류 완료(받은 사람 폰)','「팀에 합류했어요」','t11-들어갔어요','joined']];
+const mk=(a)=>{const g=document.createElement('div');g.className='grid';g.innerHTML=a.map(x=>`<div class="col"><h2><em>${x[0]}</em>${x[1]}</h2><p>${x[2]}</p><div class="lab">앱 캡처</div><div class="box"><img src="../shots3/${x[3]}.png"></div><div class="lab">다시 그린 화면</div><div class="box"><div class="fit">${A3.html(x[4])}</div></div></div>`).join('');document.getElementById('rows').appendChild(g)};
+const part=new URLSearchParams(location.search).get('part')||'all';
+if(part==='1')mk(L.slice(0,4));else if(part==='2')mk(L.slice(4));else{mk(L.slice(0,4));mk(L.slice(4))}
+</script></body></html>
