@@ -1020,7 +1020,8 @@ function c12n(tl, T, V) {
   const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.4, ease: 'sine.inOut' }, 0); sfx(0, 'swell');
   // 제목
   const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '360px', textAlign: 'center', font: '800 120px ' + F, color: '#fff', letterSpacing: '-2px', lineHeight: 1.25 }, '<div style="font:700 46px ' + F + ';color:' + CB.pk + ';letter-spacing:6px;margin-bottom:18px">첫 번째 도전</div><div>성경미션</div>'); cam.appendChild(t1);
-  soft(tl, t1.children[0], l1.s - .1, V == 'n' ? .6 : 1.0); soft(tl, t1.children[1], l1.s + (V == 'n' ? .35 : .7), V == 'n' ? .7 : 1.2);
+  if (new URLSearchParams(location.search).get('h1') == '2') gsap.set(t1.children, { opacity: 1 });   // 12-10 h1=2: 11 의 카드가 변신해 만든 제목이 첫 프레임부터 그대로 있음
+  else { soft(tl, t1.children[0], l1.s - .1, V == 'n' ? .6 : 1.0); soft(tl, t1.children[1], l1.s + (V == 'n' ? .35 : .7), V == 'n' ? .7 : 1.2); }
   tl.to(t1, { opacity: 0, y: -30, duration: V == 'n' ? .5 : .8 }, l2.s - .3);
   const H1 = new URLSearchParams(location.search).get('h1');
   if (V == 'g' || V == 'F') { const cd = el('div', '', { position: 'absolute', left: '100px', top: '300px', width: '400px', height: '420px', borderRadius: '36px', background: 'rgba(255,210,90,.16)', border: '5px solid #ffd25a', boxSizing: 'border-box', textAlign: 'center', boxShadow: '0 0 80px rgba(255,210,90,.7)', opacity: 1, zIndex: 2 }, '<div style="width:84px;height:84px;display:flex;align-items:center;justify-content:center;padding-top:5px;margin:44px auto 0;border-radius:50%;background:#ffd25a;color:#10161c;font:900 52px ' + F + '">1</div><div style="height:80px;line-height:80px;font:900 62px/80px ' + F + ';color:#fff;margin-top:36px;white-space:nowrap">성경미션</div><div style="font:600 30px ' + F + ';color:#cfe3f5;margin-top:22px">말씀 · 퀴즈 · 기도 · 암송</div>'); cam.appendChild(cd); gsap.set(cd, { scale: 1.06, opacity: 1 });
@@ -3997,7 +3998,11 @@ function c11f(tl, T, V) {
     sfx(t1, 'whoosh', .7);
     const H1 = new URLSearchParams(location.search).get('h1');   // 성경미션 카드는 남겨 가운데로 → 12 제목으로 이어짐(2막 결정 1번)
     cards.forEach((e, i) => { const cx = 300 + i * 440, cy = 510, px = X + (new URLSearchParams(location.search).get('tk') == '1' ? 105 : 134.5), py = Y0 + i * DY, kids = [...e.children];
-      if (H1 && i == 0) tl.to(e, { x: 660, y: 0, duration: 1.0, ease: 'power2.inOut' }, t1 + .2); else {
+      if (H1 && i == 0) { tl.to(e, { x: 660, y: 0, duration: 1.0, ease: 'power2.inOut' }, t1 + .2);
+        if (H1 == '2') {   // 12-10: 가운데 카드가 그 자리에서 12 제목으로 변신 — 번호 · 설명 · 테두리가 사라지고 「성경미션」이 커지며 「첫 번째 도전」이 위에 뜸
+          const tm = T.total - 1.7, nm = e.children[1], lab = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '360px', textAlign: 'center', font: '700 46px/57.5px ' + F, color: CB.pk, letterSpacing: '6px', opacity: 0 }, '첫 번째 도전'); cam.appendChild(lab);
+          tl.to([e.children[0], e.children[2]], { opacity: 0, duration: .4 }, tm); tl.to(e, { backgroundColor: 'rgba(0,0,0,0)', borderColor: 'rgba(0,0,0,0)', boxShadow: '0 0 0px #0000', duration: .6 }, tm);
+          tl.to(nm, { scale: 120 / 62, y: 6, duration: .9, ease: 'power2.inOut' }, tm + .2); tl.fromTo(lab, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .6, ease: 'power2.out', immediateRender: false }, tm + .6); sfx(tm + .2, 'whoosh', .5); } } else {
       tl.to(kids, { opacity: 0, duration: .3 }, t1 + (kind == 'b' ? i * .35 : 0));
       if (kind == 'a') {
         tl.to(e, { scale: .12, opacity: 0, duration: 1.1, ease: 'power2.in' }, t1 + .2 + i * .25);
@@ -5057,11 +5062,11 @@ function build(tl, T) {
       const d = el('div', '', Object.assign({ position: 'absolute', zIndex: 80, whiteSpace: 'nowrap', opacity: 0, display: 'flex', flexDirection: V ? 'column' : 'row', gap: V ? '16px' : '30px', font: '800 ' + (V ? 34 : 36) + 'px ' + F }, pos),
         N.map((n, j) => '<span style="color:' + (j == K ? C[j] : 'rgba(255,255,255,.55)') + ';' + (j == K ? 'text-shadow:0 0 18px ' + C[j] + '99' : '') + '">' + (j == K ? '●' : '○') + ' ' + n + '</span>').join('')); S.appendChild(d);
       tl2.fromTo(d, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, .4); }; }
-  const TX2 = new URLSearchParams(location.search).get('tx') != '0', TX2_OUT = { c12n_mg: 1, c13n_mt: 1, c14n_mt: 1 }, TX2_IN = { c12n_mg: 'w12_01', c13n_mt: 'w13_01', c14n_mt: 'w14_01', c15n_mt: 'w15_01' }, TX2_FORCE = new URLSearchParams(location.search).get('h1') ? {} : { opA: 1 };   // opA: 끝이 비어 있어 빛 줄이 가운데서 자라나 12 제목으로   // 12-09: 2막 이음 12→13 · 13→14 · 14→15 를 접히는 가로선으로(옛 모습 &tx=0)
-  let foldOut = TX2 && (!!TX2_FORCE[window.SCENE] || (!!new URLSearchParams(location.search).get('h1') && window.SCENE == 'opA'));   // 12-10: 1번 소개 중복 — 11 의 「성경미션」 카드가 가운데로 와서 접혀 빛 줄이 되고 12 제목으로 펼쳐짐
+  const TX2 = new URLSearchParams(location.search).get('tx') != '0', TX2_OUT = { c12n_mg: 1, c13n_mt: 1, c14n_mt: 1 }, TX2_IN = { c12n_mg: 'w12_01', c13n_mt: 'w13_01', c14n_mt: 'w14_01', c15n_mt: 'w15_01' }, TX2_FORCE = new URLSearchParams(location.search).get('h1') ? {} : { opA: 1 }; if (new URLSearchParams(location.search).get('h1') == '2') delete TX2_IN.c12n_mg;   // opA: 끝이 비어 있어 빛 줄이 가운데서 자라나 12 제목으로   // 12-09: 2막 이음 12→13 · 13→14 · 14→15 를 접히는 가로선으로(옛 모습 &tx=0)
+  let foldOut = TX2 && (!!TX2_FORCE[window.SCENE] || (new URLSearchParams(location.search).get('h1') == '1' && window.SCENE == 'opA'));   // 12-10: 1번 소개 중복 — 11 의 「성경미션」 카드가 가운데로 와서 접혀 빛 줄이 되고 12 제목으로 펼쳐짐
   if (new URLSearchParams(location.search).get('xf')) {   // 겹쳐 넘기기: 끝에서 화면 전체가 검게 꺼지지 않고 내용만 옅어지며, 로고 · 교회 이름은 계속 남는다
     const S = $('#stage'), tags = [], bt = brandTag, ct = churchTag; brandTag = (...a) => { const d = bt(...a); tags.push(d); return d; }; churchTag = (...a) => { const d = ct(...a); tags.push(d); return d; };
-    const tlp = new Proxy(tl, { get(t, k) { if (k == 'to') return (tg, v, pos) => (tg === S && v && v.opacity === 0) ? (TX2 && TX2_OUT[window.SCENE] ? (foldOut = true, t) : t.to(S.firstElementChild, { opacity: 0, duration: .5 }, T.total - .5)) : t.to(tg, v, pos); const f = t[k]; return typeof f == 'function' ? f.bind(t) : f; } });
+    const tlp = new Proxy(tl, { get(t, k) { if (k == 'to') return (tg, v, pos) => (tg === S && v && v.opacity === 0) ? (TX2 && TX2_OUT[window.SCENE] ? (foldOut = true, t) : ((new URLSearchParams(location.search).get('h1') == '2' && window.SCENE == 'opA') ? t : t.to(S.firstElementChild, { opacity: 0, duration: .5 }, T.total - .5))) : t.to(tg, v, pos); const f = t[k]; return typeof f == 'function' ? f.bind(t) : f; } });
     BUILDERS[window.SCENE](tlp, T); gsap.set(tags, { opacity: 1 }); $('#stage').style.background = BG_STD;
     if (TX2 && (foldOut || TX2_IN[window.SCENE])) {   // 내용 전체를 한 겹(fw)으로 묶어 빛 줄(가운데 470, 폭 900)로 접고 · 펼친다. 카메라 확대(1→1.04)를 빼고 계산
       const cam = S.firstElementChild, Y2 = 470, W2 = 900, fw = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); while (cam.firstChild) fw.appendChild(cam.firstChild); cam.appendChild(fw);
