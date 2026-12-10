@@ -227,7 +227,7 @@
     const p = B.tapAt(L2.s + .9, b); ph.swap(L2.s + 1.2, '10b-암송-완료_s', 0, .3); ph.off(L2.s + 1.3);
     head(L3.s - .05, '점수가<br>올라가요');
     starFly(st, L3.s + .1, p[0], p[1], 3); hudDone(h, 3, L3.s + 1.1);
-    master.fromTo(st, { scale: 1 }, { scale: 1.12, duration: .25, yoyo: true, repeat: 3 }, L3.s + 1.2); sfx(L3.s + 1.3, 'ding', .6, 1.5);
+    master.fromTo(st, { scale: 1 }, { scale: 1.12, duration: .25, yoyo: true, repeat: 3 }, L3.s + 1.2);
     endFold(17);
   };
   // 18 한 주에 한 번
