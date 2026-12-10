@@ -116,7 +116,7 @@
     ph.swap(L3.s + .55, '07-말씀_done', 0, .35); ph.off(L3.s + .6); sfx(L3.s + .6, 'ding', .5);
     ph.spot(L3.s + 1.4, nav, .45); set(L3.s + 1.4, tagH('완료 표시'));
     starFly(st, L3.s + 2.6, p[0], p[1], 0); hudDone(h, 0, L3.s + 3.6);
-    ph.off(L3.e + .1); endFold(6);
+    ph.pulse(L3.s + 1.6, 1); ph.off(L3.e + .1); endFold(6);
   };
   // 8 문제 풀기
   M[8] = () => {
@@ -124,24 +124,25 @@
     const { ph, L, set, head, tagH } = B, L1 = L(1), L2 = L(2), L3 = L(3), X = BXK('_x');
     ph.spot(L1.s + .1, R1('08-퀴즈', '문제'), .5); set(L1.s + .1, tagH('문제'));
     head(L2.s - .05, '알맞은 답을<br>골라요');
-    ph.spot(L2.s + .1, X.opt.reduce((a, b) => UN(a, b)), .45); set(L2.s + .1, tagH('보기 세 개'));
+    ph.spot(L2.s + .1, R1('08-퀴즈', '보기'), .45); set(L2.s + .1, tagH('보기 세 개'));
     ph.spot(L2.s + 1.3, X.opt[1], .4); set(L2.s + 1.3, tagH('하나 고르기'));
     B.tapAt(L2.s + 1.9, X.opt[1]); ph.swap(L2.s + 2.2, '08-퀴즈_sel', 0, .3);
     head(L3.s - .05, '제출하기를<br>눌러요');
-    ph.spot(L3.s + .2, X.go[0], .45); set(L3.s + .2, tagH('제출하기'));
+    ph.spot(L3.s - .05, X.go[0], .4); set(L3.s - .05, tagH('제출하기'));
     B.tapAt(L3.s + 1.9, X.go[0]); ph.off(L3.e + .1); endFold(8);
   };
   // 9 정답
   M[9] = () => {
     const B = base(9, 1, 1, 1, '08b-퀴즈-정답_first', 0, '퀴즈', '정답!');
     const { ph, L, set, head, tagH, h, st } = B, L1 = L(1), L2 = L(2), L3 = L(3);
-    ph.spot(L1.s + .15, R1('08b-퀴즈-정답', '정답'), .4); set(L1.s + .15, tagH('정답!'));
-    master.fromTo('#ht', { scale: .5 }, { scale: 1, duration: .5, ease: 'back.out(2)', transformOrigin: '0 50%' }, L1.s + .1);
-    sfx(L1.s + .1, 'ding', .7);
+    ph.spot(L1.s + .7, R1('08b-퀴즈-정답', '정답'), .4); set(L1.s + .7, tagH('정답!'));
+    master.fromTo('#ht', { scale: .5 }, { scale: 1, duration: .5, ease: 'back.out(2)', transformOrigin: '0 50%' }, L1.s + .7);
+    sfx(L1.s + .7, 'ding', .7);
     for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, d = 160 + (k % 3) * 60, c = [MC[0], MC[1], MC[2], MC[3]][k % 4];
       const f = $(`<i style="position:absolute;left:420px;top:420px;width:16px;height:16px;border-radius:5px;background:${c};opacity:0"></i>`);
-      master.fromTo(f, { opacity: 1, x: 0, y: 0, rotation: 0 }, { x: Math.cos(a) * d, y: Math.sin(a) * d, rotation: 200, duration: .9, ease: 'power2.out' }, L1.s + .15);
-      master.to(f, { opacity: 0, duration: .3 }, L1.s + .75); }
+      master.set(f, { opacity: 0 }, 0); master.set(f, { opacity: 1 }, L1.s + .75);
+      master.fromTo(f, { x: 0, y: 0, rotation: 0 }, { x: Math.cos(a) * d, y: Math.sin(a) * d, rotation: 200, duration: .9, ease: 'power2.out', immediateRender: false }, L1.s + .75);
+      master.to(f, { opacity: 0, duration: .3 }, L1.s + 1.35); }
     head(L2.s - .05, '해설도<br>읽어요');
     ph.spot(L2.s + .1, R1('08b-퀴즈-정답', '해설'), .5); set(L2.s + .1, tagH('해설'));
     head(L3.s - .05, '점수도<br>올라가요');
@@ -154,14 +155,14 @@
     const B = base(10, 1, 2, 2, '08-퀴즈_wrong', 0, '퀴즈', '오답');
     const { ph, L, set, head, tagH } = B, L1 = L(1), L2 = L(2), L3 = L(3);
     pill('틀렸을 때 예시');
-    ph.spot(L1.s + .15, R1('08-퀴즈', '오답'), .4); set(L1.s + .15, tagH('틀리면 오답', '#EF4444'));
-    master.fromTo('#ht', { x: 0 }, { x: 14, duration: .06, yoyo: true, repeat: 7 }, L1.s + .15); sfx(L1.s + .15, 'tap', .6);
+    ph.spot(L1.s + .6, R1('08-퀴즈', '오답'), .4); set(L1.s + .6, tagH('틀리면 오답', '#EF4444'));
+    master.fromTo('#ht', { x: 0 }, { x: 14, duration: .06, yoyo: true, repeat: 7 }, L1.s + .65); sfx(L1.s + .65, 'tap', .5);
     ph.spot(L2.s + .1, R1('08-퀴즈', '남음'), .5); head(L2.s - .05, '1번<br>남았어요'); set(L2.s + .1, tagH('1번 남았어요'));
     head(L3.s - .05, '한 번 더<br>도전!');
     const ic = $(`<div style="position:absolute;left:150px;top:700px;width:110px;height:110px;opacity:0">${IC.retry(MC[1])}</div>`);
     master.fromTo(ic, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)' }, L3.s + .1);
     master.to(ic, { rotation: -360, duration: 1.2, ease: 'power2.inOut' }, L3.s + .5); sfx(L3.s + .5, 'ding', .5, 1.2);
-    ph.off(L3.e + .1); endFold(10);
+    ph.pulse(L3.s + 1.9, 3); ph.off(L3.e + .1); endFold(10);
   };
   // 12 기도문
   M[12] = () => {
@@ -175,7 +176,7 @@
     set(L2.s + .1, tagH('마음 모으기'));
     head(L3.s - .05, '아래에<br>버튼이 있어요');
     ph.spot(L3.s + .3, UN(R1('09-기도', '버튼', 0), R1('09-기도', '버튼', 1)), .5); set(L3.s + .3, tagH('기도를 마치면'));
-    ph.off(L3.e + .1); endFold(12);
+    ph.pulse(L3.s + 1.4, 2); ph.off(L3.e + .1); endFold(12);
   };
   // 13 누구를 위해
   M[13] = () => {
@@ -214,7 +215,7 @@
     eq.querySelectorAll('i').forEach((b, k) => master.to(b, { height: 110, duration: .28 + (k % 3) * .06, yoyo: true, repeat: 9, ease: 'sine.inOut' }, L2.s + .1 + k * .05));
     master.to(eq, { opacity: 0, duration: .3 }, L3.s - .1); set(L2.s + .1, tagH('소리 내어 외우기'));
     head(L3.s - .05, '다 외웠으면<br>아래 버튼');
-    ph.spot(L3.s + .3, R1('10-암송', '암송'), .5); set(L3.s + .3, tagH('암송했어요'));
+    ph.spot(L3.s + .9, R1('10-암송', '암송'), .5); set(L3.s + .9, tagH('암송했어요'));
     ph.off(L3.e + .1); endFold(16);
   };
   // 17 암송했어요
@@ -223,7 +224,7 @@
     const { ph, L, set, head, tagH, h, st } = B, L1 = L(1), L2 = L(2), L3 = L(3), b = R1('10-암송', '암송');
     ph.spot(L1.s + .15, b, .5);
     head(L2.s - .05, '암송했어요를<br>눌러요'); set(L2.s + .1, tagH('암송했어요'));
-    const p = B.tapAt(L2.s + .9, b); ph.swap(L2.s + 1.2, '10b-암송-완료_s', 0, .3); ph.off(L2.s + 1.3); sfx(L2.s + 1.3, 'ding', .5);
+    const p = B.tapAt(L2.s + .9, b); ph.swap(L2.s + 1.2, '10b-암송-완료_s', 0, .3); ph.off(L2.s + 1.3);
     head(L3.s - .05, '점수가<br>올라가요');
     starFly(st, L3.s + .1, p[0], p[1], 3); hudDone(h, 3, L3.s + 1.1);
     master.fromTo(st, { scale: 1 }, { scale: 1.12, duration: .25, yoyo: true, repeat: 3 }, L3.s + 1.2); sfx(L3.s + 1.3, 'ding', .6, 1.5);
@@ -246,7 +247,7 @@
   };
   // 20 어제 찾기
   M[20] = () => {
-    const B = base(20, 4, 4, 4, homeHTML([1, 1, 1, 1]), 0, '지난 날 미션', '깜빡한<br>날이 있나요?');
+    const B = base(20, 4, 4, 4, homeHTML([1, 1, 1, 1], [0, 0, 0, 0, 0, 0, 5]), 0, '지난 날 미션', '깜빡한<br>날이 있나요?');
     pill('예시 화면');
     const { ph, L, set, head, tagH } = B, hr = homeR(ph), L1 = L(1), L2 = L(2), L3 = L(3);
     const q = $(`<div style="position:absolute;left:150px;top:690px;width:110px;height:110px;opacity:0">${IC.help(MC[4])}</div>`);
@@ -258,7 +259,7 @@
     ph.spot(L2.s + 2.4, hr.col(5), .45); set(L2.s + 2.4, tagH('어제 날짜'));
     B.tapAt(L2.s + 3.4, hr.col(5));
     head(L3.s - .05, '어제 미션도<br>할 수 있어요');
-    ph.off(L3.e + .1); endFold(20);
+    ph.pulse(L3.s + .3, 4); ph.off(L3.e + .1); endFold(20);
   };
   // 21 어제 미션
   M[21] = () => {

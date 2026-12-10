@@ -71,7 +71,7 @@ body{font-family:Pre,sans-serif;position:relative;color:#0F172A;letter-spacing:-
 body.dk{--off:#334155;--offs:#475569;color:#F1F5F9}body.dk,body.dk html,html:has(body.dk){background:#05080c}
 .dk #W{background:radial-gradient(ellipse at 50% 38%,#0d1117,#05080c 60%,#020406)}
 .dk .grain{background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px)}
-.dk .blob{opacity:.08}
+.dk .blob{opacity:.035}
 .dk .glass{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .dk .hud .s{color:#94A3B8}.dk .hud .s.on{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
 .dk .sub{color:#94A3B8}.dk .tag{color:#F1F5F9}.dk .eyebrow{color:#CBD5E1 !important}.dk .eyebrow b{background:rgba(255,255,255,.1)}
@@ -135,7 +135,8 @@ function phone(x, y, img, scroll) {
   const swap = (t, name, sc = 0, d = .3) => { const im = document.createElement('img'); im.src = `shots/${name}_full.png`; im.style.top = -sc + 'px'; lay(t, im, d); cur.H = false; cur.scroll = sc; cur.img = im; };
   const swapHTML = (t, html, d = .3) => { const w = document.createElement('div'); w.style.cssText = 'position:absolute;inset:0'; w.innerHTML = html; lay(t, w, d); cur.H = true; cur.img = null; return w; };
   const scrollTo = (t, sc, d = .8) => { master.to(cur.img, { top: -sc, duration: d, ease: 'power2.inOut' }, t); cur.scroll = sc; };
-  return { el: p, spot, off, o, pt, swap, swapHTML, scrollTo };
+  const pulse = (t, n = 3) => { master.to(brk, { scale: 1.05, duration: .45, yoyo: true, repeat: n * 2 - 1, ease: 'sine.inOut' }, t); master.to(sp, { scale: 1.02, duration: .45, yoyo: true, repeat: n * 2 - 1, ease: 'sine.inOut' }, t); };
+  return { el: p, spot, off, o, pt, swap, swapHTML, scrollTo, pulse };
 }
 function tap(x, y, t) { const d = $(`<div class=tap style="left:${x - 32}px;top:${y - 32}px;opacity:0"></div>`); master.fromTo(d, { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: .25, ease: 'power2.out' }, t); master.to(d, { scale: .75, duration: .12, yoyo: true, repeat: 1 }, t + .3); master.to(d, { opacity: 0, duration: .25 }, t + .85); sfx(t + .3, 'tap', .8); return d; }
 
@@ -189,12 +190,12 @@ function sc2() {
   const [h, st] = hud(0, 0, 0); master.from([h, st], { y: -140, opacity: 0, duration: .55, ease: 'back.out(1.4)' }, 11.45); sfx(11.5, 'ding', .6);
   fold(13.7);
 }
-function homeHTML(dn = [1, 0, 0, 1]) {
+function homeHTML(dn = [1, 0, 0, 1], wv = [0, 0, 0, 0, 0, 6, 1]) {
   const PTS = ['1점', '1점', '2점', '1점'], NN = dn.filter(Boolean).length;
   const cd = (i, st, t, l1, l2, pt) => `<div id=c${i} class="cd ${st}"><span class=no>0${i + 1}</span><div class=bd id=b${i}>${st === 'done' ? '완료' : '미완료'}</div><h3>${t}</h3><p>${l1}<br>${l2}</p><span class=pt>${pt}</span></div>`;
   return `<div class=ap><div class=hd><b>오늘의 미션</b><span><b style="font-size:18px;color:#0E7C66">${NN}</b> / 4 완료</span></div><div class=pg><i style="width:${NN * 25}%"></i></div>
   <div class=grid id=gr>${cd(0, dn[0] ? 'done' : 'todo', '말씀', '창세기 24장 1~9절', '믿음의 종의 기도', dn[0] ? '+1점' : PTS[0])}${cd(1, dn[1] ? 'done' : 'todo', '퀴즈', '오늘 말씀에서 한 문제', '1번 도전할 수 있어요', PTS[1])}${cd(2, dn[2] ? 'done' : 'todo', '기도', '신뢰', '잠언 3장 5~6절', PTS[2])}${cd(3, dn[3] ? 'done' : 'todo', '암송', '요한복음 3:16', '하나님은 우리를 얼마나 사랑하실까요?', PTS[3])}</div>
-  <div class=wk><b>최근 7일 <span style="color:#0E7C66">7점</span></b><div class=bars>${[0, 0, 0, 0, 0, 6, 1].map((v, i) => `<div class="bc ${i === 6 ? 'td' : ''}"><span class=v>${v}</span><i class="${v ? 'on' : ''}" id=w${i} style="height:${v ? Math.max(14, v * 9) : 3}px"></i><em>${['수', '목', '금', '토', '일', '월', '오늘'][i]}<br><b>${[30, 31, 1, 2, 3, 4, 5][i]}</b></em></div>`).join('')}</div></div>
+  <div class=wk><b>최근 7일 <span style="color:#0E7C66">7점</span></b><div class=bars>${wv.map((v, i) => `<div class="bc ${i === 6 ? 'td' : ''}"><span class=v>${v}</span><i class="${v ? 'on' : ''}" id=w${i} style="height:${v ? Math.max(14, v * 9) : 3}px"></i><em>${['수', '목', '금', '토', '일', '월', '오늘'][i]}<br><b>${[30, 31, 1, 2, 3, 4, 5][i]}</b></em></div>`).join('')}</div></div>
   <div class=nv>${[['미션홈', 'M8 22 24 8l16 14v18H8z M20 40V28h8v12', 1], ['선물함', 'M8 20h32v8H8z M10 28h28v12H10z M24 20v20 M24 20c-6-9-12-3-6 0 M24 20c6-9 12-3 6 0', 0], ['팀보기', 'M17 22a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M5 40c0-7 5-12 12-12s12 5 12 12 M32 22a5 5 0 1 0 0-10 M34 28c5 1 9 5 9 12', 0], ['참여자', 'M18 22a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M6 40c0-7 5-12 12-12s12 5 12 12 M32 14h12 M32 22h12 M32 30h10', 0]].map(([t, d, on]) => `<span class="${on ? 'd' : ''}"><svg viewBox="0 0 48 48" fill="none" stroke="${on ? '#0E7C66' : '#64748B'}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>${t}</span>`).join('')}</div></div>`;
 }
 function sc3() {
