@@ -4,22 +4,22 @@
    {
     "k": 1,
     "s": 0.9,
-    "d": 4.28,
-    "file": "docs/video/mission2/tts1/v1b_01_1.mp3"
+    "d": 3.58,
+    "file": "docs/video/mission2/tts1/v1c_01_1.mp3"
    }
   ],
-  "D": 7.28
+  "D": 6.58
  },
  "2": {
   "lines": [
    {
     "k": 1,
     "s": 0.9,
-    "d": 5.88,
-    "file": "docs/video/mission2/tts1/v1b_02_1.mp3"
+    "d": 4.94,
+    "file": "docs/video/mission2/tts1/v1c_02_1.mp3"
    }
   ],
-  "D": 8.88
+  "D": 7.94
  },
  "3": {
   "lines": [
@@ -100,39 +100,10 @@
    {
     "k": 1,
     "s": 0.9,
-    "d": 2.69,
-    "file": "docs/video/mission2/tts1/v1b_07_1.mp3"
-   },
-   {
-    "k": 2,
-    "s": 4.19,
-    "d": 4.23,
-    "file": "docs/video/mission2/tts1/v1b_07_2.mp3"
-   },
-   {
-    "k": 3,
-    "s": 9.02,
-    "d": 2.53,
-    "file": "docs/video/mission2/tts1/v1b_07_3.mp3"
+    "d": 4.39,
+    "file": "docs/video/mission2/tts1/v1c_07_1.mp3"
    }
   ],
-  "D": 13.66
- },
- "8": {
-  "lines": [
-   {
-    "k": 1,
-    "s": 0.9,
-    "d": 3.5,
-    "file": "docs/video/mission2/tts1/v1b_08_1.mp3"
-   },
-   {
-    "k": 2,
-    "s": 5.0,
-    "d": 2.9,
-    "file": "docs/video/mission2/tts1/v1b_08_2.mp3"
-   }
-  ],
-  "D": 10.0
+  "D": 7.39
  }
 }
