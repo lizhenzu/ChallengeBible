@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Pre;src:url(lib/PretendardVariable.woff2) format('woff2');font-weight:100 900}
+*{margin:0;box-sizing:border-box}
+body{width:1920px;height:1080px;overflow:hidden;font-family:Pre,sans-serif;position:relative;background:#F3F4F8;color:#0F172A;letter-spacing:-.02em}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
+.grain{position:absolute;inset:0;background-image:radial-gradient(rgba(15,23,42,.05) 1px,transparent 1px);background-size:22px 22px}
+.glass{background:rgba(255,255,255,.72);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.9);box-shadow:0 20px 50px rgba(15,23,42,.10),0 2px 6px rgba(15,23,42,.05)}
+/* HUD */
+.hud{position:absolute;top:40px;left:56px;display:flex;gap:8px;padding:8px;border-radius:22px}
+.hud .s{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:15px;font:700 24px Pre;color:#64748B;min-width:0}
+.hud .s i{width:11px;height:11px;border-radius:50%;background:#94A3B8}
+.hud .s.on{background:#fff;color:#0F172A;box-shadow:0 4px 14px rgba(15,23,42,.1)}
+.hud .s.on i{background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+.hud .s.done{color:#475569}.hud .s.done i{background:var(--c)}
+.stars{position:absolute;top:40px;right:200px;display:flex;gap:10px;padding:12px 18px;border-radius:22px}
+.stars svg{width:36px;height:36px}
+.sid{position:absolute;right:26px;top:22px;font:700 22px Pre;color:#fff;background:rgba(0,0,0,.55);padding:4px 12px;border-radius:8px;z-index:99}
+/* phone */
+.stage{position:absolute;perspective:2200px}
+.phone{position:relative;width:438px;height:938px;background:#0B0F19;border-radius:66px;padding:14px;box-shadow:0 60px 120px rgba(15,23,42,.28),0 12px 30px rgba(15,23,42,.18),inset 0 0 0 2px #2A3142}
+.scr{position:relative;width:410px;height:910px;border-radius:54px;overflow:hidden;background:#fff}
+.sbar{position:absolute;left:0;top:0;width:410px;height:46px;background:#fff;z-index:4;font:700 17px Pre;color:#111;padding:14px 0 0 40px}
+.view{position:absolute;left:0;top:46px;width:410px;height:844px;overflow:hidden}
+.view img{position:absolute;left:10px;top:0;width:390px}
+.notch{position:absolute;left:50%;top:11px;width:116px;height:32px;margin-left:-58px;background:#0B0F19;border-radius:20px;z-index:5}
+.spot{position:absolute;border-radius:14px;box-shadow:0 0 0 2000px rgba(15,23,42,.55)}
+.brk{position:absolute;z-index:20}
+.brk i{position:absolute;width:30px;height:30px;border-color:#ff4fa3;border-style:solid;border-width:0}
+.brk i:nth-child(1){left:-12px;top:-12px;border-left-width:6px;border-top-width:6px;border-top-left-radius:12px}
+.brk i:nth-child(2){right:-12px;top:-12px;border-right-width:6px;border-top-width:6px;border-top-right-radius:12px}
+.brk i:nth-child(3){left:-12px;bottom:-12px;border-left-width:6px;border-bottom-width:6px;border-bottom-left-radius:12px}
+.brk i:nth-child(4){right:-12px;bottom:-12px;border-right-width:6px;border-bottom-width:6px;border-bottom-right-radius:12px}
+.tap{position:absolute;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.85);border:3px solid #fff;box-shadow:0 8px 24px rgba(15,23,42,.35),inset 0 0 0 10px rgba(255,79,163,.85);z-index:30}
+/* type */
+.eyebrow{display:inline-flex;align-items:center;gap:12px;font:800 26px Pre;color:var(--c);letter-spacing:.02em}
+.eyebrow b{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:12px;background:var(--c);color:#fff;font:800 22px Pre}
+.h1{font:800 76px/1.12 Pre;letter-spacing:-.035em}
+.sub{font:500 30px/1.5 Pre;color:#475569}
+.chip{display:inline-flex;align-items:center;gap:12px;padding:16px 24px;border-radius:18px;font:700 30px Pre;color:#0F172A}
+.chip i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+</style></head><body>
+<div class=grain></div>
+<div id="root"></div>
+<script>
+const F=new URLSearchParams(location.search).get('f')||'A';
+const C={w:'#10B981',q:'#3B82F6',p:'#EC4899',r:'#F59E0B'};
+const $=h=>document.getElementById('root').insertAdjacentHTML('beforeend',h);
+const blobs=cs=>cs.forEach(([c,x,y,r])=>$(`<div class=blob style="left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;background:${c}"></div>`));
+const ICON={
+ w:c=>`<svg viewBox="0 0 48 48" fill="none" stroke="${c}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 11c7-3 13-3 18 1 5-4 11-4 18-1v27c-7-3-13-3-18 1-5-4-11-4-18-1z"/><path d="M24 12v27"/></svg>`,
+ q:c=>`<svg viewBox="0 0 48 48" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round"><circle cx="24" cy="24" r="18"/><path d="M18.5 19a5.5 5.5 0 1 1 7.6 5.1c-1.4.6-2.1 1.6-2.1 3v1.4"/><circle cx="24" cy="34" r=".6" fill="${c}"/></svg>`,
+ p:c=>`<svg viewBox="0 0 48 48" fill="none" stroke="${c}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="M23 7c-1.6 0-2.6 1.2-3 3l-4 17-6 6 5 8 9-7z"/><path d="M25 7c1.6 0 2.6 1.2 3 3l4 17 6 6-5 8-9-7z"/></svg>`,
+ r:c=>`<svg viewBox="0 0 48 48" fill="none" stroke="${c}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="M18 8h12a4 4 0 0 1 4 4v14a10 10 0 0 1-20 0V12a4 4 0 0 1 4-4z"/><path d="M10 24a14 14 0 0 0 28 0M24 38v4"/></svg>`};
+function logo(size){const h=size,bw=h*.2;return `<span style="display:inline-flex;align-items:flex-end;gap:${h*.06}px;font:900 ${h}px/1 Pre;letter-spacing:-.04em">도전<span style="display:inline-flex;gap:${h*.07}px;margin:0 ${h*.04}px ${h*.04}px">${[C.w,C.q,C.p].map(c=>`<span style="display:flex;flex-direction:column;align-items:center;gap:${h*.08}px"><i style="width:${bw}px;height:${h*.6}px;border-radius:${bw}px;background:${c}"></i><i style="width:${bw}px;height:${bw}px;border-radius:50%;background:${c}"></i></span>`).join('')}</span>성경미션</span>`}
+function hud(cur,done){const ks=['w','q','p','r'],nm=['말씀','퀴즈','기도','암송'];
+ $(`<div class="hud glass">${ks.map((k,i)=>`<span class="s ${i===cur?'on':i<done?'done':''}" style="--c:${C[k]}"><i></i>${nm[i]}<span style="width:22px;visibility:${i<done?'visible':'hidden'}">✓</span></span>`).join('')}</div>`)}
+function stars(n){$(`<div class="stars glass">${[0,1,2,3].map(i=>`<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z" fill="${i<n?'#FBBF24':'#E2E8F0'}" stroke="${i<n?'#F59E0B':'#CBD5E1'}" stroke-width="1.2" stroke-linejoin="round"/></svg>`).join('')}</div>`)}
+function lens(x,y,img,r0,k,label){const r=[r0[0]-12,r0[1]-10,r0[2]+24,r0[3]+20],w=r[2]*k,h=r[3]*k;$(`<div class=glass style="position:absolute;left:${x}px;top:${y}px;padding:14px;border-radius:28px;z-index:25"><div style="font:700 22px Pre;color:#475569;margin:2px 6px 10px">${label}</div><div style="position:relative;width:${w}px;height:${h}px;overflow:hidden;border-radius:16px;outline:5px solid #ff4fa3"><img src="shots/${img}_full.png" style="position:absolute;width:${390*k}px;left:${-r[0]*k}px;top:${-r[1]*k}px"></div></div>`)}
+function phone(x,y,img,spot,rot=0){
+ let sp='',bk='';
+ if(spot){const l=10+spot[0]-8,t=spot[1]-8,w=spot[2]+16,h=spot[3]+16;sp=`<div class=spot style="left:${l}px;top:${t}px;width:${w}px;height:${h}px"></div>`;bk=`<div class=brk style="left:${14+l}px;top:${14+46+t}px;width:${w}px;height:${h}px"><i></i><i></i><i></i><i></i></div>`}
+ $(`<div class=stage style="left:${x}px;top:${y}px"><div class=phone style="transform:rotateY(${rot}deg)"><div class=scr><div class=sbar>9:41</div><div class=view><img src="shots/${img}_full.png">${sp}</div><div class=notch></div></div>${bk}</div></div>`)}
+
+if(F==='A'){ // 01 오프닝
+ blobs([[C.w,360,800,230],[C.q,760,850,230],[C.p,1180,850,230],[C.r,1580,800,230]]);
+ $(`<div style="position:absolute;left:0;width:1920px;top:330px;text-align:center">${logo(150)}</div>`);
+ $(`<div class=sub style="position:absolute;left:0;width:1920px;top:560px;text-align:center;font-size:40px;color:#334155;font-weight:600">4가지 미션, 자세히 알아봐요</div>`);
+ [['w','말씀',300,700],['q','퀴즈',700,760],['p','기도',1120,760],['r','암송',1520,700]].forEach(([k,n,x,y])=>$(`<div class="glass" style="position:absolute;left:${x}px;top:${y}px;width:120px;height:120px;border-radius:32px;display:grid;place-items:center"><div style="width:58px;height:58px">${ICON[k](C[k])}</div></div><div style="position:absolute;left:${x}px;width:120px;top:${y+134}px;text-align:center;font:700 26px Pre;color:#334155">${n}</div>`));
+ $(`<div class=sid>01 · 0:02</div>`);
+}
+if(F==='B'){ // 02 4가지 미션
+ blobs([[C.w,300,600,220],[C.q,780,640,220],[C.p,1180,620,220],[C.r,1640,600,220]]);
+ $(`<div style="position:absolute;left:0;width:1920px;top:190px;text-align:center"><div class=h1 style="font-size:84px">오늘의 미션은 4가지</div><div class=sub style="margin-top:18px">하나씩 같이 해 봐요</div></div>`);
+ const D=[['w','01','말씀','오늘 이야기와<br>성경 본문 읽기'],['q','02','퀴즈','문제를 읽고<br>답 고르기'],['p','03','기도','기도문을 읽고<br>마음 모아 기도'],['r','04','암송','이번 주 구절<br>소리 내어 외우기']];
+ D.forEach(([k,n,t,d],i)=>{const x=150+i*420,on=i===0;$(`<div class=glass style="position:absolute;left:${x}px;top:470px;width:380px;height:420px;border-radius:36px;padding:40px;${on?`outline:3px solid ${C[k]};outline-offset:-3px;`:''}">
+ <div style="display:flex;justify-content:space-between;align-items:center"><div style="width:84px;height:84px;border-radius:24px;background:color-mix(in srgb,${C[k]} 14%,#fff);display:grid;place-items:center"><div style="width:50px;height:50px">${ICON[k](C[k])}</div></div><span style="font:800 26px Pre;color:${C[k]}">${n}</span></div>
+ <div style="font:800 56px Pre;margin-top:44px">${t}</div><div class=sub style="margin-top:12px;font-size:28px">${d}</div></div>`)});
+ hud(0,0);stars(0);
+ $(`<div class=sid>02 · 0:16</div>`);
+}
+if(F==='C'){ // 06 말씀 완료 탭
+ blobs([[C.w,1100,300,330],[C.w,1500,900,260],['#A7F3D0',300,900,260]]);
+ $(`<div style="position:absolute;left:150px;top:330px;width:640px;--c:${C.w}"><span class=eyebrow><b style="background:#fff;padding:8px;box-shadow:0 4px 12px rgba(15,23,42,.08)">${ICON.w(C.w)}</b>말씀 미션</span>
+ <div class=h1 style="margin-top:26px">다 읽었으면<br>버튼을 눌러요</div>
+ <div style="margin-top:44px;display:flex;flex-direction:column;gap:14px;align-items:flex-start">
+ <span class="chip glass" style="--c:${C.w}"><i></i>혼자 읽었어요</span><span class="chip glass" style="--c:${C.w}"><i></i>부모님께 읽어드렸어요</span></div>
+ <div class=sub style="margin-top:22px;font-size:26px">둘 중 하나만 눌러도 완료</div></div>`);
+ phone(1000,80,'07-말씀_pre',[20,565,350,116],-8);
+ $(`<div class=tap style="left:${1000+14+10+230-32}px;top:${80+14+46+565+26-32}px"></div>`);
+ $(`<svg style="position:absolute;left:1500px;top:150px" width="90" height="90" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z" fill="#FBBF24" stroke="#F59E0B" stroke-width="1"/></svg>`);
+ hud(0,0);stars(0);
+ $(`<div class=sid>06 · 0:58</div>`);
+}
+if(F==='D'){ // 09 퀴즈 정답 — 「그 아래 해설을 읽어요」 · 「점수도 함께 올라가요」
+ blobs([[C.q,1100,300,330],[C.q,1500,900,260],['#BFDBFE',300,900,260]]);
+ $(`<div style="position:absolute;left:150px;top:250px;width:700px;--c:${C.q}"><span class=eyebrow><b style="background:#fff;padding:8px;box-shadow:0 4px 12px rgba(15,23,42,.08)">${ICON.q(C.q)}</b>퀴즈 미션</span>
+ <div style="margin-top:30px;display:flex;width:fit-content;align-items:center;gap:16px;padding:16px 30px;border-radius:22px;background:${C.q};color:#fff;font:800 46px Pre;box-shadow:0 20px 40px color-mix(in srgb,${C.q} 40%,transparent)">✓ 정답!</div>
+ <div class=h1 style="margin-top:30px">그 아래<br>해설을 읽어요</div></div>`);
+ lens(150,720,'08b-퀴즈-정답_first',[20,686,350,84],1.85,'확대');
+ phone(1000,80,'08b-퀴즈-정답_first',[20,686,350,84],-8);
+ hud(1,2);stars(2);
+ $(`<div class=sid>09 · 1:33</div>`);
+}
+</script></body></html>
