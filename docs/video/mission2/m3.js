@@ -315,7 +315,7 @@
     const fill = $(`<div style="position:absolute;left:${NX(0)}px;top:${top}px;width:${NX(4) - NX(0)}px;height:12px;border-radius:12px;background:linear-gradient(90deg,${SC5.join(',')});transform-origin:0 50%;transform:scaleX(0);opacity:0"></div>`);
     out.base = base; out.fill = fill;
     S5.forEach((nm, i) => {
-      const nd = $(`<div style="position:absolute;left:${NX(i) - 95}px;top:${top + 6 - 95}px;width:190px;height:190px;border-radius:50%;border:10px solid ${SC5[i]};background:#0d1117;box-shadow:0 0 34px ${SC5[i]}55;display:grid;place-items:center;font:900 100px Pre;color:#fff;opacity:0"><span class=nn>${i + 1}</span><svg class=ck viewBox="0 0 48 48" width="100" height="100" fill="none" stroke="${SC5[i]}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;opacity:0"><path d="M11 25l9 9 18-20"/></svg></div>`);
+      const nd = $(`<div style="position:absolute;left:${NX(i) - 95}px;top:${top + 6 - 95}px;width:190px;height:190px;border-radius:50%;z-index:1;border:10px solid ${SC5[i]};background:#0d1117;box-shadow:0 0 34px ${SC5[i]}55;display:grid;place-items:center;font:900 100px Pre;color:#fff;opacity:0"><span class=nn>${i + 1}</span><svg class=ck viewBox="0 0 48 48" width="100" height="100" fill="none" stroke="${SC5[i]}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;opacity:0"><path d="M11 25l9 9 18-20"/></svg></div>`);
       const na = $(`<div style="position:absolute;left:${NX(i) - 165}px;top:${top + 125}px;width:330px;text-align:center;font:800 64px/1.2 Pre;color:#fff;opacity:0">${nm}</div>`);
       out.nodes.push(nd); out.names.push(na);
     });
@@ -353,8 +353,8 @@
     master.fromTo(title, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out' }, .8);
     const P = path5(560);
     const A = LN(102, 1), B = LN(102, 2), D = LN(102, 3);
-    master.to([P.base], { opacity: 1, duration: .5 }, .9);
-    master.set(P.fill, { opacity: 1 }, .9);
+    master.to([P.base], { opacity: 1, duration: .5 }, A.s + .1);
+    master.set(P.fill, { opacity: 1 }, A.s + .1);
     // 「첫 번째는 회원가입, 두 번째는 바로가기 설치, 세 번째는 부서 참여예요.」
     [A.s + .1, A.s + 1.7, A.s + 3.7].forEach((t, i) => lightOn(P, i, t));
     // 「네 번째는 첫 미션 시작, 다섯 번째는 가족팀 만들기예요.」
@@ -383,7 +383,7 @@
     master.fromTo(big, { y: 60, opacity: 0, scale: .94 }, { y: 0, opacity: 1, scale: 1, duration: .7, ease: 'expo.out' }, L.s + .1); sfx(L.s + .15, 'pop', .8, .9);
     master.to(P.nodes[3], { scale: 1.3, boxShadow: `0 0 60px ${SC5[3]}`, duration: .6, ease: 'back.out(1.8)' }, L.s + .2); sfx(L.s + .3, 'ding', .6);
     master.to(P.nodes[3], { scale: 1.4, duration: .9, yoyo: true, repeat: 5, ease: 'sine.inOut' }, L.s + 1.0);
-    const lt = $(`<div style="position:absolute;left:${NX(2) - 20}px;top:${300 + 6 - 20}px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#fff,${SC5[3]} 55%,transparent 72%);box-shadow:0 0 30px ${SC5[3]};opacity:0;z-index:2"></div>`);
+    const lt = $(`<div style="position:absolute;left:${NX(2) - 20}px;top:${300 + 6 - 20}px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#fff,${SC5[3]} 55%,transparent 72%);box-shadow:0 0 30px ${SC5[3]};opacity:0;z-index:0"></div>`);
     [0, 1, 2].forEach(k => { master.set(lt, { opacity: 1, left: NX(2) - 20 }, L.s + .6 + k * 1.3); master.to(lt, { left: NX(3) - 20, duration: .8, ease: 'power1.in' }, L.s + .6 + k * 1.3); master.to(lt, { opacity: 0, duration: .15 }, L.s + 1.4 + k * 1.3); });
     master.to(big, { y: -8, duration: 1.2, yoyo: true, repeat: 3, ease: 'sine.inOut' }, L.s + .9);
     fold(TOT[103] - .58);
