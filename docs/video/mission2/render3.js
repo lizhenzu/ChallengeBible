@@ -4,7 +4,7 @@ const [, , S, out] = process.argv; fs.mkdirSync(out, { recursive: true });
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: process.env.LOW ? 0.5 : 1 });
   const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
-  await p.goto('file://' + path.resolve(__dirname, 'scenes3.html') + '?s=' + S + (process.env.BG ? '&bg=' + process.env.BG : '')); await p.waitForFunction(() => window.READY, null, { timeout: 20000 }); await p.waitForTimeout(500);
+  await p.goto('file://' + path.resolve(__dirname, 'scenes3.html') + '?s=' + S + (process.env.BG ? '&bg=' + process.env.BG : '') + (process.env.FINAL ? '&final=1' : '')); await p.waitForFunction(() => window.READY, null, { timeout: 20000 }); await p.waitForTimeout(500);
   const total = await p.evaluate(() => TOTAL), fps = 30, only = process.argv[4];
   const times = only ? only.split(',').map(Number) : [...Array(Math.ceil(total * fps)).keys()].map(i => i / fps);
   let i = 0;

@@ -90,6 +90,7 @@ body.wh,html:has(body.wh){background:#fff}.wh #W{background:#fff}.wh .blob{displ
 <script src="m3.js"></script>
 <script>
 document.getElementById('a3css').textContent = A3.css;
+if (new URLSearchParams(location.search).get('final')) document.getElementById('sid').style.display = 'none';
 const S = new URLSearchParams(location.search).get('s') || '1';
 const BG = new URLSearchParams(location.search).get('bg'); document.body.classList.add(BG && BG !== 'cl' ? BG : (BG ? 'cl' : 'dk'));
 const C = { w: '#10B981', q: '#3B82F6', p: '#EC4899', r: '#F59E0B' };
