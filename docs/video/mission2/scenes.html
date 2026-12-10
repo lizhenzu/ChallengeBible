@@ -107,7 +107,7 @@ function blobs(list) { list.forEach(([c, x, y, r], i) => { const b = $(`<div cla
 function unfold() { gsap.set(W, { scaleY: .004 }); gsap.set('#line', { opacity: 1 }); master.to(W, { scaleY: 1, duration: .6, ease: 'power3.out' }, 0); master.to('#line', { opacity: 0, duration: .3 }, .4); sfx(0, 'whoosh', .6); }
 function fold(t) { master.to('#line', { opacity: 1, duration: .2 }, t); master.to(W, { scaleY: .004, duration: .5, ease: 'power3.in' }, t + .08); sfx(t, 'whoosh', .6, .8); }
 function hud(cur, done, stars) {
-  const h = $(`<div class="hud glass">${KS.map((k, i) => `<span class="s ${i === cur ? 'on' : ''} ${i < done ? 'done' : ''}" style="--c:${C[k]}"><i></i>${NM[i]}<u>✓</u></span>`).join('')}</div>`);
+  const h = $(`<div class="hud glass">${KS.map((k, i) => `<span class="s ${i === cur ? 'on' : ''} ${i < done ? 'done' : ''}" style="--c:${C[k]}"><i></i>${NM[i]}<u><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></u></span>`).join('')}</div>`);
   const s = $(`<div class="stars glass">${[0, 1, 2, 3].map(i => `<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z" fill="${i < stars ? '#FBBF24' : 'var(--off,#E2E8F0)'}" stroke="${i < stars ? '#F59E0B' : 'var(--offs,#CBD5E1)'}" stroke-width="1.2" stroke-linejoin="round"/></svg>`).join('')}</div>`);
   return [h, s];
 }
