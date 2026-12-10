@@ -19,7 +19,7 @@ def noise(d, lo, hi):
     t = np.linspace(0, 1, len(x)); return (x * np.sin(np.pi * t) ** 2).astype(np.float32)
 def make(tp, f):
     if tp == 'pop': return tone(500 * f, 900 * f, .14, 18) * .8
-    if tp == 'tick': return tone(1800, 1400, .05, 60) * .5
+    if tp == 'tick': return tone(1200, 900, .07, 45) * .55
     if tp == 'tap': return tone(260, 120, .12, 30) * .9
     if tp == 'ding':
         a, b = tone(1318, 1318, .6, 6), tone(1976, 1976, .5, 7) * .5; a[:len(b)] += b; return a * .5
