@@ -116,7 +116,7 @@
       master.fromTo(tt, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out', immediateRender: false }, s3.s + .1);
       foldEnd(s3.e + .25);
     } else if (V === 2) {       // 2(수정): 카드가 모여 4색 큰 「완료」 링 → 잠시 뒤 링이 변신해 「말씀과 함께 자라요」와 4색 밑줄이 되고, 접힌다
-      const T2 = reg($(`<div style="position:absolute;left:600px;width:1100px;top:150px;text-align:center;font:800 104px/1.1 Pre;letter-spacing:-.035em;white-space:nowrap;opacity:0;z-index:12">말씀과 함께 자라요</div>`), 150);
+      const T2 = reg($(`<div style="position:absolute;left:600px;width:1100px;top:470px;text-align:center;font:800 104px/1.1 Pre;letter-spacing:-.035em;white-space:nowrap;opacity:0;z-index:12">말씀과 함께 자라요</div>`), 470);
       tt.remove(); fold.splice(fold.findIndex(f => f.el === tt), 1);
       const tR = E.e + .3;                                           // 카드가 모이고 링이 그려지는 시작
       cards.forEach((c, i) => master.to([c.bd, ...c.all], { x: 1150 - (LK(i) + CWk / 2), y: 0, scale: .25, opacity: 0, duration: .8, ease: 'power3.in' }, tR + i * .04));
@@ -129,12 +129,12 @@
       // 잠시 뒤 — 링이 풀려 4색 밑줄이 되고, 「완료」는 「말씀과 함께 자라요」로 변신한다
       const tM = Math.max(tR + 2.7, s3.s + 1.5);
       master.to(ring, { scale: 1.5, opacity: 0, duration: .55, ease: 'power2.in' }, tM);
-      const UL = 760, seg = (UL - 30) / 4, ux = 1150 - UL / 2, uy = 280, bars = [];
+      const UL = 760, seg = (UL - 30) / 4, ux = 1150 - UL / 2, uy = 600, bars = [];
       [0, 1, 2, 3].forEach(i => { const ang = (-90 + i * 90 + 45) * Math.PI / 180, bx = 1150 + 110 * Math.cos(ang), by = 540 + 110 * Math.sin(ang);
         const bar = reg($(`<div style="position:absolute;left:${ux + i * (seg + 10)}px;top:${uy}px;width:${seg}px;height:10px;border-radius:5px;background:${C[i]};box-shadow:0 0 18px ${C[i]}88;opacity:0;z-index:13"></div>`), uy); bars.push(bar);
         master.set(bar, { opacity: 1 }, tM);
         master.fromTo(bar, { x: bx - (ux + i * (seg + 10) + seg / 2), y: by - uy - 5, rotation: ang * 180 / Math.PI + 90, scaleX: .25 }, { x: 0, y: 0, rotation: 0, scaleX: 1, duration: .9, ease: 'power3.inOut', immediateRender: false }, tM); });
-      master.fromTo(T2, { scale: .3, opacity: 0, y: 330, filter: 'blur(12px)' }, { scale: 1, opacity: 1, y: 0, filter: 'blur(0px)', duration: .9, ease: 'power3.out', immediateRender: false }, tM + .15);
+      master.fromTo(T2, { scale: .3, opacity: 0, y: 13, filter: 'blur(12px)' }, { scale: 1, opacity: 1, y: 0, filter: 'blur(0px)', duration: .9, ease: 'power3.out', immediateRender: false }, tM + .15);
       sfx(tM + .1, 'whoosh', .5, 1.1); sfx(tM + .95, 'pop', .6, 1.2);
       foldEnd(Math.max(s3.e + .25, tM + 2.4));
     } else {                    // 3: 새싹이 자라며 잎이 4장 나고, 새싹과 제목이 접힌다
