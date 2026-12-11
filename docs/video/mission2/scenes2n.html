@@ -152,11 +152,11 @@ function phone(x, y, img, scroll) {
     focus(t, o.x + l, o.y + tp, o.x + l + w, o.y + tp + h);
     sfx(t, 'tok', .9);
   };
-  const off = t => { master.to(sp, { opacity: 0, duration: .25 }, t); if (curF) master.to(curF, { opacity: 0, duration: .5 }, t); vis = false; };
+  const off = t => { master.to(sp, { opacity: 0, duration: .25 }, t); if (curF) { master.to(curF, { opacity: 0, duration: .5 }, t); master.set(curF, { opacity: 0 }, t + .55); } vis = false; };
   const swap = (t, name, sc = 0, d = .3) => { if (window.A2MAP && A2MAP[name]) return swapHTML(t, A2.html(A2MAP[name]), d); const im = document.createElement('img'); im.src = `shots/${name}_full.png`; im.style.top = -sc + 'px'; lay(t, im, d); cur.H = false; cur.scroll = sc; cur.img = im; };
   const swapHTML = (t, html, d = .3) => { const w = document.createElement('div'); w.style.cssText = 'position:absolute;inset:0'; w.innerHTML = html; lay(t, w, d); cur.H = true; cur.img = null; return w; };
   const scrollTo = (t, sc, d = .8) => { master.to(cur.img, { top: -sc, duration: d, ease: 'power2.inOut' }, t); cur.scroll = sc; };
-  const pulse = (t, n = 3) => { if (curF) master.to(curF, { opacity: .5, duration: .45, yoyo: true, repeat: n * 2 - 1, ease: 'sine.inOut' }, t); };
+  const pulse = (t, n = 3) => { if (curF) { const f = curF; master.to(f, { opacity: .5, duration: .45, yoyo: true, repeat: n * 2 - 1, ease: 'sine.inOut' }, t); master.set(f, { opacity: 1 }, t + n * .9 + .02); } };
   return { el: p, spot, off, o, pt, swap, swapHTML, scrollTo, pulse };
 }
 function tap(x, y, t) { const d = $(`<div class=tap style="left:${x - 32}px;top:${y - 32}px;opacity:0"></div>`); master.fromTo(d, { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: .25, ease: 'power2.out' }, t); master.to(d, { scale: .75, duration: .12, yoyo: true, repeat: 1 }, t + .3); master.to(d, { opacity: 0, duration: .25 }, t + .85); sfx(t + .3, 'tap', .8); return d; }

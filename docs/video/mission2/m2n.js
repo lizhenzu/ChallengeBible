@@ -272,7 +272,7 @@
     master.fromTo(ic, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)', immediateRender: false }, c.s + .1);
     master.to(ic, { rotation: -360, duration: 1.2, ease: 'power2.inOut' }, c.s + .5); sfx(c.s + .5, 'ding', .5, 1.2);
     master.to(ic, { opacity: 0, duration: .3 }, c.e + .1);
-    PH.pulse(c.s + 1.9, 3); PH.off(c.e + .1);
+    PH.pulse(c.s + .4, 2); PH.off(c.e + .1);
   }
   // 기도 (2-7, 2-8, 2-9)
   function m_pray(PH) {
@@ -360,7 +360,7 @@
     PH.spot(b.s + 2.4, hr.col(5), .45); set(b.s + 2.4, tagH('어제 날짜'));
     tapAt(PH, b.s + 3.4, hr.col(5));
     head(c.s - .05, '어제 미션도<br>할 수 있어요');
-    PH.pulse(c.s + .3, 4); PH.off(c.e + .1);
+    PH.pulse(c.s + .3, 3); PH.off(c.e + .1);
     a = L('2-14', 1); b = L('2-14', 2); c = L('2-14', 3);
     PH.swap(a.s - .35, '06c-미션홈-지난날-할수있음', 0, .4);
     const an = R1('06c-미션홈-지난날-할수있음', '안내');
@@ -381,13 +381,16 @@
     rowDone(4, s1.s + .4);
     // 첫 문장: 네 칸이 모두 금색으로 켜진다
     [0, 1, 2, 3].forEach(i => master.to(rows[i].nm, { color: '#fff', duration: .4 }, s1.s + .3 + i * .15));
+    const sm = $(`<div style="position:absolute;left:450px;width:1400px;top:400px;text-align:center;opacity:0;z-index:12"><div class=h1 style="font-size:112px;white-space:nowrap">오늘 알아본 네 가지 미션</div><div style="width:240px;height:10px;border-radius:5px;background:${GOLD};margin:24px auto 0;box-shadow:0 0 24px ${GOLDA}.6)"></div></div>`);
+    master.fromTo(sm, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out', immediateRender: false }, s1.s + .1);
+    master.to(sm, { opacity: 0, y: -30, duration: .4 }, s2.s - .35);
     const ver = ['읽고', '풀고', '기도하고', '외워요'], off = [.0, 1.25, 2.4, 3.6], vs = [], mp = [];
     const shots = ['07-말씀_done', '08b-퀴즈-정답_first', '09b-기도-완료_s', '10b-암송-완료_s'], cx = [640, 980, 1320, 1660];
     ver.forEach((v, i) => { const q = phone(cx[i] - 219, PY, shots[i], 0); gsap.set(q.el, { rotateY: -8, scale: .56, x: 1500, opacity: 0 }); mp.push(q.el);
       master.set(q.el, { opacity: 1 }, s2.s + off[i] - .5);
       master.to(q.el, { x: 0, duration: .9, ease: 'power3.out' }, s2.s + off[i] - .5);
       master.fromTo(q.el, { scale: .56 }, { scale: .64, duration: .35, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, s2.s + off[i] + .2);
-      const e = $(`<div style="position:absolute;left:${cx[i] - 170}px;width:340px;top:850px;text-align:center;font:800 62px Pre;color:${GOLD};opacity:0;z-index:12;text-shadow:0 0 30px ${GOLDA}.4)">${v}</div>`); vs.push(e);
+      const e = $(`<div style="position:absolute;left:${cx[i] - 170}px;width:340px;top:150px;text-align:center;font:800 62px Pre;color:${GOLD};opacity:0;z-index:12;text-shadow:0 0 30px ${GOLDA}.4)">${v}</div>`); vs.push(e);
       master.fromTo(e, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'back.out(1.6)', immediateRender: false }, s2.s + off[i]);
       master.fromTo(rows[i].box, { scale: 1 }, { scale: 1.07, duration: .3, yoyo: true, repeat: 1, immediateRender: false }, s2.s + off[i]); sfx(s2.s + off[i] + .1, 'ding', .5, 1 + i * .12); });
     master.to([...vs, ...mp], { opacity: 0, duration: .45 }, s3.s - .2);
