@@ -177,7 +177,7 @@
       const t = $(`<div style="position:absolute;left:${cx - 150}px;top:650px;width:300px;opacity:0;text-align:center;z-index:6">
         <div style="width:96px;height:96px;margin:0 auto;border-radius:50%;border:6px solid ${C[i]};box-shadow:0 0 28px ${C[i]}55;display:grid;place-items:center;font:800 52px Pre;color:#fff">${i + 1}</div>
         <div style="margin-top:20px;font:800 64px Pre;color:#fff">${NM[i]}</div></div>`);
-      const CT = AB['c-toc'][2].s - 1.1;   // 4가지 미션 소개 바로 앞에 나온다(제목 장면에는 없다)
+      const CT = AB['c-toc'][2].s - 1.5;   // 4가지 미션 소개 바로 앞에 나온다(제목 장면에는 없다)
       master.fromTo(t, { y: 60, opacity: 0, scale: .8 }, { y: 0, opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.8)' }, CT + i * .25); if (i % 2 === 0) sfx(CT + i * .25 + .1, 'pop', .6, 1 + i * .12);
       return t; });
     master.to([logo, sub], { y: -140, opacity: 0, duration: .8, ease: 'power2.in' }, AB['c-title'][1].e + .1);
