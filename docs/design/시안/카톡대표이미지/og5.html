@@ -1,0 +1,90 @@
+<!doctype html><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:P;src:url(PretendardVariable.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#fff;font-family:P,sans-serif;color:#111827}
+.og{width:1200px;height:630px;position:relative;overflow:hidden;margin-bottom:20px}
+.j{font-family:Jua;font-weight:400}i{font-style:normal}
+.g{color:#22C55E}.b{color:#3B82F6}.o{color:#F97316}.p{color:#EC4899}
+.pill{display:inline-flex;white-space:nowrap;align-items:center;gap:10px;color:#fff;font-weight:900;border-radius:99px;box-shadow:0 6px 16px rgba(30,40,80,.16)}
+.pill svg{flex:none}
+.ph{position:absolute;width:210px;height:420px;border-radius:36px;background:#fff;border:7px solid #1F2937;box-shadow:0 22px 40px rgba(30,40,80,.22);overflow:hidden;padding:30px 14px 0}
+.ph:before{content:"";position:absolute;top:9px;left:50%;margin-left:-32px;width:64px;height:16px;border-radius:9px;background:#1F2937}
+.ph .hd{height:84px;border-radius:14px;padding:12px 12px}
+.ph .hd b{display:block;height:11px;width:70%;background:rgba(255,255,255,.95);border-radius:6px}
+.ph .hd s{display:block;height:7px;width:90%;background:rgba(255,255,255,.4);border-radius:4px;margin-top:12px;text-decoration:none}
+.ph .hd u{display:block;height:7px;width:62%;background:rgba(255,255,255,.95);border-radius:4px;margin-top:10px;text-decoration:none}
+.ph .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:16px}
+.ph .grid i{height:34px;border-radius:9px;display:block}
+.ph .ln{height:10px;border-radius:5px;background:#E5E7EB;margin-top:11px}
+.team{display:inline-flex;align-items:center;gap:16px;background:#fff;border:4px solid #22C55E;border-radius:99px;padding:8px 26px 8px 10px;font-size:34px;font-weight:900;box-shadow:0 6px 16px rgba(30,40,80,.10)}
+.team span{display:inline-flex;align-items:center;gap:10px}
+.av{width:56px;height:56px;border-radius:50%;display:inline-block}
+/* G 네 화면 한 줄 */
+#G{background:linear-gradient(180deg,#F4F9FF 0,#FFFFFF 55%,#FFF7E6 100%)}
+#G h2{position:absolute;top:28px;left:0;right:0;text-align:center;font-size:84px;letter-spacing:-1px;color:#1E293B}
+#G .pill{position:absolute;font-size:30px;padding:10px 22px}
+#G .ph{top:176px}
+#G .bot{position:absolute;left:0;right:0;bottom:0;height:92px;padding-top:12px;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 22%);text-align:center;font-size:54px;font-weight:900;letter-spacing:-1px}
+#G .bot em{font-style:normal;color:#CBD5E1;margin:0 8px}
+/* H 큰 폰 + 알약 궤도 */
+#H{background:radial-gradient(circle at 70% 45%,#FFFFFF 0,#EAF4FF 50%,#DDEBFF 100%)}
+#H .t{position:absolute;left:70px;top:62px}
+#H .k{font-size:30px;font-weight:800;color:#475569}
+#H h2{font-size:112px;line-height:1.02;margin-top:12px;color:#1E293B;letter-spacing:-1.5px}
+#H .s{font-size:38px;font-weight:900;color:#1E293B;margin-top:24px;letter-spacing:-.8px}
+#H .s em{font-style:normal;background:linear-gradient(transparent 60%,#FFD54A 60%)}
+#H .team{position:absolute;left:70px;bottom:46px}
+#H .pill{position:absolute;font-size:32px;padding:12px 24px}
+#H .ring{position:absolute;right:80px;top:20px;width:560px;height:560px;border-radius:50%;border:4px dashed #B6CCEE}
+#H .ph{left:810px;top:90px;width:250px;height:500px;border-radius:42px}
+/* I 세 칸 구호 */
+#I{background:#FFFBEF}
+#I .row{position:absolute;left:50px;right:50px;top:40px;display:flex;gap:18px}
+#I .pill{font-size:30px;padding:10px 22px;flex:1;justify-content:center}
+#I .cards{position:absolute;left:50px;right:50px;top:128px;display:flex;gap:20px}
+#I .c{flex:1;height:330px;border-radius:34px;position:relative;overflow:hidden;padding:26px 28px}
+#I .c b{display:block;font-size:56px;font-weight:900;letter-spacing:-1.5px;line-height:1.08}
+#I .c small{display:block;font-size:30px;font-weight:800;margin-top:8px;opacity:.9}
+#I .bot{position:absolute;left:50px;right:50px;bottom:34px;display:flex;align-items:center;justify-content:space-between}
+#I h2{font-size:64px;color:#1E293B;letter-spacing:-1px}
+</style>
+<script>
+const CL={g:'#22C55E',b:'#3B82F6',o:'#F97316',p:'#EC4899'};
+const ico={
+ g:'<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 27V4"/><path d="M7 5h16l-4 6 4 6H7"/></svg>',
+ b:'<svg width="32" height="30" viewBox="0 0 32 30" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"><path d="M3 6q6-3 13 0v19q-7-3-13 0z"/><path d="M16 6q7-3 13 0v19q-6-3-13 0"/></svg>',
+ o:'<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 26l2-7 14-14 5 5-14 14z"/></svg>',
+ p:'<svg width="32" height="28" viewBox="0 0 32 28" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"><path d="M16 25C7 19 3 14 3 9c0-4 3-6 6-6 3 0 5 2 7 4 2-2 4-4 7-4 3 0 6 2 6 6 0 5-4 10-13 16z"/></svg>'};
+const NM={g:'성경미션',b:'성경통독',o:'성경필사',p:'365축복기도'};
+const pill=(k,st='')=>`<span class="pill" style="background:${CL[k]};${st}">${ico[k]}${NM[k]}</span>`;
+const phone=(k,st='')=>`<div class="ph" style="${st}"><div class="hd" style="background:${CL[k]}"><b></b><s></s><u></u></div><div class="grid">${('<i style="background:'+CL[k]+'33"></i>').repeat(8)}${'<i style="background:#EEF0F4"></i>'.repeat(4)}</div><div class="ln" style="width:80%"></div><div class="ln" style="width:60%"></div><div class="ln" style="width:70%"></div></div>`;
+const team=`<div class="team"><span><svg class="av" viewBox="0 0 56 56"><circle cx="28" cy="28" r="28" fill="#FFE2CC"/><circle cx="28" cy="22" r="9" fill="#F59E6B"/><path d="M10 52c2-14 10-18 18-18s16 4 18 18" fill="#F97316"/></svg>가족팀</span><span><svg class="av" viewBox="0 0 56 56"><circle cx="28" cy="28" r="28" fill="#D6E6FF"/><circle cx="28" cy="22" r="9" fill="#F2B48A"/><path d="M10 52c2-14 10-18 18-18s16 4 18 18" fill="#3B82F6"/></svg>친구팀</span></div>`;
+</script>
+
+<!-- G -->
+<div class="og" id="G"><h2 class="j">도전<i class="g">!</i><i class="b">!</i><i class="o">!</i> 성경말씀 플랫폼</h2>
+<script>
+const gx=[['g',58],['b',338],['o',618],['p',898]];
+document.write(gx.map(([k,x],i)=>`<span class="pill" style="left:${x+(i==3?-24:0)}px;top:128px;position:absolute;background:${CL[k]}">${ico[k]}${NM[k]}</span>`+phone(k,`left:${x+(i==3?0:12)}px;top:196px;height:340px;transform:rotate(${[-4,2,-2,4][i]}deg)`)).join(''))
+</script>
+<div class="bot"><span class="g">하나의 말씀</span><em>·</em><span class="b">하나의 팀</span><em>·</em><span class="p">하나의 도전</span></div></div>
+
+<!-- H -->
+<div class="og" id="H"><div class="ring"></div>
+<div class="t"><div class="k">잠실새내교회 주일학교</div><h2 class="j">도전<i class="g">!</i><i class="b">!</i><i class="o">!</i><br>성경말씀</h2>
+<div class="s">영아부터 장년까지, <em>누구나 함께</em></div></div>
+<script>
+document.write(phone('b'));
+document.write(pill('g','left:640px;top:70px;transform:rotate(-5deg)')+pill('b','left:930px;top:36px;transform:rotate(4deg)')+pill('o','left:630px;top:290px;transform:rotate(-4deg)')+pill('p','left:640px;top:470px;transform:rotate(-4deg)'));
+document.write(team);
+</script></div>
+
+<!-- I -->
+<div class="og" id="I"><div class="row"><script>document.write(['g','b','o','p'].map(k=>pill(k)).join(''))</script></div>
+<div class="cards">
+ <div class="c" style="background:#22C55E;color:#fff"><b>하나의<br>말씀</b><small>미션 · 통독 · 필사 · 기도</small><script>document.write(phone('g','left:150px;top:215px;width:190px;height:300px;transform:rotate(6deg)'))</script></div>
+ <div class="c" style="background:#3B82F6;color:#fff"><b>하나의<br>팀</b><small>가족팀 · 친구팀</small><script>document.write(phone('b','left:150px;top:215px;width:190px;height:300px;transform:rotate(-5deg)'))</script></div>
+ <div class="c" style="background:#EC4899;color:#fff"><b>하나의<br>도전</b><small>영아부터 장년까지</small><script>document.write(phone('p','left:150px;top:215px;width:190px;height:300px;transform:rotate(5deg)'))</script></div>
+</div>
+<div class="bot"><h2 class="j">도전<i class="g">!</i><i class="b">!</i><i class="o">!</i> 성경말씀</h2><script>document.write(team)</script></div></div>

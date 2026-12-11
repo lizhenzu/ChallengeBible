@@ -1,0 +1,112 @@
+<!doctype html><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:P;src:url(PretendardVariable.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#fff;font-family:P,sans-serif;color:#111827}
+.og{width:1200px;height:630px;position:relative;overflow:hidden;margin-bottom:20px}
+.j{font-family:Jua;font-weight:400}i{font-style:normal}
+.g{color:#22C55E}.b{color:#3B82F6}.o{color:#F97316}.p{color:#EC4899}
+/* ===== A안: 네잎이 피어나는 길 ===== */
+#A{background:radial-gradient(circle at 78% 50%,#FFFFFF 0,#FFF8EC 45%,#FDEFD8 100%)}
+#A .rays{position:absolute;right:-60px;top:-150px;width:930px;height:930px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,214,140,.32) 0 6deg,transparent 6deg 18deg);}
+#A .t{position:absolute;left:78px;top:70px;z-index:2}
+#A .k{font-size:30px;font-weight:700;color:#9A5B13;letter-spacing:-.3px}
+#A h2{font-size:128px;line-height:1;margin-top:18px;color:#1F2937;letter-spacing:-2px}
+#A .s{font-size:34px;font-weight:800;color:#374151;margin-top:26px;letter-spacing:-.6px}
+#A .s em{font-style:normal;background:linear-gradient(transparent 62%,#FFD58A 62%)}
+#A .pills{display:flex;gap:8px;margin-top:30px}
+#A .pills span{font-size:28px;font-weight:900;padding:10px 18px;border-radius:99px;background:#fff;box-shadow:0 4px 14px rgba(120,70,0,.10);border:3px solid currentColor}
+#A svg.big{position:absolute;right:70px;top:65px;z-index:1}
+/* ===== B안: 휴대폰 속 오늘의 미션 ===== */
+#B{background:linear-gradient(135deg,#4F46E5 0%,#2563EB 55%,#0EA5E9 100%)}
+#B .dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.14) 2px,transparent 2.5px);background-size:28px 28px}
+#B .t{position:absolute;left:76px;top:80px;color:#fff}
+#B .k{display:inline-block;font-size:28px;font-weight:700;background:rgba(255,255,255,.18);padding:8px 18px;border-radius:99px}
+#B h2{font-size:112px;line-height:1.02;margin-top:22px;letter-spacing:-1.5px}
+#B h2 i{color:#FDE047}
+#B .s{font-size:32px;font-weight:800;margin-top:24px;letter-spacing:-.5px;opacity:.96}
+#B .s b{color:#FDE047}
+#B .cta{display:inline-flex;align-items:center;gap:12px;margin-top:30px;background:#fff;color:#1D4ED8;font-size:26px;font-weight:900;padding:16px 30px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,40,.25)}
+#B .phone{position:absolute;right:120px;top:52px;width:330px;height:640px;border-radius:52px;background:#0F172A;padding:12px;transform:rotate(-7deg);box-shadow:0 40px 80px rgba(0,0,40,.4)}
+#B .scr{width:100%;height:100%;border-radius:42px;background:#F8FAFC;overflow:hidden;padding:44px 20px 0}
+#B .hd{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:900}
+#B .hd small{margin-left:auto;font-size:14px;font-weight:700;color:#6B7280}
+#B .ring{margin:18px auto 6px;display:block}
+#B .row{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:12px 14px;margin-top:9px;box-shadow:0 2px 8px rgba(15,23,42,.06);font-size:17px;font-weight:800}
+#B .row .c{width:34px;height:34px;border-radius:11px;display:grid;place-items:center}
+#B .row em{margin-left:auto;font-style:normal;font-size:14px;font-weight:800;padding:4px 10px;border-radius:99px}
+#B .badge{position:absolute;right:400px;top:170px;background:#FDE047;color:#1F2937;border-radius:22px;padding:14px 20px;font-size:24px;font-weight:900;transform:rotate(-8deg);box-shadow:0 12px 26px rgba(0,0,40,.3);text-align:center;line-height:1.15}
+#B .badge small{display:block;font-size:15px;font-weight:700}
+/* ===== C안: 네 개의 문(타일) ===== */
+#C{background:#FFFDF7;display:grid;grid-template-columns:540px 1fr}
+#C .t{padding:74px 0 0 74px;position:relative}
+#C .k{font-size:28px;font-weight:700;color:#6B7280}
+#C h2{font-size:116px;line-height:1.02;margin-top:20px;letter-spacing:-1.5px}
+#C .s{font-size:30px;font-weight:800;color:#374151;margin-top:24px;line-height:1.4;letter-spacing:-.5px}
+#C .bar{display:flex;gap:6px;margin-top:30px}#C .bar i{height:12px;border-radius:6px}
+#C .tiles{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:16px;padding:30px 30px 30px 0}
+#C .tile{border-radius:34px;position:relative;color:#fff;padding:26px 28px;overflow:hidden}
+#C .tile b{font-size:40px;font-weight:900;letter-spacing:-1px;display:block;position:relative;z-index:1}
+#C .tile span{font-size:24px;font-weight:700;opacity:.92;display:block;margin-top:6px;position:relative;z-index:1}
+#C .tile svg{position:absolute;right:16px;bottom:14px}
+#C .tile:before{content:"";position:absolute;right:-50px;bottom:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.14)}
+</style>
+
+<!-- A -->
+<div class="og" id="A"><div class="rays"></div>
+<svg class="big" width="500" height="500" viewBox="-260 -250 520 520">
+ <defs><filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#8a4b00" flood-opacity=".18"/></filter></defs>
+ <circle r="235" fill="#fff" opacity=".7"/>
+ <g filter="url(#sh)" transform="scale(1.32)">
+  <path transform="rotate(45) translate(0 -16)" d="M0 0 C -70 -45 -92 -92 -64 -122 C -40 -146 -12 -134 0 -110 C 12 -134 40 -146 64 -122 C 92 -92 70 -45 0 0Z" fill="#22C55E"/>
+  <path transform="rotate(135) translate(0 -16)" d="M0 0 C -70 -45 -92 -92 -64 -122 C -40 -146 -12 -134 0 -110 C 12 -134 40 -146 64 -122 C 92 -92 70 -45 0 0Z" fill="#3B82F6"/>
+  <path transform="rotate(225) translate(0 -16)" d="M0 0 C -70 -45 -92 -92 -64 -122 C -40 -146 -12 -134 0 -110 C 12 -134 40 -146 64 -122 C 92 -92 70 -45 0 0Z" fill="#F97316"/>
+  <path transform="rotate(315) translate(0 -16)" d="M0 0 C -70 -45 -92 -92 -64 -122 C -40 -146 -12 -134 0 -110 C 12 -134 40 -146 64 -122 C 92 -92 70 -45 0 0Z" fill="#EC4899"/>
+  <path d="M0 6 Q 4 120 58 176" stroke="#fff" stroke-width="30" fill="none" stroke-linecap="round"/><path d="M0 6 Q 4 120 58 176" stroke="#16A34A" stroke-width="16" fill="none" stroke-linecap="round"/>
+ </g>
+ <!-- 잎마다 흰 선 그림 -->
+ <g stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(88 -88)"><path d="M-22 0 l14 14 l30 -32"/></g>
+  <g transform="translate(88 88)"><path d="M-30 -12 q15 -8 30 0 v32 q-15 -8 -30 0z M0 -12 q15 -8 30 0 v32 q-15 -8 -30 0"/></g>
+  <g transform="translate(-88 88)"><path d="M-22 22 l6 -18 l32 -32 l12 12 l-32 32z"/></g>
+  <g transform="translate(-88 -88)"><path d="M0 18 c-12 -9 -26 -16 -26 -30 c0 -10 8 -16 15 -16 c5 0 9 3 11 7 c2 -4 6 -7 11 -7 c7 0 15 6 15 16 c0 14 -14 21 -26 30z"/></g>
+ </g>
+</svg>
+<div class="t"><div class="k">잠실새내교회 주일학교</div>
+<h2 class="j">도전<i class="g">!</i><i class="b">!</i><i class="o">!</i><br>성경말씀</h2>
+<div class="s">매일 한 잎씩, <em>말씀으로 피어나요</em></div>
+<div class="pills"><span class="g">성경미션</span><span class="b">성경통독</span><span class="o">성경필사</span><span class="p">365축복기도</span></div></div></div>
+
+<!-- B -->
+<div class="og" id="B"><div class="dots"></div>
+<div class="t"><div class="k">잠실새내교회 주일학교</div>
+<h2 class="j">도전<i>!!!</i><br>성경말씀</h2>
+<div class="s">매일 한 걸음, <b>말씀 미션</b>!</div>
+<div class="cta">눌러서 오늘 미션 시작하기</div></div>
+<div class="phone"><div class="scr">
+ <div class="hd"><svg width="30" height="30" viewBox="-130 -130 260 260"><g transform="scale(.8)"><path transform="rotate(45) translate(0 -16)" d="M0 0 C -70 -45 -92 -92 -64 -122 C -40 -146 -12 -134 0 -110 C 12 -134 40 -146 64 -122 C 92 -92 70 -45 0 0Z" fill="#22C55E"/><path transform="rotate(135) translate(0 -16)" d="M0 0 C -70 -45 -92 -92 -64 -122 C -40 -146 -12 -134 0 -110 C 12 -134 40 -146 64 -122 C 92 -92 70 -45 0 0Z" fill="#3B82F6"/><path transform="rotate(225) translate(0 -16)" d="M0 0 C -70 -45 -92 -92 -64 -122 C -40 -146 -12 -134 0 -110 C 12 -134 40 -146 64 -122 C 92 -92 70 -45 0 0Z" fill="#F97316"/><path transform="rotate(315) translate(0 -16)" d="M0 0 C -70 -45 -92 -92 -64 -122 C -40 -146 -12 -134 0 -110 C 12 -134 40 -146 64 -122 C 92 -92 70 -45 0 0Z" fill="#EC4899"/></g></svg>오늘의 미션</div>
+ <svg class="ring" width="170" height="170" viewBox="0 0 170 170"><circle cx="85" cy="85" r="68" stroke="#E5E7EB" stroke-width="18" fill="none"/><circle cx="85" cy="85" r="68" stroke="#3B82F6" stroke-width="18" fill="none" stroke-linecap="round" stroke-dasharray="320 428" transform="rotate(-90 85 85)"/><text x="85" y="86" text-anchor="middle" font-size="42" font-weight="900" fill="#111827" font-family="P">3/4</text><text x="85" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#6B7280" font-family="P">완료</text></svg>
+ <div class="row"><span class="c" style="background:#DCFCE7"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 10l4 4 8-9" stroke="#16A34A" stroke-width="3" fill="none" stroke-linecap="round"/></svg></span>말씀<em style="background:#DCFCE7;color:#15803D">완료</em></div>
+ <div class="row"><span class="c" style="background:#DBEAFE"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 10l4 4 8-9" stroke="#2563EB" stroke-width="3" fill="none" stroke-linecap="round"/></svg></span>퀴즈<em style="background:#DBEAFE;color:#1D4ED8">완료</em></div>
+ <div class="row"><span class="c" style="background:#FFEDD5"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 10l4 4 8-9" stroke="#EA580C" stroke-width="3" fill="none" stroke-linecap="round"/></svg></span>기도<em style="background:#FFEDD5;color:#C2410C">완료</em></div>
+ <div class="row"><span class="c" style="background:#FCE7F3"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6" stroke="#DB2777" stroke-width="3" fill="none"/></svg></span>암송<em style="background:#EC4899;color:#fff">도전</em></div>
+</div></div>
+<div class="badge">매일<br>미션</div>
+</div>
+
+<!-- C -->
+<div class="og" id="C">
+<div class="t"><div class="k">잠실새내교회 주일학교</div>
+<h2 class="j">도전<i class="g">!</i><i class="b">!</i><i class="o">!</i><br>성경말씀</h2>
+<div class="s">네 가지 도전,<br>하나의 말씀!</div>
+<div class="bar"><i style="width:70px;background:#22C55E"></i><i style="width:70px;background:#3B82F6"></i><i style="width:70px;background:#F97316"></i><i style="width:70px;background:#EC4899"></i></div></div>
+<div class="tiles">
+ <div class="tile" style="background:#22C55E"><b>성경미션</b><span>말씀 · 퀴즈 · 기도 · 암송</span>
+  <svg width="120" height="120" viewBox="0 0 120 120" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M30 104V18"/><path d="M30 22h58l-12 18 12 18H30"/></svg></div>
+ <div class="tile" style="background:#3B82F6"><b>성경통독</b><span>장 체크 · 진도율</span>
+  <svg width="130" height="110" viewBox="0 0 130 110" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"><path d="M12 22q26-14 53 0v70q-27-14-53 0z"/><path d="M65 22q27-14 53 0v70q-26-14-53 0"/></svg></div>
+ <div class="tile" style="background:#F97316"><b>성경필사</b><span>따라 쓰기 · 완필 선물</span>
+  <svg width="120" height="120" viewBox="0 0 120 120" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 98l8-26 58-58 18 18-58 58z"/><path d="M76 26l18 18"/></svg></div>
+ <div class="tile" style="background:#EC4899"><b>365축복기도</b><span>매일 축복의 기도</span>
+  <svg width="120" height="110" viewBox="0 0 120 110" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"><path d="M60 98C30 76 12 60 12 38 12 22 24 12 38 12c10 0 18 6 22 14 4-8 12-14 22-14 14 0 26 10 26 26 0 22-18 38-48 60z"/></svg></div>
+</div></div>

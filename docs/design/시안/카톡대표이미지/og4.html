@@ -1,0 +1,92 @@
+<!doctype html><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:P;src:url(PretendardVariable.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#fff;font-family:P,sans-serif}
+.og{width:1200px;height:630px;position:relative;overflow:hidden;margin-bottom:20px}
+.j{font-family:Jua;font-weight:400}i{font-style:normal}
+.g{color:#22C55E}.b{color:#3B82F6}.o{color:#F97316}.p{color:#EC4899}
+.k{font-size:30px;font-weight:800}
+/* D 말씀의 빛 */
+#D{background:radial-gradient(ellipse at 50% 100%,#2E3A8C 0,#141B4D 55%,#0B1033 100%);color:#fff;text-align:center}
+#D .star{position:absolute;border-radius:50%;background:#fff}
+#D .k{position:absolute;top:34px;left:0;right:0;color:#C7D2FE}
+#D h2{position:absolute;top:78px;left:0;right:0;font-size:124px;line-height:1;letter-spacing:-2px}
+#D h2 i{color:#FDE047}
+#D svg{position:absolute;left:0;bottom:62px}
+#D .s{position:absolute;bottom:14px;left:0;right:0;font-size:36px;font-weight:800;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+/* E 한 걸음씩 */
+#E{background:linear-gradient(180deg,#BFE3FF 0,#E8F6FF 55%,#FFF6DD 100%)}
+#E .t{position:absolute;left:74px;top:64px;z-index:3}
+#E h2{font-size:118px;line-height:1.02;margin-top:14px;color:#1E293B;letter-spacing:-1.5px}
+#E .s{font-size:36px;font-weight:900;color:#1E293B;margin-top:22px;letter-spacing:-.6px}
+#E .s em{font-style:normal;background:linear-gradient(transparent 60%,#FFD54A 60%)}
+#E svg{position:absolute;right:0;bottom:0}
+/* F 큰 글자 */
+#F{background:#FFE14D}
+#F .bars{position:absolute;left:70px;top:70px;display:flex;gap:26px}
+#F .bars i{display:block;width:60px;border-radius:30px;height:300px}
+#F .bars i:nth-child(n){position:relative}
+#F .bars i:after{content:"";position:absolute;left:0;right:0;bottom:-86px;height:60px;border-radius:50%;background:inherit}
+#F .t{position:absolute;left:330px;top:62px}
+#F h2{font-size:150px;line-height:1;color:#111827;letter-spacing:-3px}
+#F .s{font-size:40px;font-weight:900;color:#111827;margin-top:20px}
+#F .row{position:absolute;left:70px;right:70px;bottom:56px;display:flex;gap:14px}
+#F .row span{flex:1;text-align:center;font-size:32px;font-weight:900;color:#fff;padding:18px 0;border-radius:22px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+#F .k{position:absolute;right:70px;top:34px;font-size:28px;color:#7A5B00}
+</style>
+
+<!-- D -->
+<div class="og" id="D">
+<script>
+for(let n=0;n<46;n++){const s=document.createElement('i');s.className='star';const z=2+Math.random()*3;s.style.cssText=`width:${z}px;height:${z}px;left:${(n*137.5)%1200}px;top:${(n*61.8)%330+30}px;opacity:${.3+Math.random()*.6}`;document.currentScript.parentNode.appendChild(s)}
+</script>
+<div class="k">잠실새내교회 주일학교</div>
+<h2 class="j">도전<i>!!!</i> 성경말씀</h2>
+<svg width="1200" height="400" viewBox="0 0 1200 400">
+ <defs><linearGradient id="gg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#22C55E" stop-opacity=".95"/><stop offset="1" stop-color="#22C55E" stop-opacity="0"/></linearGradient>
+ <linearGradient id="gb" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3B82F6" stop-opacity=".95"/><stop offset="1" stop-color="#3B82F6" stop-opacity="0"/></linearGradient>
+ <linearGradient id="go" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#F97316" stop-opacity=".95"/><stop offset="1" stop-color="#F97316" stop-opacity="0"/></linearGradient>
+ <linearGradient id="gp" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#EC4899" stop-opacity=".95"/><stop offset="1" stop-color="#EC4899" stop-opacity="0"/></linearGradient></defs>
+ <path d="M520 300 L330 0 L470 0 L590 300z" fill="url(#gg)"/><path d="M570 300 L520 0 L640 0 L610 300z" fill="url(#gb)"/>
+ <path d="M630 300 L700 0 L820 0 L660 300z" fill="url(#go)"/><path d="M680 300 L860 0 L990 0 L720 300z" fill="url(#gp)"/>
+ <!-- 펼친 책 -->
+ <path d="M600 330 C 540 298 440 296 380 320 L380 372 C 440 350 540 352 600 384z" fill="#FFF7E0"/>
+ <path d="M600 330 C 660 298 760 296 820 320 L820 372 C 760 350 660 352 600 384z" fill="#FFEFC2"/>
+ <path d="M600 330 V384" stroke="#D8B25A" stroke-width="4"/>
+ <path d="M380 372 C 440 350 540 352 600 384 L600 396 C 540 364 440 364 380 384z M600 384 C 660 352 760 350 820 372 V384 C 760 364 660 364 600 396z" fill="#7C5A1E"/>
+</svg>
+<div class="s">네 갈래 빛, 하나의 말씀</div></div>
+
+<!-- E -->
+<div class="og" id="E">
+<div class="t"><div class="k" style="color:#334155">잠실새내교회 주일학교</div>
+<h2 class="j">도전<i class="g">!</i><i class="b">!</i><i class="o">!</i><br>성경말씀</h2>
+<div class="s">오늘도 <em>한 걸음</em> 더!</div></div>
+<svg width="640" height="630" viewBox="0 0 640 630">
+ <circle cx="520" cy="110" r="54" fill="#FFE27A"/>
+ <path d="M-40 630 L260 250 L420 420 L520 300 L700 630z" fill="#B7D9A8"/>
+ <path d="M60 630 L330 190 L600 630z" fill="#7BC47F"/>
+ <path d="M330 190 L290 262 L322 246 L338 276 L360 244 L384 262z" fill="#fff"/>
+ <!-- 굽이길 -->
+ <path d="M330 630 C 150 560 470 520 300 450 C 170 400 420 370 330 300" stroke="#fff" stroke-width="30" fill="none" stroke-linecap="round" opacity=".95"/>
+ <path d="M330 630 C 150 560 470 520 300 450 C 170 400 420 370 330 300" stroke="#FDE68A" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="2 26"/>
+ <!-- 깃발 네 개 -->
+ <g stroke-linecap="round"><path d="M240 560 V500" stroke="#475569" stroke-width="5"/><path d="M240 500 h42 l-10 12 l10 12 h-42z" fill="#22C55E"/>
+ <path d="M410 500 V440" stroke="#475569" stroke-width="5"/><path d="M410 440 h42 l-10 12 l10 12 h-42z" fill="#3B82F6"/>
+ <path d="M236 428 V368" stroke="#475569" stroke-width="5"/><path d="M236 368 h42 l-10 12 l10 12 h-42z" fill="#F97316"/>
+ <path d="M394 352 V292" stroke="#475569" stroke-width="5"/><path d="M394 292 h42 l-10 12 l10 12 h-42z" fill="#EC4899"/></g>
+ <!-- 꼭대기 네잎 -->
+ <g transform="translate(330 150) scale(.36)"><g id="cl">
+  <path transform="rotate(45) translate(0 -16)" d="M0 0 C -70 -45 -92 -92 -64 -122 C -40 -146 -12 -134 0 -110 C 12 -134 40 -146 64 -122 C 92 -92 70 -45 0 0Z" fill="#22C55E"/>
+  <path transform="rotate(135) translate(0 -16)" d="M0 0 C -70 -45 -92 -92 -64 -122 C -40 -146 -12 -134 0 -110 C 12 -134 40 -146 64 -122 C 92 -92 70 -45 0 0Z" fill="#3B82F6"/>
+  <path transform="rotate(225) translate(0 -16)" d="M0 0 C -70 -45 -92 -92 -64 -122 C -40 -146 -12 -134 0 -110 C 12 -134 40 -146 64 -122 C 92 -92 70 -45 0 0Z" fill="#F97316"/>
+  <path transform="rotate(315) translate(0 -16)" d="M0 0 C -70 -45 -92 -92 -64 -122 C -40 -146 -12 -134 0 -110 C 12 -134 40 -146 64 -122 C 92 -92 70 -45 0 0Z" fill="#EC4899"/></g></g>
+</svg></div>
+
+<!-- F -->
+<div class="og" id="F">
+<div class="k">잠실새내교회 주일학교</div>
+<div class="bars"><i style="background:#22C55E"></i><i style="background:#3B82F6"></i><i style="background:#F97316"></i></div>
+<div class="t"><h2 class="j">도전!!!<br>성경말씀</h2><div class="s">오늘, 말씀에 도전해요</div></div>
+<div class="row"><span style="background:#22C55E">성경미션</span><span style="background:#3B82F6">성경통독</span><span style="background:#F97316">성경필사</span><span style="background:#EC4899">365축복기도</span></div></div>
