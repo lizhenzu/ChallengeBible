@@ -36,15 +36,15 @@
   function buildRail() {
     for (let i = 0; i < 5; i++) {
       const past = i === 4, name = past ? '지난 날' : NM[i];
-      const box = $(`<div style="position:absolute;left:${RX}px;top:${rowY(i)}px;width:${RW}px;height:${RH}px;border-radius:30px;border:2px ${past ? 'dashed' : 'solid'} rgba(255,255,255,.14);background:rgba(255,255,255,.05);opacity:0;z-index:12">
+      const box = $(`<div style="position:absolute;left:${RX}px;top:${rowY(i)}px;width:${RW}px;height:${RH}px;border-radius:30px;border:2px ${past ? 'dashed' : 'solid'} rgba(255,255,255,.14);background:#0a0d12;opacity:0;z-index:12"><div class=tint style="position:absolute;inset:0;border-radius:28px;background:rgba(255,255,255,.05)"></div>
         <div class=bdg style="position:absolute;left:22px;top:24px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:800 30px Pre;background:rgba(255,255,255,.12);color:#cbd5e1">${past ? '' : i + 1}</div>
         <div class=nmx style="position:absolute;left:98px;top:0;height:${RH}px;line-height:${RH}px;font:800 ${past ? 40 : 46}px Pre;color:#8a95a6;letter-spacing:-.03em">${name}</div>
         <svg class=ck viewBox="0 0 48 48" style="position:absolute;right:22px;top:30px;width:44px;height:44px;opacity:0" fill="none" stroke="${GOLD}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 25l9 9 19-20" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg></div>`);
-      rows.push({ box, bdg: box.querySelector('.bdg'), nm: box.querySelector('.nmx'), ck: box.querySelector('.ck'), path: box.querySelector('.ck path') });
+      rows.push({ tint: box.querySelector('.tint'), box, bdg: box.querySelector('.bdg'), nm: box.querySelector('.nmx'), ck: box.querySelector('.ck'), path: box.querySelector('.ck path') });
     }
   }
-  const rowAct = (i, t) => { const r = rows[i]; master.to(r.box, { borderColor: GOLD, backgroundColor: GOLDA + '.14)', boxShadow: '0 0 36px ' + GOLDA + '.32)', duration: .45 }, t); master.to(r.nm, { color: '#ffffff', duration: .4 }, t); master.to(r.bdg, { backgroundColor: GOLD, color: '#1b1405', duration: .4 }, t); };
-  const rowDone = (i, t) => { const r = rows[i]; master.to(r.box, { borderColor: GOLDA + '.55)', backgroundColor: GOLDA + '.06)', boxShadow: '0 0 0 rgba(0,0,0,0)', duration: .5 }, t);
+  const rowAct = (i, t) => { const r = rows[i]; master.to(r.box, { borderColor: GOLD, boxShadow: '0 0 36px ' + GOLDA + '.32)', duration: .45 }, t); master.to(r.tint, { backgroundColor: GOLDA + '.14)', duration: .45 }, t); master.to(r.nm, { color: '#ffffff', duration: .4 }, t); master.to(r.bdg, { backgroundColor: GOLD, color: '#1b1405', duration: .4 }, t); };
+  const rowDone = (i, t) => { const r = rows[i]; master.to(r.box, { borderColor: GOLDA + '.55)', boxShadow: '0 0 0 rgba(0,0,0,0)', duration: .5 }, t); master.to(r.tint, { backgroundColor: GOLDA + '.06)', duration: .5 }, t);
     master.set(r.ck, { opacity: 1 }, t); master.fromTo(r.path, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .5, ease: 'power2.out', immediateRender: false }, t);
     master.fromTo(r.box, { scale: 1 }, { scale: 1.06, duration: .2, yoyo: true, repeat: 1, immediateRender: false }, t); sfx(t, 'ding', .6, 1.1); };
   // 빛 알갱이가 날아가 해당 칸에 완료 표시를 채운다
@@ -169,9 +169,8 @@
     strip.forEach((p, i) => { const Tm = tFlow + cueOff[i]; master.to(p.el, { scale: .88, duration: .6, ease: 'sine.inOut', yoyo: true, repeat: 1 }, Tm - .6); });
     NM.forEach((nm, i) => { const Tm = tFlow + cueOff[i];
       const lab = $(`<div style="position:absolute;left:0;width:1920px;top:16px;text-align:center;opacity:0;z-index:14"><div style="display:inline-block;font:900 104px/1.1 Pre;letter-spacing:-.04em;color:#fff">${nm}</div><div style="width:200px;height:9px;border-radius:5px;margin:2px auto 0;background:${GOLD};box-shadow:0 0 22px ${GOLDA}.6)"></div></div>`);
-      const sb = $(`<div style="position:absolute;left:0;width:1920px;top:985px;text-align:center;font:700 42px Pre;color:#e5e9f0;opacity:0;z-index:14">${subs[i]}</div>`);
-      master.fromTo([lab, sb], { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .4, ease: 'power2.out', immediateRender: false }, Tm - .15);
-      master.to([lab, sb], { opacity: 0, duration: .35 }, Tm + 1.0); sfx(Tm, 'pop', .7, 1 + i * .15); });
+      master.fromTo([lab], { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .4, ease: 'power2.out', immediateRender: false }, Tm - .15);
+      master.to([lab], { opacity: 0, duration: .35 }, Tm + 1.0); sfx(Tm, 'pop', .7, 1 + i * .15); });
     // 뒤쪽 미션홈: 카드를 누르면 시작 / 완료 표시
     const hr2 = homeR(h2), B = L('2-1', 2), D = L('2-1', 3);
     const tx2 = $(`<div id=ptag2 style="position:absolute;left:130px;top:430px;width:560px;opacity:0;z-index:12"><div id=pu1 class=h1 style="font-size:72px"></div><div id=pu2 class=sub style="margin-top:26px;min-height:80px"></div></div>`);
@@ -199,7 +198,7 @@
     [0, 1, 2, 3].forEach(i => { const r = hr2.rc('c' + i), sx = h2.o.x + r[0], sy = h2.o.y + r[1];
       const cl = $(`<div style="position:absolute;left:${sx}px;top:${sy}px;width:${r[2]}px;height:${r[3]}px;border-radius:26px;background:${MC[i]};opacity:0;z-index:40;display:grid;place-items:center;font:800 30px Pre;color:#fff;overflow:hidden">${NM[i]}</div>`);
       master.set(cl, { opacity: 1 }, Tm0 + i * .1);
-      master.to(cl, { left: RX, top: rowY(i), width: RW, height: RH, borderRadius: 30, backgroundColor: 'rgba(255,255,255,.07)', fontSize: 46, duration: 1.0, ease: 'power3.inOut' }, Tm0 + i * .1);
+      master.to(cl, { left: RX, top: rowY(i), width: RW, height: RH, borderRadius: 30, backgroundColor: '#12161d', fontSize: 46, duration: 1.0, ease: 'power3.inOut' }, Tm0 + i * .1);
       master.set(rows[i].box, { opacity: 1 }, Tm0 + i * .1 + 1.0); master.to(cl, { opacity: 0, duration: .15 }, Tm0 + i * .1 + 1.0);
     });
     sfx(Tm0, 'whoosh', .6);
@@ -382,11 +381,16 @@
     rowDone(4, s1.s + .4);
     // 첫 문장: 네 칸이 모두 금색으로 켜진다
     [0, 1, 2, 3].forEach(i => master.to(rows[i].nm, { color: '#fff', duration: .4 }, s1.s + .3 + i * .15));
-    const ver = ['읽고', '풀고', '기도하고', '외워요'], off = [.0, 1.25, 2.4, 3.6], vs = [];
-    ver.forEach((v, i) => { const e = $(`<div style="position:absolute;left:450px;top:${rowY(i)}px;height:${RH}px;line-height:${RH}px;font:800 70px Pre;color:${GOLD};opacity:0;z-index:12;text-shadow:0 0 30px ${GOLDA}.4)">${v}</div>`); vs.push(e);
-      master.fromTo(e, { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: .5, ease: 'back.out(1.6)', immediateRender: false }, s2.s + off[i]);
+    const ver = ['읽고', '풀고', '기도하고', '외워요'], off = [.0, 1.25, 2.4, 3.6], vs = [], mp = [];
+    const shots = ['07-말씀_done', '08b-퀴즈-정답_first', '09b-기도-완료_s', '10b-암송-완료_s'], cx = [640, 980, 1320, 1660];
+    ver.forEach((v, i) => { const q = phone(cx[i] - 219, PY, shots[i], 0); gsap.set(q.el, { rotateY: -8, scale: .56, x: 1500, opacity: 0 }); mp.push(q.el);
+      master.set(q.el, { opacity: 1 }, s2.s + off[i] - .5);
+      master.to(q.el, { x: 0, duration: .9, ease: 'power3.out' }, s2.s + off[i] - .5);
+      master.fromTo(q.el, { scale: .56 }, { scale: .64, duration: .35, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, s2.s + off[i] + .2);
+      const e = $(`<div style="position:absolute;left:${cx[i] - 170}px;width:340px;top:850px;text-align:center;font:800 62px Pre;color:${GOLD};opacity:0;z-index:12;text-shadow:0 0 30px ${GOLDA}.4)">${v}</div>`); vs.push(e);
+      master.fromTo(e, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'back.out(1.6)', immediateRender: false }, s2.s + off[i]);
       master.fromTo(rows[i].box, { scale: 1 }, { scale: 1.07, duration: .3, yoyo: true, repeat: 1, immediateRender: false }, s2.s + off[i]); sfx(s2.s + off[i] + .1, 'ding', .5, 1 + i * .12); });
-    master.to(vs, { opacity: 0, duration: .4 }, s3.s - .15);
+    master.to([...vs, ...mp], { opacity: 0, duration: .45 }, s3.s - .2);
     const fin = $(`<div style="position:absolute;left:450px;width:1400px;top:380px;text-align:center;opacity:0;z-index:12"><div class=h1 style="font-size:132px;white-space:nowrap">말씀과 함께 자라요</div><div style="width:260px;height:10px;border-radius:5px;background:${GOLD};margin:26px auto 0;box-shadow:0 0 26px ${GOLDA}.6)"></div></div>`);
     master.fromTo(fin, { scale: .75, opacity: 0 }, { scale: 1, opacity: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, s3.s); sfx(s3.s + .05, 'pop', .8, .9);
     [0, 1, 2, 3, 4].forEach(i => master.fromTo(rows[i].box, { scale: 1 }, { scale: 1.06, duration: .25, yoyo: true, repeat: 1, immediateRender: false }, s3.s + .3 + i * .08)); sfx(s3.s + .4, 'ding', .6, 1.5);
