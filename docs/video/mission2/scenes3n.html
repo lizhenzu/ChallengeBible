@@ -31,9 +31,10 @@ body{font-family:Pre,sans-serif;position:relative;color:#F1F5F9;letter-spacing:-
 <div id="HL" style="position:absolute;inset:0;pointer-events:none;z-index:30"></div>
 <div id="line"></div><div id="sid"></div>
 <script src="lib/gsap.min.js"></script>
-<script src="redraw3/app3.js"></script>
+<script src="redraw2/app2.js"></script>
+<script src="redraw2/app2b.js"></script>
 <script>
-document.getElementById('a1css').textContent = A3.css;
+document.getElementById('a1css').textContent = A2.css;
 const P = new URLSearchParams(location.search);
 const SC = P.get('s') || '1'; if (P.get('final')) document.getElementById('sid').style.display = 'none';
 </script>
@@ -67,7 +68,7 @@ function rail(x, y, active, doneUntil, scale = 1) {
 function phone(x, y, key) {
   const p = $(`<div class=phone style="left:${x}px;top:${y}px"><div class=scr><div class=notch></div></div></div>`), scr = p.querySelector('.scr');
   const layers = {}; let cur = null;
-  const mk = k => { const l = document.createElement('div'); l.className = 'layer'; l.innerHTML = A3.S[k](); scr.insertBefore(l, scr.querySelector('.notch')); gsap.set(l, { opacity: 0 }); layers[k] = l; return l; };
+  const mk = k => { const l = document.createElement('div'); l.className = 'layer'; l.innerHTML = A2.S[k](); scr.insertBefore(l, scr.querySelector('.notch')); gsap.set(l, { opacity: 0 }); layers[k] = l; return l; };
   const show = (t, k, d = .12) => { const l = layers[k] || mk(k); if (cur) master.to(layers[cur], { opacity: 0, duration: d }, t); master.to(l, { opacity: 1, duration: d }, t); cur = k; };
   return { el: p, scr, mk, show, layers };
 }
@@ -94,10 +95,6 @@ const reveal = (el, t, o = {}) => master.fromTo(el, { y: o.y ?? 36, opacity: 0, 
 
 
 const PX = 1090, PY = 82;
-// 홈 화면: 「4가지 도전」 칸이 비어 있어서 네 줄을 채운다(실제 홈과 같은 목록)
-(() => { const orig = A3.S.homeBand; const rows = [['01', '성경미션', '#10B981'], ['02', '성경통독', '#3B82F6'], ['03', '성경필사', '#F59E0B'], ['04', '365축복기도', '#EC4899']].map(r => `<div style="display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #DCEBE6"><span style="font:800 20px Pre;color:${r[2]};width:30px">${r[0]}</span><div style="font:800 17px Pre;color:#0F2F28">${r[1]}</div></div>`).join('');
-  const nf = A3.S.newFamily; A3.S.newFamily = () => nf().split('웃음폭탄네').join('철수네 가족');
-  A3.S.homeBand2 = () => orig().replace('<p class=s>어느 것부터 해도 좋아요</p></div>', '<p class=s>어느 것부터 해도 좋아요</p>' + rows + '</div>'); })();
 function stepScene(idx, word, key) {
   const r = rail(48, 40, idx, idx, 1);
   const kw = $(`<div class=kw style="top:360px;--c:${SCOL[idx]}">${word}</div>`); gsap.set(kw, { opacity: 0 });
@@ -127,7 +124,7 @@ function s1() {
 function s2() {
   const { ph, enter } = stepScene(0, '팀 고르기', 'find'), L1 = LN(1), L2 = LN(2), L = ph.layers.find;
   focus(L1.s + 1.1, rectOf(byText(L, '팀보기')), 14);
-  focus(L2.s + .1, q1(L, '.seg'), 10);
+  focus(L2.s + .1, q1(L, '.seg2'), 10);
   unfocus(D - 1.9); enter(); unfold(); fold(D - .55);
 }
 function s3() {
@@ -144,19 +141,19 @@ function s3() {
 function s4() {
   const { ph, enter } = stepScene(1, '초대하기', 'family0'), L1 = LN(1), L2 = LN(2), L3 = LN(3);
   ph.mk('invFind');
-  focus(L1.s + .4, q1(ph.layers.family0, '.menu .li'), 8); unfocus(L2.s - .3);
+  focus(L1.s + .4, q1(ph.layers.family0, '.menu .li2'), 8); unfocus(L2.s - .3);
   ph.show(L2.s - .1, 'invFind', .12);
-  focus(L2.s + .2, union([q1(ph.layers.invFind, '#q'), q1(ph.layers.invFind, '.row .bt')]), 10);
+  focus(L2.s + .2, union([q1(ph.layers.invFind, '#q'), q1(ph.layers.invFind, '.row .bk')]), 10);
   focus(L3.s + .1, q1(ph.layers.invFind, '#pk'), 8);
   focus(L3.s + 1.4, q1(ph.layers.invFind, '#sd'), 10);
   unfocus(D - 1.9); enter(); unfold(); fold(D - .55);
 }
 function s5() {
-  const { ph, enter } = stepScene(2, '수락하기', 'homeBand2'), L1 = LN(1), L2 = LN(2);
+  const { ph, enter } = stepScene(2, '수락하기', 'homeBand'), L1 = LN(1), L2 = LN(2);
   ph.mk('received'); ph.mk('joined');
   const b = $(`<div style="position:absolute;left:112px;top:660px;opacity:0">${tag('받은 사람 폰', '#EC4899')}</div>`); reveal(b, LN(1).s + .3, { y: 24, d: .5 });
-  focus(L1.s + 1.0, q1(ph.layers.homeBand2, '#bd'), 8);
-  focus(L1.s + 2.3, q1(ph.layers.homeBand2, '#ck'), 10); unfocus(L2.s - .3);
+  focus(L1.s + 1.0, q1(ph.layers.homeBand, '#bd'), 8);
+  focus(L1.s + 2.3, q1(ph.layers.homeBand, '#ck'), 10); unfocus(L2.s - .3);
   ph.show(L2.s - .1, 'received', .12);
   focus(L2.s + .1, rectOf(byText(ph.layers.received, '엄마로 수락')), 12); unfocus(L2.s + 1.5);
   ph.show(L2.s + 1.6, 'joined', .12);

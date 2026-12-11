@@ -31,9 +31,10 @@ body{font-family:Pre,sans-serif;position:relative;color:#F1F5F9;letter-spacing:-
 <div id="HL" style="position:absolute;inset:0;pointer-events:none;z-index:30"></div>
 <div id="line"></div><div id="sid"></div>
 <script src="lib/gsap.min.js"></script>
-<script src="redraw1/app1.js"></script>
+<script src="redraw2/app2.js"></script>
+<script src="redraw2/app2b.js"></script>
 <script>
-document.getElementById('a1css').textContent = A1CSS;
+document.getElementById('a1css').textContent = A2.css;
 const P = new URLSearchParams(location.search);
 const SC = P.get('s') || '1'; if (P.get('final')) document.getElementById('sid').style.display = 'none';
 </script>
@@ -67,7 +68,7 @@ function rail(x, y, active, doneUntil, scale = 1) {
 function phone(x, y, key) {
   const p = $(`<div class=phone style="left:${x}px;top:${y}px"><div class=scr><div class=notch></div></div></div>`), scr = p.querySelector('.scr');
   const layers = {}; let cur = null;
-  const mk = k => { const l = document.createElement('div'); l.className = 'layer'; l.innerHTML = screens.find(s => s.key === k).html; scr.insertBefore(l, scr.querySelector('.notch')); gsap.set(l, { opacity: 0 }); layers[k] = l; return l; };
+  const mk = k => { const l = document.createElement('div'); l.className = 'layer'; l.innerHTML = A2.S[k](); scr.insertBefore(l, scr.querySelector('.notch')); gsap.set(l, { opacity: 0 }); layers[k] = l; return l; };
   const show = (t, k, d = .12) => { const l = layers[k] || mk(k); if (cur) master.to(layers[cur], { opacity: 0, duration: d }, t); master.to(l, { opacity: 1, duration: d }, t); cur = k; };
   return { el: p, scr, mk, show, layers };
 }
@@ -151,22 +152,22 @@ function s4() {
   const tag = (txt, c) => `<div class=pill style="--c:${c}"><i></i>${txt}</div>`;
   const a = $(`<div style="position:absolute;left:112px;top:660px;opacity:0">${tag('안드로이드', '#10B981')}</div>`), b = $(`<div style="position:absolute;left:112px;top:660px;opacity:0">${tag('아이폰', '#94A3B8')}</div>`);
   reveal(a, L2.s + .1, { y: 24, d: .5 }); master.to(a, { opacity: 0, y: -12, duration: .3 }, L3.s - .15); reveal(b, L3.s + .05, { y: 24, d: .5 });
-  focus(L2.s + .6, rc(ph, 'andr', 'div[style*="#18181B"]'), 12); unfocus(L3.s - .3);
+  focus(L2.s + .6, rc(ph, 'andr', '#ib'), 12); unfocus(L3.s - .3);
   ph.show(L3.s - .1, 'ios', .12);
-  focus(L3.s + .4, rectOf(ph.layers.ios.querySelector('div[style*="bottom:0"] span')), 12);
+  focus(L3.s + .4, rectOf(ph.layers.ios.querySelector('#ibar span')), 12);
   focus(L3.s + 2.7, rectOf(byText(ph.layers.ios, '홈 화면에 추가', 'span')), 10);
   unfocus(D - 1.9); enter(); unfold(); fold(D - .55);
 }
 function s5() {
   const { ph, enter } = stepScene(2, '회원가입', 'signup'), L2 = LN(2);
-  const flds = [...ph.layers.signup.querySelectorAll('.fld')].map(rectOf);
+  const flds = [...ph.layers.signup.querySelectorAll('.in')].map(rectOf);
   focus(L2.s + .1, union(flds), 10);
   focus(L2.s + 3.2, rectOf(byText(ph.layers.signup, '가입하기')), 12);
   unfocus(D - 1.9); enter(); unfold(); fold(D - .55);
 }
 function s6() {
   const { ph, enter } = stepScene(3, '부서 참여', 'onboard'), L2 = LN(2);
-  const L = ph.layers.onboard, chips = [...L.querySelectorAll('span[style*="inline-grid"]')].map(rectOf);
+  const L = ph.layers.onboard, chips = [...L.querySelectorAll('.cp')].map(rectOf);
   focus(L2.s + .1, union(chips), 10);
   focus(L2.s + 1.5, rectOf(byText(L, '다음')), 12);
   unfocus(D - 1.9); enter(); unfold(); fold(D - .55);
