@@ -136,7 +136,7 @@ function phone(x, y, img, scroll) {
   // 홍보 영상과 같은 강조 사각 괄호(focusA): 모서리 4개가 바깥에서 튕겨 들어오고, 파란 밑줄이 그어진다. 괄호는 항상 분홍 #ff4fa3
   const focus = (t, x0, y0, x1, y1) => {
     if (curF) master.to(curF, { opacity: 0, duration: .35 }, t);
-    const NS = 'http://www.w3.org/2000/svg', mn = Math.min(x1 - x0, y1 - y0), L = mn >= 104 ? 52 : Math.max(22, mn * .4), Wd = mn > 120 ? 15 : 11, G = 92, D = 1.3;
+    const NS = 'http://www.w3.org/2000/svg', mn = Math.min(x1 - x0, y1 - y0), L = mn >= 104 ? 52 : Math.max(22, mn * .4), Wd = mn > 120 ? 10 : 8, G = 92, D = 1.3;
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', 1920); svg.setAttribute('height', 1080); svg.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:20'; W.appendChild(svg);
     const mk = (d, st) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('stroke', st || '#ff4fa3'); e.setAttribute('stroke-width', Wd); e.setAttribute('stroke-linecap', 'round'); e.setAttribute('stroke-linejoin', 'round'); e.setAttribute('fill', 'none'); e.style.opacity = 0; svg.appendChild(e); return e; };
     [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(c => { const e = mk('M' + c[0] + ' ' + (c[1] + c[3] * L) + ' L' + c[0] + ' ' + c[1] + ' L' + (c[0] + c[2] * L) + ' ' + c[1]);
@@ -149,7 +149,7 @@ function phone(x, y, img, scroll) {
     const l = (cur.H ? 0 : 10) + rect[0] - 8, tp = rect[1] - (cur.H ? 0 : cur.scroll) - 8, w = rect[2] + 16, h = rect[3] + 16;
     if (!vis) { master.set(sp, { left: l, top: tp, width: w, height: h }, t); master.to(sp, { opacity: 1, duration: .3 }, t); vis = true; }
     else master.to(sp, { opacity: 1, left: l, top: tp, width: w, height: h, duration: d, ease: 'power2.out' }, t);
-    master.to(sp, { opacity: 0, duration: .45, ease: 'power1.inOut' }, t + Math.max(d, .3) + 1.3);   // 강조가 아닌 동안엔 화면이 어두워지지 않는다
+    master.to(sp, { opacity: 0, duration: .45, ease: 'power1.inOut' }, t + Math.max(d, .3) + .8);   // 강조가 아닌 동안엔 화면이 어두워지지 않는다
     focus(t, o.x + l, o.y + tp, o.x + l + w, o.y + tp + h);
     sfx(t, 'tok', .9);
   };
@@ -161,12 +161,15 @@ function phone(x, y, img, scroll) {
   return { el: p, spot, off, o, pt, swap, swapHTML, scrollTo, pulse };
 }
 function tap(x, y, t) { const d = $(`<div class=tap style="left:${x - 32}px;top:${y - 32}px;opacity:0"></div>`); master.fromTo(d, { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: .25, ease: 'power2.out' }, t); master.to(d, { scale: .75, duration: .12, yoyo: true, repeat: 1 }, t + .3); master.to(d, { opacity: 0, duration: .25 }, t + .85); sfx(t + .3, 'tap', .8); return d; }
-buildAll();
-const sid = document.getElementById('sid');
-if (new URLSearchParams(location.search).get('final')) sid.style.display = 'none';
-master.eventCallback('onUpdate', () => { const t = master.time(); sid.textContent = '2 · ' + Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); });
-master.set({}, {}, window.TOTAL);
-sid.textContent = '2 · 0:00';
-window.READY = true;
-document.fonts.ready.then(() => { window.READY = true; });
+(async () => {
+  await Promise.all(['500', '600', '700', '800', '900'].map(w => document.fonts.load(w + ' 20px Pre'))); await document.fonts.ready;
+  if (window.BXRUN) BXRUN();     // 글꼴을 다 불러온 뒤 가리킬 곳의 좌표를 다시 잰다
+  buildAll();
+  const sid = document.getElementById('sid');
+  if (new URLSearchParams(location.search).get('final')) sid.style.display = 'none';
+  master.eventCallback('onUpdate', () => { const t = master.time(); sid.textContent = '2 · ' + Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); });
+  master.set({}, {}, window.TOTAL);
+  sid.textContent = '2 · 0:00';
+  window.READY = true;
+})();
 </script></body></html>

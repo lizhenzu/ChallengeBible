@@ -7,17 +7,20 @@
   const rc = (root, el) => { const a = el.getBoundingClientRect(), b = root.getBoundingClientRect(); return [Math.round(a.left - b.left), Math.round(a.top - b.top), Math.round(a.width), Math.round(a.height)]; };
   const mk = n => { box.innerHTML = A2.html(n); return box.firstElementChild; };
   const sec = (r, i) => r.querySelectorAll('.sec')[i];
-  const B = window.BX = window.BX || {};
-  let r = mk('wordPre'); B['07-말씀'] = { H: 864, '이야기': [rc(r, sec(r, 0))], '성경': [rc(r, sec(r, 1))], '혼자': [rc(r, r.querySelector('#b1'))], '부모': [rc(r, r.querySelector('#b2'))] };
-  r = mk('quizBad'); const nm = rc(r, sec(r, 1).querySelector('.sh span')), wr = rc(r, r.querySelector('#o1')); const q0 = mk('quizPre');
-  B['08-퀴즈'] = { H: 864, '문제': [rc(q0, sec(q0, 0))], '보기': [rc(q0, sec(q0, 1))], '남음': [nm], '오답': [wr] };
-  r = mk('quizOk'); B['08b-퀴즈-정답'] = { H: 864, '정답': [rc(r, sec(r, 1))], '해설': [rc(r, sec(r, 2))] };
-  r = mk('prayPre'); B['09-기도'] = { H: 864, '기도문': [rc(r, sec(r, 1).querySelector('.cd'))], '버튼': [rc(r, r.querySelector('#b1')), rc(r, r.querySelector('#b2'))] };
-  r = mk('prayDone'); B['09b-기도-완료'] = { H: 864, '버튼': [rc(r, r.querySelector('#b1')), rc(r, r.querySelector('#b2'))] };
-  r = mk('recitePre'); B['10-암송'] = { H: 864, '구절': [rc(r, sec(r, 0).querySelector('.cd'))], '암송': [rc(r, r.querySelector('#b1'))] };
-  r = mk('reciteDone'); const nts = r.querySelectorAll('.nt'); B['10b-암송-완료'] = { H: 864, '암송': [rc(r, r.querySelector('#b1'))], '주1': [rc(r, nts[nts.length - 1])] };
-  r = mk('past'); B['06c-미션홈-지난날-할수있음'] = { H: 864, '안내': [rc(r, r.querySelector('#bn'))] };
-  r = mk('quizSel'); const tabs = [...r.querySelectorAll('.nv > div')].map(e => { const t = rc(r, e); return [t[0] + 6, t[1] + 8, t[2] - 12, t[3] - 26]; });
-  B['_x'] = { opt: [1, 2, 3].map(i => rc(r, r.querySelector('#o' + i))), go: [rc(r, r.querySelector('#sb'))], tab: tabs };
-  box.innerHTML = '';
+  function run() {
+    const B = window.BX = window.BX || {};
+    let r = mk('wordPre'); B['07-말씀'] = { H: 864, '이야기': [rc(r, sec(r, 0))], '성경': [rc(r, sec(r, 1))], '혼자': [rc(r, r.querySelector('#b1'))], '부모': [rc(r, r.querySelector('#b2'))] };
+    r = mk('quizBad'); const nm = rc(r, sec(r, 1).querySelector('.sh span')), wr = rc(r, r.querySelector('#o1')); const q0 = mk('quizPre');
+    B['08-퀴즈'] = { H: 864, '문제': [rc(q0, sec(q0, 0))], '보기': [rc(q0, sec(q0, 1))], '남음': [nm], '오답': [wr] };
+    r = mk('quizOk'); B['08b-퀴즈-정답'] = { H: 864, '정답': [rc(r, sec(r, 1))], '해설': [rc(r, sec(r, 2))] };
+    r = mk('prayPre'); B['09-기도'] = { H: 864, '기도문': [rc(r, sec(r, 1).querySelector('.cd'))], '버튼': [rc(r, r.querySelector('#b1')), rc(r, r.querySelector('#b2'))] };
+    r = mk('prayDone'); B['09b-기도-완료'] = { H: 864, '버튼': [rc(r, r.querySelector('#b1')), rc(r, r.querySelector('#b2'))] };
+    r = mk('recitePre'); B['10-암송'] = { H: 864, '구절': [rc(r, sec(r, 0).querySelector('.cd'))], '암송': [rc(r, r.querySelector('#b1'))] };
+    r = mk('reciteDone'); const nts = r.querySelectorAll('.nt'); B['10b-암송-완료'] = { H: 864, '암송': [rc(r, r.querySelector('#b1'))], '주1': [rc(r, nts[nts.length - 1])] };
+    r = mk('past'); B['06c-미션홈-지난날-할수있음'] = { H: 864, '안내': [rc(r, r.querySelector('#bn'))] };
+    r = mk('quizSel'); const tabs = [...r.querySelectorAll('.nv > div')].map(e => { const t = rc(r, e); return [t[0] + 6, t[1] + 8, t[2] - 12, t[3] - 26]; });
+    B['_x'] = { opt: [1, 2, 3].map(i => rc(r, r.querySelector('#o' + i))), go: [rc(r, r.querySelector('#sb'))], tab: tabs };
+    box.innerHTML = '';
+  }
+  run(); window.BXRUN = run;   // 글꼴이 다 불러와진 뒤 다시 잰다(글꼴 전에 재면 아래쪽 대상 좌표가 어긋남)
 })();

@@ -2,7 +2,7 @@
 (function () {
   const V = new URLSearchParams(location.search).get('v') || 'a';
   const C = ['#86CDB0', '#93B8EA', '#E7A9BE', '#E8CD94'];                 // 민트 · 하늘 · 장미 · 모래
-  const PXM = 1180, PY = 80;
+  const PXM = 1310, PY = 80;
   const BXK = n => window.BX[n], R1 = (n, k, i = 0) => BXK(n)[k][i];
   // 앱 화면은 실제 앱의 초록 한 가지
   ['w', 'q', 'p', 'r'].forEach(k => A2.M[k].splice(0, 3, '#0E7C66', '#0A5F4E', '#E3F2EE'));

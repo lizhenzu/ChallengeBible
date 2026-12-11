@@ -2,7 +2,7 @@
 // 카드 시안 A · 인디케이터 시안 B(링) · 파스텔 4색 · 앱 화면은 실제 앱 초록. 미션 이음은 접히는 가로선. 이모지 · 기호 글자 · 그림 아이콘 없음.
 (function () {
   const C = ['#86CDB0', '#93B8EA', '#E7A9BE', '#E8CD94'], NMS = ['말씀', '퀴즈', '기도', '암송'];
-  const PXM = 1180, PY = 80, BXK = n => window.BX[n], R1 = (n, k, i = 0) => BXK(n)[k][i];
+  const PXM = 1310, PY = 80, BXK = n => window.BX[n], R1 = (n, k, i = 0) => BXK(n)[k][i];
   const UN = (a, b) => { const x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]), x2 = Math.max(a[0] + a[2], b[0] + b[2]), y2 = Math.max(a[1] + a[3], b[1] + b[3]); return [x, y, x2 - x, y2 - y]; };
   ['w', 'q', 'p', 'r'].forEach(k => A2.M[k].splice(0, 3, '#0E7C66', '#0A5F4E', '#E3F2EE'));
   let curI = 0; const CUR = () => C[curI];
@@ -65,20 +65,20 @@
     const A = L('2-2', 1), A2_ = L('2-2', 2), A3 = L('2-2', 3);
     master.set('#LT', { opacity: 1 }, A.s - .6);
     // 홈 화면에서 말씀 카드를 누른다
-    head(A.s - .05, '말씀 카드를<br>눌러요');
+    head(A.s - .05, '말씀 카드를 눌러요');
     PH.spot(A.s + .2, hrP.rc('c0'), .45); set(A.s + .2, tagH('말씀 카드'));
     tapAt(PH, A.s + .95, hrP.rc('c0')); master.to(hrP.q('c0'), { scale: .95, duration: .12, yoyo: true, repeat: 1 }, A.s + 1.25);
     PH.off(A.s + 1.55); PH.swap(A.s + 1.55, '07-말씀_pre', 0, .4); sfx(A.s + 1.55, 'whoosh', .5);
-    head(A2_.s - .05, '오늘 이야기를<br>읽어요');
+    head(A2_.s - .05, '오늘 이야기를 읽어요');
     PH.spot(A2_.s + .1, R1('07-말씀', '이야기'), .45); set(A2_.s + .1, tagH('오늘 이야기'));
-    head(A3.s - .05, '성경 본문도<br>읽어요');
+    head(A3.s - .05, '성경 본문도 읽어요');
     PH.spot(A3.s + .3, R1('07-말씀', '성경'), .5); set(A3.s + .3, tagH('성경 읽기'));
     PH.off(A3.e + .15);
     const L1 = L('2-3', 1), L2 = L('2-3', 2), L3 = L('2-3', 3);
-    head(L1.s - .05, '아래 버튼을<br>봐요');
+    head(L1.s - .05, '아래 버튼을 봐요');
     const b1 = R1('07-말씀', '혼자'), b2 = R1('07-말씀', '부모'), nav = BXK('_x').tab[0];
     PH.spot(L1.s + .7, UN(b1, b2), .5); set(L1.s + .7, tagH('둘 중 하나'));
-    head(L2.s - .05, '둘 중 하나를<br>눌러요');
+    head(L2.s - .05, '둘 중 하나를 눌러요');
     PH.spot(L2.s + .3, b1, .4); set(L2.s + .3, tagH('혼자 읽었어요'));
     PH.spot(L2.s + 1.9, b2, .45); set(L2.s + 1.9, tagH('부모님께 읽어드렸어요'));
     head(L3.s - .05, '미션 완료!');
@@ -93,13 +93,13 @@
   function m_quiz(PH) {
     const X = BXK('_x');
     let a = L('2-4', 1), b = L('2-4', 2), c = L('2-4', 3);
-    head(a.s - .05, '문제를<br>잘 읽어요');
+    head(a.s - .05, '문제를 잘 읽어요');
     PH.spot(a.s + .1, R1('08-퀴즈', '문제'), .5); set(a.s + .1, tagH('문제'));
-    head(b.s - .05, '알맞은 답을<br>골라요');
+    head(b.s - .05, '알맞은 답을 골라요');
     PH.spot(b.s + .1, R1('08-퀴즈', '보기'), .45); set(b.s + .1, tagH('보기 세 개'));
     PH.spot(b.s + 1.3, X.opt[1], .4); set(b.s + 1.3, tagH('하나 고르기'));
     tapAt(PH, b.s + 1.9, X.opt[1]); PH.swap(b.s + 2.2, '08-퀴즈_sel', 0, .3);
-    head(c.s - .05, '제출하기를<br>눌러요');
+    head(c.s - .05, '제출하기를 눌러요');
     PH.spot(c.s - .05, X.go[0], .4); set(c.s - .05, tagH('제출하기'));
     tapAt(PH, c.s + 1.9, X.go[0]); PH.off(c.e + .1);
     a = L('2-5', 1); b = L('2-5', 2); c = L('2-5', 3);
@@ -107,73 +107,76 @@
     head(a.s - .05, '정답!');
     PH.spot(a.s + .7, R1('08b-퀴즈-정답', '정답'), .4); set(a.s + .7, tagH('정답!'));
     master.fromTo('#ht', { scale: .6 }, { scale: 1, duration: .5, ease: 'back.out(2)', transformOrigin: '0 50%', immediateRender: false }, a.s + .7); sfx(a.s + .7, 'ding', .7);
-    head(b.s - .05, '해설도<br>읽어요');
+    head(b.s - .05, '해설도 읽어요');
     PH.spot(b.s + .1, R1('08b-퀴즈-정답', '해설'), .5); set(b.s + .1, tagH('해설'));
-    head(c.s - .05, '점수도<br>올라가요');
+    head(c.s - .05, '점수도 올라가요');
+    PH.off(c.s - .1);
     const p = PH.pt(R1('08b-퀴즈-정답', '정답')); starFly(1, c.s + .1, p[0], p[1]);
     PH.off(c.e + .1);
   }
   // 기도 (2-7, 2-8, 2-9)
   function m_pray(PH) {
     let a = L('2-7', 1), b = L('2-7', 2), c = L('2-7', 3);
-    head(a.s - .05, '기도문을<br>읽어요');
+    head(a.s - .05, '기도문을 읽어요');
     PH.spot(a.s + .1, R1('09-기도', '기도문'), .5); set(a.s + .1, tagH('오늘의 기도문'));
-    head(b.s - .05, '마음을<br>모아요');
+    head(b.s - .05, '마음을 모아요');
     for (let k = 0; k < 14; k++) { const x = 1220 + (k * 53) % 380, d = 3 + (k % 4) * .5, sz = 8 + k % 3 * 4;
       const o = $(`<i style="position:absolute;left:${x}px;top:960px;width:${sz}px;height:${sz}px;border-radius:50%;background:${CUR()};opacity:0;z-index:25"></i>`);
       master.fromTo(o, { y: 0, opacity: 0 }, { y: -560, opacity: .8, duration: d, ease: 'none', immediateRender: false }, b.s + .1 + k * .12); master.to(o, { opacity: 0, duration: .5 }, b.s + .1 + k * .12 + d - .5); }
     set(b.s + .1, tagH('마음 모으기'));
-    head(c.s - .05, '아래에<br>버튼이 있어요');
+    head(c.s - .05, '아래에 버튼이 있어요');
     PH.spot(c.s + .3, UN(R1('09-기도', '버튼', 0), R1('09-기도', '버튼', 1)), .5); set(c.s + .3, tagH('기도를 마치면'));
     PH.pulse(c.s + 1.4, 2); PH.off(c.e + .1);
     a = L('2-8', 1); b = L('2-8', 2); c = L('2-8', 3);
     const b0 = R1('09-기도', '버튼', 0), b1 = R1('09-기도', '버튼', 1);
-    head(a.s - .05, '기도를<br>마쳤어요');
+    head(a.s - .05, '기도를 마쳤어요');
     PH.spot(a.s + .2, UN(b0, b1), .5); set(a.s + .2, tagH('버튼 두 개'));
-    head(b.s - .05, '두 버튼<br>중에서');
+    head(b.s - .05, '두 버튼 중에서');
     PH.spot(b.s + .3, b0, .4); set(b.s + .3, tagH('나를 위해'));
     PH.spot(b.s + 1.7, b1, .45); set(b.s + 1.7, tagH('가족 · 친구를 위해'));
-    head(c.s - .05, '누구를 위해<br>기도했어요?');
+    head(c.s - .05, '누구를 위해 기도했어요?');
     PH.spot(c.s + .9, b0, .4); tapAt(PH, c.s + 1.3, b0);
     PH.off(c.e - .35); PH.swap(c.e - .3, '09b-기도-완료_s', 0, .3);
     a = L('2-9', 1); b = L('2-9', 2); c = L('2-9', 3);
     const nav = BXK('_x').tab[2];
-    head(a.s - .05, '버튼을<br>누르면');
+    head(a.s - .05, '버튼을 누르면');
     PH.spot(a.s + .15, UN(R1('09b-기도-완료', '버튼', 0), R1('09b-기도-완료', '버튼', 1)), .5); set(a.s + .15, tagH('버튼을 누르면'));
-    head(b.s - .05, '완료 표시가<br>붙어요');
+    head(b.s - .05, '완료 표시가 붙어요');
     PH.spot(b.s + .1, nav, .5); set(b.s + .1, tagH('완료 표시')); sfx(b.s + .3, 'ding', .6);
-    head(c.s - .05, '점수가<br>올라가요');
+    head(c.s - .05, '점수가 올라가요');
+    PH.off(c.s - .1);
     const p = PH.pt(nav); starFly(2, c.s + .15, p[0], p[1]);
     PH.off(c.e + .1);
   }
   // 암송 (2-10, 2-11, 2-12)
   function m_recite(PH) {
     let a = L('2-10', 1), b = L('2-10', 2), c = L('2-10', 3);
-    head(a.s - .05, '이번 주<br>구절');
+    head(a.s - .05, '이번 주 구절');
     PH.spot(a.s + .1, R1('10-암송', '구절'), .5); set(a.s + .1, tagH('외울 구절'));
-    head(b.s - .05, '소리 내어<br>외워요');
+    head(b.s - .05, '소리 내어 외워요');
     const eq = $(`<div style="position:absolute;left:450px;top:720px;height:120px;display:flex;align-items:center;gap:12px;opacity:0;z-index:12">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(() => `<i style="display:block;width:16px;height:30px;border-radius:8px;background:${CUR()}"></i>`).join('')}</div>`);
     master.to(eq, { opacity: 1, duration: .3 }, b.s + .1);
     eq.querySelectorAll('i').forEach((bar, k) => master.to(bar, { height: 110, duration: .28 + (k % 3) * .06, yoyo: true, repeat: 9, ease: 'sine.inOut' }, b.s + .1 + k * .05));
     master.to(eq, { opacity: 0, duration: .3 }, c.s - .1); set(b.s + .1, tagH('소리 내어 외우기'));
-    head(c.s - .05, '다 외웠으면<br>아래 버튼');
+    head(c.s - .05, '다 외웠으면 아래 버튼');
     PH.spot(c.s + .9, R1('10-암송', '암송'), .5); set(c.s + .9, tagH('암송했어요'));
     PH.off(c.e + .1);
     a = L('2-11', 1); b = L('2-11', 2); c = L('2-11', 3);
     const bb = R1('10-암송', '암송');
     head(a.s - .05, '다 외웠으면');
     PH.spot(a.s + .15, bb, .5);
-    head(b.s - .05, '암송했어요를<br>눌러요'); set(b.s + .1, tagH('암송했어요'));
+    head(b.s - .05, '암송했어요를 눌러요'); set(b.s + .1, tagH('암송했어요'));
     const p = tapAt(PH, b.s + .9, bb); PH.off(b.s + 1.0); PH.swap(b.s + 1.2, '10b-암송-완료_s', 0, .3);
-    head(c.s - .05, '점수가<br>올라가요');
+    head(c.s - .05, '점수가 올라가요');
+    PH.off(c.s - .1);
     starFly(3, c.s + .1, p[0], p[1]);
     a = L('2-12', 1); b = L('2-12', 2); c = L('2-12', 3);
     const nav = BXK('_x').tab[3];
-    head(a.s - .05, '완료 표시가<br>붙어요');
+    head(a.s - .05, '완료 표시가 붙어요');
     PH.spot(a.s + .15, nav, .5); set(a.s + .15, tagH('완료 표시')); sfx(a.s + .3, 'ding', .5);
     head(b.s - .05, '암송 점수는');
     PH.spot(b.s + .1, R1('10b-암송-완료', '주1'), .5); set(b.s + .1, tagH('암송 점수'));
-    head(c.s - .05, '한 주에<br>한 번만');
+    head(c.s - .05, '한 주에 한 번만');
     const days = ['월', '화', '수', '목', '금', '토', '일'];
     const cal = $(`<div style="position:absolute;left:450px;top:690px;display:flex;gap:12px;opacity:0;z-index:12">${days.map((d, k) => `<div class=glass style="width:86px;height:112px;border-radius:22px;text-align:center;padding-top:14px"><div class=dim style="font:700 24px Pre">${d}</div><div class=stamp style="width:48px;height:48px;margin:12px auto 0;border-radius:50%;opacity:0"></div></div>`).join('')}</div>`);
     master.fromTo(cal, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .5, immediateRender: false }, c.s + .1); sfx(c.s + .2, 'pop', .6);
@@ -202,7 +205,7 @@
   }
   window.buildAll = function () {
     buildRail();
-    LT = $(`<div id=LT style="position:absolute;left:600px;top:340px;width:540px;opacity:0;z-index:12"><div id=ht class=h1 style="font-size:68px"></div><div id=ht2 class=sub style="margin-top:30px;min-height:90px"></div></div>`);
+    LT = $(`<div id=LT style="position:absolute;left:620px;top:340px;width:650px;opacity:0;z-index:12"><div id=ht class=h1 style="font-size:58px;white-space:nowrap"></div><div id=ht2 class=sub style="margin-top:30px;min-height:90px"></div></div>`);
     // 앞부분이 끝난 모습 그대로 시작: 미션홈 폰 + 말씀 칸 켜짐
     const PH = mkPhone(PXM, homeHTML([0, 0, 0, 0]), 0), hrP = homeR(PH);
     curI = 0; m_word(PH, hrP);

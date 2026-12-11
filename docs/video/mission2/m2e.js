@@ -11,8 +11,8 @@
       if (prev === null) s = END + gap; else { const pl = TJ[id].lines[prev - 1]; s = END + (l.s - (pl.s + pl.d)); }
       AB[id][k] = { s, e: s + l.d, d: l.d }; VOICES.push({ file: l.file, start: s }); END = s + l.d; prev = k; });
   }
-  put('c-sum', [1, 2], .8); put('2-1', [3], .7); put('c-sum', [3], .8);
-  const s1 = AB['c-sum'][1], s2 = AB['c-sum'][2], E = AB['2-1'][3], s3 = AB['c-sum'][3];
+  put('2-1', [3], 1.4); put('c-sum', [3], .8);     // 설명이 끝난 뒤 곧바로 카드 → 완료 설명(네 가지 다시 설명하는 문장은 뺐다)
+  const E = AB['2-1'][3], s3 = AB['c-sum'][3];
   window.TOTAL = s3.e + 3.0; window.VOICES = VOICES;
   // ───────── 인디케이터(시안 B 링) ─────────
   const RXs = 100, RYs = 330, SPs = 100, RR = 34, RL = 2 * Math.PI * RR, NMX = RXs + 84 + 24, STX = NMX + 108 + 20, rows = [];
@@ -89,17 +89,15 @@
 
   window.buildAll = function () {
     buildRail(); buildCards();
-    // 인디케이터는 처음부터 그대로 있다
-    rows.forEach(r => { master.fromTo([r.ring, r.nm], { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, .1); });
-    // 「오늘 알아본 네 가지 미션이에요」 — 카드 4장이 조각으로 다시 나타난다
-    [0, 1, 2, 3].forEach(i => cardIn(i, s1.s + .1 + i * .5));
-    // 「말씀을 읽고, 퀴즈를 풀고, 기도하고, 구절을 외워요」 — 차례로 켜진다
-    const off = [.0, 1.25, 2.4, 3.6];
-    [0, 1, 2, 3].forEach(i => { const t = s2.s + off[i];
-      master.to(cards[i].body, { borderColor: C[i], boxShadow: `0 0 36px ${C[i]}55`, duration: .35 }, t);
-      master.to(cards[i].body, { borderColor: C[i] + '88', boxShadow: '0 0 0px rgba(0,0,0,0)', duration: .5 }, t + 1.0);
-      master.to(rows[i].nm, { color: '#fff', duration: .3 }, t); master.to(rows[i].nm, { color: 'rgba(255,255,255,.4)', duration: .4 }, t + 1.1);
-      sfx(t + .1, 'ding', .45, 1 + i * .1); });
+    // 인디케이터는 앞 장면에서 그대로 이어져 처음부터 보인다(사라졌다 나타나지 않는다)
+    rows.forEach(r => gsap.set([r.ring, r.nm], { opacity: 1 }));
+    // 카드 4장이 가로선에서 위아래로 펼쳐진다(접히는 가로선 이음) — 바로 완료 설명으로 이어진다
+    cards.forEach((c, i) => { const t = .25 + i * .22;
+      gsap.set(c.all, { scaleY: .03, opacity: 0 });
+      master.set(c.all, { opacity: 1 }, t);
+      master.to(c.all, { scaleY: 1, duration: .6, ease: 'back.out(1.3)' }, t);
+      sfx(t, 'pop', .55, 1 + i * .12); });
+    sfx(.2, 'whoosh', .5);
     // 「끝낸 미션에는 완료 표시가 붙어요」 — 카드마다 완료 표시 → 인디케이터 링이 가득 찬다
     [0, 1, 2, 3].forEach(i => { const t = E.s + .1 + i * .8; stampCard(i, t);
       if (V === 1) {            // 1: 완료 표시에서 빛 알갱이가 날아가 링을 채운다
