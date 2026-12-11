@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Pre;src:url(../lib/PretendardVariable.woff2) format('woff2');font-weight:100 900}
+*{margin:0;box-sizing:border-box}body{background:#0b0f15;font-family:Pre,sans-serif;color:#fff;width:1500px;letter-spacing:-.02em}
+.blk{width:1500px;padding:24px 24px 30px;background:radial-gradient(ellipse at 50% 30%,#0d1117,#05080c 70%)}.t{font:800 30px Pre;margin-bottom:6px}.d{font:500 22px Pre;color:#aab3c0;margin-bottom:18px}
+.row{display:flex;gap:26px}.cd{position:relative;width:330px;height:430px;border-radius:38px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.nm{font-weight:800;line-height:1}
+</style></head><body>
+<div id=host></div>
+<script>
+(async()=>{
+const NMS=['말씀','퀴즈','기도','암송'], C=['#86CDB0','#93B8EA','#E7A9BE','#E8CD94'], ST=['완료','진행 중','아직','아직'];
+const act=i=>i===1, dn=i=>i===0;
+const bg=(i,a)=>`background:${C[i]}${dn(i)?'30':act(i)?'26':'14'};border:${act(i)?3:2}px solid ${C[i]}${act(i)?'':'88'};box-shadow:${act(i)?`0 0 40px ${C[i]}55`:'none'}`;
+const V=[
+ {t:'시안 A: 차분한 면',d:'위 번호, 가운데 미션명(번호보다 훨씬 큼), 맨 밑 상태. 모두 가운데 정렬. 상태 위에 가는 구분선.',
+  card:i=>`<div class=cd style="${bg(i)}"><div style="margin-top:44px;font:800 36px Pre;color:${C[i]};letter-spacing:.08em">0${i+1}</div><div class=nm style="margin-top:62px;font-size:104px">${NMS[i]}</div><div style="position:absolute;left:44px;right:44px;bottom:84px;height:2px;background:${C[i]}55"></div><div style="position:absolute;left:0;right:0;bottom:30px;font:800 34px Pre;color:${dn(i)||act(i)?C[i]:'rgba(255,255,255,.5)'}">${ST[i]}</div></div>`},
+ {t:'시안 B: 번호 원과 상태 알약',d:'위 번호는 둥근 테두리 안에 숫자만, 가운데 미션명, 맨 밑 상태는 알약 모양. 모두 가운데 정렬.',
+  card:i=>`<div class=cd style="${bg(i)}"><div style="margin-top:40px;width:76px;height:76px;border-radius:50%;border:3px solid ${C[i]};display:grid;place-items:center;font:800 36px Pre;color:${C[i]};background:${act(i)||dn(i)?C[i]+'22':'transparent'}">${i+1}</div><div class=nm style="margin-top:58px;font-size:104px">${NMS[i]}</div><div style="position:absolute;left:0;right:0;bottom:34px;display:flex;justify-content:center"><span style="padding:10px 34px;border-radius:30px;font:800 32px Pre;background:${dn(i)||act(i)?C[i]:'transparent'};color:${dn(i)||act(i)?'#10231a':'rgba(255,255,255,.5)'};border:2px solid ${dn(i)||act(i)?C[i]:'rgba(255,255,255,.25)'}">${ST[i]}</span></div></div>`},
+ {t:'시안 C: 색 띠 카드',d:'카드 윗면에 굵은 색 띠, 그 아래 번호, 가운데 미션명, 맨 밑 상태에 작은 동그라미 점. 모두 가운데 정렬.',
+  card:i=>`<div class=cd style="${bg(i)};overflow:hidden"><div style="position:absolute;left:0;right:0;top:0;height:22px;background:${C[i]};opacity:${dn(i)||act(i)?1:.55}"></div><div style="margin-top:62px;font:800 36px Pre;color:${C[i]};letter-spacing:.08em">0${i+1}</div><div class=nm style="margin-top:56px;font-size:104px">${NMS[i]}</div><div style="position:absolute;left:0;right:0;bottom:32px;display:flex;justify-content:center;align-items:center;gap:14px;font:800 34px Pre;color:${dn(i)||act(i)?'#fff':'rgba(255,255,255,.5)'}"><i style="display:block;width:18px;height:18px;border-radius:50%;background:${dn(i)||act(i)?C[i]:'transparent'};border:3px solid ${C[i]}"></i>${ST[i]}</div></div>`}
+];
+document.getElementById('host').innerHTML=V.map(v=>`<div class=blk><div class=t>${v.t}</div><div class=d>${v.d}</div><div class=row>${[0,1,2,3].map(v.card).join('')}</div></div>`).join('');
+await document.fonts.ready; window.READY=1;
+})();
+</script></body></html>
