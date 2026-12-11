@@ -121,6 +121,7 @@
     ph.spot(L2.s + .3, b1, .4); set(L2.s + .3, tagH('혼자 읽었어요'));
     ph.spot(L2.s + 1.9, b2, .45); set(L2.s + 1.9, tagH('부모님께 읽어드렸어요'));
     head(L3.s - .05, '미션 완료!');
+    ph.spot(L3.s - .05, b1, .3);
     const p = B.tapAt(L3.s + .2, b1); set(L3.s + .2, tagH('혼자 읽었어요'));
     ph.swap(L3.s + .55, '07-말씀_done', 0, .35); ph.off(L3.s + .6); sfx(L3.s + .6, 'ding', .5);
     ph.spot(L3.s + 1.4, nav, .45); set(L3.s + 1.4, tagH('완료 표시'));

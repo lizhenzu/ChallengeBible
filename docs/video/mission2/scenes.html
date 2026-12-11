@@ -269,6 +269,7 @@ function sc3() {
 ({ 1: sc1, 2: sc2, 3: sc3, ...window.M2 })[S]();
 // 디버그 번호(확인본 전용: 「장 번호 · 분:초」)
 const sid = document.getElementById('sid');
+if (new URLSearchParams(location.search).get('final')) sid.style.display = 'none';
 master.eventCallback('onUpdate', () => { const t = master.time(); sid.textContent = String(S).padStart(2, '0') + ' · ' + Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); });
 master.set({}, {}, TOT[S]);  // 길이 고정
 sid.textContent = String(S).padStart(2, '0') + ' · 0:00';
