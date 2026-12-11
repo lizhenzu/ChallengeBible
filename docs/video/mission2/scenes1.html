@@ -80,20 +80,20 @@ let curF = null;
 function focus(t, rc, pad = 12) {
   const [x0, y0, x1, y1] = [rc[0] - pad, rc[1] - pad, rc[2] + pad, rc[3] + pad];
   if (curF) master.to(curF, { opacity: 0, duration: .3 }, t);
-  const NS = 'http://www.w3.org/2000/svg', mn = Math.min(x1 - x0, y1 - y0), L = mn >= 104 ? 52 : Math.max(22, mn * .4), Wd = mn > 120 ? 15 : 11, G = 92, Dd = .9;
+  const NS = 'http://www.w3.org/2000/svg', mn = Math.min(x1 - x0, y1 - y0), L = (mn >= 104 ? 52 : Math.max(22, mn * .4)) * .5, Wd = (mn > 120 ? 10 : 8) * .7, G = 92, Dd = .9;
   const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', 1920); svg.setAttribute('height', 1080); svg.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;overflow:visible;opacity:0'; HL.appendChild(svg);
-  const mkp = (d, st) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('stroke', st || '#ff4fa3'); e.setAttribute('stroke-width', Wd); e.setAttribute('stroke-linecap', 'round'); e.setAttribute('stroke-linejoin', 'round'); e.setAttribute('fill', 'none'); svg.appendChild(e); return e; };
+  const mkp = (d, st) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('stroke', st || '#ff4fa3'); e.setAttribute('stroke-width', Wd); e.setAttribute('stroke-linecap', 'butt'); e.setAttribute('stroke-linejoin', 'miter'); e.setAttribute('fill', 'none'); svg.appendChild(e); return e; };
   [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(c => {
     const e = mkp('M' + c[0] + ' ' + (c[1] + c[3] * L) + ' L' + c[0] + ' ' + c[1] + ' L' + (c[0] + c[2] * L) + ' ' + c[1]);
     master.fromTo(e, { x: -c[2] * G, y: -c[3] * G, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: Dd, ease: 'back.out(2.2)', immediateRender: false }, t); });
-  const ul = mkp('M' + (x0 + 20) + ' ' + (y1 + 22) + ' L' + (x1 - 20) + ' ' + (y1 + 22), '#1f6bff'); ul.setAttribute('pathLength', 1); ul.style.strokeDasharray = '1'; ul.style.strokeDashoffset = '1';
+  const ul = mkp('M' + (x0 + 20) + ' ' + Math.min(y1 + 14, PHB) + ' L' + (x1 - 20) + ' ' + Math.min(y1 + 14, PHB), '#1f6bff'); ul.setAttribute('pathLength', 1); ul.style.strokeDasharray = '1'; ul.style.strokeDashoffset = '1';
   master.set(ul, { opacity: 1 }, t + Dd - .3); master.to(ul, { strokeDashoffset: 0, duration: Dd * .6, ease: 'power2.inOut' }, t + Dd - .3);
   master.set(svg, { opacity: 1 }, t); sfx(t, 'tok', .9); curF = svg; return svg;
 }
 const unfocus = t => { if (curF) master.to(curF, { opacity: 0, duration: .4 }, t); curF = null; };
 const reveal = (el, t, o = {}) => master.fromTo(el, { y: o.y ?? 36, opacity: 0, scale: o.sc ?? 1 }, { y: 0, opacity: 1, scale: 1, duration: o.d ?? .6, ease: o.e ?? 'power3.out' }, t);
 
-const PX = 1090, PY = 82;       // 폰 위치(장면 좌표)
+const PX = 1090, PY = 82, PHB = PY + 14 + 887 - 10;       // 폰 위치(장면 좌표)
 // 폰 장면 공통: 진행 표시 + 큰 낱말 + 폰
 function stepScene(idx, word, key) {
   const r = rail(48, 40, idx, idx, 1);
@@ -112,7 +112,7 @@ const rc = (ph, k, sel) => rectOf(ph.layers[k].querySelector(sel));
 function s1() {
   const h = 170, L1 = LN(1);
   const logo = $(`<div style="position:absolute;left:0;width:1920px;top:330px;display:flex;justify-content:center;align-items:flex-end;gap:${h * .06}px;font:900 ${h}px/1 Pre;letter-spacing:-.04em;white-space:nowrap">
-   <span id=l1>도전</span><span style="display:inline-flex;gap:${h * .07}px;margin:0 ${h * .04}px ${h * .04}px">${['#10B981', '#3B82F6', '#EC4899'].map(c => `<span class=bar style="display:block;width:${h * .2}px;height:${h * .62}px;border-radius:${h * .1}px;background:${c}"></span>`).join('')}</span><span id=l2>성경미션</span></div>`);
+   <span id=l1>도전</span><span style="display:inline-flex;gap:${h * .07}px;margin:0 ${h * .04}px ${h * .04}px">${['#10B981', '#3B82F6', '#EC4899'].map(c => `<span class=bar style="display:flex;flex-direction:column;align-items:center;gap:${h * .08}px"><i style="width:${h * .2}px;height:${h * .6}px;border-radius:${h * .2}px;background:${c}"></i><i style="width:${h * .2}px;height:${h * .2}px;border-radius:50%;background:${c}"></i></span>`).join('')}</span><span id=l2>성경미션</span></div>`);
   master.from('#l1', { y: 70, opacity: 0, duration: .5, ease: 'back.out(1.6)' }, .5);
   master.from('.bar', { y: -520, opacity: 0, duration: .8, ease: 'bounce.out', stagger: .14 }, .62);
   master.from('#l2', { y: 70, opacity: 0, duration: .5, ease: 'back.out(1.6)' }, .9);
