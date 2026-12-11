@@ -16,6 +16,7 @@ body{font-family:Pre,sans-serif;position:relative;color:#F1F5F9;letter-spacing:-
 .kw{position:absolute;left:110px;font:900 200px/1 Pre;letter-spacing:-.05em;color:#fff}
 .pill{display:inline-flex;align-items:center;gap:14px;height:76px;padding:0 34px;border-radius:38px;font:800 40px Pre;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.14)}
 .pill i{width:16px;height:16px;border-radius:50%;background:var(--c,#fff)}
+.tap{position:absolute;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.88);border:3px solid #fff;box-shadow:0 8px 24px rgba(15,23,42,.35),inset 0 0 0 10px rgba(255,79,163,.85);z-index:30}
 .rail{position:absolute;display:flex;align-items:flex-start;z-index:30}
 .rn{position:relative;width:150px;text-align:center}
 .rn .c{width:64px;height:64px;margin:0 auto;border-radius:50%;border:5px solid var(--c);display:grid;place-items:center;font:800 30px Pre;color:#fff;background:#05080c;position:relative;z-index:2}
@@ -92,7 +93,7 @@ const byText = (root, txt, tag) => { let best = null; root.querySelectorAll(tag 
 const union = rs => [Math.min(...rs.map(r => r[0])), Math.min(...rs.map(r => r[1])), Math.max(...rs.map(r => r[2])), Math.max(...rs.map(r => r[3]))];
 // 홍보 영상과 같은 강조 사각 괄호(분홍 #ff4fa3 고정) + 파란 밑줄
 let curF = null;
-function focus(t, rc, pad = 12) {
+function focus(t, rc, pad = 12, noUl = false) {
   const [x0, y0, x1, y1] = [rc[0] - pad, rc[1] - pad, rc[2] + pad, rc[3] + pad];
   if (curF) master.to(curF, { opacity: 0, duration: .3 }, t);
   const NS = 'http://www.w3.org/2000/svg', mn = Math.min(x1 - x0, y1 - y0), L = (mn >= 104 ? 52 : Math.max(22, mn * .4)) * .5, Wd = (mn > 120 ? 10 : 8) * .7, G = 92, Dd = .9;
@@ -101,7 +102,7 @@ function focus(t, rc, pad = 12) {
   [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(c => {
     const e = mkp('M' + c[0] + ' ' + (c[1] + c[3] * L) + ' L' + c[0] + ' ' + c[1] + ' L' + (c[0] + c[2] * L) + ' ' + c[1]);
     master.fromTo(e, { x: -c[2] * G, y: -c[3] * G, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: Dd, ease: 'back.out(2.2)', immediateRender: false }, t); });
-  const ul = mkp('M' + (x0 + 20) + ' ' + Math.min(y1 + 14, PHB) + ' L' + (x1 - 20) + ' ' + Math.min(y1 + 14, PHB), '#1f6bff'); ul.setAttribute('pathLength', 1); ul.style.strokeDasharray = '1'; ul.style.strokeDashoffset = '1';
+  const ul = mkp('M' + (x0 + 20) + ' ' + Math.min(y1 + 14, PHB) + ' L' + (x1 - 20) + ' ' + Math.min(y1 + 14, PHB), '#1f6bff'); if (noUl) ul.style.display = 'none'; ul.setAttribute('pathLength', 1); ul.style.strokeDasharray = '1'; ul.style.strokeDashoffset = '1';
   master.set(ul, { opacity: 1 }, t + Dd - .3); master.to(ul, { strokeDashoffset: 0, duration: Dd * .6, ease: 'power2.inOut' }, t + Dd - .3);
   master.set(svg, { opacity: 1 }, t); sfx(t, 'tok', .9); curF = svg; return svg;
 }
@@ -110,13 +111,13 @@ const reveal = (el, t, o = {}) => master.fromTo(el, { y: o.y ?? 36, opacity: 0, 
 
 const PX = 1090, PY = 82, PHB = PY + 14 + 887 - 10;       // 폰 위치(장면 좌표)
 // 폰 장면 공통: 진행 표시 + 큰 낱말 + 폰
-function stepScene(idx, word, key) {
-  const r = railPersist([idx, idx]);
-  const kw = $(`<div class=kw style="top:360px;--c:${SCOL[idx]}">${word}</div>`); gsap.set(kw, { opacity: 0 });
+function stepScene(idx, word, key, col) {
+  const r = col ? null : railPersist([idx, idx]); const C0 = col || SCOL[idx];
+  const kw = $(`<div class=kw style="top:360px;--c:${C0}">${word}</div>`); gsap.set(kw, { opacity: 0 });
   const ph = phone(PX, PY, key); ph.show(0, key, .01);
   const enter = () => master.fromTo(ph.el, { x: 140, opacity: 0 }, { x: 0, opacity: 1, duration: .75, ease: 'power3.out' }, .35);
   reveal(kw, LN(1).s, { y: 50, d: .7, sc: .96 });
-  const ul = $(`<div style="position:absolute;left:112px;top:585px;width:170px;height:12px;border-radius:6px;background:${SCOL[idx]};opacity:0;box-shadow:0 0 30px ${SCOL[idx]}"></div>`);
+  const ul = $(`<div style="position:absolute;left:112px;top:585px;width:170px;height:12px;border-radius:6px;background:${C0};opacity:0;box-shadow:0 0 30px ${C0}"></div>`);
   master.fromTo(ul, { scaleX: 0, opacity: 0, transformOrigin: '0 50%' }, { scaleX: 1, opacity: 1, duration: .6, ease: 'power2.out' }, LN(1).s + .35);
   sfx(LN(1).s + .1, 'ding', .5);
   return { r, kw, ph, enter };
@@ -126,17 +127,17 @@ const rc = (ph, k, sel) => rectOf(ph.layers[k].querySelector(sel));
 // ---------------------------------------------------------------------------
 function s1() {
   const h = 170, L1 = LN(1);
-  const logo = $(`<div style="position:absolute;left:0;width:1920px;top:330px;display:flex;justify-content:center;align-items:flex-end;gap:${h * .06}px;font:900 ${h}px/1 Pre;letter-spacing:-.04em;white-space:nowrap">
-   <span id=l1>도전</span><span style="display:inline-flex;gap:${h * .07}px;margin:0 ${h * .04}px ${h * .04}px">${['#10B981', '#3B82F6', '#EC4899'].map(c => `<span class=bar style="display:flex;flex-direction:column;align-items:center;gap:${h * .08}px"><i style="width:${h * .2}px;height:${h * .6}px;border-radius:${h * .2}px;background:${c}"></i><i style="width:${h * .2}px;height:${h * .2}px;border-radius:50%;background:${c}"></i></span>`).join('')}</span><span id=l2>성경미션</span></div>`);
-  master.from('#l1', { y: 70, opacity: 0, duration: .5, ease: 'back.out(1.6)' }, .5);
-  master.from('.bar', { y: -520, opacity: 0, duration: .8, ease: 'bounce.out', stagger: .14 }, .62);
+  const logo = $(`<div style="position:absolute;left:0;width:1920px;top:330px;display:flex;justify-content:center;align-items:flex-end;font:900 ${h}px/1 Pre;letter-spacing:-.04em;white-space:nowrap"><span id=l2>성경미션</span></div>`);
   master.from('#l2', { y: 70, opacity: 0, duration: .5, ease: 'back.out(1.6)' }, .9);
-  [0, 2].forEach(i => sfx(.62 + i * .14 + .38, 'pop', .8, 1 + i * .25)); sfx(.4, 'whoosh', .6);
+  sfx(.4, 'whoosh', .6); sfx(1.0, 'pop', .8);
+  // 부제: 「도전!!!성경말씀」만 굵은 흰색 · 「!!!」는 초록 · 파랑 · 분홍, 나머지는 회색(시안 1 확정) — 음성 「도전 성경말씀 안의 성경미션」에 맞춰 로고 위에 먼저 뜬다
+  const nm = $(`<div style="position:absolute;left:0;width:1920px;top:238px;text-align:center;font:600 50px Pre;color:#94A3B8;opacity:0"><b style="font-weight:900;color:#fff">도전<i style="font-style:normal;color:#10B981">!</i><i style="font-style:normal;color:#3B82F6">!</i><i style="font-style:normal;color:#EC4899">!</i>성경말씀</b> 안의</div>`);
+  master.fromTo(nm, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power2.out' }, L1.s + .1);
   const sub = $(`<div style="position:absolute;left:0;width:1920px;top:600px;text-align:center;font:800 70px Pre;opacity:0">다음과 같이 <span style="color:#3B82F6">진행</span>돼요</div>`);
-  master.fromTo(sub, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power2.out' }, L1.s + 1.3);
+  master.fromTo(sub, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power2.out' }, L1.s + 2.7);
   const dots = $(`<div style="position:absolute;left:0;width:1920px;top:760px;display:flex;justify-content:center;gap:44px">${SCOL.map(c => `<i class=dt style="width:34px;height:34px;border-radius:50%;background:${c};display:block;box-shadow:0 0 26px ${c}"></i>`).join('')}</div>`);
-  master.from('.dt', { scale: 0, opacity: 0, duration: .45, ease: 'back.out(2.4)', stagger: .22 }, L1.s + 2.2);
-  [0, 2].forEach(i => sfx(L1.s + 2.2 + i * .22, 'pop', .5, 1 + i * .12));
+  master.from('.dt', { scale: 0, opacity: 0, duration: .45, ease: 'back.out(2.4)', stagger: .22 }, L1.s + 3.3);
+  [0, 2].forEach(i => sfx(L1.s + 3.3 + i * .22, 'pop', .5, 1 + i * .12));
   unfold(); fold(D - .55);
 }
 function s2() {
@@ -198,8 +199,18 @@ function s7() {
     master.set(n, { className: 'rn dn' }, L1.s + .5 + i * .45); sfx(L1.s + .55 + i * .45, 'ding', .45, 1 + i * .1); });
   unfold(); fold(D - .55);
 }
+function s8() {
+  const { ph, kw, enter } = stepScene(0, '성경미션', 'home4', '#10B981'), L1 = LN(1);
+  kw.style.fontSize = '180px';
+  const rt = rectOf(ph.layers.home4.querySelector('#m1'));
+  focus(L1.s + .4, rt, 10, true);
+  const px = (rt[0] + rt[2]) / 2 + 60, py = (rt[1] + rt[3]) / 2;
+  const tp = $(`<div class=tap style="left:${px - 32}px;top:${py - 32}px;opacity:0"></div>`);
+  master.fromTo(tp, { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: .25, ease: 'power2.out' }, L1.s + 1.7); master.to(tp, { scale: .75, duration: .12, yoyo: true, repeat: 1 }, L1.s + 2.0); master.to(tp, { opacity: 0, duration: .25 }, L1.s + 2.5); sfx(L1.s + 2.0, 'tap', .8);
+  unfocus(D - 1.3); enter(); unfold(); fold(D - .55);
+}
 Promise.all([500, 700, 800, 900].map(w => document.fonts.load(w + ' 30px Pre', '가나다 0123 도전 성경'))).then(() => document.fonts.ready).then(() => {
-  ({ 1: s1, 2: s2, 3: s3, 4: s4, 5: s5, 6: s6, 7: s7 })[SC]();
+  ({ 1: s1, 2: s2, 3: s3, 4: s4, 5: s5, 6: s6, 7: s7, 8: s8 })[SC]();
   window.READY = true;
 });
 </script></body></html>
