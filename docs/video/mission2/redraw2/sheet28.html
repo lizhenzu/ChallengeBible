@@ -1,0 +1,39 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style id=a2s></style><style>
+@font-face{font-family:Pre;src:url(../lib/PretendardVariable.woff2) format('woff2');font-weight:100 900}
+*{margin:0;box-sizing:border-box}body{background:#0b0f15;font-family:Pre,sans-serif;color:#fff;width:1500px;letter-spacing:-.02em}
+.blk{width:1500px;padding:20px 20px 24px;background:#0b0f15}.t{font:800 28px Pre;margin-bottom:4px}.d{font:500 20px Pre;color:#aab3c0;margin-bottom:12px}
+.row{display:flex;gap:20px}.cell{width:720px}.cap{font:700 20px Pre;margin-bottom:4px}
+.hold{width:720px;height:405px;overflow:hidden;border-radius:6px}.sm{transform:scale(.375);transform-origin:0 0;width:1920px;height:1080px}
+.fm{position:relative;width:1920px;height:1080px;background:radial-gradient(ellipse at 50% 38%,#0d1117,#05080c 60%,#020406);overflow:hidden}
+.a{position:absolute}
+.phone{position:absolute;left:1310px;top:80px;width:438px;height:938px;background:#0B0F19;border-radius:66px;padding:14px;box-shadow:0 60px 120px rgba(0,0,0,.7),0 0 0 2px #2A3142}
+.scr{position:relative;width:410px;height:910px;border-radius:54px;overflow:hidden;background:#fff}.sbar{position:absolute;left:0;top:0;width:410px;height:46px;background:#fff;z-index:4;font:700 17px Pre;color:#111;padding:14px 0 0 40px}
+.view{position:absolute;left:0;top:46px;width:410px;height:864px;overflow:hidden}.notch{position:absolute;left:50%;top:11px;width:116px;height:32px;margin-left:-58px;background:#0B0F19;border-radius:20px;z-index:5}
+.view .hm svg{display:none}
+.tag{display:inline-flex;align-items:center;gap:12px;padding:14px 22px;border-radius:16px;font:700 28px Pre;background:rgba(255,255,255,.07)}.tag i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+</style></head><body>
+<div id=host></div>
+<script src="app2.js"></script>
+<script>
+(async()=>{
+['w','q','p','r'].forEach(k=>A2.M[k].splice(0,3,'#0E7C66','#0A5F4E','#E3F2EE'));
+document.getElementById('a2s').textContent=A2.css+'.m2{position:absolute;inset:0}';
+const NMS=['말씀','퀴즈','기도','암송'], C=['#86CDB0','#93B8EA','#E7A9BE','#E8CD94'], R=34, RL=2*Math.PI*R;
+const rail=act=>NMS.map((n,i)=>{const y=330+i*100,on=i===act;return `<div class=a style="left:100px;top:${y}px;width:560px;height:84px"><div class=a style="left:0;top:0;width:84px;height:84px"><svg width="84" height="84" viewBox="0 0 84 84" style="position:absolute;left:0;top:0;transform:rotate(-90deg);filter:${on?`drop-shadow(0 0 12px ${C[i]}aa)`:'none'}"><circle cx="42" cy="42" r="${R}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="6"/><circle cx="42" cy="42" r="${R}" fill="none" stroke="${C[i]}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${RL}" stroke-dashoffset="${on?RL*.65:RL}"/></svg><div class=a style="inset:0;display:grid;place-items:center;font:800 36px Pre;color:${on?'#fff':'rgba(255,255,255,.45)'}">${i+1}</div></div><div class=a style="left:108px;top:0;height:84px;line-height:84px;font:800 54px Pre;color:${on?'#fff':'rgba(255,255,255,.4)'}">${n}</div><div class=a style="left:236px;top:0;height:84px;line-height:84px;font:700 26px Pre;color:${C[i]}">${on?'진행 중':''}</div></div>`}).join('');
+const frame=(act,head,tag,scr,deco)=>`<div class=hold><div class=sm><div class=fm>${rail(act)}<div class=a style="left:620px;top:340px;font:800 58px/1.15 Pre;white-space:nowrap">${head}</div><div class=a style="left:620px;top:440px"><span class=tag style="--c:${C[act]}"><i></i>${tag}</span></div>${deco}<div class=phone><div class=scr><div class=sbar>9:41</div><div class=view>${scr}</div><div class=notch></div></div></div></div></div></div>`;
+const guide=(x,y,w,h)=>`<div class=a style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border:3px dashed #ff4fa3;border-radius:14px;opacity:.9"></div>`;
+// 소리 막대
+const eq=(x,y)=>`<div class=a style="left:${x}px;top:${y}px;height:120px;display:flex;align-items:center;gap:12px">${[28,60,90,50,110,70,40,96,56].map(h=>`<i style="display:block;width:16px;height:${h}px;border-radius:8px;background:${C[3]}"></i>`).join('')}</div>`;
+// 요일 칸
+const cal=(x,y,w,gap,ch,hl)=>`<div class=a style="left:${x}px;top:${y}px;display:flex;gap:${gap}px">${['월','화','수','목','금','토','일'].map((d,k)=>`<div style="width:${w}px;height:${ch}px;border-radius:20px;text-align:center;padding-top:14px;background:rgba(255,255,255,.07);border:2px solid ${k===1?C[3]:'rgba(255,255,255,.12)'}"><div style="font:700 24px Pre;color:#cbd5e1">${d}</div>${k===1?`<div style="width:46px;height:46px;margin:12px auto 0;border-radius:50%;border:5px solid ${C[3]};background:${C[3]}33"></div>`:''}</div>`).join('')}</div>`;
+// 떠오르는 점
+const dots=(x0,x1)=>Array.from({length:16},(_,k)=>{const x=x0+((k*53)%(x1-x0)),y=980-((k*97)%520),s=8+k%3*4;return `<i class=a style="left:${x}px;top:${y}px;width:${s}px;height:${s}px;border-radius:50%;background:${C[2]};opacity:${.35+(k%4)*.15}"></i>`}).join('');
+const pairs=[
+ ['암송 「소리 내어 외워요」 — 소리 막대','왼쪽은 지금(어긋남): 인디케이터 「암송」 줄 아래 왼쪽 450px에 떠 있어요. 오른쪽은 시안: 제목 칸(620px)에 맞추고 상태 표시 바로 아래로 옮겨요.',3,'소리 내어 외워요','소리 내어 외우기',A2.html('recitePre'),eq(450,720),eq(620,560)],
+ ['암송 「한 주에 한 번만」 — 요일 칸','왼쪽은 지금: 폭 690px이 인디케이터와 겹쳐요. 오른쪽은 시안: 폭을 제목 칸에 맞춰 줄이고(약 610px) 제목 아래로 옮겨요.',3,'한 주에 한 번만','암송 점수',A2.html('reciteDone'),cal(450,690,86,12,112),cal(620,560,80,8,112)],
+ ['기도 「마음을 모아요」 — 떠오르는 점','왼쪽은 지금: 점이 폰 왼쪽 가장자리에 걸쳐 폰 위로 떠올라요. 오른쪽은 시안: 폰이 아니라 제목 칸 옆 빈 공간에서만 떠올라요.',2,'마음을 모아요','마음 모으기',A2.html('prayPre'),dots(1220,1600),dots(640,1250)]
+];
+document.getElementById('host').innerHTML=pairs.map(p=>`<div class=blk><div class=t>${p[0]}</div><div class=d>${p[1]}</div><div class=row><div class=cell><div class=cap style="color:#ff9a9a">현재(어긋남)</div>${frame(p[2],p[3],p[4],p[5],p[6])}</div><div class=cell><div class=cap style="color:#9be7c4">시안(정상 위치)</div>${frame(p[2],p[3],p[4],p[5],p[7])}</div></div></div>`).join('');
+await document.fonts.ready; window.READY=1;
+})();
+</script></body></html>
