@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style id=a2s></style><style>
+@font-face{font-family:Pre;src:url(../lib/PretendardVariable.woff2) format('woff2');font-weight:100 900}
+*{margin:0;box-sizing:border-box}body{background:#0b0f15;font-family:Pre,sans-serif;color:#fff;width:1500px}
+.blk{width:1500px;padding:24px;background:#0b0f15}.t{font:800 30px Pre;margin-bottom:6px}.d{font:500 22px Pre;color:#aab3c0;margin-bottom:12px}
+.hold{width:960px;height:540px;overflow:hidden;display:inline-block;vertical-align:top}.sm{transform:scale(.5);transform-origin:0 0;width:1920px;height:1080px}
+.fm{position:relative;width:1920px;height:1080px;background:radial-gradient(ellipse at 50% 38%,#0d1117,#05080c 60%,#020406);overflow:hidden;letter-spacing:-.02em}
+.phone{position:absolute;left:1180px;top:80px;width:438px;height:938px;background:#0B0F19;border-radius:66px;padding:14px;box-shadow:0 60px 120px rgba(0,0,0,.7),0 0 0 2px #2A3142}
+.scr{position:relative;width:410px;height:910px;border-radius:54px;overflow:hidden;background:#fff}.sbar{position:absolute;left:0;top:0;width:410px;height:46px;background:#fff;z-index:4;font:700 17px Pre;color:#111;padding:14px 0 0 40px}
+.view{position:absolute;left:0;top:46px;width:410px;height:864px;overflow:hidden}.notch{position:absolute;left:50%;top:11px;width:116px;height:32px;margin-left:-58px;background:#0B0F19;border-radius:20px;z-index:5}
+.view .hm svg{display:none}
+.h1{position:absolute;left:600px;top:340px;font:800 68px/1.15 Pre;letter-spacing:-.035em}
+.side{display:inline-block;vertical-align:top;margin-left:18px;width:480px}.lab{font:700 21px Pre;color:#aab3c0;margin:2px 0 6px}
+.sw{display:flex;gap:8px;margin:4px 0 12px}.sw i{display:block;width:84px;height:34px;border-radius:10px;font:700 14px/34px Pre;font-style:normal;text-align:center;color:#0b0f15}
+.ind{position:absolute;left:100px;top:330px;width:480px;white-space:nowrap}
+.strip{display:flex;gap:10px;margin-top:4px}.sb{width:112px;height:150px;border-radius:14px;background:#0f141b;overflow:hidden;position:relative}.sb .in{position:absolute;left:6px;top:8px;transform:scale(.27);transform-origin:0 0;width:480px;height:520px}
+.cards{display:flex;gap:10px;margin-top:4px}.card{width:112px;height:130px;border-radius:20px;padding:14px;position:relative}.card .n{font:800 30px Pre}.card b{display:block;font:800 26px Pre;margin-top:14px}.card em{position:absolute;left:14px;bottom:12px;font:700 15px Pre;font-style:normal}
+</style></head><body>
+<div class=blk id=host></div>
+<script src="app2.js"></script>
+<script>
+(async()=>{
+const G=['#0E7C66','#0A5F4E','#E3F2EE']; ['w','q','p','r'].forEach(k=>{A2.M[k].splice(0,3,...G)});
+document.getElementById('a2s').textContent=A2.css+'.m2{position:absolute;inset:0}';
+const NMS=['말씀','퀴즈','기도','암송'], C=['#86CDB0','#93B8EA','#E7A9BE','#E8CD94'], NM2=['민트','하늘','장미','모래'];
+const R=34,L=2*Math.PI*R,SP=100;
+// 링 시안 B 개선: 링 + 연결 선 + 짧은 글자 표시(진행 중 · 완료), 그림 아이콘 없음
+const ring=(i,st)=>{const c=C[i],on=st==='on',dn=st==='dn';return `<span style="position:relative;width:84px;height:84px;display:grid;place-items:center;font:800 36px Pre;color:${on?'#fff':dn?c:'rgba(255,255,255,.45)'};border-radius:50%;background:${dn?c+'26':on?c+'14':'transparent'}"><svg width="84" height="84" viewBox="0 0 84 84" style="position:absolute;left:0;top:0;transform:rotate(-90deg);filter:${on?`drop-shadow(0 0 12px ${c}aa)`:'none'}"><circle cx="42" cy="42" r="${R}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="6"/><circle cx="42" cy="42" r="${R}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${dn?0:on?L*.35:L}"/></svg>${i+1}</span>`};
+const ind=(cur,done)=>`<div class=ind><div style="position:absolute;left:41px;top:84px;width:3px;height:${3*SP-84}px;background:rgba(255,255,255,.12)"></div><div style="position:absolute;left:41px;top:84px;width:3px;height:${Math.max(0,Math.min(cur,3))*SP}px;background:linear-gradient(${C[Math.max(0,cur-1)]},${C[cur]})"></div>${NMS.map((n,i)=>{const st=i===cur?'on':i<done?'dn':'off',c=C[i];return `<div style="position:absolute;left:0;top:${i*SP}px;display:flex;align-items:center;gap:24px;height:84px">${ring(i,st)}<span style="font:800 54px Pre;color:${st==='on'?'#fff':st==='dn'?'rgba(255,255,255,.82)':'rgba(255,255,255,.4)'}">${n}</span><span style="font:700 26px Pre;color:${c};margin-left:2px">${st==='on'?'진행 중':st==='dn'?'완료':''}</span></div>`}).join('')}</div>`;
+const frame=(cur,done,scr,head)=>`<div class=hold><div class=sm><div class=fm>${ind(cur,done)}<div class=h1>${head}</div><div class=phone><div class=scr><div class=sbar>9:41</div><div class=view>${scr}</div><div class=notch></div></div></div></div></div></div>`;
+const strip=`<div class=strip>${[0,1,2,3].map(c=>`<div class=sb><div class=in><div style="position:relative;width:480px;height:520px">${ind(c,c).replace('class=ind','class=ind2')}</div></div></div>`).join('')}</div>`;
+const cards=`<div class=cards>${[0,1,2,3].map(i=>`<div class=card style="background:${C[i]}1f;border:2px solid ${C[i]}77"><div class=n style="color:${C[i]}">0${i+1}</div><b>${NMS[i]}</b><em style="color:${C[i]}">${i===0?'완료':i===1?'진행 중':''}</em></div>`).join('')}</div>`;
+document.getElementById('host').innerHTML=`<div class=t>시안 B 개선: 링과 진행 아크 (그림 아이콘 없음)</div><div class=d>링 안에 번호만 써요. 지금 설명하는 미션은 링이 일부 그려지고 빛나며 「진행 중」이 붙어요. 끝낸 미션은 링이 꽉 차고 연한 색이 깔리며 「완료」가 붙어요. 링 사이를 가는 선이 이어 줘요.</div>${frame(1,1,A2.html('quizPre'),'알맞은 답을<br>골라요')}<div class=side><div class=lab>4가지 색</div><div class=sw>${C.map((c,i)=>`<i style="background:${c}">${NM2[i]}</i>`).join('')}</div><div class=lab>말씀 퀴즈 기도 암송을 차례로 설명할 때</div>${strip}<div class=lab style="margin-top:12px">같은 색으로 그린 미션 카드(그림 없이 번호와 글자만)</div>${cards}</div>`;
+await document.fonts.ready; window.READY=1;
+})();
+</script></body></html>
