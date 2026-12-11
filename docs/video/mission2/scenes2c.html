@@ -27,7 +27,7 @@ body{font-family:Pre,sans-serif;position:relative;color:#0F172A;letter-spacing:-
 .view{position:absolute;left:0;top:46px;width:410px;height:864px;overflow:hidden}
 .view img{position:absolute;left:10px;width:390px}
 .notch{position:absolute;left:50%;top:11px;width:116px;height:32px;margin-left:-58px;background:#0B0F19;border-radius:20px;z-index:5}
-.spot{position:absolute;border-radius:14px;box-shadow:0 0 0 2000px rgba(0,0,0,.2)}
+.spot{position:absolute;border-radius:14px;box-shadow:0 0 0 2000px rgba(0,0,0,.12)}
 .brk{position:absolute;z-index:20}
 .brk i{position:absolute;width:30px;height:30px;border-color:#ff4fa3;border-style:solid;border-width:0}
 .brk i:nth-child(1){left:-12px;top:-12px;border-left-width:6px;border-top-width:6px;border-top-left-radius:12px}
@@ -141,7 +141,7 @@ function phone(x, y, img, scroll) {
     const mk = (d, st) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('stroke', st || '#ff4fa3'); e.setAttribute('stroke-width', Wd); e.setAttribute('stroke-linecap', 'round'); e.setAttribute('stroke-linejoin', 'round'); e.setAttribute('fill', 'none'); e.style.opacity = 0; svg.appendChild(e); return e; };
     [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(c => { const e = mk('M' + c[0] + ' ' + (c[1] + c[3] * L) + ' L' + c[0] + ' ' + c[1] + ' L' + (c[0] + c[2] * L) + ' ' + c[1]);
       master.fromTo(e, { x: -c[2] * G, y: -c[3] * G, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: D, ease: 'back.out(2.2)', immediateRender: false }, t); });
-    const ul = mk('M' + (x0 + 20) + ' ' + (y1 + 22) + ' L' + (x1 - 20) + ' ' + (y1 + 22), '#1f6bff'); ul.setAttribute('pathLength', 1); ul.style.strokeDasharray = '1'; ul.style.strokeDashoffset = '1';
+    const ul = mk('M' + (x0 + 20) + ' ' + Math.min(y1 + 14, o.y + 854) + ' L' + (x1 - 20) + ' ' + Math.min(y1 + 14, o.y + 854), '#1f6bff'); ul.setAttribute('pathLength', 1); ul.style.strokeDasharray = '1'; ul.style.strokeDashoffset = '1';
     master.set(ul, { opacity: 1 }, t + D - .3); master.to(ul, { strokeDashoffset: 0, duration: D * .6, ease: 'power2.inOut' }, t + D - .3);
     master.set(svg, { opacity: 1 }, 0); curF = svg; return svg;
   };
@@ -149,7 +149,7 @@ function phone(x, y, img, scroll) {
     const l = (cur.H ? 0 : 10) + rect[0] - 8, tp = rect[1] - (cur.H ? 0 : cur.scroll) - 8, w = rect[2] + 16, h = rect[3] + 16;
     if (!vis) { master.set(sp, { left: l, top: tp, width: w, height: h }, t); master.to(sp, { opacity: 1, duration: .3 }, t); vis = true; }
     else master.to(sp, { opacity: 1, left: l, top: tp, width: w, height: h, duration: d, ease: 'power2.out' }, t);
-    master.to(sp, { opacity: 0, duration: .45, ease: 'power1.inOut' }, t + Math.max(d, .3) + .8);   // 강조가 아닌 동안엔 화면이 어두워지지 않는다
+    master.to(sp, { opacity: 0, duration: .45, ease: 'power1.inOut' }, t + Math.max(d, .3) + .5);   // 강조가 아닌 동안엔 화면이 어두워지지 않는다
     focus(t, o.x + l, o.y + tp, o.x + l + w, o.y + tp + h);
     sfx(t, 'tok', .9);
   };
