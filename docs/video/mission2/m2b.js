@@ -49,7 +49,7 @@
   }
   // ───────── 글 · 폰 도우미 ─────────
   let LT;
-  const head = (t, html) => { master.call(() => { document.getElementById('ht').innerHTML = html; }, null, t); master.fromTo('#ht', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .35, ease: 'power2.out', immediateRender: false }, t); };
+  const head = (t, html) => { master.call(() => { document.getElementById('ht').innerHTML = html; const h2 = document.getElementById('ht2'); if (h2) h2.innerHTML = ''; }, null, t); master.fromTo('#ht', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .35, ease: 'power2.out', immediateRender: false }, t); };
   const set = (t, html) => master.call(() => { document.getElementById('ht2').innerHTML = html; }, null, t);
   const tagH = (s, c) => `<span class=tag style="--c:${c || CUR()}"><i></i>${s}</span>`;
   const mkPhone = (x, img, scroll) => { const ph = phone(x, PY, img, scroll || 0); gsap.set(ph.el, { rotateY: -8 }); return ph; };

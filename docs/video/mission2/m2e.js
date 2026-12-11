@@ -11,8 +11,8 @@
       if (prev === null) s = END + gap; else { const pl = TJ[id].lines[prev - 1]; s = END + (l.s - (pl.s + pl.d)); }
       AB[id][k] = { s, e: s + l.d, d: l.d }; VOICES.push({ file: l.file, start: s }); END = s + l.d; prev = k; });
   }
-  put('2-1', [3], 1.4); put('c-sum', [3], .8);     // 설명이 끝난 뒤 곧바로 카드 → 완료 설명(네 가지 다시 설명하는 문장은 뺐다)
-  const E = AB['2-1'][3], s3 = AB['c-sum'][3];
+  put('2-1', [3], 1.4); put('c-sum', [4, 3], 2.4);     // 설명이 끝난 뒤 곧바로 카드 → 완료 설명(네 가지 다시 설명하는 문장은 뺐다)
+  const E = AB['2-1'][3], s3 = AB['c-sum'][3], a4 = AB['c-sum'][4];
   window.TOTAL = s3.e + 3.0; window.VOICES = VOICES;
   // ───────── 인디케이터(시안 B 링) ─────────
   const RXs = 100, RYs = 330, SPs = 100, RR = 34, RL = 2 * Math.PI * RR, NMX = RXs + 84 + 24, STX = NMX + 108 + 20, rows = [];
@@ -124,6 +124,15 @@
       master.fromTo(ring, { scale: .6 }, { scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, tR + .6);
       sfx(tR + .6, 'pop', .7, .9); sfx(tR + 1.8, 'ding', .6, 1.4); burst(1150, 540, tR + 1.85, 14, C[1]);
       master.fromTo(ring, { scale: 1 }, { scale: 1.08, duration: .25, yoyo: true, repeat: 1, immediateRender: false }, tR + 1.85);
+      // 점수 안내(새 음성 「점수는 첫 화면의 동그라미 숫자로 볼 수 있어요」): 완료 링이 잠시 물러나고 점수 동그라미가 나온다
+      const DN = $(`<div style="position:absolute;left:1000px;top:390px;width:300px;height:300px;opacity:0;z-index:26"><svg width="300" height="300" viewBox="0 0 300 300" style="transform:rotate(-90deg)"><circle cx="150" cy="150" r="110" fill="none" stroke="#2A3340" stroke-width="22"/><circle id=dnarc cx="150" cy="150" r="110" fill="none" stroke="#10B981" stroke-width="22" stroke-linecap="round" stroke-dasharray="${2 * Math.PI * 110}" stroke-dashoffset="${2 * Math.PI * 110 * .62}"/></svg><div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:900 120px/1 Pre;color:#fff">7<small style="display:block;font:800 40px/1.2 Pre;color:#10B981">점</small></div></div>`);
+      const DT = $(`<div style="position:absolute;left:0;width:2300px;top:300px;text-align:center;opacity:0;z-index:26"><span style="display:inline-flex;align-items:center;gap:14px;height:76px;padding:0 34px;border-radius:38px;font:800 40px Pre;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.14)"><i style="width:16px;height:16px;border-radius:50%;background:#10B981"></i>첫 화면</span></div>`);
+      master.to(ring, { opacity: 0, scale: .7, duration: .35 }, a4.s - .15);
+      master.fromTo(DN, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.8)', immediateRender: false }, a4.s + .1);
+      master.fromTo(DT, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .5, ease: 'power2.out', immediateRender: false }, a4.s + .2);
+      sfx(a4.s + .15, 'pop', .6, 1.1);
+      master.to([DN, DT], { opacity: 0, duration: .35 }, a4.e + .1);
+      master.to(ring, { opacity: 1, scale: 1, duration: .4 }, a4.e + .25);
       // 잠시 뒤 — 링이 풀려 4색 밑줄이 되고, 「완료」는 「말씀과 함께 자라요」로 변신한다
       const tM = Math.max(tR + 2.7, s3.s + 1.5);
       master.to(ring, { scale: 1.5, opacity: 0, duration: .55, ease: 'power2.in' }, tM);

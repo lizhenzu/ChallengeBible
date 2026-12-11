@@ -94,7 +94,7 @@
 
   // ───────── 폰 · 글 ─────────
   let LT;
-  const head = (t, html) => { master.call(() => { document.getElementById('ht').innerHTML = html; }, null, t); master.fromTo('#ht', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .35, ease: 'power2.out', immediateRender: false }, t); };
+  const head = (t, html) => { master.call(() => { document.getElementById('ht').innerHTML = html; const h2 = document.getElementById('ht2'); if (h2) h2.innerHTML = ''; }, null, t); master.fromTo('#ht', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .35, ease: 'power2.out', immediateRender: false }, t); };
   const set = (t, html) => master.call(() => { document.getElementById('ht2').innerHTML = html; }, null, t);
   const tagH = (s, c = C[0]) => `<span class=tag style="--c:${c}"><i></i>${s}</span>`;
   const homeR = ph => { const q = id => ph.el.querySelector('#' + id), gr = q('gr'); return { rc: id => { const e = q(id); return [gr.offsetLeft + e.offsetLeft, gr.offsetTop + e.offsetTop, e.offsetWidth, e.offsetHeight]; }, q }; };
@@ -166,17 +166,12 @@
     LT = null;
     // 제목(0~5.4초) — 옛 영상과 같다
     const h = 150, bw = h * .2;
-    const logo = $(`<div id=lg style="position:absolute;left:0;width:1920px;top:300px;display:flex;justify-content:center;align-items:flex-end;gap:${h * .06}px;font:900 ${h}px/1 Pre;letter-spacing:-.04em;white-space:nowrap;z-index:6">
-     <span id=l1>도전</span>
-     <span style="display:inline-flex;gap:${h * .07}px;margin:0 ${h * .04}px ${h * .04}px">${['#10B981', '#3B82F6', '#EC4899'].map(c => `<span class=bar style="display:flex;flex-direction:column;align-items:center;gap:${h * .08}px"><i style="width:${bw}px;height:${h * .6}px;border-radius:${bw}px;background:${c}"></i><i style="width:${bw}px;height:${bw}px;border-radius:50%;background:${c}"></i></span>`).join('')}</span>
-     <span id=l2>성경미션</span></div>`);
+    const logo = $(`<div id=lg style="position:absolute;left:0;width:1920px;top:300px;display:flex;justify-content:center;align-items:flex-end;font:900 ${h}px/1 Pre;letter-spacing:-.04em;white-space:nowrap;z-index:6"><span id=l2>성경미션</span></div>`);
     const T0_ = .6;
-    master.from('#l1', { y: 70, opacity: 0, duration: .5, ease: 'back.out(1.6)' }, T0_);
-    master.from('.bar', { y: -520, opacity: 0, duration: .8, ease: 'bounce.out', stagger: .14 }, T0_ + .12);
     master.from('#l2', { y: 70, opacity: 0, duration: .5, ease: 'back.out(1.6)' }, T0_ + .4);
-    [0, 2].forEach(i => sfx(T0_ + .12 + i * .14 + .38, 'pop', .8, 1 + i * .25)); sfx(T0_ - .1, 'whoosh', .6);
+    sfx(T0_ + .5, 'pop', .8); sfx(T0_ - .1, 'whoosh', .6);
     master.to(logo, { scale: 1.04, duration: .35, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 1.9);
-    const sub = $(`<div class=dim style="position:absolute;left:0;width:1920px;top:520px;text-align:center;font:600 44px Pre;color:#CBD5E1;opacity:0;z-index:6">도전 성경말씀의 첫 번째 도전</div>`);
+    const sub = $(`<div class=dim style="position:absolute;left:0;width:1920px;top:520px;text-align:center;font:600 44px Pre;color:#94A3B8;opacity:0;z-index:6"><b style="font-weight:900;color:#fff">도전<i style="font-style:normal;color:#10B981">!</i><i style="font-style:normal;color:#3B82F6">!</i><i style="font-style:normal;color:#EC4899">!</i>성경말씀</b>의 첫 번째 도전</div>`);
     master.fromTo(sub, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power2.out' }, 2.8);
     const chips = [['w', 360], ['q', 760], ['p', 1160], ['r', 1560]].map(([k, cx], i) => {
       const t = $(`<div style="position:absolute;left:${cx - 150}px;top:650px;width:300px;opacity:0;text-align:center;z-index:6">
