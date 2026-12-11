@@ -14,7 +14,7 @@ const NMS=['말씀','퀴즈','기도','암송'], C=['#86CDB0','#93B8EA','#E7A9BE
 const CW=330,CH=430,CTOP=325,CL=i=>261+i*356,CCX=i=>CL(i)+CW/2;
 const glyph4=(cx,cy,s)=>{const p=[],seg=(x0,y0,x1,y1,n)=>{for(let k=0;k<n;k++){const u=k/n;p.push([x0+(x1-x0)*u,y0+(y1-y0)*u])}};seg(150,0,0,190,14);seg(0,190,210,190,12);seg(150,0,150,320,16);return p.map(q=>[cx+(q[0]-105)*s,cy+(q[1]-160)*s])};
 // 부품
-const label=(html,top=110)=>`<div class=a style="left:0;width:1920px;top:${top}px;text-align:center"><div style="display:inline-block;font:900 130px/1.1 Pre;letter-spacing:-.04em">${html}</div><div style="width:260px;height:10px;border-radius:5px;margin:4px auto 0;background:#ffd9a0;opacity:.9"></div></div>`;
+const label0=(html,top=110)=>`<div class=a style="left:0;width:1920px;top:${top}px;text-align:center"><div style="display:inline-block;font:900 130px/1.1 Pre;letter-spacing:-.04em">${html}</div><div style="width:260px;height:10px;border-radius:5px;margin:4px auto 0;background:#ffd9a0;opacity:.9"></div></div>`;
 const card=(i,o={})=>{const x=o.x??CL(i),y=o.y??CTOP,w=o.w??CW,h=o.h??CH,st=o.st??'아직',on=o.on,dn=o.dn,op=o.op??1,tr=o.tr||'';
  return `<div class=a style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;opacity:${op};transform:${tr};transform-origin:50% 50%"><div class=a style="inset:0;border-radius:38px;background:${C[i]}${dn?'30':on?'26':'14'};border:${on?3:2}px solid ${C[i]}${on?'':'88'};box-shadow:${on?`0 0 40px ${C[i]}55`:'none'}"></div>
  <div class=a style="left:0;right:0;top:44px;text-align:center;font:800 36px/1 Pre;letter-spacing:.08em;color:${C[i]}">0${i+1}</div>
@@ -33,31 +33,33 @@ const frame=(cap,html)=>`<div class=cell><div class=cap>${cap}</div><div class=h
 const cardsRow=(o={})=>[0,1,2,3].map(i=>card(i,o.f?o.f(i):{})).join('');
 const fourLabel=`<span style="color:${PINK}">4</span>가지 미션`;
 const arcs=`<svg class=a style="left:0;top:0;width:1920px;height:1080px" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="3" stroke-dasharray="8 10">${[0,1,2,3].map(i=>`<path d="M${CCX(i)} ${CTOP+CH/2} C ${CCX(i)-300} ${CTOP+CH/2-260} 400 ${330+i*100-120} 142 ${372+i*100}"/>`).join('')}</svg>`;
+const label=()=>'';
+const circ4=(o={})=>[0,1,2,3].map(i=>circle(i,o.f?o.f(i):{})).join('');
 const V=[
- {t:'시안 A: 뒤집고 호를 그리며',d:'「4」가 둥근 알갱이로 흩어져 동그라미가 되고, 동그라미가 카드로 뒤집히고, 카드가 호를 그리며 왼쪽 인디케이터로 날아가요. 마지막에 카드가 다시 나와 둥근 「완료」 표시가 그려져요.',
+ {t:'시안 A: 뒤집고 호를 그리며',d:'동그라미 4개가 하나씩 톡톡 나타나고, 동그라미가 카드로 뒤집히고, 카드가 호를 그리며 왼쪽 인디케이터로 날아가요. 마지막에 카드가 다시 나와 둥근 「완료」 표시가 그려져요. 큰 글자 제목은 없어요.',
   F:[
-   ['1. 「4」 글자 알갱이가 모여요(둥근 알갱이)',dots(k=>'width:24px;height:24px;border-radius:50%')],
-   ['2. 흩어져서 4가지 미션 동그라미가 돼요',label(fourLabel)+[0,1,2,3].map(i=>circle(i)).join('')],
-   ['3. 동그라미가 카드로 뒤집혀요(한 장씩 천천히)',label(fourLabel)+card(0,{on:1,st:'진행 중',tr:'perspective(900px) rotateY(-55deg) scale(.95)'})+circle(0,{op:.35,tr:'perspective(900px) rotateY(60deg)'})+[1,2,3].map(i=>circle(i)).join('')],
-   ['4. 카드 4장이 나란히 서요',label(fourLabel)+cardsRow({f:i=>({on:i===0,st:i===0?'진행 중':'아직'})})],
-   ['5. 카드가 호를 그리며 인디케이터로 가요',arcs+rail(0,[],[0,1],true)+[0,1,2,3].map(i=>card(i,{x:CL(i)-(i+1)*70,y:CTOP+i*50,w:CW*.62,h:CH*.62,on:i===0,st:i===0?'진행 중':'아직',op:.9})).join('')],
-   ['6. 카드가 다시 나와 둥근 「완료」 표시가 그려져요',label('끝낸 미션은 완료 표시')+[0,1,2,3].map(i=>card(i,{dn:i<2,st:i<2?'완료':'아직',badge:i<2})).join('')]]},
- {t:'시안 B: 접히는 가로선(홍보영상 기본 이음)',d:'「4」가 가는 줄로 흩어져 동그라미가 되고, 동그라미가 가로선으로 접혔다가 카드로 펼쳐져요. 카드는 다시 가로선이 되어 인디케이터 줄로 들어가 펼쳐져요. 완료 표시는 둥근 표시가 그려져요.',
+   ['1. 동그라미 4개가 하나씩 톡톡 나타나요',circ4({f:i=>({op:i<2?1:i===2?.6:.15,tr:i===2?'scale(.8)':i===3?'scale(.4)':''})})],
+   ['2. 동그라미가 카드로 뒤집혀요(한 장씩 천천히)',card(0,{on:1,st:'진행 중',tr:'perspective(900px) rotateY(-55deg) scale(.95)'})+circle(0,{op:.35,tr:'perspective(900px) rotateY(60deg)'})+[1,2,3].map(i=>circle(i)).join('')],
+   ['3. 카드 4장이 나란히 서요',cardsRow({f:i=>({on:i===0,st:i===0?'진행 중':'아직'})})],
+   ['4. 카드가 호를 그리며 인디케이터로 가요',arcs+rail(0,[],[0,1],true)+[0,1,2,3].map(i=>card(i,{x:CL(i)-(i+1)*70,y:CTOP+i*50,w:CW*.62,h:CH*.62,on:i===0,st:i===0?'진행 중':'아직',op:.9})).join('')],
+   ['5. 인디케이터가 자리를 잡아요',rail(0,[],[0,1,2,3],true)],
+   ['6. 카드가 다시 나와 둥근 「완료」 표시가 그려져요',[0,1,2,3].map(i=>card(i,{dn:i<2,st:i<2?'완료':'아직',badge:i<2})).join('')]]},
+ {t:'시안 B: 접히는 가로선(홍보영상 기본 이음)',d:'동그라미 4개가 가는 줄에서 펼쳐져 나타나고, 동그라미가 가로선으로 접혔다가 카드로 펼쳐져요. 카드는 다시 가로선이 되어 인디케이터 줄로 들어가 펼쳐져요. 완료 표시는 둥근 표시가 그려져요. 큰 글자 제목은 없어요.',
   F:[
-   ['1. 「4」 글자 가는 줄이 모여요',dots(k=>'width:44px;height:7px;border-radius:4px')],
-   ['2. 줄이 모여 4가지 미션 동그라미가 돼요',label(fourLabel)+[0,1,2,3].map(i=>circle(i)).join('')],
-   ['3. 동그라미가 가로선으로 접혔다가 카드로 펼쳐져요',label(fourLabel)+`<div class=a style="left:${CL(0)}px;top:${540-3}px;width:${CW}px;height:6px;border-radius:3px;background:${C[0]};box-shadow:0 0 30px ${C[0]}"></div>`+card(0,{on:1,st:'진행 중',op:.55,tr:'scaleY(.3)'})+[1,2,3].map(i=>circle(i)).join('')],
-   ['4. 카드 4장이 나란히 서요',label(fourLabel)+cardsRow({f:i=>({on:i===0,st:i===0?'진행 중':'아직'})})],
-   ['5. 카드가 가로선이 되어 인디케이터 줄로 날아가요',rail(0,[],[0],true)+[0,1,2,3].map(i=>`<div class=a style="left:${i<1?100:420+i*180}px;top:${i<1?372:540+(i-1)*60-3}px;width:${i<1?480:340}px;height:6px;border-radius:3px;background:${C[i]};box-shadow:0 0 24px ${C[i]};opacity:${i<2?1:.6}"></div>`).join('')],
-   ['6. 카드가 다시 펼쳐져 둥근 「완료」 표시가 그려져요',label('끝낸 미션은 완료 표시')+[0,1,2,3].map(i=>card(i,{dn:i<2,st:i<2?'완료':'아직',badge:i<2})).join('')]]},
- {t:'시안 C: 분해하고 조립하며',d:'「4」가 네모 조각으로 흩어져 동그라미가 되고, 카드는 조각(번호 · 이름 · 상태)이 날아와 조립돼요. 인디케이터로 갈 때도 조각이 흩어져 각자 자리로 날아가 조립돼요. 완료 표시는 둥근 표시가 그려져요.',
+   ['1. 가는 줄에서 동그라미 4개가 펼쳐져요',[0,1,2,3].map(i=>i<2?circle(i):`<div class=a style="left:${CCX(i)-60}px;top:537px;width:120px;height:6px;border-radius:3px;background:${C[i]};box-shadow:0 0 24px ${C[i]}"></div>`).join('')],
+   ['2. 동그라미가 가로선으로 접혔다가 카드로 펼쳐져요',`<div class=a style="left:${CL(0)}px;top:${540-3}px;width:${CW}px;height:6px;border-radius:3px;background:${C[0]};box-shadow:0 0 30px ${C[0]}"></div>`+card(0,{on:1,st:'진행 중',op:.55,tr:'scaleY(.3)'})+[1,2,3].map(i=>circle(i)).join('')],
+   ['3. 카드 4장이 나란히 서요',cardsRow({f:i=>({on:i===0,st:i===0?'진행 중':'아직'})})],
+   ['4. 카드가 가로선이 되어 인디케이터 줄로 날아가요',rail(0,[],[0],true)+[0,1,2,3].map(i=>`<div class=a style="left:${i<1?100:420+i*180}px;top:${i<1?372:540+(i-1)*60-3}px;width:${i<1?480:340}px;height:6px;border-radius:3px;background:${C[i]};box-shadow:0 0 24px ${C[i]};opacity:${i<2?1:.6}"></div>`).join('')],
+   ['5. 인디케이터가 줄에서 펼쳐져 자리를 잡아요',rail(0,[],[0,1,2,3],true)],
+   ['6. 카드가 다시 펼쳐져 둥근 「완료」 표시가 그려져요',[0,1,2,3].map(i=>card(i,{dn:i<2,st:i<2?'완료':'아직',badge:i<2})).join('')]]},
+ {t:'시안 C: 분해하고 조립하며',d:'동그라미 4개가 작은 조각이 모여 나타나고, 카드는 조각(번호 · 이름 · 상태)이 날아와 조립돼요. 인디케이터로 갈 때도 조각이 흩어져 각자 자리로 날아가 조립돼요. 완료 표시는 둥근 표시가 그려져요. 큰 글자 제목은 없어요.',
   F:[
-   ['1. 「4」 글자 네모 조각이 모여요',dots(k=>'width:22px;height:22px;border-radius:4px;transform:rotate('+(k*37%90)+'deg)')],
-   ['2. 조각이 모여 4가지 미션 동그라미가 돼요',label(fourLabel)+[0,1,2,3].map(i=>circle(i)).join('')],
-   ['3. 카드 조각(번호 · 이름 · 상태)이 날아와 조립돼요',label(fourLabel)+[1,2,3].map(i=>circle(i)).join('')+`<div class=a style="left:${CL(0)}px;top:${CTOP}px;width:${CW}px;height:${CH}px;border-radius:38px;border:2px dashed ${C[0]}88;background:${C[0]}0d"></div><div class=a style="left:${CL(0)-80}px;width:${CW}px;top:${CTOP+20}px;text-align:center;font:800 36px Pre;color:${C[0]};transform:rotate(-12deg)">01</div><div class=a style="left:${CL(0)+90}px;width:${CW}px;top:${CTOP+220}px;text-align:center;font:800 104px Pre;transform:rotate(8deg);opacity:.85">말씀</div><div class=a style="left:${CL(0)-40}px;width:${CW}px;top:${CTOP+430}px;text-align:center;font:800 34px Pre;color:${C[0]}">진행 중</div>`],
-   ['4. 카드 4장이 나란히 서요',label(fourLabel)+cardsRow({f:i=>({on:i===0,st:i===0?'진행 중':'아직'})})],
-   ['5. 카드가 조각으로 흩어져 인디케이터 자리로 날아가요',rail(0,[],[0],true)+[1,2,3].map(i=>`<div class=a style="left:${500+i*160}px;top:${330+i*100-30+i*20}px;font:800 54px Pre;color:#fff;opacity:.85;transform:rotate(${i*9-14}deg)">${NMS[i]}</div><div class=a style="left:${380+i*120}px;top:${300+i*90}px;width:84px;height:84px;border-radius:50%;border:3px solid ${C[i]}"></div>`).join('')],
-   ['6. 카드가 다시 조립되어 둥근 「완료」 표시가 그려져요',label('끝낸 미션은 완료 표시')+[0,1,2,3].map(i=>card(i,{dn:i<2,st:i<2?'완료':'아직',badge:i<2})).join('')]]}
+   ['1. 작은 조각이 모여 동그라미 4개가 돼요',[0,1,2,3].map(i=>i<2?circle(i):[0,1,2,3,4,5].map(k=>`<i class=a style="left:${CCX(i)-60+Math.cos(k*1.05)*(70+k*10)}px;top:${540+Math.sin(k*1.05)*(70+k*10)}px;width:16px;height:16px;border-radius:4px;background:${C[i]};transform:rotate(${k*30}deg)"></i>`).join('')).join('')],
+   ['2. 카드 조각(번호 · 이름 · 상태)이 날아와 조립돼요',[1,2,3].map(i=>circle(i)).join('')+`<div class=a style="left:${CL(0)}px;top:${CTOP}px;width:${CW}px;height:${CH}px;border-radius:38px;border:2px dashed ${C[0]}88;background:${C[0]}0d"></div><div class=a style="left:${CL(0)-80}px;width:${CW}px;top:${CTOP+20}px;text-align:center;font:800 36px Pre;color:${C[0]};transform:rotate(-12deg)">01</div><div class=a style="left:${CL(0)+90}px;width:${CW}px;top:${CTOP+220}px;text-align:center;font:800 104px Pre;transform:rotate(8deg);opacity:.85">말씀</div><div class=a style="left:${CL(0)-40}px;width:${CW}px;top:${CTOP+430}px;text-align:center;font:800 34px Pre;color:${C[0]}">진행 중</div>`],
+   ['3. 카드 4장이 나란히 서요',cardsRow({f:i=>({on:i===0,st:i===0?'진행 중':'아직'})})],
+   ['4. 카드가 조각으로 흩어져 인디케이터 자리로 날아가요',rail(0,[],[0],true)+[1,2,3].map(i=>`<div class=a style="left:${500+i*160}px;top:${330+i*100-30+i*20}px;font:800 54px Pre;color:#fff;opacity:.85;transform:rotate(${i*9-14}deg)">${NMS[i]}</div><div class=a style="left:${380+i*120}px;top:${300+i*90}px;width:84px;height:84px;border-radius:50%;border:3px solid ${C[i]}"></div>`).join('')],
+   ['5. 조각이 조립되어 인디케이터가 자리를 잡아요',rail(0,[],[0,1,2,3],true)],
+   ['6. 카드가 다시 조립되어 둥근 「완료」 표시가 그려져요',[0,1,2,3].map(i=>card(i,{dn:i<2,st:i<2?'완료':'아직',badge:i<2})).join('')]]}
 ];
 document.getElementById('host').innerHTML=V.map(v=>`<div class=blk><div class=t>2-1 ${v.t}</div><div class=d>${v.d}</div><div class=grid>${v.F.map(f=>frame(f[0],f[1])).join('')}</div></div>`).join('');
 await document.fonts.ready; window.READY=1;
