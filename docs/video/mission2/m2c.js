@@ -15,7 +15,7 @@
       if (prev === null) s = END + gap; else { const pl = TJ[id].lines[prev - 1]; s = END + (l.s - (pl.s + pl.d)); }
       AB[id][k] = { s, e: s + l.d, d: l.d }; VOICES.push({ file: l.file, start: s }); END = s + l.d; prev = k; });
   }
-  put('c-title', [1], .6); put('c-toc', [1, 2], .5); put('2-1', [2], .6); put('c-s1', [1], 1.0);
+  put('c-title', [1], .6); put('c-toc', [2], .5); put('c-s1', [1], 1.2);   // 중복 문장(m01_1 · m02_2)은 뺐다
   window.TOTAL = AB['c-s1'][1].s + 1.25 + 3.4; window.VOICES = VOICES;
   const L = (id, k) => AB[id][k];
 
@@ -191,15 +191,10 @@
       master.to(ch, { scale: 1.07, duration: .9, yoyo: true, repeat: 5, ease: 'sine.inOut', transformOrigin: '50% 50%' }, 7.0 + i * .25); });
 
 
-    const c1 = L('c-toc', 1), c2 = L('c-toc', 2), B = L('2-1', 2), s1 = L('c-s1', 1), cue = [.26, 1.56, 2.81, 4.16];
+    const c2 = L('c-toc', 2), s1 = L('c-s1', 1), cue = [.26, 1.56, 2.81, 4.16];
     const circs = chips;   // 새 동그라미 대신 제목의 동그라미 박스를 그대로 카드로 변신시킨다
     // 「말씀, 퀴즈, 기도, 그리고 암송」 — 동그라미가 카드로 변신(한 장씩 천천히)
     [0, 1, 2, 3].forEach(i => cardIn(i, circs[i], c2.s + cue[i] - .2));
-    // 「카드를 누르면 시작」 — 말씀 카드를 누른다
-    { const cx = CL(0) + CW / 2, cy = CTOP + CH / 2; tap(cx + 30, cy + 30, B.s + .9);
-      master.to(cards[0].body, { scale: .96, duration: .12, yoyo: true, repeat: 1 }, B.s + 1.2);
-      const r = $(`<div style="position:absolute;left:${cx - 30}px;top:${cy - 30}px;width:60px;height:60px;border-radius:50%;border:5px solid ${C[0]};opacity:0;z-index:30"></div>`);
-      master.fromTo(r, { opacity: .9, scale: .5 }, { opacity: 0, scale: 5, duration: 1.0, ease: 'power2.out', immediateRender: false }, B.s + 1.2); }
     // ───── 2-2 초반: 먼저, 말씀 미션이에요 → 카드가 인디케이터로 변신 → 폰 ─────
     master.call(() => { cards[0].st.textContent = '진행 중'; }, null, s1.s + .2);
     master.to(cards[0].st, { color: C[0], duration: .3 }, s1.s + .2);
