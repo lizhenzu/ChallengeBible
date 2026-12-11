@@ -1,0 +1,36 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style id=a2s></style><style>
+@font-face{font-family:Pre;src:url(../lib/PretendardVariable.woff2) format('woff2');font-weight:100 900}
+*{margin:0;box-sizing:border-box}body{background:#222;font-family:Pre,sans-serif;color:#fff;width:1960px;padding:20px}
+.fm{position:relative;width:1920px;height:1080px;background:radial-gradient(ellipse at 50% 38%,#0d1117,#05080c 60%,#020406);overflow:hidden;margin-bottom:24px;letter-spacing:-.02em}
+.sm{transform:scale(.5);transform-origin:0 0;width:1920px;height:1080px}.hold{width:960px;height:540px;margin:0 14px 14px 0;display:inline-block;overflow:hidden;vertical-align:top}
+.ind{position:absolute;left:70px;top:380px;display:flex;flex-direction:column;gap:30px;font:800 50px Pre}
+.ind span{opacity:.55;display:flex;align-items:center;gap:16px}.ind span.on{opacity:1;color:#ffd25a;text-shadow:0 0 22px rgba(255,210,90,.6)}
+.ind span.dn{opacity:.8;color:#ffd25a}
+.ind i{font-style:normal;font-size:36px}
+.phone{position:absolute;left:1180px;top:80px;width:438px;height:938px;background:#0B0F19;border-radius:66px;padding:14px;box-shadow:0 60px 120px rgba(0,0,0,.7),0 0 0 2px #2A3142}
+.scr{position:relative;width:410px;height:910px;border-radius:54px;overflow:hidden;background:#fff}.sbar{position:absolute;left:0;top:0;width:410px;height:46px;background:#fff;z-index:4;font:700 17px Pre;color:#111;padding:14px 0 0 40px}
+.view{position:absolute;left:0;top:46px;width:410px;height:864px;overflow:hidden}.notch{position:absolute;left:50%;top:11px;width:116px;height:32px;margin-left:-58px;background:#0B0F19;border-radius:20px;z-index:5}
+.h1{position:absolute;left:450px;top:340px;font:800 68px/1.15 Pre;letter-spacing:-.035em}.tg{position:absolute;left:450px;top:560px;display:inline-flex;gap:12px;align-items:center;padding:14px 22px;border-radius:16px;font:700 28px Pre;background:rgba(255,255,255,.07)}
+.tg i{width:14px;height:14px;border-radius:50%;background:#ffd25a}.cap{font:700 26px Pre;color:#ffd25a;margin:6px 0 8px}
+.pk{position:absolute;border:0}
+</style></head><body>
+<div class=cap>② 새 인디케이터 (홍보영상 제2막 방식) + 새로 그린 미션 화면 — 왼쪽 세로 글자 목록 · 칸 없음 · 지금 설명하는 항목만 금색으로 켜짐</div>
+<div id=host></div>
+<script src="app2.js"></script>
+<script>
+(async()=>{
+const G=['#0E7C66','#0A5F4E','#E3F2EE']; ['w','q','p','r'].forEach(k=>{A2.M[k].splice(0,3,...G)});
+document.getElementById('a2s').textContent=A2.css+'.m2{position:absolute;inset:0}';
+const NMS=['말씀','퀴즈','기도','암송'];
+const mk=(cur,done,scr,head,tag)=>`<div class=hold><div class=sm><div class=fm>
+ <div class=ind>${NMS.map((n,i)=>`<span class="${i===cur?'on':i<done?'dn':''}"><i>${i===cur?'●':i<done?'●':'○'}</i>${n}</span>`).join('')}</div>
+ <div class=h1>${head}</div><div class=tg><i></i>${tag}</div>
+ <div class=phone><div class=scr><div class=sbar>9:41</div><div class=view>${scr}</div><div class=notch></div></div></div></div></div></div>`;
+document.getElementById('host').innerHTML=
+ mk(0,0,A2.html('wordPre'),'오늘 이야기를<br>읽어요','오늘 이야기')+
+ mk(1,1,A2.html('quizPre'),'알맞은 답을<br>골라요','보기 세 개')+
+ mk(2,2,A2.html('prayPre'),'기도문을<br>읽어요','오늘의 기도문')+
+ mk(3,3,A2.html('recitePre'),'이번 주<br>구절','외울 구절');
+await document.fonts.ready; window.READY=1;
+})();
+</script></body></html>

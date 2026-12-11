@@ -56,7 +56,7 @@
     <div class="bt ${done ? 'on' : ''}" id=b1>혼자 읽었어요<em>${done ? '완료 +1점' : '1점'}</em></div><div class=bt id=b2>부모님께 읽어드렸어요<em>1점</em></div>
     <div class="nt ${done ? 'g' : ''}">둘 중 하나만 눌러도 미션 완료예요</div>${done ? '<div class=nt>잘못 눌렀으면 완료 버튼을 한 번 더 눌러 취소해요 (오늘만)</div>' : ''}</div>`, 0, [done ? '완료' : '진행중', '아직', '아직', '아직']);
   S.wordPre = () => wordScr(false); S.wordDone = () => wordScr(true);
-  const quizHero = hero('q', '오늘의 퀴즈', '믿음의 종 기도', '창세기 24장 1~9절');
+  const quizHero_ = () => hero('q', '오늘의 퀴즈', '믿음의 종 기도', '창세기 24장 1~9절');
   const qStt = ['완료', '진행중', '아직', '아직'];
   const quiz = (state) => {
     const o = (n, t, cls = '', sub = '') => `<div class="op ${cls}" id=o${n}><u>${n}</u><div>${t}${sub ? `<small>${sub}</small>` : ''}</div></div>`;
@@ -67,7 +67,7 @@
     const meta = ok ? '정답!' : bad ? '1번 남았어요' : '기회 2번';
     const metaC = ok ? M.w[1] : bad ? '#E5484D' : '';
     const tail = ok ? `<div class="nt g">정답! +1점</div><div class="bt off" style="justify-content:center">정답을 맞혔어요</div>` : `<div class="bt ${sel ? 'on' : 'off'}" id=sb style="justify-content:center;font-weight:800">답 제출하기</div><div class=nt>${sel ? '고른 답을 확인하고 제출해 주세요' : '답을 먼저 골라 주세요'}</div>`;
-    return wrap('q', `${quizHero}<div class=sec>${sh('q', '01', '문제', '객관식')}<div class=cd style="padding:12px 16px">종은 우물가에서 가장 먼저 무엇을 했나요?</div></div>
+    return wrap('q', `${quizHero_()}<div class=sec>${sh('q', '01', '문제', '객관식')}<div class=cd style="padding:12px 16px">종은 우물가에서 가장 먼저 무엇을 했나요?</div></div>
      <div class=sec>${sh('q', '02', '정답을 골라요', meta, metaC)}${opts}${tail}</div>${ok ? `<div class=sec>${sh('q', '03', '해설', '정답 +1점', M.w[1])}<div class=cd style="padding:12px 16px">먼저 하나님께 기도했어요(창 24:12).</div></div>` : ''}`, 1, qStt);
   };
   S.quizPre = () => quiz('pre'); S.quizSel = () => quiz('sel'); S.quizOk = () => quiz('ok'); S.quizBad = () => quiz('bad');
