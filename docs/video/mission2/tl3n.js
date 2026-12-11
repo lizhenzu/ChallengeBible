@@ -1,4 +1,15 @@
 const TL1 = {
+ "0": {
+  "lines": [
+   {
+    "k": 1,
+    "s": 0.9,
+    "d": 4.83,
+    "file": "docs/video/mission2/tts3/v3n_00_1.mp3"
+   }
+  ],
+  "D": 7.83
+ },
  "1": {
   "lines": [
    {
@@ -84,27 +95,27 @@ const TL1 = {
    {
     "k": 1,
     "s": 0.9,
-    "d": 4.39,
+    "d": 4.78,
     "file": "docs/video/mission2/tts3/v3n_05_1.mp3"
    },
    {
     "k": 2,
-    "s": 5.89,
+    "s": 6.28,
     "d": 2.53,
     "file": "docs/video/mission2/tts3/v3n_05_2.mp3"
    }
   ],
-  "D": 10.52
+  "D": 10.91
  },
  "6": {
   "lines": [
    {
     "k": 1,
     "s": 0.9,
-    "d": 4.34,
+    "d": 3.74,
     "file": "docs/video/mission2/tts3/v3n_06_1.mp3"
    }
   ],
-  "D": 7.34
+  "D": 6.74
  }
 };

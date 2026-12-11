@@ -123,6 +123,19 @@ function stepScene(idx, word, key) {
 }
 const q1 = (root, sel) => rectOf(root.querySelector(sel));
 const tag = (txt, c) => `<div class=tgp style="--c:${c}"><i></i>${txt}</div>`;
+function s0() {
+  const h = 170, L1 = LN(1);
+  const logo = $(`<div style="position:absolute;left:0;width:1920px;top:330px;display:flex;justify-content:center;align-items:flex-end;font:900 ${h}px/1 Pre;letter-spacing:-.04em;white-space:nowrap"><span id=l2>성경미션</span></div>`);
+  master.from('#l2', { y: 70, opacity: 0, duration: .5, ease: 'back.out(1.6)' }, .9);
+  sfx(.4, 'whoosh', .6); sfx(1.0, 'pop', .8);
+  // 부제(시안 1 확정): 「도전!!!성경말씀」만 굵은 흰색 · 「!!!」는 초록 · 파랑 · 분홍, 나머지 회색
+  const nm = $(`<div style="position:absolute;left:0;width:1920px;top:238px;text-align:center;font:600 50px Pre;color:#94A3B8;opacity:0"><b style="font-weight:900;color:#fff">도전<i style="font-style:normal;color:#10B981">!</i><i style="font-style:normal;color:#3B82F6">!</i><i style="font-style:normal;color:#EC4899">!</i>성경말씀</b>의 첫 번째 도전</div>`);
+  master.fromTo(nm, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power2.out' }, L1.s + .2);
+  const a = $(`<div style="position:absolute;left:683px;top:620px;opacity:0">${tag('혼자', '#94A3B8')}</div>`), b = $(`<div style="position:absolute;left:993px;top:620px;opacity:0">${tag('팀과 함께', '#EC4899')}</div>`);
+  reveal(a, L1.s + 1.0, { y: 24, d: .5 }); reveal(b, L1.s + 2.2, { y: 24, d: .5, sc: .9, e: 'back.out(1.6)' }); sfx(L1.s + 2.3, 'pop', .6);
+  master.to(a, { opacity: .45, duration: .4 }, L1.s + 2.2);
+  unfold(); fold(D - .55);
+}
 function s1() {
   const L1 = LN(1), L2 = LN(2), L3 = LN(3);
   const card = (t, sub, c, x) => $(`<div style="position:absolute;left:${x}px;top:330px;width:520px;height:340px;border-radius:44px;border:4px solid ${c};background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;font:900 112px Pre;color:#fff;box-shadow:0 0 60px color-mix(in srgb,${c} 35%,transparent);opacity:0">${t}<div class=sb style="font:700 40px Pre;color:#CBD5E1;opacity:0;height:56px;display:flex;gap:16px;align-items:center">${sub}</div></div>`);
@@ -168,7 +181,7 @@ function s5() {
   ph.mk('received'); ph.mk('joined');
   const b = $(`<div style="position:absolute;left:112px;top:660px;opacity:0">${tag('받은 사람 폰', '#EC4899')}</div>`); reveal(b, LN(1).s + .3, { y: 24, d: .5 });
   focus(L1.s + 1.0, q1(ph.layers.homeBand, '#bd'), 8);
-  focus(L1.s + 2.3, q1(ph.layers.homeBand, '#ck'), 10); unfocus(L2.s - .3);
+  focus(L1.s + 2.6, q1(ph.layers.homeBand, '#ck'), 10); unfocus(L2.s - .3);
   ph.show(L2.s - .1, 'received', .12);
   focus(L2.s + .1, rectOf(byText(ph.layers.received, '엄마로 수락')), 12); unfocus(L2.s + 1.5);
   ph.show(L2.s + 1.6, 'joined', .12);
@@ -188,7 +201,7 @@ function s6() {
   unfold(); fold(D - .55);
 }
 Promise.all([500, 700, 800, 900].map(w => document.fonts.load(w + ' 30px Pre', '가나다 0123 도전 성경'))).then(() => document.fonts.ready).then(() => {
-  ({ 1: s1, 2: s2, 3: s3, 4: s4, 5: s5, 6: s6 })[SC]();
+  ({ 0: s0, 1: s1, 2: s2, 3: s3, 4: s4, 5: s5, 6: s6 })[SC]();
   window.READY = true;
 });
 </script></body></html>
