@@ -34,9 +34,14 @@
       const st = $(`<div style="position:absolute;left:${NMX + nm.offsetWidth + 20}px;top:${y}px;height:84px;line-height:84px;font:700 26px Pre;color:${C[i]};opacity:0;white-space:nowrap;z-index:12">진행 중</div>`);
       rows.push({ ring, nm, st, arc: ring.querySelector('.arc'), rn: ring.querySelector('.rn') });
     }
-    const r = rows[active]; gsap.set(r.arc, { strokeDashoffset: RL * .65 }); gsap.set([r.nm, r.rn], { color: '#fff' }); gsap.set(r.ring, { filter: `drop-shadow(0 0 12px ${C[active]}aa)` }); gsap.set(r.st, { opacity: 1 });
+    if (active >= 0) { const r = rows[active]; gsap.set(r.arc, { strokeDashoffset: RL * .65 }); gsap.set([r.nm, r.rn], { color: '#fff' }); gsap.set(r.ring, { filter: `drop-shadow(0 0 12px ${C[active]}aa)` }); gsap.set(r.st, { opacity: 1 }); }
     rows.forEach((r2, i) => master.fromTo([r2.ring, r2.nm], { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: .5, ease: 'power2.out', immediateRender: false }, .55 + i * .08));
   }
+
+  // 끝 장면: 인디케이터는 계속 보이고, 카드에 완료 표시가 붙을 때 그 걸음의 링이 가득 찬다
+  const rowFull = (i, t) => { const r = rows[i];
+    master.to(r.arc, { strokeDashoffset: 0, duration: .6, ease: 'power2.out' }, t); master.to([r.nm, r.rn], { color: '#fff', duration: .3 }, t);
+    master.to(r.ring, { filter: `drop-shadow(0 0 12px ${C[i]}aa)`, duration: .4 }, t); };
 
   // ───────── 글 · 폰 ─────────
   const head = (t, html) => { master.call(() => { document.getElementById('ht').innerHTML = html; }, null, t); master.fromTo('#ht', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .35, ease: 'power2.out', immediateRender: false }, t); };
@@ -76,13 +81,13 @@
   const unfocus = t => { if (curF) master.to(curF, { opacity: 0, duration: .4 }, t); curF = null; };
 
   // ───────── 카드(시안 A) ─────────
-  const CW = 330, CH = 430, CTOP = 325, CL = i => 261 + i * 356, cards = [];
+  let CW = 330, CH = 430, CTOP = 325, CL = i => 261 + i * 356, NFS = i => (i === 3 ? 66 : 76); const cards = [];
   function buildCards() {
     for (let i = 0; i < 4; i++) {
       const body = $(`<div style="position:absolute;left:${CL(i)}px;top:${CTOP}px;width:${CW}px;height:${CH}px;border-radius:38px;background:${C[i]}14;border:2px solid ${C[i]}88;opacity:0;z-index:20"></div>`);
       const dv = $(`<div style="position:absolute;left:${CL(i) + 44}px;width:${CW - 88}px;top:${CTOP + CH - 86}px;height:2px;background:${C[i]}55;opacity:0;z-index:21"></div>`);
       const num = $(`<div style="position:absolute;left:${CL(i)}px;width:${CW}px;top:${CTOP + 44}px;text-align:center;font:800 36px/1 Pre;color:${C[i]};letter-spacing:.08em;opacity:0;z-index:22">0${i + 1}</div>`);
-      const nm = $(`<div style="position:absolute;left:${CL(i)}px;width:${CW}px;top:${CTOP + 160}px;text-align:center;font:800 ${i === 3 ? 66 : 76}px/1 Pre;color:#fff;white-space:nowrap;opacity:0;z-index:22">${NMS[i]}</div>`);
+      const nm = $(`<div style="position:absolute;left:${CL(i)}px;width:${CW}px;top:${CTOP + 160}px;text-align:center;font:800 ${NFS(i)}px/1 Pre;color:#fff;white-space:nowrap;opacity:0;z-index:22">${NMS[i]}</div>`);
       const st = $(`<div style="position:absolute;left:${CL(i)}px;width:${CW}px;top:${CTOP + CH - 66}px;text-align:center;font:800 34px/1 Pre;color:rgba(255,255,255,.5);opacity:0;z-index:22">${ORD[i]}</div>`);
       cards.push({ body, dv, num, nm, st, all: [body, dv, num, nm, st] });
     }
@@ -194,10 +199,12 @@
     unfocus(D - 1.9); enter(); unfold(); fold(D - .55);
   }
   function s7() {
+    buildRail(-1);
+    CW = 270; CH = 400; CTOP = 360; CL = i => 640 + i * 292; NFS = i => (i === 3 ? 56 : 62);
     buildCards(); buildBadges(); const L1 = LN(1);
-    const t = $(`<div style="position:absolute;left:0;width:1920px;top:150px;text-align:center;font:900 96px Pre;color:#F1F5F9;opacity:0">준비 끝</div>`);
+    const t = $(`<div style="position:absolute;left:640px;width:1146px;top:190px;text-align:center;font:900 96px Pre;color:#F1F5F9;opacity:0">준비 끝</div>`);
     master.fromTo(t, { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out' }, L1.s + .1);
-    cards.forEach((c, i) => { cardUnfold(i, .55 + i * .12); stamp(i, L1.s + .7 + i * .75); });
+    cards.forEach((c, i) => { cardUnfold(i, .55 + i * .12); stamp(i, L1.s + .7 + i * .75); rowFull(i, L1.s + 1.0 + i * .75); });
     unfold(); fold(D - .55);
   }
   Promise.all([500, 700, 800, 900].map(w => document.fonts.load(w + ' 30px Pre', '가나다 0123 도전 성경'))).then(() => document.fonts.ready).then(() => {
