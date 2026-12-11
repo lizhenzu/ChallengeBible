@@ -26,7 +26,7 @@
       AB[id][k] = { s, e: s + l.d, d: l.d }; VOICES.push({ file: l.file, start: s }); END = s + l.d; prev = k; });
   }
   let TAIL;
-  if (PT === 1) { put('c-title', [1], .6); put('c-toc', [1, 2], .5); put('2-1', [2, 3], .6); TAIL = 3.4; }
+  if (PT === 1) { put('c-title', [1], .6); put('c-toc', [1, 2], .5); put('2-1', [2, 3], .6); TAIL = 2.2; }
   else if (PT === 2) {
     [['c-s1', .8], ['2-2', .75], ['2-3', .75], ['c-s2', .9], ['2-4', .75], ['2-5', .75], ['c-s3', .9], ['2-7', .75], ['2-8', .75], ['2-9', .75], ['c-s4', .9], ['2-10', .75], ['2-11', .75], ['2-12', .75]]
       .forEach(([id, g]) => put(id, TJ[id].lines.map(l => l.k), g)); TAIL = 1.8;
@@ -318,7 +318,7 @@
     master.set(c.cd, { left: RX, top: rowY(i), width: RW, height: RH, borderRadius: 30, opacity: 0, scaleX: 1, scaleY: 1, rotationY: 0, clipPath: 'none' }, t);
     master.set(c.ct, { opacity: 0 }, t); master.set(c.cnm, { opacity: 1 }, t);
     master.to(c.cd, { opacity: 1, duration: .15 }, t + .01);
-    master.to(c.cd, { left: g.cx - CW * g.k / 2, top: g.top, width: CW * g.k, height: CH * g.k, borderRadius: 36 * g.k, duration: .95, ease: V === 'b' ? 'elastic.out(1,.6)' : 'power3.inOut' }, t + .02);
+    master.to(c.cd, { left: g.cx - CW * g.k / 2, top: g.top, width: CW * g.k, height: CH * g.k, borderRadius: 36 * g.k, duration: .95, ease: 'power3.inOut' }, t + .02);
     master.to(c.cnm, { opacity: 0, duration: .25 }, t + .4); master.to(c.ct, { opacity: 1, duration: .35 }, t + .5);
     if (V === 'a') master.fromTo(c.cd, { rotationY: 180, transformPerspective: 1000 }, { rotationY: 360, duration: .95, ease: 'power2.inOut', immediateRender: false }, t + .02);
     sfx(t + .5, 'pop', .6, 1 + i * .12);
@@ -377,13 +377,13 @@
         <div style="margin-top:20px;font:800 64px Pre;color:#fff">${NM[i]}</div></div>`);
       master.fromTo(t, { y: 60, opacity: 0, scale: .8 }, { y: 0, opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.8)' }, 3.7 + i * .25); if (i % 2 === 0) sfx(3.7 + i * .25 + .1, 'pop', .6, 1 + i * .12);
       return t; });
-    master.to([logo, sub], { y: -140, opacity: 0, duration: .8, ease: 'power2.in' }, 5.4);
-    master.to(chips, { y: 120, opacity: 0, duration: .7, ease: 'power2.in', stagger: .04 }, 5.4);
+    master.to([logo, sub], { y: -140, opacity: 0, duration: .8, ease: 'power2.in' }, 5.7);
+    master.to(chips, { y: 120, opacity: 0, duration: .7, ease: 'power2.in', stagger: .04 }, 5.7);
 
     const c1 = L('c-toc', 1), c2 = L('c-toc', 2), B = L('2-1', 2), D = L('2-1', 3), cue = [.26, 1.56, 2.81, 4.16];
     const circs = [0, 1, 2, 3].map(mkCircle), cards = [0, 1, 2, 3].map(i => mkCard(i));
     // 「4」 → 4가지 미션 동그라미
-    fourScatter(c1.s + .4, c1.s + 2.75, circs);
+    fourScatter(c1.s - .3, c1.s + 2.75, circs);
     const lab = $(`<div style="position:absolute;left:0;width:1920px;top:110px;text-align:center;opacity:0;z-index:22"><div id=lb style="display:inline-block;font:900 130px/1.1 Pre;letter-spacing:-.04em;color:#fff"></div><div style="width:260px;height:10px;border-radius:5px;margin:4px auto 0;background:${GOLD};box-shadow:0 0 24px ${GOLDA}.6)"></div></div>`);
     const lbl = (t, html) => { master.call(() => { document.getElementById('lb').innerHTML = html; }, null, t); master.fromTo(lab, { opacity: 0, y: 24, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .5, ease: 'back.out(1.8)', immediateRender: false }, t); };
     lbl(c1.s + 4.0, `<span style="color:${PINK}">4</span>가지 미션`);
@@ -412,8 +412,8 @@
   function part3() {
     const s1 = L('c-sum', 1), s2 = L('c-sum', 2), s3 = L('c-sum', 3), off = [.0, 1.25, 2.4, 3.6], ver = ['읽고', '풀고', '기도하고', '외워요'];
     const sm = $(`<div style="position:absolute;left:450px;width:1400px;top:400px;text-align:center;opacity:0;z-index:12"><div class=h1 style="font-size:112px;white-space:nowrap">오늘 알아본 <span style="color:${PINK}">4</span>가지 미션</div><div style="width:240px;height:10px;border-radius:5px;background:${GOLD};margin:24px auto 0;box-shadow:0 0 24px ${GOLDA}.6)"></div></div>`);
-    master.fromTo(sm, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out', immediateRender: false }, s1.s + .1);
-    master.to(sm, { opacity: 0, y: -30, duration: .4 }, s2.s - .35);
+    master.fromTo(sm, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out', immediateRender: false }, s1.s - .5);
+    master.to(sm, { opacity: 0, y: -30, duration: .4 }, s2.s - .9);
     const fin = $(`<div style="position:absolute;left:450px;width:1400px;top:380px;text-align:center;opacity:0;z-index:12"><div class=h1 style="font-size:132px;white-space:nowrap">말씀과 함께 자라요</div><div style="width:260px;height:10px;border-radius:5px;background:${GOLD};margin:26px auto 0;box-shadow:0 0 26px ${GOLDA}.6)"></div></div>`);
     const verLab = (i, x, y, t) => { const e = $(`<div style="position:absolute;left:${x - 170}px;width:340px;top:${y}px;text-align:center;font:800 62px Pre;color:${GOLD};opacity:0;z-index:12;text-shadow:0 0 30px ${GOLDA}.4)">${ver[i]}</div>`); master.fromTo(e, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'back.out(1.6)', immediateRender: false }, t); return e; };
     const hit = (i, t) => { master.fromTo(rows[i].box, { scale: 1 }, { scale: 1.07, duration: .3, yoyo: true, repeat: 1, immediateRender: false }, t); sfx(t + .1, 'ding', .5, 1 + i * .12); };
@@ -422,14 +422,14 @@
     if (V === 'a') {            // a: 네 미션 화면이 흘러 들어오는 모음
       const shots = ['07-말씀_done', '08b-퀴즈-정답_first', '09b-기도-완료_s', '10b-암송-완료_s'], cx = [640, 980, 1320, 1660], mp = [], vs = [];
       ver.forEach((v, i) => { const q = phone(cx[i] - 219, PY, shots[i], 0); gsap.set(q.el, { rotateY: -8, scale: .56, x: 1500, opacity: 0 }); mp.push(q.el);
-        master.set(q.el, { opacity: 1 }, s2.s + off[i] - .5); master.to(q.el, { x: 0, duration: .9, ease: 'power3.out' }, s2.s + off[i] - .5);
+        master.set(q.el, { opacity: 1 }, s2.s + off[i] - .15); master.to(q.el, { x: 0, duration: .9, ease: 'power3.out' }, s2.s + off[i] - .15);
         master.fromTo(q.el, { scale: .56 }, { scale: .64, duration: .35, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, s2.s + off[i] + .2);
         vs.push(verLab(i, cx[i], 150, s2.s + off[i])); hit(i, s2.s + off[i]); });
       master.to([...vs, ...mp], { opacity: 0, duration: .45 }, s3.s - .2);
     } else if (V === 'b') {     // b: 그린 카드 4장이 올라와 완료 표시 → 한 점으로 모여 터지고 제목이 된다
       const geo = i => ({ cx: [650, 990, 1330, 1670][i], top: 300, k: .8 }), cs = [], vs = [];
       ver.forEach((v, i) => { const c = mkCard(i, geo(i)); cs.push(c);
-        master.fromTo(c.cd, { opacity: 0, y: 120, scale: .85 }, { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'back.out(1.5)', immediateRender: false }, s2.s + off[i] - .2);
+        master.fromTo(c.cd, { opacity: 0, y: 120, scale: .85 }, { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'back.out(1.5)', immediateRender: false }, s2.s + off[i] - .15);
         cardStamp(c, i, s2.s + off[i] + .5); vs.push(verLab(i, geo(i).cx, 190, s2.s + off[i])); hit(i, s2.s + off[i]); });
       master.to(vs, { opacity: 0, duration: .3 }, s3.s - .5);
       cs.forEach((c, i) => master.to(c.cd, { x: 1150 - geo(i).cx, y: 540 - (300 + 168), scale: .2, opacity: 0, duration: .7, ease: 'power3.in' }, s3.s - .45));
@@ -439,12 +439,12 @@
       const NS = 'http://www.w3.org/2000/svg', mkp = (d, st, w, f) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); if (st) { e.setAttribute('stroke', st); e.setAttribute('stroke-width', w); e.setAttribute('stroke-linecap', 'round'); } e.setAttribute('fill', f || 'none'); g.appendChild(e); return e; };
       const stem = mkp(`M${cx} ${base} C ${cx - 20} ${base - 150} ${cx + 20} ${base - 300} ${cx} ${top}`, GOLD, 14); stem.setAttribute('pathLength', 1); stem.style.strokeDasharray = 1; stem.style.strokeDashoffset = 1;
       mkp(`M${cx - 150} ${base + 6} L${cx + 150} ${base + 6}`, 'rgba(255,255,255,.25)', 6);
-      master.to(stem, { strokeDashoffset: 0, duration: 1.2, ease: 'power2.out' }, s1.s + .6);
+      master.to(stem, { strokeDashoffset: 0, duration: 1.0, ease: 'power2.out' }, s2.s - .6);
       const labs = [], lv = [[-1, 720], [1, 650], [-1, 570], [1, 500]];
       lv.forEach(([sd, y], i) => { const x0 = cx + (sd * -3), l = mkp(`M${x0} ${y} C ${x0 + sd * 80} ${y - 70} ${x0 + sd * 170} ${y - 50} ${x0 + sd * 200} ${y - 10} C ${x0 + sd * 130} ${y + 20} ${x0 + sd * 60} ${y + 20} ${x0} ${y} Z`, null, 0, MC[i]);
         l.style.transformOrigin = `${x0}px ${y}px`; gsap.set(l, { scale: 0, opacity: 0 });
         master.to(l, { scale: 1, opacity: 1, duration: .7, ease: 'back.out(2)' }, s2.s + off[i] + .15);
-        labs.push(verLab(i, cx + sd * 330, y - 60, s2.s + off[i])); hit(i, s2.s + off[i]); });
+        labs.push(verLab(i, cx + sd * 450, y - 60, s2.s + off[i])); hit(i, s2.s + off[i]); });
       const bud = mkp(`M${cx} ${top - 8} m -34 0 a34 34 0 1 0 68 0 a34 34 0 1 0 -68 0`, null, 0, GOLD); bud.style.transformOrigin = `${cx}px ${top - 8}px`; gsap.set(bud, { scale: 0, opacity: 0 });
       master.to(bud, { scale: 1.2, opacity: 1, duration: .6, ease: 'back.out(2.4)' }, s3.s - .6);
       master.to([g, ...labs], { opacity: 0, duration: .5 }, s3.s - .25);
