@@ -168,7 +168,7 @@
     const h = 150, bw = h * .2;
     const logo = $(`<div id=lg style="position:absolute;left:0;width:1920px;top:300px;display:flex;justify-content:center;align-items:flex-end;gap:${h * .06}px;font:900 ${h}px/1 Pre;letter-spacing:-.04em;white-space:nowrap;z-index:6">
      <span id=l1>도전</span>
-     <span style="display:inline-flex;gap:${h * .07}px;margin:0 ${h * .04}px ${h * .04}px">${[C.w, C.q, C.p].map(c => `<span class=bar style="display:flex;flex-direction:column;align-items:center;gap:${h * .08}px"><i style="width:${bw}px;height:${h * .6}px;border-radius:${bw}px;background:${c}"></i><i style="width:${bw}px;height:${bw}px;border-radius:50%;background:${c}"></i></span>`).join('')}</span>
+     <span style="display:inline-flex;gap:${h * .07}px;margin:0 ${h * .04}px ${h * .04}px">${['#10B981', '#3B82F6', '#EC4899'].map(c => `<span class=bar style="display:flex;flex-direction:column;align-items:center;gap:${h * .08}px"><i style="width:${bw}px;height:${h * .6}px;border-radius:${bw}px;background:${c}"></i><i style="width:${bw}px;height:${bw}px;border-radius:50%;background:${c}"></i></span>`).join('')}</span>
      <span id=l2>성경미션</span></div>`);
     const T0_ = .6;
     master.from('#l1', { y: 70, opacity: 0, duration: .5, ease: 'back.out(1.6)' }, T0_);
@@ -180,18 +180,19 @@
     master.fromTo(sub, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power2.out' }, 2.8);
     const chips = [['w', 360], ['q', 760], ['p', 1160], ['r', 1560]].map(([k, cx], i) => {
       const t = $(`<div style="position:absolute;left:${cx - 150}px;top:650px;width:300px;opacity:0;text-align:center;z-index:6">
-        <div style="width:96px;height:96px;margin:0 auto;border-radius:50%;border:6px solid ${C[k]};box-shadow:0 0 28px ${C[k]}55;display:grid;place-items:center;font:800 52px Pre;color:#fff">${i + 1}</div>
+        <div style="width:96px;height:96px;margin:0 auto;border-radius:50%;border:6px solid ${C[i]};box-shadow:0 0 28px ${C[i]}55;display:grid;place-items:center;font:800 52px Pre;color:#fff">${i + 1}</div>
         <div style="margin-top:20px;font:800 64px Pre;color:#fff">${NM[i]}</div></div>`);
       master.fromTo(t, { y: 60, opacity: 0, scale: .8 }, { y: 0, opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.8)' }, 3.7 + i * .25); if (i % 2 === 0) sfx(3.7 + i * .25 + .1, 'pop', .6, 1 + i * .12);
       return t; });
     master.to([logo, sub], { y: -140, opacity: 0, duration: .8, ease: 'power2.in' }, 5.7);
-    master.to(chips, { y: 120, opacity: 0, duration: .7, ease: 'power2.in', stagger: .04 }, 5.7);
+    // 제목의 4가지 미션 동그라미 박스는 사라지지 않고, 카드 자리(가운데 줄)로 미끄러져 자리를 잡는다
+    chips.forEach((ch, i) => { const cx0 = [360, 760, 1160, 1560][i], cx1 = CL(i) + CW / 2;
+      master.to(ch, { x: cx1 - cx0, y: 492 - 650, duration: 1.0, ease: 'power2.inOut' }, 5.7 + i * .06);
+      master.to(ch, { scale: 1.07, duration: .9, yoyo: true, repeat: 5, ease: 'sine.inOut', transformOrigin: '50% 50%' }, 7.0 + i * .25); });
 
 
     const c1 = L('c-toc', 1), c2 = L('c-toc', 2), B = L('2-1', 2), D = L('2-1', 3), s1 = L('c-s1', 1), cue = [.26, 1.56, 2.81, 4.16];
-    const circs = [0, 1, 2, 3].map(mkCircle);
-    // 「오늘은 4가지 미션을…」 — 동그라미 4개가 하나씩 나타난다
-    [0, 1, 2, 3].forEach(i => circIn(i, circs[i], c1.s + .5 + i * 1.05));
+    const circs = chips;   // 새 동그라미 대신 제목의 동그라미 박스를 그대로 카드로 변신시킨다
     // 「말씀, 퀴즈, 기도, 그리고 암송」 — 동그라미가 카드로 변신(한 장씩 천천히)
     [0, 1, 2, 3].forEach(i => cardIn(i, circs[i], c2.s + cue[i] - .2));
     // 「카드를 누르면 시작」 — 말씀 카드를 누른다
