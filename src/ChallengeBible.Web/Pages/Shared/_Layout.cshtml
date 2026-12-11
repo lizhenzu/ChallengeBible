@@ -23,6 +23,8 @@
     @* 데스크탑 전용 화면(주일 출결 보고서 등)은 ViewData["Viewport"] 로 고정 폭을 준다 — 휴대폰에서도 종이 한 장을 줄여 보고 손가락으로 확대 *@
     <meta name="viewport" content="@(ViewData["Viewport"] as string ?? "width=device-width, initial-scale=1.0, viewport-fit=cover")" />
     <title>@(string.IsNullOrEmpty(title) ? appName : $"{title} · {appName}")</title>
+    @* 구글 서치 콘솔 소유권 확인(2026-12-11 사용자). 지우면 서치 콘솔 등록이 풀린다 *@
+    <meta name="google-site-verification" content="hEQG6HcVqC9CKdWIiwRVOl-2FtOYti1LfUw02tqlMq0" />
     @* 설치 앱은 하나(ADR 0115): 어느 화면에서 설치해도 "도전!!!성경말씀", 열면 첫 화면 → 내 부서 홈 *@
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
