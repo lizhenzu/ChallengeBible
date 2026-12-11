@@ -2,8 +2,8 @@
 @font-face{font-family:Pre;src:url(../lib/PretendardVariable.woff2) format('woff2');font-weight:100 900}
 *{margin:0;box-sizing:border-box}body{background:#0b0f15;font-family:Pre,sans-serif;color:#fff;width:1500px;letter-spacing:-.02em}
 .blk{width:1500px;padding:20px 20px 24px;background:#0b0f15}.t{font:800 28px Pre;margin-bottom:4px}.d{font:500 20px Pre;color:#aab3c0;margin-bottom:12px}
-.row{display:flex;gap:20px}.cell{width:720px}.cap{font:700 20px Pre;margin-bottom:4px;color:#e8cd94}
-.hold{width:720px;height:405px;overflow:hidden;border-radius:6px}.sm{transform:scale(.375);transform-origin:0 0;width:1920px;height:1080px}
+.row{display:flex;gap:20px}.cell{width:1440px}.cap{font:700 20px Pre;margin-bottom:4px;color:#e8cd94}
+.hold{width:1440px;height:810px;overflow:hidden;border-radius:6px}.sm{transform:scale(.75);transform-origin:0 0;width:1920px;height:1080px}
 .fm{position:relative;width:1920px;height:1080px;background:radial-gradient(ellipse at 50% 38%,#0d1117,#05080c 60%,#020406);overflow:hidden}
 .a{position:absolute}
 .phone{position:absolute;left:1310px;top:80px;width:438px;height:938px;background:#0B0F19;border-radius:66px;padding:14px;box-shadow:0 60px 120px rgba(0,0,0,.7),0 0 0 2px #2A3142}
@@ -30,7 +30,7 @@ const cal=v=>`<div style="display:flex;gap:8px">${days.map((d,k)=>{const hi=k===
  return `<div style="${st}">${inner}</div>`}).join('')}</div>`;
 const frame=(cv)=>`<div class=hold><div class=sm><div class=fm>${rail(3)}<div class=a style="left:620px;top:340px;font:800 58px/1.15 Pre;white-space:nowrap">한 주에 한 번만</div><div class=a style="left:620px;top:440px"><span class=tag style="--c:${c}"><i></i>암송 점수</span></div><div class=a style="left:620px;top:560px">${cal(cv)}</div><div class=phone><div class=scr><div class=sbar>9:41</div><div class=view>${A2.html('reciteDone')}</div><div class=notch></div></div></div></div></div></div>`;
 const V=[['시안 A: 굵은 테두리와 빛','화요일 칸만 테두리를 굵게(5px) 하고 연한 암송 색을 채우고 은은히 빛나요. 나머지 칸은 그대로예요.','a'],['시안 B: 위로 들어 올린 칸','화요일 칸이 위로 올라오며 살짝 커지고 테두리가 켜져요. 나머지 칸은 흐려져서 한 칸만 도드라져요.','b'],['시안 C: 겹테두리와 점수 글자','화요일 칸에 안쪽 테두리를 한 겹 더 두르고, 요일 아래에 「1점」 글자가 붙어요. 점수를 받은 날이라는 뜻이에요.','c']];
-document.getElementById('host').innerHTML=V.map(v=>`<div class=blk><div class=t>${v[0]}</div><div class=d>${v[1]}</div><div class=row><div class=cell><div class=cap>화면 전체 (체크 없음)</div>${frame(v[2])}</div><div class=cell><div class=cap>요일 칸 확대</div><div class=zoom><div style="transform:scale(1.5)">${cal(v[2])}</div></div></div></div></div>`).join('');
+document.getElementById('host').innerHTML=V.map(v=>`<div class=blk><div class=t>${v[0]}</div><div class=d>${v[1]}</div><div class=row><div class=cell><div class=cap>현재 영상 모습 그대로 (체크 없음, 화요일 칸에만 표시)</div>${frame(v[2])}</div></div></div>`).join('');
 await document.fonts.ready; window.READY=1;
 })();
 </script></body></html>
