@@ -115,15 +115,28 @@
     if (V === 1) {              // 1: 카드와 제목이 접혀 4색 빛 줄이 된다
       master.fromTo(tt, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out', immediateRender: false }, s3.s + .1);
       foldEnd(s3.e + .25);
-    } else if (V === 2) {       // 2: 카드가 한 점으로 모여 4색 큰 링이 되고, 링과 제목이 접힌다
-      cards.forEach((c, i) => master.to([c.bd, ...c.all], { x: 1150 - (LK(i) + CWk / 2), y: 0, scale: .25, opacity: 0, duration: .8, ease: 'power3.in' }, s3.s - .2 + i * .04));
-      const L = 2 * Math.PI * 110, ring = reg($(`<div style="position:absolute;left:1000px;top:390px;width:300px;height:300px;opacity:0;z-index:25"><svg width="300" height="300" viewBox="0 0 300 300">${[0, 1, 2, 3].map(i => `<circle class=q cx="150" cy="150" r="110" fill="none" stroke="${C[i]}" stroke-width="20" stroke-linecap="round" stroke-dasharray="${L / 4 - 26} ${L}" stroke-dashoffset="${L / 4 - 26}" transform="rotate(${-90 + i * 90 + 8} 150 150)"/>`).join('')}</svg><div style="position:absolute;inset:0;display:grid;place-items:center;font:800 56px Pre;color:#fff">완료</div></div>`), 390);
-      master.set(ring, { opacity: 1 }, s3.s + .6);
-      ring.querySelectorAll('.q').forEach((q, i) => master.to(q, { strokeDashoffset: 0, duration: .5, ease: 'power2.out' }, s3.s + .6 + i * .3));
-      master.fromTo(ring, { scale: .6 }, { scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, s3.s + .6);
-      sfx(s3.s + .6, 'pop', .7, .9); sfx(s3.s + 1.6, 'ding', .6, 1.4); burst(1150, 540, s3.s + 1.7, 14, C[1]);
-      master.fromTo(tt, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out', immediateRender: false }, s3.s + .3);
-      foldEnd(s3.e + .25);
+    } else if (V === 2) {       // 2(수정): 카드가 모여 4색 큰 「완료」 링 → 잠시 뒤 링이 변신해 「말씀과 함께 자라요」와 4색 밑줄이 되고, 접힌다
+      const T2 = reg($(`<div style="position:absolute;left:600px;width:1100px;top:150px;text-align:center;font:800 104px/1.1 Pre;letter-spacing:-.035em;white-space:nowrap;opacity:0;z-index:12">말씀과 함께 자라요</div>`), 150);
+      tt.remove(); fold.splice(fold.findIndex(f => f.el === tt), 1);
+      const tR = E.e + .3;                                           // 카드가 모이고 링이 그려지는 시작
+      cards.forEach((c, i) => master.to([c.bd, ...c.all], { x: 1150 - (LK(i) + CWk / 2), y: 0, scale: .25, opacity: 0, duration: .8, ease: 'power3.in' }, tR + i * .04));
+      const L = 2 * Math.PI * 110, ring = $(`<div style="position:absolute;left:1000px;top:390px;width:300px;height:300px;opacity:0;z-index:25"><svg width="300" height="300" viewBox="0 0 300 300">${[0, 1, 2, 3].map(i => `<circle class=q cx="150" cy="150" r="110" fill="none" stroke="${C[i]}" stroke-width="20" stroke-linecap="round" stroke-dasharray="${L / 4 - 26} ${L}" stroke-dashoffset="${L / 4 - 26}" transform="rotate(${-90 + i * 90 + 8} 150 150)"/>`).join('')}</svg><div class=rt style="position:absolute;inset:0;display:grid;place-items:center;font:800 56px Pre;color:#fff">완료</div></div>`);
+      master.set(ring, { opacity: 1 }, tR + .6);
+      ring.querySelectorAll('.q').forEach((q, i) => master.to(q, { strokeDashoffset: 0, duration: .5, ease: 'power2.out' }, tR + .6 + i * .3));
+      master.fromTo(ring, { scale: .6 }, { scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, tR + .6);
+      sfx(tR + .6, 'pop', .7, .9); sfx(tR + 1.8, 'ding', .6, 1.4); burst(1150, 540, tR + 1.85, 14, C[1]);
+      master.fromTo(ring, { scale: 1 }, { scale: 1.08, duration: .25, yoyo: true, repeat: 1, immediateRender: false }, tR + 1.85);
+      // 잠시 뒤 — 링이 풀려 4색 밑줄이 되고, 「완료」는 「말씀과 함께 자라요」로 변신한다
+      const tM = Math.max(tR + 2.7, s3.s + 1.5);
+      master.to(ring, { scale: 1.5, opacity: 0, duration: .55, ease: 'power2.in' }, tM);
+      const UL = 760, seg = (UL - 30) / 4, ux = 1150 - UL / 2, uy = 280, bars = [];
+      [0, 1, 2, 3].forEach(i => { const ang = (-90 + i * 90 + 45) * Math.PI / 180, bx = 1150 + 110 * Math.cos(ang), by = 540 + 110 * Math.sin(ang);
+        const bar = reg($(`<div style="position:absolute;left:${ux + i * (seg + 10)}px;top:${uy}px;width:${seg}px;height:10px;border-radius:5px;background:${C[i]};box-shadow:0 0 18px ${C[i]}88;opacity:0;z-index:13"></div>`), uy); bars.push(bar);
+        master.set(bar, { opacity: 1 }, tM);
+        master.fromTo(bar, { x: bx - (ux + i * (seg + 10) + seg / 2), y: by - uy - 5, rotation: ang * 180 / Math.PI + 90, scaleX: .25 }, { x: 0, y: 0, rotation: 0, scaleX: 1, duration: .9, ease: 'power3.inOut', immediateRender: false }, tM); });
+      master.fromTo(T2, { scale: .3, opacity: 0, y: 330, filter: 'blur(12px)' }, { scale: 1, opacity: 1, y: 0, filter: 'blur(0px)', duration: .9, ease: 'power3.out', immediateRender: false }, tM + .15);
+      sfx(tM + .1, 'whoosh', .5, 1.1); sfx(tM + .95, 'pop', .6, 1.2);
+      foldEnd(Math.max(s3.e + .25, tM + 2.4));
     } else {                    // 3: 새싹이 자라며 잎이 4장 나고, 새싹과 제목이 접힌다
       cards.forEach(c => master.to([c.bd, ...c.all], { opacity: 0, y: 40, duration: .5 }, s3.s - .2));
       const cx = 1150, base = 900, top = 430, NS = 'http://www.w3.org/2000/svg';
