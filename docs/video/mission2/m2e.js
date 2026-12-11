@@ -131,7 +131,7 @@
       const mk = (d, st, w, f) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); if (st) { e.setAttribute('stroke', st); e.setAttribute('stroke-width', w); e.setAttribute('stroke-linecap', 'round'); } e.setAttribute('fill', f || 'none'); g.appendChild(e); return e; };
       mk(`M${cx - 160} ${base + 6} L${cx + 160} ${base + 6}`, 'rgba(255,255,255,.25)', 6);
       const stem = mk(`M${cx} ${base} C ${cx - 20} ${base - 150} ${cx + 20} ${base - 300} ${cx} ${top}`, '#cfe9dc', 12); stem.setAttribute('pathLength', 1); stem.style.strokeDasharray = 1; stem.style.strokeDashoffset = 1;
-      master.set(g, { opacity: 1 }, 0);
+      gsap.set(g, { opacity: 0 }); master.set(g, { opacity: 1 }, s3.s + .15);
       master.to(stem, { strokeDashoffset: 0, duration: 1.0, ease: 'power2.out' }, s3.s + .2);
       [[-1, 770], [1, 700], [-1, 630], [1, 560]].forEach(([sd, y], i) => { const x0 = cx + sd * -3, l = mk(`M${x0} ${y} C ${x0 + sd * 80} ${y - 70} ${x0 + sd * 170} ${y - 50} ${x0 + sd * 200} ${y - 10} C ${x0 + sd * 130} ${y + 20} ${x0 + sd * 60} ${y + 20} ${x0} ${y} Z`, null, 0, C[i]);
         l.style.transformOrigin = `${x0}px ${y}px`; gsap.set(l, { scale: 0, opacity: 0 });
