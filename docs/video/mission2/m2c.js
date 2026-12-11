@@ -15,7 +15,7 @@
       if (prev === null) s = END + gap; else { const pl = TJ[id].lines[prev - 1]; s = END + (l.s - (pl.s + pl.d)); }
       AB[id][k] = { s, e: s + l.d, d: l.d }; VOICES.push({ file: l.file, start: s }); END = s + l.d; prev = k; });
   }
-  put('c-title', [1], .6); put('c-toc', [2], .5); put('c-s1', [1], 1.2);   // 중복 문장(m01_1 · m02_2)은 뺐다
+  put('c-title', [1], .6); put('c-in', [1, 2], .9); put('c-toc', [2], 2.0); put('c-s1', [1], 1.2);   // 중복 문장(m01_1 · m02_2)은 뺐다
   window.TOTAL = AB['c-s1'][1].s + 1.25 + 3.4; window.VOICES = VOICES;
   const L = (id, k) => AB[id][k];
 
@@ -177,15 +177,33 @@
       const t = $(`<div style="position:absolute;left:${cx - 150}px;top:650px;width:300px;opacity:0;text-align:center;z-index:6">
         <div style="width:96px;height:96px;margin:0 auto;border-radius:50%;border:6px solid ${C[i]};box-shadow:0 0 28px ${C[i]}55;display:grid;place-items:center;font:800 52px Pre;color:#fff">${i + 1}</div>
         <div style="margin-top:20px;font:800 64px Pre;color:#fff">${NM[i]}</div></div>`);
-      master.fromTo(t, { y: 60, opacity: 0, scale: .8 }, { y: 0, opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.8)' }, 3.7 + i * .25); if (i % 2 === 0) sfx(3.7 + i * .25 + .1, 'pop', .6, 1 + i * .12);
+      const CT = AB['c-toc'][2].s - 1.1;   // 4가지 미션 소개 바로 앞에 나온다(제목 장면에는 없다)
+      master.fromTo(t, { y: 60, opacity: 0, scale: .8 }, { y: 0, opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.8)' }, CT + i * .25); if (i % 2 === 0) sfx(CT + i * .25 + .1, 'pop', .6, 1 + i * .12);
       return t; });
-    master.to([logo, sub], { y: -140, opacity: 0, duration: .8, ease: 'power2.in' }, 5.7);
+    master.to([logo, sub], { y: -140, opacity: 0, duration: .8, ease: 'power2.in' }, AB['c-title'][1].e + .1);
     // 제목의 4가지 미션 동그라미 박스는 사라지지 않고, 카드 자리(가운데 줄)로 미끄러져 자리를 잡는다
     chips.forEach((ch, i) => { const cx0 = [360, 760, 1160, 1560][i], cx1 = CL(i) + CW / 2;
-      master.to(ch, { x: cx1 - cx0, y: 492 - 650, duration: 1.0, ease: 'power2.inOut' }, 5.7 + i * .06);
-      master.to(ch, { scale: 1.07, duration: .9, yoyo: true, repeat: 5, ease: 'sine.inOut', transformOrigin: '50% 50%' }, 7.0 + i * .25); });
+      master.to(ch, { x: cx1 - cx0, y: 492 - 650, duration: .7, ease: 'power2.inOut' }, AB['c-toc'][2].s - .6 + i * .05);
+      master.to(ch, { scale: 1.07, duration: .9, yoyo: true, repeat: 5, ease: 'sine.inOut', transformOrigin: '50% 50%' }, AB['c-toc'][2].s + i * .25); });
 
 
+    // ───── 들어가기: 제목 다음 — 첫 화면에서 성경미션을 눌러 오늘의 미션으로 들어간다(음성 m00_2a · m00_2b) ─────
+    const I1 = L('c-in', 1), I2 = L('c-in', 2);
+    const HT = (html, t0, t1) => { const e = $(`<div style="position:absolute;left:150px;top:380px;width:1000px;font:800 92px/1.18 Pre;letter-spacing:-.035em;color:#fff;opacity:0;z-index:12">${html}</div>`);
+      master.fromTo(e, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power3.out', immediateRender: false }, t0); master.to(e, { opacity: 0, duration: .3 }, t1); return e; };
+    const TG = (txt, c, t0, t1) => { const e = $(`<div style="position:absolute;left:150px;top:700px;opacity:0;z-index:12"><div style="display:inline-flex;align-items:center;gap:14px;height:76px;padding:0 34px;border-radius:38px;font:800 40px Pre;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.14)"><i style="width:16px;height:16px;border-radius:50%;background:${c}"></i>${txt}</div></div>`);
+      master.fromTo(e, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .45, ease: 'power2.out', immediateRender: false }, t0); master.to(e, { opacity: 0, duration: .3 }, t1); return e; };
+    HT('첫 화면에서<br>성경미션을<br>눌러요', I1.s - .05, I2.s - .1); TG('첫 화면', '#10B981', I1.s + .3, I2.s - .1);
+    HT('오늘의<br>미션이<br>나와요', I2.s - .05, I2.e + .3); TG('성경미션 홈', '#10B981', I2.s + .3, I2.e + .3);
+    const PI = phone(PXM, PY, A2.html('home4'), 0);
+    const vw = PI.el.querySelector('.view'), vr = vw.getBoundingClientRect(), mr = PI.el.querySelector('#m1').getBoundingClientRect();
+    const m1 = [mr.left - vr.left, mr.top - vr.top, mr.width, mr.height];
+    gsap.set(PI.el, { rotateY: -8, x: 1500 });
+    master.fromTo(PI.el, { x: 1500, filter: 'blur(10px)' }, { x: 0, filter: 'blur(0px)', duration: 1.0, ease: 'power3.out', immediateRender: false }, I1.s - .7); sfx(I1.s - .7, 'whoosh', .5);
+    PI.spot(I1.s + 2.4, m1, .45);
+    const pp = PI.pt(m1); tap(pp[0] + 90, pp[1], I1.s + 3.9);
+    PI.off(I2.s - .2); PI.swapHTML(I2.s - .15, A2.html('home', [0, 0, 0, 0]), .4); sfx(I2.s - .15, 'whoosh', .5);
+    master.to(PI.el, { x: 1500, filter: 'blur(10px)', duration: .7, ease: 'power3.in' }, I2.e + .2);
     const c2 = L('c-toc', 2), s1 = L('c-s1', 1), cue = [.26, 1.56, 2.81, 4.16];
     const circs = chips;   // 새 동그라미 대신 제목의 동그라미 박스를 그대로 카드로 변신시킨다
     // 「말씀, 퀴즈, 기도, 그리고 암송」 — 동그라미가 카드로 변신(한 장씩 천천히)
