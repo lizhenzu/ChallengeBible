@@ -1,0 +1,20 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>영상 1 · 3 화면 통일 시안</title><style>
+@font-face{font-family:Pre;src:url(../lib/PretendardVariable.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#0a0d12;color:#e8edf3;font:500 15px Pre,sans-serif;padding:28px}
+h1{font:800 26px Pre;margin-bottom:6px}.sub{color:#8a97ad;margin-bottom:24px}
+.grid{display:flex;gap:26px;align-items:flex-start;margin-bottom:34px}.col{width:calc(390px*var(--s));flex:none}
+.col h2{font:700 17px Pre;margin-bottom:4px}.col p{color:#8a97ad;font-size:13px;margin-bottom:8px;height:20px}
+.lab{font:700 12px Pre;color:#8a97ad;margin:8px 0 4px}
+.box{width:calc(390px*var(--s));height:calc(844px*var(--s));position:relative;border-radius:calc(22px*var(--s));overflow:hidden;background:#12161d;border:1px solid #2a323e}
+.box img{width:100%;height:100%;object-fit:cover;object-position:top}.fit{width:390px;height:844px;transform:scale(var(--s));transform-origin:0 0;position:relative}
+.fit .m2{position:absolute;inset:0}.none{position:absolute;inset:0;display:grid;place-items:center;color:#6b7686;font-size:13px}
+</style></head><body><h1>영상 1 · 3 · 폰 화면 통일 시안</h1><p class="sub">위 = 실제 앱 캡처, 아래 = 영상 2 스타일로 다시 그린 화면.</p><div id="rows"></div>
+<script src="app2.js"></script><script src="app2b.js"></script><script>
+const S=new URLSearchParams(location.search).get('s')||'.62';document.documentElement.style.setProperty('--s',S);
+const st=document.createElement('style');st.textContent=A2.css;document.head.appendChild(st);
+const L=[['접속(영상 1)',null,'addr'],['설치 · 안드로이드','../redraw1/captures/02a-설치-안드로이드.png','andr'],['설치 · 아이폰','../redraw1/captures/02b-설치-아이폰.png','ios'],['회원가입','../redraw1/captures/03-회원가입.png','signup'],
+['부서 · 역할 선택','../redraw1/captures/04-부서역할선택_폰캡처.png','onboard'],['팀 고르기(영상 3)','../shots3/t01-팀찾기.png','find'],['팀 만들기','../shots3/t02-새가족팀.png','newFamily'],['만든 뒤','../shots3/t05-가족팀-처음.png','family0'],
+['초대하기','../shots3/t06-초대찾기.png','invFind'],['초대 알림(받은 사람)','../shots3/t09-홈-초대띠.png','homeBand'],['초대 확인(받은 사람)','../shots3/t10-받은초대.png','received'],['합류 완료','../shots3/t11-들어갔어요.png','joined']];
+const mk=a=>{const g=document.createElement('div');g.className='grid';g.innerHTML=a.map(x=>`<div class="col"><h2>${x[0]}</h2><p></p><div class="lab">앱 캡처</div><div class="box">${x[1]?`<img src="${x[1]}">`:'<div class=none>캡처 없음(브라우저 주소창)</div>'}</div><div class="lab">다시 그린 화면</div><div class="box"><div class="fit">${A2.html(x[2])}</div></div></div>`).join('');document.getElementById('rows').appendChild(g)};
+const part=new URLSearchParams(location.search).get('part')||'1';mk(L.slice((part-1)*4,part*4));
+</script></body></html>
