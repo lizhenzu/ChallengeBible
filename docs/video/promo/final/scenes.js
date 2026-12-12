@@ -4534,7 +4534,7 @@ BUILDERS.c08w = (tl, T) => {
   who.forEach(([img, off], k) => { const f = circ(img, 0, 0, 62, 5); f.style.left = (px(0) - 62 - off * 90) + 'px'; f.style.top = (py(0) - 62) + 'px'; cam.appendChild(f); fs.push(f);
     tl.fromTo(f, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(1.8)', immediateRender: false }, b.s + .9 + k * .12);
     for (let i = 1; i < N; i++) tl.to(f, { x: px(i) - px(0), y: py(i) - py(0), duration: .38, ease: 'power2.out' }, b.s + 1.25 + (i - 1) * .5 + k * .09); });
-  const T1 = kwPill(cam, '오늘, <b>한 걸음</b>', '#ff4fa3', 800, 54); soft(tl, T1, b.s + 1.6, .8, 14); sfx(b.s + 1.6, 'swell', .7);
+  const T1 = kwPill(cam, '오늘, <b>한 걸음</b>', '#ff4fa3', 860, 54); soft(tl, T1, b.s + 1.6, .8, 14); sfx(b.s + 1.6, 'swell', .7);
   if (new URLSearchParams(location.search).get('dz') == 'b') Object.assign(T1.style, { top: '935px', fontSize: '58px' });   // 나 시안: 바닥 이름표 자리
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   if (TX1 && TG) {   // 이음 ⑫: 위 진행 표시 세 칸이 내려오며 커져 09 의 세 카드(말씀 · 팀 · 도전)가 됨
