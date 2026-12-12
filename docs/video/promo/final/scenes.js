@@ -5441,3 +5441,38 @@ BUILDERS.c00_c = (tl, T) => {
   soft(tl, nm, 4.2, .5, 20);
   opBridge(tl, S, cam2, T, CX, 480);
 };
+
+// 다안 개선(12-12 사용자 승인): 길 위의 네 문(미션 · 통독 · 필사 · 365)을 지나 푸른 빛으로 도착 — 길이 10.4초
+BUILDERS.c00_d = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), R = opRng(44), CX = 960, CY = 480, HZ = 520;
+  const plane = el('div', '', { position: 'absolute', left: '-1040px', top: HZ + 'px', width: '4000px', height: '2600px', transformOrigin: '50% 0%', transform: 'perspective(560px) rotateX(78deg)', backgroundImage: 'repeating-linear-gradient(90deg, rgba(110,190,255,.7) 0 3px, transparent 3px 120px), repeating-linear-gradient(0deg, rgba(110,190,255,.55) 0 3px, transparent 3px 120px)', webkitMaskImage: 'linear-gradient(to bottom, transparent 0%, #000 28%)', maskImage: 'linear-gradient(to bottom, transparent 0%, #000 28%)', opacity: 0 }); cam.appendChild(plane);
+  tl.fromTo(plane, { opacity: 0 }, { opacity: 1, duration: 1.2, immediateRender: false }, .2);
+  tl.fromTo(plane, { backgroundPosition: '0px 0px' }, { backgroundPosition: '0px 3400px', duration: 7.2, ease: 'power2.in' }, .3);
+  opDots(cam, R, 70, 100, 520).forEach(d => tl.fromTo(d, { opacity: 0 }, { opacity: .3 + R() * .6, duration: .9 }, R() * 1.0));
+  const far = el('div', '', { position: 'absolute', left: (CX - 120) + 'px', top: (HZ - 150) + 'px', width: '240px', height: '240px', borderRadius: '50%', background: 'radial-gradient(circle,#fff 0%,rgba(170,235,255,.75) 30%,rgba(120,200,255,0) 70%)', opacity: 0, zIndex: 4 }); cam.appendChild(far);
+  tl.fromTo(far, { opacity: 0, scale: .2 }, { opacity: 1, scale: .5, duration: 1.4, ease: 'power2.out', immediateRender: false }, .3); sfx(0, 'swell', .8);
+  tl.to(far, { scale: 1.3, duration: 5.2, ease: 'power1.in' }, 1.5); tl.to(far, { scale: 18, duration: 1.5, ease: 'power3.in' }, 6.1);
+  for (let i = 0; i < 80; i++) { const th = R() * Math.PI * 2, r0 = 90 + R() * 120, L = 900 + R() * 900, d = el('div', '', { position: 'absolute', left: CX + 'px', top: CY + 'px', width: '4px', height: (16 + R() * 18) + 'px', borderRadius: '2px', background: '#dff4ff', boxShadow: '0 0 10px #aee', opacity: 0, zIndex: 6 }); cam.appendChild(d); gsap.set(d, { rotation: th * 180 / Math.PI - 90 });
+    tl.fromTo(d, { x: Math.cos(th) * r0, y: Math.sin(th) * r0, opacity: 0 }, { x: Math.cos(th) * L, y: Math.sin(th) * L, opacity: .9, duration: 1.0 + R() * .8, ease: 'power2.in', repeat: 4, immediateRender: false }, 1.5 + R() * 1.2); }
+  // 네 문: 길 위에서 가까워지며(소실점 기준 확대) 차례로 지나감. 글자는 문과 따로 일정한 크기로 문 위에 떠서 항상 읽힘
+  const GT = [['미션', '#ffd25a', 2.3], ['통독', '#6fe0b8', 3.3], ['필사', '#6aa8ff', 4.3], ['365', '#ff4fa3', 5.3]], GD = 1.9, S1 = 2.2, S0 = .1;
+  GT.forEach(([w, c, t0]) => {
+    const g = el('div', '', { position: 'absolute', left: (CX - 300) + 'px', top: (HZ + 380 - 500) + 'px', width: '600px', height: '500px', boxSizing: 'border-box', border: '13px solid ' + c, borderBottom: 'none', borderRadius: '20px 20px 0 0', boxShadow: '0 0 40px ' + c + ', inset 0 0 40px ' + c + '55', background: 'linear-gradient(180deg,' + c + '22,transparent 70%)', transformOrigin: '300px 120px', opacity: 0, zIndex: 9 }); cam.appendChild(g);
+    const lb = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '0px', textAlign: 'center', font: '900 76px Pretendard,sans-serif', color: c, textShadow: '0 0 24px ' + c + ', 0 0 6px #000', opacity: 0, zIndex: 12 }, w); cam.appendChild(lb);
+    const P = { p: 0 }, place = () => { const sc = S0 + (S1 - S0) * P.p; gsap.set(g, { scale: sc }); gsap.set(lb, { y: HZ - 120 * sc - 92 }); };
+    tl.fromTo(P, { p: 0 }, { p: 1, duration: GD, ease: 'power2.in', onUpdate: place, immediateRender: false }, t0);
+    tl.fromTo([g, lb], { opacity: 0 }, { opacity: 1, duration: .35, immediateRender: false }, t0); tl.to([g, lb], { opacity: 0, duration: .3 }, t0 + GD - .3);
+    sfx(t0 + GD - .5, 'whoosh', .5); sfx(t0 + .1, 'tick', 1.6); });
+  tl.fromTo(cam, { rotation: -.8, transformOrigin: '960px 540px' }, { rotation: .8, duration: 3.5, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, 0);
+  sfx(6.0, 'swell', .8);
+  const fl = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', background: 'radial-gradient(circle at 50% 44%, #ffffff 0%, #cdeeff 32%, #5fa8e8 66%, #0b1d3a 100%)', opacity: 0, zIndex: 70 }); S.appendChild(fl);
+  tl.to(fl, { opacity: 1, duration: .7, ease: 'power2.in' }, 6.9); sfx(6.9, 'whoosh', .8); tl.to(cam, { opacity: 0, duration: .1 }, 7.6);
+  const cam2 = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); S.appendChild(cam2);
+  const g2 = el('div', '', { position: 'absolute', left: '210px', top: '120px', width: '1500px', height: '840px', background: 'radial-gradient(circle, rgba(120,200,255,.3), transparent 62%)', opacity: 0 }); cam2.appendChild(g2);
+  opDots(cam2, R, 30, 100, 980).forEach(d => tl.fromTo(d, { opacity: 0 }, { opacity: .25 + R() * .45, duration: 1.0 }, 7.7 + R() * .6));
+  const title = opTitle(cam2, 380, 170), nm = opName(cam2, 600);
+  tl.to(fl, { opacity: 0, duration: .8, ease: 'power2.out' }, 7.6); tl.fromTo(g2, { opacity: 0 }, { opacity: 1, duration: .9, immediateRender: false }, 7.6);
+  tl.fromTo(title, { opacity: 0, scale: 1.2, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: .9, ease: 'power3.out', immediateRender: false }, 7.85); sfx(7.8, 'ding', .8);
+  soft(tl, nm, 8.4, .6, 20);
+  opBridge(tl, S, cam2, T, CX, 480);
+};
