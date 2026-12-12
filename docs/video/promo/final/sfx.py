@@ -45,9 +45,10 @@ def make(k):
         n = int(.12 * SR); t = np.arange(n) / SR
         return (np.sin(2 * np.pi * (520 - 1500 * t) * t) * env(n, .001, .03) * .35 + rng.standard_normal(n) * env(n, .0005, .004) * .03)
     raise SystemExit('모르는 효과음 ' + k)
+GAIN = {'c3132': 3.0}.get(N, 1.0)   # 12-12 사용자: 4막 31 효과음은 예전에 승인한 크기(3배)로 유지
 y = x.copy()
 for e in ev:
-    s = make(e['k']) * e.get('v', 1); i = int(e['t'] * SR)
+    s = make(e['k']) * e.get('v', 1) * GAIN; i = int(e['t'] * SR)
     if i >= len(y): continue
     s = s[:len(y) - i]; y[i:i + len(s), 0] += s; y[i:i + len(s), 1] += s
 y = np.clip(y, -1, 1)
