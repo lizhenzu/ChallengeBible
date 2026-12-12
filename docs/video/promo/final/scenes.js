@@ -5347,12 +5347,14 @@ function c4m(tl, T, V) {
   // 약속 한 줄 + 가입 주소(B · C)
   const tg = TXT('오늘, <span style="color:#ff4fa3">첫 미션</span>부터', 640, { font: '800 76px ' + F });
   soft(tl, tg, v2.s + .9, .9, 18);
-  let ad = null; { ad = TXT('<span style="display:inline-flex;align-items:center;gap:16px;height:84px;padding:0 44px;border-radius:42px;background:rgba(111,224,184,.10);border:2px solid rgba(111,224,184,.55);box-shadow:0 0 40px rgba(111,224,184,.18)"><i style="width:18px;height:18px;border-radius:50%;background:#6fe0b8;display:block"></i>www.wordcamp.co.kr</span>', 750, { font: '800 48px ' + F, color: '#6fe0b8', letterSpacing: '1px' }); soft(tl, ad, v2.s + 1.9, .8, 14); tl.to(ad, { boxShadow: '0 0 0 rgba(0,0,0,0)', scale: 1.04, duration: .5, yoyo: true, repeat: 1, ease: 'sine.inOut', transformOrigin: '50% 50%' }, v2.s + 2.9); sfx(v2.s + 1.95, 'pop', .6, 1.2); }
+  const AD = top => TXT('<span style="display:inline-flex;align-items:center;height:84px;padding:0 48px;border-radius:42px;background:rgba(111,224,184,.10);border:2px solid rgba(111,224,184,.55);box-shadow:0 0 40px rgba(111,224,184,.18)">www.wordcamp.co.kr</span>', top, { font: '800 48px ' + F, color: '#6fe0b8', letterSpacing: '1px' });
+  const ad = AD(750); soft(tl, ad, v2.s + 1.9, .8, 14); tl.to(ad, { scale: 1.04, duration: .5, yoyo: true, repeat: 1, ease: 'sine.inOut', transformOrigin: '50% 50%' }, v2.s + 2.9); sfx(v2.s + 1.95, 'pop', .6, 1.2);
   // 마무리: 로고와 약속이 물러나고 교회 이름 + 클로버 + 인사
-  const out = [logo, tg].concat(ad ? [ad] : []); tl.to(out, { opacity: 0, y: -30, duration: .6, ease: 'power2.in' }, v3.s - .55);
+  const out = [logo, tg, ad]; tl.to(out, { opacity: 0, y: -30, duration: .6, ease: 'power2.in' }, v3.s - .55);
   const clv = cloverEl(cam, 960, 270, 250); bloomClover(tl, clv, v3.s - .1, .3, .6); [0, 1, 2, 3].forEach(i => sfx(v3.s - .1 + i * .3, 'ding', .5 + i * .08));
   const c1 = TXT('대한예수교장로회', 440, { font: '700 44px ' + F, color: '#cfe3f5' }), c2 = TXT('잠실새내교회', 500, { font: '900 140px ' + F, textShadow: '0 0 36px rgba(255,255,255,.25)' }), c3 = TXT('감사합니다', 730, { font: '800 72px ' + F });
   soft(tl, c1, v3.s + .1, .8, 12); soft(tl, c2, v3.s + .5, 1.0, 16); sfx(v3.s + .5, 'stamp', .7); soft(tl, c3, v3.e - 1.0, .8, 14); sfx(v3.e - 1.0, 'bell', .5);
+  const ad2 = AD(870); soft(tl, ad2, v3.e - .3, .8, 14);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.02, duration: T.total, ease: 'none', immediateRender: false }, 0);
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 }
