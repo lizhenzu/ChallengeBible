@@ -890,8 +890,16 @@ function brandTag(S, name, side, size) {
   const d = el('div', '', Object.assign({ position: 'absolute', top: '96px', font: '800 ' + size + 'px Pretendard, sans-serif', color: '#fff', letterSpacing: '-.5px', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, side === 'L' ? { left: '64px' } : { right: '64px' }), '도전' + bang + name); S.appendChild(d); return d;
 }
 // 오른쪽 위 위치 표시(인덱스): 「기능 이름 · 01 단계」, 왼쪽 로고보다 작고 살짝 흐리게
+// 2막 오른쪽 위 키워드(12-13 사용자: 화면이 바뀔 때마다 빠짐없이, 미션 시리즈 chrome.js 와 같은 모양 — 700 · 30px · #94A3B8). window.KWM 이 켜진 장면은 옛 indexTag 를 숨기고 kwTrack 으로 대신한다.
+function kwTrack(S, tl, name, segs, tEnd) {
+  segs.forEach(([t, label], i) => {
+    const d = el('div', '', { position: 'absolute', top: '108px', right: '60px', font: '700 30px Pretendard, sans-serif', color: '#94A3B8', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, name + '<span style="opacity:.55;margin:0 10px">·</span><span style="color:#fff">' + label + '</span>'); S.appendChild(d);
+    tl.to(d, { opacity: 1, duration: .35 }, t);
+    tl.to(d, { opacity: 0, duration: .3 }, i < segs.length - 1 ? segs[i + 1][0] - .35 : tEnd - .4);
+  });
+}
 function indexTag(S, name, no, step) {
-  const d = el('div', '', { position: 'absolute', top: '108px', right: '64px', font: '700 26px Pretendard, sans-serif', color: 'rgba(255,255,255,.70)', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, name + (no ? ' <span style="opacity:.5;margin:0 6px">·</span> <span style="color:#ff4fa3">' + no + '</span> ' + step : '')); S.appendChild(d); return d;
+  const d = el('div', '', { position: 'absolute', top: '108px', right: '64px', font: '700 26px Pretendard, sans-serif', color: 'rgba(255,255,255,.70)', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, name + (no ? ' <span style="opacity:.5;margin:0 6px">·</span> <span style="color:#ff4fa3">' + no + '</span> ' + step : '')); if (window.KWM) d.style.display = 'none'; S.appendChild(d); return d;
 }
 // 오른쪽 아래 교회 이름(작고 조용하게): 검은 띠 바로 위, 22px, 흰색 50%
 function churchTag(S) { const d = el('div', '', { position: 'absolute', right: '64px', bottom: '92px', font: '600 22px Pretendard, sans-serif', color: 'rgba(255,255,255,.5)', letterSpacing: '1px', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, '대한예수교장로회 잠실새내교회'); S.appendChild(d); return d; }
@@ -1012,6 +1020,7 @@ BUILDERS.c12_mission = (tl, T) => {
 
 // 3단계 12번 성경미션(새 대사 A안). V='a' 2차 배경 · V='t' 청록 어두운 배경(비교용). 폰 한 대 + 분홍 괄호 + 화면 넘김
 function c12n(tl, T, V) {
+  window.KWM = true;
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif';
   if (V == 't') S.style.background = 'radial-gradient(circle at 50% 45%, #16353a, #0c1a22 70%)';
   const l1 = L('w12_01'), l2 = L('w12n_02'), l3 = L('w12n_03'), l4 = L('w12n_04'), l5 = L('w12n_05'), l6 = L('w12n_06');
@@ -1054,6 +1063,7 @@ function c12n(tl, T, V) {
     soft(tl, d, t0 + .05, .6, 16); tl.to(d, { opacity: 0, duration: .3 }, outT);
     focusA(tl, cam, Object.assign({ box: BX.apply(null, box), t: t0 + .1, tOut: t1e - .3 }, FO));
   });
+  kwTrack(S, tl, '성경미션', [[l2.s + .2, '오늘의 미션']].concat(ST.map((r, i) => [r[0] - .3, r[3]]), [[l5.s - .4, '점수']]), T.total);
   const MG = new URLSearchParams(location.search).get('mg');
   if (!MG) {
   // 5) 도장 · 점수
@@ -1092,6 +1102,7 @@ BUILDERS.c12n_t = (tl, T) => c12n(tl, T, 't');
 
 // 3단계 13번 성경통독(새 대사 C안): 2차 배경 · 폰 한 대 · 분홍 괄호 · 화면 넘김
 BUILDERS.c13n = BUILDERS.c13n_mt = (tl, T) => {
+  window.KWM = true;
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif';
   const l1 = L('w13_01'), l2 = L('w13n_02'), l3 = L('w13n_03'), l4 = L('w13_07');
   const blogo = brandTag(S, '성경말씀', 'L', 50); tl.to(blogo, { opacity: 1, duration: .8 }, l1.s - .2);
@@ -1122,6 +1133,7 @@ BUILDERS.c13n = BUILDERS.c13n_mt = (tl, T) => {
     focusA(tl, cam, Object.assign({ box: BX.apply(null, box).map((v, j) => (j % 2 == 0 && LO && i >= 1) ? v + (PX2 - PX) : v), t: t0 + bo, tOut: t1e - .3 }, FO));
   });
   if (LO) tl.to(ph, { x: PX2 - PX, duration: 1.0, ease: 'power3.inOut' }, ST[1][0] - .3);   // 링이 나올 때 폰이 오른쪽으로 슬라이드
+  kwTrack(S, tl, '성경통독', ST.map((r, i) => [r[0] - .3, r[3]]), T.total);
   const MT = window.SCENE == 'c13n_mt' ? new URLSearchParams(location.search).get('mt') : null;
   if (MT >= '2' && MT <= '7') {   // 통독 변신: 진도율 원이 폰에서 떠올라 차오른 뒤 돌아감(3안은 장 체크 점들이 날아와 원을 채움)
     const RC = LO ? [875, 540] : [500, 540], RS = 300, DX = LO ? PX2 - 765 : 0, W = MT == '5' || MT == '7', R6 = MT == '6' || MT == '7', o = { p: 0 }, tA = MT != '2' ? l2.s + 3.9 : l3.s - .3, tF = MT != '2' ? l2.s + 4.4 : l3.s + .1, tB = LO ? l4.s - .6 : l3.s + 2.5;
@@ -1241,6 +1253,7 @@ BUILDERS.c14_copy = (tl, T) => {
 
 // 3단계 14번 성경필사(새 대사 A안: 기존 녹음 3줄)
 BUILDERS.c14n = BUILDERS.c14n_mt = (tl, T) => {
+  window.KWM = true;
   const PV = window.SCENE == 'c14n_mt' ? new URLSearchParams(location.search).get('pv') : null;
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif';
   const l1 = L('w14_01'), l2 = L('w14_02'), l6 = { s: L('w14_03').e + .8 }, V3 = new URLSearchParams(location.search).get('v') !== '0';
@@ -1269,6 +1282,7 @@ BUILDERS.c14n = BUILDERS.c14n_mt = (tl, T) => {
     soft(tl, d, l.s + .1, .8, 16); tl.to(d, { opacity: 0, duration: .45 }, endT);
     focusA(tl, cam, Object.assign({ box: BX.apply(null, box).map((v, j) => (j % 2 == 0 && PV && PV != '1' && i == 1) ? v + (420 - PX) : v), t: l.s + .1, tOut: (PV == '1' && i == 1) ? l.s + .5 : l.e - .5, w: 8, L: 34, g: 60, fade: .6, cap: 'butt', hr: V3 ? .5 : 1, ul: V3 ? 4 : 22, ulw: V3 ? 6 : 0 }, V3 && fo ? fo : {}));
   });
+  kwTrack(S, tl, '성경필사', ST.map((r, i) => [L(r[0]).s - .3, r[2]]), T.total);
   if (PV) {   // 필사 개선: 1 폰이 예시 화면으로 변신 · 2 폰이 왼쪽으로, 오른쪽에 예시 · 3 지시선 + 예시를 쓰는 효과
     const l3 = L('w14_03'), PXL = 420, c = PV == '1' ? [1140, 540, 1100, 420, 80] : [1370, 540, 900, 420, 62], [cx, cy, pw, phh, fs] = c, tp = l3.s;
     const panel = el('div', '', { position: 'absolute', left: (cx - pw / 2) + 'px', top: (cy - phh / 2) + 'px', width: pw + 'px', height: phh + 'px', borderRadius: '36px', background: 'rgba(255,255,255,.07)', border: '4px solid rgba(255,255,255,.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 ' + fs + 'px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0, zIndex: 30 }); cam.appendChild(panel);
@@ -1334,6 +1348,7 @@ BUILDERS.c15_prayer = (tl, T) => {
 
 // 3단계 15번 365축복기도(새 대사 A안: 기존 녹음 3줄)
 BUILDERS.c15n = BUILDERS.c15n_mt = (tl, T) => {
+  window.KWM = true;
   const PV = window.SCENE == 'c15n_mt' ? new URLSearchParams(location.search).get('pv') : null;
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif';
   const l1 = L('w15_01'), l2 = L('w15_02'), l7 = { s: L('w15_03').e + .8 };
@@ -1361,6 +1376,7 @@ BUILDERS.c15n = BUILDERS.c15n_mt = (tl, T) => {
     soft(tl, d, l.s + .1, .8, 16); tl.to(d, { opacity: 0, duration: .45 }, endT);
     focusA(tl, cam, Object.assign({ box: BX.apply(null, box).map((v, j) => (j % 2 == 0 && PV) ? v + (420 - PX) : v), t: l.s + .1, tOut: l.e - .5, w: 8, L: 34, g: 60, fade: .6, cap: 'butt', hr: .5, ul: 4, ulw: 6 }, fo || {}));
   });
+  kwTrack(S, tl, '365축복기도', [[l2.s + .2, '축복 기도'], [L('w15_03').s - .3, '기도문']].concat(PV ? [[L('w15_03').s + .6, '하루 한 편']] : []), T.total);
   if (PV) {   // 365 개선: 폰이 왼쪽으로, 오른쪽에 예시 + 지시선. 1 기도문 카드 · 2 기도문 + 축복의 빛 · 3 365일 점이 켜짐
     const l3 = L('w15_03'), tp = l3.s, PXL = 420, cx = 1370, cy = 540, pw = 900, phh = 560, P3 = '#ff4fa3';
     const panel = el('div', '', { position: 'absolute', left: (cx - pw / 2) + 'px', top: (cy - phh / 2) + 'px', width: pw + 'px', height: phh + 'px', borderRadius: '36px', background: 'rgba(255,255,255,.07)', border: '4px solid rgba(255,79,163,.45)', boxSizing: 'border-box', padding: '40px 56px', opacity: 0, zIndex: 30, boxShadow: '0 0 60px rgba(255,79,163,.18)' }); cam.appendChild(panel);
