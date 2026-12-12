@@ -4427,7 +4427,7 @@ BUILDERS.c06w = (tl, T) => {
   else { soft(tl, H, a.s + .15, .8, 18); sfx(a.s + .2, 'stamp', .8); }
   // 둘째 문장
   tl.to([H], { opacity: 0, duration: .5 }, b.s - .2);
-  const book = el('div', '', { position: 'absolute', left: '810px', top: '370px', width: '300px', height: '220px', borderRadius: '18px', background: 'linear-gradient(135deg,#e6b94a,#c4932a)', border: '5px solid #fff2c4', boxSizing: 'border-box', textAlign: 'center', boxShadow: '0 0 0 rgba(255,210,90,0)', opacity: 0 }, '<div style="font:800 76px ' + F + ';color:#3a2a08;margin-top:62px">말씀</div>'); cam.appendChild(book);
+  const book = el('div', '', { position: 'absolute', left: '810px', top: '370px', width: '300px', height: '220px', borderRadius: '18px', background: 'linear-gradient(135deg,#e6b94a,#c4932a)', border: '8px solid #fff2c4', boxSizing: 'border-box', textAlign: 'center', boxShadow: '0 0 0 rgba(255,210,90,0)', opacity: 0 }, '<div style="font:800 76px ' + F + ';color:#3a2a08;margin-top:62px">말씀</div>'); cam.appendChild(book);
   tl.fromTo(book, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.6)', immediateRender: false }, b.s + .1);
   const side = (txt, x, c) => el('div', '', { position: 'absolute', left: (x - 190) + 'px', top: '400px', width: '380px', height: '160px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '80px', font: '800 72px ' + F, color: '#fff', background: c, border: '4px solid rgba(255,255,255,.55)', boxSizing: 'border-box', opacity: 0 }, txt);
   const ch = side('교회', 380, 'rgba(111,224,184,.22)'), hm = side('가정', 1540, 'rgba(255,162,120,.22)'); cam.appendChild(ch); cam.appendChild(hm);
