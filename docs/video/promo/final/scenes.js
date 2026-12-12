@@ -2904,7 +2904,7 @@ function c20k(tl, T, k) {
     }
   } else if ((k >= 1001 && k <= 1003) || k == 1500) {
     // 31번 엔딩 첫 장면 시안 3가지(2026-12-09, 새 문구): 「말씀, 통독, 필사, 365축복기도.」가 하나씩 켜지고 → 「하나의 플랫폼에서, 네 가지 도전을 함께해요」에서 네 도전이 하나로 합쳐지고 → 제목 「도전!!! 성경말씀 플랫폼」 — 1001 폰 네 대가 큰 폰 하나로 · 1002 카드 네 장이 하나의 화면으로 · 1003 네잎 클로버
-    const ED = k == 1500 && new URLSearchParams(location.search).get('ed') != '0', L1 = LN('m13_1t'), L2 = LN('w31_02n'), L4 = LN('m13_4'), TW = [L1.s + .22, L1.s + 1.02, L1.s + 1.5, L1.s + 2.36], TM = L2.s + .2, TF = L2.s + 1.62, CCL = ['#EC4899', '#22C55E', '#F97316', '#3B82F6'], NMS = ['말씀', '통독', '필사', '365축복기도'], GLY = ['말씀', '통독', '필사', '365'];
+    const ED = k == 1500 && new URLSearchParams(location.search).get('ed') != '0', L1 = LN('m13_1n') || LN('m13_1t'), L2 = LN('w31_02n'), L4 = LN('m13_4'), TW = [L1.s + .22, L1.s + 1.02, L1.s + 1.5, L1.s + 2.36], TM = L2.s + .2, TF = L2.s + 1.62, CCL = ['#ffd25a', '#6fe0b8', '#6aa8ff', '#ff4fa3'], NMS = ['성경미션', '성경통독', '성경필사', '365축복기도'], GLY = ['미션', '통독', '필사', '365'];   // 12-12 사용자: 2막과 같은 색 · 「성경」 이름
     gbg(YL); const title = TXT('도전<span style="color:#22b35e">!</span><span style="color:#3b7cf0">!</span><span style="color:#e8458f">!</span> <span style="color:#3df2a6">성경말씀</span> 플랫폼', 960, k == 1003 ? 690 : 400, 150, '#fff', 1800);
     if (k == 1003) {
       const co = cloverEl(g, 960, 470, 560), clo = co.root;
