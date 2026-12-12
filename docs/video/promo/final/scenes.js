@@ -4145,7 +4145,7 @@ BUILDERS.c11y = (tl, T) => {
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
 
-BUILDERS.c00_intro = (tl, T) => {
+BUILDERS.c00_intro_old = (tl, T) => {   // 8단계 이전 오프닝(클로버가 피어남 + 교회 이름, 5.7초) — 기록용
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', CX = 960, CY = 440;
   const VV = new URLSearchParams(location.search).get('v') || 'e';   // e: 앱 로고 색 + 반짝선 또렷(확정, 2026-12-07)
     if (new URLSearchParams(location.search).get('bg') == 'k') S.style.background = '#000';   // 검은 배경 시안
@@ -5707,3 +5707,6 @@ BUILDERS.c00_q2 = (tl, T) => {
   tl.fromTo(dot, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .25, immediateRender: false }, t0 + .5);
   tl.to(dot, { x: 500 - CX, y: 540 - CY, duration: .55, ease: 'power2.inOut' }, t0 + .6);
 };
+
+// 8단계(2026-12-12 사용자 확정): 1막 처음 5.6초 = 빛 가루가 소용돌이치며 모여 클로버 → 「도전!!! 성경말씀」 → 교회 이름
+BUILDERS.c00_intro = BUILDERS.c00_q2;
