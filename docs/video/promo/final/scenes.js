@@ -4064,8 +4064,8 @@ function c0910(tl, T, V) {
       tl.fromTo(gl, { opacity: 0, scale: .3 }, { opacity: .95, scale: 1.7, duration: .45, ease: 'power2.out', immediateRender: false }, c.s + .75 + i * .22); tl.to(gl, { opacity: 0, duration: .5 }, c.s + 1.2 + i * .22); sfx(c.s + .75 + i * .22, 'ding', .6);
       const x1 = 960, y1 = 250, dx = x - x1, dy = DY - 70 - y1, len = Math.hypot(dx, dy), l = el('div', '', { position: 'absolute', left: x1 + 'px', top: y1 + 'px', width: len + 'px', height: '5px', borderRadius: '3px', background: 'linear-gradient(90deg,#ffd25a,' + DC[i] + ')', transformOrigin: '0 50%', transform: 'rotate(' + Math.atan2(dy, dx) + 'rad)', opacity: 0 }); cam.appendChild(l);
       tl.fromTo(l, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .4, immediateRender: false }, c.s + .55 + i * .22); tl.to(l, { opacity: 0, duration: .5 }, c.s + 1.3 + i * .22); }); }
-  const L1 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '730px', textAlign: 'center', font: '800 84px ' + F, color: '#fff', opacity: 0 }, '하루에 <span style="color:#ff4fa3">하나씩</span>'), L2 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '730px', textAlign: 'center', font: '800 84px ' + F, color: '#fff', opacity: 0 }, '함께 <span style="color:#ff4fa3">도전</span>해요');
-  cam.appendChild(L1); cam.appendChild(L2);
+  const L1 = kwPill(cam, '하루에 <b>하나씩</b>', '#6fe0b8', 726, 54), L2 = kwPill(cam, '함께 <b>도전</b>', '#ff4fa3', 726, 54);   // 12-12: 아래 문장 → 키워드 알약(함께 도전)
+
   soft(tl, L1, d.s + .1, .6, 14); tl.to(L1, { opacity: 0, y: -12, duration: .35 }, d.s + 1.15);
   soft(tl, L2, d.s + 1.3, .7, 14); sfx(d.s + 1.35, 'ding', .8);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
