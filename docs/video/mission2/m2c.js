@@ -189,12 +189,12 @@
 
     // ───── 들어가기: 제목 다음 — 첫 화면에서 성경미션을 눌러 오늘의 미션으로 들어간다(음성 m00_2a · m00_2b) ─────
     const I1 = L('c-in', 1), I2 = L('c-in', 2);
-    const HT = (html, t0, t1) => { const e = $(`<div style="position:absolute;left:150px;top:380px;width:1000px;font:800 92px/1.18 Pre;letter-spacing:-.035em;color:#fff;opacity:0;z-index:12">${html}</div>`);
+    const HT = (html, t0, t1) => { const e = $(`<div style="position:absolute;left:150px;top:440px;width:1100px;font:800 64px/1.2 Pre;letter-spacing:-.035em;color:#fff;opacity:0;z-index:12">${html}</div>`);
       master.fromTo(e, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power3.out', immediateRender: false }, t0); master.to(e, { opacity: 0, duration: .3 }, t1); return e; };
-    const TG = (txt, c, t0, t1) => { const e = $(`<div style="position:absolute;left:150px;top:700px;opacity:0;z-index:12"><div style="display:inline-flex;align-items:center;gap:14px;height:76px;padding:0 34px;border-radius:38px;font:800 40px Pre;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.14)"><i style="width:16px;height:16px;border-radius:50%;background:${c}"></i>${txt}</div></div>`);
+    const TG = (txt, c, t0, t1) => { const e = $(`<div style="position:absolute;left:150px;top:540px;opacity:0;z-index:12"><div style="display:inline-flex;align-items:center;gap:14px;height:76px;padding:0 34px;border-radius:38px;font:800 40px Pre;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.14)"><i style="width:16px;height:16px;border-radius:50%;background:${c}"></i>${txt}</div></div>`);
       master.fromTo(e, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .45, ease: 'power2.out', immediateRender: false }, t0); master.to(e, { opacity: 0, duration: .3 }, t1); return e; };
-    HT('첫 화면에서<br>성경미션을<br>눌러요', I1.s - .05, I2.s - .1); TG('첫 화면', '#10B981', I1.s + .3, I2.s - .1);
-    HT('오늘의<br>미션이<br>나와요', I2.s - .05, I2.e + .3); TG('성경미션 홈', '#10B981', I2.s + .3, I2.e + .3);
+    HT('첫 화면에서 성경미션을 눌러요', I1.s - .05, I2.s - .35); TG('첫 화면', '#10B981', I1.s + .3, I2.s - .35);
+    HT('오늘의 미션이 나와요', I2.s - .05, I2.e + .3); TG('성경미션 홈', '#10B981', I2.s + .3, I2.e + .3);
     const PI = phone(PXM, PY, A2.html('home4'), 0);
     const vw = PI.el.querySelector('.view'), vr = vw.getBoundingClientRect(), mr = PI.el.querySelector('#m1').getBoundingClientRect();
     const m1 = [mr.left - vr.left, mr.top - vr.top, mr.width, mr.height];
@@ -205,6 +205,7 @@
     PI.off(I2.s - .2); PI.swapHTML(I2.s - .15, A2.html('home', [0, 0, 0, 0]), .4); sfx(I2.s - .15, 'whoosh', .5);
     master.to(PI.el, { x: 1500, filter: 'blur(10px)', duration: .7, ease: 'power3.in' }, I2.e + .2);
     const c2 = L('c-toc', 2), s1 = L('c-s1', 1), cue = [.26, 1.56, 2.81, 4.16];
+    kwAt(s1.s, '말씀');
     const circs = chips;   // 새 동그라미 대신 제목의 동그라미 박스를 그대로 카드로 변신시킨다
     // 「말씀, 퀴즈, 기도, 그리고 암송」 — 동그라미가 카드로 변신(한 장씩 천천히)
     [0, 1, 2, 3].forEach(i => cardIn(i, circs[i], c2.s + cue[i] - .2));

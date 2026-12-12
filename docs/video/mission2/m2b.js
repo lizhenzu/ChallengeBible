@@ -204,6 +204,7 @@
     const PH = mkPhone(PXM, homeHTML([0, 0, 0, 0]), 0), hrP = homeR(PH);
     curI = 0; m_word(PH, hrP);
     const P2 = mkPhone(PXM, '08-퀴즈_pre', 0);
+    kwAt(L('c-s2', 1).s, '퀴즈'); kwAt(L('c-s3', 1).s, '기도'); kwAt(L('c-s4', 1).s, '암송');
     trans(1, L('c-s2', 1).s, PH, P2, '퀴즈'); curI = 1; m_quiz(P2);
     const P3 = mkPhone(PXM, '09-기도_s', 0);
     trans(2, L('c-s3', 1).s, P2, P3, '기도'); curI = 2; m_pray(P3);

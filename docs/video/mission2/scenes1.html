@@ -40,6 +40,7 @@ document.getElementById('a1css').textContent = A2.css;
 const P = new URLSearchParams(location.search);
 const SC = P.get('s') || '1'; if (P.get('final')) document.getElementById('sid').style.display = 'none';
 </script>
+<script src="chrome.js" data-kw="시작 준비"></script>
 <script src="tl1.js"></script>
 <script>
 const TLS = TL1[SC], D = TLS.D;
@@ -71,10 +72,10 @@ function rail(x, y, active, doneUntil, scale = 1) {
 const STEPCFG = { 3: { first: true }, 4: { prev: [0, 0] }, 5: { prev: [1, 1] }, 6: { prev: [2, 2], last: true } };
 function railPersist(cur) {
   const cf = STEPCFG[SC] || {}, prev = cf.prev || cur;
-  const r = rail(48, 40, prev[0], prev[1], 1); document.getElementById('RL').appendChild(r);
+  const r = rail(48, 112, prev[0], prev[1], 1); document.getElementById('RL').appendChild(r);
   if (cf.first) { gsap.set(r, { opacity: 0 }); master.to(r, { opacity: 1, duration: .5 }, .3); }
   if (prev[0] !== cur[0] || prev[1] !== cur[1]) {
-    const tmp = rail(48, 40, cur[0], cur[1], 1), html = tmp.innerHTML; tmp.remove();
+    const tmp = rail(48, 112, cur[0], cur[1], 1), html = tmp.innerHTML; tmp.remove();
     master.call(() => { r.innerHTML = html; }, null, .6);
     master.fromTo(r.querySelectorAll('.rn')[cur[0]], { scale: 1 }, { scale: 1.25, duration: .22, yoyo: true, repeat: 1, immediateRender: false }, .6);
   }
