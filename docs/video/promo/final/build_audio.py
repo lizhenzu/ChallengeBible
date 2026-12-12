@@ -7,7 +7,7 @@ import os, sys, csv, wave, json, subprocess
 TTS, OUT = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEXT = {}
-for _c in ('promo_lines_adult_v4_story.csv', 'promo_lines_adult_v4b.csv', 'promo_lines_adult_v4c.csv', 'promo_lines_adult_v1.csv', 'promo_lines_adult_v2.csv', 'promo_lines_adult_v2_12.csv', 'promo_lines_adult_v2_13.csv', 'promo_lines_adult_v2_14.csv', 'promo_lines_adult_v2_15.csv', 'promo_lines_adult_v2_16.csv', 'promo_lines_adult_v2_acts.csv', 'promo_lines_adult_v2_17.csv', 'promo_lines_adult_v2_18.csv', 'promo_lines_adult_v2_19.csv', 'promo_lines_adult_v2_20.csv', 'promo_lines_adult_v2_21.csv', 'promo_lines_adult_v2_22.csv', 'promo_lines_adult_v2_23.csv', 'promo_lines_adult_v2_24.csv', 'promo_lines_adult_v2_25.csv', 'promo_lines_adult_v2_26.csv', 'promo_lines_adult_v2_27.csv', 'promo_lines_adult_v2_28.csv', 'promo_lines_adult_v2_29.csv', 'promo_lines_adult_v2_30.csv', 'promo_lines_adult_v2_32.csv', 'promo_lines_adult_v2_33.csv', 'promo_lines_adult_v2_01.csv', 'promo_lines_adult_v2_02.csv', 'promo_lines_adult_v2_03.csv', 'promo_lines_adult_v2_04.csv', 'promo_lines_adult_v2_05.csv', 'promo_lines_adult_v2_06.csv', 'promo_lines_adult_v2_07.csv', 'promo_lines_adult_v2_08.csv', 'promo_lines_adult_v2_09.csv', 'promo_lines_adult_v2_10.csv', 'promo_lines_adult_v2_11.csv', 'promo_lines_adult_v2_35.csv', 'promo_lines_adult_v3_12.csv', 'promo_lines_adult_v3_13.csv', 'promo_lines_adult_v3_18.csv', 'promo_lines_adult_v3_27.csv', 'promo_lines_adult_v3_29.csv', 'promo_lines_adult_v3_03.csv', 'promo_lines_adult_v3_20.csv'):
+for _c in ('promo_lines_adult_v5_36.csv', 'promo_lines_adult_v5_polish.csv', 'promo_lines_adult_v5_20.csv', 'promo_lines_adult_v5_31.csv', 'promo_lines_adult_v4_story.csv', 'promo_lines_adult_v4b.csv', 'promo_lines_adult_v4c.csv', 'promo_lines_adult_v1.csv', 'promo_lines_adult_v2.csv', 'promo_lines_adult_v2_12.csv', 'promo_lines_adult_v2_13.csv', 'promo_lines_adult_v2_14.csv', 'promo_lines_adult_v2_15.csv', 'promo_lines_adult_v2_16.csv', 'promo_lines_adult_v2_acts.csv', 'promo_lines_adult_v2_17.csv', 'promo_lines_adult_v2_18.csv', 'promo_lines_adult_v2_19.csv', 'promo_lines_adult_v2_20.csv', 'promo_lines_adult_v2_21.csv', 'promo_lines_adult_v2_22.csv', 'promo_lines_adult_v2_23.csv', 'promo_lines_adult_v2_24.csv', 'promo_lines_adult_v2_25.csv', 'promo_lines_adult_v2_26.csv', 'promo_lines_adult_v2_27.csv', 'promo_lines_adult_v2_28.csv', 'promo_lines_adult_v2_29.csv', 'promo_lines_adult_v2_30.csv', 'promo_lines_adult_v2_32.csv', 'promo_lines_adult_v2_33.csv', 'promo_lines_adult_v2_01.csv', 'promo_lines_adult_v2_02.csv', 'promo_lines_adult_v2_03.csv', 'promo_lines_adult_v2_04.csv', 'promo_lines_adult_v2_05.csv', 'promo_lines_adult_v2_06.csv', 'promo_lines_adult_v2_07.csv', 'promo_lines_adult_v2_08.csv', 'promo_lines_adult_v2_09.csv', 'promo_lines_adult_v2_10.csv', 'promo_lines_adult_v2_11.csv', 'promo_lines_adult_v2_35.csv', 'promo_lines_adult_v3_12.csv', 'promo_lines_adult_v3_13.csv', 'promo_lines_adult_v3_18.csv', 'promo_lines_adult_v3_27.csv', 'promo_lines_adult_v3_29.csv', 'promo_lines_adult_v3_03.csv', 'promo_lines_adult_v3_20.csv'):
     TEXT.update({r['file'][:-4]: r['text'] for r in csv.DictReader(open(os.path.join(HERE, '..', 'tts', _c), encoding='utf-8-sig'))})
 GAP = 0.35
 SPEED = {'c12n_m2': 1.12}   # 장면별 음성 배속(시안용)
@@ -82,7 +82,7 @@ SCENES = [
     ('nC', [], 0.0, 14.0, {}),
     ('nA2', ['w12n_05', 'w12n_06'], 0.4, 3.4, {'w12n_05': 3.3}),
     ('c12n_mg', ['w12_01', 'w12n_02', 'w12n_03', 'w12n_04', 'w12n_05', 'w12n_06'], 0.6, 5.0, {'w12_01': .5, 'w12n_02': .5, 'w12n_03': .5, 'w12n_04': .5, 'w12n_05': 3.6}),
-    ('opA', ['act_2', 'w11_01'], 1.0, 5.2, {'act_2': 2.6, 'w11_01': .8}),
+    ('opA', ['act_2n', 'w11_01'], 1.0, 5.2, {'act_2n': 2.6, 'w11_01': .8}),
     ('opB', ['act_2', 'w11_01'], 1.0, 5.2, {'act_2': 2.6, 'w11_01': .8}),
     ('opC', ['act_2', 'w11_01'], 1.0, 5.2, {'act_2': 2.6, 'w11_01': .8}),
     ('c13n_mt', ['w13_01', 'w13n_02', 'w13n_03', 'w13_07'], 0.6, 1.8, {'w13_01': .5, 'w13n_02': .5, 'w13n_03': .5}),
@@ -120,7 +120,7 @@ SCENES = [
     ('c16m_c', ['act_3', 'w16_01', 'w16_02'], 0.7, 5.0, {'act_3': .3, 'w16_01': .1}),
     ('c16g_a', ['act_3', 'w16_01', 'w16_02'], 0.7, 5.0, {'act_3': .3, 'w16_01': .1}),
     ('c17g', ['w17_01', 'w17_02', 'w17_03t', 'w17_04', 'w17_05'], 1.5, 1.0, {'w17_01': .3, 'w17_02': .25, 'w17_03t': .3, 'w17_04': .3}),
-    ('c1617', ['act_3', 'w16_01', 'w16_02', 'w17_01', 'w17_02', 'w17_03t', 'w17_04', 'w17_05'], 0.7, 1.0, {'act_3': .3, 'w16_01': .1, 'w16_02': 5.25, 'w17_01': .3, 'w17_02': .25, 'w17_03t': .3, 'w17_04': .3}),
+    ('c1617', ['act_3n', 'w16_01', 'w16_02', 'w17_01', 'w17_02', 'w17_03t', 'w17_04', 'w17_05'], 0.7, 1.0, {'act_3n': .3, 'w16_01': .1, 'w16_02': 5.25, 'w17_01': .3, 'w17_02': .25, 'w17_03t': .3, 'w17_04': .3}),
     ('c161718', ['act_3', 'w16_01', 'w16_02', 'w17_01', 'w17_02', 'w17_03t', 'w17_04', 'w17_05', 'w18n_01', 'w18n_02', 'w18_04t', 'w18n_03', 'w18n_04'], 0.7, 1.4, {'act_3': .3, 'w16_01': .1, 'w16_02': 5.25, 'w17_01': .3, 'w17_02': .25, 'w17_03t': .3, 'w17_04': .3, 'w17_05': 1.9, 'w18n_01': .5, 'w18n_02': .4, 'w18_04t': .5, 'w18n_03': .5}),
     ('c18s', ['w18n_01', 'w18n_02', 'w18_04t', 'w18n_03', 'w18n_04'], 1.8, 1.4, {'w18n_01': .5, 'w18n_02': .4, 'w18_04t': .5, 'w18n_03': .5}),
     ('c18x_a', ['w18x_01', 'w18x_02', 'w18_04t', 'w18x_03', 'w18n_04'], 1.8, 1.8, {'w18x_01': .4, 'w18x_02': .4, 'w18_04t': .3, 'w18x_03': .6}),
@@ -165,7 +165,7 @@ SCENES = [
     ('c22s_b', ['w27_02'], 0.9, 2.6, {}),
     ('c22s_c', ['w27_02'], 0.9, 2.6, {}),
     ('c32p', [], 0.0, 22.0, {}),
-    ('c3132', ['m13_1t', 'w31_02n', 'w32p_01', 'w32p_02', 'w32p_03', 'm13_4'], 0.9, 3.4, {'w31_02n': 7.0, 'w32p_03': .5}),
+    ('c3132', ['m13_1n', 'w31_02n', 'w32p_01n', 'w32p_02n', 'w32p_03', 'm13_4'], 0.9, 3.4, {'w31_02n': 7.0, 'w32p_03': .5}),
     ('c32q', [], 0.0, 13.0, {}),
     ('c35s_a', ['w35_01'], 0.9, 3.6, {}),
     ('c35s_b', ['w35_01'], 0.9, 3.6, {}),
@@ -176,7 +176,7 @@ SCENES = [
     ('c31s_a', ['m13_1t', 'w31_02n', 'm13_4'], 0.9, 2.6, {}),
     ('c31s_b', ['m13_1t', 'w31_02n', 'm13_4'], 0.9, 2.6, {}),
     ('c31s_c', ['m13_1t', 'w31_02n', 'm13_4'], 0.9, 2.6, {}),
-    ('c30s_a', ['w30_01', 'w30_02n', 'w30_05t'], 0.9, 2.2, {}),
+    ('c30s_a', ['w30_01', 'w30_02n', 'w30_05n'], 0.9, 2.2, {}),
     ('c30s_b', ['w30_01', 'w30_02n', 'w30_05t'], 0.9, 2.2, {}),
     ('c30s_c', ['w30_01', 'w30_02n', 'w30_05t'], 0.9, 2.2, {}),
     ('c29_all', ['w29_01t', 'w29_02'], 0.9, 2.4, {}),
@@ -199,7 +199,7 @@ SCENES = [
     ('c12x_c1b', ['w12n_05', 'w12n_06'], 0.6, 4.5, {'w12n_05': 3.6}),
     ('c12x_c1c', ['w12n_05', 'w12n_06'], 0.6, 4.5, {'w12n_05': 3.6}),   # 12-10 2막 점수 → 믿음이 자람 표현 시안
     ('c20_all', ['w23_01', 'w23_02', 'w24_01', 'w24_02', 'w24_03'], 0.9, 3.6, {}),
-    ('c20_curve', ['w23_01', 'w23_02', 'w24_01', 'w24_02', 'w24_03n'], 0.9, 3.6, {}),
+    ('c20_curve', ['w23_01', 'w23_02', 'w24_01n', 'w24_02', 'w24_03m'], 0.9, 3.6, {}),
     ('c20k_23', ['w23_02', 'w24_01'], 0.9, 0.6, {}),
     ('c20k_45', ['w24_02', 'w24_03'], 0.9, 1.9, {}),
     ('c16v_c', ['act_3', 'w16_01', 'w16_02'], 1.0, 1.6, {'act_3': .4, 'w16_01': .2}),
@@ -252,7 +252,10 @@ SCENES = [
     ('c05e', ['w05_02'], 1.0, 2.4, {}),
     ('c06b', ['w06b_01', 'w06b_02', 'w09s_1', 'w09s_2', 'w09s_3'], 1.0, 1.8, {'w06b_01': .8, 'w06b_02': .5, 'w09s_1': .3, 'w09s_2': .3}),   # 06→07a 연결 시안
     ('c35f', ['w35_01'], 3.0, 6.0, {}),
-    ('c01_greet', ['g01', 'w01_02', 'g06q'], 1.0, 2.8, {'g01': .8, 'w01_02': .8}),
+    ('c36_a', ['w36_01', 'w35_01'], 1.2, 4.2, {'w36_01': .9}),
+    ('c36_b', ['w36_02', 'w35_01'], 1.2, 4.2, {'w36_02': .9}),
+    ('c36_c', ['w36_03', 'w35_01'], 1.2, 4.2, {'w36_03': .9}),
+    ('c01_greet', ['g01', 'w01_02'], 1.0, 3.2, {'g01': .8}),
     ('c4_end', ['v4_1', 'v4_2', 'v4_3'], 1.2, 3.0, {'v4_1': .7, 'v4_2': 1.0}),
 ]
 SCENES = [x for x in SCENES if all(os.path.exists(f'{TTS}/{i}.mp3') for i in x[1])]
