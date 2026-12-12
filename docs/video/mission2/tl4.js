@@ -19,6 +19,6 @@ const TL1 = {
     "file": "docs/video/mission2/tts4/v4_3.mp3"
    }
   ],
-  "D": 7.18
+  "D": 7.58
  }
 };
