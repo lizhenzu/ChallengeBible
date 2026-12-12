@@ -4702,9 +4702,12 @@ BUILDERS.c15f_tf = (tl, T) => { const S = $('#stage'), cam = cineBase(S), F = 'P
   const lp = pool(cam, 960, 540, 800); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.5 }, 0);
   const cap = el('div', '', { position: 'absolute', left: '0px', width: '1920px', top: '360px', textAlign: 'center', font: '900 104px/1.35 ' + F, color: '#fff', opacity: 0, transformOrigin: '50% 50%' }, '<span style="color:#ff4fa3">4</span>가지 도전,<br>이제 <span style="color:#ff4fa3">같이</span> 해 보면 어떨까요?'); cam.appendChild(cap);
   const ring = el('div', '', { position: 'absolute', left: '760px', top: '340px', width: '400px', height: '400px', borderRadius: '50%', border: '8px solid #fff', boxSizing: 'border-box', opacity: 0 }); cam.appendChild(ring);
-  const tp = Math.max(vo.s - .15, 5.2);
+  const tp = Math.max(vo.s - .15, 5.2), PVN = +(new URLSearchParams(location.search).get('pv') || 0);
+  window.__C15 = { cap, ring, tp };   // 12-12: 변신 새 시안(pv=4·5·6)이 글자를 직접 움직임. 퍼지는 고리는 새 시안에서 없앰(규칙: 퍼지는 원 금지)
+  if (PVN >= 4) { ring.style.display = 'none'; }
+  else {
   tl.fromTo(cap, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(2.6)', immediateRender: false }, tp); sfx(tp, 'pop', 1.0); sfx(tp + .05, 'bell', .5);
-  tl.fromTo(ring, { opacity: .9, scale: .2 }, { opacity: 0, scale: 3.4, duration: .9, ease: 'power2.out', immediateRender: false }, tp);
+  tl.fromTo(ring, { opacity: .9, scale: .2 }, { opacity: 0, scale: 3.4, duration: .9, ease: 'power2.out', immediateRender: false }, tp); }
   tl.fromTo(cam, { scale: 1 }, { scale: 1.02, duration: T.total, ease: 'none', immediateRender: false }, 0);
   tl.to(cam, { opacity: 0, duration: .5 }, T.total - .5); };
 
@@ -5070,6 +5073,30 @@ function build(tl, T) {
         if (PV == '1') wr.forEach((w, i) => { tl2.to(w, { opacity: 0, y: -60, scale: .85, duration: .6, ease: 'power2.in' }, tV + i * .12); }); 
         if (PV == '2') { wr.forEach((w, i) => { tl2.to(w, { x: (960 - CXf(i)), y: 40, scale: .05, opacity: 0, duration: 1.2, ease: 'power3.in' }, tV + i * .1); }); const fl = el('div', '', { position: 'absolute', left: '860px', top: '440px', width: '200px', height: '200px', borderRadius: '50%', background: 'radial-gradient(circle,#fff,rgba(255,255,255,0) 70%)', opacity: 0 }); g.appendChild(fl); tl2.fromTo(fl, { opacity: 0, scale: .2 }, { opacity: 1, scale: 2.2, duration: .35, yoyo: true, repeat: 1, immediateRender: false }, tV + 1.1); sfx(tV + 1.15, 'tick', 2); }
         if (PV == '3') { const sw = el('div', '', { position: 'absolute', left: '300px', top: '270px', width: '160px', height: '460px', background: 'linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.8),rgba(255,255,255,0))', filter: 'blur(8px)', opacity: 0, zIndex: 5 }); g.appendChild(sw); tl2.fromTo(sw, { opacity: 1, x: 0 }, { x: 1500, duration: 1.0, ease: 'power1.inOut', immediateRender: false }, tV); tl2.to(sw, { opacity: 0, duration: .15 }, tV + 1.0); sfx(tV, 'whoosh', .6); wr.forEach((w, i) => { tl2.to(w, { opacity: 0, scale: 1.15, duration: .4, ease: 'power2.in' }, tV + .1 + i * .22); }); }
+        if (+PV >= 4) {   // 12-12 사용자 요청: 네 카드 → 글자 「4가지 도전, 이제 같이…」 새 변신 시안 3가지(pv=4 접힘 · pv=5 합쳐 뒤집힘 · pv=6 뚫고 지나감)
+          const { cap, tp } = window.__C15, pill4 = i => ch[3 + 2 * i], T0 = tV, rr = (() => { let z = 7; return () => (z = (z * 16807) % 2147483647) / 2147483647; })();
+          const fade = els => tl2.to(els, { opacity: 0, duration: .5 }, T2.total - .5);
+          if (PV == '4') {   // 4: 네 카드가 동시에 접혀 네 색 줄이 되고, 줄이 이어져 하나의 빛 줄이 된 뒤 글자가 펼쳐짐(밑줄로 남음)
+            wr.forEach((w, i) => { tl2.to(pill4(i), { backgroundColor: C[i], borderColor: C[i], boxShadow: '0 0 30px ' + C[i], duration: .35 }, T0); tl2.to(w, { scaleY: .03, duration: .5, ease: 'power2.in' }, T0); tl2.to(w, { x: 960 + (i - 1.5) * 340 - CXf(i), duration: .75, ease: 'power3.inOut' }, T0 + .55); }); sfx(T0, 'whoosh', .6);
+            const gl = el('div', '', { position: 'absolute', left: '240px', top: '480px', width: '160px', height: '40px', background: 'linear-gradient(90deg,rgba(255,255,255,0),#fff,rgba(255,255,255,0))', filter: 'blur(6px)', opacity: 0, zIndex: 9 }); g.appendChild(gl);
+            tl2.fromTo(gl, { opacity: 1, x: 0 }, { x: 1300, duration: .7, ease: 'power1.inOut', immediateRender: false }, T0 + 1.45); tl2.to(gl, { opacity: 0, duration: .1 }, T0 + 2.1); sfx(T0 + 1.45, 'tick', 1.4);
+            tl2.fromTo(cap, { opacity: 0, scaleY: .04, scaleX: 1.08 }, { opacity: 1, scaleY: 1, scaleX: 1, duration: .6, ease: 'power3.out', immediateRender: false }, tp); sfx(tp, 'bell', .5);
+            wr.forEach(w => tl2.to(w, { y: 215, duration: .6, ease: 'power3.out' }, tp));
+            fade(wr); }
+          if (PV == '5') {   // 5: 네 카드가 붙어 하나의 네 색 판이 되고, 판이 옆으로 돌아 사라지며 뒷면에서 글자가 돌아 나옴
+            const grp = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 500px' }); g.appendChild(grp); wr.forEach(w => grp.appendChild(w)); gsap.set(grp, { transformPerspective: 2200 });
+            wr.forEach((w, i) => { tl2.to(w, { x: 960 + (i - 1.5) * 342 - CXf(i), duration: .8, ease: 'power3.inOut' }, T0); tl2.to(pill4(i), { borderRadius: 8, backgroundColor: C[i], color: '#10161c', duration: .6 }, T0 + .2); }); sfx(T0, 'whoosh', .6);
+            tl2.to(grp, { rotationY: -90, duration: .55, ease: 'power2.in' }, T0 + 1.1); sfx(T0 + 1.1, 'whoosh', .5); tl2.set(grp, { opacity: 0 }, T0 + 1.66);
+            gsap.set(cap, { transformPerspective: 2200 }); tl2.fromTo(cap, { opacity: 0, rotationY: 90 }, { opacity: 1, rotationY: 0, duration: .65, ease: 'power2.out', immediateRender: false }, tp - .1); sfx(tp, 'bell', .5);
+            C.forEach((c, i) => { const u = el('div', '', { position: 'absolute', left: (960 - 680 + i * 340) + 'px', top: '720px', width: '340px', height: '10px', background: c, boxShadow: '0 0 20px ' + c, opacity: 0, transformOrigin: '50% 50%' }); g.appendChild(u); tl2.fromTo(u, { opacity: 0, scaleX: .2 }, { opacity: 1, scaleX: 1, duration: .5, ease: 'power3.out', immediateRender: false }, tp + .5 + i * .08); fade(u); }); }
+          if (PV == '6') {   // 6: 카메라가 카드 사이를 뚫고 들어가 카드가 바깥으로 흩어지고, 멀리서 빛이 다가오며 글자가 선명하게 나타남
+            wr.forEach((w, i) => { gsap.set(w, { transformOrigin: '960px 500px' }); tl2.to(w, { scale: 7, duration: 1.25, ease: 'power3.in' }, T0 + i * .14); tl2.to(w, { opacity: 0, duration: .35 }, T0 + i * .14 + .9); }); sfx(T0, 'whoosh', .7); sfx(T0 + .5, 'swell', .5);
+            const far = el('div', '', { position: 'absolute', left: '800px', top: '340px', width: '320px', height: '320px', borderRadius: '50%', background: 'radial-gradient(circle,rgba(255,255,255,.95),rgba(190,220,255,.35) 40%,rgba(255,255,255,0) 70%)', opacity: 0, zIndex: 2 }); g.appendChild(far);
+            tl2.fromTo(far, { opacity: 0, scale: .1 }, { opacity: 1, scale: 1.1, duration: 1.4, ease: 'power2.in', immediateRender: false }, T0 + .6); tl2.to(far, { opacity: 0, scale: 2.2, duration: .6, ease: 'power2.out' }, tp + .05);
+            for (let k = 0; k < 26; k++) { const a = rr() * Math.PI * 2, r0 = 70 + rr() * 90, r1 = 700 + rr() * 500, L = 90 + rr() * 150, st = el('div', '', { position: 'absolute', left: (960 - L / 2) + 'px', top: '499px', width: L + 'px', height: '2px', background: 'linear-gradient(90deg,rgba(255,255,255,0),#fff)', opacity: 0, rotation: a * 180 / Math.PI, zIndex: 3 }); g.appendChild(st); gsap.set(st, { rotation: a * 180 / Math.PI });
+              const t = T0 + .55 + rr() * .7; tl2.fromTo(st, { opacity: .9, x: Math.cos(a) * r0, y: Math.sin(a) * r0 }, { opacity: 0, x: Math.cos(a) * r1, y: Math.sin(a) * r1, duration: .55 + rr() * .3, ease: 'power2.in', immediateRender: false }, t); }
+            tl2.fromTo(cap, { opacity: 0, scale: .15, filter: 'blur(16px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: .75, ease: 'power3.out', immediateRender: false }, tp - .15); sfx(tp, 'bell', .5); }
+        }
       }
       if (window.SCENE == 'c12n_mg' && new URLSearchParams(location.search).get('ul')) { const ch = [...g.children], c0 = C[0], tl0 = LN('w12_01').s + .5;   // 미션 불은 12 에서 「성경미션」 말할 때 켜짐(첫 20초는 네 칸 모두 꺼진 채 끝)
         Object.assign(ch[1].style, { background: '#2a3340', boxShadow: '0 0 0px #0000' }); Object.assign(ch[2].style, { background: 'rgba(0,0,0,0)', color: 'rgba(255,255,255,.75)', border: '3px solid ' + c0 + '99', boxShadow: '0 0 0px #0000' });
