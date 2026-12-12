@@ -5673,3 +5673,37 @@ BUILDERS.c00_q1 = (tl, T) => {
   tl.fromTo(dot, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .25, immediateRender: false }, t0 + .5);
   tl.to(dot, { x: 500 - CX, y: 540 - CY, duration: .55, ease: 'power2.inOut' }, t0 + .6);
 };
+
+// 1안 수정판 2(2026-12-12 사용자: 직선으로 날아오는 모래가 어색함): 빛 가루가 네 곳에서 소용돌이치며 모이고, 그 빛이 잎 모양으로 서서히 굳어짐 → 이후는 1안과 같음 (5.6초)
+BUILDERS.c00_q2 = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', CX = 960, CY = 390, SZ = 420, R = opRng(91);
+  const clv = cloverEl(cam, CX, CY, SZ);
+  clv.root.querySelectorAll('.lf > g > path:nth-child(2)').forEach(e => e.setAttribute('stroke-opacity', '.85'));
+  const LC = [[34.2, 34.2], [65.8, 34.2], [34.2, 65.8], [65.8, 65.8]], COL = ['#FF2E93', '#10D45A', '#FF7A00', '#2E7BFF'], LA = [-2.356, -.785, 2.356, .785];
+  const LS = [.9, 1.18, 1.46, 1.74];   // 잎이 서서히 굳어지는 시작(적당한 속도: 0.28초 간격)
+  clv.leaves.forEach((g, i) => tl.fromTo(g, { opacity: 0, scale: .88, svgOrigin: g.dataset.o }, { opacity: 1, scale: 1, svgOrigin: g.dataset.o, duration: .85, ease: 'sine.inOut', immediateRender: false }, LS[i]));
+  tl.fromTo(clv.stem, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, 2.2);
+  for (let i = 0; i < 4; i++) {
+    const tcx = CX + (LC[i][0] - 50) * SZ / 100, tcy = CY + (LC[i][1] - 50) * SZ / 100;
+    for (let k = 0; k < 56; k++) {
+      const a = R() * Math.PI * 2, rr = Math.sqrt(R()), tx = tcx + Math.cos(a) * rr * 64, ty = tcy + Math.sin(a) * rr * 56;
+      const dx = tx - CX, dy = ty - CY, rt = Math.hypot(dx, dy), at = Math.atan2(dy, dx);
+      const r0 = 700 + R() * 380, a0 = LA[i] + (R() - .5) * 1.3, sw = 1.6 + R() * .9, d0 = .1 + R() * .45, dur = 1.0 + R() * .45, sz = 3 + R() * 5;
+      const p = el('div', '', { position: 'absolute', left: 0, top: 0, width: sz + 'px', height: sz + 'px', borderRadius: '50%', background: R() < .35 ? '#fff' : COL[i], opacity: 0, boxShadow: '0 0 ' + (6 + sz) + 'px ' + COL[i] }); cam.appendChild(p);
+      const o = { p: 0 };
+      tl.to(p, { opacity: .9, duration: .2 }, d0);
+      tl.to(o, { p: 1, duration: dur, ease: 'power3.out', onUpdate: () => { const q = 1 - o.p, r = rt + (r0 - rt) * q, an = at + (a0 - at) * q + sw * q * q; p.style.transform = 'translate(' + (CX + Math.cos(an) * r - sz / 2) + 'px,' + (CY + Math.sin(an) * r - sz / 2) + 'px)'; } }, d0);
+      tl.to(p, { opacity: 0, duration: .55 }, LS[i] + .5);   // 잎이 굳어지는 동안 서서히 사라짐
+    }
+  }
+  const title = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '610px', textAlign: 'center', font: '900 120px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, '도전<span style="color:#22b35e">!</span><span style="color:#3b7cf0">!</span><span style="color:#e8458f">!</span> <span style="color:#3df2a6">성경말씀</span>'); cam.appendChild(title);
+  const nm = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '790px', textAlign: 'center', font: '700 52px ' + F, color: 'rgba(255,255,255,.82)', letterSpacing: '4px', opacity: 0 }, '잠실새내교회'); cam.appendChild(nm);
+  const ln = txLine(S, 960, 674, 900); gsap.set(ln, { opacity: 0 });
+  tl.fromTo(ln, { opacity: 0, scaleX: .5 }, { opacity: 1, scaleX: 1, duration: .35, immediateRender: false }, 2.6); txUnfold(tl, title, 3.0); tl.to(ln, { opacity: 0, scaleX: 1.08, duration: .2 }, 3.05);
+  tl.fromTo(nm, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .6, ease: 'power2.out', immediateRender: false }, 3.65);
+  const t0 = T.total - 1.2, dot = txDot(S, CX, CY);
+  tl.to([title, nm], { opacity: 0, y: -24, duration: .4 }, t0);
+  tl.to(clv.root, { scale: .05, opacity: 0, duration: .6, ease: 'power3.in', transformOrigin: '50% 50%' }, t0 + .1);
+  tl.fromTo(dot, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .25, immediateRender: false }, t0 + .5);
+  tl.to(dot, { x: 500 - CX, y: 540 - CY, duration: .55, ease: 'power2.inOut' }, t0 + .6);
+};
