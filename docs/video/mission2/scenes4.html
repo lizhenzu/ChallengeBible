@@ -149,7 +149,11 @@ function s3() {
   master.fromTo(c1, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'power2.out', immediateRender: false }, L1.s + .1);
   master.fromTo(c2, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 1.0, ease: 'power2.out', immediateRender: false }, L1.s + .4); sfx(L1.s + .45, 'ding', .6);
   master.fromTo(c3, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'power2.out', immediateRender: false }, L1.s + 2.2);
-  const ad = AD(); ad.style.top = '870px'; master.fromTo(ad, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, L1.s + 2.9);
+  const ad = AD(); ad.style.top = '845px'; master.fromTo(ad, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, L1.s + 2.9);
+  // 2026-12-12 검수 결정: 가입 주소 아래에 행동 안내 한 줄(화면 글자만, 새 녹음 없음)
+  const adn = $(`<div style="position:absolute;left:0;width:1920px;top:945px;text-align:center;opacity:0;font:700 36px Pre;color:#94A3B8">주소창에 써서 시작해요</div>`);
+  master.fromTo(adn, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out', immediateRender: false }, L1.s + 3.3);
+  chromeEnd(D - .75, .5);   // 영상 끝: 대표 문구 · 키워드 · 교회 이름이 장면과 함께 사라진다
   unfold(); fold(D - 1.4); master.to(W, { opacity: 0, duration: .12 }, D - .9);   // 접힌 장면 조각(점선 잔상)도 줄이 나온 뒤 지운다
   //   // 마지막 장면: 접힌 빛 줄이 가운데로 모였다가 사라진다(잔상 없이 끝)
   master.to('#line', { scaleX: .02, duration: .4, ease: 'power3.in' }, D - .6); master.to('#line', { opacity: 0, duration: .15 }, D - .2);

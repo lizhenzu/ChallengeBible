@@ -61,11 +61,12 @@
     if (V === 'a') {            // a: 카드가 줄어들며 링 속으로 빨려 들어간다
       master.to([c.dv, c.num, c.nm, c.st], { opacity: 0, duration: .3 }, t);
       master.to(c.body, { left: tx, top: ty, width: 84, height: 84, borderRadius: 42, duration: .95, ease: 'power3.inOut' }, t);
-      show(t + .95); master.to(c.body, { opacity: 0, duration: .25 }, t + .95);
-      master.fromTo(r.nm, { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: .4, ease: 'power2.out', immediateRender: false }, t + .95);
+      // 2026-12-12 검수: 카드 몸통이 사라지는 동안 링 · 이름이 같은 자리에 겹쳐 나타나던 것(약 0.3초)을, 몸통이 먼저 사라진 뒤 링 · 이름이 나오게 시간을 나눔
+      master.to(c.body, { opacity: 0, duration: .22 }, t + .8);
       master.set(r.ring, { opacity: 0 }, 0); master.set(r.nm, { opacity: 0 }, 0);
-      master.fromTo(r.ring, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(2)', immediateRender: false }, t + .95);
-      rowOn(i, t + 1.0, i === 0);
+      master.fromTo(r.ring, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(2)', immediateRender: false }, t + 1.0);
+      master.fromTo(r.nm, { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: .4, ease: 'power2.out', immediateRender: false }, t + 1.05);
+      rowOn(i, t + 1.05, i === 0);
     } else if (V === 'b') {     // b: 카드가 접히는 가로선이 되어 날아가 인디케이터 행으로 펼쳐진다(홍보영상 이음 방식)
       master.to([c.dv, c.num, c.nm, c.st], { opacity: 0, duration: .2 }, t);
       master.to(c.body, { scaleY: .03, duration: .32, ease: 'power2.in' }, t + .05);
@@ -194,7 +195,7 @@
     const TG = (txt, c, t0, t1) => { const e = $(`<div style="position:absolute;left:150px;top:540px;opacity:0;z-index:12"><div style="display:inline-flex;align-items:center;gap:14px;height:76px;padding:0 34px;border-radius:38px;font:800 40px Pre;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.14)"><i style="width:16px;height:16px;border-radius:50%;background:${c}"></i>${txt}</div></div>`);
       master.fromTo(e, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .45, ease: 'power2.out', immediateRender: false }, t0); master.to(e, { opacity: 0, duration: .3 }, t1); return e; };
     HT('첫 화면에서 성경미션을 눌러요', I1.s - .05, I2.s - .35); TG('첫 화면', '#10B981', I1.s + .3, I2.s - .35);
-    HT('오늘의 미션이 나와요', I2.s - .05, I2.e + .3); TG('성경미션 홈', '#10B981', I2.s + .3, I2.e + .3);
+    HT('오늘의 미션이 나와요', I2.s - .05, I2.e + .3); TG('미션홈', '#10B981', I2.s + .3, I2.e + .3);
     const PI = phone(PXM, PY, A2.html('home4'), 0);
     const vw = PI.el.querySelector('.view'), vr = vw.getBoundingClientRect(), mr = PI.el.querySelector('#m1').getBoundingClientRect();
     const m1 = [mr.left - vr.left, mr.top - vr.top, mr.width, mr.height];

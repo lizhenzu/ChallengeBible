@@ -126,13 +126,14 @@
       master.fromTo(ring, { scale: 1 }, { scale: 1.08, duration: .25, yoyo: true, repeat: 1, immediateRender: false }, tR + 1.85);
       // 잠시 뒤 — 링이 풀려 4색 밑줄이 되고, 「완료」는 「말씀과 함께 자라요」로 변신한다
       const tM = Math.max(tR + 2.7, s3.s + 1.5);
-      master.to(ring, { scale: 1.5, opacity: 0, duration: .55, ease: 'power2.in' }, tM);
+      master.to(ring, { scale: 1.5, opacity: 0, duration: .35, ease: 'power2.in' }, tM);
       const UL = 760, seg = (UL - 30) / 4, ux = 1150 - UL / 2, uy = 600, bars = [];
       [0, 1, 2, 3].forEach(i => { const ang = (-90 + i * 90 + 45) * Math.PI / 180, bx = 1150 + 110 * Math.cos(ang), by = 540 + 110 * Math.sin(ang);
         const bar = reg($(`<div style="position:absolute;left:${ux + i * (seg + 10)}px;top:${uy}px;width:${seg}px;height:10px;border-radius:5px;background:${C[i]};box-shadow:0 0 18px ${C[i]}88;opacity:0;z-index:13"></div>`), uy); bars.push(bar);
         master.set(bar, { opacity: 1 }, tM);
         master.fromTo(bar, { x: bx - (ux + i * (seg + 10) + seg / 2), y: by - uy - 5, rotation: ang * 180 / Math.PI + 90, scaleX: .25 }, { x: 0, y: 0, rotation: 0, scaleX: 1, duration: .9, ease: 'power3.inOut', immediateRender: false }, tM); });
-      master.fromTo(T2, { scale: .3, opacity: 0, y: 13, filter: 'blur(12px)' }, { scale: 1, opacity: 1, y: 0, filter: 'blur(0px)', duration: .9, ease: 'power3.out', immediateRender: false }, tM + .15);
+      // 2026-12-12 검수: 링이 사라지는 동안(0.35초) 「말씀과 함께 자라요」가 링 뒤에 겹쳐 보이던 것(약 0.5초)을, 링이 거의 사라진 뒤에 나오게 늦춤
+      master.fromTo(T2, { scale: .3, opacity: 0, y: 13, filter: 'blur(12px)' }, { scale: 1, opacity: 1, y: 0, filter: 'blur(0px)', duration: .8, ease: 'power3.out', immediateRender: false }, tM + .35);
       sfx(tM + .1, 'whoosh', .5, 1.1); sfx(tM + .95, 'pop', .6, 1.2);
       foldEnd(Math.max(s3.e + .25, tM + 2.4));
     } else {                    // 3: 새싹이 자라며 잎이 4장 나고, 새싹과 제목이 접힌다
