@@ -5310,3 +5310,50 @@ function c12x(tl, T, V, ctx) {   // ctx 가 있으면 12번 본편 안에서 쓰
   if (!ctx) tl.to(S, { opacity: 0, duration: .8 }, T.total - .8);
 }
 BUILDERS.c12x_c1a = (tl, T) => c12x(tl, T, 'c1a'); BUILDERS.c12x_c1b = (tl, T) => c12x(tl, T, 'c1b'); BUILDERS.c12x_c1c = (tl, T) => c12x(tl, T, 'c1c'); BUILDERS.c12x_c1 = (tl, T) => c12x(tl, T, 'c1'); BUILDERS.c12x_c2 = (tl, T) => c12x(tl, T, 'c2'); BUILDERS.c12x_c3 = (tl, T) => c12x(tl, T, 'c3'); BUILDERS.c12x_a = (tl, T) => c12x(tl, T, 'a'); BUILDERS.c12x_b = (tl, T) => c12x(tl, T, 'b'); BUILDERS.c12x_c = (tl, T) => c12x(tl, T, 'c');
+
+
+// ===== 4막 마무리 시안(2026-12-12): A 짧게 · B 강화(4가지 도전이 로고로 변신) · C 조금 길게(함께 걸으면 더 멀리) =====
+function c4m(tl, T, V) {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); gsap.set([bl, ct], { opacity: 1 });
+  const lp = pool(cam, 960, 520, 760); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.5 }, 0); sfx(0, 'swell', .6);
+  const TXT = (html, top, css) => { const e = el('div', '', Object.assign({ position: 'absolute', left: '0', width: '1920px', top: top + 'px', textAlign: 'center', color: '#fff', opacity: 0, whiteSpace: 'nowrap' }, css), html); cam.appendChild(e); return e; };
+  const bang = '<span style="color:#22b35e">!</span><span style="color:#3b7cf0">!</span><span style="color:#e8458f">!</span>';
+  const v1 = V != 'a' ? LN('e41_1') : null, v4 = V == 'c' ? LN('e41_4') : null, v2 = LN('e41_2'), v3 = LN('e41_3');
+  const DEF = [['성경미션', '#ffd25a', 56], ['성경통독', '#6fe0b8', 56], ['성경필사', '#6aa8ff', 56], ['365축복기도', '#ff4fa3', 44]], CXs = [360, 760, 1160, 1560];
+  // 로고(「도전!!!성경말씀」) — 가로선에서 펼쳐진다(접히는 가로선 이음)
+  const logo = TXT('도전' + bang + '성경말씀', 435, { font: '900 150px ' + F, letterSpacing: '-3px' });
+  const line = el('div', '', { position: 'absolute', left: '360px', top: '504px', width: '1200px', height: '12px', borderRadius: '6px', background: 'linear-gradient(90deg,#ffd25a,#6fe0b8,#6aa8ff,#ff4fa3)', boxShadow: '0 0 36px rgba(255,255,255,.5)', opacity: 0 }); cam.appendChild(line);
+  let tLogo;
+  if (v1) {   // B · C: 네 도전 카드가 하나씩 → 가로선으로 접혀 → 로고로 펼쳐진다
+    const cards = DEF.map(([t, c, fs], i) => { const e = el('div', '', { position: 'absolute', left: (CXs[i] - 170) + 'px', top: '360px', width: '340px', height: '300px', borderRadius: '34px', background: c + '29', border: '5px solid ' + c, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 ' + fs + 'px ' + F, color: '#fff', opacity: 0, transformOrigin: '50% 50%' }, t); cam.appendChild(e); return e; });
+    cards.forEach((e, i) => { const t = v1.s - .1 + i * .7; tl.fromTo(e, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out', immediateRender: false }, t); sfx(t + .1, 'ding', .6 + i * .06); });
+    const tf = v1.e + .35;   // 접힌다
+    cards.forEach((e, i) => { tl.to(e, { x: 960 - CXs[i], scaleY: .03, scaleX: 1.05, duration: .65, ease: 'power2.inOut' }, tf); tl.to(e, { opacity: 0, duration: .15 }, tf + .65); });
+    tl.fromTo(line, { opacity: 0, scaleX: .3 }, { opacity: 1, scaleX: 1, duration: .35, ease: 'power2.out', immediateRender: false }, tf + .5); sfx(tf, 'whoosh', .6);
+    tLogo = v1.e + 1.35;
+    if (V == 'c') tLogo = v2.s - .5;   // C 는 가운데 「함께 걸으면」이 먼저 나오므로 로고는 그 뒤
+  } else tLogo = .5;
+  const unfoldLogo = (t) => { gsap.set(logo, { opacity: 0 }); tl.fromTo(line, { opacity: 0, scaleX: .3 }, { opacity: 1, scaleX: 1, duration: .3, immediateRender: false }, t - .3);
+    tl.set(logo, { opacity: 1 }, t); tl.fromTo(logo, { scaleY: .03 }, { scaleY: 1, duration: .6, ease: 'expo.out', immediateRender: false }, t); tl.to(line, { opacity: 0, duration: .3 }, t + .2); sfx(t, 'pop', .8); };
+  if (V == 'c') {   // C: 카드 → 선 → 「함께 걸으면 더 멀리」(네 색 점이 같이 걸어감) → 로고
+    const g1 = TXT('<span style="color:#ff4fa3">함께</span> 걸으면', 380, { font: '900 110px ' + F }), g2 = TXT('더 멀리', 530, { font: '900 130px ' + F });
+    const dots = DEF.map(([t, c], i) => { const d = el('div', '', { position: 'absolute', left: (700 + i * 150) + 'px', top: '760px', width: '70px', height: '70px', borderRadius: '50%', background: c, boxShadow: '0 0 30px ' + c, opacity: 0 }); cam.appendChild(d); return d; });
+    tl.to(line, { opacity: 0, duration: .25 }, v4.s - .05);
+    soft(tl, g1, v4.s - .1, .8, 20); soft(tl, g2, v4.s + .8, .8, 20);
+    dots.forEach((d, i) => { tl.fromTo(d, { opacity: 0, x: -520 }, { opacity: 1, x: 0, duration: .9, ease: 'power2.out', immediateRender: false }, v4.s + .2 + i * .15); tl.to(d, { x: 560, duration: 1.8, ease: 'power1.inOut' }, v4.s + 1.4); tl.to(d, { opacity: 0, duration: .3 }, v4.e + .1); });
+    tl.to([g1, g2], { opacity: 0, duration: .4 }, v4.e + .15);
+    unfoldLogo(tLogo);
+  } else unfoldLogo(tLogo);
+  // 약속 한 줄 + 가입 주소(B · C)
+  const tg = TXT('오늘, <span style="color:#ff4fa3">첫 미션</span>부터', 640, { font: '800 76px ' + F });
+  soft(tl, tg, v2.s + .9, .9, 18);
+  let ad = null; if (V != 'a') { ad = TXT('www.wordcamp.co.kr', 770, { font: '700 46px ' + F, color: '#6fe0b8', letterSpacing: '1px' }); soft(tl, ad, v2.s + 1.9, .8, 14); }
+  // 마무리: 로고와 약속이 물러나고 교회 이름 + 클로버 + 인사
+  const out = [logo, tg].concat(ad ? [ad] : []); tl.to(out, { opacity: 0, y: -30, duration: .6, ease: 'power2.in' }, v3.s - .55);
+  const clv = cloverEl(cam, 960, 270, 250); bloomClover(tl, clv, v3.s - .1, .3, .6); [0, 1, 2, 3].forEach(i => sfx(v3.s - .1 + i * .3, 'ding', .5 + i * .08));
+  const c1 = TXT('대한예수교장로회', 440, { font: '700 44px ' + F, color: '#cfe3f5' }), c2 = TXT('잠실새내교회', 500, { font: '900 140px ' + F, textShadow: '0 0 36px rgba(255,255,255,.25)' }), c3 = TXT('감사합니다', 730, { font: '800 72px ' + F });
+  soft(tl, c1, v3.s + .1, .8, 12); soft(tl, c2, v3.s + .5, 1.0, 16); sfx(v3.s + .5, 'stamp', .7); soft(tl, c3, v3.e - 1.0, .8, 14); sfx(v3.e - 1.0, 'bell', .5);
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.02, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
+}
+BUILDERS.c4m_a = (tl, T) => c4m(tl, T, 'a'); BUILDERS.c4m_b = (tl, T) => c4m(tl, T, 'b'); BUILDERS.c4m_c = (tl, T) => c4m(tl, T, 'c');

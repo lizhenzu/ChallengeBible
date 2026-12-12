@@ -7,7 +7,7 @@ import os, sys, csv, wave, json, subprocess
 TTS, OUT = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEXT = {}
-for _c in ('promo_lines_adult_v4_story.csv', 'promo_lines_adult_v4b.csv', 'promo_lines_adult_v4c.csv', 'promo_lines_adult_v1.csv', 'promo_lines_adult_v2.csv', 'promo_lines_adult_v2_12.csv', 'promo_lines_adult_v2_13.csv', 'promo_lines_adult_v2_14.csv', 'promo_lines_adult_v2_15.csv', 'promo_lines_adult_v2_16.csv', 'promo_lines_adult_v2_acts.csv', 'promo_lines_adult_v2_17.csv', 'promo_lines_adult_v2_18.csv', 'promo_lines_adult_v2_19.csv', 'promo_lines_adult_v2_20.csv', 'promo_lines_adult_v2_21.csv', 'promo_lines_adult_v2_22.csv', 'promo_lines_adult_v2_23.csv', 'promo_lines_adult_v2_24.csv', 'promo_lines_adult_v2_25.csv', 'promo_lines_adult_v2_26.csv', 'promo_lines_adult_v2_27.csv', 'promo_lines_adult_v2_28.csv', 'promo_lines_adult_v2_29.csv', 'promo_lines_adult_v2_30.csv', 'promo_lines_adult_v2_32.csv', 'promo_lines_adult_v2_33.csv', 'promo_lines_adult_v2_01.csv', 'promo_lines_adult_v2_02.csv', 'promo_lines_adult_v2_03.csv', 'promo_lines_adult_v2_04.csv', 'promo_lines_adult_v2_05.csv', 'promo_lines_adult_v2_06.csv', 'promo_lines_adult_v2_07.csv', 'promo_lines_adult_v2_08.csv', 'promo_lines_adult_v2_09.csv', 'promo_lines_adult_v2_10.csv', 'promo_lines_adult_v2_11.csv', 'promo_lines_adult_v2_35.csv', 'promo_lines_adult_v3_12.csv', 'promo_lines_adult_v3_13.csv', 'promo_lines_adult_v3_18.csv', 'promo_lines_adult_v3_27.csv', 'promo_lines_adult_v3_29.csv', 'promo_lines_adult_v3_03.csv', 'promo_lines_adult_v3_20.csv'):
+for _c in ('promo_lines_end4.csv', 'promo_lines_adult_v4_story.csv', 'promo_lines_adult_v4b.csv', 'promo_lines_adult_v4c.csv', 'promo_lines_adult_v1.csv', 'promo_lines_adult_v2.csv', 'promo_lines_adult_v2_12.csv', 'promo_lines_adult_v2_13.csv', 'promo_lines_adult_v2_14.csv', 'promo_lines_adult_v2_15.csv', 'promo_lines_adult_v2_16.csv', 'promo_lines_adult_v2_acts.csv', 'promo_lines_adult_v2_17.csv', 'promo_lines_adult_v2_18.csv', 'promo_lines_adult_v2_19.csv', 'promo_lines_adult_v2_20.csv', 'promo_lines_adult_v2_21.csv', 'promo_lines_adult_v2_22.csv', 'promo_lines_adult_v2_23.csv', 'promo_lines_adult_v2_24.csv', 'promo_lines_adult_v2_25.csv', 'promo_lines_adult_v2_26.csv', 'promo_lines_adult_v2_27.csv', 'promo_lines_adult_v2_28.csv', 'promo_lines_adult_v2_29.csv', 'promo_lines_adult_v2_30.csv', 'promo_lines_adult_v2_32.csv', 'promo_lines_adult_v2_33.csv', 'promo_lines_adult_v2_01.csv', 'promo_lines_adult_v2_02.csv', 'promo_lines_adult_v2_03.csv', 'promo_lines_adult_v2_04.csv', 'promo_lines_adult_v2_05.csv', 'promo_lines_adult_v2_06.csv', 'promo_lines_adult_v2_07.csv', 'promo_lines_adult_v2_08.csv', 'promo_lines_adult_v2_09.csv', 'promo_lines_adult_v2_10.csv', 'promo_lines_adult_v2_11.csv', 'promo_lines_adult_v2_35.csv', 'promo_lines_adult_v3_12.csv', 'promo_lines_adult_v3_13.csv', 'promo_lines_adult_v3_18.csv', 'promo_lines_adult_v3_27.csv', 'promo_lines_adult_v3_29.csv', 'promo_lines_adult_v3_03.csv', 'promo_lines_adult_v3_20.csv'):
     TEXT.update({r['file'][:-4]: r['text'] for r in csv.DictReader(open(os.path.join(HERE, '..', 'tts', _c), encoding='utf-8-sig'))})
 GAP = 0.35
 SPEED = {'c12n_m2': 1.12}   # 장면별 음성 배속(시안용)
@@ -252,10 +252,16 @@ SCENES = [
     ('c05e', ['w05_02'], 1.0, 2.4, {}),
     ('c06b', ['w06b_01', 'w06b_02', 'w09s_1', 'w09s_2', 'w09s_3'], 1.0, 1.8, {'w06b_01': .8, 'w06b_02': .5, 'w09s_1': .3, 'w09s_2': .3}),   # 06→07a 연결 시안
     ('c35f', ['w35_01'], 3.0, 6.0, {}),
+    # 4막 마무리 시안(2026-12-12): A 짧게 · B 강화 · C 조금 길게
+    ('c4m_a', ['e41_2', 'e41_3'], 1.2, 2.8, {'e41_2': .9}),
+    ('c4m_b', ['e41_1', 'e41_2', 'e41_3'], 1.2, 2.8, {'e41_1': 1.4, 'e41_2': .9}),
+    ('c4m_c', ['e41_1', 'e41_4', 'e41_2', 'e41_3'], 1.2, 2.8, {'e41_1': 1.2, 'e41_4': 2.2, 'e41_2': .9}),
     ('c01_greet', ['g01', 'w01_02', 'g06q'], 1.0, 2.8, {'g01': .8, 'w01_02': .8}),
     ('c4_end', ['v4_1', 'v4_2', 'v4_3'], 1.2, 3.0, {'v4_1': .7, 'v4_2': 1.0}),
 ]
 SCENES = [x for x in SCENES if all(os.path.exists(f'{TTS}/{i}.mp3') for i in x[1])]
+ONLY = os.environ.get('ONLY'); ONLY = ONLY.split(',') if ONLY else None
+if ONLY: SCENES = [x for x in SCENES if x[0] in ONLY]
 os.makedirs(OUT, exist_ok=True)
 def rd(p):
     w = wave.open(p, 'rb'); d = w.readframes(w.getnframes()); w.close(); return d
@@ -273,5 +279,8 @@ for name, ids, lead, tail, gaps in SCENES:
     pcm += sil(tail); pos += tail
     w = wave.open(f'{OUT}/{name}.wav', 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(44100); w.writeframes(pcm); w.close()
     tim[name] = dict(total=round(pos, 3), lines=lines)
-open(f'{OUT}/timing.js', 'w', encoding='utf-8').write('window.TIM = ' + json.dumps(tim, ensure_ascii=False) + ';')
+if ONLY and os.path.exists(f'{HERE}/timing.js'):   # 일부 장면만 만들 때는 기존 시각표에 합친다
+    _old = json.loads(open(f'{HERE}/timing.js', encoding='utf-8').read().split('=', 1)[1].strip().rstrip(';')); _old.update(tim); tim_all = _old
+else: tim_all = tim
+open(f'{OUT}/timing.js', 'w', encoding='utf-8').write('window.TIM = ' + json.dumps(tim_all, ensure_ascii=False) + ';')
 for n, v in tim.items(): print(n, v['total'], [(l['id'], l['s'], l['e']) for l in v['lines']])
