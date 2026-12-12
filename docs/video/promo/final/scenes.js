@@ -4309,8 +4309,8 @@ BUILDERS.c05m = (tl, T) => {
   else tl.fromTo(me, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .6, immediateRender: false }, a.s + .1);
   soft(tl, d2, a.s + 1.75, .7, 14); sfx(a.s + 1.75, 'tick', .8);
   const q = el('div', '', { position: 'absolute', left: '1590px', top: '220px', font: '900 120px ' + F, color: '#ff4fa3', opacity: 0 }, '?'); cam.appendChild(q); soft(tl, q, a.s + 2.7, .5, 10);
-  const B1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '650px', textAlign: 'center', font: '700 76px ' + F, color: '#cfe3f5', whiteSpace: 'nowrap', opacity: 0 }, '주일에 들은 말씀,');
-  const B2 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '760px', textAlign: 'center', font: '800 76px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, '월요일 아침에도 ' + pkT('기억') + '하고 계신가요?');
+  const B1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '640px', textAlign: 'center', font: '800 120px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, '주일 말씀');   // 12-12 사용자 확정: 키워드 두 줄
+  const B2 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '790px', textAlign: 'center', font: '800 120px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, '월요일 아침, ' + pkT('기억') + '?');
   cam.appendChild(B1); cam.appendChild(B2); soft(tl, B1, a.s + .1, .8, 12); soft(tl, B2, a.s + 1.0, .9, 14);
   sfx(0, 'swell', .5);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
