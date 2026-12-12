@@ -127,12 +127,6 @@ const tag = (txt, c) => `<div class=tgp style="--c:${c}"><i></i>${txt}</div>`;//
 const AD = () => $(`<div style="position:absolute;left:0;width:1920px;text-align:center;opacity:0;font:800 48px Pre;letter-spacing:1px;color:#6fe0b8"><span style="display:inline-flex;align-items:center;height:84px;padding:0 48px;border-radius:42px;background:rgba(111,224,184,.10);border:2px solid rgba(111,224,184,.55);box-shadow:0 0 40px rgba(111,224,184,.18)">www.wordcamp.co.kr</span></div>`);
 const CHIPS = [['시작 준비', '#3B82F6'], ['4가지 미션', '#10B981'], ['팀', '#EC4899']];
 const chipEl = (t, c, x, y, fs, w) => $(`<div style="position:absolute;left:${x - w / 2}px;top:${y}px;width:${w}px;height:${fs * 2.3}px;border-radius:${fs}px;border:5px solid ${c};background:${c}24;display:flex;align-items:center;justify-content:center;font:900 ${fs}px Pre;color:#fff;opacity:0">${t}</div>`);
-function s1() {
-  const L1 = LN(1), cx = [450, 960, 1470];
-  CHIPS.forEach(([t, c], i) => { const e = chipEl(t, c, cx[i], 400, 64, 400); const tt = L1.s + .3 + i * .8;
-    master.fromTo(e, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .6, ease: 'back.out(1.6)', immediateRender: false }, tt); sfx(tt + .1, 'pop', .6, 1 + i * .12); });
-  unfold(); fold(D - .55);
-}
 function s2() {
   const L1 = LN(1), cx = [450, 960, 1470], tw = [.0, .78, 1.9];   // 「준비하고 · 미션을 · 팀과」가 들릴 때 하나씩
   const chips = CHIPS.map(([t, c], i) => { const e = chipEl(t, c, cx[i], 330, 54, 340); master.fromTo(e, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5, ease: 'power2.out', immediateRender: false }, L1.s + tw[i] + .1); sfx(L1.s + tw[i] + .15, 'pop', .5, 1 + i * .12); return e; });
@@ -140,7 +134,6 @@ function s2() {
   master.to(chips, { opacity: 0, y: -30, duration: .4, ease: 'power2.in' }, T2 - .35);
   const big = $(`<div style="position:absolute;left:0;width:1920px;top:380px;text-align:center;font:900 120px Pre;letter-spacing:-.03em;color:#fff;opacity:0;white-space:nowrap">오늘, <span style="color:#ff4fa3">첫 미션</span>부터</div>`);
   master.fromTo(big, { opacity: 0, scaleY: .03 }, { opacity: 1, scaleY: 1, duration: .6, ease: 'expo.out', immediateRender: false }, T2); sfx(T2, 'pop', .8);
-  const ad = AD(); ad.style.top = '620px'; master.fromTo(ad, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out', immediateRender: false }, T2 + 1.2); sfx(T2 + 1.25, 'pop', .6, 1.2);
   unfold(); fold(D - .55);
 }
 function s3() {
@@ -161,7 +154,7 @@ function s3() {
 }
 
 Promise.all([500, 700, 800, 900].map(w => document.fonts.load(w + ' 30px Pre', '가나다 0123 도전 성경'))).then(() => document.fonts.ready).then(() => {
-  ({ 1: s1, 2: s2, 3: s3 })[SC]();
+  ({ 1: s2, 2: s3 })[SC]();
   window.READY = true;
 });
 </script></body></html>
