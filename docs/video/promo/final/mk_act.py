@@ -10,7 +10,7 @@ tim = json.JSONDecoder().raw_decode(open(HERE + '/timing.js', encoding='utf-8').
 ORDER = {
  1: [('c00_intro', '00'), ('c01_greet', '01'), ('c02q', '02'), ('c03q', '03'), ('c04q', '04'), ('c05m', '05a'), ('c05q', '05b'), ('c05e', '06'), ('c06b', '06b'), ('c06w', '07a'), ('c07w', '07b'), ('c08w', '07c'), ('c0910a', '09')],
  2: [('opA', '11'), ('c12n_mg', '12'), ('c13n_mt', '13'), ('c14n_mt', '14'), ('c15n_mt', '15'), ('c15f_tf', '15f')],
- 3: [('c1617', '16'), ('c18k_1', '18-1'), ('c18k_2', '18-2'), ('c18k_3', '18-3'), ('c18k_4', '18-4'), ('c18k_5', '18-5'), ('c18k_6', '18-6'), ('c19k_1', '19-1'), ('c19k_2', '19-2'), ('c19k_3', '19-3'), ('c19k_4', '19-4'), ('c20_curve', '20'), ('c21x_c', '21'), ('c22_final', '22')],
+ 3: [('c1617', '16'), ('c18k_1', '18-1'), ('c18k_2', '18-2'), ('c18k_3', '18-3'), ('c18k_4', '18-4'), ('c18k_5', '18-5'), ('c18k_6', '18-6'), ('c19k_4', '19-4'), ('c20_curve', '20'), ('c21x_c', '21'), ('c22_final', '22')],
  4: [('c29_all', '29'), ('c30s_a', '30'), ('c3132', '31'), ('c36_b', '36')],
 }[act]
 dur = lambda f: float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], text=True))
@@ -20,7 +20,19 @@ for n, lab in ORDER:
     D = os.path.abspath(D); f = f'{D}/{n}.mp4'; assert os.path.exists(f), f
     lst.write(f"file '{f}'\n"); starts.append(t); t += dur(f)
 lst.close(); total = t
-subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', T + '/l.txt', '-c', 'copy', T + '/raw.mp4'])
+# 8단계(2026-12-12): 장면 mp4 의 소리를 그대로 이어 붙이면(-c copy) 장면마다 AAC 빈 구간(약 42ms)이 쌓여 막 끝에서 소리가 0.5초 가까이 늦어진다.
+# → 영상만 이어 붙이고, 장면별 소리를 풀어 「영상 길이」에 정확히 맞춘 뒤 이어서 한 번만 압축한다(실험: 0.5 · 3.5 · 6.5초 정확).
+def _vdur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=duration', '-of', 'csv=p=0', f], text=True).strip())
+subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', T + '/l.txt', '-c', 'copy', '-an', T + '/v_only.mp4'])
+_SR = 44100; _parts = []
+for n, lab in ORDER:
+    f = f'{os.path.abspath(D)}/{n}.mp4'; need = int(round(_vdur(f) * _SR))
+    pcm = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-vn', '-ar', str(_SR), '-ac', '2', '-f', 's16le', '-'], capture_output=True, check=True).stdout, '<i2').reshape(-1, 2)
+    pcm = pcm[:need] if len(pcm) >= need else np.vstack([pcm, np.zeros((need - len(pcm), 2), '<i2')])
+    _parts.append(pcm)
+open(T + '/a_all.pcm', 'wb').write(np.vstack(_parts).astype('<i2').tobytes())
+subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(_SR), '-ac', '2', '-i', T + '/a_all.pcm', '-c:a', 'aac', '-b:a', '192k', T + '/a_all.m4a'])
+subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', T + '/v_only.mp4', '-i', T + '/a_all.m4a', '-c', 'copy', '-map', '0:v', '-map', '1:a', T + '/raw.mp4'])
 # 이음 무음 찾기(1~3막): 무음 >= 1.5초 가 이음 경계 앞뒤 0.5초 안에 걸리면 낮은 울림
 sw = []
 if act != 4:

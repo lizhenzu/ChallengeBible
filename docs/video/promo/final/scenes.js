@@ -1,4 +1,7 @@
 // 영상 제작 표준 배경(4단계, 2026-12-07 사용자 확정): 거의 검정. 모든 장면은 마지막에 이 배경으로 통일된다(옛 장면도). 예외가 필요하면 주소에 &keepbg=1
+// 8단계(2026-12-12): 위아래 검은 띠(레터박스) 제거 — 화면 꽉 채움. 0 이면 띠 없음.
+const BAND_H = 0;
+const CINE_FIT = 1;   // 1 = 줄이지 않음(2026-12-12 사용자: 검은 줄 자리까지 위아래로 넓게 쓴다)
 const BG_STD = 'radial-gradient(ellipse at 50% 38%, #0a0d12 0%, #05080c 60%, #020406 100%)';
 // 2차 장면(P2 ~ 엔딩): 확정 그림(고해상도)을 바탕으로, 말하는 문장에 맞춰 카메라가 이동 · 확대하고 강조 테두리가 켜진다.
 // 좌표는 모두 1920×1080 그림 기준. 카메라 {id: 문장 ID, off: 문장 시작 후 몇 초, cx/cy: 보여 줄 중심, z: 확대, d: 이동 시간}
@@ -685,7 +688,7 @@ BUILDERS.n26_end = (tl, T) => {
     S.style.background = BG_STD;
     bg.style.display = 'none'; grid.style.display = 'none';
     gsap.set(cam, { scale: .9, transformOrigin: '960px 540px' });
-    ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
+    ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: BAND_H + 'px', background: '#000', zIndex: 90 })));
     [cardF, cardP].forEach(c => { c.style.background = 'rgba(10,28,58,.88)'; c.style.borderColor = '#34d399'; });
     if (V31 === 'A') beam.style.filter = 'hue-rotate(-125deg) saturate(.75) brightness(.95)';
     if (V31 !== 'A') { beam.style.display = 'none'; const pl2 = pool(cam, 960, 420, 760); tl.fromTo(pl2, { opacity: 0 }, { opacity: 1, duration: 2.4 }, 0); spark.style.filter = 'hue-rotate(-125deg) saturate(.6)'; if (V31 === 'E' || V31 === 'F') { pl2.style.display = 'none'; moon.style.display = 'none'; } }
@@ -766,7 +769,7 @@ BUILDERS.n27_endmsg = (tl, T) => {
 // 32번 2차 대표 문구: n27_endmsg 를 2차 표준(남색 배경 · 검은 띠 · 교회 표시)으로 옮긴 판. 첫 문장 w32_01(새 음성), 둘째 문장 e02(기존).
 BUILDERS.c32_msg = (tl, T) => {
   const S = $('#stage'), e1 = LN('w32_01'), e2 = LN('e02'), PK = '#ff4fa3', NS = 'http://www.w3.org/2000/svg';
-  S.style.background = BG_STD; ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 }))); const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1); const bl32 = brandTag(S, '성경말씀', 'L', 50); tl.to(bl32, { opacity: 1, duration: .8 }, .1);
+  S.style.background = BG_STD; ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: BAND_H + 'px', background: '#000', zIndex: 90 }))); const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1); const bl32 = brandTag(S, '성경말씀', 'L', 50); tl.to(bl32, { opacity: 1, duration: .8 }, .1);
   S.appendChild(el('div', '', { position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,.04) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.04) 2px,transparent 2px)', backgroundSize: '96px 96px' }));
   const ICO = { pause: '<rect x="9" y="7" width="7" height="26" rx="2"/><rect x="24" y="7" width="7" height="26" rx="2"/>', mail: '<rect x="5" y="9" width="30" height="22" rx="4"/><path d="M6 12l14 11 14-11"/>', step: '<path d="M8 30h10l3-8h11"/><path d="M26 16l6 6-6 6"/>', people: '<circle cx="14" cy="14" r="5"/><circle cx="27" cy="16" r="4.5"/><path d="M4 33c1-7 5-10 10-10s9 3 10 10"/><path d="M25 24c6-1 10 2 11 9"/>', home: '<path d="M5 19L20 6l15 13"/><path d="M9 17v16h22V17"/><path d="M17 33V24h6v9"/>', book: '<path d="M5 9c5-2 10-2 15 2 5-4 10-4 15-2v22c-5-2-10-2-15 2-5-4-10-4-15-2z"/><path d="M20 11v22"/>' };
   const svgIco = (k, sz) => '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + ICO[k] + '</svg>';
@@ -874,7 +877,7 @@ BUILDERS.c33_cta = (tl, T) => {
   const ws = words.map(([t, col], i) => { const w = el('span', '', { color: col, display: 'inline-block', opacity: 0, marginRight: i < 2 ? '36px' : 0 }, t); row.appendChild(w); return w; });
   const dd = (c.e - c.s) / 3;
   ws.forEach((w, i) => tl.fromTo(w, { opacity: 0, y: 50, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(1.5)', immediateRender: false }, c.s + i * dd * .9));
-  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
+  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: BAND_H + 'px', background: '#000', zIndex: 90 })));
   sfx(c.s, 'whoosh', .7); [0, 1, 2].forEach(i => sfx(c.s + i * dd * .9, 'tick', 1.2)); sfx(c.s + 2 * dd * .9 + .2, 'ding', .8); sfx(c.e, 'bell', .7);
   tl.to(S, { opacity: 0, duration: .8 }, T.total - .8);
   twinkle(stars(S, [[1800, 90, 1.4]]));
@@ -887,30 +890,32 @@ function swapShot(tl, a, b, t) { const z = ++_shotZ; tl.set(b, { zIndex: z, opac
 // 화면 위 로고 글씨: 「도전!!!」 + 이름. 느낌표 셋은 앱 로고 색(초록 · 파랑 · 분홍)
 function brandTag(S, name, side, size) {
   const bang = '<span style="color:#22b35e">!</span><span style="color:#3b7cf0">!</span><span style="color:#e8458f">!</span>';
-  const d = el('div', '', Object.assign({ position: 'absolute', top: '96px', font: '800 ' + size + 'px Pretendard, sans-serif', color: '#fff', letterSpacing: '-.5px', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, side === 'L' ? { left: '64px' } : { right: '64px' }), '도전' + bang + name); S.appendChild(d); return d;
+  const d = el('div', '', Object.assign({ position: 'absolute', top: '52px', font: '800 ' + size + 'px Pretendard, sans-serif', color: '#fff', letterSpacing: '-.5px', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, side === 'L' ? { left: '64px' } : { right: '64px' }), '도전' + bang + name); S.appendChild(d); return d;
 }
 // 오른쪽 위 위치 표시(인덱스): 「기능 이름 · 01 단계」, 왼쪽 로고보다 작고 살짝 흐리게
 // 2막 오른쪽 위 키워드(12-13 사용자: 화면이 바뀔 때마다 빠짐없이, 미션 시리즈 chrome.js 와 같은 모양 — 700 · 30px · #94A3B8). window.KWM 이 켜진 장면은 옛 indexTag 를 숨기고 kwTrack 으로 대신한다.
 function kwTrack(S, tl, name, segs, tEnd) {
   segs.forEach(([t, label], i) => {
-    const d = el('div', '', { position: 'absolute', top: '108px', right: '60px', font: '700 30px Pretendard, sans-serif', color: '#94A3B8', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, name + '<span style="opacity:.55;margin:0 10px">·</span><span style="color:#fff">' + label + '</span>'); S.appendChild(d);
+    const d = el('div', '', { position: 'absolute', top: '64px', right: '60px', font: '700 30px Pretendard, sans-serif', color: '#94A3B8', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, name + '<span style="opacity:.55;margin:0 10px">·</span><span style="color:#fff">' + label + '</span>'); S.appendChild(d);
     tl.to(d, { opacity: 1, duration: .35 }, t);
     tl.to(d, { opacity: 0, duration: .3 }, i < segs.length - 1 ? segs[i + 1][0] - .35 : tEnd - .4);
   });
 }
 function indexTag(S, name, no, step) {
-  const d = el('div', '', { position: 'absolute', top: '108px', right: '64px', font: '700 26px Pretendard, sans-serif', color: 'rgba(255,255,255,.70)', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, name + (no ? ' <span style="opacity:.5;margin:0 6px">·</span> <span style="color:#ff4fa3">' + no + '</span> ' + step : '')); if (window.KWM) d.style.display = 'none'; S.appendChild(d); return d;
+  const d = el('div', '', { position: 'absolute', top: '64px', right: '64px', font: '700 26px Pretendard, sans-serif', color: 'rgba(255,255,255,.70)', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, name + (no ? ' <span style="opacity:.5;margin:0 6px">·</span> <span style="color:#ff4fa3">' + no + '</span> ' + step : '')); if (window.KWM) d.style.display = 'none'; S.appendChild(d); return d;
 }
 // 오른쪽 아래 교회 이름(작고 조용하게): 검은 띠 바로 위, 22px, 흰색 50%
-function churchTag(S) { const d = el('div', '', { position: 'absolute', right: '64px', bottom: '92px', font: '600 22px Pretendard, sans-serif', color: 'rgba(255,255,255,.5)', letterSpacing: '1px', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, '대한예수교장로회 잠실새내교회'); S.appendChild(d); return d; }
+function churchTag(S) { const d = el('div', '', { position: 'absolute', right: '64px', bottom: '48px', font: '600 22px Pretendard, sans-serif', color: 'rgba(255,255,255,.5)', letterSpacing: '1px', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, '대한예수교장로회 잠실새내교회'); S.appendChild(d); return d; }
 // ===== 2차 시네마틱(색감 B · 깊은 밤의 빛) 공통 =====
 window.SFX = [];   // 효과음 [{t, k}] — sfx.py 가 읽어 음성에 섞는다
 const sfx = (t, k, v) => window.SFX.push({ t: +t.toFixed(3), k, v: v || 1 });
 const CB = { pk: '#ff4fa3', sub: '#e8eefc', light: 'rgba(255,190,120,.42)' };
 function cineBase(S) {   // 배경 + 따뜻한 빛 웅덩이 + 위아래 검은 띠. 반환: 카메라 층
   S.style.background = BG_STD; S.style.overflow = 'hidden';   // 거의 검정(2026-12-07 사용자 확정)
-  const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '50% 50%' }); S.appendChild(cam);
-  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
+  // 8단계: 띠를 없앤 대신 카메라 층 전체를 CINE_FIT 배로 줄여 위아래(와 양옆) 여백을 균형 있게 넓힌다(카메라 층 안의 움직임은 그대로).
+  const fit = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '50% 50%', transform: 'scale(' + CINE_FIT + ')' }); S.appendChild(fit);
+  const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '50% 50%' }); fit.appendChild(cam);
+  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: BAND_H + 'px', background: '#000', zIndex: 90 })));
   return cam;
 }
 const pool = (P, x, y, r) => { const d = el('div', '', { position: 'absolute', left: (x - r) + 'px', top: (y - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', background: 'radial-gradient(circle, ' + CB.light + ' 0%, rgba(0,0,0,0) 70%)', opacity: 0 }); if (!new URLSearchParams(location.search).has('keepbg')) d.style.display = 'none'; P.appendChild(d); return d; };   // 표준: 따뜻한 빛 웅덩이 없음
@@ -2617,7 +2622,7 @@ function c32poster(tl, S, O, TMp) {
   // 3) 얼굴 줄
   tl.fromTo(kids, { opacity: 0, scaleX: .1 * sB, scaleY: .4 * sB }, { opacity: 1, scaleX: sB, scaleY: sB, duration: .8, ease: 'back.out(1.7)', immediateRender: false }, (TMp ? TMp.kids : 7.0));
   // 4) 하나의 말씀 · 하나의 팀 · 하나의 도전
-  tags.forEach((e, i) => { tl.fromTo(e, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(3)', immediateRender: false }, (TMp ? TMp.tag[i] : 9.4 + i * .7)); sfx(O + (TMp ? TMp.tag[i] : 9.4 + i * .7), 'pop', .9); });
+  tags.forEach((e, i) => { tl.fromTo(e, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(3)', immediateRender: false }, (TMp ? TMp.tag[i] : 9.4 + i * .7)); sfx(O + (TMp ? TMp.tag[i] : 9.4 + i * .7), 'pop', .5); });   // 8단계: 목소리(「하나의 말씀 · 팀 · 도전」)와 겹쳐 효과음이 17dB 크게 튐 → .9 에서 .5 로
   gsap.set(tagW, { scale: sG }); gsap.set(title, { scale: sT, transformOrigin: '387px 58px' }); gsap.set(band, { scale: sB, transformOrigin: '960px 804px' }); gsap.set(kids, { scale: sB, transformOrigin: '960px ' + (865 + (sB - 1) * 70) + 'px' });
   // 완성 뒤 숨쉬기
   tl.to(pl, { y: -8, duration: .9, yoyo: true, repeat: 5, ease: 'sine.inOut', stagger: .1 }, 8.6); tl.to(kids, { y: -8, duration: 1.0, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 8.2);
@@ -2765,7 +2770,7 @@ function c20k(tl, T, k) {
     const balloon = (n, x, y, r, c, t0, al = 1) => { const f = ORB(n, x, y, r, c); world.appendChild(f); f.insertAdjacentHTML('beforeend', blushHTML + '<div style="position:absolute;left:50%;top:100%;margin-top:2px;transform:translateX(-50%);width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:14px solid ' + c + '"></div>'); const ch = f.children, bl = [ch[ch.length - 3], ch[ch.length - 2]]; const tx = x, ty = y + r + 16, len = Math.hypot(tx - H0[0], ty - H0[1]), ang = Math.atan2(ty - H0[1], tx - H0[0]) * 180 / Math.PI;
       const sd = hid(strs.appendChild(el('div', '', { position: 'absolute', left: H0[0] + 'px', top: (H0[1] - 1.5) + 'px', width: len + 'px', height: '3px', borderRadius: '2px', background: 'linear-gradient(90deg,#ffffffaa,' + c + ')', transformOrigin: '0 50%' }))); gsap.set(sd, { rotation: ang });
       tl.set(f, { opacity: 1 }, t0); tl.fromTo(f, { x: H0[0] - x, y: H0[1] - r - 16 - y, scale: .3 }, { x: 0, y: 0, scale: 1, duration: .65, ease: 'power2.out', immediateRender: false }, t0); tl.set(sd, { opacity: al }, t0); tl.fromTo(sd, { scaleX: 0 }, { scaleX: 1, duration: .65, ease: 'power2.out', immediateRender: false }, t0); tl.to(bl, { opacity: .85, duration: .35 }, t0 + .55); sfx(t0 + .45, 'pop', .6); return f; };
-    const R1 = [['엄마', 690, 540, 66, BL], ['아빠', 960, 420, 66, OR], ['할머니', 1230, 540, 66, PU]], R2 = [['친구', 470, 560, 58, MT], ['청소년', 760, 250, 58, OR], ['청년', 1160, 250, 58, PKc], ['유년부', 1450, 560, 58, YL]], R3 = [['영아부', 300, 390, 50, YL], ['유아부', 560, 150, 50, YL], ['유치부', 1360, 150, 50, YL], ['초등부', 1620, 390, 50, YL]], R4 = [['아빠', 170, 640, 44, OR], ['엄마', 1750, 640, 44, BL], ['할머니', 350, 800, 44, PU], ['청년', 1570, 800, 44, PKc]];
+    const R1 = [['엄마', 690, 540, 66, BL], ['아빠', 960, 420, 66, OR], ['할머니', 1230, 540, 66, PU]], R2 = [['친구', 470, 560, 58, MT], ['청소년', 760, 250, 58, OR], ['청년', 1160, 250, 58, PKc], ['유년부', 1450, 560, 58, YL]], R3 = [['영아부', 300, 390, 50, YL], ['유아부', 560, 210, 50, YL], ['유치부', 1360, 210, 50, YL], ['초등부', 1620, 390, 50, YL]], R4 = [['아빠', 170, 640, 44, OR], ['엄마', 1750, 640, 44, BL], ['할머니', 350, 800, 44, PU], ['청년', 1570, 800, 44, PKc]];
     R1.forEach((o, q) => balloon(o[0], o[1], o[2], o[3], o[4], at(.2) + q * .08)); R2.forEach((o, q) => balloon(o[0], o[1], o[2], o[3], o[4], at(.45) + q * .06)); R3.forEach((o, q) => balloon(o[0], o[1], o[2], o[3], o[4], at(.7) + q * .05, .75)); R4.forEach((o, q) => balloon(o[0], o[1], o[2], o[3], o[4], at(.85) + q * .04, .6));
     // ② 넓어짐: 화면이 0.78배로 물러나고 바깥에 풍선이 더 이어짐
     tl.to(world, { scale: .78, duration: 1.1, ease: 'power2.inOut' }, A2(.02));
@@ -3705,7 +3710,7 @@ BUILDERS.c31_end = (tl, T) => {
   const S = $('#stage'), cam0 = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 540px' }), m1 = LN('m13_1'), m4 = LN('m13_4');
   S.style.background = BG_STD; S.appendChild(cam0);
   const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); cam0.appendChild(cam); gsap.set(cam0, { scale: .9 });
-  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
+  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: BAND_H + 'px', background: '#000', zIndex: 90 })));
   const lay = (k, x, y, w, h, css, par) => { const im = el('img', '', Object.assign({ position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: 0 }, css || {})); im.src = (window.POSTER_DIR || 'stills/poster/') + k + (k == 'bg' ? '.jpg' : '.png'); (par || cam).appendChild(im); return im; };
   const wrapT = css => { const d = el('div', '', Object.assign({ position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }, css)); cam.appendChild(d); return d; };
   const FADE = 'linear-gradient(#000 38%, transparent 56%)', PX4 = [285, 735, 1185, 1635];
@@ -5183,7 +5188,7 @@ BUILDERS.c32p = (tl, T) => {
   const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 540px' }); S.appendChild(cam);
   const lay = (k, x, y, w, h, css, par) => { const im = el('img', '', Object.assign({ position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: 0 }, css || {})); im.src = (window.POSTER_DIR || 'stills/poster/') + k + (k == 'bg' ? '.jpg' : '.png'); (par || cam).appendChild(im); return im; };
   const wrap = (css, par) => { const d = el('div', '', Object.assign({ position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }, css)); (par || cam).appendChild(d); return d; };
-  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
+  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: BAND_H + 'px', background: '#000', zIndex: 90 })));
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .2);
   const FADE = 'linear-gradient(#000 38%, transparent 56%)', PX4 = [285, 735, 1185, 1635];
   // 먼 층(별 · 빛) / 중간 층(폰 · 알약 · 설명) / 앞 층(띠 · 얼굴 줄 · 문구)
@@ -5247,7 +5252,7 @@ BUILDERS.c32q = (tl, T) => {
   const S = $('#stage'); S.style.background = BG_STD;
   const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 540px' }); S.appendChild(cam);
   const lay = (k, x, y, w, h, css) => { const im = el('img', '', Object.assign({ position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: 0 }, css || {})); im.src = (window.POSTER_DIR || 'stills/poster/') + k + (k == 'bg' ? '.jpg' : '.png'); cam.appendChild(im); return im; };
-  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
+  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: BAND_H + 'px', background: '#000', zIndex: 90 })));
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .2);
   const FADE = 'linear-gradient(#000 38%, transparent 56%)', PX4 = [285, 735, 1185, 1635], K = .88;
   const stars = lay('stars', 0, 0, 1920, 1080), spark = lay('spark', 0, 0, 1920, 1080, { filter: 'hue-rotate(-125deg) saturate(.6)' }), dots = lay('dots', 0, 0, 1920, 1080), ph = [], pl = [], ds = [];
@@ -5533,7 +5538,7 @@ const KW3_DATA = [['c1617', [['w16_01', '혼자와 함께'], ['w17_01', '멈추�
     ['c21x_c', [['w25_01', '함께 깨어나요'], ['w26_01n', '답장'], ['w26_02', '주고받기'], ['w26_03', '힘을 얻어요']]],
     ['c22_final', [['w27_02', '번져 가요'], ['w27_03', '넓어지는 길'], ['w28_01', '누구나 함께']]]];
 // 4막 오른쪽 위 키워드(12-13 사용자 「네」): 「함께 시작해요 · 지금 하는 일」 — 3막과 같은 방식. 렌더는 「렌더해」 때.
-const KW4_DATA = [['c29_all', [['w29_01t', '5분이면 시작']]], ['c30s_a', [['w30_01', '시작 5단계']]],
+const KW4_DATA = [['c29_all', [['w29_01t', '5분이면 시작']]], ['c30s_a', [['w30_01', '시작 5걸음']]],
   ['c3132', [['m13_1n', '네 가지 도전'], ['w31_02n', '하나의 플랫폼'], ['w32p_01n', '가족팀 · 친구팀'], ['w32p_02n', '누구나, 함께'], ['w32p_03', '하나의 말씀 · 하나의 팀'], ['m13_4', '하나의 플랫폼']]], ['c36_b', [['w36_02', '오늘부터'], ['w35_01', '감사합니다']]]];
 const kwChain = (KW3, SER) => {
   KW3.forEach(([n, segs], i) => {
@@ -5545,7 +5550,7 @@ const kwChain = (KW3, SER) => {
       [...S.children].forEach(c => { if (c.style.top === '108px' && c.style.right === '64px') c.style.display = 'none'; });   // 옛 indexTag(26px 흐린 글씨) 숨김 — 새 키워드가 대신함
       const items = segs.map(([id, label], j) => {
         const inst = j == 0 && prevLast === label, keep = j == segs.length - 1 && nextFirst === last;
-        const d = el('div', '', { position: 'absolute', top: '108px', right: '60px', font: '700 30px Pretendard, sans-serif', color: '#94A3B8', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, SER + '<span style="opacity:.55;margin:0 10px">·</span><span style="color:#fff">' + label + '</span>'); S.appendChild(d);
+        const d = el('div', '', { position: 'absolute', top: '64px', right: '60px', font: '700 30px Pretendard, sans-serif', color: '#94A3B8', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, SER + '<span style="opacity:.55;margin:0 10px">·</span><span style="color:#fff">' + label + '</span>'); S.appendChild(d);
         return { d, a: inst ? -1 : Math.max(.1, L(id).s - .3), b: keep ? 1e9 : (j < segs.length - 1 ? L(segs[j + 1][0]).s - .65 : T.total - .5) };
       });
       // 시각만으로 투명도를 정한다(seek 로 건너뛰어도 항상 같은 결과): 들어옴 .35초 · 나감 .3초
@@ -5561,3 +5566,32 @@ const KW1_DATA = [['c01_greet', [['g01', '인사']]], ['c02q', [['w02q_01', '왜
   ['c05m', [['w03_01', '주일 말씀']]], ['c05q', [['w05q_01', '쉽지 않죠'], ['w05_01', '작심삼일']]], ['c05e', [['w05_02', '괜찮아요']]], ['c06b', [['w06b_01', '함께라면 이어져요'], ['w06b_02', '세 가지 키워드']]],
   ['c06w', [['w07a_01', '하나의 말씀']]], ['c07w', [['w07b_01', '하나의 팀']]], ['c08w', [['w07c_01', '하나의 도전']]], ['c0910a', [['w09_01', '하나로 묶었어요'], ['w10_01', '도전, 성경말씀'], ['w10_02', '함께 도전해요']]]];
 kwChain(KW3_DATA, '함께 걷는 길'); kwChain(KW4_DATA, '함께 시작해요'); kwChain(KW1_DATA, '말씀의 여정');
+
+// ===== 8단계(2026-12-12): 기호 글자 → 그림(SVG) 자동 교체 =====
+// 규칙(CLAUDE.md): 영상에 이모지 · 기호 글자(✓ ● ○ ↑ → ♥ ✦ 등)를 쓰지 않는다. 장면 코드 곳곳에 글자로 들어간 것들을
+// 화면에 나타나는 순간 같은 크기(1em)의 도형으로 바꾼다(글자색 = currentColor). 장면 코드를 고치지 않아도 빠짐없이 잡는다.
+(function glyphToSvg() {
+  const S = (d, extra) => '<svg viewBox="0 0 24 24" width="1em" height="1em" style="display:block" ' + (extra || '') + '>' + d + '</svg>';
+  const G = {
+    '✓': S('<path d="M4.5 12.8l5 5L19.8 6.6" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>'),
+    '✔': null, '●': S('<circle cx="12" cy="12" r="8" fill="currentColor"/>'),
+    '○': S('<circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="3"/>'),
+    '↑': S('<path d="M12 20V5M5.5 11.5L12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'),
+    '→': S('<path d="M4 12h15M12.5 5.5L19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'),
+    '♥': S('<path d="M12 20.5C5 15.2 3 11.8 3 8.8 3 6.2 5 4.5 7.3 4.5c1.8 0 3.6 1 4.7 2.8 1.1-1.8 2.9-2.8 4.7-2.8C19 4.5 21 6.2 21 8.8c0 3-2 6.4-9 11.7z" fill="currentColor"/>'),
+    '✦': S('<path d="M12 2.5c.7 5.2 4.3 8.8 9.5 9.5-5.2.7-8.8 4.3-9.5 9.5-.7-5.2-4.3-8.8-9.5-9.5 5.2-.7 8.8-4.3 9.5-9.5z" fill="currentColor"/>')
+  };
+  G['✔'] = G['✓'];
+  const RE = new RegExp('[' + Object.keys(G).join('') + ']');
+  const RE_G = new RegExp('([' + Object.keys(G).join('') + '])', 'g');
+  const fix = n => {
+    if (n.nodeType === 3) {
+      if (!RE.test(n.nodeValue) || !n.parentNode || /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) return;
+      const html = n.nodeValue.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(RE_G, (m, c) => '<span class="gsvg" style="display:inline-block;width:1em;height:1em;vertical-align:-.14em">' + G[c] + '</span>');
+      const sp = document.createElement('span'); sp.style.display = 'contents'; sp.innerHTML = html; n.parentNode.replaceChild(sp, n);
+    } else if (n.nodeType === 1 && !/^(SCRIPT|STYLE|SVG)$/i.test(n.nodeName) && !(n.classList && n.classList.contains('gsvg'))) { Array.from(n.childNodes).forEach(fix); }
+  };
+  const st = document.getElementById('stage'); if (!st || /noglyph=1/.test(location.search)) return;
+  new MutationObserver(ms => ms.forEach(m => { m.addedNodes.forEach(fix); if (m.type === 'characterData') fix(m.target); })).observe(st, { childList: true, subtree: true, characterData: true });
+  window.__glyphFix = () => fix(st);
+})();
