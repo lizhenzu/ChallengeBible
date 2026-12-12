@@ -5591,7 +5591,7 @@ kwChain(KW3_DATA, '함께 걷는 길'); kwChain(KW4_DATA, '함께 시작해요')
       const sp = document.createElement('span'); sp.style.display = 'contents'; sp.innerHTML = html; n.parentNode.replaceChild(sp, n);
     } else if (n.nodeType === 1 && !/^(SCRIPT|STYLE|SVG)$/i.test(n.nodeName) && !(n.classList && n.classList.contains('gsvg'))) { Array.from(n.childNodes).forEach(fix); }
   };
-  const st = document.getElementById('stage'); if (!st) return;
+  const st = document.getElementById('stage'); if (!st || /noglyph=1/.test(location.search)) return;
   new MutationObserver(ms => ms.forEach(m => { m.addedNodes.forEach(fix); if (m.type === 'characterData') fix(m.target); })).observe(st, { childList: true, subtree: true, characterData: true });
   window.__glyphFix = () => fix(st);
 })();
