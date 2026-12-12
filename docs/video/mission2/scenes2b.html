@@ -146,20 +146,28 @@ function phone(x, y, img, scroll) {
     master.set(ul, { opacity: 1 }, t + D - .3); master.to(ul, { strokeDashoffset: 0, duration: D * .6, ease: 'power2.inOut' }, t + D - .3);
     master.set(svg, { opacity: 1 }, 0); curF = svg; return svg;
   };
-  const spot = (t, rect, d = .45) => {
+  // 결정 8(2026-12-12): 누를 단추에만 은은한 빛 맥박(크기 변화 없음 · 퍼지는 원 없음). 다음 강조 · 끄기 · 누르기 직전에 멈춘다.
+  let gl = null;
+  const quiet = t => { if (!gl) return; const g = gl; gl = null;
+    const t1 = g.t0 + .6, n = Math.floor((t - t1 - .15) / 1.0);
+    if (n >= 1) master.fromTo(g.el, { opacity: .12 }, { opacity: 1, duration: .5, yoyo: true, repeat: n * 2 - 1, ease: 'sine.inOut', immediateRender: false }, t1);
+    master.to(g.el, { opacity: 0, duration: .25 }, Math.max(t, t1 + (n >= 1 ? n * 1.0 : 0)) ); };
+  const spot = (t, rect, d = .45, glow = true) => {
+    quiet(t);
     const l = (cur.H ? 0 : 10) + rect[0] - 8, tp = rect[1] - (cur.H ? 0 : cur.scroll) - 8, w = rect[2] + 16, h = rect[3] + 16;
     if (!vis) { master.set(sp, { left: l, top: tp, width: w, height: h }, t); master.to(sp, { opacity: 1, duration: .3 }, t); vis = true; }
     else master.to(sp, { opacity: 1, left: l, top: tp, width: w, height: h, duration: d, ease: 'power2.out' }, t);
     master.to(sp, { opacity: 0, duration: .45, ease: 'power1.inOut' }, t + Math.max(d, .3) + .5);   // 강조가 아닌 동안엔 화면이 어두워지지 않는다
     focus(t, o.x + l, o.y + tp, o.x + l + w, o.y + tp + h);
+    if (glow) { const el = document.createElement('div'); el.style.cssText = `position:absolute;left:${o.x + l + 8}px;top:${o.y + tp + 8}px;width:${w - 16}px;height:${h - 16}px;border-radius:18px;box-shadow:0 0 44px 8px rgba(120,255,210,.75);opacity:0;pointer-events:none;z-index:19`; W.appendChild(el); gsap.set(el, { opacity: 0 }); gl = { el, t0: t }; }
     sfx(t, 'tok', .9);
   };
-  const off = t => { master.to(sp, { opacity: 0, duration: .25 }, t); if (curF) { master.to(curF, { opacity: 0, duration: .5 }, t); master.set(curF, { opacity: 0 }, t + .55); } vis = false; };
+  const off = t => { quiet(t); master.to(sp, { opacity: 0, duration: .25 }, t); if (curF) { master.to(curF, { opacity: 0, duration: .5 }, t); master.set(curF, { opacity: 0 }, t + .55); } vis = false; };
   const swap = (t, name, sc = 0, d = .3) => { if (window.A2MAP && A2MAP[name]) return swapHTML(t, A2.html(A2MAP[name]), d); const im = document.createElement('img'); im.src = `shots/${name}_full.png`; im.style.top = -sc + 'px'; lay(t, im, d); cur.H = false; cur.scroll = sc; cur.img = im; };
   const swapHTML = (t, html, d = .3) => { const w = document.createElement('div'); w.style.cssText = 'position:absolute;inset:0'; w.innerHTML = html; lay(t, w, d); cur.H = true; cur.img = null; return w; };
   const scrollTo = (t, sc, d = .8) => { master.to(cur.img, { top: -sc, duration: d, ease: 'power2.inOut' }, t); cur.scroll = sc; };
   const pulse = (t, n = 3) => { if (curF) { const f = curF; master.to(f, { opacity: .5, duration: .45, yoyo: true, repeat: n * 2 - 1, ease: 'sine.inOut' }, t); master.set(f, { opacity: 1 }, t + n * .9 + .02); } };
-  return { el: p, spot, off, o, pt, swap, swapHTML, scrollTo, pulse };
+  return { el: p, spot, off, o, pt, swap, swapHTML, scrollTo, pulse, quiet };
 }
 function tap(x, y, t) { const d = $(`<div class=tap style="left:${x - 32}px;top:${y - 32}px;opacity:0"></div>`); master.fromTo(d, { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: .25, ease: 'power2.out' }, t); master.to(d, { scale: .75, duration: .12, yoyo: true, repeat: 1 }, t + .3); master.to(d, { opacity: 0, duration: .25 }, t + .85); sfx(t + .3, 'tap', .8); return d; }
 (async () => {
