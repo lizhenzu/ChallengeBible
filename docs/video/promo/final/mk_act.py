@@ -6,7 +6,7 @@ import sys, os, json, subprocess, wave, tempfile
 import numpy as np
 act, D, OUT = int(sys.argv[1]), sys.argv[2], sys.argv[3]
 HERE = os.path.dirname(os.path.abspath(__file__))
-tim = json.loads(open(HERE + '/timing.js', encoding='utf-8').read().split('=', 1)[1].strip().rstrip(';'))
+tim = json.JSONDecoder().raw_decode(open(HERE + '/timing.js', encoding='utf-8').read().split('=', 1)[1].strip())[0]   # timing.js 끝에 붙은 window.TIM.<이름> = ... 줄은 무시
 ORDER = {
  1: [('c00_intro', '00'), ('c01_greet', '01'), ('c02q', '02'), ('c03q', '03'), ('c04q', '04'), ('c05m', '05a'), ('c05q', '05b'), ('c05e', '06'), ('c06b', '06b'), ('c06w', '07a'), ('c07w', '07b'), ('c08w', '07c'), ('c0910a', '09')],
  2: [('opA', '11'), ('c12n_mg', '12'), ('c13n_mt', '13'), ('c14n_mt', '14'), ('c15n_mt', '15'), ('c15f_tf', '15f')],
