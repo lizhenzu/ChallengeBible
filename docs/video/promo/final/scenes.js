@@ -890,22 +890,22 @@ function swapShot(tl, a, b, t) { const z = ++_shotZ; tl.set(b, { zIndex: z, opac
 // 화면 위 로고 글씨: 「도전!!!」 + 이름. 느낌표 셋은 앱 로고 색(초록 · 파랑 · 분홍)
 function brandTag(S, name, side, size) {
   const bang = '<span style="color:#22b35e">!</span><span style="color:#3b7cf0">!</span><span style="color:#e8458f">!</span>';
-  const d = el('div', '', Object.assign({ position: 'absolute', top: '96px', font: '800 ' + size + 'px Pretendard, sans-serif', color: '#fff', letterSpacing: '-.5px', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, side === 'L' ? { left: '64px' } : { right: '64px' }), '도전' + bang + name); S.appendChild(d); return d;
+  const d = el('div', '', Object.assign({ position: 'absolute', top: '52px', font: '800 ' + size + 'px Pretendard, sans-serif', color: '#fff', letterSpacing: '-.5px', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, side === 'L' ? { left: '64px' } : { right: '64px' }), '도전' + bang + name); S.appendChild(d); return d;
 }
 // 오른쪽 위 위치 표시(인덱스): 「기능 이름 · 01 단계」, 왼쪽 로고보다 작고 살짝 흐리게
 // 2막 오른쪽 위 키워드(12-13 사용자: 화면이 바뀔 때마다 빠짐없이, 미션 시리즈 chrome.js 와 같은 모양 — 700 · 30px · #94A3B8). window.KWM 이 켜진 장면은 옛 indexTag 를 숨기고 kwTrack 으로 대신한다.
 function kwTrack(S, tl, name, segs, tEnd) {
   segs.forEach(([t, label], i) => {
-    const d = el('div', '', { position: 'absolute', top: '108px', right: '60px', font: '700 30px Pretendard, sans-serif', color: '#94A3B8', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, name + '<span style="opacity:.55;margin:0 10px">·</span><span style="color:#fff">' + label + '</span>'); S.appendChild(d);
+    const d = el('div', '', { position: 'absolute', top: '64px', right: '60px', font: '700 30px Pretendard, sans-serif', color: '#94A3B8', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, name + '<span style="opacity:.55;margin:0 10px">·</span><span style="color:#fff">' + label + '</span>'); S.appendChild(d);
     tl.to(d, { opacity: 1, duration: .35 }, t);
     tl.to(d, { opacity: 0, duration: .3 }, i < segs.length - 1 ? segs[i + 1][0] - .35 : tEnd - .4);
   });
 }
 function indexTag(S, name, no, step) {
-  const d = el('div', '', { position: 'absolute', top: '108px', right: '64px', font: '700 26px Pretendard, sans-serif', color: 'rgba(255,255,255,.70)', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, name + (no ? ' <span style="opacity:.5;margin:0 6px">·</span> <span style="color:#ff4fa3">' + no + '</span> ' + step : '')); if (window.KWM) d.style.display = 'none'; S.appendChild(d); return d;
+  const d = el('div', '', { position: 'absolute', top: '64px', right: '64px', font: '700 26px Pretendard, sans-serif', color: 'rgba(255,255,255,.70)', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, name + (no ? ' <span style="opacity:.5;margin:0 6px">·</span> <span style="color:#ff4fa3">' + no + '</span> ' + step : '')); if (window.KWM) d.style.display = 'none'; S.appendChild(d); return d;
 }
 // 오른쪽 아래 교회 이름(작고 조용하게): 검은 띠 바로 위, 22px, 흰색 50%
-function churchTag(S) { const d = el('div', '', { position: 'absolute', right: '64px', bottom: '92px', font: '600 22px Pretendard, sans-serif', color: 'rgba(255,255,255,.5)', letterSpacing: '1px', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, '대한예수교장로회 잠실새내교회'); S.appendChild(d); return d; }
+function churchTag(S) { const d = el('div', '', { position: 'absolute', right: '64px', bottom: '48px', font: '600 22px Pretendard, sans-serif', color: 'rgba(255,255,255,.5)', letterSpacing: '1px', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, '대한예수교장로회 잠실새내교회'); S.appendChild(d); return d; }
 // ===== 2차 시네마틱(색감 B · 깊은 밤의 빛) 공통 =====
 window.SFX = [];   // 효과음 [{t, k}] — sfx.py 가 읽어 음성에 섞는다
 const sfx = (t, k, v) => window.SFX.push({ t: +t.toFixed(3), k, v: v || 1 });
@@ -5550,7 +5550,7 @@ const kwChain = (KW3, SER) => {
       [...S.children].forEach(c => { if (c.style.top === '108px' && c.style.right === '64px') c.style.display = 'none'; });   // 옛 indexTag(26px 흐린 글씨) 숨김 — 새 키워드가 대신함
       const items = segs.map(([id, label], j) => {
         const inst = j == 0 && prevLast === label, keep = j == segs.length - 1 && nextFirst === last;
-        const d = el('div', '', { position: 'absolute', top: '108px', right: '60px', font: '700 30px Pretendard, sans-serif', color: '#94A3B8', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, SER + '<span style="opacity:.55;margin:0 10px">·</span><span style="color:#fff">' + label + '</span>'); S.appendChild(d);
+        const d = el('div', '', { position: 'absolute', top: '64px', right: '60px', font: '700 30px Pretendard, sans-serif', color: '#94A3B8', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, SER + '<span style="opacity:.55;margin:0 10px">·</span><span style="color:#fff">' + label + '</span>'); S.appendChild(d);
         return { d, a: inst ? -1 : Math.max(.1, L(id).s - .3), b: keep ? 1e9 : (j < segs.length - 1 ? L(segs[j + 1][0]).s - .65 : T.total - .5) };
       });
       // 시각만으로 투명도를 정한다(seek 로 건너뛰어도 항상 같은 결과): 들어옴 .35초 · 나감 .3초
