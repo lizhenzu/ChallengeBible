@@ -1068,7 +1068,7 @@ function c12n(tl, T, V) {
   const fin = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '400px', textAlign: 'center', font: '800 92px ' + F, color: '#fff', lineHeight: 1.3, letterSpacing: '-2px' }, '<div>이렇게 매일,</div><div>' + pkT('믿음') + '이 자랍니다.</div>'); cam.appendChild(fin);
   soft(tl, fin.children[0], l6.s - .1, 1.0); soft(tl, fin.children[1], l6.s + 1.2, 1.1); sfx(l6.s + 1.3, 'ding', .6);
   }
-  if (MG) { tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l5.s - .4); c12x(tl, T, 'c1a', { S, cam }); }   // 12-10: 도장 → 줄기 대신 「다1-가」(날아오는 점수 · 계단 · 색종이)
+  if (MG) { tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l5.s - .4); c12x(tl, T, 'k', { S, cam }); }   // 12-10: 도장 → 줄기 대신 「다1-가」(날아오는 점수 · 계단 · 색종이)
   tl.fromTo(cam, { scale: 1 }, { scale: 1.04, duration: T.total, ease: 'none', immediateRender: false }, 0);
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 }
@@ -5237,12 +5237,12 @@ function c12x(tl, T, V, ctx) {   // ctx 가 있으면 12번 본편 안에서 쓰
   let z = 11; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647, put = (css, html) => cam.appendChild(el('div', '', Object.assign({ position: 'absolute' }, css), html));
   const SX = [645, 855, 1065, 1275], SY = 640, D = 110, tG = l1.e + .15;
   // 점수 표시
-  const sc = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '150px', textAlign: 'center', font: '800 84px ' + F, color: '#fff', opacity: 0 }, '점수 <span style="color:' + YL + '">0</span>'); cam.appendChild(sc); const sn = sc.querySelector('span'), cnt = { v: 0 };
+  const sc = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: (V == 'k' ? '400px' : '150px'), textAlign: 'center', font: '800 84px ' + F, color: '#fff', opacity: 0 }, (V == 'k' ? '<span style="color:' + YL + '">점수</span>가 쌓여요' : '점수 <span style="color:' + YL + '">0</span>')); cam.appendChild(sc); const sn = sc.querySelector('span'), cnt = { v: 0 };   // V=='k'(12-12 사용자 확정 3번): 점수 숫자 없이 「점수가 쌓여요」 글자와 도장 4개만
   soft(tl, sc, l1.s + .2, .6, 12);
   // 도장 4개 찍힘
   const stamps = SX.map((x, i) => { const e = put({ left: (x - D / 2) + 'px', top: (SY - D / 2) + 'px', width: D + 'px', height: D + 'px', borderRadius: '50%', border: '7px solid ' + CC[i], boxSizing: 'border-box', background: 'rgba(255,255,255,.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 34px ' + F, color: '#fff', opacity: 0, zIndex: 8, boxShadow: '0 0 30px ' + CC[i] + '88' }, '완료'); return cam.lastChild; });
   stamps.forEach((e, i) => { const t = l1.s + .8 + i * .85; tl.fromTo(e, { opacity: 0, scale: 2.2 }, { opacity: 1, scale: 1, duration: .25, ease: 'power3.in', immediateRender: false }, t); sfx(t + .15, 'stamp', .9);
-    tl.to(cnt, { v: (i + 1) * 10, duration: .3, ease: 'none', onUpdate: () => { sn.textContent = Math.round(cnt.v); } }, t + .2); tl.fromTo(sc, { scale: 1 }, { scale: 1.12, duration: .15, yoyo: true, repeat: 1, immediateRender: false }, t + .2); });
+    if (V != 'k') { tl.to(cnt, { v: (i + 1) * 10, duration: .3, ease: 'none', onUpdate: () => { sn.textContent = Math.round(cnt.v); } }, t + .2); tl.fromTo(sc, { scale: 1 }, { scale: 1.12, duration: .15, yoyo: true, repeat: 1, immediateRender: false }, t + .2); } });
   const cap = kwPill(cam, '<b>믿음</b>이 자랍니다', '#6fe0b8', 862, 54); soft(tl, cap, l2.s + 1.2, 1.0, 16); sfx(l2.s + 1.3, 'ding', .6);
   const GY = 800;   // 땅 높이
   if (V == 'a') {   // 가: 새싹 → 나무 → 숲
@@ -5362,7 +5362,7 @@ function c12x(tl, T, V, ctx) {   // ctx 가 있으면 12번 본편 안에서 쓰
   }
   if (!ctx) tl.to(S, { opacity: 0, duration: .8 }, T.total - .8);
 }
-BUILDERS.c12x_c1a = (tl, T) => c12x(tl, T, 'c1a'); BUILDERS.c12x_c1b = (tl, T) => c12x(tl, T, 'c1b'); BUILDERS.c12x_c1c = (tl, T) => c12x(tl, T, 'c1c'); BUILDERS.c12x_c1 = (tl, T) => c12x(tl, T, 'c1'); BUILDERS.c12x_c2 = (tl, T) => c12x(tl, T, 'c2'); BUILDERS.c12x_c3 = (tl, T) => c12x(tl, T, 'c3'); BUILDERS.c12x_a = (tl, T) => c12x(tl, T, 'a'); BUILDERS.c12x_b = (tl, T) => c12x(tl, T, 'b'); BUILDERS.c12x_c = (tl, T) => c12x(tl, T, 'c');
+BUILDERS.c12x_k = (tl, T) => c12x(tl, T, 'k'); BUILDERS.c12x_c1a = (tl, T) => c12x(tl, T, 'c1a'); BUILDERS.c12x_c1b = (tl, T) => c12x(tl, T, 'c1b'); BUILDERS.c12x_c1c = (tl, T) => c12x(tl, T, 'c1c'); BUILDERS.c12x_c1 = (tl, T) => c12x(tl, T, 'c1'); BUILDERS.c12x_c2 = (tl, T) => c12x(tl, T, 'c2'); BUILDERS.c12x_c3 = (tl, T) => c12x(tl, T, 'c3'); BUILDERS.c12x_a = (tl, T) => c12x(tl, T, 'a'); BUILDERS.c12x_b = (tl, T) => c12x(tl, T, 'b'); BUILDERS.c12x_c = (tl, T) => c12x(tl, T, 'c');
 
 // ===== 1막 처음 5초 새 시안 3가지(12-12 사용자: 클로버 무시, 처음부터 몰입) — 길이 5.7초, 끝은 기존처럼 빛 점이 01 얼굴 자리로 =====
 const opRng = s => () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
