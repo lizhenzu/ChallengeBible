@@ -5364,3 +5364,80 @@ function c12x(tl, T, V, ctx) {   // ctx 가 있으면 12번 본편 안에서 쓰
   if (!ctx) tl.to(S, { opacity: 0, duration: .8 }, T.total - .8);
 }
 BUILDERS.c12x_c1a = (tl, T) => c12x(tl, T, 'c1a'); BUILDERS.c12x_c1b = (tl, T) => c12x(tl, T, 'c1b'); BUILDERS.c12x_c1c = (tl, T) => c12x(tl, T, 'c1c'); BUILDERS.c12x_c1 = (tl, T) => c12x(tl, T, 'c1'); BUILDERS.c12x_c2 = (tl, T) => c12x(tl, T, 'c2'); BUILDERS.c12x_c3 = (tl, T) => c12x(tl, T, 'c3'); BUILDERS.c12x_a = (tl, T) => c12x(tl, T, 'a'); BUILDERS.c12x_b = (tl, T) => c12x(tl, T, 'b'); BUILDERS.c12x_c = (tl, T) => c12x(tl, T, 'c');
+
+// ===== 1막 처음 5초 새 시안 3가지(12-12 사용자: 클로버 무시, 처음부터 몰입) — 길이 5.7초, 끝은 기존처럼 빛 점이 01 얼굴 자리로 =====
+const opRng = s => () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
+const opTitle = (cam, top, fs) => { const d = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: top + 'px', textAlign: 'center', font: '900 ' + fs + 'px Pretendard, sans-serif', color: '#fff', whiteSpace: 'nowrap', opacity: 0, textShadow: '0 0 40px rgba(61,242,166,.35)', zIndex: 20 }, '도전<span style="color:#22c55e">!</span><span style="color:#3b82f6">!</span><span style="color:#ec4899">!</span> <span style="color:#3df2a6">성경말씀</span>'); cam.appendChild(d); return d; };
+const opName = (cam, top) => { const d = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: top + 'px', textAlign: 'center', font: '800 60px Pretendard, sans-serif', letterSpacing: '10px', color: '#e8eefc', opacity: 0, zIndex: 20 }, '잠실새내교회'); cam.appendChild(d); return d; };
+const opBridge = (tl, S, cam, T, CX, CY) => { const t0 = T.total - 1.2, dot = txDot(S, CX, CY); tl.to(cam, { opacity: 0, duration: .4 }, t0); tl.fromTo(dot, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .25, immediateRender: false }, t0 + .5); tl.to(dot, { x: 500 - CX, y: 540 - CY, duration: .55, ease: 'power2.inOut' }, t0 + .6); sfx(t0 + .5, 'whoosh', .5); };
+const opRing = (tl, cam, cx, cy, t, col) => { const r = el('div', '', { position: 'absolute', left: (cx - 120) + 'px', top: (cy - 120) + 'px', width: '240px', height: '240px', borderRadius: '50%', border: '5px solid ' + (col || 'rgba(255,255,255,.8)'), boxShadow: '0 0 40px rgba(255,255,255,.4)', opacity: 0, zIndex: 15 }); cam.appendChild(r); tl.fromTo(r, { opacity: .9, scale: .2 }, { opacity: 0, scale: 5, duration: 1.1, ease: 'power2.out', immediateRender: false }, t); };
+const opDots = (cam, R, n, y0, y1, col) => Array.from({ length: n }, () => { const s = 1.5 + R() * 2.6, d = el('div', '', { position: 'absolute', left: (R() * 1920) + 'px', top: (y0 + R() * (y1 - y0)) + 'px', width: 2 * s + 'px', height: 2 * s + 'px', borderRadius: '50%', background: col || '#fff', boxShadow: '0 0 ' + (6 * s) + 'px rgba(255,255,255,.8)', opacity: 0 }); cam.appendChild(d); return d; });
+
+// 가안: 별빛이 모여 큰 글자 「말씀」이 되었다가 흩어지며 제목
+BUILDERS.c00_a = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), R = opRng(11), CX = 960, CY = 480;
+  const lp = pool(cam, CX, CY, 700); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.2 }, 0); sfx(0, 'swell', .7);
+  opDots(cam, R, 90, 100, 980).forEach(d => { const t = R() * 1.0, o = .3 + R() * .7; tl.fromTo(d, { opacity: 0 }, { opacity: o, duration: .6, immediateRender: false }, t); tl.to(d, { opacity: o * .35, duration: .9, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 1.3 + R() * .4); });
+  const cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1080; const cx = cv.getContext('2d'); cx.font = '900 400px Pretendard, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#fff'; cx.fillText('말씀', CX, CY);
+  const im = cx.getImageData(0, 0, 1920, 1080).data, pts = []; for (let y = 0; y < 1080; y += 6) for (let x = 0; x < 1920; x += 6) if (im[(y * 1920 + x) * 4 + 3] > 128) pts.push([x, y]);
+  for (let i = pts.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [pts[i], pts[j]] = [pts[j], pts[i]]; }
+  const N = Math.min(pts.length, 340), COL = ['#fff', '#fff', '#ffd25a', '#6fe0b8', '#ff6fae', '#6aa8ff'];
+  const glyph = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: (CY - 250) + 'px', height: '500px', lineHeight: '500px', textAlign: 'center', font: '900 400px Pretendard, sans-serif', color: '#fff', opacity: 0, textShadow: '0 0 60px rgba(255,255,255,.55)', zIndex: 12 }, '말씀'); cam.appendChild(glyph);
+  const ps = []; for (let i = 0; i < N; i++) { const d = el('div', '', { position: 'absolute', left: 0, top: 0, width: '9px', height: '9px', borderRadius: '50%', background: COL[i % COL.length], boxShadow: '0 0 14px ' + COL[i % COL.length], opacity: 0, zIndex: 14 }); cam.appendChild(d); ps.push(d);
+    const t0 = 1.0 + R() * .5, sx = R() * 1920, sy = 100 + R() * 880;
+    tl.set(d, { x: sx, y: sy }, 0); tl.fromTo(d, { opacity: 0 }, { opacity: 1, duration: .2, immediateRender: false }, t0 - .1);
+    tl.to(d, { x: pts[i][0] - 4, y: pts[i][1] - 4, duration: 1.3, ease: 'power3.inOut' }, t0);
+    tl.to(d, { x: pts[i][0] - 4 + (R() - .5) * 1500, y: pts[i][1] - 4 + (R() - .5) * 900, opacity: 0, duration: .8, ease: 'power2.out' }, 3.0 + R() * .15); }
+  sfx(1.0, 'whoosh', .6); tl.fromTo(glyph, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, 2.3); sfx(2.5, 'ding', .8);
+  tl.to(glyph, { scale: 1.3, opacity: 0, duration: .45, ease: 'power2.in', transformOrigin: '50% 50%' }, 2.95); sfx(3.0, 'whoosh', .6);
+  const title = opTitle(cam, 380, 170), nm = opName(cam, 600);
+  tl.fromTo(title, { opacity: 0, scale: .6, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: .8, ease: 'back.out(1.6)', immediateRender: false }, 3.45); tl.fromTo(title, { textShadow: '0 0 90px rgba(255,255,255,.9)' }, { textShadow: '0 0 40px rgba(61,242,166,.35)', duration: 1.0, immediateRender: false }, 3.45); sfx(3.5, 'ding', .8);
+  soft(tl, nm, 4.0, .6, 20);
+  opBridge(tl, S, cam, T, CX, 480);
+};
+
+// 나안: 어두운 방에서 폰에 알림이 뜨고, 카메라가 알림 안으로 들어가 빛이 번지며 제목
+BUILDERS.c00_b = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), R = opRng(22), CX = 960, CY = 480;
+  cam.style.transformOrigin = '960px 790px';
+  const lp = pool(cam, CX, 760, 760); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.6 }, 0); sfx(0, 'swell', .6);
+  opDots(cam, R, 40, 100, 600, '#9fb3d8').forEach(d => { tl.fromTo(d, { opacity: 0 }, { opacity: .25 + R() * .4, duration: 1.0 }, R() * 1.0); });
+  const ph = el('div', '', { position: 'absolute', left: (CX - 230) + 'px', top: '640px', width: '460px', height: '900px', border: '5px solid #3a4560', borderRadius: '64px', background: 'linear-gradient(180deg,#0b1224,#05080f)', boxShadow: '0 0 90px rgba(90,130,255,.35)', opacity: 0 }); cam.appendChild(ph);
+  const notch = el('div', '', { position: 'absolute', left: (CX - 70) + 'px', top: '662px', width: '140px', height: '34px', borderRadius: '17px', background: '#000', opacity: 0 }); cam.appendChild(notch);
+  tl.fromTo([ph, notch], { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', immediateRender: false }, .2);
+  const pill = el('div', '', { position: 'absolute', left: (CX - 190) + 'px', top: '730px', width: '380px', height: '120px', borderRadius: '30px', background: 'rgba(32,44,78,.92)', border: '3px solid #3df2a6', boxShadow: '0 0 50px rgba(61,242,166,.6)', boxSizing: 'border-box', padding: '20px 28px', zIndex: 10, opacity: 0 }, '<div style="font:900 34px Pretendard,sans-serif;color:#fff;white-space:nowrap">도전<span style="color:#22c55e">!</span><span style="color:#3b82f6">!</span><span style="color:#ec4899">!</span> 성경말씀</div><div style="font:800 28px Pretendard,sans-serif;color:#3df2a6;margin-top:8px">오늘의 말씀</div>'); cam.appendChild(pill);
+  tl.fromTo(pill, { opacity: 0, y: -50, scale: .85 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(2)', immediateRender: false }, 1.3); sfx(1.3, 'ding', .8); tl.fromTo(pill, { boxShadow: '0 0 110px rgba(61,242,166,.95)' }, { boxShadow: '0 0 50px rgba(61,242,166,.6)', duration: .9, immediateRender: false }, 1.35);
+  tl.to(pill, { x: 6, duration: .08, yoyo: true, repeat: 5, ease: 'sine.inOut' }, 1.5);
+  const fl = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', background: 'radial-gradient(circle at 50% 50%, #ffffff 0%, #bff7e0 35%, #3df2a6 100%)', opacity: 0, zIndex: 70 }); S.appendChild(fl);
+  tl.to(cam, { scale: 8, y: -250, duration: 1.2, ease: 'power3.in' }, 2.2); sfx(2.2, 'whoosh', .8);
+  tl.to(fl, { opacity: 1, duration: .35, ease: 'power2.in' }, 3.1); tl.to(cam, { opacity: 0, duration: .1 }, 3.45);
+  const g = el('div', '', { position: 'absolute', left: '210px', top: '120px', width: '1500px', height: '840px', background: 'radial-gradient(circle, rgba(61,242,166,.3), transparent 62%)', opacity: 0, zIndex: 5 }); const cam2 = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); S.appendChild(cam2); cam2.appendChild(g);
+  const title = opTitle(cam2, 380, 170), nm = opName(cam2, 600);
+  tl.to(fl, { opacity: 0, duration: .7, ease: 'power2.out' }, 3.45); tl.fromTo(g, { opacity: 0 }, { opacity: 1, duration: .8, immediateRender: false }, 3.45);
+  tl.fromTo(title, { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: .8, ease: 'power3.out', immediateRender: false }, 3.45); sfx(3.4, 'ding', .8);
+  soft(tl, nm, 4.0, .6, 20);
+  opBridge(tl, S, cam2, T, CX, 480);
+};
+
+// 다안: 어둠 속 길 끝의 빛을 향해 카메라가 나아가고, 빛이 화면을 채우면 제목
+BUILDERS.c00_c = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), R = opRng(33), CX = 960, CY = 480, HZ = 520;
+  const plane = el('div', '', { position: 'absolute', left: '-1040px', top: HZ + 'px', width: '4000px', height: '2600px', transformOrigin: '50% 0%', transform: 'perspective(560px) rotateX(78deg)', backgroundImage: 'repeating-linear-gradient(90deg, rgba(110,190,255,.7) 0 3px, transparent 3px 120px), repeating-linear-gradient(0deg, rgba(110,190,255,.55) 0 3px, transparent 3px 120px)', webkitMaskImage: 'linear-gradient(to bottom, transparent 0%, #000 28%)', maskImage: 'linear-gradient(to bottom, transparent 0%, #000 28%)', opacity: 0 }); cam.appendChild(plane);
+  tl.fromTo(plane, { opacity: 0 }, { opacity: 1, duration: 1.0, immediateRender: false }, .1);
+  tl.fromTo(plane, { backgroundPosition: '0px 0px' }, { backgroundPosition: '0px 1920px', duration: 3.6, ease: 'power2.in' }, .3);
+  opDots(cam, R, 60, 100, 520).forEach(d => tl.fromTo(d, { opacity: 0 }, { opacity: .3 + R() * .6, duration: .8 }, R() * .8));
+  const far = el('div', '', { position: 'absolute', left: (CX - 120) + 'px', top: (HZ - 150) + 'px', width: '240px', height: '240px', borderRadius: '50%', background: 'radial-gradient(circle,#fff 0%,rgba(170,235,255,.75) 30%,rgba(120,200,255,0) 70%)', opacity: 0, zIndex: 8 }); cam.appendChild(far);
+  tl.fromTo(far, { opacity: 0, scale: .25 }, { opacity: 1, scale: .6, duration: 1.0, ease: 'power2.out', immediateRender: false }, .2); sfx(0, 'swell', .8);
+  tl.to(far, { scale: 16, duration: 3.3, ease: 'power3.in' }, .9);
+  for (let i = 0; i < 70; i++) { const th = R() * Math.PI * 2, r0 = 90 + R() * 120, L = 900 + R() * 900, d = el('div', '', { position: 'absolute', left: CX + 'px', top: CY + 'px', width: '4px', height: (16 + R() * 18) + 'px', borderRadius: '2px', background: '#dff4ff', boxShadow: '0 0 10px #aee', opacity: 0, zIndex: 6 }); cam.appendChild(d); gsap.set(d, { rotation: th * 180 / Math.PI - 90 });
+    tl.fromTo(d, { x: Math.cos(th) * r0, y: Math.sin(th) * r0, opacity: 0 }, { x: Math.cos(th) * L, y: Math.sin(th) * L, opacity: .9, duration: 1.0 + R() * .8, ease: 'power2.in', repeat: 3, immediateRender: false }, .6 + R() * 1.2); }
+  const fl = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', background: 'radial-gradient(circle at 50% 46%, #ffffff 0%, #cdeeff 40%, #7cc4ff 100%)', opacity: 0, zIndex: 70 }); S.appendChild(fl);
+  tl.to(fl, { opacity: 1, duration: .3, ease: 'power2.in' }, 3.5); sfx(3.0, 'whoosh', .8); tl.to(cam, { opacity: 0, duration: .1 }, 3.8);
+  const cam2 = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); S.appendChild(cam2);
+  const g = el('div', '', { position: 'absolute', left: '210px', top: '120px', width: '1500px', height: '840px', background: 'radial-gradient(circle, rgba(120,200,255,.28), transparent 62%)', opacity: 0 }); cam2.appendChild(g);
+  const title = opTitle(cam2, 380, 170), nm = opName(cam2, 600);
+  tl.to(fl, { opacity: 0, duration: .55, ease: 'power2.out' }, 3.8); tl.fromTo(g, { opacity: 0 }, { opacity: 1, duration: .8, immediateRender: false }, 3.8);
+  tl.fromTo(title, { opacity: 0, scale: 1.2, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: .8, ease: 'power3.out', immediateRender: false }, 3.85); sfx(3.75, 'ding', .8);
+  soft(tl, nm, 4.2, .5, 20);
+  opBridge(tl, S, cam2, T, CX, 480);
+};
