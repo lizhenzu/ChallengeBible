@@ -4419,7 +4419,7 @@ BUILDERS.c07q = (tl, T) => {
 // 「비밀」 단어를 뺀 c06w (4단계): 첫 문장은 「하나의 ○○.」만
 BUILDERS.c06w = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w07a_01'), b = LN('w07a_02');
-  if (TX1) stepTag(S, 0, tl, 0.05, 0); else stepTag(S, 0, tl, a.s - .3);   // 이음 ⑨: 진행 표시가 처음부터 켜져 있음
+  if (TX1) stepTag(S, 0, tl, .45); else stepTag(S, 0, tl, a.s - .3);   // 12-12: 줄이 펼쳐진 뒤 진행 표시가 나타남
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); if (TX1) gsap.set([bl, ct], { opacity: 1 }); else tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   // 첫 문장: 비밀 1 열림 + 제목
   const H = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '366px', textAlign: 'center', font: '900 150px ' + F, color: '#fff', opacity: 0 }, '<div style="font:700 60px ' + F + ';color:#cfe3f5;text-shadow:none;margin-bottom:14px">첫째</div>하나의 <span style="color:' + (V7 ? V7C[0] : '#ff4fa3') + '">말씀</span>'); cam.appendChild(H);
@@ -4599,16 +4599,15 @@ BUILDERS.c06b = (tl, T) => {
     KC.push(e); tl.fromTo(e, { opacity: 0, y: 30, scale: .85 }, { opacity: 1, y: 0, scale: 1, duration: .5, ease: 'back.out(1.7)', immediateRender: false }, LN('w09s_' + (i + 1)).s); sfx(LN('w09s_' + (i + 1)).s, 'stamp', .8); sfx(LN('w09s_' + (i + 1)).s, 'ding', .4); });   // 읽을 때마다 카드 + 효과음
   gsap.set(cam, { scale: 1.03 });   // 12-09: 첫 프레임부터 06 끝과 같은 크기(첫 프레임 떨림 방지)
   tl.fromTo(cam, { scale: 1.03 }, { scale: 1.05, duration: T.total, ease: 'none', immediateRender: false }, 0);
-  if (TX1 && V7) {   // 이음 ⑨: 세 카드가 위로 날아가 진행 표시 세 칸이 됨 → 07a 는 이 표시에서 시작
-    const t0 = T.total - 1.4, tg = stepTag(S, 0, tl, t0 + .7), sp = [...tg.children], k = 1.05;
+  if (TX1 && V7) {   // 이음 ⑨ (12-12 사용자 수정): 세 카드가 같은 순간에 제자리에서 접혀 줄이 되고, 세 줄이 함께 가운데 빛 줄로 모임 → 07a 제목이 그 줄에서 펼쳐짐. 진행 표시는 07a 에서 줄이 펼쳐진 뒤에 나타남
+    const t0 = T.total - 1.4, k = 1.05;
     tl.to([C1, C2], { opacity: 0, y: -20, duration: .4 }, t0);
-    KC.forEach((e, i) => { if (i == 0) return; const r = sp[i].getBoundingClientRect(), cx = 960 + (r.left + r.width / 2 - 960) / k, cy = 540 + (r.top + r.height / 2 - 540) / k;
-      tl.to(e, { x: cx - [560, 960, 1360][i], y: cy - 640, scale: .2, duration: .75, ease: 'power3.inOut' }, t0 + i * .08); tl.to(e, { opacity: 0, duration: .25 }, t0 + .62 + i * .08); });
-    // 「말씀」 카드는 가운데로 와서 접혀 빛 줄(가운데 498) → 07a 제목이 그 줄에서 펼쳐짐
-    const ln = txLine(S, 960, 498, 500); tl.to(KC[0], { x: 960 - 560, y: 540 + (498 - 540) / k - 640, duration: .55, ease: 'power2.inOut' }, t0);
-    tl.to(KC[0], { scaleY: .03, scaleX: 1.6, duration: .35, ease: 'power2.in' }, t0 + .6); tl.to(KC[0], { opacity: 0, duration: .08 }, t0 + .93);
-    tl.fromTo(ln, { opacity: 0 }, { opacity: 1, duration: .12, immediateRender: false }, t0 + .9); tl.to(ln, { left: 960 - 500, width: 1000, duration: .4, ease: 'power2.out' }, t0 + .98);
-    sfx(t0, 'whoosh', .5); sfx(t0 + .75, 'ding', .5);
+    tl.to(KC, { scaleY: .03, scaleX: 1.3, duration: .4, ease: 'power2.in' }, t0);   // 세 카드 동시에 접힘
+    const ln = txLine(S, 960, 498, 500);
+    KC.forEach((e, i) => tl.to(e, { x: 960 - [560, 960, 1360][i], y: 540 + (498 - 540) / k - 640, duration: .45, ease: 'power2.inOut' }, t0 + .4));   // 세 줄이 함께 가운데로
+    tl.to(KC, { opacity: 0, duration: .08 }, t0 + .85);
+    tl.fromTo(ln, { opacity: 0 }, { opacity: 1, duration: .12, immediateRender: false }, t0 + .85); tl.to(ln, { left: 960 - 500, width: 1000, duration: .4, ease: 'power2.out' }, t0 + .98);
+    sfx(t0, 'whoosh', .5); sfx(t0 + .8, 'ding', .5);
   } else { const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: .6 }, T.total - .6); }
 };
 
