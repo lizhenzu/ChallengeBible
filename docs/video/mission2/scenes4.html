@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Pre;src:url(lib/PretendardVariable.woff2) format('woff2');font-weight:100 900}
+*{margin:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#05080c}
+body{font-family:Pre,sans-serif;position:relative;color:#F1F5F9;letter-spacing:-.02em}
+#W{position:absolute;inset:0;transform-origin:50% 50%;background:radial-gradient(ellipse at 50% 38%,#0a0d12,#05080c 60%,#020406);overflow:hidden}
+.grain{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px);background-size:22px 22px}
+#line{position:absolute;left:260px;top:537px;width:1400px;height:6px;border-radius:3px;opacity:0;z-index:50;background:linear-gradient(90deg,transparent,#3B82F6,#F59E0B,#8B5CF6,#14B8A6,#EC4899,transparent);box-shadow:0 0 40px rgba(255,255,255,.5)}
+#sid{position:absolute;right:40px;top:36px;font:800 32px Pre;color:#fff;background:rgba(0,0,0,.55);padding:8px 18px;border-radius:14px;z-index:99}
+.phone{position:absolute;width:438px;height:915px;background:#0B0F19;border-radius:66px;padding:14px;box-shadow:0 60px 120px rgba(0,0,0,.7),0 0 0 2px #2A3142}
+.scr{position:relative;width:410px;height:887px;border-radius:54px;overflow:hidden;background:#fff}
+.layer{position:absolute;left:0;top:0;width:390px;height:844px;transform:scale(1.0513);transform-origin:0 0}
+.notch{position:absolute;left:50%;top:11px;width:116px;height:32px;margin-left:-58px;background:#0B0F19;border-radius:20px;z-index:5}
+.kw{position:absolute;left:110px;font:900 200px/1 Pre;letter-spacing:-.05em;color:#fff}
+.tgp{display:inline-flex;align-items:center;gap:14px;height:76px;padding:0 34px;border-radius:38px;font:800 40px Pre;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.14)}
+.tgp i{width:16px;height:16px;border-radius:50%;background:var(--c,#fff)}
+.rail{position:absolute;display:flex;align-items:flex-start;z-index:30}
+.rn{position:relative;width:150px;text-align:center}
+.rn .c{width:64px;height:64px;margin:0 auto;border-radius:50%;border:5px solid var(--c);display:grid;place-items:center;font:800 30px Pre;color:#fff;background:#05080c;position:relative;z-index:2}
+.rn .l{margin-top:12px;font:700 24px/1.25 Pre;color:#94A3B8}
+.rn.on .c{box-shadow:0 0 0 8px color-mix(in srgb,var(--c) 22%,transparent),0 0 34px color-mix(in srgb,var(--c) 70%,transparent);background:var(--c)}
+.rn.on .l{color:#fff}
+.rn.dn .c{background:#05080c;opacity:.7}
+.rn .bar{position:absolute;left:50%;top:32px;width:150px;height:4px;background:#1E293B;z-index:1}
+.rn:last-child .bar{display:none}
+.rn.dn .bar,.rn.on .bar{background:linear-gradient(90deg,var(--c),var(--cn))}
+</style><style id=a1css></style></head><body>
+<div id="W"><div class="grain"></div></div>
+<div id="HL" style="position:absolute;inset:0;pointer-events:none;z-index:30"></div>
+<div id="RL" style="position:absolute;inset:0;pointer-events:none;z-index:25"></div>
+<div id="line"></div><div id="sid"></div>
+<script src="lib/gsap.min.js"></script>
+<script src="redraw2/app2.js"></script>
+<script src="redraw2/app2b.js"></script>
+<script>
+document.getElementById('a1css').textContent = A2.css;
+const P = new URLSearchParams(location.search);
+const SC = P.get('s') || '1'; if (P.get('final')) document.getElementById('sid').style.display = 'none';
+</script>
+<script src="chrome.js" data-kw="마무리"></script>
+<script src="tl4.js"></script>
+<script>
+const TLS = TL1[SC], D = TLS.D;
+const LN = k => { const l = TLS.lines[k - 1]; return { s: l.s, e: l.s + l.d, d: l.d } };
+window.SFX = []; const sfx = (t, type, vol = 1, f = 1) => SFX.push({ t, type, vol, f });
+const master = gsap.timeline({ paused: true }); window.master = master; window.TOTAL = D;
+const W = document.getElementById('W'), HL = document.getElementById('HL');
+const $ = h => { const d = document.createElement('div'); d.innerHTML = h.trim(); const e = d.firstChild; W.appendChild(e); return e; };
+const SCOL = ['#3B82F6', '#F59E0B', '#8B5CF6'], SNM = ['팀 만들기', '초대하기', '수락하기'];
+const MC = ['#10B981', '#3B82F6', '#EC4899', '#F59E0B'], MNM = ['말씀', '퀴즈', '기도', '암송'];
+const CHK = c => `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+
+// 접히는 가로선 이음(기본 방식)
+function unfold() { gsap.set(W, { scaleY: .004 }); gsap.set('#line', { opacity: 1 });
+  master.to('#line', { opacity: 0, duration: .14, ease: 'power1.in' }, .06);
+  master.to(W, { scaleY: 1, duration: .55, ease: 'power2.inOut' }, .16); sfx(0, 'whoosh', .6); }
+function fold(t) {
+  master.to(W, { scaleY: .004, duration: .5, ease: 'power2.inOut' }, t);
+  master.fromTo('#line', { opacity: 0 }, { opacity: 1, duration: .1, ease: 'power1.out', immediateRender: false }, t + .47);
+  sfx(t, 'whoosh', .6, .8); }
+
+// 진행 표시(다섯 걸음). active: 0~4, doneUntil: 앞의 몇 개가 끝났는지, scale
+function rail(x, y, active, doneUntil, scale = 1) {
+  const h = SNM.map((n, i) => `<div class="rn ${i === active ? 'on' : ''} ${i < doneUntil ? 'dn' : ''}" style="--c:${SCOL[i]};--cn:${SCOL[Math.min(2, i + 1)]}"><div class=bar></div><div class=c>${i < doneUntil ? CHK(SCOL[i]) : i + 1}</div><div class=l>${n}</div></div>`).join('');
+  const e = $(`<div class=rail style="left:${x}px;top:${y}px;transform:scale(${scale});transform-origin:0 0">${h}</div>`);
+  return e;
+}
+// 걸음 사이 전환에서 인디케이터는 접히지 않고 그대로 남는다(RL 층). 처음 걸음에서만 나타나고, 마지막 걸음에서만 사라진다.
+const STEPCFG = { 2: { first: true }, 3: { prev: [0, 0] }, 4: { prev: [0, 0] }, 5: { prev: [1, 1], last: true } };
+function railPersist(cur) {
+  const cf = STEPCFG[SC] || {}, prev = cf.prev || cur;
+  const r = rail(48, 112, prev[0], prev[1], 1); document.getElementById('RL').appendChild(r);
+  if (cf.first) { gsap.set(r, { opacity: 0 }); master.to(r, { opacity: 1, duration: .5 }, .3); }
+  if (prev[0] !== cur[0] || prev[1] !== cur[1]) {
+    const tmp = rail(48, 112, cur[0], cur[1], 1), html = tmp.innerHTML; tmp.remove();
+    master.call(() => { r.innerHTML = html; }, null, .6);
+    master.fromTo(r.querySelectorAll('.rn')[cur[0]], { scale: 1 }, { scale: 1.25, duration: .22, yoyo: true, repeat: 1, immediateRender: false }, .6);
+  }
+  if (cf.last) master.to(r, { opacity: 0, duration: .4 }, D - .5);
+  return r;
+}
+function phone(x, y, key) {
+  const p = $(`<div class=phone style="left:${x}px;top:${y}px"><div class=scr><div class=notch></div></div></div>`), scr = p.querySelector('.scr');
+  const layers = {}; let cur = null;
+  const mk = k => { const l = document.createElement('div'); l.className = 'layer'; l.innerHTML = A2.S[k](); scr.insertBefore(l, scr.querySelector('.notch')); gsap.set(l, { opacity: 0 }); layers[k] = l; return l; };
+  const show = (t, k, d = .12) => { const l = layers[k] || mk(k); if (cur) master.to(layers[cur], { opacity: 0, duration: d }, t); master.to(l, { opacity: 1, duration: d }, t); cur = k; };
+  return { el: p, scr, mk, show, layers };
+}
+const rectOf = el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+const byText = (root, txt, tag) => { let best = null; root.querySelectorAll(tag || '*').forEach(e => { if (e.textContent.trim() === txt && (!best || best.contains(e))) best = e; }); return best; };
+const union = rs => [Math.min(...rs.map(r => r[0])), Math.min(...rs.map(r => r[1])), Math.max(...rs.map(r => r[2])), Math.max(...rs.map(r => r[3]))];
+// 홍보 영상과 같은 강조 사각 괄호(분홍 #ff4fa3 고정) + 파란 밑줄
+let curF = null;
+function focus(t, rc, pad = 12) {
+  const [x0, y0, x1, y1] = [rc[0] - pad, rc[1] - pad, rc[2] + pad, rc[3] + pad];
+  if (curF) master.to(curF, { opacity: 0, duration: .3 }, t);
+  const NS = 'http://www.w3.org/2000/svg', mn = Math.min(x1 - x0, y1 - y0), L = (mn >= 104 ? 52 : Math.max(22, mn * .4)) * .5, Wd = (mn > 120 ? 10 : 8) * .7, G = 92, Dd = .9;
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', 1920); svg.setAttribute('height', 1080); svg.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;overflow:visible;opacity:0'; HL.appendChild(svg);
+  const mkp = (d, st) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('stroke', st || '#ff4fa3'); e.setAttribute('stroke-width', Wd); e.setAttribute('stroke-linecap', 'butt'); e.setAttribute('stroke-linejoin', 'miter'); e.setAttribute('fill', 'none'); svg.appendChild(e); return e; };
+  [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(c => {
+    const e = mkp('M' + c[0] + ' ' + (c[1] + c[3] * L) + ' L' + c[0] + ' ' + c[1] + ' L' + (c[0] + c[2] * L) + ' ' + c[1]);
+    master.fromTo(e, { x: -c[2] * G, y: -c[3] * G, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: Dd, ease: 'back.out(2.2)', immediateRender: false }, t); });
+  const ul = mkp('M' + (x0 + 20) + ' ' + Math.min(y1 + 14, PHB) + ' L' + (x1 - 20) + ' ' + Math.min(y1 + 14, PHB), '#1f6bff'); ul.setAttribute('pathLength', 1); ul.style.strokeDasharray = '1'; ul.style.strokeDashoffset = '1';
+  master.set(ul, { opacity: 1 }, t + Dd - .3); master.to(ul, { strokeDashoffset: 0, duration: Dd * .6, ease: 'power2.inOut' }, t + Dd - .3);
+  master.set(svg, { opacity: 1 }, t); sfx(t, 'tok', .9); curF = svg; return svg;
+}
+const unfocus = t => { if (curF) master.to(curF, { opacity: 0, duration: .4 }, t); curF = null; };
+const reveal = (el, t, o = {}) => master.fromTo(el, { y: o.y ?? 36, opacity: 0, scale: o.sc ?? 1 }, { y: 0, opacity: 1, scale: 1, duration: o.d ?? .6, ease: o.e ?? 'power3.out' }, t);
+
+
+const PX = 1090, PY = 82, PHB = PY + 14 + 887 - 10;
+function stepScene(idx, word, key) {
+  const r = railPersist([idx, idx]);
+  const kw = $(`<div class=kw style="top:360px;--c:${SCOL[idx]}">${word}</div>`); gsap.set(kw, { opacity: 0 });
+  const ph = phone(PX, PY, key); ph.show(0, key, .01);
+  const enter = () => master.fromTo(ph.el, { x: 140, opacity: 0 }, { x: 0, opacity: 1, duration: .75, ease: 'power3.out' }, .35);
+  reveal(kw, LN(1).s, { y: 50, d: .7, sc: .96 });
+  const ul = $(`<div style="position:absolute;left:112px;top:585px;width:170px;height:12px;border-radius:6px;background:${SCOL[idx]};opacity:0;box-shadow:0 0 30px ${SCOL[idx]}"></div>`);
+  master.fromTo(ul, { scaleX: 0, opacity: 0, transformOrigin: '0 50%' }, { scaleX: 1, opacity: 1, duration: .6, ease: 'power2.out' }, LN(1).s + .35);
+  sfx(LN(1).s + .1, 'ding', .5);
+  return { r, kw, ph, enter };
+}
+const q1 = (root, sel) => rectOf(root.querySelector(sel));
+const tag = (txt, c) => `<div class=tgp style="--c:${c}"><i></i>${txt}</div>`;// 제4막 마무리(2026-12-12): 세 막 요약 칩 → 「오늘, 첫 미션부터」 + 가입 주소 → 교회 이름 + 인사
+const AD = () => $(`<div style="position:absolute;left:0;width:1920px;text-align:center;opacity:0;font:800 48px Pre;letter-spacing:1px;color:#6fe0b8"><span style="display:inline-flex;align-items:center;height:84px;padding:0 48px;border-radius:42px;background:rgba(111,224,184,.10);border:2px solid rgba(111,224,184,.55);box-shadow:0 0 40px rgba(111,224,184,.18)">www.wordcamp.co.kr</span></div>`);
+const CHIPS = [['시작 준비', '#3B82F6'], ['4가지 미션', '#10B981'], ['팀', '#EC4899']];
+const chipEl = (t, c, x, y, fs, w) => $(`<div style="position:absolute;left:${x - w / 2}px;top:${y}px;width:${w}px;height:${fs * 2.3}px;border-radius:${fs}px;border:5px solid ${c};background:${c}24;display:flex;align-items:center;justify-content:center;font:900 ${fs}px Pre;color:#fff;opacity:0">${t}</div>`);
+function s1() {
+  const L1 = LN(1), cx = [450, 960, 1470];
+  CHIPS.forEach(([t, c], i) => { const e = chipEl(t, c, cx[i], 400, 64, 400); const tt = L1.s + .3 + i * .8;
+    master.fromTo(e, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .6, ease: 'back.out(1.6)', immediateRender: false }, tt); sfx(tt + .1, 'pop', .6, 1 + i * .12); });
+  unfold(); fold(D - .55);
+}
+function s2() {
+  const L1 = LN(1), cx = [450, 960, 1470], tw = [.0, .78, 1.9];   // 「준비하고 · 미션을 · 팀과」가 들릴 때 하나씩
+  const chips = CHIPS.map(([t, c], i) => { const e = chipEl(t, c, cx[i], 330, 54, 340); master.fromTo(e, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5, ease: 'power2.out', immediateRender: false }, L1.s + tw[i] + .1); sfx(L1.s + tw[i] + .15, 'pop', .5, 1 + i * .12); return e; });
+  const T2 = L1.s + 4.1;   // 「오늘, 첫 미션부터」
+  master.to(chips, { opacity: 0, y: -30, duration: .4, ease: 'power2.in' }, T2 - .35);
+  const big = $(`<div style="position:absolute;left:0;width:1920px;top:380px;text-align:center;font:900 120px Pre;letter-spacing:-.03em;color:#fff;opacity:0;white-space:nowrap">오늘, <span style="color:#ff4fa3">첫 미션</span>부터</div>`);
+  master.fromTo(big, { opacity: 0, scaleY: .03 }, { opacity: 1, scaleY: 1, duration: .6, ease: 'expo.out', immediateRender: false }, T2); sfx(T2, 'pop', .8);
+  const ad = AD(); ad.style.top = '620px'; master.fromTo(ad, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out', immediateRender: false }, T2 + 1.2); sfx(T2 + 1.25, 'pop', .6, 1.2);
+  unfold(); fold(D - .55);
+}
+function s3() {
+  const L1 = LN(1), F = 'Pre';
+  // 클로버: 앱 로고와 같은 하트 모양 잎 넷 + 줄기(홍보 영상 `common.js` 의 모양을 읽어 와 같은 그림으로 그림 · 홍보 코드는 건드리지 않음)
+  const CP = 'M20 38C6 28 0 20 0 12C0 5 5 0 11 0C15 0 18 2 20 6C22 2 25 0 29 0C35 0 40 5 40 12C40 20 34 28 20 38Z', CC = ['#FF2E93', '#10D45A', '#FF7A00', '#2E7BFF'], CPOS = [['47 47', -45], ['53 47', 45], ['47 53', -135], ['53 53', 135]];
+  const cd = $(`<div style="position:absolute;left:835px;top:130px;width:250px;height:250px"><svg viewBox="0 0 100 100" width="250" height="250" style="overflow:visible">${CPOS.map(([t, r], i) => `<g class=lf data-o="${t}"><g transform="translate(${t}) rotate(${r}) scale(.95) translate(-20 -38)"><path d="${CP}" fill="${CC[i]}"/><path d="M20 34C9 26 4 19 4 12C4 8 7 4 11 4" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></g></g>`).join('')}<path class=stem d="M61 92Q50 74 49.5 50" fill="none" stroke="#18b85a" stroke-width="4.8" stroke-linecap="round"/></svg></div>`);
+  cd.querySelectorAll('.lf').forEach((g, i) => { gsap.set(g, { opacity: 0 }); master.fromTo(g, { scale: 0, opacity: 0, svgOrigin: g.dataset.o }, { scale: 1, opacity: 1, svgOrigin: g.dataset.o, duration: .6, ease: 'back.out(2)', immediateRender: false }, L1.s - .1 + i * .3); sfx(L1.s - .1 + i * .3, 'ding', .5 + i * .08); });
+  gsap.set(cd.querySelector('.stem'), { opacity: 0 }); master.fromTo(cd.querySelector('.stem'), { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, L1.s + 1.0);
+  const c1 = $(`<div style="position:absolute;left:0;width:1920px;top:450px;text-align:center;opacity:0;font:700 44px Pre;color:#cfe3f5">대한예수교장로회</div>`);
+  const c2 = $(`<div style="position:absolute;left:0;width:1920px;top:510px;text-align:center;opacity:0;font:900 140px Pre;color:#fff;text-shadow:0 0 36px rgba(255,255,255,.25)">잠실새내교회</div>`);
+  const c3 = $(`<div style="position:absolute;left:0;width:1920px;top:740px;text-align:center;opacity:0;font:800 72px Pre;color:#fff">감사합니다</div>`);
+  master.fromTo(c1, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'power2.out', immediateRender: false }, L1.s + .1);
+  master.fromTo(c2, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 1.0, ease: 'power2.out', immediateRender: false }, L1.s + .4); sfx(L1.s + .45, 'ding', .6);
+  master.fromTo(c3, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'power2.out', immediateRender: false }, L1.s + 2.2);
+  const ad = AD(); ad.style.top = '870px'; master.fromTo(ad, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, L1.s + 2.9);
+  unfold(); fold(D - .55);
+}
+
+Promise.all([500, 700, 800, 900].map(w => document.fonts.load(w + ' 30px Pre', '가나다 0123 도전 성경'))).then(() => document.fonts.ready).then(() => {
+  ({ 1: s1, 2: s2, 3: s3 })[SC]();
+  window.READY = true;
+});
+</script></body></html>
