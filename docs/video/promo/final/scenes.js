@@ -5595,3 +5595,44 @@ kwChain(KW3_DATA, '함께 걷는 길'); kwChain(KW4_DATA, '함께 시작해요')
   new MutationObserver(ms => ms.forEach(m => { m.addedNodes.forEach(fix); if (m.type === 'characterData') fix(m.target); })).observe(st, { childList: true, subtree: true, characterData: true });
   window.__glyphFix = () => fix(st);
 })();
+
+// ===== 8단계(2026-12-12) 1막 처음 5초 새 오프닝 시안 2가지 (소리 없음, 5.0초, 끝은 기존처럼 빛 점이 01 얼굴 자리(500,540)로 날아감) =====
+// 1안: 클로버가 피어남 → 빛 줄이 펼쳐져 「도전!!! 성경말씀」 → 교회 이름
+BUILDERS.c00_p1 = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', CX = 960, CY = 390;
+  const clv = cloverEl(cam, CX, CY, 420); bloomClover(tl, clv, .3, .5, .9);
+  clv.root.querySelectorAll('.lf > g > path:first-child').forEach((e, k) => e.setAttribute('fill', ['#EC4899', '#22C55E', '#F97316', '#3B82F6'][k]));
+  clv.root.querySelectorAll('.lf > g > path:nth-child(2)').forEach(e => e.setAttribute('stroke-opacity', '.85'));
+  const title = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '610px', textAlign: 'center', font: '900 120px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, '도전<span style="color:#22b35e">!</span><span style="color:#3b7cf0">!</span><span style="color:#e8458f">!</span> <span style="color:#3df2a6">성경말씀</span>'); cam.appendChild(title);
+  const nm = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '790px', textAlign: 'center', font: '700 52px ' + F, color: 'rgba(255,255,255,.82)', letterSpacing: '4px', opacity: 0 }, '잠실새내교회'); cam.appendChild(nm);
+  const ln = txLine(S, 960, 674, 900); gsap.set(ln, { opacity: 0 });
+  tl.fromTo(ln, { opacity: 0, scaleX: .5 }, { opacity: 1, scaleX: 1, duration: .35, immediateRender: false }, 1.45); txUnfold(tl, title, 1.85); tl.to(ln, { opacity: 0, scaleX: 1.08, duration: .2 }, 1.9);
+  tl.fromTo(nm, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .6, ease: 'power2.out', immediateRender: false }, 2.9);
+  const t0 = T.total - 1.2, dot = txDot(S, CX, CY);
+  tl.to([title, nm], { opacity: 0, y: -24, duration: .4 }, t0);
+  tl.to(clv.root, { scale: .05, opacity: 0, duration: .6, ease: 'power3.in', transformOrigin: '50% 50%' }, t0 + .1);
+  tl.fromTo(dot, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .25, immediateRender: false }, t0 + .5);
+  tl.to(dot, { x: 500 - CX, y: 540 - CY, duration: .55, ease: 'power2.inOut' }, t0 + .6);
+};
+// 2안: 펼친 성경책이 떠오름 → 책에서 빛이 올라가 「도전!!! 성경말씀」 → 교회 이름
+BUILDERS.c00_p2 = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', CX = 960, CY = 660;
+  const lp = pool(cam, CX, CY - 60, 520); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.2 }, .2);
+  const BOOK = '<svg viewBox="0 0 400 320" width="400" height="320"><g stroke="#ffd95a" stroke-width="9" stroke-linecap="round"><path d="M200 70L200 22"/><path d="M146 84L120 46"/><path d="M254 84L280 46"/><path d="M104 112L68 94"/><path d="M296 112L332 94"/></g>'
+    + '<path d="M200 136C158 108 90 108 42 128L42 262C90 242 158 242 200 272Z" fill="#f6f0e2"/><path d="M200 136C242 108 310 108 358 128L358 262C310 242 242 242 200 272Z" fill="#fffaf0"/><path d="M200 136L200 272" stroke="#d8cdb3" stroke-width="4"/>'
+    + '<rect x="28" y="140" width="14" height="30" rx="4" fill="#ec4899"/><rect x="28" y="176" width="14" height="30" rx="4" fill="#22c55e"/><rect x="28" y="212" width="14" height="30" rx="4" fill="#f97316"/><rect x="358" y="140" width="14" height="30" rx="4" fill="#3b82f6"/>'
+    + '<g stroke="#d9cfba" stroke-width="6" stroke-linecap="round"><path d="M70 160C100 152 134 154 170 168"/><path d="M70 190C100 182 134 184 170 198"/><path d="M230 168C266 154 300 152 330 160"/><path d="M230 198C266 184 300 182 330 190"/></g></svg>';
+  const book = el('div', '', { position: 'absolute', left: (CX - 200) + 'px', top: (CY - 160) + 'px', width: '400px', height: '320px', opacity: 0 }, BOOK); cam.appendChild(book);
+  tl.fromTo(book, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 1.0, ease: 'power2.out', immediateRender: false }, .3);
+  const beam = el('div', '', { position: 'absolute', left: (CX - 6) + 'px', top: '380px', width: '12px', height: '210px', borderRadius: '6px', background: 'linear-gradient(0deg,#ffd95a,#fff)', boxShadow: '0 0 30px rgba(255,217,90,.8)', transformOrigin: '50% 100%', opacity: 0 }); cam.appendChild(beam);
+  tl.fromTo(beam, { opacity: 0, scaleY: 0 }, { opacity: 1, scaleY: 1, duration: .55, ease: 'power2.out', immediateRender: false }, 1.5); tl.to(beam, { opacity: 0, duration: .3 }, 2.2);
+  const title = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '250px', textAlign: 'center', font: '900 120px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, '도전<span style="color:#22b35e">!</span><span style="color:#3b7cf0">!</span><span style="color:#e8458f">!</span> <span style="color:#3df2a6">성경말씀</span>'); cam.appendChild(title);
+  txUnfold(tl, title, 2.05);
+  const nm = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '880px', textAlign: 'center', font: '700 52px ' + F, color: 'rgba(255,255,255,.82)', letterSpacing: '4px', opacity: 0 }, '잠실새내교회'); cam.appendChild(nm);
+  tl.fromTo(nm, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .6, ease: 'power2.out', immediateRender: false }, 3.0);
+  const t0 = T.total - 1.2, dot = txDot(S, CX, CY);
+  tl.to([title, nm], { opacity: 0, y: -24, duration: .4 }, t0);
+  tl.to([book, lp], { scale: .05, opacity: 0, duration: .6, ease: 'power3.in', transformOrigin: '50% 50%' }, t0 + .1);
+  tl.fromTo(dot, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .25, immediateRender: false }, t0 + .5);
+  tl.to(dot, { x: 500 - CX, y: 540 - CY, duration: .55, ease: 'power2.inOut' }, t0 + .6);
+};

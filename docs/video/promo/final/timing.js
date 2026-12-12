@@ -2,3 +2,6 @@ window.TIM = {"s00_intro": {"total": 4.0, "lines": []}, "s01_greet": {"total": 2
 window.TIM.c00_b = {"total": 5.7, "lines": []};
 window.TIM.c00_c = {"total": 5.7, "lines": []};
 window.TIM.c00_d = {"total": 10.4, "lines": []};
+
+window.TIM.c00_p1 = {"total": 5.0, "lines": []};
+window.TIM.c00_p2 = {"total": 5.0, "lines": []};
