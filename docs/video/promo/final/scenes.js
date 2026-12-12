@@ -1,4 +1,7 @@
 // 영상 제작 표준 배경(4단계, 2026-12-07 사용자 확정): 거의 검정. 모든 장면은 마지막에 이 배경으로 통일된다(옛 장면도). 예외가 필요하면 주소에 &keepbg=1
+// 8단계(2026-12-12): 위아래 검은 띠(레터박스) 제거 — 화면 꽉 채움. 0 이면 띠 없음.
+const BAND_H = 0;
+const CINE_FIT = 0.88;   // 카메라 층 축소 배율(1 = 그대로). 위아래 여백 균형용
 const BG_STD = 'radial-gradient(ellipse at 50% 38%, #0a0d12 0%, #05080c 60%, #020406 100%)';
 // 2차 장면(P2 ~ 엔딩): 확정 그림(고해상도)을 바탕으로, 말하는 문장에 맞춰 카메라가 이동 · 확대하고 강조 테두리가 켜진다.
 // 좌표는 모두 1920×1080 그림 기준. 카메라 {id: 문장 ID, off: 문장 시작 후 몇 초, cx/cy: 보여 줄 중심, z: 확대, d: 이동 시간}
@@ -685,7 +688,7 @@ BUILDERS.n26_end = (tl, T) => {
     S.style.background = BG_STD;
     bg.style.display = 'none'; grid.style.display = 'none';
     gsap.set(cam, { scale: .9, transformOrigin: '960px 540px' });
-    ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
+    ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: BAND_H + 'px', background: '#000', zIndex: 90 })));
     [cardF, cardP].forEach(c => { c.style.background = 'rgba(10,28,58,.88)'; c.style.borderColor = '#34d399'; });
     if (V31 === 'A') beam.style.filter = 'hue-rotate(-125deg) saturate(.75) brightness(.95)';
     if (V31 !== 'A') { beam.style.display = 'none'; const pl2 = pool(cam, 960, 420, 760); tl.fromTo(pl2, { opacity: 0 }, { opacity: 1, duration: 2.4 }, 0); spark.style.filter = 'hue-rotate(-125deg) saturate(.6)'; if (V31 === 'E' || V31 === 'F') { pl2.style.display = 'none'; moon.style.display = 'none'; } }
@@ -766,7 +769,7 @@ BUILDERS.n27_endmsg = (tl, T) => {
 // 32번 2차 대표 문구: n27_endmsg 를 2차 표준(남색 배경 · 검은 띠 · 교회 표시)으로 옮긴 판. 첫 문장 w32_01(새 음성), 둘째 문장 e02(기존).
 BUILDERS.c32_msg = (tl, T) => {
   const S = $('#stage'), e1 = LN('w32_01'), e2 = LN('e02'), PK = '#ff4fa3', NS = 'http://www.w3.org/2000/svg';
-  S.style.background = BG_STD; ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 }))); const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1); const bl32 = brandTag(S, '성경말씀', 'L', 50); tl.to(bl32, { opacity: 1, duration: .8 }, .1);
+  S.style.background = BG_STD; ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: BAND_H + 'px', background: '#000', zIndex: 90 }))); const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, .1); const bl32 = brandTag(S, '성경말씀', 'L', 50); tl.to(bl32, { opacity: 1, duration: .8 }, .1);
   S.appendChild(el('div', '', { position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,.04) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.04) 2px,transparent 2px)', backgroundSize: '96px 96px' }));
   const ICO = { pause: '<rect x="9" y="7" width="7" height="26" rx="2"/><rect x="24" y="7" width="7" height="26" rx="2"/>', mail: '<rect x="5" y="9" width="30" height="22" rx="4"/><path d="M6 12l14 11 14-11"/>', step: '<path d="M8 30h10l3-8h11"/><path d="M26 16l6 6-6 6"/>', people: '<circle cx="14" cy="14" r="5"/><circle cx="27" cy="16" r="4.5"/><path d="M4 33c1-7 5-10 10-10s9 3 10 10"/><path d="M25 24c6-1 10 2 11 9"/>', home: '<path d="M5 19L20 6l15 13"/><path d="M9 17v16h22V17"/><path d="M17 33V24h6v9"/>', book: '<path d="M5 9c5-2 10-2 15 2 5-4 10-4 15-2v22c-5-2-10-2-15 2-5-4-10-4-15-2z"/><path d="M20 11v22"/>' };
   const svgIco = (k, sz) => '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + ICO[k] + '</svg>';
@@ -874,7 +877,7 @@ BUILDERS.c33_cta = (tl, T) => {
   const ws = words.map(([t, col], i) => { const w = el('span', '', { color: col, display: 'inline-block', opacity: 0, marginRight: i < 2 ? '36px' : 0 }, t); row.appendChild(w); return w; });
   const dd = (c.e - c.s) / 3;
   ws.forEach((w, i) => tl.fromTo(w, { opacity: 0, y: 50, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(1.5)', immediateRender: false }, c.s + i * dd * .9));
-  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
+  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: BAND_H + 'px', background: '#000', zIndex: 90 })));
   sfx(c.s, 'whoosh', .7); [0, 1, 2].forEach(i => sfx(c.s + i * dd * .9, 'tick', 1.2)); sfx(c.s + 2 * dd * .9 + .2, 'ding', .8); sfx(c.e, 'bell', .7);
   tl.to(S, { opacity: 0, duration: .8 }, T.total - .8);
   twinkle(stars(S, [[1800, 90, 1.4]]));
@@ -909,8 +912,10 @@ const sfx = (t, k, v) => window.SFX.push({ t: +t.toFixed(3), k, v: v || 1 });
 const CB = { pk: '#ff4fa3', sub: '#e8eefc', light: 'rgba(255,190,120,.42)' };
 function cineBase(S) {   // 배경 + 따뜻한 빛 웅덩이 + 위아래 검은 띠. 반환: 카메라 층
   S.style.background = BG_STD; S.style.overflow = 'hidden';   // 거의 검정(2026-12-07 사용자 확정)
-  const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '50% 50%' }); S.appendChild(cam);
-  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
+  // 8단계: 띠를 없앤 대신 카메라 층 전체를 CINE_FIT 배로 줄여 위아래(와 양옆) 여백을 균형 있게 넓힌다(카메라 층 안의 움직임은 그대로).
+  const fit = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '50% 50%', transform: 'scale(' + CINE_FIT + ')' }); S.appendChild(fit);
+  const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '50% 50%' }); fit.appendChild(cam);
+  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: BAND_H + 'px', background: '#000', zIndex: 90 })));
   return cam;
 }
 const pool = (P, x, y, r) => { const d = el('div', '', { position: 'absolute', left: (x - r) + 'px', top: (y - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', borderRadius: '50%', background: 'radial-gradient(circle, ' + CB.light + ' 0%, rgba(0,0,0,0) 70%)', opacity: 0 }); if (!new URLSearchParams(location.search).has('keepbg')) d.style.display = 'none'; P.appendChild(d); return d; };   // 표준: 따뜻한 빛 웅덩이 없음
@@ -3705,7 +3710,7 @@ BUILDERS.c31_end = (tl, T) => {
   const S = $('#stage'), cam0 = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 540px' }), m1 = LN('m13_1'), m4 = LN('m13_4');
   S.style.background = BG_STD; S.appendChild(cam0);
   const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '0 0' }); cam0.appendChild(cam); gsap.set(cam0, { scale: .9 });
-  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
+  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: BAND_H + 'px', background: '#000', zIndex: 90 })));
   const lay = (k, x, y, w, h, css, par) => { const im = el('img', '', Object.assign({ position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: 0 }, css || {})); im.src = (window.POSTER_DIR || 'stills/poster/') + k + (k == 'bg' ? '.jpg' : '.png'); (par || cam).appendChild(im); return im; };
   const wrapT = css => { const d = el('div', '', Object.assign({ position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }, css)); cam.appendChild(d); return d; };
   const FADE = 'linear-gradient(#000 38%, transparent 56%)', PX4 = [285, 735, 1185, 1635];
@@ -5183,7 +5188,7 @@ BUILDERS.c32p = (tl, T) => {
   const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 540px' }); S.appendChild(cam);
   const lay = (k, x, y, w, h, css, par) => { const im = el('img', '', Object.assign({ position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: 0 }, css || {})); im.src = (window.POSTER_DIR || 'stills/poster/') + k + (k == 'bg' ? '.jpg' : '.png'); (par || cam).appendChild(im); return im; };
   const wrap = (css, par) => { const d = el('div', '', Object.assign({ position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }, css)); (par || cam).appendChild(d); return d; };
-  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
+  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: BAND_H + 'px', background: '#000', zIndex: 90 })));
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .2);
   const FADE = 'linear-gradient(#000 38%, transparent 56%)', PX4 = [285, 735, 1185, 1635];
   // 먼 층(별 · 빛) / 중간 층(폰 · 알약 · 설명) / 앞 층(띠 · 얼굴 줄 · 문구)
@@ -5247,7 +5252,7 @@ BUILDERS.c32q = (tl, T) => {
   const S = $('#stage'); S.style.background = BG_STD;
   const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 540px' }); S.appendChild(cam);
   const lay = (k, x, y, w, h, css) => { const im = el('img', '', Object.assign({ position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: 0 }, css || {})); im.src = (window.POSTER_DIR || 'stills/poster/') + k + (k == 'bg' ? '.jpg' : '.png'); cam.appendChild(im); return im; };
-  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: '72px', background: '#000', zIndex: 90 })));
+  ['top', 'bottom'].forEach(k => S.appendChild(el('div', '', { position: 'absolute', left: 0, [k]: 0, width: '1920px', height: BAND_H + 'px', background: '#000', zIndex: 90 })));
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .2);
   const FADE = 'linear-gradient(#000 38%, transparent 56%)', PX4 = [285, 735, 1185, 1635], K = .88;
   const stars = lay('stars', 0, 0, 1920, 1080), spark = lay('spark', 0, 0, 1920, 1080, { filter: 'hue-rotate(-125deg) saturate(.6)' }), dots = lay('dots', 0, 0, 1920, 1080), ph = [], pl = [], ds = [];
