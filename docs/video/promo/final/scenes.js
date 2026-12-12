@@ -5235,14 +5235,17 @@ function c12x(tl, T, V, ctx) {   // ctx 가 있으면 12번 본편 안에서 쓰
   const S = ctx ? ctx.S : $('#stage'), cam = ctx ? ctx.cam : cineBase(S), F = 'Pretendard, sans-serif', l1 = LN('w12n_05'), l2 = LN('w12n_06'), G = '#34d399', G2 = '#6fe0b8', YL = '#ffd25a';
   const CC = ['#EC4899', '#22C55E', '#F97316', '#3B82F6']; if (!ctx) { const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); gsap.set([bl, ct], { opacity: 1 }); }
   let z = 11; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647, put = (css, html) => cam.appendChild(el('div', '', Object.assign({ position: 'absolute' }, css), html));
-  const SX = [645, 855, 1065, 1275], SY = 640, D = 110, tG = l1.e + .15;
+  const SX = [645, 855, 1065, 1275], SY = 640, D = 110, tG = l1.e + .15, HK = [70, 140, 210, 280], BYK = 800;   // HK: V=='k' 계단 기둥 높이(12-12 사용자: 기둥을 조금씩 낮춤)
   // 점수 표시
-  const sc = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: (V == 'k' ? '400px' : '150px'), textAlign: 'center', font: '800 84px ' + F, color: '#fff', opacity: 0 }, (V == 'k' ? '<span style="color:' + YL + '">점수</span>가 쌓여요' : '점수 <span style="color:' + YL + '">0</span>')); cam.appendChild(sc); const sn = sc.querySelector('span'), cnt = { v: 0 };   // V=='k'(12-12 사용자 확정 3번): 점수 숫자 없이 「점수가 쌓여요」 글자와 도장 4개만
+  const sc = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '150px', textAlign: 'center', font: '800 84px ' + F, color: '#fff', opacity: 0 }, (V == 'k' ? '<span style="color:' + YL + '">점수</span>가 쌓여요' : '점수 <span style="color:' + YL + '">0</span>')); cam.appendChild(sc); const sn = sc.querySelector('span'), cnt = { v: 0 };   // V=='k'(12-12 사용자 확정 3번): 점수 숫자 없이 「점수가 쌓여요」 글자와 도장 4개만
   soft(tl, sc, l1.s + .2, .6, 12);
   // 도장 4개 찍힘
-  const stamps = SX.map((x, i) => { const e = put({ left: (x - D / 2) + 'px', top: (SY - D / 2) + 'px', width: D + 'px', height: D + 'px', borderRadius: '50%', border: '7px solid ' + CC[i], boxSizing: 'border-box', background: 'rgba(255,255,255,.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 34px ' + F, color: '#fff', opacity: 0, zIndex: 8, boxShadow: '0 0 30px ' + CC[i] + '88' }, '완료'); return cam.lastChild; });
+  const stamps = SX.map((x, i) => { const e = put({ left: (x - D / 2) + 'px', top: ((V == 'k' ? BYK - HK[i] - 70 : SY) - D / 2) + 'px', width: D + 'px', height: D + 'px', borderRadius: '50%', border: '7px solid ' + CC[i], boxSizing: 'border-box', background: 'rgba(255,255,255,.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 34px ' + F, color: '#fff', opacity: 0, zIndex: 8, boxShadow: '0 0 30px ' + CC[i] + '88' }, '완료'); return cam.lastChild; });
   stamps.forEach((e, i) => { const t = l1.s + .8 + i * .85; tl.fromTo(e, { opacity: 0, scale: 2.2 }, { opacity: 1, scale: 1, duration: .25, ease: 'power3.in', immediateRender: false }, t); sfx(t + .15, 'stamp', .9);
     if (V != 'k') { tl.to(cnt, { v: (i + 1) * 10, duration: .3, ease: 'none', onUpdate: () => { sn.textContent = Math.round(cnt.v); } }, t + .2); tl.fromTo(sc, { scale: 1 }, { scale: 1.12, duration: .15, yoyo: true, repeat: 1, immediateRender: false }, t + .2); } });
+  if (V == 'k') {   // 12-12 사용자 확정(2·3번 합작 1안): 「점수가 쌓여요」 + 도장이 얹힌 낮은 계단(1점~4점)
+    SX.forEach((x, i) => { const t = l1.s + .8 + i * .85; put({ left: (x - 85) + 'px', top: (BYK - HK[i]) + 'px', width: '170px', height: HK[i] + 'px', borderRadius: '14px 14px 0 0', background: 'linear-gradient(180deg,' + CC[i] + ',' + CC[i] + 'cc)', boxShadow: '0 0 24px ' + CC[i] + '55', opacity: 0, zIndex: 3, transformOrigin: '50% 100%', font: '800 52px ' + F, color: '#fff', textAlign: 'center', paddingTop: '14px', boxSizing: 'border-box' }, (i + 1) + '점'); tl.fromTo(cam.lastChild, { opacity: 0, scaleY: 0 }, { opacity: 1, scaleY: 1, duration: .4, ease: 'back.out(1.5)', immediateRender: false }, t - .1); });
+  }
   const cap = kwPill(cam, '<b>믿음</b>이 자랍니다', '#6fe0b8', 862, 54); soft(tl, cap, l2.s + 1.2, 1.0, 16); sfx(l2.s + 1.3, 'ding', .6);
   const GY = 800;   // 땅 높이
   if (V == 'a') {   // 가: 새싹 → 나무 → 숲
