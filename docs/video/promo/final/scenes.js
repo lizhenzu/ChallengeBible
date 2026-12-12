@@ -4436,7 +4436,7 @@ BUILDERS.c06w = (tl, T) => {
   const ln = (x1, x2) => { const l = el('div', '', { position: 'absolute', left: x1 + 'px', top: '478px', width: (x2 - x1) + 'px', height: '6px', borderRadius: '3px', background: 'linear-gradient(90deg,#ffd25a,#ff4fa3)', transformOrigin: x1 < 900 ? 'left center' : 'right center', opacity: 0 }); cam.appendChild(l); return l; };
   const l1 = ln(570, 810), l2 = ln(1110, 1350);
   tl.fromTo([l1, l2], { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .5, immediateRender: false }, b.s + 2.45);
-  tl.to(book, { boxShadow: '0 0 80px rgba(255,210,90,.8)', duration: .5 }, b.s + 2.45);
+  // 12-12 사용자: 말씀 박스가 뿌옇게 보임 → 번지는 빛(boxShadow 80px) 제거, 교회·가정 박스처럼 선명하게
   const T1 = kwPill(cam, '같은 <b>말씀</b>, 같은 마음', '#ffd25a', 800, 54); soft(tl, T1, b.s + 3.05, .8, 14); sfx(b.s + 3.1, 'swell', .7);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   if (TX1) {   // 이음 ⑩: 교회 · 가정이 말씀으로 모여들고 말씀 카드가 접혀 빛 줄 → 07b 제목 자리(가운데 498)
