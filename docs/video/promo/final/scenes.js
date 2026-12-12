@@ -4419,7 +4419,7 @@ BUILDERS.c07q = (tl, T) => {
 // 「비밀」 단어를 뺀 c06w (4단계): 첫 문장은 「하나의 ○○.」만
 BUILDERS.c06w = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('w07a_01'), b = LN('w07a_02');
-  if (TX1) stepTag(S, 0, tl, .45); else stepTag(S, 0, tl, a.s - .3);   // 12-12: 줄이 펼쳐진 뒤 진행 표시가 나타남
+  if (TX1) stepTag(S, 0, tl, a.s + .25); else stepTag(S, 0, tl, a.s - .3);   // 12-12: 줄이 펼쳐진 뒤(제목 등장 a.s) 진행 표시가 나타남
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); if (TX1) gsap.set([bl, ct], { opacity: 1 }); else tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   // 첫 문장: 비밀 1 열림 + 제목
   const H = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '366px', textAlign: 'center', font: '900 150px ' + F, color: '#fff', opacity: 0 }, '<div style="font:700 60px ' + F + ';color:#cfe3f5;text-shadow:none;margin-bottom:14px">첫째</div>하나의 <span style="color:' + (V7 ? V7C[0] : '#ff4fa3') + '">말씀</span>'); cam.appendChild(H);
