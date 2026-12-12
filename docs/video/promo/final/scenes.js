@@ -3722,7 +3722,7 @@ BUILDERS.c31_end = (tl, T) => {
 
 // 01번 2차 첫인사: 「나」 얼굴이 왼쪽에서 인사하고 오른쪽에 큰 글씨. 둘째 문장에서 세대 얼굴이 한 줄로 늘어서고, 마지막 문장에서 「천천히 보여 드릴게요」.
 BUILDERS.c01_greet = (tl, T) => {
-  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('g01'), b = LN('w01_02'), c = LN('g06q');
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', a = LN('g01'), b = LN('w01_02'), c = LN('g06q') || { s: b.e + .8, e: b.e + .8 }, NOC = !LN('g06q');   // 12-12 사용자: 01 끝 「먼저, 왜 성경을 읽어야 하는지 이야기해 볼게요」 뺌(02 질문과 중복)
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
   sfx(0, 'swell', .7);
   const R = 220, me = el('div', '', { position: 'absolute', left: (500 - R) + 'px', top: (540 - R) + 'px', width: 2 * R + 'px', height: 2 * R + 'px', borderRadius: '50%', overflow: 'hidden', border: '8px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 22px 50px rgba(0,0,0,.45)', opacity: 0 }, '<img src="assets/나.png" style="width:100%;height:100%;display:block">'); cam.appendChild(me);
@@ -3744,15 +3744,16 @@ BUILDERS.c01_greet = (tl, T) => {
     const f = el('div', '', { position: 'absolute', left: (cx - SZ / 2) + 'px', top: ty + 'px', width: SZ + 'px', height: (SZ + 34) + 'px', opacity: 0, textAlign: 'center' }, '<div style="width:' + SZ + 'px;height:' + SZ + 'px;border-radius:50%;overflow:hidden;border:5px solid #fbfbf8;box-sizing:border-box;background:#fdfcf7;box-shadow:0 10px 22px rgba(0,0,0,.4)"><img src="assets/' + n + '.png" style="width:100%;height:100%;display:block"></div>' + (FV == 'b' ? '' : '<div style="margin-top:6px;font:700 26px ' + F + ';color:#cfe3f5;white-space:nowrap">' + n + '</div>')); cam.appendChild(f); faces.push(f);
     const t = b.s + .3 + i * ((b.e - b.s) * .8 / NM.length); tl.fromTo(f, { opacity: 0, scale: .6, y: 16 }, { opacity: 1, scale: 1, y: 0, duration: .45, ease: 'back.out(1.8)', immediateRender: false }, t); });
   // 셋째 문장
-  tl.to([U1, U2, ...faces], { opacity: 0, y: -20, duration: .5 }, c.s - .2);
+  if (!NOC) tl.to([U1, U2, ...faces], { opacity: 0, y: -20, duration: .5 }, c.s - .2);
   const V1 = el('div', '', { position: 'absolute', left: '850px', top: '360px', font: '700 70px ' + F, color: '#cfe3f5', whiteSpace: 'nowrap', opacity: 0 }, '먼저, 왜 성경을 읽어야 하는지'), V2 = el('div', '', { position: 'absolute', left: '846px', top: '470px', font: '800 116px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, pkT('이야기해 볼게요')); cam.appendChild(V1); cam.appendChild(V2);
-  soft(tl, V1, c.s + .1, .7, 12); soft(tl, V2, c.s + 1.0, .9, 14); sfx(c.e, 'bell', .7);
+  if (!NOC) { soft(tl, V1, c.s + .1, .7, 12); soft(tl, V2, c.s + 1.0, .9, 14); sfx(c.e, 'bell', .7); }
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   if (TX1) {   // 이음 ②: 얼굴이 작아지고 글자가 접혀 빛 줄 하나 → 02 질문 자리(가운데 374)로
     const t0 = T.total - 1.5, ln = txLine(S, 1300, 495, 900);
     tl.to(me, { scale: 0, opacity: 0, duration: .7, ease: 'back.in(1.4)' }, t0 - .2);
     tl.to(V1, { y: 93, scaleY: .03, duration: .4, ease: 'power2.in', transformOrigin: '50% 50%' }, t0 + .2); tl.to(V2, { y: -45, scaleY: .03, duration: .4, ease: 'power2.in', transformOrigin: '50% 50%' }, t0 + .2);
     tl.to([V1, V2], { opacity: 0, duration: .08 }, t0 + .58);
+    if (NOC) { tl.to([U1, U2, ...faces], { scaleY: .03, duration: .4, ease: 'power2.in', transformOrigin: '50% 50%' }, t0 + .2); tl.to([U1, U2, ...faces], { opacity: 0, duration: .08 }, t0 + .58); }
     tl.fromTo(ln, { opacity: 0, scaleX: .6 }, { opacity: 1, scaleX: 1, duration: .2, immediateRender: false }, t0 + .52);
     tl.to(ln, { left: 960 - 650, width: 1300, top: 374 - 6, duration: .7, ease: 'power2.inOut' }, t0 + .75); sfx(t0 + .5, 'whoosh', .5);
   } else { const blk = el('div', '', { position: 'absolute', inset: 0, background: '#000', opacity: 0, zIndex: 100 }); S.appendChild(blk); tl.to(blk, { opacity: 1, duration: 1.0 }, T.total - 1.0); }   // 검정으로 사라짐
