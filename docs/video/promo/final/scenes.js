@@ -5566,3 +5566,32 @@ const KW1_DATA = [['c01_greet', [['g01', '인사']]], ['c02q', [['w02q_01', '왜
   ['c05m', [['w03_01', '주일 말씀']]], ['c05q', [['w05q_01', '쉽지 않죠'], ['w05_01', '작심삼일']]], ['c05e', [['w05_02', '괜찮아요']]], ['c06b', [['w06b_01', '함께라면 이어져요'], ['w06b_02', '세 가지 키워드']]],
   ['c06w', [['w07a_01', '하나의 말씀']]], ['c07w', [['w07b_01', '하나의 팀']]], ['c08w', [['w07c_01', '하나의 도전']]], ['c0910a', [['w09_01', '하나로 묶었어요'], ['w10_01', '도전, 성경말씀'], ['w10_02', '함께 도전해요']]]];
 kwChain(KW3_DATA, '함께 걷는 길'); kwChain(KW4_DATA, '함께 시작해요'); kwChain(KW1_DATA, '말씀의 여정');
+
+// ===== 8단계(2026-12-12): 기호 글자 → 그림(SVG) 자동 교체 =====
+// 규칙(CLAUDE.md): 영상에 이모지 · 기호 글자(✓ ● ○ ↑ → ♥ ✦ 등)를 쓰지 않는다. 장면 코드 곳곳에 글자로 들어간 것들을
+// 화면에 나타나는 순간 같은 크기(1em)의 도형으로 바꾼다(글자색 = currentColor). 장면 코드를 고치지 않아도 빠짐없이 잡는다.
+(function glyphToSvg() {
+  const S = (d, extra) => '<svg viewBox="0 0 24 24" width="1em" height="1em" style="display:block" ' + (extra || '') + '>' + d + '</svg>';
+  const G = {
+    '✓': S('<path d="M4.5 12.8l5 5L19.8 6.6" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>'),
+    '✔': null, '●': S('<circle cx="12" cy="12" r="8" fill="currentColor"/>'),
+    '○': S('<circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="3"/>'),
+    '↑': S('<path d="M12 20V5M5.5 11.5L12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'),
+    '→': S('<path d="M4 12h15M12.5 5.5L19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'),
+    '♥': S('<path d="M12 20.5C5 15.2 3 11.8 3 8.8 3 6.2 5 4.5 7.3 4.5c1.8 0 3.6 1 4.7 2.8 1.1-1.8 2.9-2.8 4.7-2.8C19 4.5 21 6.2 21 8.8c0 3-2 6.4-9 11.7z" fill="currentColor"/>'),
+    '✦': S('<path d="M12 2.5c.7 5.2 4.3 8.8 9.5 9.5-5.2.7-8.8 4.3-9.5 9.5-.7-5.2-4.3-8.8-9.5-9.5 5.2-.7 8.8-4.3 9.5-9.5z" fill="currentColor"/>')
+  };
+  G['✔'] = G['✓'];
+  const RE = new RegExp('[' + Object.keys(G).join('') + ']');
+  const RE_G = new RegExp('([' + Object.keys(G).join('') + '])', 'g');
+  const fix = n => {
+    if (n.nodeType === 3) {
+      if (!RE.test(n.nodeValue) || !n.parentNode || /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) return;
+      const html = n.nodeValue.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(RE_G, (m, c) => '<span class="gsvg" style="display:inline-block;width:1em;height:1em;vertical-align:-.14em">' + G[c] + '</span>');
+      const sp = document.createElement('span'); sp.style.display = 'contents'; sp.innerHTML = html; n.parentNode.replaceChild(sp, n);
+    } else if (n.nodeType === 1 && !/^(SCRIPT|STYLE|SVG)$/i.test(n.nodeName) && !(n.classList && n.classList.contains('gsvg'))) { Array.from(n.childNodes).forEach(fix); }
+  };
+  const st = document.getElementById('stage'); if (!st) return;
+  new MutationObserver(ms => ms.forEach(m => { m.addedNodes.forEach(fix); if (m.type === 'characterData') fix(m.target); })).observe(st, { childList: true, subtree: true, characterData: true });
+  window.__glyphFix = () => fix(st);
+})();
