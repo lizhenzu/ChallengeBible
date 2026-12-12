@@ -4919,7 +4919,7 @@ BUILDERS.c21x_a = (tl, T) => c21x(tl, T, 'a'); BUILDERS.c21x_b = (tl, T) => c21x
 
 // ---- 6단계 4막 끝 안내 시안(2026-12-12 사용자): 「여기서 만나요」 + 실제 주소 → 감사 인사. 음성 w36_01~03 + w35_01. 주소는 사용자 지시로 화면 글자 예외 ----
 function c36(tl, T, V) {
-  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', URL = 'https://wordcamp.co.kr/platform';
+  const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', URL = 'https://wordcamp.co.kr';
   const ct = churchTag(S), lg = brandTag(S, '성경말씀', 'L', 50); tl.to([ct, lg], { opacity: 1, duration: .8 }, .1);
   const g = LN({ a: 'w36_01', b: 'w36_02', c: 'w36_03' }[V]), th = LN('w35_01'), tg = th.s - .05;
   const TXT = (html, top, css) => { const e = el('div', '', Object.assign({ position: 'absolute', left: '0', width: '1920px', top: top + 'px', textAlign: 'center', color: '#fff', opacity: 0 }, css), html); cam.appendChild(e); return e; };
