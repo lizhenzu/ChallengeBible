@@ -5521,3 +5521,34 @@ BUILDERS.c00_d = (tl, T) => {
   soft(tl, nm, 8.4, .6, 20);
   opBridge(tl, S, cam2, T, CX, 480);
 };
+
+// ===== 3막 오른쪽 위 키워드(12-13 사용자: 3막에 누락됨). 「함께 걷는 길 · 지금 하는 일」 — 2막과 같은 모양(kwTrack: 700 · 30px · #94A3B8).
+// 장면이 바뀌어도 같은 키워드면 끊기지 않게: 앞 장면 끝 키워드와 같으면 처음부터 켜 두고, 뒤 장면 첫 키워드와 같으면 끝까지 켜 둔다.
+(function () {
+  const KW3 = [['c1617', [['w16_01', '혼자와 함께'], ['w17_01', '멈추는 날'], ['w17_04', '응원 한마디'], ['w17_05', '다시 한 걸음']]],
+    ['c18k_1', [['w18u_01', '하나의 팀']]], ['c18k_2', [['w18u_02', '하나의 팀']]], ['c18k_3', [['w18t_03', '친구팀']]], ['c18k_4', [['w18t_04', '가족팀']]],
+    ['c18k_5', [['w18t_05', '가족팀 예시']]], ['c18k_6', [['w18v_06', '팀 안에서']]],
+    ['c19k_1', [['w19_01', '친구팀']]], ['c19k_2', [['w19_02', '친구팀']]], ['c19k_3', [['w19_03', '친구팀']]], ['c19k_4', [['w19_04', '팀 고르기']]],
+    ['c20_curve', [['w23_01', '응원 한마디'], ['w24_01n', '응원 도착'], ['w24_02', '다시 움직여요'], ['w24_03m', '다시 한 걸음']]],
+    ['c21x_c', [['w25_01', '함께 깨어나요'], ['w26_01n', '답장'], ['w26_02', '주고받기'], ['w26_03', '힘을 얻어요']]],
+    ['c22_final', [['w27_02', '번져 가요'], ['w27_03', '넓어지는 길'], ['w28_01', '누구나 함께']]]];
+  KW3.forEach(([n, segs], i) => {
+    const orig = BUILDERS[n]; if (!orig) return;
+    const prevLast = i ? KW3[i - 1][1].slice(-1)[0][1] : null, nextFirst = i < KW3.length - 1 ? KW3[i + 1][1][0][1] : null;
+    BUILDERS[n] = (tl, T) => {
+      orig(tl, T);
+      const S = $('#stage'), L = id => LN(id), last = segs[segs.length - 1][1];
+      [...S.children].forEach(c => { if (c.style.top === '108px' && c.style.right === '64px') c.style.display = 'none'; });   // 옛 indexTag(26px 흐린 글씨) 숨김 — 새 키워드가 대신함
+      const items = segs.map(([id, label], j) => {
+        const inst = j == 0 && prevLast === label, keep = j == segs.length - 1 && nextFirst === last;
+        const d = el('div', '', { position: 'absolute', top: '108px', right: '60px', font: '700 30px Pretendard, sans-serif', color: '#94A3B8', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, '함께 걷는 길<span style="opacity:.55;margin:0 10px">·</span><span style="color:#fff">' + label + '</span>'); S.appendChild(d);
+        return { d, a: inst ? -1 : Math.max(.1, L(id).s - .3), b: keep ? 1e9 : (j < segs.length - 1 ? L(segs[j + 1][0]).s - .65 : T.total - .5) };
+      });
+      // 시각만으로 투명도를 정한다(seek 로 건너뛰어도 항상 같은 결과): 들어옴 .35초 · 나감 .3초
+      const upd = function () { const t = this.time(); items.forEach(it => { const i1 = Math.min(1, Math.max(0, (t - it.a) / .35)), o1 = 1 - Math.min(1, Math.max(0, (t - it.b) / .3)); it.d.style.opacity = it.a < 0 ? o1 : Math.min(i1, o1); }); };
+      items.forEach(it => tl.set(it.d, { opacity: it.a < 0 ? 1 : 0 }, 0));
+      Promise.resolve().then(() => items.forEach(it => { it.d.style.opacity = it.a < 0 ? 1 : 0; }));   // 첫 장면(0초)에서 켜진 채로 남지 않게
+      tl.to({}, { duration: T.total, ease: 'none', onUpdate: upd, onReverseComplete: upd, onStart: upd }, 0);
+    };
+  });
+})();
