@@ -1,7 +1,8 @@
 // 공통: 장면 타임라인(master)을 만들고, 렌더러가 master.seek(t) 로 프레임을 찍는다.
 const TI = window.TIM[window.SCENE];
 const master = gsap.timeline({ paused: true });
-const LN = id => TI.lines.find(l => l.id === id);
+const LNA = { act_2: 'act_2n', act_3: 'act_3n', w24_01: 'w24_01n', w30_05t: 'w30_05n', w32p_01: 'w32p_01n', w32p_02: 'w32p_02n' };   // 12-12 대사 다듬기: 새 음성이 있는 장면은 새 id 로 찾음
+const LN = id => TI.lines.find(l => l.id === id) || TI.lines.find(l => l.id === LNA[id]);
 const $ = s => document.querySelector(s);
 function el(tag, cls, css, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (css) Object.assign(e.style, css); if (html != null) e.innerHTML = html; return e; }
 function av(parent, name, cx, cy, r, extra) { const d = el('div', 'av', { left: (cx - r) + 'px', top: (cy - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px' }); d.innerHTML = '<img src="assets/' + name + '.png">'; parent.appendChild(d); return d; }
