@@ -5,3 +5,4 @@ window.TIM.c00_d = {"total": 10.4, "lines": []};
 
 window.TIM.c00_p1 = {"total": 5.0, "lines": []};
 window.TIM.c00_p2 = {"total": 5.0, "lines": []};
+window.TIM.c00_q1 = {"total": 5.6, "lines": []};
