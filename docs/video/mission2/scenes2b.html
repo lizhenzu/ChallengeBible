@@ -159,7 +159,7 @@ function phone(x, y, img, scroll) {
     else master.to(sp, { opacity: 1, left: l, top: tp, width: w, height: h, duration: d, ease: 'power2.out' }, t);
     master.to(sp, { opacity: 0, duration: .45, ease: 'power1.inOut' }, t + Math.max(d, .3) + .5);   // 강조가 아닌 동안엔 화면이 어두워지지 않는다
     focus(t, o.x + l, o.y + tp, o.x + l + w, o.y + tp + h);
-    if (glow) { const el = document.createElement('div'); el.style.cssText = `position:absolute;left:${o.x + l + 8}px;top:${o.y + tp + 8}px;width:${w - 16}px;height:${h - 16}px;border-radius:18px;box-shadow:0 0 44px 8px rgba(120,255,210,.75);opacity:0;pointer-events:none;z-index:19`; W.appendChild(el); gsap.set(el, { opacity: 0 }); gl = { el, t0: t }; }
+    if (glow) { const el = document.createElement('div'); el.style.cssText = `position:absolute;left:${o.x + l + 8}px;top:${o.y + tp + 8}px;width:${w - 16}px;height:${h - 16}px;border-radius:18px;box-shadow:0 0 34px 6px rgba(120,255,210,.6);opacity:0;pointer-events:none;z-index:19`; W.appendChild(el); gsap.set(el, { opacity: 0 }); gl = { el, t0: t }; }
     sfx(t, 'tok', .9);
   };
   const off = t => { quiet(t); master.to(sp, { opacity: 0, duration: .25 }, t); if (curF) { master.to(curF, { opacity: 0, duration: .5 }, t); master.set(curF, { opacity: 0 }, t + .55); } vis = false; };
