@@ -4925,7 +4925,7 @@ function c36(tl, T, V) {
   const TXT = (html, top, css) => { const e = el('div', '', Object.assign({ position: 'absolute', left: '0', width: '1920px', top: top + 'px', textAlign: 'center', color: '#fff', opacity: 0 }, css), html); cam.appendChild(e); return e; };
   const addr = (top, fs) => TXT('<span style="color:rgba(255,255,255,.55);font-weight:600">https://</span>wordcamp.co.kr/platform', top, { font: '800 ' + fs + 'px ' + F, textShadow: '0 0 30px rgba(111,224,184,.35)', transformOrigin: '50% 50%' });
   const lp = pool(cam, 960, 500, 720); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.5 }, 0); sfx(0, 'swell', .8);
-  const t1 = TXT('지금까지 시청해 주셔서', 470, { font: '700 58px ' + F, color: '#cfe3f5' }), t2 = TXT('감사합니다', 545, { font: '900 140px ' + F, textShadow: '0 0 36px rgba(255,255,255,.3)' }), t3 = TXT('잠실새내교회', 740, { font: '800 52px ' + F, color: '#6fe0b8', letterSpacing: '6px' });
+  const t1 = TXT('지금까지 시청해 주셔서', 340, { font: '700 58px ' + F, color: '#cfe3f5' }), t2 = TXT('감사합니다', 415, { font: '900 140px ' + F, textShadow: '0 0 36px rgba(255,255,255,.3)' }), t3 = TXT('잠실새내교회', 610, { font: '800 52px ' + F, color: '#6fe0b8', letterSpacing: '6px' });
   const thanks = () => { soft(tl, t1, tg, .8, 14); soft(tl, t2, tg + .5, .9, 18); sfx(tg + .5, 'stamp', .8); soft(tl, t3, tg + 1.6, .8, 12); sfx(tg + 1.6, 'bell', .6); };
   const toBottom = (e, t, y) => tl.to(e, { y: y, scale: .62, duration: .9, ease: 'power2.inOut' }, t);
   if (V == 'a') {            // 큰 주소 + 「여기서 만나요」
@@ -4941,7 +4941,7 @@ function c36(tl, T, V) {
     const chars = URL.split(''); chars.forEach((ch, i) => { const sp = el('span', '', { opacity: 0, color: i < 8 ? 'rgba(255,255,255,.55)' : '#fff' }, ch); row.appendChild(sp); tl.set(sp, { opacity: 1 }, g.s + .35 + i * .055); });
     sfx(g.s + .35, 'tok', .6); sfx(g.s + .9, 'tok', .6); sfx(g.s + 1.4, 'tok', .6);
     tl.to(bar, { borderColor: '#6fe0b8', boxShadow: '0 0 70px rgba(111,224,184,.6)', duration: .5 }, g.s + .35 + chars.length * .055); sfx(g.s + .4 + chars.length * .055, 'ding', .8);
-    tl.to(m, { opacity: 0, duration: .6 }, tg - .7); tl.to(bar, { y: 330, scale: .72, duration: .9, ease: 'power2.inOut' }, tg - .5); thanks();
+    tl.to(m, { opacity: 0, duration: .6 }, tg - .7); tl.to(bar, { y: 225, scale: .72, duration: .9, ease: 'power2.inOut' }, tg - .5); thanks();
   } else {                   // 함께한 얼굴들이 모여 걸어가고, 주소 카드
     const NM = ['영아부', '유아부', '유치부', '유년부', '초등부', '청소년', '청년', '엄마', '아빠', '할머니'], X0 = 960 - 4.5 * 150, faces = [];
     NM.forEach((n, i) => { const e = el('div', '', { position: 'absolute', left: (X0 + i * 150 - 56) + 'px', top: '190px', width: '112px', height: '112px', borderRadius: '50%', overflow: 'hidden', border: '5px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 14px 30px rgba(0,0,0,.45)', opacity: 0 }, '<img src="assets/' + n + '.png" style="width:100%;height:100%;display:block">'); cam.appendChild(e); faces.push(e);
