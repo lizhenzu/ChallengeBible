@@ -2951,13 +2951,13 @@ function c20k(tl, T, k) {
               tl.set(cl, { opacity: 1, x: dx, y: dy, scaleX: SX, scaleY: SY, borderLeftWidth: BW / SX, borderRightWidth: BW / SX, borderTopWidth: BW / SY, borderBottomWidth: BW / SY, borderRadius: (26 * BS / SX) + 'px / ' + (26 * BS / SY) + 'px', fontSize: FS }, P0 + .15); tl.set(gq, { scaleY: SX / SY }, P0 + .15); if (bigEl && bigEl.children[q]) tl.set(bigEl.children[q], { opacity: 0 }, P0 + .15);
               tl.to(cl, { borderLeftWidth: 7, borderRightWidth: 7, borderTopWidth: 7, borderBottomWidth: 7, borderRadius: '44px / 44px', fontSize: q == 3 ? 56 : 70, duration: 1.3, ease: 'power2.inOut' }, P0 + 1.5); tl.to(gq, { scaleY: 1, duration: 1.3, ease: 'power2.inOut' }, P0 + 1.5);
               tl.to(cl, { x: tx(q) - 960, duration: 1.1, ease: 'power2.inOut' }, P0 + .5);
-              tl.to(cl, { y: 5, scaleX: 304 / 230, scaleY: 300 / 420, duration: 1.3, ease: 'power2.inOut' }, P0 + 1.5);
+              tl.to(cl, { y: 5, scaleX: 1, scaleY: 1, duration: 1.3, ease: 'power2.inOut' }, P0 + 1.5);   // 12-12 미세조정: 33초 카드(230×420) 모양 그대로, 늘이지 않음
             } else { tl.fromTo(cl, { opacity: 0, scale: .55, x: 0, y: 0 }, { opacity: 1, scale: .55, duration: .6, immediateRender: false }, P0 + .2 + q * .12);
             tl.to(cl, { x: tx(q) - 960, y: ty - 540, scale: 1.39, duration: 2.3, ease: 'power2.inOut' }, P0 + .5 + q * .12); }
             if (!PT) { tl.to(cl, { opacity: 0, duration: .5 }, P0 + 2.8 + q * .12); return; }
             // 12-09 상자 → 실제 폰 전환 시안(&pt=a|b|c): 상자가 먼저 실제 폰 보이는 자리 · 크기로 맞춰진 뒤 천천히 바뀜(폰마다 0.3초 차례)
             const ph = pc.__ph[q], t = P0 + 3.5 + q * .65, cx = tx(q), VY = 545, PW = 304, VH = 300;
-            tl.to(cl, { y: VY - 540, scaleX: PW / 230, scaleY: VH / 420, duration: .5, ease: 'power2.inOut' }, P0 + 3.0);   // 네 상자를 동시에 폰 자리 · 크기로 맞춘 뒤 차례로 변신
+            tl.to(cl, { y: VY - 540, scaleX: 1, scaleY: 1, duration: .5, ease: 'power2.inOut' }, P0 + 3.0);   // 네 상자를 동시에 폰 자리 · 크기로 맞춘 뒤 차례로 변신
             if (PT == 'a') {   // 가: 카드처럼 뒤집히며 뒷면이 실제 폰
               tl.to(cl, { rotationY: 90, duration: .45, ease: 'power2.in', transformPerspective: 2600 }, t + .1); tl.set(cl, { opacity: 0 }, t + .55);
               tl.fromTo(ph, { opacity: 1, rotationY: -90, transformPerspective: 2600, transformOrigin: '50% 23%' }, { rotationY: 0, duration: .55, ease: 'power2.out', immediateRender: false }, t + .55); sfx(t + .1, 'whoosh', .35); sfx(t + .55, 'tick', .8);
