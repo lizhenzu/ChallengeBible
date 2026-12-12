@@ -1,0 +1,7 @@
+#!/bin/bash
+# 막 영상에 배경음악 입히기 (12-12 사용자: 특별한 말 없으면 항상 음악을 넣어 만든다)
+# 사용: ./bgm_mix_act.sh <음악 없는 막 영상 mp4> <음악 mp3> <출력 mp4>
+# 음악 -11dB · 목소리 때 눌림(ratio 3.5) · 시작 1.2초 페이드인 · 끝 3.5초 페이드아웃 · 전체 -16 LUFS · 48kHz. 영상은 그대로 복사.
+V=${1:?}; M=${2:?}; O=${3:?}
+DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$V"); FO=$(python3 -c "print($DUR-3.5)")
+ffmpeg -y -loglevel error -i "$V" -i "$M" -filter_complex "[1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=-11dB,afade=t=in:st=0:d=1.2,afade=t=out:st=$FO:d=3.5[bg];[0:a]asplit=2[vo][key];[bg][key]sidechaincompress=threshold=0.0126:ratio=3.5:attack=15:release=500:makeup=1[duck];[vo][duck]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,alimiter=limit=0.89:level=disabled,aresample=48000[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k "$O"
