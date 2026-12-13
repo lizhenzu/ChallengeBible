@@ -1,11 +1,11 @@
 #!/bin/bash
-# 미션 수행법 제1막 고해상도 최신본 조립(2026-12-13): 장면 1~8 프레임 + 효과음/음성 wav 를 장면별로 만들어 한 번에 잇고,
+# 미션 수행법 제1막 고해상도 최신본 조립(2026-12-13): 장면 1~7 프레임 + 효과음/음성 wav 를 장면별로 만들어 한 번에 잇고,
 # 영상은 한 번만 인코딩하고 소리는 장면 길이에 맞춰 이은 뒤 loudnorm(-16 LUFS · -1.5 dBTP)으로 한 번만 압축한다(AAC 빈 구간이 쌓이지 않게).
 # 사용: ./make_act1.sh <출력 mp4>      (FINAL=1 고정: 디버그 번호 없음 · 고해상도)
 set -e; O=${1:-/tmp/act1.mp4}; HERE="$(cd "$(dirname "$0")" && pwd)"; W=/tmp/act1_build; rm -rf $W; mkdir -p $W/frames $W/wav
 export FINAL=1; unset LOW
 n=0; : > $W/wavs.txt
-for S in 1 2 3 4 5 6 7 8; do
+for S in 1 2 3 4 5 6 7; do   # 8번 장면은 제1막에서 뺀다(2026-12-13 사용자 결정, 제2막 들어가기가 같은 동작을 이어받음)
   F=$W/s$S
   NODE_PATH=/opt/node-tools/node_modules node "$HERE/render1.js" $S $F
   python3 "$HERE/audio1.py" $S $F/sfx.json $W/wav/s$S.wav
