@@ -33,12 +33,12 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '미션수행_최종')
 OUT = os.path.join(HERE, '미션수행_최종_bgm')
-BGM = os.path.abspath(os.path.join(HERE, '..', 'promo', 'final', 'bgm'))
+BGM = os.path.join(HERE, 'bgm')   # 2026-12-13: 사용자가 새로 만든 곡(제1~4막.mp3). 옛 곡(promo/final/bgm)은 쓰지 않는다
 TMP = '/tmp/missionbgm'
 os.makedirs(TMP, exist_ok=True)
 os.makedirs(OUT, exist_ok=True)
 
-SONG = {1: 'bgm1.mp3', 2: 'bgm3.mp3', 3: 'bgm2.mp3', 4: 'bgm4.mp3'}
+SONG = {n: f'제{n}막.mp3' for n in (1, 2, 3, 4)}
 SR = 44100
 REL = 10.0         # 나레이터가 없을 때 곡을 목소리 아래로 두는 거리(dB)
 DUCK_DB = 12.0     # 나레이터가 이야기할 때 더 내리는 폭(dB) — 항상 일정

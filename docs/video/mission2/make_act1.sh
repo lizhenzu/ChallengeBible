@@ -17,8 +17,10 @@ for S in 1 2 3 4 5 6 7 8; do
   echo "scene $S frames $cnt (누계 $n)"
 done
 ffmpeg -v error -y -f concat -safe 0 -i $W/wavs.txt -c copy $W/all.wav
-# loudnorm 2패스
-M=$(ffmpeg -hide_banner -i $W/all.wav -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | python3 -c "import sys,json;t=sys.stdin.read();j=json.loads(t[t.rindex('{'):t.rindex('}')+1]);print(f\"measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}\")")
-ffmpeg -v error -y -i $W/all.wav -af "loudnorm=I=-16:TP=-1.5:LRA=11:$M:linear=true,alimiter=limit=0.84" -ar 44100 -ac 1 $W/final.wav
+# 소리 크기: 이어 붙인 소리를 -16 LUFS 로 맞추는 단순 이득 + 정점 -1.5 dBTP 리미터(loudnorm 2패스는 이 소리에서 오히려 더 커져서 쓰지 않는다)
+I=$(ffmpeg -nostats -i $W/all.wav -af ebur128 -f null - 2>&1 | grep -A12 Summary | grep " I:" | awk '{print $2}')
+G=$(python3 -c "print(round(-16.0 - ($I), 2))")
+ffmpeg -v error -y -i $W/all.wav -af "volume=${G}dB,alimiter=limit=0.84:level=disabled" -ar 44100 -ac 1 $W/final.wav
+echo "소리 이득 ${G} dB (측정 ${I} LUFS)"
 ffmpeg -v error -y -framerate 30 -i $W/frames/%06d.jpg -i $W/final.wav -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -shortest "$O"
 echo "done $O frames $n"
