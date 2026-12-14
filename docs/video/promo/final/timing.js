@@ -11,3 +11,6 @@ window.TIM.c00_n1 = {"total": 8.6, "lines": []};
 window.TIM.c00_n2 = {"total": 8.8, "lines": []};
 window.TIM.c00_n3 = {"total": 7.4, "lines": []};
 window.TIM.c00_n1b = {"total": 9.2, "lines": []};
+window.TIM.c00_v1 = {"total": 9.2, "lines": []};
+window.TIM.c00_v2 = {"total": 9.2, "lines": []};
+window.TIM.c00_v3 = {"total": 9.2, "lines": []};
