@@ -6295,3 +6295,66 @@ BUILDERS.c00_g = (tl, T) => {
   tl.fromTo(dot, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .4, ease: 'sine.out', immediateRender: false }, t0 + .75);
   tl.to(dot, { x: 500 - CX, y: 540 - CY, duration: .65, ease: 'sine.inOut' }, t0 + 1.0);
 };
+
+// 시험용(12-14 사용자, 채택 미정 · 마음에 안 들면 c00_g 로 되돌림): c00_g 에 네 점 위 프로그램 이름을 더하고 뒤를 1초 미룸 (11.6초)
+BUILDERS.c00_h = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), { F, CX, CY, COL, leafXY, mkTitle, mkClover } = OP9, R = opRng(91);
+  const clv = mkClover(cam), title = mkTitle(cam);
+  const glow = c => '0 0 22px ' + c + ',0 0 60px ' + c, SAND = '#ecdcb0';
+  // 1) 가운데 흰 점: 천천히 떠올라 부드럽게 두 번 숨쉼
+  const HD = 36, hd = el('div', '', { position: 'absolute', left: (CX - HD / 2) + 'px', top: (CY - HD / 2) + 'px', width: HD + 'px', height: HD + 'px', borderRadius: '50%', background: '#fff', boxShadow: glow('#fff'), opacity: 0, zIndex: 5 }); cam.appendChild(hd);
+  tl.fromTo(hd, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .6, ease: 'sine.out', immediateRender: false }, .4);
+  [1.0, 1.55].forEach(t => { tl.to(hd, { scale: 1.3, duration: .18, ease: 'sine.out' }, t); tl.to(hd, { scale: 1, duration: .32, ease: 'sine.inOut' }, t + .18); sfx(t, 'stamp', .65); });
+  // 2) 수평선을 따라 4점이 천천히 미끄러지듯 갈라짐(가운데 점은 그대로)
+  const TS = 2.0, XS = [-420, -210, 210, 420], LEAF = [0, 2, 3, 1];
+  const hl = el('div', '', { position: 'absolute', left: (CX - 470) + 'px', top: (CY - 1.5) + 'px', width: '940px', height: '3px', borderRadius: '2px', background: 'linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.5) 20%,rgba(255,255,255,.5) 80%,rgba(255,255,255,0))', opacity: 0, zIndex: 1 }); cam.appendChild(hl);
+  tl.fromTo(hl, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 1.25, ease: 'sine.inOut', immediateRender: false }, TS);
+  tl.to(hl, { opacity: 0, duration: .9, ease: 'sine.inOut' }, 4.4);
+  const dots = LEAF.map(li => { const c = COL[li], d = el('div', '', { position: 'absolute', left: 0, top: 0, width: '44px', height: '44px', borderRadius: '50%', background: c, boxShadow: glow(c), opacity: 0, zIndex: 4 }); cam.appendChild(d); gsap.set(d, { x: CX - 22, y: CY - 22, scale: .3 }); return d; });
+  dots.forEach((d, k) => {
+    tl.to(d, { opacity: 1, scale: 1, duration: .5, ease: 'sine.out' }, TS);
+    tl.to(d, { x: CX + XS[k] - 22, duration: Math.abs(XS[k]) > 300 ? 1.25 : 1.05, ease: 'sine.inOut' }, TS);
+    tl.to(d, { y: CY - 22 - 10, duration: .5, ease: 'sine.inOut' }, 2.75 + k * .1); tl.to(d, { y: CY - 22, duration: .5, ease: 'sine.inOut' }, 3.25 + k * .1);   // 물결처럼 살며시 출렁
+  });
+  sfx(TS, 'whoosh', .7);
+  tl.to(hd, { y: -8, duration: .5, ease: 'sine.inOut' }, 2.9); tl.to(hd, { y: 0, duration: .5, ease: 'sine.inOut' }, 3.4);
+  // 시험(12-14 사용자): 네 점 위에 프로그램 이름 「미션 · 통독 · 필사 · 365」가 살며시 떠오름 → 흩어지기 전에 사라짐
+  ['미션', '통독', '필사', '365'].forEach((w, k) => {
+    const lb = el('div', '', { position: 'absolute', left: (CX + XS[k] - 150) + 'px', width: '300px', top: (CY - 96) + 'px', textAlign: 'center', font: '800 46px ' + F, color: 'rgba(255,255,255,.92)', letterSpacing: '1px', opacity: 0 }, w); cam.appendChild(lb);
+    tl.fromTo(lb, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .7, ease: 'sine.out', immediateRender: false }, 3.0 + k * .15);
+    tl.to(lb, { opacity: 0, y: -10, duration: .6, ease: 'sine.inOut' }, 4.25);
+  });
+  // 3) 네 점이 모래로 스르르 풀려 흩날림 → 잎 자리로 천천히 모여듦 → 잎이 모래 속에서 서서히 떠오름
+  const TM = 4.8, TG = 5.75, TB = 6.45;
+  dots.forEach((d, k) => {
+    const li = LEAF[k], c = COL[li], [tx, ty] = leafXY(li), sx = CX + XS[k];
+    tl.to(d, { opacity: 0, scale: .6, duration: .6, ease: 'sine.inOut' }, TM);
+    for (let j = 0; j < 46; j++) {
+      const sz = 5 + R() * 6, g = el('div', '', { position: 'absolute', left: 0, top: 0, width: sz + 'px', height: sz + 'px', borderRadius: R() < .5 ? '50%' : '1px', background: R() < .35 ? SAND : c, boxShadow: '0 0 6px ' + c, opacity: 0, zIndex: 3 }); cam.appendChild(g);
+      const a = R() * Math.PI * 2, r = 30 + R() * 90, mx = sx + Math.cos(a) * r, my = CY + Math.sin(a) * r * .5 + 20 + R() * 40;
+      const ga = R() * Math.PI * 2, gr = Math.sqrt(R()) * 62, ex = tx + Math.cos(ga) * gr, ey = ty + Math.sin(ga) * gr;
+      const s0 = TM + R() * .25;
+      gsap.set(g, { x: sx - sz / 2 + (R() - .5) * 14, y: CY - sz / 2 + (R() - .5) * 14 });
+      tl.fromTo(g, { opacity: 0 }, { opacity: .9, duration: .35, ease: 'sine.out', immediateRender: false }, s0);
+      tl.to(g, { x: mx - sz / 2, y: my - sz / 2, duration: TG - s0, ease: 'sine.out' }, s0);
+      tl.to(g, { x: ex - sz / 2, y: ey - sz / 2, duration: 1.0 + R() * .15, ease: 'sine.inOut' }, TG);
+      tl.to(g, { opacity: 0, duration: .55, ease: 'sine.in' }, TB + .35 + R() * .1);
+    }
+    const lf = clv.leaves[li], o = LC9[li];
+    tl.fromTo(lf, { opacity: 0, scale: .85, svgOrigin: o }, { opacity: 1, scale: 1, svgOrigin: o, duration: .9, ease: 'sine.out', immediateRender: false }, TB);
+  });
+  sfx(TM, 'whoosh', .65); sfx(TG, 'whoosh', .6); sfx(TB + .4, 'ding', .9);
+  tl.to(hd, { opacity: 0, scale: .6, duration: .8, ease: 'sine.inOut' }, TB + .1);
+  tl.fromTo(clv.stem, { opacity: 0 }, { opacity: 1, duration: .7, ease: 'sine.out', immediateRender: false }, TB + .5);
+  // 4) 클로버 아래 제목: 접히는 가로선에서 펼침(기본 이음)
+  const TT = 7.6, ln = txLine(S, 960, 674, 900); gsap.set(ln, { opacity: 0 });
+  tl.fromTo(ln, { opacity: 0, scaleX: .3 }, { opacity: 1, scaleX: 1, duration: .5, ease: 'sine.out', immediateRender: false }, TT - .55); txUnfold(tl, title, TT); tl.to(ln, { opacity: 0, scaleX: 1.06, duration: .3, ease: 'sine.out' }, TT + .05); sfx(TT, 'whoosh', .7);
+  const nm = el('div', '', { position: 'absolute', left: 0, width: '1830px', top: '948px', textAlign: 'right', font: '700 44px ' + F, color: 'rgba(255,255,255,.85)', letterSpacing: '3px', opacity: 0 }, '잠실새내교회'); cam.appendChild(nm);
+  tl.fromTo(nm, { opacity: 0 }, { opacity: 1, duration: 1.4, ease: 'sine.inOut', immediateRender: false }, TT + .1);
+  // 5) 부드러운 끝(1.7초): 글자 스르르 → 클로버가 천천히 작아짐 → 그 자리에서 빛 점이 이어 나와 첫 인사 얼굴 자리(500,540)로 흘러감
+  const t0 = T.total - 1.7, dot = txDot(S, CX, CY);
+  tl.to([title, nm], { opacity: 0, y: -16, duration: .7, ease: 'sine.inOut' }, t0);
+  tl.to(clv.root, { scale: .05, opacity: 0, duration: .9, ease: 'sine.inOut', transformOrigin: '50% 50%' }, t0 + .2);
+  tl.fromTo(dot, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .4, ease: 'sine.out', immediateRender: false }, t0 + .75);
+  tl.to(dot, { x: 500 - CX, y: 540 - CY, duration: .65, ease: 'sine.inOut' }, t0 + 1.0);
+};
