@@ -46,6 +46,7 @@ elif SET == 'B':
     mar = lambda f: tone(f, .9, .001, .18, ((1, 1), (4, .25), (9.9, .05)))
     for t in (1.0, 1.55): put(t, mar(196), 0, .13)                     # 흰 점 숨: 낮은 마림바 「통」
     for k, (f, dt) in enumerate(zip((392, 440, 523.25, 587.33), (0, .12, .24, .36))): put(2.05 + dt, mar(f), PANS[[1, 2, 0, 3][k]], .14)   # 갈라짐: 마림바 네 음
+    put(2.0, noise_swell(1.3, .025), 0, .07)                          # 미끄러지는 동안 부드러운 바람
     put(3.8, noise_swell(.9, .02), 0, .14); sand(3.85, .8, 40, 1500, 900, -.3, .3, .02)   # 흩어짐: 모래 바람
     put(4.75, noise_swell(1.1, .015), 0, .12); sand(4.8, 1.0, 45, 900, 1700, .3, -.3, .02, rise=True)   # 모임
     kal = lambda f: tone(f, 1.6, .001, .4, ((1, 1), (5.4, .08)))
@@ -54,7 +55,7 @@ elif SET == 'B':
     put(9.8, noise_swell(.8, .03), -.5, .06)                          # 빛 점이 떠남
 elif SET == 'C':
     boom = lambda f, d: tone(f, d, .003, .25, ((1, 1), (2, .3)))
-    for t in (1.0, 1.55): put(t, boom(55, 1.2), 0, .18)               # 흰 점 숨: 낮은 심장 울림
+    for t in (1.0, 1.55): put(t, boom(55, 1.2), 0, .10)               # 흰 점 숨: 낮은 심장 울림
     t = T(1.4); rs = np.sin(2 * np.pi * (110 * t + 60 * t * t)) * (t / 1.4) ** 2 * np.exp(-0); put(2.0, rs, 0, .06)   # 갈라짐: 올라가는 소리
     put(2.0, noise_swell(1.4, .04), 0, .10)
     put(3.8, noise_swell(1.0, .025), 0, .14); sand(3.85, .8, 45, 2400, 1600, -.4, .4, .02)   # 흩어짐
@@ -62,8 +63,9 @@ elif SET == 'C':
     put(5.75, boom(41, 2.5), 0, .24)                                  # 클로버: 큰 울림 + 화음
     for k, f in enumerate((261.63, 392.0, 523.25, 659.25)): put(5.75, tone(f, 3.0, .02, 1.1, ((1, 1), (2, .2))), (k - 1.5) * .4, .045)
     put(6.1, noise_swell(.7, .05), 0, .09)                            # 제목
-    put(9.75, tone(1318.5, 1.0, .003, .3), -.5, .04)                  # 빛 점이 떠남
+    put(9.75, tone(1318.5, .8, .003, .15), -.5, .04)                  # 빛 점이 떠남
 y[:, 0] = verb(y[:, 0]); y[:, 1] = verb(y[:, 1])
+n = int(.15 * SR); y[-n:] *= np.linspace(1, 0, n)[:, None]   # 끝 0.15초 페이드(딸깍 방지)
 pk = np.abs(y).max(); y = y / pk * .5 if pk > .5 else y
 o = wave.open(OUT, 'wb'); o.setnchannels(2); o.setsampwidth(2); o.setframerate(SR); o.writeframes((np.clip(y, -1, 1) * 32767).astype(np.int16).tobytes()); o.close()
 print(OUT)
