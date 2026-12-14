@@ -6115,3 +6115,61 @@ const N2X = mode => (tl, T) => {
   tl.to(nm, { opacity: 0, duration: .4 }, t0);
 };
 BUILDERS.c00_d = N2X('d'); BUILDERS.c00_a = N2X('a'); BUILDERS.c00_b = N2X('b'); BUILDERS.c00_c = N2X('c');
+
+// 9단계 새 시안 「흰 점 → 수평 4점 → 클로버」(2026-12-14 사용자): 가운데 흰 점은 그대로 두고, 그 점에서 수평선을 따라 4개의 색 점이 양옆으로 갈라져 나옴 →
+// 네 점이 각 잎 자리로 날아가 잎으로 변신해 클로버가 됨(가운데 흰 점은 클로버 한가운데) → 그 아래 「도전!!! 성경말씀」(접히는 가로선으로 펼침) → 교회 이름 오른쪽 아래 (8.4초)
+BUILDERS.c00_e = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), { F, CX, CY, COL, leafXY, mkTitle, mkClover, flash, end } = OP9, R = opRng(77);
+  const clv = mkClover(cam), title = mkTitle(cam);
+  const glow = c => '0 0 22px ' + c + ',0 0 60px ' + c, SAND = '#ecdcb0';
+  const grain = (t, x, y, col, o) => {
+    o = o || {}; const sz = 5 + R() * 6, g = el('div', '', { position: 'absolute', left: 0, top: 0, width: sz + 'px', height: sz + 'px', borderRadius: R() < .5 ? '50%' : '1px', background: R() < .4 ? SAND : col, opacity: 0, boxShadow: '0 0 6px ' + col }); cam.appendChild(g); gsap.set(g, { x: x - sz / 2, y: y - sz / 2 });
+    const d = (o.dur || .9) + R() * .5;
+    tl.fromTo(g, { opacity: 0 }, { opacity: .85, duration: .12, immediateRender: false }, t);
+    tl.to(g, { x: '+=' + ((R() - .5) * (o.sx || 40) + (o.vx || 0)), duration: d, ease: 'power1.out' }, t); tl.to(g, { y: '+=' + ((o.fall || 50) + R() * (o.fall || 50)), duration: d, ease: o.ease || 'power1.in' }, t);
+    tl.to(g, { opacity: 0, duration: d * .6 }, t + d * .4);
+  };
+  // 1) 가운데 흰 점: 나타나 두 번 두근
+  const HD = 36, hd = el('div', '', { position: 'absolute', left: (CX - HD / 2) + 'px', top: (CY - HD / 2) + 'px', width: HD + 'px', height: HD + 'px', borderRadius: '50%', background: '#fff', boxShadow: glow('#fff'), opacity: 0, zIndex: 5 }); cam.appendChild(hd);
+  tl.fromTo(hd, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .5, immediateRender: false }, .6);
+  [1.0, 1.4].forEach(t => { tl.to(hd, { scale: 1.6, duration: .1, ease: 'power2.out' }, t); tl.to(hd, { scale: 1, duration: .25, ease: 'power2.in' }, t + .1); sfx(t, 'stamp', .55); });
+  // 2) 수평선을 따라 4점이 양옆으로 갈라짐(가운데 점은 그대로)
+  const TS = 1.9, XS = [-420, -210, 210, 420], LEAF = [0, 2, 3, 1];   // 왼쪽부터: 분홍(왼위) · 주황(왼아래) · 파랑(오른아래) · 초록(오른위)
+  const hl = el('div', '', { position: 'absolute', left: (CX - 470) + 'px', top: (CY - 1.5) + 'px', width: '940px', height: '3px', borderRadius: '2px', background: 'linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55) 20%,rgba(255,255,255,.55) 80%,rgba(255,255,255,0))', opacity: 0, zIndex: 1 }); cam.appendChild(hl);
+  tl.fromTo(hl, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: .55, ease: 'power3.out', immediateRender: false }, TS);
+  tl.to(hl, { opacity: 0, duration: .5 }, 3.1);
+  tl.to(hd, { scale: 1.5, duration: .1 }, TS - .05); tl.to(hd, { scale: 1, duration: .3, ease: 'power2.out' }, TS + .05);
+  const dots = LEAF.map(li => { const c = COL[li], d = el('div', '', { position: 'absolute', left: 0, top: 0, width: '44px', height: '44px', borderRadius: '50%', background: c, boxShadow: glow(c), opacity: 0, zIndex: 4 }); cam.appendChild(d); gsap.set(d, { x: CX - 22, y: CY - 22, scale: .4 }); return d; });
+  dots.forEach((d, k) => {
+    const t = TS + (Math.abs(XS[k]) > 300 ? .0 : .08), c = COL[LEAF[k]];
+    tl.to(d, { opacity: 1, scale: 1, duration: .15 }, t);
+    tl.to(d, { x: CX + XS[k] - 22, duration: .6, ease: 'back.out(1.6)' }, t);
+    for (let j = 0; j < 10; j++) { const p = (j + 1) / 10; grain(t + .03 + j * .045, CX + XS[k] * (1 - Math.pow(1 - p, 3)), CY, c, { fall: 30, sx: 20 }); }
+    tl.to(d, { y: CY - 22 - 14, duration: .3, ease: 'sine.out' }, 2.65 + k * .1); tl.to(d, { y: CY - 22, duration: .3, ease: 'sine.in' }, 2.95 + k * .1);   // 왼쪽부터 물결처럼 한 번씩 뜀
+  });
+  sfx(TS, 'whoosh', .6); [0, 1, 2, 3].forEach(k => sfx(TS + .1 + k * .06, 'pop', .45));
+  tl.to(hd, { y: -14, duration: .3, ease: 'sine.out' }, 2.75); tl.to(hd, { y: 0, duration: .3, ease: 'sine.in' }, 3.05);
+  // 3) 네 점이 잎 자리로 날아가 잎으로 변신(제자리에서 돌며 커짐), 흰 점은 클로버 한가운데
+  const TM = 3.4, TB = 4.05;
+  dots.forEach((d, k) => {
+    const li = LEAF[k], [tx, ty] = leafXY(li), sx = CX + XS[k];
+    tl.to(d, { x: tx - 22, duration: .65, ease: 'power2.inOut' }, TM); tl.to(d, { y: ty - 22, duration: .65, ease: 'back.in(1.4)' }, TM);
+    for (let j = 0; j < 14; j++) { const p = (j + 1) / 14; grain(TM + .05 + j * .042, sx + (tx - sx) * p, CY + (ty - CY) * p * p, COL[li], { fall: 30, dur: .7 }); }
+    tl.to(d, { scale: 2.4, opacity: 0, duration: .3, ease: 'power2.out' }, TB);
+    const lf = clv.leaves[li], o = LC9[li];
+    tl.fromTo(lf, { opacity: 0, scale: .12, rotation: li % 3 ? 70 : -70, svgOrigin: o }, { opacity: 1, scale: 1, rotation: 0, svgOrigin: o, duration: .75, ease: 'back.out(1.7)', immediateRender: false }, TB);
+  });
+  sfx(TM, 'whoosh', .6);
+  tl.to(hd, { scale: 1.8, duration: .12, ease: 'power2.out' }, TB); tl.to(hd, { scale: .5, opacity: 0, duration: .55, ease: 'power2.in' }, TB + .12);
+  tl.fromTo(clv.stem, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, TB + .3);
+  flash(S, tl, TB, .24); sfx(TB, 'ding', .9);
+  for (let k = 0; k < 56; k++) { const a = R() * Math.PI * 2, r = 20 + R() * 150, i = k % 4, [lx, ly] = leafXY(i); grain(TB + R() * .12, lx + Math.cos(a) * r * .3, ly + Math.sin(a) * r * .3, COL[i], { sx: 240, vx: Math.cos(a) * 70, fall: 80, dur: 1.0, ease: 'power2.in' }); }
+  // 4) 클로버 아래 제목: 접히는 가로선에서 펼침
+  const TT = 5.15, ln = txLine(S, 960, 674, 900); gsap.set(ln, { opacity: 0 });
+  tl.fromTo(ln, { opacity: 0, scaleX: .5 }, { opacity: 1, scaleX: 1, duration: .35, immediateRender: false }, TT - .4); txUnfold(tl, title, TT); tl.to(ln, { opacity: 0, scaleX: 1.08, duration: .2 }, TT + .05); sfx(TT, 'whoosh', .6);
+  const nm = el('div', '', { position: 'absolute', left: 0, width: '1830px', top: '948px', textAlign: 'right', font: '700 44px ' + F, color: 'rgba(255,255,255,.85)', letterSpacing: '3px', opacity: 0 }, '잠실새내교회'); cam.appendChild(nm);
+  tl.fromTo(nm, { opacity: 0 }, { opacity: 1, duration: 1.4, ease: 'sine.inOut', immediateRender: false }, TT - .2);
+  const t0 = end(tl, S, T, [title], clv.root);
+  tl.to(nm, { opacity: 0, duration: .4 }, t0);
+};
+const LC9 = ['34.2 34.2', '65.8 34.2', '34.2 65.8', '65.8 65.8'];   // 잎 가운데(클로버 그림 좌표) — 잎이 제자리에서 커지게
