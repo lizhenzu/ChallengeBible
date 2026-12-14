@@ -6321,8 +6321,9 @@ BUILDERS.c00_h = (tl, T) => {
   // 시험(12-14 사용자): 네 점 위에 프로그램 이름 「미션 · 통독 · 필사 · 365」가 살며시 떠오름 → 흩어지기 전에 사라짐
   ['미션', '통독', '필사', '365'].forEach((w, k) => {
     const lb = el('div', '', { position: 'absolute', left: (CX + XS[k] - 150) + 'px', width: '300px', top: (CY - 96) + 'px', textAlign: 'center', font: '800 46px ' + F, color: 'rgba(255,255,255,.92)', letterSpacing: '1px', opacity: 0 }, w); cam.appendChild(lb);
-    tl.fromTo(lb, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .7, ease: 'sine.out', immediateRender: false }, 3.0 + k * .15);
-    tl.to(lb, { opacity: 0, y: -10, duration: .6, ease: 'sine.inOut' }, 4.25);
+    tl.fromTo(lb, { opacity: 0 }, { opacity: 1, duration: .6, ease: 'sine.out', immediateRender: false }, 2.9 + k * .1);   // 넷 다 보임 3.8~4.4
+    tl.to(lb, { y: -10, duration: .5, ease: 'sine.inOut' }, 2.75 + k * .1); tl.to(lb, { y: 0, duration: .5, ease: 'sine.inOut' }, 3.25 + k * .1);   // 점과 같은 박자로 함께 출렁
+    tl.to(lb, { opacity: 0, y: -10, duration: .45, ease: 'sine.inOut' }, 4.4);
   });
   // 3) 네 점이 모래로 스르르 풀려 흩날림 → 잎 자리로 천천히 모여듦 → 잎이 모래 속에서 서서히 떠오름
   const TM = 4.8, TG = 5.75, TB = 6.45;
