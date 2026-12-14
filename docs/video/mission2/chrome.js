@@ -6,10 +6,14 @@
   const bang = '<i style="font-style:normal;color:#10B981">!</i><i style="font-style:normal;color:#3B82F6">!</i><i style="font-style:normal;color:#EC4899">!</i>';
   mk('left:48px;top:30px;font-weight:900;font-size:38px;letter-spacing:-.03em;color:#fff', '도전' + bang + '성경말씀', 'CH_brand');
   mk('right:64px;bottom:32px;font-weight:600;font-size:22px;letter-spacing:1px;color:rgba(255,255,255,.5)', '대한예수교장로회 잠실새내교회', 'CH_church');
-  const k = mk('right:60px;top:38px;font-weight:700;font-size:30px;color:#94A3B8', kw0, 'CH_kw');
-  // 키워드는 큰 맥이 바뀔 때만 바뀐다(살짝 흐려졌다가 바뀜)
+  let k = mk('right:60px;top:38px;font-weight:700;font-size:30px;color:#94A3B8', kw0, 'CH_kw');
+  const kwCss = 'right:60px;top:38px;font-weight:700;font-size:30px;color:#94A3B8';
+  // 키워드는 큰 맥이 바뀔 때만 바뀐다. 2026-12-12 검수 결정: 사라졌다 나타나지 않고, 앞 글자는 위로 밀려 나가며 새 글자가 같은 자리에서 올라온다(항상 글자가 보임).
   window.kwAt = (t, text) => { const m = window.master; if (!m) return;
-    m.to(k, { opacity: 0, duration: .25 }, t - .1);
-    m.call(() => { k.textContent = text; }, null, t + .15);
-    m.to(k, { opacity: 1, duration: .3 }, t + .16); };
+    const old = k, nw = mk(kwCss, text, 'CH_kw' + Math.round(t * 100)); k = nw;
+    m.to(old, { opacity: 0, y: -30, duration: .22, ease: 'power2.in' }, t - .05);   // 옛 글자가 먼저 빨리 나가고
+    m.fromTo(nw, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .4, ease: 'power2.out', immediateRender: true }, t + .12); };   // 새 글자가 그 뒤에 올라온다(두 글자가 겹쳐 읽기 어려운 순간 없게)
+  // 영상 맨 끝에서 대표 문구 · 키워드 · 교회 이름이 함께 사라진다(제4막, 2026-12-12 검수 결정). 사용: chromeEnd(시작 시각, 길이)
+  window.chromeEnd = (t, d = .5) => { const m = window.master; if (!m) return;
+    m.to(['#CH_brand', '#CH_church', k], { opacity: 0, duration: d, ease: 'power1.inOut' }, t); };
 })();

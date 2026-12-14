@@ -130,7 +130,7 @@ function s0() {
   master.from('#l2', { y: 70, opacity: 0, duration: .5, ease: 'back.out(1.6)' }, .9);
   sfx(.4, 'whoosh', .6); sfx(1.0, 'pop', .8);
   // 부제(시안 1 확정): 「도전!!!성경말씀」만 굵은 흰색 · 「!!!」는 초록 · 파랑 · 분홍, 나머지 회색
-  const nm = $(`<div style="position:absolute;left:0;width:1920px;top:238px;text-align:center;font:600 50px Pre;color:#94A3B8;opacity:0"><b style="font-weight:900;color:#fff">도전<i style="font-style:normal;color:#10B981">!</i><i style="font-style:normal;color:#3B82F6">!</i><i style="font-style:normal;color:#EC4899">!</i>성경말씀</b>의 첫 번째 도전</div>`);
+  const nm = $(`<div style="position:absolute;left:0;width:1920px;top:238px;text-align:center;font:600 50px Pre;color:#94A3B8;opacity:0">함께하는 팀</div>`);
   master.fromTo(nm, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power2.out' }, L1.s + .2);
   const a = $(`<div style="position:absolute;left:683px;top:620px;opacity:0">${tag('혼자', '#94A3B8')}</div>`), b = $(`<div style="position:absolute;left:993px;top:620px;opacity:0">${tag('팀과 함께', '#EC4899')}</div>`);
   reveal(a, L1.s + 1.0, { y: 24, d: .5 }); reveal(b, L1.s + 2.2, { y: 24, d: .5, sc: .9, e: 'back.out(1.6)' }); sfx(L1.s + 2.3, 'pop', .6);
@@ -146,6 +146,12 @@ function s1() {
   // 한 곳에만: 가족팀이 켜졌다가 친구팀으로 옮겨 감
   master.to(c2, { opacity: .35, duration: .4 }, L2.s + .2); master.to(c1, { scale: 1.05, duration: .4 }, L2.s + .2);
   master.to(c1, { opacity: .35, scale: 1, duration: .4 }, L2.s + 2.3); master.to(c2, { opacity: 1, scale: 1.05, duration: .4 }, L2.s + 2.3);
+  // 결정 8(2026-12-12): 켜진 카드 둘레에 은은한 빛 맥박(크기 변화 없음 · 퍼지는 원 없음) — 정지로 보이는 구간을 움직임으로 채운다
+  const breathe = (el, c, t0, t1) => { const n = Math.floor((t1 - t0) / 1.0); if (n < 1) return;
+    const orig = el.style.boxShadow || '0 0 0 0 rgba(0,0,0,0)';   // 카드 원래 빛으로 시작하고 원래 빛으로 돌아온다(맥박 앞뒤로 빛이 튀지 않게)
+    master.fromTo(el, { boxShadow: orig }, { boxShadow: `0 0 56px 6px ${c}aa`, duration: .5, yoyo: true, repeat: n * 2 - 1, ease: 'sine.inOut', immediateRender: false }, t0);
+    master.set(el, { boxShadow: orig }, t0 + n * 1.0 + .02); };
+  breathe(c1, '#EC4899', L2.s + .7, L2.s + 2.2); breathe(c2, '#3B82F6', L2.s + 2.8, Math.min(D - .7, L3.e + .3));
   // 친구팀 두 명, 가족팀 여러 명
   master.to(c1.querySelector('.sb'), { opacity: 1, duration: .5 }, L2.s + .5); master.to(c2.querySelector('.sb'), { opacity: 1, duration: .5 }, L3.s + .2);
   unfold(); fold(D - .55);

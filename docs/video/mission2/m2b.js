@@ -59,7 +59,7 @@
     const rc = id => { const e = q(id); return [gr.offsetLeft + e.offsetLeft, gr.offsetTop + e.offsetTop, e.offsetWidth, e.offsetHeight]; };
     return { rc, q };
   }
-  const tapAt = (ph, t, r) => { const p = ph.pt(r); tap(p[0], p[1], t); return p; };
+  const tapAt = (ph, t, r) => { ph.quiet && ph.quiet(t - .1); const p = ph.pt(r); tap(p[0], p[1], t); return p; };
   const pill = () => {};
   // 말씀 (2-2, 2-3)
   function m_word(PH, hrP) {
@@ -78,8 +78,8 @@
     const L2 = L('2-3', 2), L3 = L('2-3', 3);
     const b1 = R1('07-말씀', '혼자'), b2 = R1('07-말씀', '부모'), nav = BXK('_x').tab[0];
     head(L2.s - .05, '둘 중 하나를 눌러요');
-    PH.spot(L2.s + .3, b1, .4); set(L2.s + .3, tagH('혼자 읽었어요'));
-    PH.spot(L2.s + 1.9, b2, .45); set(L2.s + 1.9, tagH('부모님께 읽어드렸어요'));
+    PH.spot(L2.s + .3, b1, .4, true); set(L2.s + .3, tagH('혼자 읽었어요'));
+    PH.spot(L2.s + 1.9, b2, .45, true); set(L2.s + 1.9, tagH('부모님께 읽어드렸어요'));
     head(L3.s - .05, '미션 완료!');
     PH.spot(L3.s - .05, b1, .3);
     const p = tapAt(PH, L3.s + .2, b1); set(L3.s + .2, tagH('혼자 읽었어요'));
@@ -99,7 +99,7 @@
     PH.spot(b.s + 1.3, X.opt[1], .4); set(b.s + 1.3, tagH('하나 고르기'));
     tapAt(PH, b.s + 1.9, X.opt[1]); PH.swap(b.s + 2.2, '08-퀴즈_sel', 0, .3);
     head(c.s - .05, '제출하기를 눌러요');
-    PH.spot(c.s - .05, X.go[0], .4); set(c.s - .05, tagH('제출하기'));
+    PH.spot(c.s - .05, X.go[0], .4, true); set(c.s - .05, tagH('제출하기'));
     tapAt(PH, c.s + 1.9, X.go[0]); PH.off(c.e + .1);
     a = L('2-5', 1); b = L('2-5', 2); c = L('2-5', 3);
     PH.swap(a.s - .35, '08b-퀴즈-정답_first', 0, .35);
@@ -128,8 +128,8 @@
     b = L('2-8', 2); c = L('2-8', 3);
     const b0 = R1('09-기도', '버튼', 0), b1 = R1('09-기도', '버튼', 1);
     head(b.s - .05, '두 버튼 중에서');
-    PH.spot(b.s + .3, b0, .4); set(b.s + .3, tagH('나를 위해'));
-    PH.spot(b.s + 1.7, b1, .45); set(b.s + 1.7, tagH('가족 · 친구를 위해'));
+    PH.spot(b.s + .3, b0, .4, true); set(b.s + .3, tagH('나를 위해'));
+    PH.spot(b.s + 1.7, b1, .45, true); set(b.s + 1.7, tagH('가족 · 친구를 위해'));
     head(c.s - .05, '누구를 위해 기도했어요?');
     PH.spot(c.s + .9, b0, .4); tapAt(PH, c.s + 1.3, b0);
     PH.off(c.e - .35); PH.swap(c.e - .3, '09b-기도-완료_s', 0, .3);
@@ -157,7 +157,7 @@
     PH.off(b.e + .15);
     b = L('2-11', 2); c = L('2-11', 3);
     const bb = R1('10-암송', '암송');
-    head(b.s - .05, '암송했어요를 눌러요'); PH.spot(b.s + .1, bb, .5); set(b.s + .1, tagH('암송했어요'));
+    head(b.s - .05, '암송했어요를 눌러요'); PH.spot(b.s + .1, bb, .5, true); set(b.s + .1, tagH('암송했어요'));
     const p = tapAt(PH, b.s + .9, bb); PH.off(b.s + 1.0); PH.swap(b.s + 1.2, '10b-암송-완료_s', 0, .3);
     head(c.s - .05, '점수가 올라가요');
     PH.off(c.s - .1);
