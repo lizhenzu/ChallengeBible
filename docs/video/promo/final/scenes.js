@@ -5829,3 +5829,52 @@ BUILDERS.c00_n3 = (tl, T) => {
   tl.fromTo(nm, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .6, ease: 'power2.out', immediateRender: false }, 5.2);
   end(tl, S, T, [trow, nm], clv.root);
 };
+
+// 시안 1 개선판(2026-12-14 사용자 선택): 모래 효과(색 빛이 지나가며 모래를 흘리고, 클로버가 모이는 순간 모래가 흩어져 내림) + 문구 「말씀 속 4가지 도전」 + 교회 이름은 오른쪽 아래에 따로 서서히 (9.2초)
+BUILDERS.c00_n1b = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), { F, CX, CY, COL, leafXY, mkTitle, mkClover, flash, end, leafOn } = OP9, R = opRng(21);
+  const clv = mkClover(cam), title = mkTitle(cam);
+  const glow = c => '0 0 22px ' + c + ',0 0 60px ' + c, SAND = '#ecdcb0';
+  const grain = (t, x, y, col, o) => {   // 모래 한 알: 나타나서 아래로 흘러내리며 사라짐
+    o = o || {}; const sz = 5 + R() * 7, g = el('div', '', { position: 'absolute', left: 0, top: 0, width: sz + 'px', height: sz + 'px', borderRadius: R() < .5 ? '50%' : '1px', background: R() < .4 ? SAND : col, opacity: 0, boxShadow: '0 0 6px ' + col }); cam.appendChild(g); gsap.set(g, { x: x - sz / 2, y: y - sz / 2 });
+    const d = (o.dur || .9) + R() * .6;
+    tl.fromTo(g, { opacity: 0 }, { opacity: .9, duration: .12, immediateRender: false }, t);
+    tl.to(g, { x: '+=' + ((R() - .5) * (o.sx || 40) + (o.vx || 0)), duration: d, ease: 'power1.out' }, t); tl.to(g, { y: '+=' + ((o.fall || 50) + R() * (o.fall || 50)) + (o.vy || 0), duration: d, ease: o.ease || 'power1.in' }, t);
+    tl.to(g, { opacity: 0, duration: d * .6 }, t + d * .4);
+  };
+  const hd = el('div', '', { position: 'absolute', left: (CX - 14) + 'px', top: (CY - 14) + 'px', width: '28px', height: '28px', borderRadius: '50%', background: '#fff', boxShadow: glow('#fff'), opacity: 0 }); cam.appendChild(hd);
+  tl.fromTo(hd, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .5, immediateRender: false }, .8);
+  [1.2, 1.65].forEach(t => { tl.to(hd, { scale: 1.9, duration: .1, ease: 'power2.out' }, t); tl.to(hd, { scale: 1, duration: .25, ease: 'power2.in' }, t + .1); sfx(t, 'stamp', .55); });
+  tl.to(hd, { scale: 3.2, opacity: 0, duration: .3, ease: 'power2.out' }, 2.1);
+  for (let k = 0; k < 16; k++) grain(2.05 + R() * .15, CX + (R() - .5) * 30, CY + (R() - .5) * 30, '#fff', { fall: 30, sx: 160 });   // 갈라질 때 모래 가루가 튐
+  const dots = COL.map((c, i) => { const d = el('div', '', { position: 'absolute', left: 0, top: 0, width: '44px', height: '44px', borderRadius: '50%', background: c, boxShadow: glow(c), opacity: 0 }); cam.appendChild(d); gsap.set(d, { x: CX - 22, y: CY - 22 }); return d; });
+  const OUT = [[-430, -230], [430, -230], [-430, 230], [430, 230]];
+  dots.forEach((d, i) => {
+    const t = 2.1 + i * .13; sfx(t, 'pop', .6);
+    tl.to(d, { opacity: 1, duration: .1 }, t);
+    tl.to(d, { x: CX + OUT[i][0] - 22, y: CY + OUT[i][1] - 22, duration: .55, ease: 'back.out(1.8)' }, t);
+    tl.to(d, { y: '+=16', duration: .6, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 2.9 + i * .1);
+    for (let k = 0; k < 28; k++) { const tk = t + .04 + k * (.5 / 28), p = Math.min(1, (tk - t) / .55), e = 1 - Math.pow(1 - p, 3); grain(tk, CX + OUT[i][0] * e, CY + OUT[i][1] * e, COL[i], { fall: 40 }); }   // 날아가는 길에 모래를 흘림
+    for (let k = 0; k < 14; k++) grain(2.95 + i * .1 + k * .07, CX + OUT[i][0] + (R() - .5) * 14, CY + OUT[i][1] + 14 + 8, COL[i], { fall: 70, sx: 14, dur: .8 });   // 떠 있는 동안 모래시계처럼 흘러내림
+  });
+  const q = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: (CY - 50) + 'px', textAlign: 'center', font: '900 92px ' + F, color: '#fff', opacity: 0, letterSpacing: '2px' }, '말씀 속 4가지 도전'); cam.appendChild(q);
+  tl.fromTo(q, { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .55, ease: 'power2.out', immediateRender: false }, 3.0); sfx(3.0, 'ding', .5);
+  tl.to(q, { opacity: 0, scale: 1.08, duration: .35 }, 4.0);
+  dots.forEach((d, i) => { const [tx, ty] = leafXY(i), t = 4.1 + i * .04, sx = CX + OUT[i][0], sy = CY + OUT[i][1];
+    tl.to(d, { x: tx - 22, duration: .7, ease: 'power2.in' }, t); tl.to(d, { y: ty - 22, duration: .7, ease: 'power3.in' }, t);
+    for (let k = 0; k < 36; k++) { const tk = t + .05 + k * (.62 / 36), p = Math.min(1, (tk - t) / .7); grain(tk, sx + (tx - sx) * p * p, sy + (ty - sy) * p * p * p, COL[i], { fall: 36, dur: .7 }); }   // 모일 때도 휘어진 길에 모래를 흘림
+  });
+  sfx(4.1, 'whoosh', .6);
+  const TB = 4.82;
+  dots.forEach((d, i) => { tl.to(d, { scale: 2.2, opacity: 0, duration: .35, ease: 'power2.out' }, TB); leafOn(tl, clv, i, TB, .35, .85); });
+  tl.fromTo(clv.stem, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, TB + .2);
+  flash(S, tl, TB, .26); sfx(TB, 'ding', .9);
+  for (let k = 0; k < 70; k++) { const a = R() * Math.PI * 2, r = 20 + R() * 160, i = k % 4, [lx, ly] = leafXY(i); grain(TB + R() * .12, lx + Math.cos(a) * r * .3, ly + Math.sin(a) * r * .3, COL[i], { sx: 260, vx: Math.cos(a) * 80, fall: 90, dur: 1.0, ease: 'power2.in' }); }   // 클로버가 켜지는 순간 모래가 흩어져 내림
+  const ln = txLine(S, 960, 674, 900); gsap.set(ln, { opacity: 0 });
+  tl.fromTo(ln, { opacity: 0, scaleX: .5 }, { opacity: 1, scaleX: 1, duration: .35, immediateRender: false }, 5.5); txUnfold(tl, title, 5.9); tl.to(ln, { opacity: 0, scaleX: 1.08, duration: .2 }, 5.95); sfx(5.9, 'whoosh', .6);
+  // 교회 이름: 오른쪽 아래, 제목과 따로 천천히
+  const nm = el('div', '', { position: 'absolute', left: 0, width: '1830px', top: '948px', textAlign: 'right', font: '700 44px ' + F, color: 'rgba(255,255,255,.85)', letterSpacing: '3px', opacity: 0 }, '잠실새내교회'); cam.appendChild(nm);
+  tl.fromTo(nm, { opacity: 0 }, { opacity: 1, duration: 1.8, ease: 'sine.inOut', immediateRender: false }, 6.6);
+  const t0 = end(tl, S, T, [title], clv.root);
+  tl.to(nm, { opacity: 0, duration: .4 }, t0);
+};
