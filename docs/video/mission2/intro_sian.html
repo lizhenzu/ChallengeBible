@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<!-- 미션 수행법 인트로 시안(2026-12-14): 홍보 인트로(c00_h)를 응용. ?v=A(약 8초) · B(약 5초) · C(홍보 인트로 9.5초 뒤에 붙는 꼬리) -->
+<style>
+@font-face{font-family:Pre;src:url(lib/PretendardVariable.woff2) format('woff2');font-weight:100 900}
+*{margin:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#05080c}
+body{font-family:Pre,sans-serif;position:relative;color:#F1F5F9;letter-spacing:-.02em}
+#W{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,#0a0d12,#05080c 60%,#020406);overflow:hidden}
+.grain{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px);background-size:22px 22px}
+#line{position:absolute;left:260px;top:537px;width:1400px;height:6px;border-radius:3px;opacity:0;z-index:50;background:linear-gradient(90deg,transparent,#3B82F6,#F59E0B,#8B5CF6,#14B8A6,#EC4899,transparent);box-shadow:0 0 40px rgba(255,255,255,.5)}
+.dot{position:absolute;left:0;top:0;border-radius:50%;opacity:0}
+.lb{position:absolute;left:0;top:0;width:300px;margin-left:-150px;text-align:center;font:800 46px Pre;color:rgba(255,255,255,.92);letter-spacing:1px;opacity:0}
+</style></head><body>
+<div id="W"><div class="grain"></div></div>
+<div id="line"></div>
+<script src="lib/gsap.min.js"></script>
+<script>
+const V = new URLSearchParams(location.search).get('v') || 'A';
+const master = gsap.timeline({ paused: true }); window.master = master;
+window.SFX = []; const sfx = (t, type, vol = 1) => SFX.push({ t, type, vol });
+</script>
+<script src="chrome.js" data-kw="시작 준비"></script>
+<script>
+const W = document.getElementById('W');
+const el = (css, html, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; Object.assign(d.style, css || {}); if (html != null) d.innerHTML = html; W.appendChild(d); return d; };
+const glow = c => `0 0 22px ${c},0 0 60px ${c}`;
+// 미션 색(제1막 MC 와 같음): 말씀 · 퀴즈 · 기도 · 암송
+const MC = ['#10B981', '#3B82F6', '#EC4899', '#F59E0B'], MN = ['말씀', '퀴즈', '기도', '암송'];
+const CX = 960, LY = 540;   // LY = 제1막 첫 프레임 빛 줄(#line) 높이
+
+// 홍보 영상 클로버(common.js cloverEl 과 같은 모양)
+const CLV = { P: 'M20 38C6 28 0 20 0 12C0 5 5 0 11 0C15 0 18 2 20 6C22 2 25 0 29 0C35 0 40 5 40 12C40 20 34 28 20 38Z', cols: ['#FF2E93', '#10D45A', '#FF7A00', '#2E7BFF'], pos: [['47 47', -45], ['53 47', 45], ['47 53', -135], ['53 53', 135]] };
+function clover(cx, cy, size) {
+  const d = el({ position: 'absolute', left: (cx - size / 2) + 'px', top: (cy - size / 2) + 'px', width: size + 'px', height: size + 'px', zIndex: 4 });
+  let h = `<svg viewBox="0 0 100 100" width="${size}" height="${size}" style="overflow:visible">`;
+  CLV.pos.forEach(([t, r], i) => { h += `<g class="lf" data-o="${t}"><g transform="translate(${t}) rotate(${r}) scale(.95) translate(-20 -38)"><path d="${CLV.P}" fill="${CLV.cols[i]}"/><path d="M20 34C9 26 4 19 4 12C4 8 7 4 11 4" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.6" stroke-linecap="round"/></g></g>`; });
+  h += '<path class="stem" d="M61 92Q50 74 49.5 50" fill="none" stroke="#18b85a" stroke-width="4.8" stroke-linecap="round"/></svg>';
+  d.innerHTML = h; return { root: d, leaves: [...d.querySelectorAll('.lf')], stem: d.querySelector('.stem') };
+}
+
+// 가운데 흰 점
+function whiteDot() { return el({ width: '36px', height: '36px', background: '#fff', boxShadow: glow('#fff'), zIndex: 6 }, '', 'dot'); }
+
+// 네 미션 점: 수평선에서 갈라짐 → 원을 한 바퀴 → 가로 빛 줄로 모임. t0 = 갈라지기 시작, 끝 = t0 + 4.6
+function missions(t0, hd) {
+  const XS = [-420, -210, 210, 420];
+  const hl = el({ position: 'absolute', left: (CX - 470) + 'px', top: (LY - 1.5) + 'px', width: '940px', height: '3px', borderRadius: '2px', background: 'linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.5) 20%,rgba(255,255,255,.5) 80%,rgba(255,255,255,0))', opacity: 0, zIndex: 1 });
+  master.fromTo(hl, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 1.1, ease: 'sine.inOut', immediateRender: false }, t0);
+  master.to(hl, { opacity: 0, duration: .5, ease: 'sine.inOut' }, t0 + 1.9);
+  sfx(t0, 'whoosh', .7);
+  const P = { a: 0, r: 0 };   // 원 위치(각도 · 반지름) 보간용
+  const dots = MC.map((c, k) => { const d = el({ width: '44px', height: '44px', background: c, boxShadow: glow(c), zIndex: 5 }, '', 'dot'); gsap.set(d, { x: CX - 22, y: LY - 22, scale: .3 }); return d; });
+  const lbs = MN.map((w, k) => { const l = el({ zIndex: 5 }, w, 'lb'); gsap.set(l, { x: CX + XS[k], y: LY - 96 }); return l; });
+  dots.forEach((d, k) => {
+    master.to(d, { opacity: 1, scale: 1, duration: .5, ease: 'sine.out' }, t0);
+    master.to(d, { x: CX + XS[k] - 22, duration: Math.abs(XS[k]) > 300 ? 1.15 : .95, ease: 'sine.inOut' }, t0);
+    master.to(d, { y: LY - 32, duration: .45, ease: 'sine.inOut' }, t0 + .7 + k * .1); master.to(d, { y: LY - 22, duration: .45, ease: 'sine.inOut' }, t0 + 1.15 + k * .1);
+    const l = lbs[k];
+    master.fromTo(l, { opacity: 0 }, { opacity: 1, duration: .5, ease: 'sine.out', immediateRender: false }, t0 + .8 + k * .1);
+    master.to(l, { opacity: 0, y: LY - 106, duration: .4, ease: 'sine.inOut' }, t0 + 2.0);
+  });
+  if (hd) master.to(hd, { opacity: 0, scale: .5, duration: .5, ease: 'sine.inOut' }, t0 + 1.9);
+  // 원으로: 수평 자리(각도 180 · 180 · 0 · 0 쪽)에서 원 위 자리(말씀 위, 퀴즈 오른쪽, 기도 아래, 암송 왼쪽)로 옮겨 가며 한 바퀴
+  const T1 = t0 + 2.2, R = 190, A0 = [-90, 0, 90, 180];
+  dots.forEach((d, k) => {
+    const st = { u: 0 }, sx = CX + XS[k] - 22, sy = LY - 22;
+    master.to(st, { u: 1, duration: 1.7, ease: 'sine.inOut', onUpdate() {
+      const u = st.u, m = Math.min(u / .35, 1), a = (A0[k] + 360 * u) * Math.PI / 180;
+      const ex = CX + Math.cos(a) * R - 22, ey = LY + Math.sin(a) * R - 22;
+      gsap.set(d, { x: sx + (ex - sx) * m, y: sy + (ey - sy) * m });
+    } }, T1);
+  });
+  sfx(T1, 'whoosh', .55);
+  // 가로 빛 줄로 모임: 네 점이 가운데로 모이며 사라지고, 그 자리에서 빛 줄이 펼쳐진다(제1막 첫 프레임과 같은 줄)
+  const T2 = T1 + 1.75;
+  dots.forEach(d => { master.to(d, { x: CX - 22, y: LY - 22, scale: .5, duration: .45, ease: 'power2.in' }, T2); master.to(d, { opacity: 0, duration: .15 }, T2 + .4); });
+  master.fromTo('#line', { opacity: 0, scaleX: .02 }, { opacity: 1, scaleX: 1, duration: .45, ease: 'power2.out', immediateRender: false }, T2 + .4);
+  sfx(T2 + .35, 'ding', .8);
+  return T2 + .85;   // 빛 줄이 다 펼쳐진 시각
+}
+
+let END;
+if (V === 'A' || V === 'C') {
+  // C 는 홍보 인트로 끝(클로버 + 제목)에서 바로 이어진다: 같은 자리 · 크기의 클로버와 제목에서 시작
+  const C = V === 'C', cx = C ? 960 : CX, cy = C ? 390 : 470, SZ = C ? 420 : 300;
+  const clv = clover(cx, cy, SZ);
+  let t = 0;
+  if (C) {
+    const TITLE = '도전<span style="color:#22b35e">!</span><span style="color:#3b7cf0">!</span><span style="color:#e8458f">!</span> <span style="color:#3df2a6">성경말씀</span>';
+    const ti = el({ position: 'absolute', left: 0, width: '1920px', top: '610px', textAlign: 'center', font: '900 120px Pre', color: '#fff', whiteSpace: 'nowrap', zIndex: 4 }, TITLE);
+    const nm = el({ position: 'absolute', left: 0, width: '1830px', top: '948px', textAlign: 'right', font: '700 44px Pre', color: 'rgba(255,255,255,.85)', letterSpacing: '3px', zIndex: 4 }, '잠실새내교회');
+    master.to([ti, nm], { opacity: 0, y: -16, duration: .6, ease: 'sine.inOut' }, .2);
+    // 홍보 화면에는 우리 영상의 대표 문구 · 교회 이름이 없으므로 여기서 살며시 나타난다
+    gsap.set(['#CH_brand', '#CH_church', '#CH_kw'], { opacity: 0 });
+    master.to(['#CH_brand', '#CH_church', '#CH_kw'], { opacity: 1, duration: .8, ease: 'sine.inOut' }, .4);
+    t = .3;
+  } else {
+    // 1) 클로버 등장(잎이 차례로 피어남)
+    clv.leaves.forEach((g, i) => master.fromTo(g, { opacity: 0, scale: .85, svgOrigin: g.dataset.o }, { opacity: 1, scale: 1, svgOrigin: g.dataset.o, duration: .7, ease: 'sine.out', immediateRender: false }, .3 + i * .15));
+    master.fromTo(clv.stem, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, .8);
+    clv.leaves.forEach(g => gsap.set(g, { opacity: 0 })); gsap.set(clv.stem, { opacity: 0 });
+    sfx(.3, 'whoosh', .5); sfx(1.0, 'ding', .6);
+    t = 1.4;
+  }
+  // 2) 성경미션 잎(분홍, 왼쪽 위)만 빛나고 나머지는 어두워지며, 분홍 잎이 화면 가운데로 다가온다
+  const pk = clv.leaves[0], others = clv.leaves.slice(1).concat([clv.stem]);
+  master.to(others, { opacity: .14, duration: .7, ease: 'sine.inOut' }, t);
+  master.to(pk, { filter: 'drop-shadow(0 0 18px #FF2E93)', duration: .7, ease: 'sine.inOut' }, t);
+  const off = .158 * SZ, k2 = 1.7;   // 분홍 잎 가운데가 클로버 가운데에서 떨어진 거리(34.2%)
+  master.to(clv.root, { x: CX - cx + off * k2, y: LY - cy + off * k2, scale: k2, transformOrigin: '50% 50%', duration: 1.3, ease: 'sine.inOut' }, t + .2);
+  sfx(t + .2, 'whoosh', .5);
+  // 3) 분홍 잎이 흰 점으로 줄어든다
+  const t3 = t + 1.6, hd = whiteDot(); gsap.set(hd, { x: CX - 18, y: LY - 18 });
+  master.to(pk, { scale: .1, opacity: 0, svgOrigin: pk.dataset.o, duration: .5, ease: 'power2.in' }, t3);
+  master.to(others, { opacity: 0, duration: .45, ease: 'sine.inOut' }, t3);
+  master.fromTo(hd, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .4, ease: 'sine.out', immediateRender: false }, t3 + .35);
+  master.to(hd, { scale: 1.3, duration: .16, ease: 'sine.out' }, t3 + .75); master.to(hd, { scale: 1, duration: .28, ease: 'sine.inOut' }, t3 + .91);
+  sfx(t3 + .75, 'pop', .5);
+  // 4 · 5) 네 미션 점 → 원 → 빛 줄
+  END = missions(t3 + 1.05, hd);
+} else {
+  // B: 흰 점에서 바로 시작(짧게)
+  const hd = whiteDot(); gsap.set(hd, { x: CX - 18, y: LY - 18 });
+  master.fromTo(hd, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .5, ease: 'sine.out', immediateRender: false }, .2);
+  master.to(hd, { scale: 1.3, duration: .16, ease: 'sine.out' }, .7); master.to(hd, { scale: 1, duration: .28, ease: 'sine.inOut' }, .86);
+  sfx(.7, 'pop', .5);
+  END = missions(1.0, hd);
+}
+const TOTAL = END + .25; window.TOTAL = TOTAL;
+master.to({}, { duration: .001 }, TOTAL);
+document.fonts.ready.then(() => { window.READY = true; });
+</script></body></html>
