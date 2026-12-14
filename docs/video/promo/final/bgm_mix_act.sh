@@ -13,6 +13,7 @@ FC="[1:a]atrim=0:$MDUR,asetpts=PTS-STARTPTS,volume=-8dB,adelay=${DMS}:all=1,afad
 LNX=""
 if [ -n "$LN2" ]; then
   J=$(ffmpeg -nostats -i "$V" -i "$M" -filter_complex "${FC%%loudnorm*}loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json" -f null - 2>&1 | python3 -c "import sys,re,json;t=sys.stdin.read();d=json.loads(t[t.rindex('{'):t.rindex('}')+1]);print(':measured_I=%s:measured_TP=%s:measured_LRA=%s:measured_thresh=%s:offset=%s:linear=true'%(d['input_i'],d['input_tp'],d['input_lra'],d['input_thresh'],d['target_offset']))")
+  [ -n "$J" ] || { echo "소리 크기 재기 실패(LN2)"; exit 1; }
   LNX="$J"
 fi
-ffmpeg -y -loglevel error -i "$V" -i "$M" -filter_complex "[1:a]atrim=0:$MDUR,asetpts=PTS-STARTPTS,volume=-8dB,adelay=${DMS}:all=1,afade=t=in:st=$DELAY:d=$FADEIN:curve=$FCURVE,afade=t=out:st=$FO:d=3.5[bg];[0:a]asplit=2[vo][key];[bg][key]sidechaincompress=threshold=0.02:ratio=$RATIO:attack=$ATT:release=$REL:makeup=1[duck];[vo][duck]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11$LNX,alimiter=limit=0.89:level=disabled,aresample=48000[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k "$O"
+ffmpeg -y -loglevel error -i "$V" -i "$M" -filter_complex "${FC}=I=-16:TP=-1.5:LRA=11$LNX,alimiter=limit=0.89:level=disabled,aresample=48000[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k "$O"
