@@ -45,6 +45,7 @@ J
 cd "$(dirname "$0")"; HERE=$(pwd)
 one() { IFS='|' read -r ACT N EX <<< "$1"
   if [ "$N" != "c00_intro" ]; then rm -f "/tmp/fin_audio/${N:?}_voice.wav"; EXTRA="$EX" python3 sfx.py "$N" /tmp/fin_audio; fi
+  if [ "$N" = "c00_intro" ]; then python3 sfx_opening.py DH /tmp/fin_audio/c00_intro_dh.wav && ffmpeg -v error -y -i /tmp/fin_audio/c00_intro_dh.wav -af volume=4dB -ar 44100 -ac 2 /tmp/fin_audio/c00_intro.wav; fi   # 9단계: 첫 화면 효과음(심플 · 부드럽게)
   EXTRA="$EX" CRF=14 ./make_scene.sh "$N" /tmp/fin_audio "$H/$ACT"; }
 export -f one; export H
 xargs -a "$H/jobs.txt" -P 3 -I{} bash -c 'one "{}"'

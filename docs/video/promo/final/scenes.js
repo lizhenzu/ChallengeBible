@@ -5709,6 +5709,7 @@ BUILDERS.c00_q2 = (tl, T) => {
 };
 
 // 8단계(2026-12-12 사용자 확정): 1막 처음 5.6초 = 빛 가루가 소용돌이치며 모여 클로버 → 「도전!!! 성경말씀」 → 교회 이름
+// 9단계(12-14)에서 c00_h 로 바뀜 — 아래 파일 끝 줄 참고(되돌리려면 그 줄을 지움)
 BUILDERS.c00_intro = BUILDERS.c00_q2;
 
 // ===== 9단계 첫 화면 새 시안 3가지(2026-12-14, 승인 전) — 모두 끝은 첫 인사 얼굴 자리로 빛 점이 날아감(기존 이음 유지) =====
@@ -6359,3 +6360,6 @@ BUILDERS.c00_h = (tl, T) => {
   tl.fromTo(dot, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .4, ease: 'sine.out', immediateRender: false }, t0 + .75);
   tl.to(dot, { x: 500 - CX, y: 540 - CY, duration: .65, ease: 'sine.inOut' }, t0 + 1.0);
 };
+
+// 9단계(2026-12-14 사용자 확정): 1막 첫 화면 = c00_h(흰 점 → 수평 4점 + 미션 · 통독 · 필사 · 365 → 모래 → 클로버 → 제목, 11.6초, 효과음은 sfx_opening.py DH)
+BUILDERS.c00_intro = BUILDERS.c00_h;
