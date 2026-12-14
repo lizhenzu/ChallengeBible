@@ -6297,7 +6297,7 @@ BUILDERS.c00_g = (tl, T) => {
   tl.to(dot, { x: 500 - CX, y: 540 - CY, duration: .65, ease: 'sine.inOut' }, t0 + 1.0);
 };
 
-// 시험용(12-14 사용자, 채택 미정 · 마음에 안 들면 c00_g 로 되돌림): c00_g 에 네 점 위 프로그램 이름을 더하고 뒤를 1초 미룸 (11.6초)
+// 12-14 사용자 채택(1막 첫 화면, 되돌릴 때는 c00_g): c00_g 에 네 점 위 프로그램 이름을 더하고 뒤를 1초 미룸 (11.6초)
 BUILDERS.c00_h = (tl, T) => {
   const S = $('#stage'), cam = cineBase(S), { F, CX, CY, COL, leafXY, mkTitle, mkClover } = OP9, R = opRng(91);
   const clv = mkClover(cam), title = mkTitle(cam);

@@ -40,6 +40,7 @@ if act != 4:
     import re
     sil = [(float(a), float(b)) for a, b in re.findall(r'silence_start: ([0-9.]+)[\s\S]*?silence_end: ([0-9.]+)', out)]
     for b in starts[1:]:
+        if act == 1 and b == starts[1]: continue   # 9단계 12-14: 첫 화면(c00_h) 끝은 조용히 빛 점으로 이음 — 울림을 넣지 않음
         for a0, a1 in sil:
             if a0 > 0.1 and a0 - .5 <= b <= a1 + 1.0: sw.append(b); break
 print('swell at', [round(x, 1) for x in sw])
