@@ -6051,7 +6051,52 @@ const N2X = mode => (tl, T) => {
     sfx(4.1, 'whoosh', .6);
     tl.to(phone, { y: '+=140', opacity: 0, duration: .8, ease: 'power2.in' }, 4.3);
   }
-  if (mode !== 'b' && mode !== 'c') {   // a: 둥근 빛이 클로버 자리로
+  if (mode === 'd') {   // ===== 폰 개선판: 실제 앱 첫 화면처럼 + 카드에 그림 · 이름 + 문구가 카드와 같이 + 빈자리 =====
+    const PY = 590, PW = 400, PH = 800, PL = CX - PW / 2, PT = PY - PH / 2;
+    const phone = el('div', '', { position: 'absolute', left: PL + 'px', top: PT + 'px', width: PW + 'px', height: PH + 'px', boxSizing: 'border-box', borderRadius: '52px', background: 'linear-gradient(160deg,#18232e,#0a1017)', border: '5px solid rgba(255,255,255,.88)', boxShadow: '0 0 70px rgba(255,255,255,.18)', opacity: 0 }); cam.appendChild(phone);
+    phone.appendChild(el('div', '', { position: 'absolute', left: '150px', top: '16px', width: '90px', height: '14px', borderRadius: '7px', background: 'rgba(255,255,255,.25)' }));
+    phone.appendChild(el('div', '', { position: 'absolute', left: 0, width: '390px', top: '58px', textAlign: 'center', font: '900 32px ' + F, color: '#fff' }, '도전<span style="color:#22b35e">!</span><span style="color:#3b7cf0">!</span><span style="color:#e8458f">!</span>성경말씀'));
+    phone.appendChild(el('div', '', { position: 'absolute', left: 0, width: '390px', top: '108px', textAlign: 'center', font: '600 17px ' + F, color: 'rgba(255,255,255,.62)' }, '4가지 도전, 어느 것부터 해도 좋아요'));
+    phone.appendChild(el('div', '', { position: 'absolute', left: '95px', width: '200px', top: '722px', height: '42px', borderRadius: '21px', background: 'rgba(255,255,255,.1)', textAlign: 'center', font: '600 15px/42px ' + F, color: 'rgba(255,255,255,.5)' }, '메인 화면으로 가기'));
+    const CWm = 164, CHm = 150, GAP = 14, CC = [[-(CWm + GAP) / 2, -80], [(CWm + GAP) / 2, -80], [-(CWm + GAP) / 2, -80 + CHm + GAP], [(CWm + GAP) / 2, -80 + CHm + GAP]];   // 카드 중심(폰 중심 기준)
+    const slots = CC.map(([dx, dy]) => { const s = el('div', '', { position: 'absolute', left: (CX + dx - CWm / 2) + 'px', top: (PY + dy - CHm / 2) + 'px', width: CWm + 'px', height: CHm + 'px', borderRadius: '24px', background: 'rgba(255,255,255,.04)', border: '2px solid rgba(255,255,255,.08)', opacity: 0 }); cam.appendChild(s); return s; });
+    tl.fromTo(phone, { opacity: 0, y: 500 }, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', immediateRender: false }, .6); sfx(.6, 'whoosh', .7);
+    slots.forEach((s, i) => tl.fromTo(s, { opacity: 0, y: 500 }, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', immediateRender: false }, .6));
+    const GL = [
+      '<rect x="36" y="22" width="7" height="56" rx="3" fill="#fff"/><path d="M43 24L78 35L43 49Z" fill="#fff"/>',
+      '<path d="M50 32C40 25 27 25 18 30L18 72C27 67 40 67 50 74Z" fill="#fff"/><path d="M50 32C60 25 73 25 82 30L82 72C73 67 60 67 50 74Z" fill="#fff" opacity=".85"/>',
+      '<g transform="rotate(45 50 50)"><rect x="41" y="14" width="18" height="52" rx="3" fill="#fff"/><path d="M41 68L59 68L50 86Z" fill="#fff"/></g>',
+      '<path d="M50 18C40 31 33 46 33 62L33 82L50 82Z" fill="#fff"/><path d="M50 18C60 31 67 46 67 62L67 82L50 82Z" fill="#fff" opacity=".85"/>'];
+    const LB = ['성경미션', '성경통독', '성경필사', '365축복기도'];
+    const cards = COL.map((c, i) => { const d = el('div', '', { position: 'absolute', left: 0, top: 0, width: CWm + 'px', height: CHm + 'px', borderRadius: '24px', background: '#26333f', opacity: 0, overflow: 'hidden' });
+      const col = el('div', '', { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', background: 'linear-gradient(145deg,' + c + ' 0%,' + c + 'cc 100%)', opacity: 0 }); d.appendChild(col);
+      const inner = el('div', '', { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', opacity: .35 }, '<div style="position:absolute;left:50px;top:18px;width:64px;height:64px"><svg viewBox="0 0 100 100" width="64" height="64">' + GL[i] + '</svg></div><div style="position:absolute;left:0;width:100%;top:98px;text-align:center;font:800 ' + (i === 3 ? 23 : 27) + 'px ' + F + ';color:#fff">' + LB[i] + '</div>'); d.appendChild(inner);
+      cam.appendChild(d); gsap.set(d, { x: CX + CC[i][0] - CWm / 2, y: PY + CC[i][1] - CHm / 2 }); return { d, col, inner, c }; });
+    cards.forEach(({ d }) => tl.fromTo(d, { opacity: 0, y: '+=500' }, { opacity: 1, y: '-=500', duration: 1.1, ease: 'power3.out', immediateRender: false }, .6));
+    const q = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '62px', textAlign: 'center', font: '900 100px ' + F, color: '#fff', opacity: 0, letterSpacing: '2px' }, '말씀 속 4가지 도전'); cam.appendChild(q);
+    tl.fromTo(q, { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .55, ease: 'power2.out', immediateRender: false }, 2.2); sfx(2.2, 'ding', .5);
+    cards.forEach(({ d, col, inner, c }, i) => { const t = 2.2 + i * .3;
+      tl.to(col, { opacity: 1, duration: .25 }, t); tl.to(inner, { opacity: 1, duration: .25 }, t); tl.to(d, { boxShadow: glow(c), duration: .25 }, t); sfx(t, 'pop', .6);
+      for (let k = 0; k < 14; k++) grain(t + k * .02, CX + CC[i][0] + (R() - .5) * 120, PY + CC[i][1] - CHm / 2, c, { up: true, fall: 60, sx: 60, dur: .8 }); });
+    tl.fromTo(cam, { scale: 1 }, { scale: 1.07, duration: 3.6, ease: 'sine.inOut', transformOrigin: '50% 58%' }, .5);   // 폰으로 천천히 다가감
+    tl.to(cam, { scale: 1, duration: .6, ease: 'power2.out' }, 4.0);
+    // 문구: 카드 변신과 같이 모래로 흩어짐
+    tl.to(q, { opacity: 0, scale: 1.12, letterSpacing: '30px', filter: 'blur(8px)', duration: .75, ease: 'power2.in' }, 3.95);
+    for (let k = 0; k < 90; k++) { const u = R(), x0 = CX + (u - .5) * 800, y0 = 112 + (R() - .5) * 70, i = k % 4, [lx, ly] = leafXY(i), t = 3.95 + R() * .45, dur = .8 + R() * .3, col = COL[Math.floor(u * 4)];
+      const sz = 5 + R() * 7, g = el('div', '', { position: 'absolute', left: 0, top: 0, width: sz + 'px', height: sz + 'px', borderRadius: R() < .5 ? '50%' : '1px', background: R() < .45 ? SAND : col, opacity: 0, boxShadow: '0 0 6px ' + col }); cam.appendChild(g); gsap.set(g, { x: x0, y: y0 });
+      tl.fromTo(g, { opacity: 0 }, { opacity: .95, duration: .1, immediateRender: false }, t); tl.to(g, { x: lx + (R() - .5) * 60, duration: dur, ease: 'power2.in' }, t); tl.to(g, { y: ly + (R() - .5) * 60, duration: dur, ease: 'power3.in' }, t); tl.to(g, { opacity: 0, duration: .2 }, t + dur - .1); }
+    // 카드가 화면에서 튀어나와 클로버 자리로
+    cards.forEach(({ d, c }, i) => { const [lx, ly] = leafXY(i), t = 3.95 + i * .05;
+      tl.to(d, { scale: 1.22, duration: .3, ease: 'back.out(2.2)' }, t); sfx(t, 'pop', .7);
+      for (let k = 0; k < 26; k++) grain(t + k * .01, CX + CC[i][0] + (R() - .5) * 150, PY + CC[i][1] + (R() - .5) * 120, c, { sx: 240, vx: CC[i][0] * .6, fall: 80, dur: .9, ease: 'power2.in' });   // 화면에서 튀어나올 때 모래가 폭죽처럼
+      tl.to(d, { x: lx - CWm / 2, duration: .75, ease: 'power2.in' }, 4.3 + i * .04); tl.to(d, { y: ly - CHm / 2, duration: .75, ease: 'power3.in' }, 4.3 + i * .04); tl.to(d, { rotation: 360, scale: .8, duration: .75, ease: 'power2.in' }, 4.3 + i * .04);
+      trailTo(4.3 + i * .04, CX + CC[i][0], PY + CC[i][1], lx, ly, c, 34, .75);
+      tl.to(d, { opacity: 0, scale: 1.3, duration: .3, ease: 'power2.out' }, TB + .3); leafOn(tl, clv, i, TB + .3, .35, .85); });
+    sfx(4.3, 'whoosh', .6);
+    TB += .3;
+    tl.to(phone, { y: '+=80', opacity: 0, duration: .8, ease: 'power2.in' }, 4.75); slots.forEach(s => tl.to(s, { y: '+=80', opacity: 0, duration: .8, ease: 'power2.in' }, 4.75));
+  }
+  if (mode === 'a') {   // a: 둥근 빛이 클로버 자리로
     const OUT = movers.OUT;
     movers.forEach((d, i) => { const [tx, ty] = leafXY(i), t = moveT + i * .04, sx = CX + OUT[i][0], sy = CY + OUT[i][1];
       tl.to(d, { x: tx - half, duration: .7, ease: 'power2.in' }, t); tl.to(d, { y: ty - half, duration: .7, ease: 'power3.in' }, t);
@@ -6069,4 +6114,4 @@ const N2X = mode => (tl, T) => {
   const t0 = end(tl, S, T, [title], clv.root);
   tl.to(nm, { opacity: 0, duration: .4 }, t0);
 };
-BUILDERS.c00_a = N2X('a'); BUILDERS.c00_b = N2X('b'); BUILDERS.c00_c = N2X('c');
+BUILDERS.c00_d = N2X('d'); BUILDERS.c00_a = N2X('a'); BUILDERS.c00_b = N2X('b'); BUILDERS.c00_c = N2X('c');
