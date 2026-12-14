@@ -5710,3 +5710,122 @@ BUILDERS.c00_q2 = (tl, T) => {
 
 // 8단계(2026-12-12 사용자 확정): 1막 처음 5.6초 = 빛 가루가 소용돌이치며 모여 클로버 → 「도전!!! 성경말씀」 → 교회 이름
 BUILDERS.c00_intro = BUILDERS.c00_q2;
+
+// ===== 9단계 첫 화면 새 시안 3가지(2026-12-14, 승인 전) — 모두 끝은 첫 인사 얼굴 자리로 빛 점이 날아감(기존 이음 유지) =====
+const OP9 = (() => {
+  const F = 'Pretendard, sans-serif', CX = 960, CY = 390, SZ = 420;
+  const COL = ['#FF2E93', '#10D45A', '#FF7A00', '#2E7BFF'];
+  const LC = [[34.2, 34.2], [65.8, 34.2], [34.2, 65.8], [65.8, 65.8]];
+  const leafXY = i => [CX + (LC[i][0] - 50) * SZ / 100, CY + (LC[i][1] - 50) * SZ / 100];
+  const TITLE = '도전<span style="color:#22b35e">!</span><span style="color:#3b7cf0">!</span><span style="color:#e8458f">!</span> <span style="color:#3df2a6">성경말씀</span>';
+  const mkTitle = cam => { const t = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '610px', textAlign: 'center', font: '900 120px ' + F, color: '#fff', whiteSpace: 'nowrap', opacity: 0 }, TITLE); cam.appendChild(t); return t; };
+  const mkName = cam => { const n = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '790px', textAlign: 'center', font: '700 52px ' + F, color: 'rgba(255,255,255,.82)', letterSpacing: '4px', opacity: 0 }, '잠실새내교회'); cam.appendChild(n); return n; };
+  const mkClover = (cam) => { const clv = cloverEl(cam, CX, CY, SZ); clv.root.querySelectorAll('.lf > g > path:nth-child(2)').forEach(e => e.setAttribute('stroke-opacity', '.85')); gsap.set(clv.leaves, { opacity: 0 }); gsap.set(clv.stem, { opacity: 0 }); return clv; };
+  const flash = (S, tl, t, peak, dur) => { const f = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', background: '#fff', opacity: 0, zIndex: 80, pointerEvents: 'none' }); S.appendChild(f); tl.fromTo(f, { opacity: 0 }, { opacity: peak, duration: .07, immediateRender: false }, t); tl.to(f, { opacity: 0, duration: dur || .45, ease: 'power2.out' }, t + .07); };
+  const end = (tl, S, T, items, clvRoot, extra) => {   // 마지막 1.2초: 글자 사라짐 → 클로버 작아짐 → 빛 점이 첫 인사 얼굴 자리(500,540)로
+    const t0 = T.total - 1.2, dot = txDot(S, CX, CY);
+    tl.to(items, { opacity: 0, y: -24, duration: .4 }, t0);
+    tl.to([clvRoot].concat(extra || []), { scale: .05, opacity: 0, duration: .6, ease: 'power3.in', transformOrigin: '50% 50%' }, t0 + .1);
+    tl.fromTo(dot, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .25, immediateRender: false }, t0 + .5);
+    tl.to(dot, { x: 500 - CX, y: 540 - CY, duration: .55, ease: 'power2.inOut' }, t0 + .6);
+    return t0;
+  };
+  const leafOn = (tl, clv, i, t, d, sc) => tl.fromTo(clv.leaves[i], { opacity: 0, scale: sc == null ? .88 : sc, svgOrigin: clv.leaves[i].dataset.o }, { opacity: 1, scale: 1, svgOrigin: clv.leaves[i].dataset.o, duration: d || .5, ease: 'sine.out', immediateRender: false }, t);
+  return { F, CX, CY, SZ, COL, leafXY, mkTitle, mkName, mkClover, flash, end, leafOn };
+})();
+
+// 시안 1 「설렘 · 호기심」: 어둠 속 심장 박동 빛 하나 → 네 가지 색 빛으로 갈라짐 → 「네 가지 도전」 → 한 점으로 모여 클로버 → 제목 (8.6초)
+BUILDERS.c00_n1 = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), { F, CX, CY, COL, leafXY, mkTitle, mkName, mkClover, flash, end, leafOn } = OP9, R = opRng(5);
+  const clv = mkClover(cam), title = mkTitle(cam), nm = mkName(cam);
+  const glow = c => '0 0 22px ' + c + ',0 0 60px ' + c;
+  const hd = el('div', '', { position: 'absolute', left: (CX - 14) + 'px', top: (CY - 14) + 'px', width: '28px', height: '28px', borderRadius: '50%', background: '#fff', boxShadow: glow('#fff'), opacity: 0 }); cam.appendChild(hd);
+  tl.fromTo(hd, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .5, immediateRender: false }, .8);
+  [1.2, 1.65].forEach(t => { tl.to(hd, { scale: 1.9, duration: .1, ease: 'power2.out' }, t); tl.to(hd, { scale: 1, duration: .25, ease: 'power2.in' }, t + .1); sfx(t, 'stamp', .55); });
+  tl.to(hd, { scale: 3.2, opacity: 0, duration: .3, ease: 'power2.out' }, 2.1);
+  const dots = COL.map((c, i) => { const d = el('div', '', { position: 'absolute', left: 0, top: 0, width: '44px', height: '44px', borderRadius: '50%', background: c, boxShadow: glow(c), opacity: 0 }); cam.appendChild(d); gsap.set(d, { x: CX - 22, y: CY - 22 }); return d; });
+  const OUT = [[-430, -230], [430, -230], [-430, 230], [430, 230]];
+  dots.forEach((d, i) => {
+    const t = 2.1 + i * .13; sfx(t, 'pop', .6);
+    tl.to(d, { opacity: 1, duration: .1 }, t);
+    tl.to(d, { x: CX + OUT[i][0] - 22, y: CY + OUT[i][1] - 22, duration: .55, ease: 'back.out(1.8)' }, t);
+    tl.to(d, { y: '+=16', duration: .6, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 2.9 + i * .1);
+  });
+  const q = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: (CY - 50) + 'px', textAlign: 'center', font: '900 92px ' + F, color: '#fff', opacity: 0, letterSpacing: '2px' }, '네 가지 도전'); cam.appendChild(q);
+  tl.fromTo(q, { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .55, ease: 'power2.out', immediateRender: false }, 3.0); sfx(3.0, 'ding', .5);
+  tl.to(q, { opacity: 0, scale: 1.08, duration: .35 }, 4.0);
+  dots.forEach((d, i) => { const [tx, ty] = leafXY(i), t = 4.1 + i * .04; tl.to(d, { x: tx - 22, duration: .7, ease: 'power2.in' }, t); tl.to(d, { y: ty - 22, duration: .7, ease: 'power3.in' }, t); });
+  sfx(4.1, 'whoosh', .6);
+  const TB = 4.82;
+  dots.forEach((d, i) => { tl.to(d, { scale: 2.2, opacity: 0, duration: .35, ease: 'power2.out' }, TB); leafOn(tl, clv, i, TB, .35, .85); });
+  tl.fromTo(clv.stem, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, TB + .2);
+  flash(S, tl, TB, .26); sfx(TB, 'ding', .9);
+  const ln = txLine(S, 960, 674, 900); gsap.set(ln, { opacity: 0 });
+  tl.fromTo(ln, { opacity: 0, scaleX: .5 }, { opacity: 1, scaleX: 1, duration: .35, immediateRender: false }, 5.5); txUnfold(tl, title, 5.9); tl.to(ln, { opacity: 0, scaleX: 1.08, duration: .2 }, 5.95); sfx(5.9, 'whoosh', .6);
+  tl.fromTo(nm, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .6, ease: 'power2.out', immediateRender: false }, 6.6);
+  end(tl, S, T, [title, nm], clv.root);
+};
+
+// 시안 2 「웅장 · 감동」: 어둠 속 빛줄기 + 떠오르는 먼지, 천천히 다가가며(밀어 들어감) 네 잎이 묵직한 울림과 함께 하나씩 켜짐 → 큰 섬광과 함께 제목이 모임 (8.8초)
+BUILDERS.c00_n2 = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), { F, CX, CY, COL, mkTitle, mkName, mkClover, flash, end, leafOn } = OP9, R = opRng(33);
+  const rays = [[420, 16, .55], [900, 10, .8], [1380, 4, .5]].map(([x, rot, o]) => { const d = el('div', '', { position: 'absolute', left: (x - 140) + 'px', top: '-260px', width: '280px', height: '1700px', background: 'linear-gradient(180deg,rgba(255,236,190,.36),rgba(255,236,190,0))', filter: 'blur(26px)', transform: 'rotate(' + rot + 'deg)', transformOrigin: '50% 0%', opacity: 0 }); cam.appendChild(d); return [d, o, rot]; });
+  rays.forEach(([d, o, rot], i) => { tl.to(d, { opacity: o, duration: 2.2, ease: 'power1.out' }, .5 + i * .3); tl.to(d, { rotation: rot + (i % 2 ? -4 : 4), duration: 7.5, ease: 'sine.inOut' }, .5); });
+  const dust = [];
+  for (let k = 0; k < 40; k++) { const sz = 3 + R() * 4, x = R() * 1920, y = 300 + R() * 760; const p = el('div', '', { position: 'absolute', left: 0, top: 0, width: sz + 'px', height: sz + 'px', borderRadius: '50%', background: '#fff3d0', opacity: 0, boxShadow: '0 0 8px rgba(255,243,208,.8)' }); cam.appendChild(p); gsap.set(p, { x, y });
+    tl.to(p, { opacity: .35 + R() * .5, duration: 1.2 }, .3 + R() * 2.5); tl.to(p, { y: y - 240 - R() * 160, x: x + (R() - .5) * 80, duration: 8, ease: 'none' }, .3); dust.push(p); }
+  sfx(.2, 'swell', .9);
+  const clv = mkClover(cam), title = mkTitle(cam), nm = mkName(cam);
+  const lp = pool(cam, CX, CY, 560); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.0 }, 2.0);
+  const LT = [2.2, 2.75, 3.3, 3.85];
+  LT.forEach((t, i) => { leafOn(tl, clv, i, t, .35, 1.14); flash(S, tl, t, .12, .35); sfx(t, 'stamp', .9); });
+  tl.fromTo(clv.stem, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, 4.2);
+  const TT = 4.9;
+  flash(S, tl, TT, .5, .6); sfx(TT, 'bell', .9); sfx(TT, 'swell', .7);
+  tl.fromTo(title, { opacity: 0, letterSpacing: '50px' }, { opacity: 1, letterSpacing: '0px', duration: 1.6, ease: 'power3.out', immediateRender: false }, TT);
+  tl.fromTo(nm, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, 6.5);
+  const t0 = T.total - 1.2;
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.07, duration: t0, ease: 'none', transformOrigin: '50% 40%' }, 0);
+  end(tl, S, T, [title, nm], clv.root, [lp]);
+  tl.to(cam, { scale: 1, duration: .3, ease: 'power2.out' }, t0 + .45);
+};
+
+// 시안 3 「밝고 즐거운」: 네 가지 색 공이 통통 튀며 떨어짐 → 색종이가 터짐 → 공이 날아 클로버 잎이 됨 → 제목 글자가 하나씩 통통 튀며 나옴 (7.4초)
+BUILDERS.c00_n3 = (tl, T) => {
+  const S = $('#stage'), cam = cineBase(S), { F, CX, CY, COL, leafXY, mkTitle, mkName, mkClover, flash, end } = OP9, R = opRng(12);
+  const clv = mkClover(cam), nm = mkName(cam);
+  const BX = [CX - 390, CX - 130, CX + 130, CX + 390], FY = 760, D = 96;
+  const balls = COL.map((c, i) => { const b = el('div', '', { position: 'absolute', left: 0, top: 0, width: D + 'px', height: D + 'px', borderRadius: '50%', background: 'radial-gradient(circle at 35% 30%,#fff 0%,' + c + ' 38%,' + c + ' 100%)', boxShadow: '0 0 30px ' + c, opacity: 0 }); cam.appendChild(b); gsap.set(b, { x: BX[i] - D / 2, y: -160 }); return b; });
+  balls.forEach((b, i) => { const t = .4 + i * .28;
+    tl.to(b, { opacity: 1, duration: .05 }, t);
+    tl.to(b, { y: FY - D / 2, duration: 1.0, ease: 'bounce.out' }, t);
+    tl.fromTo(b, { scaleX: 1, scaleY: 1 }, { scaleX: 1.3, scaleY: .74, duration: .07, transformOrigin: '50% 100%', immediateRender: false }, t + .36); tl.to(b, { scaleX: 1, scaleY: 1, duration: .14, transformOrigin: '50% 100%' }, t + .43);
+    sfx(t + .36, 'pop', .6); });
+  const conf = [];
+  for (let k = 0; k < 64; k++) { const c = R() < .2 ? '#fff6c8' : COL[k % 4], w = 10 + R() * 8, x0 = CX + (R() - .5) * 200, dx = (R() - .5) * 1300, up = 260 + R() * 360;
+    const p = el('div', '', { position: 'absolute', left: 0, top: 0, width: w + 'px', height: (w * .55) + 'px', background: c, opacity: 0 }); cam.appendChild(p); gsap.set(p, { x: x0, y: 700 });
+    const t = 1.95 + R() * .12;
+    tl.to(p, { opacity: 1, duration: .05 }, t); tl.to(p, { x: x0 + dx, duration: 1.7, ease: 'power1.out' }, t);
+    tl.to(p, { y: 700 - up, duration: .55, ease: 'power2.out' }, t); tl.to(p, { y: 1150, duration: 1.15, ease: 'power1.in' }, t + .55);
+    tl.to(p, { rotation: (R() - .5) * 1400, duration: 1.7, ease: 'none' }, t); tl.to(p, { opacity: 0, duration: .25 }, t + 1.45); conf.push(p); }
+  sfx(1.95, 'whoosh', .7); sfx(1.97, 'pop', .8);
+  balls.forEach((b, i) => { const [tx, ty] = leafXY(i), t = 2.45 + i * .05;
+    tl.to(b, { x: tx - D / 2, duration: .75, ease: 'sine.inOut' }, t); tl.to(b, { y: ty - D / 2, duration: .75, ease: 'power2.out' }, t); });
+  sfx(2.45, 'whoosh', .5);
+  const TB = 3.25;
+  balls.forEach((b, i) => { tl.to(b, { scale: 1.5, opacity: 0, duration: .22, ease: 'power2.out' }, TB + i * .08);
+    tl.fromTo(clv.leaves[i], { opacity: 0, scale: .2, svgOrigin: clv.leaves[i].dataset.o }, { opacity: 1, scale: 1, svgOrigin: clv.leaves[i].dataset.o, duration: .8, ease: 'elastic.out(1,.5)', immediateRender: false }, TB + i * .08); sfx(TB + i * .08, 'pop', .7); });
+  tl.fromTo(clv.stem, { opacity: 0 }, { opacity: 1, duration: .4, immediateRender: false }, TB + .4);
+  // 제목: 글자 하나씩 통통
+  const TC = ['도', '전', '!', '!', '!', ' ', '성', '경', '말', '씀'], TCOL = ['#fff', '#fff', '#22b35e', '#3b7cf0', '#e8458f', '#fff', '#3df2a6', '#3df2a6', '#3df2a6', '#3df2a6'];
+  const trow = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '610px', display: 'flex', justifyContent: 'center', font: '900 120px ' + F, whiteSpace: 'pre' }); cam.appendChild(trow);
+  const chars = TC.map((ch, k) => { const s = el('span', '', { display: 'inline-block', color: TCOL[k], opacity: 0 }, ch === ' ' ? '&nbsp;' : ch); trow.appendChild(s); return s; });
+  const T3 = 4.1;
+  chars.forEach((s, k) => { const t = T3 + k * .075; tl.fromTo(s, { opacity: 0, y: 80, scale: .3 }, { opacity: 1, y: 0, scale: 1, duration: .75, ease: 'elastic.out(1,.55)', immediateRender: false }, t); if (k % 2 === 0 && TC[k] !== ' ') sfx(t, 'pop', .5); });
+  const STAR = c => '<svg viewBox="0 0 40 40" width="44" height="44"><path d="M20 0L24 16L40 20L24 24L20 40L16 24L0 20L16 16Z" fill="' + c + '"/></svg>';
+  [[400, 590, '#ffd95a'], [560, 760, '#ff4fa3'], [1420, 600, '#3df2a6'], [1520, 750, '#ffd95a'], [330, 700, '#3b7cf0'], [1230, 570, '#ff4fa3']].forEach(([x, y, c], k) => {
+    const s = el('div', '', { position: 'absolute', left: (x - 22) + 'px', top: (y - 22) + 'px', width: '44px', height: '44px', opacity: 0 }, STAR(c)); cam.appendChild(s);
+    tl.fromTo(s, { opacity: 0, scale: 0, rotation: -40 }, { opacity: 1, scale: 1, rotation: 0, duration: .35, ease: 'back.out(2)', immediateRender: false }, 4.9 + k * .12); tl.to(s, { opacity: 0, scale: .2, duration: .4 }, 5.7 + k * .08); });
+  tl.fromTo(nm, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .6, ease: 'power2.out', immediateRender: false }, 5.2);
+  end(tl, S, T, [trow, nm], clv.root);
+};
