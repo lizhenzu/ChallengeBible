@@ -6132,7 +6132,7 @@ BUILDERS.c00_e = (tl, T) => {
   // 1) 가운데 흰 점: 나타나 두 번 두근
   const HD = 36, hd = el('div', '', { position: 'absolute', left: (CX - HD / 2) + 'px', top: (CY - HD / 2) + 'px', width: HD + 'px', height: HD + 'px', borderRadius: '50%', background: '#fff', boxShadow: glow('#fff'), opacity: 0, zIndex: 5 }); cam.appendChild(hd);
   tl.fromTo(hd, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .5, immediateRender: false }, .6);
-  [1.0, 1.4].forEach(t => { tl.to(hd, { scale: 1.6, duration: .1, ease: 'power2.out' }, t); tl.to(hd, { scale: 1, duration: .25, ease: 'power2.in' }, t + .1); sfx(t, 'stamp', .55); });
+  [1.1, 1.5].forEach(t => { tl.to(hd, { scale: 1.6, duration: .1, ease: 'power2.out' }, t); tl.to(hd, { scale: 1, duration: .25, ease: 'power2.in' }, t + .1); sfx(t, 'stamp', .55); });
   // 2) 수평선을 따라 4점이 양옆으로 갈라짐(가운데 점은 그대로)
   const TS = 1.9, XS = [-420, -210, 210, 420], LEAF = [0, 2, 3, 1];   // 왼쪽부터: 분홍(왼위) · 주황(왼아래) · 파랑(오른아래) · 초록(오른위)
   const hl = el('div', '', { position: 'absolute', left: (CX - 470) + 'px', top: (CY - 1.5) + 'px', width: '940px', height: '3px', borderRadius: '2px', background: 'linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55) 20%,rgba(255,255,255,.55) 80%,rgba(255,255,255,0))', opacity: 0, zIndex: 1 }); cam.appendChild(hl);
@@ -6145,24 +6145,24 @@ BUILDERS.c00_e = (tl, T) => {
     tl.to(d, { opacity: 1, scale: 1, duration: .15 }, t);
     tl.to(d, { x: CX + XS[k] - 22, duration: .6, ease: 'back.out(1.6)' }, t);
     for (let j = 0; j < 10; j++) { const p = (j + 1) / 10; grain(t + .03 + j * .045, CX + XS[k] * (1 - Math.pow(1 - p, 3)), CY, c, { fall: 30, sx: 20 }); }
-    tl.to(d, { y: CY - 22 - 14, duration: .3, ease: 'sine.out' }, 2.65 + k * .1); tl.to(d, { y: CY - 22, duration: .3, ease: 'sine.in' }, 2.95 + k * .1);   // 왼쪽부터 물결처럼 한 번씩 뜀
+    tl.to(d, { y: CY - 22 - 14, duration: .25, ease: 'sine.out' }, 2.6 + k * .08); tl.to(d, { y: CY - 22, duration: .25, ease: 'sine.in' }, 2.85 + k * .08);   // 왼쪽부터 물결처럼 한 번씩 뜀
   });
   sfx(TS, 'whoosh', .6); [0, 1, 2, 3].forEach(k => sfx(TS + .1 + k * .06, 'pop', .45));
-  tl.to(hd, { y: -14, duration: .3, ease: 'sine.out' }, 2.75); tl.to(hd, { y: 0, duration: .3, ease: 'sine.in' }, 3.05);
+  tl.to(hd, { y: -14, duration: .3, ease: 'sine.out' }, 2.68); tl.to(hd, { y: 0, duration: .3, ease: 'sine.in' }, 2.98);
   // 3) 네 점이 잎 자리로 날아가 잎으로 변신(제자리에서 돌며 커짐), 흰 점은 클로버 한가운데
   const TM = 3.4, TB = 4.05;
   dots.forEach((d, k) => {
     const li = LEAF[k], [tx, ty] = leafXY(li), sx = CX + XS[k];
     tl.to(d, { x: tx - 22, duration: .65, ease: 'power2.inOut' }, TM); tl.to(d, { y: ty - 22, duration: .65, ease: 'back.in(1.4)' }, TM);
     for (let j = 0; j < 14; j++) { const p = (j + 1) / 14; grain(TM + .05 + j * .042, sx + (tx - sx) * p, CY + (ty - CY) * p * p, COL[li], { fall: 30, dur: .7 }); }
-    tl.to(d, { scale: 2.4, opacity: 0, duration: .3, ease: 'power2.out' }, TB);
+    tl.to(d, { scale: .5, opacity: 0, duration: .25, ease: 'power2.in' }, TB);
     const lf = clv.leaves[li], o = LC9[li];
     tl.fromTo(lf, { opacity: 0, scale: .12, rotation: li % 3 ? 70 : -70, svgOrigin: o }, { opacity: 1, scale: 1, rotation: 0, svgOrigin: o, duration: .75, ease: 'back.out(1.7)', immediateRender: false }, TB);
   });
   sfx(TM, 'whoosh', .6);
   tl.to(hd, { scale: 1.8, duration: .12, ease: 'power2.out' }, TB); tl.to(hd, { scale: .5, opacity: 0, duration: .55, ease: 'power2.in' }, TB + .12);
   tl.fromTo(clv.stem, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, TB + .3);
-  flash(S, tl, TB, .24); sfx(TB, 'ding', .9);
+  flash(S, tl, TB, .14); sfx(TB, 'ding', .9);
   for (let k = 0; k < 56; k++) { const a = R() * Math.PI * 2, r = 20 + R() * 150, i = k % 4, [lx, ly] = leafXY(i); grain(TB + R() * .12, lx + Math.cos(a) * r * .3, ly + Math.sin(a) * r * .3, COL[i], { sx: 240, vx: Math.cos(a) * 70, fall: 80, dur: 1.0, ease: 'power2.in' }); }
   // 4) 클로버 아래 제목: 접히는 가로선에서 펼침
   const TT = 5.15, ln = txLine(S, 960, 674, 900); gsap.set(ln, { opacity: 0 });
