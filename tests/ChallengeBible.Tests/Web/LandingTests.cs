@@ -55,10 +55,12 @@ public class LandingTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("<span>로그인</span>", html);
         Assert.Contains("class=\"rc\"", html);                         // 링 자리에 클로버 + 「포인트 도전!!!」
         Assert.Contains("포인트 도전<i class=\"e1\">!</i>", html);
-        Assert.Contains("메인 화면으로 가기", html);                              // 아래 두 링크(로그인 전 · 후 같음)
-        Assert.Contains("개선사항 · 불편사항 접수", html);
-        Assert.Contains("홈 화면에 바로가기를 만들어요", html);   // 설치 띠 + 주소
-        Assert.Contains("<p class=\"dh-addr\">서울특별시 송파구 석촌호수로 102</p>", html);
+        Assert.Contains("class=\"lf-foot\"", html);   // 2026-12-15 사용자: 맨 아래는 작은 푸터 한 줄(시안 A1)
+        Assert.Contains(">메인화면</a>", html);                              // 아래 두 링크(로그인 전 · 후 같음)
+        Assert.Contains(">불편사항 접수</a>", html);
+        Assert.Contains(">앱 설치</a>", html);   // 설치 띠 + 주소
+        Assert.DoesNotContain("개선사항 · 불편사항 접수", html);   // 큰 상자 두 개 · 설치 띠는 푸터로 모았다
+        Assert.Contains("<p class=\"lf-addr\">서울특별시 송파구 석촌호수로 102</p>", html);
         Assert.DoesNotContain("data-pnav-open", html);     // 로그인 전에는 ☰ 가 없다(2026-11-25 사용자)
         Assert.DoesNotContain("id=\"pnav\"", html);
     }

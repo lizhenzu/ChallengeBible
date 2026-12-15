@@ -1,0 +1,13 @@
+/* 첫 화면(/) 맨 아래 푸터(2026-12-15 사용자 확정 시안 A1 · 문구 「앱 설치」).
+   4가지 도전에 집중하도록 메인화면 · 불편사항 접수 · 앱 설치를 작은 글자 링크 한 줄로 모으고, 아래에 주소만 둔다.
+   부서 홈 · 메인화면의 맨 아래(dh-foot · vb-foot)와는 따로 쓴다. */
+.lf-foot { margin: 28px 0 8px; padding: 20px 12px 22px; background: #f4f5f7; border-top: 1px solid #e1e3e8; border-radius: 14px; text-align: center; }
+.lf-links { display: flex; justify-content: center; flex-wrap: wrap; }
+.lf-links a { padding: 6px 14px; font-size: 14.5px; font-weight: 700; color: #333; text-decoration: none; }
+.lf-links a + a { border-left: 1px solid #c9ccd3; }
+.lf-links a:focus-visible { outline: 2px solid var(--ring, #2d6ae0); outline-offset: 2px; border-radius: 6px; }
+.lf-addr { margin: 16px 0 0; font-size: 12.5px; color: #555; }
+/* 이미 설치한 폰 · 앱으로 열었을 때는 「앱 설치」를 숨긴다 */
+@media (display-mode: standalone) { .lf-foot [data-lf-install] { display: none; } }
+html[data-install="installed"] .lf-foot [data-lf-install] { display: none; }
+.lf-foot [data-lf-install][hidden] { display: none; }
