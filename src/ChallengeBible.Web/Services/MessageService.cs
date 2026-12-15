@@ -165,7 +165,7 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
     {
         if (m.Kind == MessageKinds.System) return new MsgRow(m.Id, m.Kind, SystemName, m.SenderLabel, m.Body, m.SentUtc);
         if (from is null)   // 익명 개선 쪽지: 부서만
-            return new MsgRow(m.Id, m.Kind, "익명", m.SenderLabel, m.Body, m.SentUtc) { Anonymous = true };
+            return new MsgRow(m.Id, m.Kind, m.SenderTenantId is null && m.SenderLabel?.StartsWith(GuestLabel) == true ? GuestLabel : "익명", m.SenderLabel, m.Body, m.SentUtc) { Anonymous = true };   // 로그인 전 접수(R-393)는 「로그인 전」
         var (name, where, _, _) = who.TryGetValue(from, out var w) ? w : ("(지운 계정)", m.SenderLabel, null, null);
         return new MsgRow(m.Id, m.Kind, name, m.Kind == MessageKinds.Broadcast ? null : where ?? m.SenderLabel, m.Body, m.SentUtc) { ReplyTo = from };
     }
@@ -475,6 +475,29 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
             Kind = MessageKinds.Feedback, SenderUserName = anonymous ? null : userName, SenderTenantId = t is null ? null : tenantId, SenderLabel = label,
             RecipientUserName = to, Body = body!.Trim(), SentUtc = Now,
         });
+        await ctx.SaveChangesAsync(ct);
+        return MsgError.None;
+    }
+
+    /// <summary>로그인 전 접수에서 이름 · 연락처 최대 길이(R-393). 보낸 사람 표시(100자) 안에 「로그인 전 · 이름 · 연락처」가 들어가게.</summary>
+    public const int GuestNameMax = 20, GuestContactMax = 50;
+    /// <summary>로그인 전 접수를 표시하는 보낸 사람 이름.</summary>
+    public const string GuestLabel = "로그인 전";
+
+    /// <summary>
+    /// 로그인 전 개선 · 불편 접수(R-393, ADR 0155, 2026-12-15 사용자): 첫 화면에서 로그인 없이 superadmin 에게. 플랫폼 전체 접수라 부서는 없다.
+    /// 보낸 계정은 없고(SenderUserName null), 보낸 사람 표시에 「로그인 전 · 이름 · 연락처」(이름 · 연락처는 선택)만 남긴다. 답장할 계정이 없다.
+    /// 횟수 제한(하루 3번)은 화면이 GuestFeedbackLimiter 로 먼저 막는다.
+    /// </summary>
+    public async Task<MsgError> GuestFeedbackAsync(string? body, string? name, string? contact, CancellationToken ct = default)
+    {
+        if (Check(body) is var e and not MsgError.None) return e;
+        static string? Clip(string? v, int max) => string.IsNullOrWhiteSpace(v) ? null : v.Trim() is var t && t.Length > max ? t[..max] : v.Trim();
+        var label = string.Join(" · ", new[] { GuestLabel, Clip(name, GuestNameMax), Clip(contact, GuestContactMax) }.Where(x => x is not null));
+        await using var ctx = systemDb.Create("guest");
+        var to = await FeedbackTargetAsync(ctx, ct);
+        if (to is null) return MsgError.NoRecipient;
+        ctx.Messages.Add(new Message { Kind = MessageKinds.Feedback, SenderUserName = null, SenderTenantId = null, SenderLabel = label, RecipientUserName = to, Body = body!.Trim(), SentUtc = Now });
         await ctx.SaveChangesAsync(ct);
         return MsgError.None;
     }

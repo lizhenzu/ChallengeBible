@@ -1,0 +1,40 @@
+﻿@page "/feedback"
+@model ChallengeBible.Web.Pages.GuestFeedbackModel
+@* 로그인 전 개선 · 불편 접수(R-393, ADR 0155, 2026-12-15 사용자 확정 시안 「로그인 없는 접수」): 접수 · 보낸 뒤 · 오늘 다 씀 세 모양 *@
+<link rel="stylesheet" href="~/css/guest-feedback.css" asp-append-version="true" />
+<main class="gfb">
+    <a class="gfb-church" href="https://www.saenae.org/" target="_blank" rel="noopener" aria-label="잠실새내교회 홈페이지 (새 창)"><small>대한예수교장로회</small><span>잠실새내교회</span></a>
+    @if (Model.Sent)
+    {
+        <section class="gfb-ok" role="status">
+            <span class="gfb-ck" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+            <h1>잘 전달했어요</h1>
+            <p>소중한 의견 고맙습니다.<br>플랫폼 관리자가 읽어 볼게요.</p>
+            <a class="gfb-btn line" href="/">첫 화면으로</a>
+        </section>
+    }
+    else
+    {
+        <a class="gfb-back" href="/">‹ 첫 화면</a>
+        <h1 id="gfbT">개선사항 · 불편사항 접수</h1>
+        @if (Model.Limited)
+        {
+            <p class="gfb-err" role="alert">오늘은 이미 @(Model.PerDay)번 보내셨어요. 내일 다시 보내 주세요.</p>
+        }
+        else
+        {
+            <p class="gfb-sub">불편한 점이나 바라는 점을 플랫폼 관리자에게 보내요. 다른 사람에게는 보이지 않아요.</p>
+            @if (Model.Error is { } err) { <p class="gfb-err" role="alert">@err</p> }
+            <form method="post" class="gfb-form" aria-labelledby="gfbT">
+                <textarea name="Body" maxlength="@Model.MaxLength" placeholder="예) 필사 화면 글자가 너무 작아요." aria-label="개선 · 불편 내용" required>@Model.Body</textarea>
+                <p class="gfb-n">@Model.MaxLength.ToString("N0")자까지</p>
+                <label class="gfb-lab" for="gfbName">이름<i>선택 · 비워도 돼요</i></label>
+                <input id="gfbName" name="Name" maxlength="@Model.NameMax" placeholder="이름" autocomplete="name" value="@Model.Name" />
+                <label class="gfb-lab" for="gfbContact">연락처<i>선택 · 답변이 필요하면 적어 주세요</i></label>
+                <input id="gfbContact" name="Contact" maxlength="@Model.ContactMax" placeholder="전화번호나 이메일" value="@Model.Contact" />
+                <p class="gfb-tip">연락처를 적지 않으면 답변을 드릴 수 없어요.</p>
+                <button type="submit" class="gfb-btn">플랫폼 관리자에게 보내기</button>
+            </form>
+        }
+    }
+</main>

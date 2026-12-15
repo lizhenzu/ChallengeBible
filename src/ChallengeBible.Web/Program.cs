@@ -134,6 +134,7 @@ builder.Services.AddAntiforgery(o => o.HeaderName = "RequestVerificationToken");
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<ChallengeBible.Web.Auth.UserNameGate>();
 builder.Services.AddSingleton<LookupLimiter>();
+builder.Services.AddSingleton<GuestFeedbackLimiter>();   // 로그인 전 접수 하루 3번(R-393)
 builder.Services.AddSingleton<AdminLoginLimiter>();
 builder.Services.AddScoped<DeptAdminLoginService>();   // 부서 관리자 로그인(R-364)
 builder.Services.AddScoped<DeptStudentLoginService>();   // 부서 대표 학생 로그인(R-367)
@@ -178,6 +179,7 @@ builder.Services.AddRazorPages(o =>
     o.Conventions.AllowAnonymousToPage("/Account/Signup");
     o.Conventions.AllowAnonymousToPage("/Error");
     o.Conventions.AllowAnonymousToPage("/Install");
+    o.Conventions.AllowAnonymousToPage("/GuestFeedback");   // 로그인 전 개선 · 불편 접수(R-393)
     o.Conventions.AllowAnonymousToPage("/Bulletin/Index");   // 부서 주보 보기(ADR 0117): 누구나
     o.Conventions.AllowAnonymousToPage("/Welcome/Index");   // 부서 소개 화면(ADR 0140): 누구나 — 손님도 들어올 때 먼저 본다
     o.Conventions.AllowAnonymousToPage("/Welcome/Photo");
