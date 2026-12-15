@@ -808,6 +808,7 @@ public partial class FamilyJoinTests : IClassFixture<WebApplicationFactory<Progr
         await DadInvites("other");
         var c = await LoggedIn("other@example.com");
         Assert.DoesNotContain("초대가 왔어요", await c.GetStringAsync("/jamsil-kids"));   // 부서 홈에서는 뺐다(2026-11-27)
+        Assert.DoesNotContain("초대가 왔어요", await c.GetStringAsync("/?home=1"));   // 첫 화면에서도 뺐다(2026-12-15 사용자) — 초대는 성경미션 홈에서만
         Assert.Contains("초대가 왔어요", await c.GetStringAsync("/jamsil-kids/word-mission"));   // 성경미션 홈 맨 위 알림 띠
 
         var tok = TokenRx().Match(await c.GetStringAsync("/jamsil-kids/family-team")).Groups[1].Value;   // 홈에는 폼이 없으니 다른 화면의 토큰을 쓴다

@@ -15,7 +15,7 @@ namespace ChallengeBible.Web.Pages;
 /// </summary>
 public class IndexModel(AccountService accounts, TenantClock clock, LandingService landing,
     TenantResolver tenants, TenantContext tenant,
-    FamilyTeamService teams, FamilyJoinService familyJoin, RuleService rules, HomeService home, ChallengeCardService cards,
+    HomeService home, ChallengeCardService cards,
     GiftOrderService gifts) : PageModel, ITitled
 {
     public string Title => "";
@@ -27,16 +27,6 @@ public class IndexModel(AccountService accounts, TenantClock clock, LandingServi
     /// <summary>☰ 가 여는 기존 부서 메뉴판. 부서가 꼭 하나이고 승인된 소속일 때만 채운다.</summary>
     public TenantContext? DrawerTenant { get; private set; }
 
-    /// <summary>
-    /// 가족팀 카드(2026-11-23 사용자 · ADR 0132): 초대 배너만 남았다(우리 팀 카드 · 만들기 카드는 2026-12-15 사용자로 뺐다. 만들기는 성경미션 홈에서만).
-    /// 부서가 꼭 하나이고 그 부서에서 가족팀을 켰을 때만 채운다. 하나뿐인 부서 = 가족팀 화면이 있는 부서.
-    /// </summary>
-    public FamilyHome? Family { get; private set; }
-    /// <summary>받은 가족팀 초대 — 오늘 "다음에 할래요"를 누른 것은 뺀다(R-212).</summary>
-    public IReadOnlyList<FamilyReceivedInvite> Invites { get; private set; } = [];
-    /// <summary>가족팀 카드를 그릴 수 있는 상태인지(부서 하나 · 미션 켜짐 · 규칙 Features.FamilyTeam).</summary>
-    public bool FamilyOn { get; private set; }
-
     /// <summary>나의 도전 현황 통합 카드(2026-11-23 사용자 확정). 하나뿐인 부서의 내 기록으로 채운다.</summary>
     public ChallengeCard? Card { get; private set; }
     /// <summary>그 부서 주소(카드 링크). 카드가 없으면 null.</summary>
@@ -45,19 +35,6 @@ public class IndexModel(AccountService accounts, TenantClock clock, LandingServi
     public PointRing? Ring { get; private set; }
     /// <summary>선물 대상자와 상태 카드(2026-11-23 사용자 확정 C안 · ADR 0134). 부서 하나뿐인 사람만.</summary>
     public GiftTargetBoard? GiftBoard { get; private set; }
-
-    /// <summary>초대 배너 "다음에 할래요"(R-212): 오늘은 숨기고 내일 다시 보인다.</summary>
-    public async Task<IActionResult> OnPostSnoozeInvitesAsync(CancellationToken ct)
-    {
-        if (User.UserName() is { } id)
-        {
-            var go = await accounts.WhereToGoAsync(id, ct);
-            if (go.ApprovedCount == 1 && go.OnlyTenantSlug is { } slug
-                && await tenants.ResolveAsync(HttpContext, slug) == TenantResolution.Ok)
-                await familyJoin.SnoozeInvitesAsync(ct);
-        }
-        return Redirect("/");
-    }
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
@@ -76,7 +53,6 @@ public class IndexModel(AccountService accounts, TenantClock clock, LandingServi
                 && await tenants.ResolveAsync(HttpContext, slug) == TenantResolution.Ok)
             {
                 DrawerTenant = tenant;
-                await LoadFamilyAsync(ct);
                 var data = await home.GetAsync(ct);
                 Card = await cards.GetAsync(data, User.IsPlatformAdmin(), ct);
                 CardSlug = slug;
@@ -85,26 +61,6 @@ public class IndexModel(AccountService accounts, TenantClock clock, LandingServi
             }
         }
         return Page();
-    }
-
-    /// <summary>
-    /// 부서 홈과 같은 가족팀 세 상태를 채운다(2026-11-22 3차 확정 · ADR 0132).
-    /// 부서가 하나뿐인 사람만 — 그 부서의 가족팀 화면(`/{slug}/family-team`)으로 이어진다.
-    /// </summary>
-    private async Task LoadFamilyAsync(CancellationToken ct)
-    {
-        var t = tenant.Current;
-        if (!t.MissionEnabled) return;
-        var r = await rules.ForDateAsync(clock.Today(t.TimeZoneId), ct);
-        if (!r.Features.FamilyTeam) return;
-
-        FamilyOn = true;
-        Family = await teams.MyFamilyAsync(ct);
-        if (Family is null)
-        {
-            var fam = await familyJoin.StateAsync(ct);
-            Invites = fam.Invites.Where(i => !i.SnoozedToday).ToList();
-        }
     }
 }
 
