@@ -38,8 +38,8 @@
         f.addEventListener('submit', (e) => {
             const q = f.querySelector('input').value.trim();
             if (!q) { e.preventDefault(); if (err) { err.textContent = '찾을 단어를 한 글자 이상 넣어 주세요.'; err.hidden = false; } f.querySelector('input').focus(); f.style.borderColor = '#b42318'; return; }
+            if (f.dataset.searchOn !== 'true') { e.preventDefault(); if (err) { err.textContent = '이 부서에서는 성경 단어 검색을 쓰지 않아요.'; err.hidden = false; } return; }
             if (f.dataset.guest === 'true') { e.preventDefault(); location.href = '/account/login' + (f.dataset.return ? '?returnUrl=' + encodeURIComponent(f.dataset.return + '?q=' + q) : ''); return; }
-            if (f.dataset.searchOn !== 'true') { e.preventDefault(); if (err) { err.textContent = '이 부서에서는 성경 단어 검색을 쓰지 않아요.'; err.hidden = false; } }
         });
     })();
 </script>
