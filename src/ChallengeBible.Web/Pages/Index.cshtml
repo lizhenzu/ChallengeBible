@@ -10,7 +10,7 @@
     var ko = new System.Globalization.CultureInfo("ko-KR");
     static string Md(DateOnly x) => x.ToString("M'/'d");
     static string Ro(string w) { var c = w.Length == 0 ? 'a' : w[^1]; var j = c is >= '가' and <= '힣' ? (c - '가') % 28 : 0; return j == 0 || j == 8 ? "로" : "으로"; }
-    // 가족팀 화면은 부서가 하나일 때만(그 부서의 family-team). 초대·카드·만들기 카드가 모두 이 주소로 간다.
+    // 가족팀 화면은 부서가 하나일 때만(그 부서의 family-team). 초대 배너가 이 주소로 간다.
     var famTo = Model.Me switch
     {
         null => "/account/login",
@@ -238,7 +238,7 @@ else
     </nav>
 
     @* 가족팀(ADR 0132 · 0137): 2026-11-23 사용자 확정 — 첫 화면(/)에서는 「우리 가족팀」 카드를 뺐다.
-       초대 배너 → 만들기 유도만 남긴다(팀 점수 · 구성원은 가족팀 화면에서 본다). *@
+       초대 배너만 남긴다. 2026-12-15 사용자: 「가족팀 · 친구팀 만들기」 카드도 뺐다 — 만들기는 성경미션 홈에서만(팀 점수 · 구성원은 가족팀 화면에서 본다). *@
     @if (Model.FamilyOn)
     {
         if (Model.Invites.Count > 0)
@@ -255,19 +255,6 @@ else
                 <div class="row">
                     <a class="go" href="@famTo">초대 확인하기</a>
                     <form method="post" asp-page-handler="SnoozeInvites"><button type="submit" class="later">다음에 할래요</button></form>
-                </div>
-            </section>
-        }
-        else if (Model.FamilyCanJoin)
-        {
-            <section class="hmx-make" aria-label="가족팀 · 친구팀 만들기">
-                <div class="hd">
-                    <span class="em" aria-hidden="true">👨‍👩‍👧</span>
-                    <div><b>가족팀 · 친구팀을 만들어 보세요</b><small>함께 하면 점수가 모여요. 부모님·형제, 친구와 팀을 이뤄요.</small></div>
-                </div>
-                <div class="row">
-                    <a class="go" href="@famTo">가족팀 만들기</a>
-                    @if (Model.FamilyIsStudent) { <a class="alt" href="@famTo">친구팀 만들기</a> }
                 </div>
             </section>
         }
