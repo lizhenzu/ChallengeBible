@@ -42,7 +42,7 @@ function clover(cx, cy, size) {
 // 가운데 흰 점
 function whiteDot() { return el({ width: '36px', height: '36px', background: '#fff', boxShadow: glow('#fff'), zIndex: 6 }, '', 'dot'); }
 
-// 네 미션 점: 수평선에서 갈라짐 → 원을 한 바퀴 → 가로 빛 줄로 모임. t0 = 갈라지기 시작, 끝 = t0 + 4.6
+// 네 미션 점: 수평선에서 갈라짐, 원을 한 바퀴, 가로 빛 줄로 모임. t0 = 갈라지기 시작, 끝 = t0 + 4.6
 function missions(t0, hd) {
   const XS = [-420, -210, 210, 420];
   const hl = el({ position: 'absolute', left: (CX - 470) + 'px', top: (LY - 1.5) + 'px', width: '940px', height: '3px', borderRadius: '2px', background: 'linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.5) 20%,rgba(255,255,255,.5) 80%,rgba(255,255,255,0))', opacity: 0, zIndex: 1 });
@@ -117,7 +117,7 @@ if (V === 'A' || V === 'C') {
   master.fromTo(hd, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .4, ease: 'sine.out', immediateRender: false }, t3 + .35);
   master.to(hd, { scale: 1.3, duration: .16, ease: 'sine.out' }, t3 + .75); master.to(hd, { scale: 1, duration: .28, ease: 'sine.inOut' }, t3 + .91);
   sfx(t3 + .75, 'pop', .5);
-  // 4 · 5) 네 미션 점 → 원 → 빛 줄
+  // 4 · 5) 네 미션 점, 원, 빛 줄
   END = missions(t3 + 1.05, hd);
 } else {
   // B: 흰 점에서 바로 시작(짧게)
