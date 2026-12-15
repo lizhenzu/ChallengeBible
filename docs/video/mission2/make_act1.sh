@@ -1,10 +1,16 @@
 #!/bin/bash
 # 미션 수행법 제1막 고해상도 최신본 조립(2026-12-13): 장면 1~7 프레임 + 효과음/음성 wav 를 장면별로 만들어 한 번에 잇고,
 # 영상은 한 번만 인코딩하고 소리는 장면 길이에 맞춰 이은 뒤 loudnorm(-16 LUFS · -1.5 dBTP)으로 한 번만 압축한다(AAC 빈 구간이 쌓이지 않게).
+# 2026-12-15: 맨 앞에 인트로(intro_sian.html?v=A)를 붙인다. 음악은 bgm_mix.py --acts 1 --delay 9.1 --skip 3.0 --fadein 1.5 --fcurve hsin
 # 사용: ./make_act1.sh <출력 mp4>      (FINAL=1 고정: 디버그 번호 없음 · 고해상도)
 set -e; O=${1:-/tmp/act1.mp4}; HERE="$(cd "$(dirname "$0")" && pwd)"; W=/tmp/act1_build; rm -rf $W; mkdir -p $W/frames $W/wav
 export FINAL=1; unset LOW
 n=0; : > $W/wavs.txt
+# 0) 인트로(2026-12-14 사용자 확정 시안 A, 약 9.1초): 효과음만, 소리는 아래에서 본편과 함께 한 번에 크기를 맞춘다
+F=$W/s0; NODE_PATH=/opt/node-tools/node_modules node "$HERE/render_intro.js" A $F
+cnt=$(ls $F/*.jpg | wc -l); python3 "$HERE/audio_intro.py" $F/sfx.json $(python3 -c "print($cnt/30)") $W/wav/p0.wav
+for f in $F/*.jpg; do ln -s "$f" $W/frames/$(printf %06d $n).jpg; n=$((n+1)); done
+echo "file '$W/wav/p0.wav'" >> $W/wavs.txt; echo "intro frames $cnt (누계 $n)"
 for S in 1 2 3 4 5 6 7; do   # 8번 장면은 제1막에서 뺀다(2026-12-13 사용자 결정, 제2막 들어가기가 같은 동작을 이어받음)
   F=$W/s$S
   NODE_PATH=/opt/node-tools/node_modules node "$HERE/render1.js" $S $F

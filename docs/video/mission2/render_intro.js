@@ -8,7 +8,7 @@ const [, , V, out, only] = process.argv; fs.mkdirSync(out, { recursive: true });
   const total = await p.evaluate(() => TOTAL), fps = 30;
   const times = only ? only.split(',').map(Number) : [...Array(Math.ceil(total * fps)).keys()].map(i => i / fps);
   let i = 0;
-  for (const t of times) { await p.evaluate(t => { master.seek(t, false); }, t); await p.screenshot({ path: `${out}/${String(i++).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 85 }); }
+  for (const t of times) { await p.evaluate(t => { master.seek(t, false); }, t); await p.screenshot({ path: `${out}/${String(i++).padStart(5, '0')}.jpg`, type: 'jpeg', quality: process.env.LOW ? 80 : 93 }); }
   fs.writeFileSync(`${out}/sfx.json`, JSON.stringify(await p.evaluate(() => SFX)));
   console.log('v', V, 'total', total.toFixed(2), 'frames', i, 'errs', errs.length ? errs : 'none'); await b.close();
 })();
