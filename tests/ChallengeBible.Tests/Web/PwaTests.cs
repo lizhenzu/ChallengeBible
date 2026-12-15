@@ -31,17 +31,18 @@ public class PwaTests : IClassFixture<WebApplicationFactory<Program>>
         var res = await c.GetAsync("/splash.html");
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         var html = await res.Content.ReadAsStringAsync();
-        Assert.Contains("<svg", html);   // 클로버는 파일이 아니라 화면 안에 직접(잎 · 줄기가 따로 나타남)
+        Assert.Contains("<svg", html);   // 클로버는 파일이 아니라 화면 안에 직접 그림
         Assert.Contains("#22C55E", html);
         Assert.Contains("#3B82F6", html);
         Assert.Contains("#F97316", html);
         Assert.Contains("#EC4899", html);
-        foreach (var ch in "잠실새내교회") Assert.Contains($"<span class=\"r\">{ch}</span>", html);   // 교회 이름 글자
+        Assert.Contains("<div class=\"nm\">잠실새내교회</div>", html);   // 교회 이름
         Assert.Contains("#22b35e", html);
         Assert.Contains("#3b7cf0", html);
         Assert.Contains("#e8458f", html);
         Assert.Contains("location.replace('/?s=1')", html);
         Assert.DoesNotContain("<p>", html);   // 안내 글 없음(교회 이름만)
+        Assert.DoesNotContain("@keyframes pop", html);   // 클로버 · 이름은 처음부터 완성(아이폰은 넘어가는 동안 그림이 멈춘다, 2026-12-15)
 
         var sw = await (await c.GetAsync("/sw.js")).Content.ReadAsStringAsync();
         Assert.Contains("/splash.html", sw);
