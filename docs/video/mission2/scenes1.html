@@ -201,9 +201,9 @@ function s7() {
   unfold(); fold(D - .55);
 }
 function s8() {
-  const { ph, kw, enter } = stepScene(0, '성경미션', 'home4', '#10B981'), L1 = LN(1);
+  const { ph, kw, enter } = stepScene(0, '성경미션', 'home4n', '#10B981'), L1 = LN(1);
   kw.style.fontSize = '180px';
-  const rt = rectOf(ph.layers.home4.querySelector('#m1'));
+  const rt = rectOf(ph.layers.home4n.querySelector('#m1'));
   focus(L1.s + .4, rt, 10, true);
   const px = (rt[0] + rt[2]) / 2 + 60, py = (rt[1] + rt[3]) / 2;
   const tp = $(`<div class=tap style="left:${px - 32}px;top:${py - 32}px;opacity:0"></div>`);

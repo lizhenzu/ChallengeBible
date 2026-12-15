@@ -184,11 +184,11 @@ function s4() {
   unfocus(D - 1.9); enter(); unfold(); fold(D - .55);
 }
 function s5() {
-  const { ph, enter } = stepScene(2, '수락하기', 'homeBand'), L1 = LN(1), L2 = LN(2);
+  const { ph, enter } = stepScene(2, '수락하기', 'missionBand'), L1 = LN(1), L2 = LN(2);
   ph.mk('received'); ph.mk('joined');
   const b = $(`<div style="position:absolute;left:112px;top:660px;opacity:0">${tag('받은 사람 폰', '#EC4899')}</div>`); reveal(b, LN(1).s + .3, { y: 24, d: .5 });
-  focus(L1.s + 1.0, q1(ph.layers.homeBand, '#bd'), 8);
-  focus(L1.s + 2.6, q1(ph.layers.homeBand, '#ck'), 10); unfocus(L2.s - .3);
+  focus(L1.s + 1.0, q1(ph.layers.missionBand, '#bd'), 8);
+  focus(L1.s + 2.6, q1(ph.layers.missionBand, '#ck'), 10); unfocus(L2.s - .3);
   ph.show(L2.s - .1, 'received', .12);
   focus(L2.s + .1, rectOf(byText(ph.layers.received, '엄마로 수락')), 12); unfocus(L2.s + 1.5);
   ph.show(L2.s + 1.6, 'joined', .12);
