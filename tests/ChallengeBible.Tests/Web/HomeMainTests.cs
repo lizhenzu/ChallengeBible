@@ -341,6 +341,21 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
         Assert.DoesNotContain("class=\"vb-ring\"", await anon.GetStringAsync("/"));   // 손님에게는 없다
     }
 
+    [Fact]   // 2026-12-15 사용자: 검색창 아래는 첫 화면 · 부서 홈 · 로그인 전후 어떤 상태든 같은 공용 덩어리(_ChallengeBlock), 검색창은 언제나 보인다
+    public async Task 검색창과_4가지_도전은_첫화면과_홈_로그인_전후_모두_같은_덩어리다()
+    {
+        var (c, _) = await Member("cheolsu", Roles.Participant);
+        var anon = _app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        foreach (var html in new[] { await c.GetStringAsync("/?home=1"), await c.GetStringAsync("/jamsil-kids"), await anon.GetStringAsync("/"), await anon.GetStringAsync("/jamsil-kids") })
+        {
+            Assert.Contains("class=\"dh-search\"", html);       // 검색창은 언제나
+            Assert.Contains("<h2>4가지 도전</h2>", html);
+            Assert.Contains("class=\"dh-item dh-k1\"", html);   // 성경미션
+            Assert.Contains("class=\"lf-foot\"", html);         // 맨 아래 푸터도 공용
+        }
+        Assert.DoesNotContain("class=\"vb-item\"", await c.GetStringAsync("/?home=1"));   // 예전 로그인 후 첫 화면 전용 목록은 없다
+    }
+
     [Fact]   // 머리줄 표준(2026-11-24 확정 · 기준표 5판): 오른쪽 「쪽지 | 이름님」 한 덩어리 알약 · 날짜는 본문 위 · 첫 화면은 교단 문구 유지
     public async Task 머리줄은_한_덩어리_알약이고_날짜는_본문_위이며_첫_화면은_교단_문구가_남는다()
     {

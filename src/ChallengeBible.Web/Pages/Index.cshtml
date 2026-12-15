@@ -48,45 +48,19 @@
             @{ ViewData["Href"] = "/account/login"; }
             <partial name="_GuestClover" />
         </div>
-        <form class="dh-search" method="get" action="/account/login" role="search" data-hsearch data-guest="true">
-            <label class="dh-sr" for="dhq">성경에서 단어 검색</label>
-            <input id="dhq" type="search" name="q" maxlength="50" placeholder="성경에서 단어 검색" autocomplete="off">
-            <button type="submit">검색</button>
-        </form>
-        <p class="dh-search-err" data-hsearch-err hidden>찾을 단어를 한 글자 이상 넣어 주세요.</p>
     </header>
     <main class="dh-main">
-        <div class="dh-sec-h">
-            <h2>4가지 도전</h2>
-            <p>어느 것부터 해도 좋아요</p>
-        </div>
-        <nav class="dh-list" aria-label="프로그램">
-            <a class="dh-item dh-k1" href="/account/login"><span class="dh-no">01</span><span class="dh-t"><small>도전!!!</small><b>성경미션</b><span>매일 하나씩 주어지는 말씀 미션을 풀어요</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-            <a class="dh-item dh-k2" href="/account/login"><span class="dh-no">02</span><span class="dh-t"><small>도전!!!</small><b>성경통독</b><span>계획표를 따라 하루 몇 장씩, 끝까지 읽어요</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-            <a class="dh-item dh-k3" href="/account/login"><span class="dh-no">03</span><span class="dh-t"><small>도전!!!</small><b>성경필사</b><span>말씀을 한 절씩 따라 쓰며 마음에 새겨요</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-            <a class="dh-item dh-k4" href="/account/login"><span class="dh-no">04</span><span class="dh-t"><small>자녀를 위한</small><b>365축복기도</b><span>매일 한 가지 주제로 자녀를 위해 기도해요</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-        </nav>
+        @{ var blkIn = new ChallengeBible.Web.Pages.ChallengeBlock("/account/login", true, true, null, "/account/login", "/account/login", "/account/login", "/account/login"); }
+        <partial name="_ChallengeBlock" model="blkIn" />
         @{ (string? Welcome, string Feedback) footIn = ("/account/login", "/account/login"); }
         <partial name="_PageFoot" model="footIn" />
     </main>
     </div>
-    <script>
-        // 검색: 단어 없이 누르면 안내, 로그인 전이라 단어가 있으면 로그인 창으로(2026-11-27 부서 홈과 같은 동작)
-        (() => {
-            const f = document.querySelector('[data-hsearch]'); if (!f) return;
-            const err = document.querySelector('[data-hsearch-err]');
-            f.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const q = f.querySelector('input').value.trim();
-                if (!q) { if (err) err.hidden = false; f.querySelector('input').focus(); f.style.borderColor = '#b42318'; return; }
-                location.href = '/account/login';
-            });
-        })();
-    </script>
 }
 else
 {
 <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/dept-home.css" asp-append-version="true" />
 <div class="vb vb-landing">
 
 <header class="vb-hero">
@@ -163,58 +137,18 @@ else
     </div>
 </header>
 
-<main class="vb-main">
-
-    <div class="vb-sec-h">
-        <h2>4가지 도전</h2>
-        <p>어느 것부터 해도 좋아요</p>
-    </div>
-
-    <nav class="vb-list" aria-label="프로그램">
-        <a class="vb-item" href="@P("word-mission")" style="--c: var(--p1); --s: var(--s1);">
-            <span class="vb-no">01</span>
-            <span class="vb-t">
-                <small>도전!!!</small>
-                <b>성경미션</b>
-                <p>매일 하나씩 주어지는 말씀 미션을 풀어요</p>
-            </span>
-            <span class="vb-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </a>
-        <a class="vb-item" href="@P("reading")" style="--c: var(--p2); --s: var(--s2);">
-            <span class="vb-no">02</span>
-            <span class="vb-t">
-                <small>도전!!!</small>
-                <b>성경통독</b>
-                <p>계획표를 따라 하루 몇 장씩, 끝까지 읽어요</p>
-            </span>
-            <span class="vb-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </a>
-        <a class="vb-item" href="@P("copy")" style="--c: var(--p3); --s: var(--s3);">
-            <span class="vb-no">03</span>
-            <span class="vb-t">
-                <small>도전!!!</small>
-                <b>성경필사</b>
-                <p>말씀을 한 절씩 따라 쓰며 마음에 새겨요</p>
-            </span>
-            <span class="vb-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </a>
-        <a class="vb-item" href="@P("prayer365")" style="--c: var(--p4); --s: var(--s4);">
-            <span class="vb-no">04</span>
-            <span class="vb-t">
-                <small>자녀를 위한</small>
-                <b>365축복기도</b>
-                <p>매일 한 가지 주제로 자녀를 위해 기도해요</p>
-            </span>
-            <span class="vb-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </a>
-    </nav>
-
-    @* 가족팀 초대 · 만들기는 첫 화면에 두지 않는다(2026-12-15 사용자) — 성경미션 홈에서만(맨 위 알림 띠). *@
-
-    @{ (string? Welcome, string Feedback) footMe = (LinkTo("welcome"), LinkTo("feedback")); }
+<div class="dh">
+<main class="dh-main">
+    @* 검색창 + 4가지 도전 + 맨 아래는 부서 홈과 같은 공용 덩어리(2026-12-15 사용자). 부서가 둘 이상이면 검색은 부서 고르기로 보낸다. *@
+    @{
+        var blkMe = new ChallengeBible.Web.Pages.ChallengeBlock(Model.Me?.Slug is { } ms ? $"/{ms}/reading/search" : P(""), true, false, null,
+            P("word-mission"), P("reading"), P("copy"), P("prayer365"));
+        (string? Welcome, string Feedback) footMe = (LinkTo("welcome"), LinkTo("feedback"));
+    }
+    <partial name="_ChallengeBlock" model="blkMe" />
     <partial name="_PageFoot" model="footMe" />
-
 </main>
+</div>
 
 @if (Model.DrawerTenant is { } drawer)
 {

@@ -95,6 +95,9 @@ body:has(.dh) { color: var(--ink); font-family: var(--sans); font-size: 15px; li
 
 /* ── 6. 4가지 도전 ───────────────────────────────────────── */
 .dh .dh-main { padding: 24px var(--gut) 50px; }
+/* 검색창은 4가지 도전 위, 본문(main) 맨 위에 있다(2026-12-15 공용 덩어리 _ChallengeBlock) — 머리(hero) 안에 있을 때의 위 간격은 빼고 아래 간격을 둔다 */
+.dh .dh-main .dh-search { margin-top: 0; margin-bottom: 24px; }
+.dh .dh-main .dh-search-err { margin: -14px 0 14px; }
 .dh .dh-sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .dh .dh-sec-h h2 { font-size: 21px; font-weight: 900; letter-spacing: -.035em; }
 .dh .dh-sec-h p { font-size: 13px; color: var(--ink-3); }

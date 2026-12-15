@@ -1,0 +1,45 @@
+﻿@using ChallengeBible.Web.Pages
+@model ChallengeBlock
+@* 성경 단어 검색창 + 4가지 도전 — 첫 화면(/) · 부서 홈 공용(2026-12-15 사용자: 검색창 아래는 어떤 상태든 똑같이, 검색창은 언제나 보이게).
+   부모가 `.dh` 안의 `<main class="dh-main">` 이어야 한다. 모양은 dept-home.css. 고칠 때는 이 파일 한 곳만 고친다. *@
+<form class="dh-search" method="get" action="@Model.SearchAction" role="search" data-hsearch data-guest="@(Model.Guest ? "true" : "false")" data-search-on="@(Model.SearchOn ? "true" : "false")" data-return="@Model.GuestReturn">
+    <label class="dh-sr" for="dhq">성경에서 단어 검색</label>
+    <input id="dhq" type="search" name="q" maxlength="50" placeholder="성경에서 단어 검색" autocomplete="off">
+    <button type="submit">검색</button>
+</form>
+<p class="dh-search-err" data-hsearch-err hidden>찾을 단어를 한 글자 이상 넣어 주세요.</p>
+<div class="dh-sec-h">
+    <h2>4가지 도전</h2>
+    <p>어느 것부터 해도 좋아요</p>
+</div>
+<nav class="dh-list" aria-label="프로그램">
+    @if (Model.Mission is { } a1)
+    {
+        <a class="dh-item dh-k1" href="@a1"><span class="dh-no">01</span><span class="dh-t"><small>도전!!!</small><b>성경미션</b><span>매일 하나씩 주어지는 말씀 미션을 풀어요</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    }
+    @if (Model.Reading is { } a2)
+    {
+        <a class="dh-item dh-k2" href="@a2"><span class="dh-no">02</span><span class="dh-t"><small>도전!!!</small><b>성경통독</b><span>계획표를 따라 하루 몇 장씩, 끝까지 읽어요</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    }
+    @if (Model.Copy is { } a3)
+    {
+        <a class="dh-item dh-k3" href="@a3"><span class="dh-no">03</span><span class="dh-t"><small>도전!!!</small><b>성경필사</b><span>말씀을 한 절씩 따라 쓰며 마음에 새겨요</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    }
+    @if (Model.Prayer is { } a4)
+    {
+        <a class="dh-item dh-k4" href="@a4"><span class="dh-no">04</span><span class="dh-t"><small>자녀를 위한</small><b>365축복기도</b><span>매일 한 가지 주제로 자녀를 위해 기도해요</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    }
+</nav>
+<script>
+    // 검색(2026-11-27 사용자): 단어 없이 누르면 막고 안내 · 로그인 전이면 로그인 창으로(돌아올 주소가 있으면 로그인한 뒤 검색 결과로) · 이 부서가 성경통독을 껐으면 안내만
+    (() => {
+        const f = document.querySelector('[data-hsearch]'); if (!f) return;
+        const err = document.querySelector('[data-hsearch-err]');
+        f.addEventListener('submit', (e) => {
+            const q = f.querySelector('input').value.trim();
+            if (!q) { e.preventDefault(); if (err) { err.textContent = '찾을 단어를 한 글자 이상 넣어 주세요.'; err.hidden = false; } f.querySelector('input').focus(); f.style.borderColor = '#b42318'; return; }
+            if (f.dataset.guest === 'true') { e.preventDefault(); location.href = '/account/login' + (f.dataset.return ? '?returnUrl=' + encodeURIComponent(f.dataset.return + '?q=' + q) : ''); return; }
+            if (f.dataset.searchOn !== 'true') { e.preventDefault(); if (err) { err.textContent = '이 부서에서는 성경 단어 검색을 쓰지 않아요.'; err.hidden = false; } }
+        });
+    })();
+</script>

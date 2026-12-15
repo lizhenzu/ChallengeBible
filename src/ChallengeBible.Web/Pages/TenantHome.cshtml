@@ -120,40 +120,15 @@ else
             }
         </div>
 
-        @if (t.ReadingEnabled)
-        {
-            <form class="dh-search" method="get" action="@($"/{slug}/reading/search")" role="search" data-hsearch data-guest="@(Model.Guest ? "true" : "false")">
-                <label class="dh-sr" for="dhq">성경에서 단어 검색</label>
-                <input id="dhq" type="search" name="q" maxlength="50" placeholder="성경에서 단어 검색" autocomplete="off">
-                <button type="submit">검색</button>
-            </form>
-            <p class="dh-search-err" data-hsearch-err hidden>찾을 단어를 한 글자 이상 넣어 주세요.</p>
-        }
     </header>
 
     <main class="dh-main">
-        <div class="dh-sec-h">
-            <h2>4가지 도전</h2>
-            <p>어느 것부터 해도 좋아요</p>
-        </div>
-        <nav class="dh-list" aria-label="프로그램">
-            @if (t.MissionEnabled)
-            {
-                <a class="dh-item dh-k1" href="@Go($"/{slug}/word-mission")"><span class="dh-no">01</span><span class="dh-t"><small>도전!!!</small><b>성경미션</b><span>매일 하나씩 주어지는 말씀 미션을 풀어요</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-            }
-            @if (t.ReadingEnabled)
-            {
-                <a class="dh-item dh-k2" href="@Go($"/{slug}/reading")"><span class="dh-no">02</span><span class="dh-t"><small>도전!!!</small><b>성경통독</b><span>계획표를 따라 하루 몇 장씩, 끝까지 읽어요</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-            }
-            @if (t.CopyEnabled)
-            {
-                <a class="dh-item dh-k3" href="@Go($"/{slug}/copy")"><span class="dh-no">03</span><span class="dh-t"><small>도전!!!</small><b>성경필사</b><span>말씀을 한 절씩 따라 쓰며 마음에 새겨요</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-            }
-            @if (Model.PrayerVisible)
-            {
-                <a class="dh-item dh-k4" href="@Go($"/{slug}/prayer365")"><span class="dh-no">04</span><span class="dh-t"><small>자녀를 위한</small><b>365축복기도</b><span>매일 한 가지 주제로 자녀를 위해 기도해요</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-            }
-        </nav>
+        @{
+            var blk = new ChallengeBible.Web.Pages.ChallengeBlock($"/{slug}/reading/search", t.ReadingEnabled, Model.Guest, $"/{slug}/reading/search",
+                t.MissionEnabled ? Go($"/{slug}/word-mission") : null, t.ReadingEnabled ? Go($"/{slug}/reading") : null,
+                t.CopyEnabled ? Go($"/{slug}/copy") : null, Model.PrayerVisible ? Go($"/{slug}/prayer365") : null);
+        }
+        <partial name="_ChallengeBlock" model="blk" />
 
         @if (lobby)
         {
@@ -205,15 +180,3 @@ else
     </div></footer>
 }
 </div>
-<script>
-    // 검색(2026-11-27 사용자): 단어 없이 누르면 막고 안내, 로그인 안 했으면 로그인 창으로(로그인한 뒤 검색 결과로 돌아온다)
-    (() => {
-        const f = document.querySelector('[data-hsearch]'); if (!f) return;
-        const err = document.querySelector('[data-hsearch-err]');
-        f.addEventListener('submit', (e) => {
-            const q = f.querySelector('input').value.trim();
-            if (!q) { e.preventDefault(); if (err) err.hidden = false; f.querySelector('input').focus(); f.style.borderColor = '#b42318'; return; }
-            if (f.dataset.guest === 'true') { e.preventDefault(); location.href = '/account/login?returnUrl=' + encodeURIComponent(f.getAttribute('action') + '?q=' + encodeURIComponent(q)); }
-        });
-    })();
-</script>
