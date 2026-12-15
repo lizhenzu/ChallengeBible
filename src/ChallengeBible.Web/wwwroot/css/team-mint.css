@@ -153,3 +153,14 @@ body:has(main.fmt) .fmt-who input:checked + span { background: #E3F3EE; box-shad
 .fmt-heros button, .fmt-heros .cur { min-height: 36px; border-radius: 999px; padding: 0 14px; font: inherit; font-size: 13px; font-weight: 800; border: 1.5px solid #0D7A68; background: #fff; color: #0D7A68; cursor: pointer; display: inline-flex; align-items: center; }
 .fmt-heros .cur { border-color: #F2D27A; background: #FFF4D6; color: #9A6700; cursor: default; }
 .fmt-heros button:focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--ring); }
+
+/* 팀 설정 · 팀 이름 바꾸기(2026-12-15 사용자 시안 B): 이 화면에서 이름 칸만 바로 열린다 */
+.tv-fold { border-bottom: 1px solid #EEF2F1; }
+.mh .tv-fold > summary.tv-link { border-bottom: 0; cursor: pointer; list-style: none; }
+.tv-fold > summary::-webkit-details-marker { display: none; }
+.tv-fold[open] > summary i { transform: rotate(90deg); }
+.tv-rename { display: flex; gap: 8px; padding: 2px 2px 14px; }
+.tv-in { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1.5px solid #D5E3DF; border-radius: 10px; background: #fff; font-size: 16px; color: #12302A; }
+.tv-in:focus { outline: none; box-shadow: 0 0 0 3px var(--ring, rgba(13,122,104,.28)); border-color: #0D7A68; }
+.tv-rename button { height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: #0D7A68; color: #fff; font-size: 14.5px; font-weight: 800; cursor: pointer; }
+.tv-rename button:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring, rgba(13,122,104,.28)); }

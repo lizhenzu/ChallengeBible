@@ -51,12 +51,15 @@
     </section>
 }
 
-<section class="tv-card" aria-label="초대 · 구성원 관리">
+@* 2026-12-15 사용자(시안 B): 구성원 관리 링크는 아래 「팀 설정」의 「구성원 · 방장」 한 곳만 둔다 *@
+@if (!s.Full)
+{
+<section class="tv-card" aria-label="팀원 초대">
     <div class="tv-links">
-        @if (!s.Full) { <a class="tv-link" href="/@slug/family-team?Add=true"><span>팀원 초대하기 <small>이름으로 찾아 초대</small></span><i aria-hidden="true">›</i></a> }
-        <a class="tv-link" href="/@slug/family-team/manage"><span>구성원 관리 <small>내보내기 · 방장 넘기기</small></span><i aria-hidden="true">›</i></a>
+        <a class="tv-link" href="/@slug/family-team?Add=true"><span>팀원 초대하기 <small>이름으로 찾아 초대</small></span><i aria-hidden="true">›</i></a>
     </div>
 </section>
+}
 
 <section class="tv-card">
     <div class="tv-h"><h2>멤버별 기록</h2><span>최근 7일 · 연속 수행일</span></div>
@@ -137,7 +140,15 @@
 <section class="tv-card">
     <h2>팀 설정</h2>
     <div class="tv-links">
-        <a class="tv-link" href="/@slug/family-team/manage#rename"><span>팀 이름 바꾸기</span><i aria-hidden="true">›</i></a>
+        @* 팀 이름 바꾸기는 이 화면에서 바로(이름 칸만 열린다). 눌러서 나오는 것이 이름과 같게(2026-12-15 사용자 시안 B) *@
+        <details class="tv-fold" id="rename">
+            <summary class="tv-link"><span>팀 이름 바꾸기</span><i aria-hidden="true">›</i></summary>
+            <form method="post" asp-page-handler="Rename" asp-route-slug="@slug" class="tv-rename">
+                <input class="tv-in" name="name" value="@s.RawName" maxlength="50" placeholder="비우면 학생 이름 + 가족" aria-label="팀 이름" />
+                <button type="submit">저장</button>
+            </form>
+        </details>
+        <a class="tv-link" href="/@slug/family-team/manage"><span>구성원 · 방장 <small>내보내기 · 방장 넘기기</small></span><i aria-hidden="true">›</i></a>
         <a class="tv-link out" href="/@slug/family-team/manage#leave"><span>팀 나가기</span><i aria-hidden="true">›</i></a>
     </div>
     <p class="tv-note l">한 사람은 가족팀이나 친구팀 중 하나에만 들어갈 수 있어요.</p>

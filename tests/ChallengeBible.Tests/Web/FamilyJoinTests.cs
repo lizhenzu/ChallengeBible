@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using Microsoft.EntityFrameworkCore;
 using System.Text.RegularExpressions;
 using ChallengeBible.Domain.Rules;
@@ -939,10 +939,22 @@ public partial class FamilyJoinTests : IClassFixture<WebApplicationFactory<Progr
             Assert.Contains("class=\"sbar-back\" href=\"/jamsil-kids/family-team\"", h);
         }
         var team = await dad.GetStringAsync("/jamsil-kids/family-team");
-        Assert.True(team.IndexOf("class=\"tv-sum\"", StringComparison.Ordinal) < team.IndexOf("초대 · 구성원 관리", StringComparison.Ordinal));
+        Assert.True(team.IndexOf("class=\"tv-sum\"", StringComparison.Ordinal) < team.IndexOf("aria-label=\"팀원 초대\"", StringComparison.Ordinal));
         Assert.Contains("팀원 초대하기", team);
-        Assert.Contains("구성원 관리", team);
+        Assert.Contains("구성원 · 방장", team);   // 2026-12-15 사용자(시안 B): 구성원 관리 링크는 팀 설정의 「구성원 · 방장」 한 곳
+        Assert.DoesNotContain("구성원 관리", team);
+        Assert.Contains("<summary class=\"tv-link\"><span>팀 이름 바꾸기</span>", team);   // 이름 바꾸기는 이 화면에서 바로(이름 칸만)
+        Assert.Contains("name=\"name\"", team);
+        Assert.DoesNotContain("manage#rename", team);
         Assert.DoesNotContain("팀 관리", team);
+        // 이름 바꾸기는 팀보기 화면에서 바로 저장되고 같은 화면으로 돌아온다(2026-12-15 사용자 시안 B)
+        var rn = await Post(dad, team, "Rename", ("name", "말씀 수호대"));
+        Assert.Equal(HttpStatusCode.Redirect, rn.StatusCode);
+        var back = await dad.GetStringAsync(rn.Headers.Location!.OriginalString);
+        Assert.Contains("팀 이름을 바꿨어요", back);
+        Assert.Contains("말씀 수호대", back);
+        var dumpDir = Environment.GetEnvironmentVariable("CB_SCREENS_DIR");
+        if (!string.IsNullOrEmpty(dumpDir)) File.WriteAllText(Path.Combine(dumpDir, "team.html"), back);
         Assert.DoesNotContain("링크 복사", team);
         Assert.Contains("미션홈으로", await (await LoggedIn("cheolsu@example.com")).GetStringAsync("/jamsil-kids/family-join/result?k=cancel"));
     }
