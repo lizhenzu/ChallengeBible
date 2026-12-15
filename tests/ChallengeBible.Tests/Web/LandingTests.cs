@@ -29,6 +29,20 @@ public class LandingTests : IClassFixture<WebApplicationFactory<Program>>
     private Task<string> Page() => _app.CreateClient().GetStringAsync("/");
 
     [Fact]
+    public async Task 로그인_화면에는_로그인_밑에_첫_화면으로_가는_돌아가기_버튼이_있다()
+    {
+        var html = await _app.CreateClient().GetStringAsync("/account/login");   // 2026-12-15 사용자(시안 H): 설치한 앱에는 뒤로 버튼이 없다
+        var login = html.IndexOf("class=\"btn p\">로그인</button>", StringComparison.Ordinal);
+        var back = html.IndexOf("<a class=\"btn back\" href=\"/\">", StringComparison.Ordinal);
+        Assert.True(login > 0 && back > login, "돌아가기는 로그인 버튼 바로 밑");
+        Assert.True(back < html.IndexOf("로그인(테스트)", StringComparison.Ordinal));
+        Assert.Contains("돌아가기</a>", html);
+        Assert.DoesNotContain("\U0001F9EA", html);   // 시험관 이모지 없음(이모지 금지)
+        var dump = Environment.GetEnvironmentVariable("CB_SCREENS_DIR");
+        if (!string.IsNullOrEmpty(dump)) File.WriteAllText(Path.Combine(dump, "login.html"), html);
+    }
+
+    [Fact]
     public async Task 공용_말씀이_있어도_오늘의_말씀_카드는_없다_영구_삭제()
     {
         ContentSeed.Word(_db, Jan5);
