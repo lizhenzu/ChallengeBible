@@ -85,7 +85,7 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
         Assert.DoesNotContain("aria-label=\"예배 안내\"", home);
         Assert.DoesNotContain("누가 선물 받나요", home);
         Assert.DoesNotContain("가족팀 초대가 왔어요", home);
-        Assert.Contains("개선사항 · 불편사항 접수", home);                                    // 맨 아래 의견 접수 카드(2026-11-27 새 퍼블리시본)
+        Assert.Contains(">불편사항 접수</a>", home);                                    // 맨 아래 의견 접수 카드(2026-11-27 새 퍼블리시본)
         Assert.DoesNotContain("나의 점수</small>", home);
         Assert.DoesNotContain("class=\"hj-card", home);
         Assert.DoesNotContain("class=\"dz-card", home);
@@ -365,8 +365,8 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
         Assert.DoesNotContain("class=\"vb-date\"", dept);
         Assert.Contains("<small>대한예수교장로회</small>", dept);              // 부서 홈 왼쪽 위도 첫 화면과 같은 「대한예수교장로회 / 잠실새내교회」(2026-11-26 사용자)
         Assert.Contains("href=\"https://www.saenae.org/\" target=\"_blank\" rel=\"noopener\"", dept);   // 교회 이름은 퍼블리시본처럼 교회 홈페이지(새 창) 링크(2026-11-27 사용자)
-        Assert.Contains("class=\"dh-foot\"", dept);                         // 맨 아래 문구는 첫 화면과 같은 모양(가운데 · 앱으로 설치)
-        Assert.Contains("href=\"/install\">설치</a>", dept);
+        Assert.Contains("class=\"lf-foot\"", dept);                         // 맨 아래 문구는 첫 화면과 같은 모양(가운데 · 앱으로 설치)
+        Assert.Contains("data-lf-install>앱 설치</a>", dept);
         Assert.DoesNotContain("class=\"foot-copy\"", dept);
     }
 }

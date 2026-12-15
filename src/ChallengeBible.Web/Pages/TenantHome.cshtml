@@ -174,27 +174,8 @@ else
             }
         }
 
-        <div class="dh-foot">
-            @if (Model.MainOn)
-            {
-                <a class="dh-fb dh-homec" href="/@slug/welcome">
-                    <span class="dh-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg></span>
-                    <span class="dh-tx"><b>메인 화면으로 가기</b></span>
-                    <svg class="dh-ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                </a>
-            }
-            <a class="dh-fb" href="/@slug/feedback">
-                <span class="dh-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></svg></span>
-                <span class="dh-tx"><b>개선사항 · 불편사항 접수</b></span>
-                <svg class="dh-ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </a>
-            <div class="dh-inst">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v6.5M9.5 11.5 12 14l2.5-2.5M10.5 18.5h3"/></svg>
-                <span class="dh-tx"><b>홈 화면에 바로가기를 만들어요</b><small>앱처럼 한 번에 열 수 있어요</small></span>
-                <a href="/install">설치</a>
-            </div>
-            <p class="dh-addr">서울특별시 송파구 석촌호수로 102</p>
-        </div>
+        @{ (string? Welcome, string Feedback) footHome = (Model.MainOn ? $"/{slug}/welcome" : null, $"/{slug}/feedback"); }
+        <partial name="_PageFoot" model="footHome" />
     </main>
 }
 
@@ -234,13 +215,5 @@ else
             if (!q) { e.preventDefault(); if (err) err.hidden = false; f.querySelector('input').focus(); f.style.borderColor = '#b42318'; return; }
             if (f.dataset.guest === 'true') { e.preventDefault(); location.href = '/account/login?returnUrl=' + encodeURIComponent(f.getAttribute('action') + '?q=' + encodeURIComponent(q)); }
         });
-    })();
-</script>
-<script>
-    // 설치띠(2026-11-27 사용자): 설치를 마친 폰이면 브라우저로 열어도 숨긴다(설치 안내 화면이 localStorage cb-install 에 남기는 기록) · 앱으로 설치되는 순간에도
-    (() => {
-        const bar = document.querySelector('.dh-inst'); if (!bar) return;
-        try { if (JSON.parse(localStorage.getItem('cb-install') || '{}').s === 'done') bar.hidden = true; } catch { /* 무시 */ }
-        addEventListener('appinstalled', () => { bar.hidden = true; });
     })();
 </script>

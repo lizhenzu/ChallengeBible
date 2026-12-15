@@ -28,7 +28,6 @@
 {
     @* 로그인 전 첫 화면(2026-11-29 사용자): 로그인 전 부서 홈과 똑같은 모양 — 시안 「로그인 전」. 부서 홈(dh-*)과 같은 마크업 · CSS 를 쓴다 *@
     <link rel="stylesheet" href="~/css/dept-home.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/first-foot.css" asp-append-version="true" />
     <div class="dh">
     <header class="dh-hero">
         <div class="dh-top">
@@ -67,14 +66,8 @@
             <a class="dh-item dh-k3" href="/account/login"><span class="dh-no">03</span><span class="dh-t"><small>도전!!!</small><b>성경필사</b><span>말씀을 한 절씩 따라 쓰며 마음에 새겨요</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
             <a class="dh-item dh-k4" href="/account/login"><span class="dh-no">04</span><span class="dh-t"><small>자녀를 위한</small><b>365축복기도</b><span>매일 한 가지 주제로 자녀를 위해 기도해요</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
         </nav>
-        <footer class="lf-foot">
-            <nav class="lf-links" aria-label="바로가기">
-                <a href="/account/login">메인화면</a>
-                <a href="/account/login">불편사항 접수</a>
-                <a href="/install" data-lf-install>앱 설치</a>
-            </nav>
-            <p class="lf-addr">서울특별시 송파구 석촌호수로 102</p>
-        </footer>
+        @{ (string? Welcome, string Feedback) footIn = ("/account/login", "/account/login"); }
+        <partial name="_PageFoot" model="footIn" />
     </main>
     </div>
     <script>
@@ -89,17 +82,11 @@
                 location.href = '/account/login';
             });
         })();
-        (() => {
-            const bar = document.querySelector('[data-lf-install]'); if (!bar) return;
-            try { if (JSON.parse(localStorage.getItem('cb-install') || '{}').s === 'done') bar.hidden = true; } catch { /* 무시 */ }
-            addEventListener('appinstalled', () => { bar.hidden = true; });
-        })();
     </script>
 }
 else
 {
 <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
-<link rel="stylesheet" href="~/css/first-foot.css" asp-append-version="true" />
 <div class="vb vb-landing">
 
 <header class="vb-hero">
@@ -224,14 +211,8 @@ else
 
     @* 가족팀 초대 · 만들기는 첫 화면에 두지 않는다(2026-12-15 사용자) — 성경미션 홈에서만(맨 위 알림 띠). *@
 
-    <footer class="lf-foot">
-        <nav class="lf-links" aria-label="바로가기">
-            <a href="@LinkTo("welcome")">메인화면</a>
-            <a href="@LinkTo("feedback")">불편사항 접수</a>
-            <a href="/install" data-lf-install>앱 설치</a>
-        </nav>
-        <p class="lf-addr">서울특별시 송파구 석촌호수로 102</p>
-    </footer>
+    @{ (string? Welcome, string Feedback) footMe = (LinkTo("welcome"), LinkTo("feedback")); }
+    <partial name="_PageFoot" model="footMe" />
 
 </main>
 
