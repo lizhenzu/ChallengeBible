@@ -52,6 +52,11 @@ ATK, REL_T = 0.08, 0.20   # 내려가는 시간 / 돌아오는 시간(초)
 
 ACTS = (1, 2, 3, 4)
 SAMPLES = False
+# 2026-12-15 인트로 대응(음악 감독 추천, 홍보 bgm_mix_act.sh 의 DELAY 방식): 음악 시작을 늦추고 곡 앞부분을 건너뛴다.
+#   --delay 초 (영상 기준 음악 시작) · --skip 초 (곡 앞부분 건너뛰기) · --fadein 초 · --fcurve 곡선(tri · hsin …)
+#   --src 파일 · --dst 파일 (한 막만, 시험본용) · --vref 파일 (목소리 크기 기준으로 잴 영상, 기본은 src) · --fadeout 초
+DELAY, SKIP, FCURVE = 0.0, 0.0, 'tri'
+SRC_ONE = DST_ONE = VREF = None
 for i, a in enumerate(sys.argv):
     if a == '--rel':
         REL = float(sys.argv[i + 1])
@@ -63,6 +68,14 @@ for i, a in enumerate(sys.argv):
         OUT = os.path.abspath(sys.argv[i + 1]); os.makedirs(OUT, exist_ok=True)
     if a == '--samples':
         SAMPLES = True
+    if a == '--delay': DELAY = float(sys.argv[i + 1])
+    if a == '--skip': SKIP = float(sys.argv[i + 1])
+    if a == '--fadein': FADE_IN = float(sys.argv[i + 1])
+    if a == '--fadeout': FADE_OUT = float(sys.argv[i + 1])
+    if a == '--fcurve': FCURVE = sys.argv[i + 1]
+    if a == '--src': SRC_ONE = os.path.abspath(sys.argv[i + 1])
+    if a == '--dst': DST_ONE = os.path.abspath(sys.argv[i + 1])
+    if a == '--vref': VREF = os.path.abspath(sys.argv[i + 1])
 
 
 def sh(args):
@@ -176,13 +189,15 @@ for act in ACTS:
     song = os.path.join(BGM, SONG[act])
     tag = f'_음악{REL:.0f}dB' if SAMPLES else ''
     dst = os.path.join(OUT, f'미션수행_제{act}막_최신본_배경음악{tag}.mp4')
+    if SRC_ONE: src = SRC_ONE
+    if DST_ONE: dst = DST_ONE
     D = dur(src)
     ch = channels(src)
     mix = f'{TMP}/act{act}_mix.wav'
     norm = f'{TMP}/act{act}_norm.wav'
     ctrl = f'{TMP}/act{act}_ctrl.wav'
 
-    voice_db = median_rms(src)
+    voice_db = median_rms(VREF or src)
     song_db = median_rms(song)
     target_db = voice_db - REL
     gain_db = target_db - song_db
@@ -194,13 +209,16 @@ for act in ACTS:
     voice = 'pan=stereo|c0=c0|c1=c0' if ch == 1 else 'aformat=channel_layouts=stereo'
     flt = (
         f"[1:a]aformat=sample_rates={SR}:channel_layouts=stereo,"
-        f"atrim=0:{D:.3f},asetpts=PTS-STARTPTS,"
+        f"atrim={SKIP:.3f}:{SKIP + D - DELAY:.3f},asetpts=PTS-STARTPTS,"
         f"volume={gain_db:.2f}dB,"
-        f"afade=t=in:st=0:d={FADE_IN},afade=t=out:st={max(D - FADE_OUT, 0):.3f}:d={FADE_OUT}[bg];"
-        f"[2:a]aformat=sample_rates={SR}:channel_layouts=stereo,atrim=0:{D:.3f},asetpts=PTS-STARTPTS[ctrl];"
-        f"[bg][ctrl]amultiply[ducked];"
+        f"afade=t=in:st=0:d={FADE_IN}:curve={FCURVE}"
+        + (f",afade=t=out:st={max(D - DELAY - FADE_OUT, 0):.3f}:d={FADE_OUT}" if FADE_OUT > 0 else "")
+        + "[bg];"
+        f"[2:a]aformat=sample_rates={SR}:channel_layouts=stereo,atrim={DELAY:.3f}:{D:.3f},asetpts=PTS-STARTPTS[ctrl];"
+        # 덕킹을 먼저 곱한 뒤 늦춘다(adelay 를 amultiply 앞에 두면 결과가 곡 길이에서 끊긴다)
+        f"[bg][ctrl]amultiply,adelay={int(round(DELAY * 1000))}:all=1,apad=whole_dur={D:.3f}[ducked];"
         f"[0:a]aformat=sample_rates={SR},{voice},apad=whole_dur={D:.3f}[v];"
-        f"[ducked][v]amix=inputs=2:normalize=0:duration=first[pre]"
+        f"[v][ducked]amix=inputs=2:normalize=0:duration=first,atrim=0:{D:.3f}[pre]"
     )
     sh(['ffmpeg', '-v', 'error', '-y', '-i', src, '-stream_loop', '-1', '-i', song, '-i', ctrl,
         '-filter_complex', flt, '-map', '[pre]', '-c:a', 'pcm_f32le', '-ar', str(SR), '-ac', '2', mix])
