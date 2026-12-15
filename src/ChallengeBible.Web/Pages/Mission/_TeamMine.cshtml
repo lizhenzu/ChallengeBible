@@ -141,10 +141,10 @@
     <h2>팀 설정</h2>
     <div class="tv-links">
         @* 팀 이름 바꾸기는 이 화면에서 바로(이름 칸만 열린다). 눌러서 나오는 것이 이름과 같게(2026-12-15 사용자 시안 B) *@
-        <details class="tv-fold" id="rename">
+        <details class="tv-fold" id="rename" open="@(Model.RenameFailed && Model.Error is not null)">
             <summary class="tv-link"><span>팀 이름 바꾸기</span><i aria-hidden="true">›</i></summary>
             <form method="post" asp-page-handler="Rename" asp-route-slug="@slug" class="tv-rename">
-                <input class="tv-in" name="name" value="@s.RawName" maxlength="50" placeholder="비우면 학생 이름 + 가족" aria-label="팀 이름" />
+                <input class="tv-in" name="name" value="@(Model.NameInput ?? s.RawName)" maxlength="50" placeholder="비우면 학생 이름 + 가족" aria-label="팀 이름" />
                 <button type="submit">저장</button>
             </form>
         </details>

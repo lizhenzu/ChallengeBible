@@ -318,7 +318,7 @@ else { @await Html.PartialAsync("_MissionBar", (Model.Slug, true, "팀보기")) 
 @if (!detail) { <partial name="_MissionDrawer" model="(Model.Tenant, (string?)null)" /> }
 <script>
     // 팀보기에서 「팀 나가기」(#leave)로 오면 접힌 칸을 열어 바로 보여 준다(2026-12-15)
-    (function () { var t = location.hash && document.querySelector(location.hash), d = t && t.closest('details'); if (d) { d.open = true; t.scrollIntoView(); } })();
+    (function () { var t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))), d = t && t.closest('details'); if (d) { d.open = true; t.scrollIntoView(); } })();
 </script>
 <script>
     // 고른 역할을 큰 버튼 글자에 넣는다("학생으로 합류 신청"). 스크립트가 없어도 버튼은 동작한다

@@ -367,6 +367,22 @@ public partial class FamilyJoinTests : IClassFixture<WebApplicationFactory<Progr
     }
 
     [Fact]
+    public async Task 팀보기에서_이름이_겹치면_이름_칸을_연_채_이유를_알려준다()
+    {
+        await DadAndKid();
+        Assert.Equal(FamilyError.None, await As("other").CreateAsync("같은이름", FamilyRelation.Student));
+        var dad = await LoggedIn("dad@example.com");
+        var team = await dad.GetStringAsync("/jamsil-kids/family-team");
+        Assert.DoesNotContain(" open", team[team.IndexOf("class=\"tv-fold\"", StringComparison.Ordinal)..][..60]);   // 평소에는 접혀 있다
+        var r = await Post(dad, team, "Rename", ("name", "같은이름"));
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);   // 겹치면 같은 화면에서 이유를 보여 준다
+        var html = await r.Content.ReadAsStringAsync();
+        Assert.Contains("role=\"alert\"", html);
+        Assert.Contains("id=\"rename\" open", html);   // 이름 칸을 연 채
+        Assert.Contains("value=\"같은이름\"", html);   // 입력한 이름을 지우지 않는다
+    }
+
+    [Fact]
     public async Task R209_구성원은_팀_이름을_바꾸고_내_역할은_내가_바꾼다()
     {
         await DadAndKid();

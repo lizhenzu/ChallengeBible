@@ -166,7 +166,8 @@ public class FamilyTeamModel(FamilyJoinService join, TenantContext tenant, TeamG
     }
 
     public Task<IActionResult> OnPostKickAsync(int member, CancellationToken ct) => Act(join.KickAsync(member, ct), "kicked", ct);
-    public Task<IActionResult> OnPostRenameAsync(string? name, CancellationToken ct) => Act(join.RenameAsync(name, ct), "renamed", ct);
+    public Task<IActionResult> OnPostRenameAsync(string? name, CancellationToken ct) { NameInput = name; RenameFailed = true; return Act(join.RenameAsync(name, ct), "renamed", ct); }   // 실패하면 팀보기에서 이름 칸을 열어 둔 채 입력값을 돌려준다(2026-12-15)
+    public bool RenameFailed { get; private set; }
     public Task<IActionResult> OnPostRelationAsync(string? relation, CancellationToken ct) => Act(join.SetRelationAsync(relation ?? "", ct), "relation", ct);
 
     public Task<IActionResult> OnPostInviteAsync(string participant, string? relation, CancellationToken ct)
