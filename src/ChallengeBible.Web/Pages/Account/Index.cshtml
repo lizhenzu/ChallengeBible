@@ -11,15 +11,13 @@
     <h1>내 계정</h1>
     @if (!string.IsNullOrEmpty(Model.OkMessage)) { <p class="okmsg" role="status">@Model.OkMessage</p> }
 
-    <section class="ma-card" aria-labelledby="maInfo">
-        <h2 id="maInfo">내 정보</h2>
-        @* 0078: 동그라미 · "내 사진 바꾸기" → 내 사진 화면 *@
-        <div class="ma-me">@* 확정 시안 홈사진-내계정(2026-11-15): 사진 옆 📷 → 사진 바꾸기 *@<span class="ma-av"><a class="av" href="/account/photo" aria-label="내 사진">@if (Model.Photo is { } ph) { <img src="/account/photo?handler=img&amp;v=@ph" alt="" /> } else { @Short(Model.Name) }</a><a class="cam" href="/account/photo" aria-label="내 사진 바꾸기">📷</a></span>
-            <div><b>@Model.Name</b><small>@Model.Email</small></div></div>
-        <dl class="ma-kv">
-            <dt>이메일</dt><dd>@Model.Email<small>로그인할 때 쓰는 주소라 여기서는 바꿀 수 없어요.</small></dd>
-            <dt>가입한 날</dt><dd>@Model.Joined.ToString("yyyy년 M월 d일")</dd>
-        </dl>
+    @* 확정 시안 내계정-테마시안 A(2026-12-16): 히어로 카드(사진 · 이름 · 이메일 · 가입일 · 이름 바꾸기) → 내 정보 → 생일 · 연락처 → 내 부서 *@
+    <section class="ma-hero" aria-labelledby="maInfo">
+        <h2 id="maInfo" class="sr">내 정보</h2>
+        <span class="ma-av"><a class="av" href="/account/photo" aria-label="내 사진">@if (Model.Photo is { } ph) { <img src="/account/photo?handler=img&amp;v=@ph" alt="" /> } else { @Short(Model.Name) }</a><a class="cam" href="/account/photo" aria-label="내 사진 바꾸기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z"/></svg></a></span>
+        <b class="hn">@Model.Name</b>
+        <small class="he">@Model.Email</small>
+        <div class="hc">@if (Model.IsAdmin) { <span class="hb">관리자</span> }<span class="hj">가입 @Model.Joined.ToString("yyyy년 M월 d일")</span></div>
         <details class="ma-ed" open="@(Model.Open == "name")">
             <summary class="btn s sm">이름 바꾸기</summary>
             <form method="post" asp-page-handler="Name" class="stack" novalidate>
@@ -32,6 +30,13 @@
                 <div class="row"><button type="submit" class="btn p sm">저장</button><a class="btn s sm" href="/account">취소</a></div>
             </form>
         </details>
+    </section>
+
+    <section class="ma-card" aria-labelledby="maMail">
+        <h2 id="maMail">내 정보</h2>
+        <dl class="ma-kv">
+            <dt>이메일</dt><dd>@Model.Email<small>로그인할 때 쓰는 주소라 여기서는 바꿀 수 없어요.</small></dd>
+        </dl>
     </section>
 
     @* 0093 시안 C: 생일(월 · 일) · 연락처 두 칸. 부서 관리자 · 선생님만 볼 수 있다 *@

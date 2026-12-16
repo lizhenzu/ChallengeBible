@@ -5138,3 +5138,26 @@ main.page.suf > .wrap { gap: 0; padding-block: 4px 26px; min-height: calc(100vh 
 .vc-xl { display: flex; gap: 8px; flex-wrap: wrap; }
 .vc-xl .btn { flex: 1 1 140px; text-align: center; text-decoration: none; min-height: 44px; }
 #vc-xl-msg.er { color: #c0392b; font-weight: 700; }
+
+/* 내 계정 시안 A(2026-12-16): 히어로 카드 + 20px 부드러운 카드. 4958행의 10px 통일은 이 화면(.ma-hero 가 있는 곳)만 20px 로 덮는다. 포커스는 공통 --ring(UI-1) */
+.ma-hero { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 22px 18px; border-radius: 24px; background: linear-gradient(150deg, #EAF8F2, #D8F0E6); }
+.ma-hero::before { content: ""; position: absolute; right: -30px; top: -30px; width: 110px; height: 110px; border-radius: 50%; background: rgba(255, 255, 255, .5); pointer-events: none; }
+.ma-hero > * { position: relative; }
+.ma-hero .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.ma-hero .ma-av .av { width: 84px; height: 84px; font-size: 34px; font-weight: 800; border: 3px solid #fff; box-shadow: 0 0 0 2px #0F9D76; background: #fff; color: #0B7F60; overflow: hidden; }
+.ma-hero .ma-av .av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ma-hero .ma-av .cam { width: 28px; height: 28px; background: #0F9D76; color: #fff; border-color: #fff; }
+.ma-hero .cam svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ma-hero .hn { font-size: 20px; font-weight: 800; letter-spacing: -.03em; }
+.ma-hero .he { font-size: 13px; color: #5A6B64; overflow-wrap: anywhere; }
+.ma-hero .hc { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 2px; }
+.ma-hero .hb { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 6px; background: #fff; color: #0B7F60; font-size: 11.5px; font-weight: 700; }
+.ma-hero .hj { padding: 7px 12px; border-radius: 999px; background: #fff; border: 1px solid #DCEFE6; color: #5A6B64; font-size: 12px; font-weight: 600; }
+.ma-hero .ma-ed { align-self: stretch; margin-top: 6px; }
+.ma-hero .ma-ed > summary { justify-content: center; background: #fff; }
+.ma-hero .ma-ed form { text-align: left; background: #fff; border-radius: 16px; padding: 14px; }
+.ma-hero:focus-within a:focus-visible, .ma-hero a:focus-visible, .ma-hero summary:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--ring); }
+body:has(.ma-hero) .ma-card { border-radius: 20px; border-color: #DCEFE6; background: #fff; }
+body:has(.ma-hero) .ma-card > h2 { letter-spacing: 0; }
+body:has(.ma-hero) .ma-depts li { border-radius: 16px; background: #F1F8F5; }
+body:has(.ma-hero) .ma-card > .hint { display: flex; align-items: center; background: #F1F8F5; border-radius: 16px; padding: 14px; margin: 0; }
