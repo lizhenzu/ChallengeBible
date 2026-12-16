@@ -4068,10 +4068,10 @@ function c0910(tl, T, V) {
   defs.forEach(([t, x, col, bg, dd]) => { const e = el('div', '', { position: 'absolute', left: (x - 150) + 'px', top: '340px', width: '300px', height: '200px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '36px', background: bg, border: '5px solid ' + col, boxSizing: 'border-box', font: '900 96px ' + F, color: '#fff', boxShadow: '0 0 40px ' + bg, opacity: 0 }, t); cam.appendChild(e); chips.push(e);
     if (TX1) { gsap.set(e, { opacity: 1 }); tl.to(e, { scale: 1.06, duration: .25, yoyo: true, repeat: 1 }, t0 + .05 + dd); sfx(t0 + .05 + dd, 'tick', .8); }   // 이음 ⑫: 07c 에서 온 세 카드가 처음부터 있고 말할 때 하나씩 반짝
     else { tl.fromTo(e, { opacity: 0, y: 30, scale: .85 }, { opacity: 1, y: 0, scale: 1, duration: .5, ease: 'back.out(1.7)', immediateRender: false }, t0 + .05 + dd); sfx(t0 + .05 + dd, 'tick', .8); } });
-  const T0 = kwPill(cam, '말씀 · 팀 · 도전, <b>하나로</b>', '#ffd25a', 790, 54); soft(tl, T0, t0 + 2.15, .6, 12);
-  chips.forEach((e, i) => tl.to(e, { x: 960 - [560, 960, 1360][i], scale: .8, opacity: 0, duration: .7, ease: 'power3.inOut' }, t0 + 2.2));   // 10단계(혜리): 3.5 → 2.2 (음성이 빨라져 링이 올라가기 전에 보이게)
+  const T0 = kwPill(cam, '말씀 · 팀 · 도전, <b>하나로</b>', '#ffd25a', 790, 54); soft(tl, T0, a.e - 1.25, .6, 12);
+  chips.forEach((e, i) => tl.to(e, { x: 960 - [560, 960, 1360][i], scale: .8, opacity: 0, duration: .7, ease: 'power3.inOut' }, a.e - 1.3));   // 10단계: 첫 문장 끝(a.e) 기준 — 음성 길이가 목소리마다 달라서(혜리 4.3 · 소진 4.7 · 희수 6.0)
   const ring = el('div', '', { position: 'absolute', left: '780px', top: '270px', width: '360px', height: '360px', borderRadius: '50%', border: '10px solid #ffd25a', boxShadow: '0 0 80px rgba(255,210,90,.6), inset 0 0 60px rgba(255,79,163,.25)', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '900 130px ' + F, color: '#fff', opacity: 0, transformOrigin: '50% 50%' }, '하나'); cam.appendChild(ring);
-  tl.fromTo(ring, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, t0 + 2.6); sfx(t0 + 2.6, 'stamp', .9);   // 10단계(혜리): 3.9 → 2.6
+  tl.fromTo(ring, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, a.e - .9); sfx(a.e - .9, 'stamp', .9);   // 10단계: 첫 문장 끝 기준
   const T1 = el('div', '', { opacity: 0 });   /* 12-12: 「하나로 묶었습니다」 아래 문장 삭제 — 키워드 알약이 이어서 남음 */
   
   // 위로 올라가며 작아진다
