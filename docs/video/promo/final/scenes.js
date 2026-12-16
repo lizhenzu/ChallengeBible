@@ -1784,7 +1784,7 @@ BUILDERS.c17g = (tl, T) => {
 BUILDERS.c1617 = (tl, T) => {
   c16m2(tl, T, 'a'); const S = $('#stage'), cam = S.firstElementChild, L = id => LN(id), F = 'Pretendard, sans-serif', l1 = L('w17_01'), l2 = L('w17_02'), l3 = L('w17_03t'), l4 = L('w17_04'), l5 = L('w17_05');
   // 이음: 16번의 「함께」(정중앙)가 알갱이로 흩어져 졸린 「나」 얼굴 둘레로 모임
-  { const hk = window.__w16, ts = l1.s - .6; const probe = el('span', '', { display: 'inline-block', width: '0', height: '0' }); hk.appendChild(probe); const base = probe.getBoundingClientRect().top, rg = document.createRange(); rg.selectNodeContents(hk); const tr = rg.getBoundingClientRect();
+  { const hk = window.__w16, ts = l1.s - .3; const probe = el('span', '', { display: 'inline-block', width: '0', height: '0' }); hk.appendChild(probe); const base = probe.getBoundingClientRect().top, rg = document.createRange(); rg.selectNodeContents(hk); const tr = rg.getBoundingClientRect();
     const cv = document.createElement('canvas'); cv.width = 520; cv.height = 300; const c2 = cv.getContext('2d'); c2.font = '800 150px Pretendard, sans-serif'; c2.fillStyle = '#fff'; c2.fillText('함께', 20, 215);
     const px = c2.getImageData(0, 0, 520, 300).data, pts = []; for (let y = 0; y < 300; y += 5) for (let x = 0; x < 520; x += 5) if (px[(y * 520 + x) * 4 + 3] > 128) pts.push([x - 20, y - 215]);
     const gl = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', zIndex: 59, opacity: 0 }); cam.appendChild(gl); let z = 11; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647;
