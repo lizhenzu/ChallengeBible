@@ -2836,7 +2836,7 @@ function c20k(tl, T, k) {
   } else if (k >= 901 && k <= 903) {
     // 30번 「시작은 다섯 걸음이면 돼요」 시안 3가지(2026-12-09): 901 걷는 길 · 902 계단 · 903 징검다리 — 「나」가 다섯 걸음을 하나씩 밟을 때마다 단계가 켜짐
     const Ls = LN('w30_01'), L2 = LN('w30_02n'), L3 = LN('w30_05t'), LB = ['회원가입', '바로가기 설치', '부서 참여', '첫 미션 시작', '가족팀 만들기'], CC = [BL, OR, PU, MT, PKc];
-    const TS = [L2.s + .24 - .15, L2.s + 1.24 - .15, L2.s + 3.26 - .15, L2.s + 5.46 - .15, L3.s + 1.14 - .15];
+    const TS = [.034, .174, .457, .765].map(f => L2.s + f * (L2.e - L2.s) - .15).concat([L3.s + .52 * (L3.e - L3.s) - .15]);   // 10단계(소진): 문장 길이에 비례(연화 값과 같은 비율)
     if (new URLSearchParams(location.search).has('halo')) gbg(YL); const nd = [];
     if (k == 901) { for (let q = 0; q < 5; q++) nd.push({ x: 300 + q * 340, y: 600, my: 500, ly: 705 }); const road = BAR(150, 600, 1620); road.dataset.self = 1; tl.fromTo(road, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .9, ease: 'power2.inOut', immediateRender: false }, Ls.s - .1); }
     else if (k == 902) { for (let q = 0; q < 5; q++) { const top = 720 - q * 80; nd.push({ x: 300 + q * 330, y: top + 70, top, my: top - 75, ly: top + 70 }); } }
@@ -2927,7 +2927,7 @@ function c20k(tl, T, k) {
     }
   } else if ((k >= 1001 && k <= 1003) || k == 1500) {
     // 31번 엔딩 첫 장면 시안 3가지(2026-12-09, 새 문구): 「말씀, 통독, 필사, 365축복기도.」가 하나씩 켜지고 → 「하나의 플랫폼에서, 네 가지 도전을 함께해요」에서 네 도전이 하나로 합쳐지고 → 제목 「도전!!! 성경말씀 플랫폼」 — 1001 폰 네 대가 큰 폰 하나로 · 1002 카드 네 장이 하나의 화면으로 · 1003 네잎 클로버
-    const ED = k == 1500 && new URLSearchParams(location.search).get('ed') != '0', L1 = LN('m13_1n') || LN('m13_1t'), L2 = LN('w31_02n'), L4 = LN('m13_4'), TW = LN('m13_1n') ? [L1.s + .14, L1.s + 1.145, L1.s + 2.1, L1.s + 3.38] : [L1.s + .22, L1.s + 1.02, L1.s + 1.5, L1.s + 2.36], TM = L2.s + .2, TF = L2.s + 1.62, CCL = ['#ffd25a', '#6fe0b8', '#6aa8ff', '#ff4fa3'], NMS = ['성경미션', '성경통독', '성경필사', '365축복기도'], GLY = ['미션', '통독', '필사', '365'];   // 12-12 사용자: 2막과 같은 색 · 「성경」 이름
+    const ED = k == 1500 && new URLSearchParams(location.search).get('ed') != '0', L1 = LN('m13_1n') || LN('m13_1t'), L2 = LN('w31_02n'), L4 = LN('m13_4'), TW = LN('m13_1n') ? [L1.s + .12, L1.s + 1.0, L1.s + 1.85, L1.s + 2.97] : [L1.s + .22, L1.s + 1.02, L1.s + 1.5, L1.s + 2.36], TM = L2.s + .2, TF = L2.s + 1.62, CCL = ['#ffd25a', '#6fe0b8', '#6aa8ff', '#ff4fa3'], NMS = ['성경미션', '성경통독', '성경필사', '365축복기도'], GLY = ['미션', '통독', '필사', '365'];   // 12-12 사용자: 2막과 같은 색 · 「성경」 이름
     gbg(YL); const title = TXT('도전<span style="color:#22b35e">!</span><span style="color:#3b7cf0">!</span><span style="color:#e8458f">!</span> <span style="color:#3df2a6">성경말씀</span> 플랫폼', 960, k == 1003 ? 690 : 400, 150, '#fff', 1800);
     if (k == 1003) {
       const co = cloverEl(g, 960, 470, 560), clo = co.root;
@@ -2961,7 +2961,7 @@ function c20k(tl, T, k) {
         tl.to([frame].concat(phs.map(o => o.ph)), { opacity: 0, scale: .7, duration: .45, ease: 'power2.in' }, L4.s - .35);
       }
       if (!ED) foldText(title, L4.s + .1); sfx(L4.s + .15, 'ding', .8);
-      if (k == 1500) { const P0 = L2.e + .1, sub = gsap.timeline(), Lb = LN('w32p_01'), Lk = LN('w32p_02'), Lt = LN('w32p_03'), PT = new URLSearchParams(location.search).get('pt') || (TX1 ? 'b' : ''), pc = c32poster(sub, S, P0, { noPh: !!PT, noTitle: TX1 && !ED, titleAt: .7, band: Lb.s + .05 - P0, kids: Lk.s + .05 - P0, tag: [Lt.s + .2 - P0, Lt.s + 1.4 - P0, Lt.s + 2.4 - P0] }); tl.add(sub, P0); if (!TX1) tl.to(bl, { opacity: 0, duration: .6 }, P0);   // 12-09: 로고는 끊기지 않게 유지
+      if (k == 1500) { const P0 = L2.e + .1, sub = gsap.timeline(), Lb = LN('w32p_01'), Lk = LN('w32p_02'), Lt = LN('w32p_03'), PT = new URLSearchParams(location.search).get('pt') || (TX1 ? 'b' : ''), pc = c32poster(sub, S, P0, { noPh: !!PT, noTitle: TX1 && !ED, titleAt: .7, band: Lb.s + .05 - P0, kids: Lk.s + .05 - P0, tag: [Lt.s + .2 - P0, Lt.s + 1.3 - P0, Lt.s + 2.1 - P0] }); tl.add(sub, P0); if (!TX1) tl.to(bl, { opacity: 0, duration: .6 }, P0);   // 12-09: 로고는 끊기지 않게 유지
         // 변신(9~12초): 큰 폰이 천천히 포스터의 네 폰으로 바뀐다 — a 큰 폰이 흔들리며 네 폰으로 회전하며 갈라짐 · c 큰 폰이 네 줄기 빛 알갱이로 흘러 폰이 됨
         const TV = new URLSearchParams(location.search).get('tv') || 'a', KS = .76, PXp = [285, 735, 1185, 1635], tx = q => 960 + (PXp[q] - 960) * KS, ty = 540 + (738 - 540) * KS;
         const mkPh = (q, w, h, br) => hid(g.appendChild(el('div', '', { position: 'absolute', left: (960 - w / 2) + 'px', top: (540 - h / 2) + 'px', width: w + 'px', height: h + 'px', borderRadius: br + 'px', background: 'linear-gradient(160deg,' + CCL[q] + '44,#0d1526)', border: '7px solid ' + CCL[q], boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 ' + (q == 3 ? 56 : 70) + 'px ' + F, color: '#fff', textAlign: 'center', transformOrigin: '50% 50%' }, GLY[q])));
