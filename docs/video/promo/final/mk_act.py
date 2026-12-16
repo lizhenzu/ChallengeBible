@@ -46,7 +46,8 @@ if act != 4:
 print('swell at', [round(x, 1) for x in sw])
 if sw:
     SR = 44100; n = int(3.0 * SR); tt = np.arange(n) / SR; e = np.sin(np.pi * tt / 3.0) ** 2
-    s = ((.10 * np.sin(2 * np.pi * 55 * tt) + .05 * np.sin(2 * np.pi * 82.5 * tt) + .03 * np.sin(2 * np.pi * 110 * tt)) * e)
+    # 10단계(2026-12-16 외부 의견): 이어폰에서 「웅~」이 크게 들린다 → 기본 35% 로 줄임. 예전 크기는 환경변수 SWELL_GAIN=1
+    s = ((.10 * np.sin(2 * np.pi * 55 * tt) + .05 * np.sin(2 * np.pi * 82.5 * tt) + .03 * np.sin(2 * np.pi * 110 * tt)) * e) * float(os.environ.get('SWELL_GAIN', '0.35'))
     L = int((total + 4) * SR); buf = np.zeros(L, np.float32)
     for b in sw:
         i = max(0, int((b - 1.5) * SR)); buf[i:i + n] += s[:max(0, min(n, L - i))]

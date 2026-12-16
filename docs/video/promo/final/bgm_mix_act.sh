@@ -7,8 +7,10 @@ V=${1:?}; M=${2:?}; O=${3:?}
 ATT=${ATT:-30}; REL=${REL:-1500}; RATIO=${RATIO:-1.6}
 # 음악 시작 늦추기(9단계 12-14 사용자 · 1막: DELAY=7.6 FADEIN=2.5 — 인트로 제목이 펼쳐질 때 서서히). 기본값은 예전과 같음(0초 · 1.2초)
 DELAY=${DELAY:-0}; FADEIN=${FADEIN:-1.2}; FCURVE=${FCURVE:-tri}
+# 음악 중간에 낮추기(10단계 12-16 외부 의견: 본론 20초쯤부터 살짝). MDROP=시작초:낮출dB:내려가는초  예) MDROP=20:4:3 . 비우면 안 낮춤(예전과 같음)
+MDX=""; if [ -n "$MDROP" ]; then IFS=: read -r MT MD MR <<< "$MDROP"; MDX=",volume='1-(1-pow(10,-$MD/20))*clip((t-$MT)/$MR,0,1)':eval=frame"; fi
 DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$V"); FO=$(python3 -c "print($DUR-3.5)"); MDUR=$(python3 -c "print($DUR-$DELAY)"); DMS=$(python3 -c "print(int(round($DELAY*1000)))")
-FC="[1:a]atrim=0:$MDUR,asetpts=PTS-STARTPTS,volume=-8dB,adelay=${DMS}:all=1,afade=t=in:st=$DELAY:d=$FADEIN:curve=$FCURVE,afade=t=out:st=$FO:d=3.5[bg];[0:a]asplit=2[vo][key];[bg][key]sidechaincompress=threshold=0.02:ratio=$RATIO:attack=$ATT:release=$REL:makeup=1[duck];[vo][duck]amix=inputs=2:duration=first:normalize=0,loudnorm"
+FC="[1:a]atrim=0:$MDUR,asetpts=PTS-STARTPTS,volume=-8dB,adelay=${DMS}:all=1${MDX},afade=t=in:st=$DELAY:d=$FADEIN:curve=$FCURVE,afade=t=out:st=$FO:d=3.5[bg];[0:a]asplit=2[vo][key];[bg][key]sidechaincompress=threshold=0.02:ratio=$RATIO:attack=$ATT:release=$REL:makeup=1[duck];[vo][duck]amix=inputs=2:duration=first:normalize=0,loudnorm"
 # LN2=1: 소리 크기 맞추기를 두 번(먼저 재고 → 전체를 같은 만큼 올림, linear). 조용한 인트로가 들썩이며 커지는 것을 막음(9단계 12-14, 1막)
 LNX=""
 if [ -n "$LN2" ]; then

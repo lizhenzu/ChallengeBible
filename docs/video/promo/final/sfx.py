@@ -18,7 +18,8 @@ def lp(s, k):  # 간단한 저역 통과
 def make(k):
     if k == 'swell':   # 낮은 울림이 천천히 커졌다 사라짐
         n = int(3.0 * SR); t = np.arange(n) / SR; e = np.sin(np.pi * t / 3.0) ** 2
-        return (.10 * np.sin(2 * np.pi * 55 * t) + .05 * np.sin(2 * np.pi * 82.5 * t) + .03 * np.sin(2 * np.pi * 110 * t)) * e
+        # 10단계(2026-12-16 외부 의견): 이어폰에서 「웅~」이 크게 들린다 → 기본 35% 로 줄임. 예전 크기는 환경변수 SWELL_GAIN=1
+        return (.10 * np.sin(2 * np.pi * 55 * t) + .05 * np.sin(2 * np.pi * 82.5 * t) + .03 * np.sin(2 * np.pi * 110 * t)) * e * float(os.environ.get('SWELL_GAIN', '0.35'))
     if k == 'whoosh':  # 부드러운 바람
         n = int(.9 * SR); t = np.arange(n) / SR; e = np.sin(np.pi * t / .9) ** 2
         return lp(rng.standard_normal(n), .05) * e * .5
