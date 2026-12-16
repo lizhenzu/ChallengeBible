@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using ChallengeBible.Infrastructure.Data;
 using ChallengeBible.Web.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ChallengeBible.Web.Api;
 
@@ -21,6 +22,9 @@ public sealed record WordClipPut(int? Chapter, string? Youtube, string? Start, s
 /// <summary>그날 구간 목록(ADR 0081). 통째로 바꾼다. 빈 목록 = 지움, 칸이 빠지면 오류(실수로 지우지 않게).</summary>
 public sealed record WordClipsPutRequest(List<WordClipPut?>? Clips);
 
+/// <summary>365축복기도 입력 요청 본문(ADR 0106, R-373). 날짜(월일 "MMdd")는 주소에 쓴다.</summary>
+public sealed record PrayerPutRequest(string? Title, string? VerseRef, string? VerseText, string? Body, bool IsReviewed = false);
+
 public sealed record QuizPutResult(FieldErrors Errors, bool Created, string? Status, int? Id);
 
 /// <summary>
@@ -32,7 +36,7 @@ public static class ContentApi
 {
     public const string KeyHeader = "X-Api-Key";
     public const int MinKeyLength = 32, MaxChoices = 4, MaxQuestion = 1000, MaxChoice = 300, MaxAnswer = 200, MaxLongText = 4000,
-        MaxWordTitle = 100, MaxWordText = 20000, MaxBook = 66, MaxChapter = 150, MaxVerse = 176, MaxClips = 50;
+        MaxWordTitle = 100, MaxWordText = 20000, MaxPrayerTitle = 200, MaxPrayerRef = 100, MaxPrayerVerse = 1000, MaxPrayerBody = 20000, MaxBook = 66, MaxChapter = 150, MaxVerse = 176, MaxClips = 50;
 
     public static void MapContentApi(this WebApplication app)
     {
@@ -47,6 +51,13 @@ public static class ContentApi
                 await content.SaveWordClipsAsync(actor, day, clips, ct);
                 return Results.Ok(new { date = Day(day), count = clips.Count });
             }, ct)).AllowAnonymous();
+        // 365축복기도: 월일("0101" ~ "1231", 0229 포함)마다 한 편. 같은 월일을 다시 넣으면 바꾼다. 날짜 칸만 MMdd 이므로 2024(윤년)에 붙여 같은 PutAsync 를 쓴다
+        app.MapPut("/api/platform/prayers365/{md}", (string md, HttpContext http, IConfiguration config, [FromServices] Prayer365Service prayers, ILoggerFactory logs, CancellationToken ct) =>
+            PutAsync<PrayerPutRequest>(md, http, config, logs, Check, async (actor, day, body) =>
+            {
+                var created = await prayers.UpsertAsync(actor, Prayer365Service.Md(day), body.Title!, body.VerseRef, body.VerseText, body.Body!, body.IsReviewed, ct);
+                return Results.Ok(new { monthDay = Prayer365Service.Md(day), created });
+            }, ct, monthDay: true)).AllowAnonymous();
     }
 
     private static string Day(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
@@ -55,13 +66,19 @@ public static class ContentApi
         !r.Errors.Ok ? Invalid(r.Errors) : Results.Ok(new { date = Day(day), id = r.Id, status = r.Status, created = r.Created });
 
     private static async Task<IResult> PutAsync<T>(string date, HttpContext http, IConfiguration config, ILoggerFactory logs,
-        Func<T, FieldErrors> check, Func<string, DateOnly, T, Task<IResult>> save, CancellationToken ct) where T : class
+        Func<T, FieldErrors> check, Func<string, DateOnly, T, Task<IResult>> save, CancellationToken ct, bool monthDay = false) where T : class
     {
         var key = config["ContentApi:Key"];
         if (key is null || key.Length < MinKeyLength) return Results.NotFound();
         if (!SameKey(key, http.Request.Headers[KeyHeader].ToString()))
             return Fail(StatusCodes.Status401Unauthorized, "BadKey", "API 키가 맞지 않아요.");
-        if (!DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day))
+        DateOnly day;
+        if (monthDay)
+        {
+            if (!Prayer365Service.TryParse(date, out var m, out var d)) return Fail(StatusCodes.Status400BadRequest, "BadDate", "날짜는 월일 4자리(MMdd, 예: 0105)로 써 주세요.");
+            day = new DateOnly(2024, m, d);
+        }
+        else if (!DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out day))
             return Fail(StatusCodes.Status400BadRequest, "BadDate", "날짜는 yyyy-MM-dd 로 써 주세요.");
 
         T? body;
@@ -173,6 +190,19 @@ public static class ContentApi
         if (r.StartVerse is not (>= 1 and <= MaxVerse)) e["startVerse"] = "시작 절을 써 주세요.";
         if (r.EndChapter is not (>= 1 and <= MaxChapter)) e["endChapter"] = "끝 장을 써 주세요.";
         if (r.EndVerse is not (>= 1 and <= MaxVerse)) e["endVerse"] = "끝 절을 써 주세요.";
+        return e;
+    }
+
+    /// <summary>365축복기도: 제목 · 본문은 꼭, 말씀 칸은 비워도 된다. DB 칸 길이를 먼저 본다.</summary>
+    public static FieldErrors Check(PrayerPutRequest r)
+    {
+        var e = new FieldErrors();
+        if (string.IsNullOrWhiteSpace(r.Title)) e["title"] = "제목을 써 주세요.";
+        else if (r.Title.Trim().Length > MaxPrayerTitle) e["title"] = $"제목은 {MaxPrayerTitle}자까지예요.";
+        if (string.IsNullOrWhiteSpace(r.Body)) e["body"] = "본문을 써 주세요.";
+        else if (r.Body.Trim().Length > MaxPrayerBody) e["body"] = $"본문은 {MaxPrayerBody}자까지예요.";
+        if (r.VerseRef?.Trim().Length > MaxPrayerRef) e["verseRef"] = $"말씀 장절은 {MaxPrayerRef}자까지예요.";
+        if (r.VerseText?.Trim().Length > MaxPrayerVerse) e["verseText"] = $"말씀 본문은 {MaxPrayerVerse}자까지예요.";
         return e;
     }
 

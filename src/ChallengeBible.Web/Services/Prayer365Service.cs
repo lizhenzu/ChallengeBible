@@ -228,6 +228,23 @@ public sealed class Prayer365Service(IAppDb db, ISystemDb systemDb, RequestScope
         await ctx.SaveChangesAsync(ct);
     }
 
+    /// <summary>
+    /// API 로 한 날 기도문을 넣거나 바꾼다(R-373): 플랫폼 관리자가 아니면 UnauthorizedAccessException. 새로 넣었으면 true.
+    /// 교정 기록(Fixes)은 건드리지 않는다. 한 줄 안의 줄바꿈은 \n 으로 맞춘다.
+    /// </summary>
+    public async Task<bool> UpsertAsync(string actor, string md, string title, string? verseRef, string? verseText, string body, bool reviewed, CancellationToken ct = default)
+    {
+        await using var ctx = systemDb.Create(actor);
+        if (!await AccountService.IsActivePlatformAdminAsync(ctx, actor, ct)) throw new UnauthorizedAccessException("플랫폼 관리자만 할 수 있어요.");
+        var row = await ctx.Prayers365.SingleOrDefaultAsync(p => p.MonthDay == md, ct);
+        var created = row is null;
+        if (row is null) { row = new Prayer365 { MonthDay = md, Title = "", Body = "" }; ctx.Prayers365.Add(row); }
+        (row.Title, row.VerseRef, row.VerseText, row.Body, row.IsReviewed, row.IsSample) = (title.Trim(), Blank(verseRef), Blank(verseText), body.Replace("\r\n", "\n").Trim(), reviewed, false);
+        (row.UpdatedUtc, row.UpdatedBy) = (time.GetUtcNow().UtcDateTime, actor);
+        await ctx.SaveChangesAsync(ct);
+        return created;
+    }
+
     /// <summary>비어 있는 날을 샘플로 채운다(이미 있는 날은 그대로).</summary>
     public async Task<int> FillSamplesAsync(string actor, CancellationToken ct = default)
     {
