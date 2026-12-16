@@ -6,6 +6,14 @@ import os; __file__ = os.path.abspath('build_audio.py'); exec('\n'.join(src[:12]
 tim = json.JSONDecoder().raw_decode(open('timing.js', encoding='utf-8').read().split('=', 1)[1].strip())[0]
 mk = open('mk_act.py', encoding='utf-8').read()
 ORD = eval(re.search(r'ORDER = (\{.*?\})\[act\]', mk, re.S).group(1))
+import glob
+FULL = {}
+for _p in sorted(glob.glob('../tts/promo_lines*.csv')):
+    for _i, _ln in enumerate(open(_p, encoding='utf-8-sig').read().splitlines()):
+        if _i == 0 or not _ln.strip(): continue
+        _a, _b = _ln.split(',', 1)
+        if _b.startswith('"') and _b.endswith('"') and len(_b) > 1: _b = _b[1:-1].replace('""', '"')
+        FULL[_a[:-4] if _a.endswith('.mp3') else _a] = _b
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
 NAME = {1: '제1막 말씀의 여정', 2: '제2막 네 가지 도전', 3: '제3막 함께 걷는 길', 4: '제4막 마무리'}
@@ -15,7 +23,7 @@ for act in (1, 2, 3, 4):
     seen = {}; n = 0; miss = []
     for scene, lab in ORD[act]:
         for l in tim[scene]['lines']:
-            i = l['id']; t = TEXT.get(i)
+            i = l['id']; t = FULL.get(i) or TEXT.get(i)   # 10단계: 따옴표 없는 CSV 줄은 쉼표에서 잘려 문장이 짧아짐 → 첫 쉼표로만 나눈 전체 문장을 쓴다
             if t is None: miss.append((scene, i)); continue
             if i in seen: continue
             n += 1; seen[i] = n
