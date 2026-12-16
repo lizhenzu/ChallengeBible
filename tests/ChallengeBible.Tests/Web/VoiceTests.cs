@@ -164,12 +164,12 @@ public partial class VoiceTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task 저장_뒤_화면에는_줄_추가와_최대_20개_표시가_있다()
+    public async Task 저장_뒤_화면에는_줄_추가와_최대_50개_표시가_있다()
     {
         var op = await Login("op@example.com");
         await Post(op, "/platform/voice", "/platform/voice?handler=Save", new() { ["VoiceId"] = "tc_1", ["ApiKey"] = "KEY-ABCD", ["Model2"] = "ssfm-v30", ["Language"] = "kor", ["AudioFormat"] = "mp3", ["AudioTempo"] = "1.0" });
         var html = await op.GetStringAsync("/platform/voice");
-        Assert.Contains("data-max=\"20\"", html);
+        Assert.Contains("data-max=\"50\"", html);
         Assert.Contains("id=\"vc-add\"", html);
         Assert.Contains("id=\"vc-prog\"", html);   // 진행 막대
         Assert.Contains("id=\"vc-retry\"", html);   // 실패한 줄만 다시
@@ -218,7 +218,7 @@ public partial class VoiceTests : IClassFixture<WebApplicationFactory<Program>>
         var ws = wb.Worksheet("음성");
         Assert.Equal("파일명", ws.Cell(1, 1).GetString());
         Assert.Equal("대사", ws.Cell(1, 2).GetString());
-        Assert.Contains("최대 20개", ws.Cell(5, 1).GetString());   // 템플릿 안내도 20개
+        Assert.Contains("최대 50개", ws.Cell(5, 1).GetString());   // 템플릿 안내도 50개(2026-12-16 사용자: 20 → 50)
     }
 
     [Fact]
@@ -243,18 +243,18 @@ public partial class VoiceTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task 엑셀이_20줄을_넘으면_앞의_20줄만_넣고_알려_준다()
+    public async Task 엑셀이_50줄을_넘으면_앞의_50줄만_넣고_알려_준다()
     {
         var op = await SavedLogin();
         var res = await Upload(op, Xlsx(ws =>
         {
             ws.Cell(1, 1).Value = "파일명"; ws.Cell(1, 2).Value = "대사";
-            for (var i = 0; i < 25; i++) { ws.Cell(2 + i, 1).Value = "f" + i; ws.Cell(2 + i, 2).Value = "t" + i; }
+            for (var i = 0; i < 55; i++) { ws.Cell(2 + i, 1).Value = "f" + i; ws.Cell(2 + i, 2).Value = "t" + i; }
         }));
         var d = System.Text.Json.JsonDocument.Parse(await res.Content.ReadAsStringAsync()).RootElement;
-        Assert.Equal(20, d.GetProperty("rows").GetArrayLength());
-        Assert.Equal(25, d.GetProperty("total").GetInt32());
-        Assert.Contains("최대 20", d.GetProperty("note").GetString());
+        Assert.Equal(50, d.GetProperty("rows").GetArrayLength());
+        Assert.Equal(55, d.GetProperty("total").GetInt32());
+        Assert.Contains("최대 50", d.GetProperty("note").GetString());
     }
 
     [Fact]
