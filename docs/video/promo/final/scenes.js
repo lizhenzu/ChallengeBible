@@ -1122,8 +1122,9 @@ BUILDERS.c13n = BUILDERS.c13n_mt = (tl, T) => {
   tl.fromTo(ph, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: 1.8, ease: 'power3.out', immediateRender: false }, l2.s + .2); sfx(l2.s + .2, 'whoosh', .6);
   const X = u => PX + 14 - 7.75 + u * .968, Y = v => PY + 14 + v * .968, BX = (u0, v0, u1, v1) => [X(u0) - 8, Y(v0) - 8, X(u1) + 8, Y(v1) + 8];
   const FO = { w: 8, L: 34, g: 60, fade: .4, cap: 'butt', hr: .5, ul: 4, ulw: 6, dur: .8 };
-  const ST = [[l2.s, l2.s + 3.1, '01', '읽기', 'app_read_list', [12, 82, 378, 140], '창세기부터<br>요한계시록까지<br>' + pkT('내 속도로'), .9],
-    [l2.s + 3.24, l3.s - .7, '02', '체크', 'app_read_chapter', [12, 268, 378, 540], '읽은 장은<br>' + pkT('하나씩 체크'), .1],
+  const _S2 = Math.max(l2.s + 2.9, Math.min(l2.s + 3.24, l3.s - 2.0));   // 10단계(소진): 짧아진 음성에서도 02 단계가 1.3초 이상 보이게
+  const ST = [[l2.s, _S2 - .14, '01', '읽기', 'app_read_list', [12, 82, 378, 140], '창세기부터<br>요한계시록까지<br>' + pkT('내 속도로'), .9],
+    [_S2, l3.s - .7, '02', '체크', 'app_read_chapter', [12, 268, 378, 540], '읽은 장은<br>' + pkT('하나씩 체크'), .1],
     [l3.s, l3.s + 1.3, '03', '진도율', 'app_read_home', [12, 118, 378, 300], pkT('진도율') + '이<br>차오르고', .1],
     [l3.s + 1.6, l4.s - .7, '04', '이어 읽기', 'app_read_home', [12, 575, 378, 740], '멈춘 곳에서<br>' + pkT('다시 이어 읽기'), .1]];
   let cur = 'app_read_list';
@@ -1436,7 +1437,7 @@ BUILDERS.c15n = BUILDERS.c15n_mt = (tl, T) => {
           const real = el('div', '', { position: 'absolute', left: 0, top: 0, opacity: 0 }, '<div style="font:800 40px ' + F + ';color:' + P3 + ';line-height:60px">' + PL1 + '</div><div style="font:700 34px ' + F + ';color:#fff;line-height:62px;white-space:nowrap">' + PL2 + '</div>'); pr.appendChild(real);
           tl.to(real, { opacity: 1, duration: .5 }, tt + 1.7); tl.to(mine, { opacity: 0, duration: .5 }, tt + 2.0); endE += 3.2; } }
       const sub = el('div', '', { font: '800 52px ' + F, color: '#fff', marginTop: PV == '6' ? '26px' : (PV == '7' || PV == '8') ? '170px' : '60px', opacity: 0, whiteSpace: 'nowrap' }, '오늘 하루, <span style="color:' + P3 + '">한 편</span>의 기도'); panel.appendChild(sub); soft(tl, sub, endE + .3, .7, 12); sfx(endE + .4, 'ding', .8);
-      tl.to(panel, { opacity: 0, duration: .6 }, endE + 2.6); tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, endE + 2.6); window.__tSweep = endE + 2.2; }   // 12-10: 불 켜짐을 앞당겨 마무리로 바로 이어짐(빈 구간 줄임)
+      const _eq = Math.min(endE + 2.6, T.total - 1.2); tl.to(panel, { opacity: 0, duration: .6 }, _eq); tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, _eq); window.__tSweep = Math.min(endE + 2.2, T.total - 1.0); }   // 10단계(소진 음성): 장면이 짧아져도 마무리가 끝 안에 들어오게 상한   // 12-10: 불 켜짐을 앞당겨 마무리로 바로 이어짐(빈 구간 줄임)
   }
   sfx(L('w15_03').s + .2, 'ding', .7);
   if (!(PV >= '4')) tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l7.s - .5);
