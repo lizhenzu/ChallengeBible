@@ -8,8 +8,8 @@ mk = open('mk_act.py', encoding='utf-8').read()
 ORD = eval(re.search(r'ORDER = (\{.*?\})\[act\]', mk, re.S).group(1))
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
-NAME = {1: '제1막 말씀의 여정', 2: '제2막 네 가지 도전', 3: '제3막 함께 걷는 길'}
-for act in (1, 2, 3):
+NAME = {1: '제1막 말씀의 여정', 2: '제2막 네 가지 도전', 3: '제3막 함께 걷는 길', 4: '제4막 마무리'}
+for act in (1, 2, 3, 4):
     wb = Workbook(); ws = wb.active; ws.title = f'제{act}막'
     ws.append(['번호', '파일명', '대사', '장면', '비고'])
     seen = {}; n = 0; miss = []
