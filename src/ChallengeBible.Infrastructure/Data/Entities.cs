@@ -42,11 +42,11 @@ public sealed class Tenant
     public DateTime CreatedUtc { get; set; }
 }
 
-/// <summary>부서 순서 기본값(ADR 0154, R-390): 이름에 든 연령 낱말로 정한다(영아부 1 · 유아부 2 · 유치부 3 · 유년부 4 · 초등부 5 · 중등부 6 · 고등부 7 · 청년부 8 · 장년부 9, 맞는 이름이 없으면 맨 뒤).</summary>
+/// <summary>부서 순서 기본값(ADR 0154, R-390): 이름에 든 연령 낱말로 정한다(영아부 1 · 유아부 2 · 유치부 3 · 유년부 4 · 초등부 5 · 중등부 6 · 고등부 7 · 청년부 8 · 장년부 9 · 중년부 10 · 실버부 11, 맞는 이름이 없으면 맨 뒤).</summary>
 public static class TenantOrder
 {
     public const int Unknown = 999;
-    private static readonly string[] Ages = ["영아부", "유아부", "유치부", "유년부", "초등부", "중등부", "고등부", "청년부", "장년부"];   // 플랫폼 부서 카드 순서(DeptOrder)와 같은 목록
+    private static readonly string[] Ages = ["영아부", "유아부", "유치부", "유년부", "초등부", "중등부", "고등부", "청년부", "장년부", "중년부", "실버부"];   // 플랫폼 부서 카드 순서(DeptOrder)와 같은 목록
 
     public static int FromName(string? name)
     {

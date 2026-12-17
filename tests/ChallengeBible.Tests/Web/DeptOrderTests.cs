@@ -30,4 +30,14 @@ public class DeptOrderTests
         Assert.Equal(new[] { "잠실새내교회 영아부", "잠실새내교회 고등부", "잠실새내교회 청년부", "잠실새내교회 장년부", "처음 오신 분" },
             made.OrderBy(DeptOrder.Key).ToArray());
     }
+
+    [Fact]
+    public void 중년부_실버부는_장년부_다음이다()   // 2026-12-17 사용자: 장년부 → 중년부 → 실버부
+    {
+        var made = new[] { "잠실새내교회 실버부", "잠실새내교회 중년부", "잠실새내교회 장년부", "처음 오신 분", "잠실새내교회 청년부" };
+        Assert.Equal(new[] { "처음 오신 분", "잠실새내교회 청년부", "잠실새내교회 장년부", "잠실새내교회 중년부", "잠실새내교회 실버부" },
+            made.OrderBy(DeptOrder.AgeLastKey).ToArray());
+        Assert.Equal(new[] { 9, 10, 11 }, new[] { "장년부", "중년부", "실버부" }.Select(n => ChallengeBible.Infrastructure.Data.TenantOrder.FromName("잠실새내교회 " + n)).ToArray());   // 부서 순서 번호
+        Assert.Equal(ChallengeBible.Infrastructure.Data.TenantOrder.Unknown, ChallengeBible.Infrastructure.Data.TenantOrder.FromName("처음 오신 분"));
+    }
 }
