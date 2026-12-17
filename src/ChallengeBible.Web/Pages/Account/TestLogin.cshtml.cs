@@ -6,11 +6,11 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace ChallengeBible.Web.Pages.Account;
 
 /// <summary>
-/// `/account/test-login` 테스트 로그인(2026-12-04 사용자, 확정 시안 테스트로그인-시안): 정식 로그인 화면의 [로그인(테스트)]에서 온다.
+/// `/account/test-login` 테스트 로그인(2026-12-04 사용자, 확정 시안 테스트로그인-시안).
 /// ① 시나리오 — 시나리오 표(app.TestScenario)를 읽어 부서 칩 · 버튼을 그린다(TestTools:Enabled 일 때만). 누르면 그 가짜 계정으로 비밀번호 없이 들어간다.
 ///    플랫폼 관리자(또는 가장 중)가 누르면 가장으로 들어가 [복귀]로 돌아온다.
 /// ② 데모 로그인(영상 촬영용, ADR 0143) · ③ 관리자 · 부서 대표 학생 로그인(R-364 · R-367) — 예전 로그인 화면 TEMP 카드에서 옮겼다.
-/// 출시 때는 로그인 화면의 [로그인(테스트)] 버튼만 지우면 된다.
+/// 2026-12-17 사용자: 로그인 화면의 [로그인(테스트)] 버튼은 지웠다 — 이 페이지는 주소로만 들어온다.
 /// </summary>
 public class TestLoginModel(TestToolsService tools, AccountService accounts, UserSwitchService switcher, DemoLoginService demo) : PageModel, ITitled
 {
