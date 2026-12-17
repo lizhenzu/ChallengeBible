@@ -119,8 +119,6 @@ builder.Services.AddRateLimiter(o =>
         ctx.Connection.RemoteIpAddress?.ToString() ?? "none",
         _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
-builder.Services.AddScoped<DemoSeedService>();   // 영상 촬영용 데모 로그인(ADR 0143, 임시) — 설정 DemoLogin:Enabled
-builder.Services.AddScoped<DemoLoginService>();
 builder.Services.AddScoped<TestToolsService>();   // 임시 시험 도구(ADR 0095), 설정 TestTools:Enabled
 builder.Services.AddScoped<DeptAdminRuleService>();   // 부서 관리자 규칙(역할 · 업무 → 부서 관리자)
 // 해설 표(dbo.eBibleSummary)는 읽기만 한다(ADR 0056): 읽기 전용 계정(BibleNote)이 있으면 그것으로 접속한다.
@@ -232,7 +230,6 @@ app.UseAuthorization();
 app.MapStaticAssets();
 app.MapRazorPages().WithStaticAssets();
 app.MapMissionApi();
-app.MapDemoLogin();   // 영상 촬영용 임시(ADR 0143)
 app.MapBibleApi();
 app.MapReadingApi();
 app.MapBrandingApi();

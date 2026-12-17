@@ -1,6 +1,6 @@
 @page "/account/test-login"
 @model ChallengeBible.Web.Pages.Account.TestLoginModel
-@* 테스트 로그인(2026-12-04 사용자, 확정 시안 docs/design/시안/테스트로그인-시안.png): ③ 시나리오(app.TestScenario) · ④ 데모 로그인 · 관리자 · 부서 대표 학생. 시험 기간 임시 화면. *@
+@* 테스트 로그인(2026-12-04 사용자, 확정 시안 docs/design/시안/테스트로그인-시안.png): ③ 시나리오(app.TestScenario) · ④ 관리자 · 부서 대표 학생. 시험 기간 임시 화면. *@
 <partial name="_SufTop" />
 <link rel="stylesheet" href="~/css/test-login.css" asp-append-version="true" />
 <main class="page gut w760 suf tl"><div class="wrap">
@@ -50,17 +50,6 @@
                     }
                 </div>
             }
-        </section>
-    }
-
-    @if (Model.DemoUserLink is { } demoUser && Model.DemoAdminLink is { } demoAdmin)
-    {
-        <section class="tl-sec" aria-label="데모 로그인">
-            <h2>데모 로그인</h2>
-            <div class="tl-two">
-                <a href="@demoUser" rel="nofollow">데모 학생</a>
-                <a href="@demoAdmin" rel="nofollow">데모 관리자</a>
-            </div>
         </section>
     }
 
