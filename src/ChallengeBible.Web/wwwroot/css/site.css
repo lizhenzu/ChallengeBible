@@ -5088,6 +5088,8 @@ main.page.suf > .wrap { gap: 0; padding-block: 4px 26px; min-height: calc(100vh 
 .vc-cur { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid var(--rule, #E3E6EA); border-radius: 16px; background: var(--soft); }
 .vc-cur > div { flex: 1 1 140px; min-width: 0; }
 .vc-cur small { display: block; font-size: 11px; color: var(--dim); }
+.vc-cur .vc-who { flex-basis: 100%; }
+.vc-cur .vc-who b { font-size: 17px; }
 .vc-cur b { display: block; font-size: 14px; overflow-wrap: anywhere; }
 .vc-row { background: var(--card, #fff); border: 1px solid var(--rule, #E3E6EA); border-radius: 18px; padding: 10px; margin-bottom: 10px; display: grid; gap: 6px; }
 .vc-hd { display: flex; justify-content: space-between; align-items: center; }
