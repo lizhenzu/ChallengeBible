@@ -129,6 +129,50 @@ public partial class ResetTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
+    public async Task 완전_초기화는_365축복기도_통계도_비운다_남는_관리자의_기도_기록과_조회수까지()
+    {
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            var day = new DateOnly(2026, 12, 10);
+            raw.Prayer365Logs.Add(new Prayer365Log { TenantId = _kids.Id, UserName = "operator", PrayDate = day, MonthDay = "1210", PrayedUtc = DateTime.UtcNow });   // 남는 플랫폼 관리자의 기록
+            raw.Prayer365Logs.Add(new Prayer365Log { TenantId = _kids.Id, UserName = _p["cheolsu"], PrayDate = day, MonthDay = "1210", PrayedUtc = DateTime.UtcNow });
+            raw.Prayer365Views.Add(new Prayer365View { TenantId = _kids.Id, ViewDate = day, MonthDay = "1210", Count = 7 });
+            raw.SaveChanges();
+        }
+        var op = await Login("operator@example.com");
+        Assert.Contains("365축복기도 기록 · 통계", await op.GetStringAsync("/platform/reset"));
+        await Reset(op, "RESET");
+        using var after = InMemoryDb.Raw(_db);
+        Assert.Empty(after.Prayer365Logs);
+        Assert.Empty(after.Prayer365Views);
+        Assert.Contains(after.Users, u => u.Email == "operator@example.com");   // 계정은 남는다
+    }
+
+    [Fact]
+    public async Task 완전_초기화는_쪽지_응원_알림을_모두_비운다_남는_관리자_것까지()
+    {
+        long adminMsg, systemMsg;
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            var a = new Message { Kind = MessageKinds.Direct, SenderUserName = "operator", RecipientUserName = "operator", Body = "관리자끼리", SentUtc = DateTime.UtcNow };   // 남는 관리자끼리
+            var b = new Message { Kind = MessageKinds.System, SenderLabel = "도전!!! 알림", RecipientUserName = "operator", Body = "알림", SentUtc = DateTime.UtcNow };   // 남는 관리자가 받은 알림
+            raw.Messages.AddRange(a, b); raw.SaveChanges();
+            adminMsg = a.Id; systemMsg = b.Id;
+            raw.MessageReceipts.Add(new MessageReceipt { MessageId = adminMsg, UserName = "operator" });
+            raw.MessageTargets.Add(new MessageTarget { MessageId = systemMsg, TenantId = _kids.Id });
+            raw.SaveChanges();
+        }
+        var op = await Login("operator@example.com");
+        Assert.Contains("쪽지 · 응원 · 알림(남는 관리자 것까지 모두)", await op.GetStringAsync("/platform/reset"));
+        await Reset(op, "RESET");
+        using var after = InMemoryDb.Raw(_db);
+        Assert.Empty(after.Messages);
+        Assert.Empty(after.MessageReceipts);
+        Assert.Empty(after.MessageTargets);
+        Assert.Contains(after.Users, u => u.Email == "operator@example.com");   // 계정은 남는다
+    }
+
+    [Fact]
     public async Task R314_모두_체크하고_RESET_을_쓰면_관리자_부서_반만_남기고_모두_지운다()
     {
         SeedEverything();

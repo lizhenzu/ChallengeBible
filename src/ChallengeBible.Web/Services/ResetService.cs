@@ -32,8 +32,8 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
         ("teams", Records, "가족팀 · 친구팀"),
         ("reading", Records, "성경통독"),
         ("copy", Records, "성경필사"),
-        ("prayer", Records, "365축복기도 기록"),   // ADR 0106
-        ("messages", Records, "쪽지 · 응원(지울 계정이 주고받은 것)"),   // ADR 0112 · 0154, 2026-12-04
+        ("prayer", Records, "365축복기도 기록 · 통계(남는 관리자 것까지 모두)"),   // ADR 0106, 2026-12-17 사용자
+        ("messages", Records, "쪽지 · 응원 · 알림(남는 관리자 것까지 모두)"),   // ADR 0112 · 0154, 2026-12-04 · 2026-12-17 사용자
         ("requests", Records, "진급 · 참여 신청"),
         ("logs", Records, "검색 기록 · 감사 로그"),
         ("accounts", People, "가짜 계정(@fake-seed.test)"),
@@ -105,20 +105,15 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
         return ctx.TeamAwards.Select(a => a.AwardKey).Union(ctx.TeamAwardArchives.Select(a => a.AwardKey)).Where(k => !keepKeys.Contains(k));
     }
 
-    /// <summary>지울 쪽지: 지울 계정(가짜 계정 등)이 보냈거나 받은 쪽지 · 응원. 관리자 · 진짜 회원끼리 주고받은 것은 남긴다.</summary>
-    private IQueryable<Message> GoneMessages(AppDbContext ctx)
-    {
-        var gone = GoneUsers(ctx).Select(u => u.UserName);
-        return ctx.Messages.Where(m => (m.SenderUserName != null && gone.Contains(m.SenderUserName)) || (m.RecipientUserName != null && gone.Contains(m.RecipientUserName)));
-    }
-
+    /// <summary>
+    /// 쪽지 · 응원 · 알림 · 개선 쪽지를 모두 지운다(읽음 표시 · 단체쪽지 대상 포함). 2026-12-17 사용자: 완전 초기화하면 남는 관리자가 주고받은 것까지 비운다.
+    /// 계정은 건드리지 않는다.
+    /// </summary>
     private async Task DeleteMessagesAsync(AppDbContext ctx, CancellationToken ct)
     {
-        var goneNames = GoneUsers(ctx).Select(u => u.UserName!);
-        var ids = GoneMessages(ctx).Select(m => m.Id);
-        await DeleteAsync(ctx, ctx.MessageReceipts.Where(r => goneNames.Contains(r.UserName) || ids.Contains(r.MessageId)), ct);
-        await DeleteAsync(ctx, ctx.MessageTargets.Where(t => ids.Contains(t.MessageId)), ct);
-        await DeleteAsync(ctx, GoneMessages(ctx), ct);
+        await DeleteAsync(ctx, ctx.MessageReceipts, ct);
+        await DeleteAsync(ctx, ctx.MessageTargets, ct);
+        await DeleteAsync(ctx, ctx.Messages, ct);
     }
 
     private async Task<int> CountAsync(AppDbContext ctx, string key, CancellationToken ct)
@@ -135,8 +130,8 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
             "teams" => await GoneTeams(ctx).CountAsync(ct),
             "reading" => await ctx.ReadingRounds.CountAsync(x => !names.Contains(x.UserName), ct),
             "copy" => await ctx.CopyVerses.CountAsync(x => !names.Contains(x.UserName), ct),
-            "prayer" => await ctx.Prayer365Logs.CountAsync(x => !names.Contains(x.UserName), ct),
-            "messages" => await GoneMessages(ctx).CountAsync(ct),
+            "prayer" => await ctx.Prayer365Logs.CountAsync(ct),   // 2026-12-17 사용자: 남는 관리자 것도 모두(통계 화면까지 비운다)
+            "messages" => await ctx.Messages.CountAsync(ct),
             "requests" => await ctx.PromotionRequests.CountAsync(x => !names.Contains(x.UserName), ct) + await ctx.SignupApplications.CountAsync(s => !keep.Contains(s.UserId), ct),
             "logs" => await ctx.SearchLogs.CountAsync(ct) + await ctx.AuditLogs.CountAsync(a => a.Action != Action, ct),
             "accounts" => await GoneUsers(ctx).CountAsync(ct),
@@ -186,7 +181,7 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
 
         var keepNames = KeepNames(ctx);
         var keepPeople = KeepPeopleIds(ctx);
-        // 기록은 지울 사람(가짜 계정 · 지울 명부 줄 · 남길 사람이 없는 팀) 것만 — 관리자 · 직접 가입한 회원의 기록은 남긴다(2026-11-20 사용자 A)
+        // 기록은 지울 사람(가짜 계정 · 지울 명부 줄 · 남길 사람이 없는 팀) 것만 — 관리자 · 직접 가입한 회원의 기록은 남긴다(2026-11-20 사용자 A) (365축복기도 · 쪽지는 예외: 2026-12-17 사용자, 남는 관리자 것까지 모두 지움)
         if (on.Contains("gifts"))
         {
             var gone = GoneGifts(ctx).Select(g => g.Id);
@@ -227,8 +222,10 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
         if (on.Contains("copy")) await DeleteAsync(ctx, ctx.CopyVerses.Where(x => !keepNames.Contains(x.UserName)), ct);
         if (on.Contains("prayer"))
         {
-            await DeleteAsync(ctx, ctx.Prayer365Logs.Where(x => !keepNames.Contains(x.UserName)), ct);
-            if (!await ctx.Prayer365Logs.AnyAsync(ct)) await DeleteAsync(ctx, ctx.Prayer365Views, ct);   // 함께 본 수는 모두의 것 — 기도 기록이 하나도 안 남을 때만. 기도문(공용 콘텐츠)은 그대로
+            // 2026-12-17 사용자: 완전 초기화하면 365축복기도 통계(/platform/prayer365-stats)도 비어야 한다 — 남는 관리자 · 진짜 회원의 기도 기록과 조회 수까지 모두.
+            // 기도문(공용 콘텐츠)은 그대로.
+            await DeleteAsync(ctx, ctx.Prayer365Logs, ct);
+            await DeleteAsync(ctx, ctx.Prayer365Views, ct);
         }
         if (on.Contains("messages")) await DeleteMessagesAsync(ctx, ct);
         if (on.Contains("requests"))
@@ -264,7 +261,6 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
             await DeleteAsync(ctx, ctx.MemberTags.Where(t => !keep.Contains(t.UserId)), ct);
             await DeleteAsync(ctx, ctx.SignupApplications.Where(s => !keep.Contains(s.UserId)), ct);
             await DeleteAsync(ctx, ctx.UserSettings.Where(s => goneNames.Contains(s.UserName)), ct);
-            await DeleteMessagesAsync(ctx, ct);   // 쪽지(ADR 0112): 지우는 계정이 주고받은 쪽지 · 읽음 기록은 함께
             if (ctx.Database.IsRelational())
             {
                 const string keepSql = "SELECT ur.UserId FROM [Identity].[UserRoles] ur JOIN [Identity].[Role] r ON r.Id = ur.RoleId WHERE r.NormalizedName IN (N'ADMIN', N'SUPERADMIN')";
