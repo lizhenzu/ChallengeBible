@@ -9,6 +9,9 @@ namespace ChallengeBible.Web.Services;
 /// <summary>저장된 설정(키는 끝 4자리만). 텍스트(대사)만 매번 입력하고 나머지는 모두 여기서 바꾼다.</summary>
 public sealed record VoiceInfo(string VoiceId, string KeyHint, string Model, string Language, string AudioFormat, decimal AudioTempo, DateTime UpdatedUtc, string? UpdatedBy);
 
+/// <summary>목소리 찾기 결과 한 줄(dbo.Voice). Code 가 Voice ID 로 들어간다.</summary>
+public sealed record VoiceHit(string Code, string KorName, string EngName, string Gender, string AgeGroup);
+
 /// <summary>고칠 수 있는 값 묶음.</summary>
 public sealed record VoiceInput(string? VoiceId, string? ApiKey, string? Model, string? Language, string? AudioFormat, string? AudioTempo);
 
@@ -44,6 +47,26 @@ public sealed class VoiceService(ISystemDb systemDb, TimeProvider time, IDataPro
         await using var ctx = systemDb.Create(actor);
         var row = await ctx.VoiceSettings.AsNoTracking().OrderBy(v => v.Id).FirstOrDefaultAsync(ct);
         return row is null ? null : new VoiceInfo(row.VoiceId, Hint(Unprotect(row.ApiKeyProtected)), row.Model, row.Language, row.AudioFormat, row.AudioTempo, row.UpdatedUtc, row.UpdatedByUserName);
+    }
+
+    public const int SearchMax = 20;
+
+    /// <summary>한글 이름(KorName)으로 목소리 찾기. 꺼진(IsActive=0) 목소리는 뺀다. 한 번에 최대 20개, 빈 검색어는 빈 목록. 표를 못 읽으면 null.</summary>
+    public async Task<IReadOnlyList<VoiceHit>?> SearchVoicesAsync(string actor, string? q, CancellationToken ct = default)
+    {
+        var t = (q ?? "").Trim();
+        if (t.Length == 0 || t.Length > 50) return [];
+        await using var ctx = systemDb.Create(actor);
+        if (!await AccountService.IsActivePlatformAdminAsync(ctx, actor, ct)) throw new UnauthorizedAccessException("플랫폼 관리자만 할 수 있어요.");
+        try
+        {
+            var rows = await ctx.VoiceCatalog.AsNoTracking()
+                .Where(v => v.IsActive && v.KorName.Contains(t))
+                .OrderBy(v => v.KorName).ThenBy(v => v.VoiceCode).Take(SearchMax)
+                .ToListAsync(ct);
+            return rows.Select(v => new VoiceHit(v.VoiceCode.Trim(), v.KorName, v.EngName, v.Gender, v.AgeGroup)).ToList();
+        }
+        catch (Exception e) when (e is not OperationCanceledException) { return null; }
     }
 
     /// <summary>키 끝 4자리만 보여 준다(···abcd).</summary>

@@ -106,6 +106,34 @@ public partial class VoiceTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
+    public async Task 수정_화면은_한글_이름으로_목소리를_찾아_고른다_꺼진_목소리는_뺀다()
+    {
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            raw.VoiceCatalog.AddRange(
+                new VoiceCatalog { VoiceCode = "tc_" + new string('a', 24), KorName = "연화", EngName = "Yeonhwa", Gender = "female", AgeGroup = "young_adult", IsActive = true },
+                new VoiceCatalog { VoiceCode = "tc_" + new string('b', 24), KorName = "연화 2", EngName = "Yeonhwa2", Gender = "female", AgeGroup = "child", IsActive = false },
+                new VoiceCatalog { VoiceCode = "tc_" + new string('c', 24), KorName = "민수", EngName = "Minsu", Gender = "male", AgeGroup = "elder", IsActive = true });
+            raw.SaveChanges();
+        }
+        var op = await Login("op@example.com");
+        await Post(op, "/platform/voice", "/platform/voice?handler=Save", new() { ["VoiceId"] = "tc_1", ["ApiKey"] = "K-1234", ["Model2"] = "ssfm-v30", ["Language"] = "kor", ["AudioFormat"] = "mp3", ["AudioTempo"] = "1.0" });
+
+        var page = await op.GetStringAsync("/platform/voice/edit");
+        Assert.Contains("id=\"vq\"", page);          // 검색 칸
+        Assert.Contains("readonly", page);            // Voice ID 는 손으로 안 고친다
+
+        var hit = await op.GetStringAsync("/platform/voice/edit?handler=Search&q=" + Uri.EscapeDataString("연화"));
+        Assert.Contains("tc_" + new string('a', 24), hit);
+        Assert.DoesNotContain("tc_" + new string('b', 24), hit);   // 꺼진 목소리는 뺀다
+        Assert.DoesNotContain("tc_" + new string('c', 24), hit);   // 이름이 안 맞음
+        Assert.DoesNotContain("tc_" + new string('a', 24), await op.GetStringAsync("/platform/voice/edit?handler=Search&q="));   // 빈 검색어는 아무것도 안 보여 줌
+
+        var admin = await Login("kidsadmin@example.com");
+        Assert.NotEqual(HttpStatusCode.OK, (await admin.GetAsync("/platform/voice/edit?handler=Search&q=" + Uri.EscapeDataString("연화"))).StatusCode);
+    }
+
+    [Fact]
     public async Task 음성을_만들면_저장된_키로_호출해_파일을_내려준다()
     {
         var op = await Login("op@example.com");

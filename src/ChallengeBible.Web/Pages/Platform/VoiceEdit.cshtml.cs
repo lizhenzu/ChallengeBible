@@ -29,6 +29,13 @@ public class VoiceEditModel(VoiceService voice) : PageModel, ITitled
         return Page();
     }
 
+    /// <summary>한글 이름으로 목소리 찾기(수정 화면의 검색 칸이 입력 멈춘 뒤 부른다). {ok, items:[{code,kor,eng,gender,age}]}.</summary>
+    public async Task<IActionResult> OnGetSearchAsync(string? q, CancellationToken ct)
+    {
+        var hits = await voice.SearchVoicesAsync(User.UserName()!, q, ct);
+        return new JsonResult(new { ok = hits is not null, items = (hits ?? []).Select(h => new { code = h.Code, kor = h.KorName, eng = h.EngName, gender = h.Gender, age = h.AgeGroup }) });
+    }
+
     public async Task<IActionResult> OnPostAsync(CancellationToken ct)
     {
         Info = await voice.GetAsync(User.UserName()!, ct);
