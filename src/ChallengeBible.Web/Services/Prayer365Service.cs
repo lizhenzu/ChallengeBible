@@ -245,47 +245,5 @@ public sealed class Prayer365Service(IAppDb db, ISystemDb systemDb, RequestScope
         return created;
     }
 
-    /// <summary>비어 있는 날을 샘플로 채운다(이미 있는 날은 그대로).</summary>
-    public async Task<int> FillSamplesAsync(string actor, CancellationToken ct = default)
-    {
-        await using var ctx = systemDb.Create(actor);
-        var have = (await ctx.Prayers365.Select(p => p.MonthDay).ToListAsync(ct)).ToHashSet();
-        var now = time.GetUtcNow().UtcDateTime;
-        var add = AllDays().Where(md => !have.Contains(md)).Select(md => { var s = Sample(md); (s.UpdatedUtc, s.UpdatedBy) = (now, actor); return s; }).ToList();
-        ctx.Prayers365.AddRange(add);
-        await ctx.SaveChangesAsync(ct);
-        return add.Count;
-    }
-
-    /// <summary>
-    /// 진짜 기도문 넣기(ADR 0106 정한 것 3): 유년부 `SELECT … FROM dbo.Prayer365 FOR JSON PATH` 결과(배열)를 받아 같은 월일을 바꿔 넣는다.
-    /// 칸: MonthDay · Title · VerseRef · VerseText · Body · Fixes(문자열 또는 배열) · IsReviewed. 틀린 줄은 건너뛰고 (넣은 수, 건너뛴 수)를 돌려준다.
-    /// </summary>
-    public async Task<(int Saved, int Skipped)> ImportAsync(string actor, string json, CancellationToken ct = default)
-    {
-        using var doc = JsonDocument.Parse(json);
-        if (doc.RootElement.ValueKind != JsonValueKind.Array) throw new FormatException("JSON 배열이 아니에요.");
-        await using var ctx = systemDb.Create(actor);
-        var rows = await ctx.Prayers365.ToDictionaryAsync(p => p.MonthDay, ct);
-        var now = time.GetUtcNow().UtcDateTime;
-        int saved = 0, skipped = 0;
-        foreach (var e in doc.RootElement.EnumerateArray())
-        {
-            string? S(string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
-            var md = S("MonthDay")?.Trim();
-            var title = S("Title")?.Trim();
-            var body = S("Body")?.Replace("\r\n", "\n").Trim();
-            if (!TryParse(md, out _, out _) || string.IsNullOrEmpty(title) || string.IsNullOrEmpty(body)) { skipped++; continue; }
-            var fixes = e.TryGetProperty("Fixes", out var f) ? f.ValueKind switch { JsonValueKind.String => f.GetString(), JsonValueKind.Array => f.GetRawText(), _ => null } : null;
-            var reviewed = e.TryGetProperty("IsReviewed", out var r) && (r.ValueKind == JsonValueKind.True || (r.ValueKind == JsonValueKind.Number && r.GetInt32() == 1));
-            if (!rows.TryGetValue(md!, out var row)) { row = new Prayer365 { MonthDay = md!, Title = "", Body = "" }; ctx.Prayers365.Add(row); rows[md!] = row; }
-            (row.Title, row.VerseRef, row.VerseText, row.Body, row.Fixes, row.IsReviewed, row.IsSample) = (title!, Blank(S("VerseRef")), Blank(S("VerseText")), body!, fixes, reviewed, false);
-            (row.UpdatedUtc, row.UpdatedBy) = (now, actor);
-            saved++;
-        }
-        await ctx.SaveChangesAsync(ct);
-        return (saved, skipped);
-    }
-
     private static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 }

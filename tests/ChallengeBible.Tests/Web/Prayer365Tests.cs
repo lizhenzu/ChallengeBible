@@ -166,36 +166,30 @@ public partial class Prayer365Tests : IClassFixture<WebApplicationFactory<Progra
     }
 
     [Fact]
-    public async Task 플랫폼_관리자는_유년부_JSON_으로_진짜_기도문을_넣고_고치고_샘플로_빈_날을_채운다()
+    public async Task 플랫폼_관리자는_달력판에서_기도문을_보고_고친다_입력_카드와_가져오기는_없다()
     {
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            raw.Prayers365.Add(new ChallengeBible.Infrastructure.Data.Prayer365 { MonthDay = "0105", Title = "진짜 제목", VerseRef = "시 1:1", Body = "사랑의 하나님,\n진짜 본문\n아멘.", IsReviewed = true, IsSample = false });
+            raw.SaveChanges();
+        }
         var op = await Login("operator");
         await op.GetAsync("/platform");
         var page = await op.GetStringAsync("/platform/prayer365");
-        Assert.Contains("href=\"/platform/prayer365/edit?md=0105\"", page);
-        var json = "Results\r\n[{\"MonthDay\":\"0105\",\"Title\":\"진짜 제목\",\"VerseRef\":\"시 1:1\",\"Body\":\"사랑의 하나님,\\n진짜 본문\\n아멘.\",\"Fixes\":\"[{\\\"From\\\":\\\"a\\\",\\\"To\\\":\\\"b\\\"}]\",\"IsReviewed\":true},"
-            + "{\"MonthDay\":\"1332\",\"Title\":\"틀린 날\",\"Body\":\"x\"}]";
+        Assert.Contains("href=\"/platform/prayer365/edit?md=0105\"", page);   // 달력판에서 눌러 고친다
+        Assert.DoesNotContain("진짜 기도문 넣기", page);   // 2026-12-17 사용자: 입력 카드 삭제
+        Assert.DoesNotContain("빈 날을 샘플로 채우기", page);
+        Assert.DoesNotContain("handler=Import", page);
         var tok = TokenRx().Match(page).Groups[1].Value;
-        var res = await op.PostAsync("/platform/prayer365?handler=Import", new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = tok, ["json"] = json }));
-        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
-        Assert.Contains("기도문 1편을 넣었어요. 날짜 · 제목 · 본문이 빠진 1줄은 건너뛰었어요.", await op.GetStringAsync("/platform/prayer365"));
-        using (var raw = InMemoryDb.Raw(_db))
-        {
-            var p = Assert.Single(raw.Prayers365);
-            Assert.Equal(("진짜 제목", false, true), (p.Title, p.IsSample, p.IsReviewed));
-        }
+        foreach (var h in new[] { "Import", "Samples" })   // 옛 주소로 보내도 아무것도 넣지 않는다
+            await op.PostAsync("/platform/prayer365?handler=" + h, new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = tok, ["json"] = "[{\"MonthDay\":\"0106\",\"Title\":\"x\",\"Body\":\"y\"}]" }));
+        using (var raw = InMemoryDb.Raw(_db)) Assert.Equal("0105", Assert.Single(raw.Prayers365).MonthDay);
+
         var mom = await Login("mom");
         var pray = await mom.GetStringAsync("/kids/prayer365");
         Assert.Contains("진짜 제목", pray);
         Assert.Contains("<p class=\"call\">사랑의 하나님,</p>", pray);
         Assert.Contains("p365-amen", pray);
-
-        tok = TokenRx().Match(await op.GetStringAsync("/platform/prayer365")).Groups[1].Value;
-        await op.PostAsync("/platform/prayer365?handler=Samples", new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = tok }));
-        using (var raw = InMemoryDb.Raw(_db))
-        {
-            Assert.Equal(366, raw.Prayers365.Count());
-            Assert.Equal("진짜 제목", raw.Prayers365.Single(p => p.MonthDay == "0105").Title);   // 있는 날은 그대로
-        }
         Assert.NotEqual(HttpStatusCode.OK, (await mom.GetAsync("/platform/prayer365")).StatusCode);
     }
 
