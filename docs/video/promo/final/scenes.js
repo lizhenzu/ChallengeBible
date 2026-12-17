@@ -3884,7 +3884,7 @@ BUILDERS.c05e = (tl, T) => {
   const T1 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '700px', textAlign: 'center', font: '800 84px ' + F, color: '#fff', opacity: 0 }, '괜찮아요.'); cam.appendChild(T1); soft(tl, T1, b.s + .2, .6, 12);
   const ring = [['엄마', 560, 470], ['아빠', 1360, 470], ['청소년', 360, 560], ['할머니', 1560, 560], ['유년부', 700, 600], ['청년', 1220, 600]], fs = [];
   ring.forEach(([n, x, y], i) => { const f = circ(n, x, y, 90, 5); cam.appendChild(f); fs.push(f); tl.fromTo(f, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(1.8)', immediateRender: false }, b.s + 1.4 + i * .15); });
-  const T2 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '850px', textAlign: 'center', font: '800 72px ' + F, color: '#fff', opacity: 0 }, '우리 <span style="color:#ff4fa3">모두</span> 그랬어요'); cam.appendChild(T2); soft(tl, T2, b.s + 1.5, .6, 12);
+  const T2 = el('div', '', { position: 'absolute', left: '0', width: '1920px', top: '850px', textAlign: 'center', font: '800 72px ' + F, color: '#fff', opacity: 0 }, '우리 <span style="color:#ff4fa3">모두</span> 그랬어요'); cam.appendChild(T2); soft(tl, T2, b.s + 1.0, .6, 12);   // 12-17 혜리: 글자가 말보다 늦지 않게 .5초 당김
   sfx(b.s + .1, 'ding', .45); ring.forEach((r, i) => sfx(b.s + 1.4 + i * .15, 'ding', .3));
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   tl.to([T1, T2], { opacity: 0, duration: .5 }, T.total - .5);   // 06b 로 이어짐(12-08): 사람 그룹은 그대로 두고 글자만 사라짐
@@ -4369,10 +4369,10 @@ BUILDERS.c05q = (tl, T) => {
   const lit = (i, t, col) => { tl.to(circ[i], { backgroundColor: col, borderColor: col, duration: .35 }, t); tl.to(circ[i].querySelector('.dl'), { color: '#fff', duration: .35 }, t); tl.fromTo(circ[i], { scale: 1 }, { scale: 1.12, duration: .22, yoyo: true, repeat: 1 }, t); };
   if (OLD5) { lit(0, b.s + 1.6, '#22c55e'); tl.to(circ[1], { borderStyle: 'dashed', borderColor: '#ff4fa3', duration: .4 }, b.s + 2.6); } else lit(0, c.s + .4, '#22c55e');
   lit(1, c.s + .9, '#22c55e'); lit(2, c.s + 1.4, '#22c55e');
-  tl.to(circ.slice(3), { opacity: .25, duration: .8 }, c.s + 1.9);
+  tl.to(circ.slice(3), { opacity: .25, duration: .8 }, c.s + 1.4);   // 12-17 혜리: 목소리가 짧아 「3일째 멈춤」이 이음 전에 충분히 보이도록 .5초 당김
   const stop = el('div', '', { position: 'absolute', left: (XS[3] - 90) + 'px', width: '300px', top: (YC + 70) + 'px', textAlign: 'center', font: '800 44px ' + F, color: '#ff4fa3', opacity: 0 }, '3일째 멈춤'); cam.appendChild(stop);
-  tl.fromTo(stop, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .6, immediateRender: false }, c.s + 2.0);
-  DAYS.forEach((d, i) => sfx(a.s + 1.4 + i * .08, 'tick', 1)); [OLD5 ? b.s + 1.6 : c.s + .4, c.s + .9, c.s + 1.4].forEach(t => sfx(t, 'stamp', .35)); sfx(c.s + 2.0, 'stamp', .5);
+  tl.fromTo(stop, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .6, immediateRender: false }, c.s + 1.5);
+  DAYS.forEach((d, i) => sfx(a.s + 1.4 + i * .08, 'tick', 1)); [OLD5 ? b.s + 1.6 : c.s + .4, c.s + .9, c.s + 1.4].forEach(t => sfx(t, 'stamp', .35)); sfx(c.s + 1.5, 'stamp', .5);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
   if (TX1) {   // 이음 ⑦: 「나」만 남아 가운데로 와서 06 의 「나」(960,470 r150)가 됨
     const t0 = T.total - 1.3, k = 1 + .03 * t0 / T.total, f = txFace(S, '나_졸음', 960 - 480 * k, 540, 200 * k, 8);
