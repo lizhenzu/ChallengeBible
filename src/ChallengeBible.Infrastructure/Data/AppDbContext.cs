@@ -103,6 +103,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, int? tenantId)
     public DbSet<GiftYearClose> GiftYearCloses => Set<GiftYearClose>();
     public DbSet<QuizAiPrompt> QuizAiPrompts => Set<QuizAiPrompt>();
     public DbSet<VoiceSetting> VoiceSettings => Set<VoiceSetting>();   // 음성 만들기 설정(Typecast)
+    public DbSet<VoiceCatalog> VoiceCatalog => Set<VoiceCatalog>();   // 타입캐스트 목소리 목록(dbo.Voice, 읽기 전용)
     public DbSet<TestScenario> TestScenarios => Set<TestScenario>();   // 시험 시나리오(테스트 로그인 페이지)
 
     protected override void OnModelCreating(ModelBuilder b)

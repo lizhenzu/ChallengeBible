@@ -5161,3 +5161,13 @@ body:has(.ma-hero) .ma-card { border-radius: 20px; border-color: #DCEFE6; backgr
 body:has(.ma-hero) .ma-card > h2 { letter-spacing: 0; }
 body:has(.ma-hero) .ma-depts li { border-radius: 16px; background: #F1F8F5; }
 body:has(.ma-hero) .ma-card > .hint { display: flex; align-items: center; background: #F1F8F5; border-radius: 16px; padding: 14px; margin: 0; }
+
+/* 음성 만들기 수정 — 목소리 찾기(vp-): 한글 이름 검색 → 눌러 고르기 */
+.vp { display: grid; gap: 6px; }
+.vp-st { margin: 0; font-size: 12px; color: var(--dim); }
+.vp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.vp-it { width: 100%; text-align: left; display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--rule, #E3E6EA); border-radius: 14px; background: var(--card, #fff); font: inherit; color: inherit; cursor: pointer; }
+.vp-it b { font-size: 14px; }
+.vp-it small { font-size: 12px; color: var(--dim); }
+.vp-it:focus-visible, .vp-it:hover { outline: none; box-shadow: var(--ring); }
+.vp-now { margin: 0; font-size: 12px; color: var(--dim); overflow-wrap: anywhere; }
