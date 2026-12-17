@@ -14,7 +14,7 @@
         </div>
         <label class="vc-l" for="vid">Voice ID <small>위에서 고르면 바뀌어요</small></label>
         <input class="in" id="vid" name="VoiceId" value="@Model.VoiceId" maxlength="100" readonly autocomplete="off" spellcheck="false" />
-        <p class="vp-now" id="vp-now" hidden></p>
+        <p class="vp-now" id="vp-now" @(Model.Info?.WhoLabel is null ? "hidden" : null)>@(Model.Info?.WhoLabel is { } w ? "지금 목소리: " + w : "")</p>
         <label class="vc-l" for="key">API 키 <small>지금 @Model.Info?.KeyHint</small></label>
         <input class="in" id="key" name="ApiKey" type="password" maxlength="300" autocomplete="off" placeholder="바꿀 때만 새 키를 입력" />
         <partial name="_VoiceFields" model="(Model.Model2, Model.Language, Model.AudioFormat, Model.AudioTempo)" />

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ChallengeBible.Web.Services;
 
 /// <summary>저장된 설정(키는 끝 4자리만). 텍스트(대사)만 매번 입력하고 나머지는 모두 여기서 바꾼다.</summary>
-public sealed record VoiceInfo(string VoiceId, string KeyHint, string Model, string Language, string AudioFormat, decimal AudioTempo, DateTime UpdatedUtc, string? UpdatedBy);
+public sealed record VoiceInfo(string VoiceId, string KeyHint, string Model, string Language, string AudioFormat, decimal AudioTempo, DateTime UpdatedUtc, string? UpdatedBy, string? WhoLabel = null);
 
 /// <summary>목소리 찾기 결과 한 줄(dbo.Voice). Code 가 Voice ID 로 들어간다.</summary>
 public sealed record VoiceHit(string Code, string KorName, string EngName, string Gender, string AgeGroup);
@@ -46,7 +46,25 @@ public sealed class VoiceService(ISystemDb systemDb, TimeProvider time, IDataPro
     {
         await using var ctx = systemDb.Create(actor);
         var row = await ctx.VoiceSettings.AsNoTracking().OrderBy(v => v.Id).FirstOrDefaultAsync(ct);
-        return row is null ? null : new VoiceInfo(row.VoiceId, Hint(Unprotect(row.ApiKeyProtected)), row.Model, row.Language, row.AudioFormat, row.AudioTempo, row.UpdatedUtc, row.UpdatedByUserName);
+        if (row is null) return null;
+        return new VoiceInfo(row.VoiceId, Hint(Unprotect(row.ApiKeyProtected)), row.Model, row.Language, row.AudioFormat, row.AudioTempo, row.UpdatedUtc, row.UpdatedByUserName, await WhoAsync(ctx, row.VoiceId, ct));
+    }
+
+    private static readonly Dictionary<string, string> GenderKo = new() { ["male"] = "남", ["female"] = "여" };
+    private static readonly Dictionary<string, string> AgeKo = new() { ["child"] = "어린이", ["teenager"] = "청소년", ["young_adult"] = "청년", ["middle_age"] = "중년", ["elder"] = "어르신" };
+
+    /// <summary>저장된 Voice ID 의 주인공 표시(예: 연화 (여 · 청년)). 목록에 없으면 「목록에 없는 목소리」, 표를 못 읽으면 null(줄을 숨긴다).</summary>
+    private static async Task<string?> WhoAsync(AppDbContext ctx, string voiceId, CancellationToken ct)
+    {
+        try
+        {
+            var id = voiceId.Trim();
+            var v = await ctx.VoiceCatalog.AsNoTracking().Where(x => x.VoiceCode == id).Select(x => new { x.KorName, x.Gender, x.AgeGroup }).FirstOrDefaultAsync(ct);
+            if (v is null) return "목록에 없는 목소리";
+            var tail = string.Join(" · ", new[] { GenderKo.GetValueOrDefault(v.Gender, v.Gender), AgeKo.GetValueOrDefault(v.AgeGroup, v.AgeGroup) }.Where(x => !string.IsNullOrEmpty(x)));
+            return tail.Length == 0 ? v.KorName : $"{v.KorName} ({tail})";
+        }
+        catch (Exception e) when (e is not OperationCanceledException) { return null; }
     }
 
     public const int SearchMax = 20;

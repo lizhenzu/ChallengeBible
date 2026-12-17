@@ -134,6 +134,22 @@ public partial class VoiceTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
+    public async Task 저장된_목소리의_주인공_이름을_보여_준다_목록에_없으면_그렇게_알린다()
+    {
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            raw.VoiceCatalog.Add(new VoiceCatalog { VoiceCode = "tc_" + new string('a', 24), KorName = "연화", EngName = "Yeonhwa", Gender = "female", AgeGroup = "young_adult", IsActive = true });
+            raw.SaveChanges();
+        }
+        var op = await Login("op@example.com");
+        await Post(op, "/platform/voice", "/platform/voice?handler=Save", new() { ["VoiceId"] = "tc_" + new string('a', 24), ["ApiKey"] = "K-1234", ["Model2"] = "ssfm-v30", ["Language"] = "kor", ["AudioFormat"] = "mp3", ["AudioTempo"] = "1.0" });
+        Assert.Contains("연화 (여 · 청년)", await op.GetStringAsync("/platform/voice"));
+        Assert.Contains("지금 목소리: 연화 (여 · 청년)", await op.GetStringAsync("/platform/voice/edit"));
+        await Post(op, "/platform/voice/edit", "/platform/voice/edit", new() { ["VoiceId"] = "tc_zzz", ["ApiKey"] = "", ["Model2"] = "ssfm-v30", ["Language"] = "kor", ["AudioFormat"] = "mp3", ["AudioTempo"] = "1.0" });
+        Assert.Contains("목록에 없는 목소리", await op.GetStringAsync("/platform/voice"));
+    }
+
+    [Fact]
     public async Task 음성을_만들면_저장된_키로_호출해_파일을_내려준다()
     {
         var op = await Login("op@example.com");

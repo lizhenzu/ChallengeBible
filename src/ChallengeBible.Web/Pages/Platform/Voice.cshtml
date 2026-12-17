@@ -25,6 +25,7 @@
     else
     {
         <div class="vc-cur">
+            @if (Model.Info.WhoLabel is { } who) { <div class="vc-who"><small>목소리</small><b>@who</b></div> }
             <div><small>Voice ID</small><b>@Model.Info.VoiceId</b></div>
             <div><small>API 키</small><b>@Model.Info.KeyHint</b></div>
             <div><small>모델 · 언어</small><b>@Model.Info.Model · @Model.Info.Language</b></div>
