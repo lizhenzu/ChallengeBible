@@ -32,7 +32,7 @@
             <div><small>형식 · 속도</small><b>@Model.Info.AudioFormat · @Model.Info.AudioTempo.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</b></div>
             <a class="btn s" href="/platform/voice/edit">수정</a>
         </div>
-        <form method="post" id="vc-form" class="qa-form" data-url="/platform/voice?handler=MakeOne" data-sheet="/platform/voice?handler=Sheet" data-max="@VoiceService.MaxBatch" data-ext="@Model.Info.AudioFormat" data-conc="2" data-gap="1500" data-retry="6000" data-tries="4">
+        <form method="post" id="vc-form" class="qa-form" data-url="/platform/voice?handler=MakeOne" data-sheet="/platform/voice?handler=Sheet" data-max="@VoiceService.MaxBatch" data-ext="@Model.Info.AudioFormat" data-who="@Model.Info.WhoName" data-conc="2" data-gap="1500" data-retry="6000" data-tries="4">
             <p class="vc-note">텍스트마다 파일 이름을 정해요. 엑셀(파일명 · 대사)로 한꺼번에 채울 수도 있어요. 한 번에 최대 @VoiceService.MaxBatch 개까지 만들어요. 서버가 바쁘지 않게 차례로 간격을 두고 보내요.</p>
             <div class="vc-xl">
                 <a class="btn s" href="/platform/voice?handler=Template">엑셀 템플릿 받기</a>

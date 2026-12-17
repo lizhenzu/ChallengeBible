@@ -54,7 +54,7 @@
     bump(false);
     runQueue(jobs, token).then(function () {
       var files = lastJobs.map(function (j) { return okMap.get(j.row); }).filter(Boolean);
-      if (files.length) buildZip(files).then(function (z) { var u = URL.createObjectURL(z); blobs.push(u); zipEl.href = u; zipEl.download = 'voice-' + stamp() + '.zip'; zipEl.hidden = false; });
+      if (files.length) buildZip(files).then(function (z) { var u = URL.createObjectURL(z); blobs.push(u); zipEl.href = u; zipEl.download = zipName(); zipEl.hidden = false; });
       running = false; runBtn.disabled = false; retryBtn.disabled = false; refresh(); bump(true);
     });
   }
@@ -140,6 +140,13 @@
     return Promise.all(ws).then(function () { return results; });
   }
 
+  /* TTS_목소리한글명_년월일_시분.zip (목소리 이름을 모르면 TTS_년월일_시분.zip, 파일명에 못 쓰는 글자는 뺀다) */
+  function zipName() {
+    var d = new Date(), p = function (n) { return ('0' + n).slice(-2); },
+        t = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()),
+        who = ((form && form.dataset.who) || '').replace(/[\\\/:*?"<>|\u0000-\u001f]/g, '').trim();
+    return 'TTS_' + (who ? who + '_' : '') + t + '.zip';
+  }
   function stamp() { var d = new Date(), p = function (n) { return ('0' + n).slice(-2); }; return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()); }
 
   /* 압축 없이 묶기만 하는 zip(음성 파일은 이미 압축돼 있다) */

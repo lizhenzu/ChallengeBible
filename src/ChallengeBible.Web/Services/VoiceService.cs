@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ChallengeBible.Web.Services;
 
 /// <summary>저장된 설정(키는 끝 4자리만). 텍스트(대사)만 매번 입력하고 나머지는 모두 여기서 바꾼다.</summary>
-public sealed record VoiceInfo(string VoiceId, string KeyHint, string Model, string Language, string AudioFormat, decimal AudioTempo, DateTime UpdatedUtc, string? UpdatedBy, string? WhoLabel = null);
+public sealed record VoiceInfo(string VoiceId, string KeyHint, string Model, string Language, string AudioFormat, decimal AudioTempo, DateTime UpdatedUtc, string? UpdatedBy, string? WhoLabel = null, string? WhoName = null);
 
 /// <summary>목소리 찾기 결과 한 줄(dbo.Voice). Code 가 Voice ID 로 들어간다.</summary>
 public sealed record VoiceHit(string Code, string KorName, string EngName, string Gender, string AgeGroup);
@@ -47,7 +47,18 @@ public sealed class VoiceService(ISystemDb systemDb, TimeProvider time, IDataPro
         await using var ctx = systemDb.Create(actor);
         var row = await ctx.VoiceSettings.AsNoTracking().OrderBy(v => v.Id).FirstOrDefaultAsync(ct);
         if (row is null) return null;
-        return new VoiceInfo(row.VoiceId, Hint(Unprotect(row.ApiKeyProtected)), row.Model, row.Language, row.AudioFormat, row.AudioTempo, row.UpdatedUtc, row.UpdatedByUserName, await WhoAsync(ctx, row.VoiceId, ct));
+        return new VoiceInfo(row.VoiceId, Hint(Unprotect(row.ApiKeyProtected)), row.Model, row.Language, row.AudioFormat, row.AudioTempo, row.UpdatedUtc, row.UpdatedByUserName, await WhoAsync(ctx, row.VoiceId, ct), await WhoNameAsync(ctx, row.VoiceId, ct));
+    }
+
+    /// <summary>저장된 Voice ID 의 한글 이름만(zip 파일 이름용). 목록에 없거나 표를 못 읽으면 null.</summary>
+    private static async Task<string?> WhoNameAsync(AppDbContext ctx, string voiceId, CancellationToken ct)
+    {
+        try
+        {
+            var id = voiceId.Trim();
+            return await ctx.VoiceCatalog.AsNoTracking().Where(x => x.VoiceCode == id).Select(x => x.KorName).FirstOrDefaultAsync(ct);
+        }
+        catch (Exception e) when (e is not OperationCanceledException) { return null; }
     }
 
     private static readonly Dictionary<string, string> GenderKo = new() { ["male"] = "남", ["female"] = "여" };

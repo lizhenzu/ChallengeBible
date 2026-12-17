@@ -143,7 +143,9 @@ public partial class VoiceTests : IClassFixture<WebApplicationFactory<Program>>
         }
         var op = await Login("op@example.com");
         await Post(op, "/platform/voice", "/platform/voice?handler=Save", new() { ["VoiceId"] = "tc_" + new string('a', 24), ["ApiKey"] = "K-1234", ["Model2"] = "ssfm-v30", ["Language"] = "kor", ["AudioFormat"] = "mp3", ["AudioTempo"] = "1.0" });
-        Assert.Contains("연화 (여 · 청년)", await op.GetStringAsync("/platform/voice"));
+        var main = await op.GetStringAsync("/platform/voice");
+        Assert.Contains("연화 (여 · 청년)", main);
+        Assert.Contains("data-who=\"" + System.Net.WebUtility.HtmlEncode("연화") + "\"", main.Replace("&#xC5F0;&#xD654;", System.Net.WebUtility.HtmlEncode("연화")));   // zip 이름용 목소리 이름
         Assert.Contains("지금 목소리: 연화 (여 · 청년)", await op.GetStringAsync("/platform/voice/edit"));
         await Post(op, "/platform/voice/edit", "/platform/voice/edit", new() { ["VoiceId"] = "tc_zzz", ["ApiKey"] = "", ["Model2"] = "ssfm-v30", ["Language"] = "kor", ["AudioFormat"] = "mp3", ["AudioTempo"] = "1.0" });
         Assert.Contains("목록에 없는 목소리", await op.GetStringAsync("/platform/voice"));
