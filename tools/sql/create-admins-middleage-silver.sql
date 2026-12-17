@@ -1,6 +1,6 @@
 -- 중년부 · 실버부 부서 관리자 만들기(사이트 SQL 화면용, 2026-12-17 사용자 「부서 관리자, 기본 관리자 만들어줘」)
--- 영아부 관리자(jamsil-infant-admin)를 본으로: 비밀번호(암호값) · 이메일 끝 · 역할 · 소속 역할 코드 · 관리자 꼬리표를 그대로 복사. 본 계정은 읽기만 한다(R-315).
--- 아이디 jamsil-middleage-admin(관리년) · jamsil-silver-admin(관리실). 이미 있으면 건너뛴다. 부서가 없으면 그 부서는 건너뛴다.
+-- 영아부 관리자(jamsil-infant-admin)를 본으로: 비밀번호(암호값) · 이메일 끝 · 역할 · 소속 역할 코드 · 관리자 꼬리표를 그대로 복사하고, 이름은 성 칸에 부서 이름(예: 중년부) 이름 칸에 「관리자」로 한다. 본 계정은 읽기만 한다(R-315).
+-- 아이디 jamsil-middleage-admin(중년부관리자) · jamsil-silver-admin(실버부관리자). 이미 있으면 건너뛴다. 부서가 없으면 그 부서는 건너뛴다.
 -- 저장 여부는 화면 아래 「시험 실행(되돌림)」 / 「저장」으로 고른다(먼저 시험 실행으로 결과 표 확인).
 DECLARE @At datetime2(3) = '2026-12-17T10:00:00';
 DECLARE @Tpl nvarchar(450) = (SELECT Id FROM [Identity].[User] WHERE NormalizedUserName = 'JAMSIL-INFANT-ADMIN');
@@ -8,12 +8,12 @@ IF @Tpl IS NULL THROW 50001, N'본 계정 jamsil-infant-admin 이 없어요.', 1
 DECLARE @TplTenant int = (SELECT TOP 1 TenantId FROM dbo.DeptRoleUserAssoc WHERE UserId = @Tpl);
 DECLARE @TplRole nvarchar(50) = (SELECT TOP 1 RoleCode FROM dbo.DeptRoleUserAssoc WHERE UserId = @Tpl);
 DECLARE @Domain nvarchar(256) = (SELECT SUBSTRING(Email, CHARINDEX('@', Email), 256) FROM [Identity].[User] WHERE Id = @Tpl);
-DECLARE @New TABLE (Ord int, Slug varchar(40), Ch nchar(1));
-INSERT @New VALUES (1, 'jamsil-middleage', N'년'), (2, 'jamsil-silver', N'실');
-DECLARE @Ord int = 1, @Slug varchar(40), @Ch nchar(1), @T int, @U nvarchar(450), @Name nvarchar(256), @Login nvarchar(256);
+DECLARE @New TABLE (Ord int, Slug varchar(40), Short nvarchar(10));
+INSERT @New VALUES (1, 'jamsil-middleage', N'중년부'), (2, 'jamsil-silver', N'실버부');
+DECLARE @Ord int = 1, @Slug varchar(40), @Short nvarchar(10), @T int, @U nvarchar(450), @Name nvarchar(256), @Login nvarchar(256);
 WHILE @Ord <= 2
 BEGIN
-    SELECT @Slug = Slug, @Ch = Ch FROM @New WHERE Ord = @Ord;
+    SELECT @Slug = Slug, @Short = Short FROM @New WHERE Ord = @Ord;
     SET @T = (SELECT Id FROM app.Tenant WHERE Slug = @Slug);
     SET @Login = @Slug + '-admin';
     IF @T IS NOT NULL AND NOT EXISTS (SELECT 1 FROM [Identity].[User] WHERE NormalizedUserName = UPPER(@Login))
@@ -23,7 +23,7 @@ BEGIN
                                   PhoneNumberConfirmed, TwoFactorEnabled, LockoutEnabled, AccessFailedCount, FirstName, LastName, UsernameChangeLimit, insertDT)
         SELECT @U, @Login, UPPER(@Login), @Login + @Domain, UPPER(@Login + @Domain), EmailConfirmed, PasswordHash,
                UPPER(REPLACE(CONVERT(nvarchar(36), NEWID()), '-', '')), LOWER(CONVERT(nvarchar(36), NEWID())),
-               0, 0, 1, 0, LEFT(FirstName, LEN(FirstName) - 1) + @Ch, LastName, 0, @At
+               0, 0, 1, 0, FirstName, @Short, 0, @At
         FROM [Identity].[User] WHERE Id = @Tpl;
         INSERT [Identity].[UserRoles] (UserId, RoleId) SELECT @U, RoleId FROM [Identity].[UserRoles] WHERE UserId = @Tpl;
         INSERT dbo.DeptRoleUserAssoc (TenantId, UserId, RoleCode, InsertDT, updateDT) VALUES (@T, @U, @TplRole, @At, @At);
