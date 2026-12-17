@@ -1,7 +1,8 @@
 # 휴대폰에서도 게시: GitHub 앱 > Actions > "Publish to SmarterASP" > Run workflow.
 # 버튼을 누를 때만 실행(실DB SQL 을 먼저 돌려야 하는 변경이 있어서 자동 게시는 하지 않는다).
 # 테스트 → 게시(dotnet publish) → Web Deploy 로 SmarterASP 에 올림. 서버의 appsettings.Production.json 은 건드리지 않는다.
-# 접속 정보는 저장소 Settings > Secrets and variables > Actions 의 Secret 4개(WEBDEPLOY_URL · WEBDEPLOY_SITE · WEBDEPLOY_USER · WEBDEPLOY_PASSWORD).
+# 접속 정보는 저장소 Settings > Secrets and variables > Actions 의 Secret(기존 사이트 WEBDEPLOY_URL · _SITE · _USER · _PASSWORD, 새 사이트 WEBDEPLOY2_URL · _SITE · _USER · _PASSWORD).
+# 실행할 때 「게시할 사이트」를 고른다: site1(기존, 기본) · site2(새) · both(기존 → 새 순서).
 name: Publish to SmarterASP
 
 on:
@@ -11,6 +12,15 @@ on:
         description: "게시할 브랜치(보통 main)"
         required: true
         default: main
+      target:
+        description: "게시할 사이트(기본: 기존 사이트)"
+        type: choice
+        required: true
+        default: site1
+        options:
+          - site1
+          - site2
+          - both
 
 concurrency:
   group: publish
@@ -54,27 +64,39 @@ jobs:
       - name: Deploy
         shell: pwsh
         env:
-          WD_URL: ${{ secrets.WEBDEPLOY_URL }}
-          WD_SITE: ${{ secrets.WEBDEPLOY_SITE }}
-          WD_USER: ${{ secrets.WEBDEPLOY_USER }}
-          WD_PASS: ${{ secrets.WEBDEPLOY_PASSWORD }}
+          TARGET: ${{ inputs.target }}
+          WD1_URL: ${{ secrets.WEBDEPLOY_URL }}
+          WD1_SITE: ${{ secrets.WEBDEPLOY_SITE }}
+          WD1_USER: ${{ secrets.WEBDEPLOY_USER }}
+          WD1_PASS: ${{ secrets.WEBDEPLOY_PASSWORD }}
+          WD2_URL: ${{ secrets.WEBDEPLOY2_URL }}
+          WD2_SITE: ${{ secrets.WEBDEPLOY2_SITE }}
+          WD2_USER: ${{ secrets.WEBDEPLOY2_USER }}
+          WD2_PASS: ${{ secrets.WEBDEPLOY2_PASSWORD }}
         run: |
-          # Secret 앞뒤 빈칸 · 탭 · 줄바꿈은 지운다(붙여 넣을 때 섞여 들어가기 쉬움)
-          $url  = "$env:WD_URL".Trim()
-          $site = "$env:WD_SITE".Trim()
-          $user = "$env:WD_USER".Trim()
-          $pass = "$env:WD_PASS".Trim()
-          foreach ($v in @(@('WEBDEPLOY_URL',$url),@('WEBDEPLOY_SITE',$site),@('WEBDEPLOY_USER',$user),@('WEBDEPLOY_PASSWORD',$pass))) { if (-not $v[1]) { throw "Secret missing: $($v[0])" } }
+          # site1 = 기존 사이트(WEBDEPLOY_*), site2 = 새 사이트(WEBDEPLOY2_*), both = 기존 → 새 순서로 올린다. 비워 두면 site1.
+          $t = "$env:TARGET".Trim(); if (-not $t) { $t = 'site1' }
+          $list = switch ($t) { 'site1' { @('1') } 'site2' { @('2') } 'both' { @('1','2') } default { throw "Unknown target: $t" } }
           $src = (Resolve-Path out).Path
           $exe = "C:\Program Files\IIS\Microsoft Web Deploy V3\msdeploy.exe"
-          # 인자를 한 줄로 만들어 그대로 넘긴다(PowerShell 이 따옴표로 감싸면 msdeploy 가 못 읽음).
-          # AppOffline: 올리는 동안 잠긴 dll 문제를 막는다. DoNotDeleteRule: 서버에만 있는 파일(설정 · 로그)은 지우지 않는다.
-          $argLine = "-verb:sync " +
-            "-source:contentPath=`"$src`" " +
-            "-dest:contentPath=`"$site`",computerName=`"$url`",userName=`"$user`",password=`"$pass`",authType=Basic " +
-            "-enableRule:AppOffline -enableRule:DoNotDeleteRule -allowUntrusted -retryAttempts:3 -retryInterval:3000"
-          $p = Start-Process -FilePath $exe -ArgumentList $argLine -NoNewWindow -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw "msdeploy failed: $($p.ExitCode)" }
+          foreach ($n in $list) {
+            $pre = if ($n -eq '1') { 'WEBDEPLOY' } else { 'WEBDEPLOY2' }
+            # Secret 앞뒤 빈칸 · 탭 · 줄바꿈은 지운다(붙여 넣을 때 섞여 들어가기 쉬움)
+            $url  = (Get-Item "env:WD${n}_URL").Value.Trim()
+            $site = (Get-Item "env:WD${n}_SITE").Value.Trim()
+            $user = (Get-Item "env:WD${n}_USER").Value.Trim()
+            $pass = (Get-Item "env:WD${n}_PASS").Value.Trim()
+            foreach ($v in @(@("${pre}_URL",$url),@("${pre}_SITE",$site),@("${pre}_USER",$user),@("${pre}_PASSWORD",$pass))) { if (-not $v[1]) { throw "Secret missing: $($v[0])" } }
+            Write-Host "Deploying to $pre ($site)"
+            # 인자를 한 줄로 만들어 그대로 넘긴다(PowerShell 이 따옴표로 감싸면 msdeploy 가 못 읽음).
+            # AppOffline: 올리는 동안 잠긴 dll 문제를 막는다. DoNotDeleteRule: 서버에만 있는 파일(설정 · 로그)은 지우지 않는다.
+            $argLine = "-verb:sync " +
+              "-source:contentPath=`"$src`" " +
+              "-dest:contentPath=`"$site`",computerName=`"$url`",userName=`"$user`",password=`"$pass`",authType=Basic " +
+              "-enableRule:AppOffline -enableRule:DoNotDeleteRule -allowUntrusted -retryAttempts:3 -retryInterval:3000"
+            $p = Start-Process -FilePath $exe -ArgumentList $argLine -NoNewWindow -Wait -PassThru
+            if ($p.ExitCode -ne 0) { throw "msdeploy failed ($pre): $($p.ExitCode)" }
+          }
 
       - name: Version
         shell: pwsh
