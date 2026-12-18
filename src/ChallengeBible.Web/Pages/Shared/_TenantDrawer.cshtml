@@ -77,7 +77,7 @@
             @if (lobby || User.IsPlatformAdmin())
             {
                 <h2 class="tdr2-g">다른 곳</h2>
-                @if (lobby) { @DrawerUi.Line("/join", "join", "내 부서 참여", Cur("/join")) }
+                @if (lobby) { @DrawerUi.Line("/account/onboard", "join", "내 부서 참여", Cur("/account/onboard")) }
                 @if (User.IsPlatformAdmin()) { @DrawerUi.Line("/platform", "platform", "플랫폼", Cur("/platform")) }
             }
         </nav>

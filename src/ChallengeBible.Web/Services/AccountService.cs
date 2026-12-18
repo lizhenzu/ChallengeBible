@@ -283,7 +283,7 @@ public sealed partial class AccountService(IAppDb db, TimeProvider time)
         var approved = (await MyMembershipsAsync(userName, ct)).Where(m => m.Status == MembershipStatus.Approved && m.TenantActive).ToList();
         return approved.Count switch
         {
-            0 => "/join",
+            0 => "/account/onboard",   // 부서 고르기는 한 화면(2026-12-18)
             // 2026-11-27 사용자: 로그인한 뒤 = 바탕화면 아이콘으로 열 때와 같은 부서 홈(`/` 도 하나뿐인 사람은 그 홈으로 보낸다)
             1 => "/" + approved[0].Slug,
             _ => "/account/tenants",

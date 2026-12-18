@@ -275,7 +275,7 @@ public partial class MessageTests : IClassFixture<WebApplicationFactory<Program>
         var r = await c.PostAsync("/account/signup", new FormUrlEncodedContent(new Dictionary<string, string>
         { ["__RequestVerificationToken"] = tok, ["DisplayName"] = "새친구", ["Email"] = "newbie@example.com", ["Password"] = "abcd1234!", ["PasswordConfirm"] = "abcd1234!" }));
         Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
-        await Post(c, "/join", "/join?handler=Apply", new() { ["TenantId"] = _kids.Id.ToString(), ["RoleKind"] = SignupRoleKind.Student });
+        await Post(c, "/account/onboard", "/account/onboard?handler=Next", new() { ["TenantId"] = _kids.Id.ToString(), ["RoleKind"] = SignupRoleKind.Student });
         using (var raw = InMemoryDb.Raw(_db))
         {
             var sys = raw.Messages.Where(m => m.Kind == MessageKinds.System).OrderBy(m => m.Id).ToList();
@@ -309,8 +309,8 @@ public partial class MessageTests : IClassFixture<WebApplicationFactory<Program>
         var tok = TokenRx().Match(await c.GetStringAsync("/account/signup")).Groups[1].Value;
         await c.PostAsync("/account/signup", new FormUrlEncodedContent(new Dictionary<string, string>
         { ["__RequestVerificationToken"] = tok, ["DisplayName"] = "새친구", ["Email"] = "newbie2@example.com", ["Password"] = "abcd1234!", ["PasswordConfirm"] = "abcd1234!" }));
-        var r = await Post(c, "/join", "/join?handler=Apply", new() { ["TenantId"] = _kids.Id.ToString(), ["RoleKind"] = SignupRoleKind.Student });
-        Assert.Equal("/kids", r.Headers.Location!.OriginalString);
+        var r = await Post(c, "/account/onboard", "/account/onboard?handler=Next", new() { ["TenantId"] = _kids.Id.ToString(), ["RoleKind"] = SignupRoleKind.Student });
+        Assert.Equal("/account/done", r.Headers.Location!.OriginalString);   // 부서 고르기는 한 화면(2026-12-18) — 완료 화면 다음 그 부서
 
         using var after = InMemoryDb.Raw(_db);
         var me = after.Users.Single(u => u.Email == "newbie2@example.com");

@@ -16,6 +16,8 @@ public class MatchModel(RosterLinkService roster, OnboardService onboard, Messag
 
     [BindProperty(SupportsGet = true, Name = "t")] public int T { get; set; }
     [BindProperty(SupportsGet = true, Name = "r")] public string? R { get; set; }
+    /// <summary>S3 에서 부서 초대 코드로 고른 부서면 그 코드(목록 밖 부서에 넣으려면 필요).</summary>
+    [BindProperty(SupportsGet = true, Name = "c")] public string? C { get; set; }
     [BindProperty] public int PersonId { get; set; }
     [TempData] public string? OnbErr { get; set; }
 
@@ -50,7 +52,7 @@ public class MatchModel(RosterLinkService roster, OnboardService onboard, Messag
 
     public async Task<IActionResult> OnPostSkipAsync(CancellationToken ct)
     {
-        if (T > 0 && OnboardService.IsRole(R) && await onboard.PlaceAsync(Me, User.DisplayName() ?? "", T, R!, ct) is { } err)
+        if (T > 0 && OnboardService.IsRole(R) && await onboard.PlaceAsync(Me, User.DisplayName() ?? "", T, R!, ct, C) is { } err)
         {
             OnbErr = err;
             return Redirect("/account/onboard");
