@@ -199,6 +199,20 @@
 .hm .wl-org .church svg { width: 13px; height: 13px; flex: none; margin-top: -6px; }
 .hm .wl-keep { margin: 12px 0 0; display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--dim); }
 .hm .wl-keep svg { flex: none; margin-top: 3px; color: var(--okc); }
+/* 부서 없는 사람의 홈 = 가입 흐름과 같은 초록 디자인(2026-12-18 사용자 시안 A). 미션 화면(/today)의 .wl 은 그대로 */
+.hm.hmx.sky { --sky: #FAFCFB; --sky-rule: #DCEFE6; --okc: #0F9D76; --ok-soft: #EAF8F2; --acc-soft: #EAF8F2; --accent: #0F9D76; --accent-tx: #0B7F60; --on-accent: #fff; --ring: color-mix(in srgb, #0F9D76 28%, #fff); --ring-key: color-mix(in srgb, #0F9D76 45%, #fff); }
+.hm .wl.wl-intro { background: #FAFCFB; }
+.hm .wl-intro .wl-org b, .hm .wl-intro .wl-org .church { color: #0B7F60; }
+.hm .wl-intro .wl-hero { display: grid; place-items: center; height: 96px; margin: 4px 0 14px; border-radius: 26px; background: linear-gradient(135deg, #E6F6EF, #DDF1E8); color: #0F9D76; }
+.hm .wl-intro .wl-hi .wrap { text-align: center; }
+.hm .wl-intro .wl-k { color: #0B7F60; letter-spacing: .14em; }
+.hm .wl-intro .wl-card { text-align: left; border-color: #DCEFE6; box-shadow: 0 16px 32px -26px rgba(15,157,118,.45); }
+.hm .wl-intro .wl-now .wl-ic { background: #fff; color: #0B7F60; border: 2px solid #0F9D76; box-shadow: none; }
+.hm .wl-intro .wl-tag.wl-now { background: #EAF8F2; color: #0B7F60; }
+.hm .wl-intro .wl-btn { border-radius: 18px; min-height: 50px; font-size: 15px; }
+.hm .wl .wl-intro .wl-btn.wl-p, .hm .wl-intro .wl-btn.wl-p { background: #0F9D76; color: #fff; box-shadow: 0 8px 18px rgba(15,157,118,.20); }
+.hm .wl-intro .wl-btn.wl-s { border-color: #DCEFE6; color: #16211C; }
+.hm .wl-intro .wl-btn:focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--ring, #9fe0c9); }
 .hm .wl-back .wrap { max-width: 480px; padding-block: 2px 14px; }
 .hm .wl-back a { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--accent-tx, var(--accent)); }
 .hm .wl-back .pill { margin-left: 8px; display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: var(--wait-soft); color: var(--wait); font-size: 12.5px; font-weight: 800; }

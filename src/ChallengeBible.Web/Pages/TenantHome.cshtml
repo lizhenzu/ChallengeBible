@@ -25,7 +25,7 @@
 
 @if (intro)
 {
-    <div class="wl">
+    <div class="wl wl-intro">   @* 2026-12-18 사용자 시안 A: 부서 없는 사람의 홈을 가입 흐름(0149)과 같은 초록 디자인으로 *@
         <header class="wl-top gut"><div class="wrap">
             <button type="button" class="pmenu-btn hm-menu" aria-label="메뉴 열기" aria-controls="pnav" aria-expanded="false" data-pnav-open>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg>
@@ -35,6 +35,7 @@
             <partial name="_MailBadge" />
         </div></header>
         <section class="wl-hi gut" aria-labelledby="wlHi"><div class="wrap">
+            <div class="wl-hero" aria-hidden="true"><svg width="96" height="48" viewBox="0 0 96 48" fill="none"><circle cx="26" cy="24" r="13" stroke="currentColor" stroke-width="2" opacity=".45"/><circle cx="48" cy="24" r="13" stroke="currentColor" stroke-width="2" opacity=".85"/><circle cx="70" cy="24" r="13" stroke="currentColor" stroke-width="2" opacity=".45"/><path d="M43 24c3.2-4.6 6.8-4.6 10 0" stroke="#0B7F60" stroke-width="2" stroke-linecap="round"/></svg></div>
             <div class="wl-k">환영해요</div>
             <h1 id="wlHi">@Ui.Nim(User.DisplayName()),<br>반가워요!</h1>
             <p class="wl-sub">먼저 내가 참여할 부서를 골라요.</p>

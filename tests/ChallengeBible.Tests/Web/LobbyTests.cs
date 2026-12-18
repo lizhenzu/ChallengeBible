@@ -107,7 +107,11 @@ public partial class LobbyTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var (c, _) = await SignUp();
         var home = await c.GetStringAsync("/welcome");
+        if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is not null) await ScreenDump.Write(home, "46-임시부서-홈-초록");   // 2026-12-18 시안 A
+        Assert.Contains("wl wl-intro", home);                                             // 가입 흐름과 같은 초록 디자인(시안 A)
         Assert.Contains("시작까지 2단계", home);                                          // 0068 1단계: 윗부분만
+        Assert.Contains("class=\"wl wl-intro\"", home);                                  // 2026-12-18 시안 A: 가입 흐름과 같은 초록 디자인
+        Assert.Contains("class=\"wl-hero\"", home);
         Assert.Contains("href=\"/account/onboard\">내 부서 참여 <svg", home);                       // 큰 버튼 → 부서 고르기(이름은 "참여", 2026-10-30 고침)
         Assert.Contains("class=\"wl-btn wl-s\" href=\"/welcome/today\">먼저 미션 해 보기 <svg", home);   // 흰 큰 버튼 → 미션 화면
         Assert.Contains("<small>대한예수교장로회</small>", home);                          // 머리말 = 교단 · 교회(첫 화면과 같음)
