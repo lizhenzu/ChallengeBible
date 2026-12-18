@@ -34,7 +34,7 @@ public sealed class OnboardService(JoinService join, MessageService msgs)
         if (error != JoinError.None) return JoinService.Message(error);
         var role = Roles.FirstOrDefault(r => r.Kind == roleKind).Label ?? roleKind;
         var d = MessageService.ShortDept(target.Name, false);
-        await msgs.NotifyDeptAsync(userName, tenantId, "부서 참여", $"{displayName}님이 {(d.Length > 0 ? d : "부서")}에 들어왔어요 · {role}\n승인 없이 바로 들어왔어요. 명부와 이어지지 않았으면 관리 › 사람 관리에서 이어 주세요.", ct);
+        await msgs.NotifyDeptAsync(userName, tenantId, "부서 참여", $"{displayName}님이 {(d.Length > 0 ? d : "부서")}에 들어왔어요 · {role}\n승인 없이 바로 들어왔어요. 명부와 이어지지 않았으면 관리의 사람 관리에서 이어 주세요.", ct);
         return null;
     }
 }

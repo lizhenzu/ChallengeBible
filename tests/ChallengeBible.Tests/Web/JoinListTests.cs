@@ -130,6 +130,16 @@ public partial class JoinListTests : IClassFixture<WebApplicationFactory<Program
     }
 
     [Fact]
+    public async Task 초대_코드_찾기는_1분_10회까지()
+    {
+        var c = await SignedUp("최찾기", "find@example.com");
+        for (var i = 0; i < ChallengeBible.Web.Services.LookupLimiter.PerMinute; i++) await c.GetStringAsync("/account/onboard?code=ZZZZZ" + i);
+        var html = await c.GetStringAsync("/account/onboard?code=HBMID1");
+        Assert.Contains("너무 여러 번 찾았어요", html);
+        Assert.DoesNotContain($"name=\"TenantId\" value=\"{_hidden.Id}\"", html);   // 넘으면 맞는 코드여도 숨긴 부서가 안 보인다
+    }
+
+    [Fact]
     public async Task 초대_주소로_온_숨긴_부서는_코드와_함께_들어간다()
     {
         var c = await SignedUp("박영희", "yh@example.com");

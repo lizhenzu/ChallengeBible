@@ -10,7 +10,7 @@ namespace ChallengeBible.Web.Pages.Account;
 /// 「이 사람이에요」 → 모달 「연결하기」면 확인 없이 그 줄과 잇는다(그 줄의 부서 · 역할로 들어감, S3 에서 고른 부서보다 앞선다).
 /// 「그냥 회원가입만 할래요」 · 「그냥 가입하고 마치기」면 S3 에서 고른 부서 · 역할로(고르지 않았으면 임시 부서 그대로) → S6.
 /// </summary>
-public class MatchModel(RosterLinkService roster, OnboardService onboard, MessageService msgs) : PageModel, ITitled
+public class MatchModel(RosterLinkService roster, OnboardService onboard, MessageService msgs, LookupLimiter limiter) : PageModel, ITitled
 {
     public string Title => "혹시 이분인가요?";
 
@@ -52,6 +52,7 @@ public class MatchModel(RosterLinkService roster, OnboardService onboard, Messag
 
     public async Task<IActionResult> OnPostSkipAsync(CancellationToken ct)
     {
+        if (!string.IsNullOrWhiteSpace(C) && !limiter.TryTake(Me)) C = null;   // 초대 코드 찾기 횟수 제한(0048 결정 6)
         if (T > 0 && OnboardService.IsRole(R) && await onboard.PlaceAsync(Me, User.DisplayName() ?? "", T, R!, ct, C) is { } err)
         {
             OnbErr = err;
