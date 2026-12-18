@@ -99,6 +99,24 @@ public class Prayer365ApiTests(WebApplicationFactory<Program> app) : IClassFixtu
     }
 
     [Fact]
+    public async Task R373_개선_전_원문_bodyOriginal_을_함께_저장하고_안_보내면_있던_값을_지킨다()
+    {
+        var c = Client(actor: Admin());
+        Assert.Equal(HttpStatusCode.OK, (await c.SendAsync(Put(new { title = "제목", body = "개선된 본문\n아멘.", bodyOriginal = "원래 본문\r\n아멘." }))).StatusCode);
+        Assert.Equal("원래 본문\n아멘.", Assert.Single(Saved()).BodyOriginal);
+
+        // bodyOriginal 을 빼고 다시 보내도(개선 전 글이 없는 날) 있던 원문은 지킨다
+        Assert.Equal(HttpStatusCode.OK, (await c.SendAsync(Put(new { title = "제목", body = "또 고친 본문\n아멘." }))).StatusCode);
+        var p = Assert.Single(Saved());
+        Assert.Equal("또 고친 본문\n아멘.", p.Body);
+        Assert.Equal("원래 본문\n아멘.", p.BodyOriginal);
+
+        // 빈 글을 보내면 비운다
+        Assert.Equal(HttpStatusCode.OK, (await c.SendAsync(Put(new { title = "제목", body = "또 고친 본문\n아멘.", bodyOriginal = "  " }))).StatusCode);
+        Assert.Null(Assert.Single(Saved()).BodyOriginal);
+    }
+
+    [Fact]
     public async Task R373_제목과_본문은_꼭_길이는_칸_크기_안이어야_한다()
     {
         var c = Client(actor: Admin());

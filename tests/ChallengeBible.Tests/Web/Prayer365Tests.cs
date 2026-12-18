@@ -194,6 +194,31 @@ public partial class Prayer365Tests : IClassFixture<WebApplicationFactory<Progra
     }
 
     [Fact]
+    public async Task 플랫폼_고치기_화면은_유년부_모양이고_교정_기록과_미리_보기가_있다()
+    {
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            raw.Prayers365.Add(new ChallengeBible.Infrastructure.Data.Prayer365 { MonthDay = "1109", Title = "미리 볼 제목", VerseRef = "시 1:1", VerseText = "복 있는 사람은", Body = "사랑의 하나님,\n진짜 본문\n아멘.", Fixes = "[{\"From\":\"하움소서\",\"To\":\"하옵소서\"}]", IsSample = false });
+            raw.SaveChanges();
+        }
+        var op = await Login("operator");
+        await op.GetAsync("/platform");
+        var edit = await op.GetStringAsync("/platform/prayer365/edit?md=1109");
+        Assert.Contains("pe-edg", edit);                                  // 왼쪽 교정 기록 + 오른쪽 틀
+        Assert.Contains("<s>하움소서</s> / <b>하옵소서</b>", edit);   // 교정 기록(원문 / 교정)
+        Assert.Contains("href=\"/platform/prayer365/preview?md=1109\"", edit);   // 미리 보기
+        Assert.Contains("name=\"verseText\"", edit);
+
+        var prev = await op.GetStringAsync("/platform/prayer365/preview?md=1109");
+        Assert.Contains("미리 볼 제목", prev);
+        Assert.Contains("<p class=\"call\">사랑의 하나님,</p>", prev);
+        Assert.Contains("p365-amen", prev);
+
+        var mom = await Login("mom");
+        Assert.NotEqual(HttpStatusCode.OK, (await mom.GetAsync("/platform/prayer365/preview?md=1109")).StatusCode);   // 플랫폼 관리자만
+    }
+
+    [Fact]
     public void 마이그레이션은_기도_기록과_조회_수에_부서_격리를_붙이고_기도문은_공용이다()
     {
         var m = new Prayer365_ForTest();
