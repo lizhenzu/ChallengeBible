@@ -121,6 +121,8 @@ public sealed class UserSetting
     public byte? BirthDay { get; set; }
     /// <summary>생일 선물 팝업 "다음에 할래요"(ADR 0123, R-346): 이 날(부서 날짜) 전까지는 부서 홈에서 팝업을 띄우지 않는다. 기한 하루 전에는 무시.</summary>
     public DateOnly? BirthdayPopupSnoozedUntil { get; set; }
+    /// <summary>다른 사이트에서 옮겨 온 계정이면 그 출처(ADR 0156: "yuyunbu"). 완전 초기화는 이 계정을 관리자여도 지운다.</summary>
+    public string? ImportedFrom { get; set; }
 }
 
 // B. 가입 신청 · 역할 -----------------------------------------------------------
@@ -551,6 +553,7 @@ internal sealed class UserSettingConfig : IEntityTypeConfiguration<UserSetting>
         e.Property(x => x.PhotoPath).HasMaxLength(260);
         e.Property(x => x.ReadingTheme).HasMaxLength(20).IsUnicode(false);
         e.Property(x => x.MissionTheme).HasMaxLength(20).IsUnicode(false);
+        e.Property(x => x.ImportedFrom).HasMaxLength(20).IsUnicode(false);
         e.HasOne<Tenant>().WithMany().HasForeignKey(x => x.LastTenantId).HasConstraintName("FK_UserSetting_LastTenant").OnDelete(DeleteBehavior.NoAction);
     }
 }
