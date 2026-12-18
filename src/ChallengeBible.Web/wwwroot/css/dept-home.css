@@ -244,12 +244,12 @@ html[data-install="installed"] .dh .dh-inst { display: none; }
   .dh .dh-main .dh-search { height: 36px; margin-bottom: 8px; }
   .dh .dh-sec-h h2 { font-size: 19px; }
   .dh .dh-sec-h p { font-size: 12px; }
-  .dh .dh-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; margin-top: 6px; }
-  .dh .dh-item { grid-template-columns: 26px 1fr auto; gap: 6px; padding: 5px 0; }
-  .dh .dh-no { font-size: 17px; }
-  .dh .dh-t small { font-size: 10px; line-height: 1.25; }
-  .dh .dh-t b { font-size: 14.5px; line-height: 1.25; word-break: keep-all; }
-  .dh .dh-t span { margin-top: 1px; font-size: 10.5px; line-height: 1.35; word-break: keep-all; }
+  .dh .dh-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; margin-top: 6px; }
+  .dh .dh-item { grid-template-columns: 26px 1fr auto; gap: 6px; padding: 18px 0; }
+  .dh .dh-no { font-size: 18px; }
+  .dh .dh-t small { font-size: 11px; line-height: 1.25; }
+  .dh .dh-t b { font-size: 17px; line-height: 1.25; word-break: keep-all; }
+  .dh .dh-t span { margin-top: 3px; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; word-break: keep-all; }
   .dh .dh-go { width: 26px; height: 26px; }
   .dh .dh-go svg { width: 15px; height: 15px; }
   .dh .dh-foot { margin-top: 14px; }
