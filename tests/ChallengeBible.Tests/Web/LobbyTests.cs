@@ -108,7 +108,7 @@ public partial class LobbyTests : IClassFixture<WebApplicationFactory<Program>>
         var (c, _) = await SignUp();
         var home = await c.GetStringAsync("/welcome");
         Assert.Contains("시작까지 2단계", home);                                          // 0068 1단계: 윗부분만
-        Assert.Contains("href=\"/join\">내 부서 참여 <svg", home);                       // 큰 버튼 → 부서 고르기(이름은 "참여", 2026-10-30 고침)
+        Assert.Contains("href=\"/account/onboard\">내 부서 참여 <svg", home);                       // 큰 버튼 → 부서 고르기(이름은 "참여", 2026-10-30 고침)
         Assert.Contains("class=\"wl-btn wl-s\" href=\"/welcome/today\">먼저 미션 해 보기 <svg", home);   // 흰 큰 버튼 → 미션 화면
         Assert.Contains("<small>대한예수교장로회</small>", home);                          // 머리말 = 교단 · 교회(첫 화면과 같음)
         Assert.Contains("https://www.saenae.org/", home);
@@ -122,10 +122,10 @@ public partial class LobbyTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.DoesNotContain("aria-label=\"오늘의 말씀\"", home);
         Assert.DoesNotContain("aria-labelledby=\"dpT\"", home);                       // "우리 부서" 숫자 칸 없음
         Assert.DoesNotContain("/welcome/ranking", home);
-        Assert.Contains("href=\"/join\"", home); Assert.Contains("내 부서 참여", home);                    // ☰ 메뉴(계정 줄은 2026-11-15에 뺐다)
+        Assert.Contains("href=\"/account/onboard\"", home); Assert.Contains("내 부서 참여", home);                    // ☰ 메뉴(계정 줄은 2026-11-15에 뺐다)
         var today = await c.GetStringAsync("/welcome/today");                         // 미션 화면 = 지금 홈 아랫부분
         Assert.Contains("<nav class=\"dh-list\"", today);
-        Assert.Contains("<a class=\"lb-btn p\" href=\"/join\">내 부서 참여 신청하기 →</a>", today);   // 확정 시안 임시부서-상단버튼 A: 신청 전
+        Assert.Contains("<a class=\"lb-btn p\" href=\"/account/onboard\">내 부서 참여하기</a>", today);   // 확정 시안 임시부서-상단버튼 A: 신청 전
         Assert.DoesNotContain("← 처음 화면", today);
         if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is not null) await ScreenDump.Write(today, "44-임시부서-미션화면-신청전");
         Assert.DoesNotContain("wl-wide", home);                                       // 1 · 2단계는 좁은 카드 폭 그대로
@@ -152,8 +152,8 @@ public partial class LobbyTests : IClassFixture<WebApplicationFactory<Program>>
         var today = await c.GetStringAsync("/welcome/today");
         Assert.Contains("<span class=\"lb-pill\">승인 기다리는 중</span>유년부</b>", today);   // 확정 시안 임시부서-상단버튼 A: 신청 후
         Assert.Contains("선생님이 승인하면 바로 유년부로 바뀌어요.", today);
-        Assert.Contains("<a class=\"lb-btn s\" href=\"/join\">신청 확인 · 바꾸기 →</a>", today);
-        Assert.DoesNotContain("내 부서 참여 신청하기", today);
+        Assert.Contains("<a class=\"lb-btn s\" href=\"/account/onboard\">내 부서 다시 고르기</a>", today);
+        Assert.DoesNotContain(">내 부서 참여하기</a>", today);
         if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is not null) await ScreenDump.Write(today, "45-임시부서-미션화면-신청후");
         Assert.Contains("<nav class=\"dh-list\"", today);
     }

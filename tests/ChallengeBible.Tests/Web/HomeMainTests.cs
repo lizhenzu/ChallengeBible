@@ -196,7 +196,7 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
         var other = InMemoryDb.SeedTenant(_db, "jamsil-elem", "JSELEM");
         InMemoryDb.SeedMembership(_db, other.Id, me, MembershipStatus.Approved, Roles.Participant);
         Assert.DoesNotContain("부서 바꾸기", await c.GetStringAsync("/jamsil-kids"));
-        Assert.Contains("<a href=\"/account/tenants\">부서 고르기 →</a>", await c.GetStringAsync("/account"));
+        Assert.Contains("<a href=\"/account/tenants\">부서 고르기</a>", await c.GetStringAsync("/account"));
     }
 
     [Fact]

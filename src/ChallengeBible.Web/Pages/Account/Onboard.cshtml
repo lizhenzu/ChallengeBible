@@ -11,6 +11,7 @@
         <p class="sub">소속을 알려주시면<br>같은 공동체 소식을 먼저 받아요.</p>
     </div>
     <form method="post" class="stack" id="onb">
+        <input type="hidden" asp-for="Code" />
         @if (Model.Error is { } err) { <p class="err" role="alert">@err</p> }
         <fieldset class="suf-group">
             <legend>부서</legend>

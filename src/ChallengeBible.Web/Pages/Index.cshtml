@@ -21,7 +21,7 @@
         null => "/account/login",
         { DeptCount: 1, Slug: { } s } => $"/{s}/{prog}",
         { DeptCount: >= 2 } => "/account/tenants",
-        _ => "/join",
+        _ => "/account/onboard",   // 부서 고르기는 한 화면(2026-12-18)
     };
 }
 @if (Model.Me is null)

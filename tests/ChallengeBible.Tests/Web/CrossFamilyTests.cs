@@ -322,7 +322,7 @@ public partial class CrossFamilyTests : IClassFixture<WebApplicationFactory<Prog
         Assert.Equal(HttpStatusCode.Redirect, (await c.GetAsync("/x-kids/family-team/others")).StatusCode);
         var home = await c.GetAsync("/x-kids/roster");                     // 다른 화면은 손님이 못 본다
         Assert.Equal(HttpStatusCode.Redirect, home.StatusCode);
-        Assert.StartsWith("/join", home.Headers.Location!.OriginalString);
+        Assert.StartsWith("/account/onboard", home.Headers.Location!.OriginalString);
 
         // 팀 응원은 되고, 부서 목록 응원은 안 된다
         var tok = TokenRx().Match(page).Groups[1].Value;

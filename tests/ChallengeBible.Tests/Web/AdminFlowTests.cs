@@ -58,8 +58,8 @@ public partial class AdminFlowTests : IClassFixture<WebApplicationFactory<Progra
     {
         var (c, _) = await SignedUp("cheolsu", "김철수");
         var r = await c.GetAsync("/jamsil-kids");
-        Assert.Equal("/join?code=JSKIDS", r.Headers.Location!.OriginalString);
-        Assert.Matches(@"<small>잠실새내교회</small>\s*<b>유년부</b>", await c.GetStringAsync("/join?code=JSKIDS"));
+        Assert.Equal("/account/onboard?code=JSKIDS", r.Headers.Location!.OriginalString);   // 부서 고르기는 한 화면(2026-12-18)
+        Assert.Matches(@"checked=""checked"" /><span>유년부</span>", await c.GetStringAsync("/account/onboard?code=JSKIDS"));
     }
 
     [Fact]
