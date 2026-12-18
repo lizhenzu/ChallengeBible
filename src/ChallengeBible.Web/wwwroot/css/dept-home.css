@@ -226,13 +226,13 @@ html[data-install="installed"] .dh .dh-inst { display: none; }
   .dh:has(> .dh-hero) > .dh-main { grid-column: 2; grid-row: 1; }
 
   /* 왼쪽 머리를 낮게 */
-  .vb-hero-in { padding: 8px 14px 10px 20px; }
+  .vb-hero-in { padding: 18px 14px 10px 20px; }
   .vb-body { margin-top: 8px !important; }
   .vb-hero-row .vb-ring, .vb-hero-row .vb-ringcol { margin-top: 8px !important; margin-right: 0 !important; }
   .brand-title { font-size: 28px; }
   .vb-tag { margin-top: 6px !important; font-size: 12.5px; }
   .vb-pills { margin-top: 10px; }
-  .dh .dh-hero { padding: 8px 14px 10px 20px; }
+  .dh .dh-hero { padding: 18px 14px 10px 20px; }
   .dh .dh-body { margin-top: 8px; }
   .dh .dh-title { font-size: 28px; }
   .dh .dh-tag { margin-top: 6px; font-size: 12.5px; }
@@ -240,12 +240,12 @@ html[data-install="installed"] .dh .dh-inst { display: none; }
   .dh .dh-ring .dh-rg { width: 92px; height: 92px; }
 
   /* 오른쪽: 검색 + 4가지 도전(세로와 같은 줄 목록, 2열) */
-  .dh .dh-main { padding: 6px 20px 24px 14px; }
+  .dh .dh-main { padding: 16px 20px 24px 14px; }
   .dh .dh-main .dh-search { height: 36px; margin-bottom: 8px; }
   .dh .dh-sec-h h2 { font-size: 19px; }
   .dh .dh-sec-h p { font-size: 12px; }
   .dh .dh-list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; margin-top: 6px; }
-  .dh .dh-item { min-width: 0; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 5px; padding: 18px 0; }
+  .dh .dh-item { min-width: 0; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 5px; padding: 12px 0; }
   .dh .dh-no { font-size: 17px; }
   .dh .dh-t small { font-size: 11px; line-height: 1.25; }
   .dh .dh-t b { font-size: 16px; line-height: 1.25; word-break: keep-all; }
