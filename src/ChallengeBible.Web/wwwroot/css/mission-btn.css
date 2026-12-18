@@ -24,10 +24,7 @@
   --mb-done-tx: #8D9794;
   --mb-done-bd: #DCDFDE;
   --mb-done-shadow: 0 4px 8px -4px rgba(0, 0, 0, .18), 0 1px 2px rgba(0, 0, 0, .06);
-  /* 말씀 미션 읽음 표시 카드: 완료 전 = 중간 민트, 완료 = 회색(2026-12-18 사용자 확정) */
-  --mb-todo-bg: #B8E2D2;
-  --mb-todo-bd: #3D9A82;
-  --mb-todo-tx: #16302A;
+  /* 말씀 미션 읽음 표시 카드: 완료 전 = 진한 초록(dk 값), 완료 = 회색 · 테두리 없음(2026-12-18 사용자 확정) */
   --mb-gray-bg: #DFE3E2;
   --mb-gray-bd: #BCC4C2;
   --mb-gray-tx: #3F4A47;
