@@ -20,15 +20,15 @@
     var pr = c.PageMode ? c.PageRead : c.Read;
 }
 <link rel="stylesheet" href="~/css/read-card.css" asp-append-version="true" />
-<section class="rc@(c.All ? " all" : "")" data-readcard data-pickbox aria-label="읽음 표시">
+<section class="rc rcT@(c.All ? " all" : "")" data-readcard data-pickbox aria-label="읽음 표시">
     @if (showPicks)
     {
         <span class="rc-stamp" data-rc-stamp hidden="@(nDone == 0)">완료</span>
     }
-    <ol class="rc-steps" aria-label="단계">
-        <li class="on" data-rc-step1><i>1</i>읽음 표시</li>
-        @if (showPicks) { <li class="@(nDone > 0 ? "on" : "")" data-rc-step2><i>2</i>읽은 방법</li> }
-    </ol>
+    <div class="rc-s">
+    <span class="rc-n on" data-rc-step1 aria-hidden="true">1</span>
+    <div class="rc-sb">
+    <b class="rc-st">읽음 표시</b>
     <div class="rc-top">
         <div class="rc-ring" role="img" aria-label="읽은 절 @c.Read / @c.Total">
             <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="34" fill="none" stroke="#DDF2EC" stroke-width="9"/><circle data-rc-bar cx="44" cy="44" r="34" fill="none" stroke="#0D7A68" stroke-width="9" stroke-linecap="round" stroke-dasharray="@circ.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" stroke-dashoffset="@off" transform="rotate(-90 44 44)"/></svg>
@@ -43,8 +43,14 @@
         </button>
         <p class="rc-hint" data-rc-hint hidden="@pageAll">넘기기만 해서는 읽음이 되지 않아요</p>
     }
+    </div>
+    </div>
     @if (showPicks)
     {
+        <div class="rc-s">
+        <span class="rc-n@(nDone > 0 ? " on" : "")" data-rc-step2 aria-hidden="true">2</span>
+        <div class="rc-sb">
+        <b class="rc-st">읽은 방법</b>
         <h3 class="rc-h">어떻게 읽었나요? <small>눌러서 알려 주세요</small></h3>
         <div class="picks rc-picks" data-api="word" data-undo="@(undo ? "1" : "0")">
             @foreach (var item in items)
@@ -57,6 +63,8 @@
         </div>
         <p class="rc-note@(nDone > 0 ? " ok" : "")" data-rc-note data-total="@totalPts">@(nDone == 0 ? "둘 중 하나만 눌러도 미션 완료예요" : $"말씀 미션 완료 · {earned}점을 모았어요 · 미션홈에도 반영돼요")</p>
         @if (undo) { <p class="uhint" data-uhint hidden="@(nDone == 0)">잘못 눌렀으면 완료 버튼을 한 번 더 눌러 취소해요 (오늘만)</p> }
+        </div>
+        </div>
     }
     else if (!c.Mission && c.PageMode)
     {

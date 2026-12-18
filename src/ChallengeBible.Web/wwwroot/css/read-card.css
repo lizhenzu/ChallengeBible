@@ -38,3 +38,19 @@
 .rc-stamp[hidden] { display: none; }
 .rc .pick b { flex: none; color: inherit; font-size: 16px; font-weight: 900; overflow-wrap: anywhere; }
 .rc .pick .pt { color: inherit; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+
+/* ── 2026-12-18 사용자 확정(시안 3): 읽음 표시(1)와 읽은 방법(2)을 세로 줄로 이어 단계별로 분리 ──
+   버튼 모양은 푸터 버튼과 같게: 글자 15px 굵게(700), 켜진(진한) 버튼은 바깥 그림자(눌린 안쪽 그림자 아님). */
+.rcT { padding: 16px 16px 16px 14px; }
+.rc-s { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; position: relative; }
+.rc-s + .rc-s { margin-top: 18px; }
+.rc-s:not(:last-child)::before { content: ""; position: absolute; left: 11px; top: 28px; bottom: -14px; width: 2px; background: #9FD3C6; }
+.rc-sb { min-width: 0; }
+.rc-n { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #9FD3C6; background: #fff; color: #3F665D; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+.rc-n.on { background: #0D7A68; border-color: #0D7A68; color: #fff; }
+.rc-st { display: block; font-size: 15px; font-weight: 700; color: #0D7A68; line-height: 24px; }
+.rcT .rc-top { margin-top: 8px; }
+.rcT .rc-h { margin-top: 8px; }
+html body .rc .rc-mark, html body .rc .pick { font-size: 15px; font-weight: 700; }
+html body .rc .pick b, html body .rc .pick .pt, html body .rc .rc-mark em { font-size: 15px; font-weight: 700; }
+html body .rc .rc-mark.done, html body .rc .pick[aria-pressed="true"] { box-shadow: 2px 2px 3px rgba(13, 122, 104, .3), 4px 4px 8px rgba(13, 122, 104, .12); }
