@@ -36,7 +36,8 @@ public class LandingTests : IClassFixture<WebApplicationFactory<Program>>
         var back = html.IndexOf("<a class=\"btn back\" href=\"/\">", StringComparison.Ordinal);
         Assert.True(login > 0 && back > login, "돌아가기는 로그인 버튼 바로 밑");
         Assert.True(back < html.IndexOf("class=\"btn s\" href=\"/account/signup\"", StringComparison.Ordinal), "돌아가기 다음이 회원가입");
-        Assert.DoesNotContain("로그인(테스트)", html);   // 2026-12-17 사용자: 테스트 로그인 버튼 삭제
+        // 2026-12-17 사용자: 예전 테스트 로그인 버튼 삭제. 2026-12-18 사용자: 「로그인(테스트)」는 이관 명단 로그인으로 다시(임시, ImportedLoginModel.Open)
+        Assert.Equal(ChallengeBible.Web.Pages.Account.ImportedLoginModel.Open, html.Contains("href=\"/account/imported-login\">로그인(테스트)</a>"));
         Assert.DoesNotContain("/account/test-login", html);
         Assert.Contains("돌아가기</a>", html);
         Assert.Contains("성경말씀에<br>오신 걸 환영해요</h1>", html);   // 제목은 플랫폼 이름(성경미션 아님, 2026-12-15)
