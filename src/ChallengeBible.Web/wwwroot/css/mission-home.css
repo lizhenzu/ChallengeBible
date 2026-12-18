@@ -288,4 +288,4 @@ html:has(.mh) { scrollbar-width: none; -ms-overflow-style: none; overflow-x: hid
 .mh .mh-m.ok .mh-stamp.ok { background: transparent; color: #9AA3A0; border: 3px solid #B4BBB8; }
 .mh .mh-m.ok .mh-stamp.ok::after { display: none; }
 .mh-promo { border: 2px solid #3D9A82; box-shadow: 0 6px 12px -6px rgba(15, 122, 99, .28), 0 1px 3px rgba(15, 122, 99, .12); }
-.mh .mh-promo-b a.p, .mh .mh-promo-b a.s { background: #0D7A68; color: #fff; border: 1.5px solid #0D7A68; box-shadow: none; }   /* 2026-12-18 사용자 확정: 가족팀 · 친구팀 버튼 둘 다 진한 초록 채움 + 흰 글자. 미션 카드는 연민트 바탕 + 중간 초록 선 */
+.mh .mh-promo-b a.p, .mh .mh-promo-b a.s { background: var(--mb-dk-bg); color: var(--mb-dk-tx); border: var(--mb-bd-w) solid var(--mb-dk-bd); box-shadow: var(--mb-dk-shadow); border-radius: var(--mb-radius); font-weight: var(--mb-weight); }   /* 2026-12-18 사용자 확정: 가족팀 · 친구팀 버튼 둘 다 진한 초록 채움 + 흰 글자. 미션 카드는 연민트 바탕 + 중간 초록 선 */
