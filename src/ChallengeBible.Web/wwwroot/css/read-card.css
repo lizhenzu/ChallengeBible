@@ -54,3 +54,8 @@
 html body .rc .rc-mark, html body .rc .pick { font-size: var(--mb-size); font-weight: var(--mb-weight); }
 html body .rc .pick b, html body .rc .pick .pt, html body .rc .rc-mark em { font-size: var(--mb-size); font-weight: var(--mb-weight); }
 html body .rc .rc-mark.done, html body .rc .pick[aria-pressed="true"] { box-shadow: var(--mb-dk-shadow); }
+
+/* 말씀 미션(from=word)의 읽음 표시 카드만: 완료 전 = 중간 민트 + 중간 초록 선, 완료 = 회색(미션 홈 카드와 같은 규칙). 값은 mission-btn.css */
+html body .rc.rcM .rc-mark:not(.done), html body .rc.rcM .pick[aria-pressed="false"] { background: var(--mb-todo-bg); border-color: var(--mb-todo-bd); color: var(--mb-todo-tx); }
+html body .rc.rcM .rc-mark.done, html body .rc.rcM .pick[aria-pressed="true"] { background: var(--mb-gray-bg); border-color: var(--mb-gray-bd); color: var(--mb-gray-tx); box-shadow: var(--mb-done-shadow); }
+html body .rc.rcM .pick[aria-pressed="true"] b, html body .rc.rcM .pick[aria-pressed="true"] .pt { color: var(--mb-gray-tx); }

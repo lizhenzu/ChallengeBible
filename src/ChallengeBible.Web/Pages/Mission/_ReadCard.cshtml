@@ -21,7 +21,7 @@
 }
 <link rel="stylesheet" href="~/css/mission-btn.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/read-card.css" asp-append-version="true" />
-<section class="rc rcT@(c.All ? " all" : "")" data-readcard data-pickbox aria-label="읽음 표시">
+<section class="rc rcT@(c.Mission ? " rcM" : "")@(c.All ? " all" : "")" data-readcard data-pickbox aria-label="읽음 표시">
     @if (showPicks)
     {
         <span class="rc-stamp" data-rc-stamp hidden="@(nDone == 0)">완료</span>
