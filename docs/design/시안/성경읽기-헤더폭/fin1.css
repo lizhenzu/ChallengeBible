@@ -1,0 +1,5 @@
+/* 완료 전 = 푸터 「말씀 미션」 버튼처럼 진한 초록 채움 + 흰 글자, 완료 = 회색에서 테두리만 없앰 */
+html body .rc .rc-mark:not(.done), html body .rc .pick[aria-pressed="false"]{background:var(--mb-dk-bg);border-color:var(--mb-dk-bd);color:var(--mb-dk-tx);box-shadow:var(--mb-dk-shadow)}
+html body .rc .pick[aria-pressed="false"] b,html body .rc .pick[aria-pressed="false"] .pt{color:#fff}
+html body .rc .rc-mark.done, html body .rc .pick[aria-pressed="true"]{background:#DFE3E2;color:#3F4A47;border-color:#DFE3E2;box-shadow:var(--mb-done-shadow)}
+.rc .pick[aria-pressed="true"] b,.rc .pick[aria-pressed="true"] .pt{color:#3F4A47}
