@@ -14,5 +14,15 @@
   --mb-lt-bg: #E3F3EE;
   --mb-lt-tx: #095C4E;
   --mb-lt-bd: #9FD3C6;
+  /* 미션 카드(미션 홈 4칸) */
+  --mb-card-bg: #CFEDE5;
+  --mb-card-tx: #16302A;
+  --mb-card-bd: #3D9A82;
+  --mb-card-bd-w: 2px;
+  --mb-card-shadow: 0 6px 12px -5px rgba(15, 122, 99, .4), 0 1px 3px rgba(15, 122, 99, .16);
+  --mb-done-bg: #ECEEED;
+  --mb-done-tx: #8D9794;
+  --mb-done-bd: #DCDFDE;
+  --mb-done-shadow: 0 4px 8px -4px rgba(0, 0, 0, .18), 0 1px 2px rgba(0, 0, 0, .06);
   --mb-lt-shadow: 2px 2px 3px rgba(13, 122, 104, .22), 4px 4px 8px rgba(13, 122, 104, .1);
 }

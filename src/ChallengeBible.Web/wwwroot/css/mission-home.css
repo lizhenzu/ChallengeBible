@@ -278,11 +278,11 @@ html:has(.mh) { scrollbar-width: none; -ms-overflow-style: none; overflow-x: hid
 /* ── 버튼 모양 통일(2026-12-18 사용자 시안 A-2) ─────────────────────────────
    누를 곳은 같은 모양: 연한 민트 바탕 + 2px 실선(중간 초록) + 3D 그림자. 모서리는 예전 그대로(5px).
    미완료 카드 = 민트, 완료 카드 = 흐린 회색(막지는 않고 비활성처럼 보이기만). 팀 카드 · 두 버튼도 같은 모양. */
-.mh .mh-m { background: #CFEDE5; color: #16302A; border: 2px solid #3D9A82; box-shadow: 0 6px 12px -5px rgba(15, 122, 99, .4), 0 1px 3px rgba(15, 122, 99, .16); }
+.mh .mh-m { background: var(--mb-card-bg); color: var(--mb-card-tx); border: var(--mb-card-bd-w) solid var(--mb-card-bd); box-shadow: var(--mb-card-shadow); }
 .mh .mh-m .mh-sub { color: #3F665D; }
 .mh .mh-m .mh-dot { width: auto; height: auto; border-radius: 0; background: transparent; color: #0D7A68; font-size: 15px; font-weight: 800; }
 .mh .mh-m .mh-stamp:not(.ok) { color: #0D7A68; border: 3px solid #0D7A68; background: transparent; }
-.mh .mh-m.ok { background: #ECEEED; color: #8D9794; border-color: #DCDFDE; box-shadow: 0 4px 8px -4px rgba(0, 0, 0, .18), 0 1px 2px rgba(0, 0, 0, .06); }
+.mh .mh-m.ok { background: var(--mb-done-bg); color: var(--mb-done-tx); border-color: var(--mb-done-bd); box-shadow: var(--mb-done-shadow); }
 .mh .mh-m.ok .mh-sub { color: #8D9794; }
 .mh .mh-m.ok .mh-dot { color: #A3ABA8; }
 .mh .mh-m.ok .mh-stamp.ok { background: transparent; color: #9AA3A0; border: 3px solid #B4BBB8; }
