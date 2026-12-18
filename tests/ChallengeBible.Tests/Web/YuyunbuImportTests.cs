@@ -150,7 +150,9 @@ public class YuyunbuImportTests : IClassFixture<WebApplicationFactory<Program>>
         using var raw = InMemoryDb.Raw(_db);
         var kid = raw.Users.Single(u => u.UserName == "kid1");
         Assert.Equal("old-kid1", kid.Id);
-        Assert.Equal(PasswordVerificationResult.Success, Hasher.VerifyHashedPassword(kid, kid.PasswordHash!, "old-1234"));
+        // 임시(2차 이관 시험): 비밀번호는 모두 1234. 정식 이관(TempPassword = null)에서는 예전 해시 그대로
+        Assert.Equal(PasswordVerificationResult.Success, Hasher.VerifyHashedPassword(kid, kid.PasswordHash!, YuyunbuImportService.TempPassword ?? "old-1234"));
+        if (YuyunbuImportService.TempPassword is not null) Assert.NotEqual(_hash, kid.PasswordHash);
         Assert.Equal("010-1234-5678", kid.PhoneNumber);
         Assert.Equal("김이름kid1", kid.DisplayName);
         Assert.All(raw.UserSettings.Where(s => s.UserName != _op && s.UserName != "jamsil-kids-admin"), s => Assert.Equal(YuyunbuImportService.Source, s.ImportedFrom));

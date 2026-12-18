@@ -1,4 +1,5 @@
 using ChallengeBible.Infrastructure.Data;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace ChallengeBible.Web.Services;
@@ -33,6 +34,13 @@ public sealed class YuyunbuImportService(ISystemDb systemDb, TimeProvider time)
     public const string Kids = "kids", Elementary = "elementary", Lobby = "lobby";
     public const string KidsSlug = "jamsil-kids", ElementarySlug = "jamsil-elementary";
     public const int MaxBatch = 100;
+
+    /// <summary>
+    /// 임시(2026-12-18 사용자, 2차 이관 시험): 값이 있으면 보낸 비밀번호 해시 대신 이 비밀번호("1234")의 해시를 넣는다.
+    /// 정식 이관은 예전 비밀번호 해시 그대로 — 사용자가 「원래 비번 해시로」라고 할 때 null 로 바꾼다(그 전에는 바꾸지 않는다).
+    /// </summary>
+    public const string? TempPassword = "1234";
+    private static readonly PasswordHasher<AppUser> Hasher = new();
 
     /// <summary>요청 형식만 본다(칸 길이 · 개수). 한 사람의 값이 틀리면 그 사람만 건너뛴다.</summary>
     public static FieldErrors Check(ImportRequest r)
@@ -142,7 +150,7 @@ public sealed class YuyunbuImportService(ISystemDb systemDb, TimeProvider time)
             user.Email = email;
             user.NormalizedEmail = email is null ? null : AppUser.Normalize(email);
             user.EmailConfirmed = a.EmailConfirmed;
-            user.PasswordHash = a.PasswordHash!.Trim();
+            user.PasswordHash = TempPassword is { } temp ? Hasher.HashPassword(user, temp) : a.PasswordHash!.Trim();
             user.SecurityStamp = Guid.NewGuid().ToString("N");
             user.ConcurrencyStamp = Guid.NewGuid().ToString();
             user.FirstName = Cut(a.FirstName, 256) ?? "";
