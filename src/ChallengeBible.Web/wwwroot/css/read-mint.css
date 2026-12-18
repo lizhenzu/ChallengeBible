@@ -54,3 +54,6 @@ body:has(.brd.rm) { background: #F3F8F7; }
 /* 2026-12-18 사용자: 성경 읽기 머리줄(위 막대 · 오늘의 말씀 영역) 폭을 본문(.brd 560px)에 맞춤. 좌우 여백도 본문과 같은 16px. 이 화면에서만(.rm-hero 가 있을 때) */
 body:has(.rm-hero) .sbar, .rm-hero { max-width: 560px; margin-left: auto; margin-right: auto; }
 .rm-hero { padding-left: 16px; padding-right: 16px; }
+
+/* 2026-12-18 사용자: 성경 읽기 하단 안내(푸터)도 본문 폭(560px)에 맞춤. 좌우 여백 16px. */
+.rf { max-width: 560px; margin-left: auto; margin-right: auto; padding-left: 16px; padding-right: 16px; }
