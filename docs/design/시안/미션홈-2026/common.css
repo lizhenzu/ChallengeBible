@@ -1,0 +1,6 @@
+@font-face{font-family:"PV";src:url("PretendardVariable.woff2") format("woff2");font-weight:45 920}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"PV",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+svg{display:block}
