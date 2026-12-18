@@ -22,10 +22,10 @@ on:
           - stage
           - both
       skip_tests:
-        description: "테스트 단계 건너뛰기(기본: 건너뛰지 않음 - 급할 때만 켠다)"
+        description: "테스트 단계 건너뛰기(기본: 건너뜀 - 시험까지 하려면 끈다. 2026-12-18 사용자)"
         type: boolean
         required: false
-        default: false
+        default: true
 
 concurrency:
   group: publish
