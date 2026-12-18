@@ -1,0 +1,43 @@
+@page "/account/imported-login"
+@model ChallengeBible.Web.Pages.Account.ImportedLoginModel
+@* 이관 명단 로그인(임시, 2026-12-18 사용자, ADR 0156): 유년부에서 옮겨 온 사람을 누르면 그 사람으로 들어간다. 정식 운영 전에 닫는다. *@
+@{
+    string Role(string? code) => code is null ? "" : UserRole.Codes.FirstOrDefault(c => c.Code == code.Trim()).Name ?? code;
+    var depts = Model.People.Select(p => p.Dept ?? "소속 없음").Distinct().ToList();
+}
+<partial name="_SufTop" />
+<link rel="stylesheet" href="~/css/test-login.css" asp-append-version="true" />
+<main class="page gut w760 suf tl"><div class="wrap">
+    <div class="tl-hd"><a href="/account/login" aria-label="로그인으로"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a><h1>로그인(테스트)</h1><span class="tl-tag">시험 중에만</span></div>
+    <p class="tl-lead">유년부에서 옮겨 온 사람 @(Model.People.Count)명이에요. 누르면 비밀번호 없이 그 사람으로 들어가요. 플랫폼 관리자로 로그인해 있으면 [복귀]로 돌아올 수 있어요.</p>
+
+    @if (Model.People.Count == 0)
+    {
+        <p class="tl-empty">옮겨 온 사람이 없어요. 유년부 사이트에서 [챌린지 방으로 이관]을 먼저 해 주세요.</p>
+    }
+    else
+    {
+        <section class="tl-sec" aria-label="이관 명단" data-il>
+            <input class="in il-q" type="search" placeholder="이름 또는 아이디로 찾기" aria-label="이름 또는 아이디로 찾기" data-il-q />
+            <nav class="tl-chips" aria-label="부서">
+                <button type="button" class="tl-chip on" data-il-d="">전체 @Model.People.Count</button>
+                @foreach (var d in depts)
+                {
+                    <button type="button" class="tl-chip" data-il-d="@d">@d @Model.People.Count(p => (p.Dept ?? "소속 없음") == d)</button>
+                }
+            </nav>
+            <form method="post" class="tl-list">
+                @foreach (var p in Model.People)
+                {
+                    <button type="submit" name="userName" value="@p.UserName" class="tl-btn" data-il-dept="@(p.Dept ?? "소속 없음")" data-il-text="@((p.Name + " " + p.UserName).ToLowerInvariant())">
+                        <b>@(p.Name.Length > 0 ? p.Name : p.UserName)</b>
+                        <span>@(p.Dept ?? "소속 없음")@(p.RoleCode is null ? "" : " · " + Role(p.RoleCode))@(p.Admin ? " · 부서 관리자" : "")</span>
+                        <small>@p.UserName</small>
+                    </button>
+                }
+            </form>
+            <p class="tl-empty" data-il-none hidden>찾는 사람이 없어요.</p>
+        </section>
+        <script src="~/js/imported-login.js" asp-append-version="true"></script>
+    }
+</div></main>

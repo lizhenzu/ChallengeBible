@@ -31,6 +31,8 @@
         @* 2026-12-15 사용자(시안 H): 설치한 앱에는 뒤로 버튼이 없어 로그인 화면에서 나갈 길이 없었다 — 첫 화면으로 *@
         <a class="btn back" href="/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>돌아가기</a>
         @* 2026-12-17 사용자: [로그인(테스트)] 버튼 삭제. 테스트 로그인 페이지(/account/test-login)는 주소로만 남는다(데모 · 관리자 로그인) *@
+        @* 2026-12-18 사용자(임시): 유년부 이관 명단으로 그 사람 로그인 — 정식 운영 전에 ImportedLoginModel.Open 을 false 로 *@
+        @if (ChallengeBible.Web.Pages.Account.ImportedLoginModel.Open) { <a class="btn s" href="/account/imported-login">로그인(테스트)</a> }
         <a class="btn s" href="/account/signup">회원가입</a>
     </form>
     @* 2026-11-20 사용자: 플랫폼 관리자 로그인(비밀번호만, AdminLogin) 바로 가기 *@

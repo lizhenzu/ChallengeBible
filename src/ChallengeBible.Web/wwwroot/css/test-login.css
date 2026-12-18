@@ -18,3 +18,8 @@
 .tl-btn small { display: block; margin-top: 2px; font-size: 11px; color: #8A9893; }
 .tl-chip:focus-visible, .tl-btn:focus-visible, .tl-hd a:focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--ring); }
 a.tl-btn { text-decoration: none; }
+/* 이관 명단 로그인(임시, ADR 0156) */
+.il-q { width: 100%; margin-bottom: 10px; }
+button.tl-chip { font: inherit; font-size: 12.5px; cursor: pointer; }
+.tl-btn[hidden] { display: none; }
+.tl-list > .tl-btn { margin-bottom: 7px; }
