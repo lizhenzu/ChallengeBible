@@ -200,7 +200,7 @@
 .hm .wl-keep { margin: 12px 0 0; display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--dim); }
 .hm .wl-keep svg { flex: none; margin-top: 3px; color: var(--okc); }
 /* 부서 없는 사람의 홈 = 가입 흐름과 같은 초록 디자인(2026-12-18 사용자 시안 A). 미션 화면(/today)의 .wl 은 그대로 */
-.hm.hmx.sky { --sky: #FAFCFB; --sky-rule: #DCEFE6; --okc: #0F9D76; --ok-soft: #EAF8F2; --acc-soft: #EAF8F2; --accent: #0F9D76; --accent-tx: #0B7F60; --on-accent: #fff; }
+.hm.hmx.sky { --sky: #FAFCFB; --sky-rule: #DCEFE6; --okc: #0F9D76; --ok-soft: #EAF8F2; --acc-soft: #EAF8F2; --accent: #0F9D76; --accent-tx: #0B7F60; --on-accent: #fff; --ring: color-mix(in srgb, #0F9D76 28%, #fff); --ring-key: color-mix(in srgb, #0F9D76 45%, #fff); }
 .hm .wl.wl-intro { background: #FAFCFB; }
 .hm .wl-intro .wl-org b, .hm .wl-intro .wl-org .church { color: #0B7F60; }
 .hm .wl-intro .wl-hero { display: grid; place-items: center; height: 96px; margin: 4px 0 14px; border-radius: 26px; background: linear-gradient(135deg, #E6F6EF, #DDF1E8); color: #0F9D76; }
