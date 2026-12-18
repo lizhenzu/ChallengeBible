@@ -58,6 +58,37 @@ public static class ContentApi
                 var created = await prayers.UpsertAsync(actor, Prayer365Service.Md(day), body.Title!, body.VerseRef, body.VerseText, body.Body!, body.IsReviewed, ct);
                 return Results.Ok(new { monthDay = Prayer365Service.Md(day), created });
             }, ct, monthDay: true)).AllowAnonymous();
+        // 유년부 계정 이관(ADR 0156, R-394): 유년부 사이트의 [챌린지 방으로 이관]이 몇십 명씩 보낸다. 키 · 계정은 위 API 와 같다
+        app.MapPost("/api/platform/import/yuyunbu", (HttpContext http, IConfiguration config, [FromServices] YuyunbuImportService import, ILoggerFactory logs, CancellationToken ct) =>
+            ImportAsync(http, config, import, logs, ct)).AllowAnonymous();
+    }
+
+    private static async Task<IResult> ImportAsync(HttpContext http, IConfiguration config, YuyunbuImportService import, ILoggerFactory logs, CancellationToken ct)
+    {
+        var key = config["ContentApi:Key"];
+        if (key is null || key.Length < MinKeyLength) return Results.NotFound();
+        if (!SameKey(key, http.Request.Headers[KeyHeader].ToString()))
+            return Fail(StatusCodes.Status401Unauthorized, "BadKey", "API 키가 맞지 않아요.");
+        ImportRequest? body;
+        try { body = await http.Request.ReadFromJsonAsync<ImportRequest>(ct); }
+        catch (Exception e) when (e is JsonException or InvalidOperationException or BadHttpRequestException)
+        { return Fail(StatusCodes.Status400BadRequest, "BadJson", "본문은 JSON 이어야 해요."); }
+        if (body is null) return Fail(StatusCodes.Status400BadRequest, "BadJson", "본문은 JSON 이어야 해요.");
+        var errors = YuyunbuImportService.Check(body);
+        if (!errors.Ok) return Invalid(errors);
+        if (config["ContentApi:ActorUserName"] is not { Length: > 0 } actor)
+            return NotReady(logs, "ContentApi:ActorUserName 가 없어요.");
+        try
+        {
+            var r = await import.ImportAsync(actor, body.Accounts!, ct);
+            return Results.Ok(new
+            {
+                created = r.Created, updated = r.Updated, kids = r.Kids, elementary = r.Elementary, lobby = r.Lobby, admins = r.Admins,
+                skipped = r.Skipped.Select(x => new { userName = x.UserName, reason = x.Reason }),
+            });
+        }
+        catch (UnauthorizedAccessException) { return NotReady(logs, "ContentApi:ActorUserName 가 활성 플랫폼 관리자가 아니에요."); }
+        catch (InvalidOperationException e) { return NotReady(logs, e.Message); }
     }
 
     private static string Day(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
