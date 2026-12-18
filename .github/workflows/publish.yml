@@ -2,7 +2,7 @@
 # 버튼을 누를 때만 실행(실DB SQL 을 먼저 돌려야 하는 변경이 있어서 자동 게시는 하지 않는다).
 # 테스트 → 게시(dotnet publish) → Web Deploy 로 SmarterASP 에 올림. 서버의 appsettings.Production.json 은 건드리지 않는다.
 # 접속 정보는 저장소 Settings > Secrets and variables > Actions 의 Secret(기존 사이트 WEBDEPLOY_URL · _SITE · _USER · _PASSWORD, 새 사이트 WEBDEPLOY2_URL · _SITE · _USER · _PASSWORD).
-# 실행할 때 「게시할 사이트」를 고른다: site1(기존, 기본) · site2(새) · both(기존 → 새 순서).
+# 실행할 때 「게시할 사이트」를 고른다: prod(운영계, 기존 사이트, 기본) · stage(검증계, 새 사이트) · both(prod → stage 순서).
 name: Publish to SmarterASP
 
 on:
@@ -16,10 +16,10 @@ on:
         description: "게시할 사이트(기본: 기존 사이트)"
         type: choice
         required: true
-        default: site1
+        default: prod
         options:
-          - site1
-          - site2
+          - prod
+          - stage
           - both
 
 concurrency:
@@ -74,9 +74,9 @@ jobs:
           WD2_USER: ${{ secrets.WEBDEPLOY2_USER }}
           WD2_PASS: ${{ secrets.WEBDEPLOY2_PASSWORD }}
         run: |
-          # site1 = 기존 사이트(WEBDEPLOY_*), site2 = 새 사이트(WEBDEPLOY2_*), both = 기존 → 새 순서로 올린다. 비워 두면 site1.
-          $t = "$env:TARGET".Trim(); if (-not $t) { $t = 'site1' }
-          $list = switch ($t) { 'site1' { @('1') } 'site2' { @('2') } 'both' { @('1','2') } default { throw "Unknown target: $t" } }
+          # prod = 운영계 · 기존 사이트(WEBDEPLOY_*), stage = 검증계 · 새 사이트(WEBDEPLOY2_*), both = prod → stage 순서로 올린다. 비워 두면 prod.
+          $t = "$env:TARGET".Trim(); if (-not $t) { $t = 'prod' }
+          $list = switch ($t) { 'prod' { @('1') } 'stage' { @('2') } 'both' { @('1','2') } default { throw "Unknown target: $t" } }
           $src = (Resolve-Path out).Path
           $exe = "C:\Program Files\IIS\Microsoft Web Deploy V3\msdeploy.exe"
           foreach ($n in $list) {
