@@ -3125,6 +3125,9 @@ namespace ChallengeBible.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("BodyOriginal")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Fixes")
                         .HasColumnType("nvarchar(max)");
 

@@ -23,7 +23,7 @@ public sealed record WordClipPut(int? Chapter, string? Youtube, string? Start, s
 public sealed record WordClipsPutRequest(List<WordClipPut?>? Clips);
 
 /// <summary>365축복기도 입력 요청 본문(ADR 0106, R-373). 날짜(월일 "MMdd")는 주소에 쓴다.</summary>
-public sealed record PrayerPutRequest(string? Title, string? VerseRef, string? VerseText, string? Body, bool IsReviewed = false);
+public sealed record PrayerPutRequest(string? Title, string? VerseRef, string? VerseText, string? Body, bool IsReviewed = false, string? BodyOriginal = null);
 
 public sealed record QuizPutResult(FieldErrors Errors, bool Created, string? Status, int? Id);
 
@@ -55,7 +55,7 @@ public static class ContentApi
         app.MapPut("/api/platform/prayers365/{md}", (string md, HttpContext http, IConfiguration config, [FromServices] Prayer365Service prayers, ILoggerFactory logs, CancellationToken ct) =>
             PutAsync<PrayerPutRequest>(md, http, config, logs, Check, async (actor, day, body) =>
             {
-                var created = await prayers.UpsertAsync(actor, Prayer365Service.Md(day), body.Title!, body.VerseRef, body.VerseText, body.Body!, body.IsReviewed, ct);
+                var created = await prayers.UpsertAsync(actor, Prayer365Service.Md(day), body.Title!, body.VerseRef, body.VerseText, body.Body!, body.IsReviewed, ct, body.BodyOriginal);
                 return Results.Ok(new { monthDay = Prayer365Service.Md(day), created });
             }, ct, monthDay: true)).AllowAnonymous();
         // 유년부 계정 이관(ADR 0156, R-394): 유년부 사이트의 [챌린지 방으로 이관]이 몇십 명씩 보낸다. 키 · 계정은 위 API 와 같다
