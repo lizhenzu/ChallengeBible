@@ -216,11 +216,11 @@ html[data-install="installed"] .dh .dh-inst { display: none; }
    → 왼쪽 = 머리(인사 · 제목 · 점수 링), 오른쪽 = 검색 + 4가지 도전 2×2 카드. 색 · 글자는 그대로, 배치만.
    가로 방향 + 높이 500px 이하일 때만 적용 → 컴퓨터 · 세로 모드는 그대로. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .vb-landing { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
+  .vb-landing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .vb-landing > * { grid-column: 1 / -1; }
   .vb-landing > .vb-hero { grid-column: 1; grid-row: 1; border-bottom: 0; }
   .vb-landing > .dh { grid-column: 2; grid-row: 1; max-width: none; margin: 0; width: 100%; }
-  .dh:has(> .dh-hero) { max-width: none; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
+  .dh:has(> .dh-hero) { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .dh:has(> .dh-hero) > * { grid-column: 1 / -1; }
   .dh:has(> .dh-hero) > .dh-hero { grid-column: 1; grid-row: 1; }
   .dh:has(> .dh-hero) > .dh-main { grid-column: 2; grid-row: 1; }
@@ -240,18 +240,18 @@ html[data-install="installed"] .dh .dh-inst { display: none; }
   .dh .dh-ring .dh-rg { width: 92px; height: 92px; }
 
   /* 오른쪽: 검색 + 4가지 도전(세로와 같은 줄 목록, 2열) */
-  .dh .dh-main { padding: 6px 20px 24px 6px; }
+  .dh .dh-main { padding: 6px 20px 24px 14px; }
   .dh .dh-main .dh-search { height: 36px; margin-bottom: 8px; }
   .dh .dh-sec-h h2 { font-size: 19px; }
   .dh .dh-sec-h p { font-size: 12px; }
-  .dh .dh-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; margin-top: 6px; }
-  .dh .dh-item { grid-template-columns: 26px 1fr auto; gap: 6px; padding: 18px 0; }
-  .dh .dh-no { font-size: 18px; }
+  .dh .dh-list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; margin-top: 6px; }
+  .dh .dh-item { min-width: 0; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 5px; padding: 18px 0; }
+  .dh .dh-no { font-size: 17px; }
   .dh .dh-t small { font-size: 11px; line-height: 1.25; }
-  .dh .dh-t b { font-size: 17px; line-height: 1.25; word-break: keep-all; }
-  .dh .dh-t span { margin-top: 3px; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; word-break: keep-all; }
-  .dh .dh-go { width: 26px; height: 26px; }
-  .dh .dh-go svg { width: 15px; height: 15px; }
+  .dh .dh-t b { font-size: 16px; line-height: 1.25; word-break: keep-all; }
+  .dh .dh-t span { margin-top: 3px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; word-break: keep-all; }
+  .dh .dh-go { width: 24px; height: 24px; }
+  .dh .dh-go svg { width: 13px; height: 13px; }
   .dh .dh-foot { margin-top: 14px; }
 
   /* 링 크기 · 여백(검증자 지적): 720px 이상 규칙과 !important 를 이기도록 같은 우선순위로 */
