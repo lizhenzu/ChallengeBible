@@ -14,9 +14,9 @@ public class VoiceModel(VoiceService voice) : PageModel, ITitled
     public VoiceInfo? Info { get; private set; }
     [BindProperty] public string? VoiceId { get; set; }
     [BindProperty] public string? ApiKey { get; set; }
-    [BindProperty] public string? Model2 { get; set; } = "ssfm-v30";
+    [BindProperty] public string? Model2 { get; set; } = "ssfm-v31";
     [BindProperty] public string? Language { get; set; } = "kor";
-    [BindProperty] public string? AudioFormat { get; set; } = "mp3";
+    [BindProperty] public string? AudioFormat { get; set; } = "wav";
     [BindProperty] public string? AudioTempo { get; set; } = "1.0";
     public string? Error { get; private set; }
     [TempData] public string? Ok { get; set; }
