@@ -3,8 +3,11 @@
   max-width: 760px; margin: 0 auto; padding: 0 20px 48px; color: #374151; }
 .p365-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 0 12px; font-size: 13px; color: var(--p-dim); }
 .p365-bar a { color: #374151; font-weight: 700; text-decoration: none; } .p365-bar i { font-style: normal; margin: 0 6px; color: #D1D5DB; }
-.p365-fz button { border: 0; background: var(--p-mark); border-radius: 8px; padding: 6px 10px; margin-left: 4px; font: inherit; font-weight: 800; color: var(--p-dim2); cursor: pointer; }
-.p365-prog { height: 3px; border-radius: 99px; background: var(--p-mark); overflow: hidden; } .p365-prog i { display: block; height: 100%; background: var(--p-acc); }
+.p365-fzrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; font-size: 13px; font-weight: 800; color: #56565C; }
+.p365-fz { display: flex; align-items: center; border-radius: 5px; overflow: hidden; background: #E3F3EE; flex: none; }
+.p365-fz button { height: 44px; min-width: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 900; color: #0D7A68; cursor: pointer; }
+.p365-fz .pct { min-width: 52px; height: 22px; padding: 0 6px; font-size: 12px; font-weight: 700; color: #3F665D; border-left: 1px solid #7FBFB0; border-right: 1px solid #7FBFB0; }
+.p365-prog { margin-top: 14px; height: 3px; border-radius: 99px; background: var(--p-mark); overflow: hidden; } .p365-prog i { display: block; height: 100%; background: var(--p-acc); }
 .p365-msg { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--p-okbg); color: var(--p-ok); font-size: 13.5px; font-weight: 700; }
 .p365-hd { display: flex; gap: 14px; align-items: center; margin-top: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--p-rule); }
 .p365-ring { flex: none; width: 72px; height: 72px; border-radius: 50%; background: conic-gradient(var(--p-acc) var(--p), var(--p-mark) 0); display: grid; place-items: center; }
