@@ -694,3 +694,8 @@
 .hmx-make .alt { background: #fff; border: 1px solid #c9d6ea; color: #3b4a7d; }
 
 @media (max-width: 380px) { .hmx-me:has(.av) { padding: 0 5px; } .hmx-me:has(.av) b { display: none; } }   /* 사진 동그라미가 없으면 이름을 숨기지 않는다 — 안 그러면 빈 테두리만 남는다(2026-11-24 사용자 신고) */
+
+/* 생일 팝업(2026-12-19 사용자 시안 1): 이모지 대신 그림, 버튼에 테두리 · 바깥 그림자(분홍 유지) */
+.bdh-box .bdh-em { display: flex; justify-content: center; align-items: center; gap: 10px; height: 72px; font-size: 0; letter-spacing: 0; }
+.bdh-box .bdh-pick { border: 1.5px solid #DB2777; box-shadow: 2px 2px 3px rgba(219, 39, 119, .3), 4px 4px 8px rgba(219, 39, 119, .12); }
+.bdh-later button { border: 1.5px solid #F9A8D4; background: #FDF2F8; color: #9D174D; box-shadow: 2px 2px 3px rgba(219, 39, 119, .18), 4px 4px 8px rgba(219, 39, 119, .08); }

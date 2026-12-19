@@ -159,7 +159,10 @@ else
 {
     <div class="bdh-pop" data-bdh-pop role="dialog" aria-modal="true" aria-labelledby="bdhT">
         <div class="bdh-box">
-            <div class="bdh-em" aria-hidden="true">🎂🎁</div>
+            <div class="bdh-em" aria-hidden="true">
+                <svg width="64" height="64" viewBox="0 0 64 64"><rect x="8" y="30" width="48" height="26" rx="5" fill="#FBCFE8"/><path d="M8 38c6 6 10-4 16 0s10 6 16 0 10-4 16 0v-8H8z" fill="#fff"/><rect x="8" y="30" width="48" height="26" rx="5" fill="none" stroke="#DB2777" stroke-width="3"/><rect x="29" y="16" width="6" height="14" rx="2" fill="#F59E0B"/><path d="M32 5c3 3 3 7 0 9-3-2-3-6 0-9z" fill="#FB923C"/></svg>
+                <svg width="64" height="64" viewBox="0 0 64 64"><rect x="10" y="26" width="44" height="30" rx="4" fill="#DDF2EC" stroke="#0D7A68" stroke-width="3"/><rect x="6" y="18" width="52" height="12" rx="4" fill="#fff" stroke="#0D7A68" stroke-width="3"/><path d="M32 18v38" stroke="#0D7A68" stroke-width="3"/><path d="M32 18c-8-12-18-4-8 0M32 18c8-12 18-4 8 0" fill="none" stroke="#DB2777" stroke-width="3" stroke-linecap="round"/></svg>
+            </div>
             <h2 id="bdhT">@(bp.Name.Length > 0 ? bp.Name : User.Identity?.Name)님, 생일 축하해요!</h2>
             <p>@bp.Birthday.ToString("M월 d일") 생일 선물을 골라 주세요.@if (bp.OpenUntil is { } pu) { <br />@($"{pu:M월 d일}까지 고를 수 있어요.") }</p>
             <a class="bdh-pick" href="/@t.Slug/gifts/birthday/@bp.Id">선물 고르러 가기</a>
