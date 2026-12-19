@@ -167,20 +167,23 @@ html body:has(.mbody) .pick[aria-pressed="false"] b, html body:has(.mbody) .pick
 html body:has(.mbody) .pick[aria-pressed="true"] { background: var(--mb-gray-bg); border-color: var(--mb-gray-bg); color: var(--mb-gray-tx); box-shadow: var(--mb-done-shadow); }
 html body:has(.mbody) .pick[aria-pressed="true"] b, html body:has(.mbody) .pick[aria-pressed="true"] .pt { color: var(--mb-gray-tx); }
 
-/* 퀴즈 보기: 라디오 카드(2026-12-19 사용자 시안 1). 번호 글자는 숨기고 동그라미로 그린다 */
-html body:has(.mbody) .qopt { gap: 12px; padding: 0 14px; border-radius: 8px; border: var(--mb-bd-w) solid #CFE0DB; background: #fff; box-shadow: none; }
-html body:has(.mbody) .qopt i { width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 2px solid #8FA7A0; background: #fff center / 12px 12px no-repeat; font-size: 0; color: transparent; }
-html body:has(.mbody) .qopt .t { font-weight: 500; font-size: calc(16px * var(--fs)); color: #16302A; }
-html body:has(.mbody) .qopt .t small { margin-left: 6px; font-size: 12px; font-weight: 800; }
+/* 퀴즈 보기: 각진 카드(2026-12-19 사용자 시안). 안 고름 = 엷은 회색, 고름 = 연한 민트, 번호는 평범한 숫자, 카드 사이 4px.
+   틀림 · 정답은 오른쪽에 엑스 · 체크 그림(SVG)을 더한다. 번호 글자 · 꼬리표는 그대로 */
+html body:has(.mbody) .qopts { gap: 4px; }
+html body:has(.mbody) .qopt { gap: 10px; min-height: 52px; padding: 12px 14px; border-radius: 0; border: var(--mb-bd-w) solid #F1F2F3; background: #F1F2F3; box-shadow: none; }
+html body:has(.mbody) .qopt i { width: 18px; height: auto; border: 0; border-radius: 0; background: none; font-size: 14px; font-weight: 700; color: #4D6660; }
+html body:has(.mbody) .qopt .t { display: flex; flex-direction: column-reverse; font-weight: 500; font-size: calc(16px * var(--fs)); line-height: 1.4; color: #16302A; }
+html body:has(.mbody) .qopt .t small { margin: 0 0 2px; font-size: 11px; font-weight: 800; }
 html body:has(.mbody) .qopt.sel { background: #E3F3EE; border: var(--mb-bd-w) solid #0D7A68; box-shadow: none; }
 html body:has(.mbody) .qopt.sel .t { color: #16302A; font-weight: 700; }
-html body:has(.mbody) .qopt.sel i { border-color: #0D7A68; background: radial-gradient(circle, #0D7A68 0 5px, #fff 5.5px); }
+html body:has(.mbody) .qopt.sel i { color: #095C4E; }
 html body:has(.mbody) .qopt.ans { background: #E3F3EE; border: var(--mb-bd-w) solid #0D7A68; }
-html body:has(.mbody) .qopt.ans .t, html body:has(.mbody) .qopt.ans small { color: #095C4E; font-weight: 700; }
-html body:has(.mbody) .qopt.ans i { border-color: #0D7A68; background-color: #0D7A68; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5l2.6 2.6L10 3.5'/%3E%3C/svg%3E"); }
+html body:has(.mbody) .qopt.ans .t, html body:has(.mbody) .qopt.ans small, html body:has(.mbody) .qopt.ans i { color: #095C4E; font-weight: 700; }
 html body:has(.mbody) .qopt.bad { background: #FDEEF0; border: var(--mb-bd-w) solid #F3C4C4; }
-html body:has(.mbody) .qopt.bad .t, html body:has(.mbody) .qopt.bad small { color: #B42318; font-weight: 700; }
-html body:has(.mbody) .qopt.bad i { border-color: #B42318; background-color: #B42318; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M3 3l6 6M9 3l-6 6'/%3E%3C/svg%3E"); }
+html body:has(.mbody) .qopt.bad .t, html body:has(.mbody) .qopt.bad small, html body:has(.mbody) .qopt.bad i { color: #B42318; font-weight: 700; }
+html body:has(.mbody) .qopt.ans::after, html body:has(.mbody) .qopt.bad::after { content: ""; flex: none; width: 22px; height: 22px; margin-left: auto; border-radius: 50%; background: center / 12px 12px no-repeat; }
+html body:has(.mbody) .qopt.ans::after { background-color: #0D7A68; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5l2.6 2.6L10 3.5'/%3E%3C/svg%3E"); }
+html body:has(.mbody) .qopt.bad::after { background-color: #B42318; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M3 3l6 6M9 3l-6 6'/%3E%3C/svg%3E"); }
 html body:has(.mbody) .qopt.dim { opacity: .55; }
 /* 제출 버튼: 켜짐 = 진한 초록, 끝남 = 회색(테두리 없음) */
 html body:has(.mbody) .qgo { border: var(--mb-bd-w) solid var(--mb-dk-bd); background: var(--mb-dk-bg); color: var(--mb-dk-tx); box-shadow: var(--mb-dk-shadow); }
