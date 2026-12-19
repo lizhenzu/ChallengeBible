@@ -195,3 +195,8 @@ html body:has(.mbody) .mnav a.dn .L, html body:has(.mbody) .mnav a.dn .S, html b
 html body:has(.mbody) .mnav a[aria-current="page"] { background: var(--mb-lt-bg); }
 html body:has(.mbody) .mnav a[aria-current="page"] .L { color: #12302A; }
 html body:has(.mbody) .mnav a[aria-current="page"] .S, html body:has(.mbody) .mnav a[aria-current="page"] .S.done { color: #0D7A68; }
+
+/* 버튼 표준 5단계(2026-12-19 사용자 시안): 팝업 버튼 */
+html body .okpop .okpop-close { border: 1.5px solid #0D7A68; box-shadow: 2px 2px 3px rgba(13, 122, 104, .3), 4px 4px 8px rgba(13, 122, 104, .12); }
+html body .okpop.undo .bt button { border: 1.5px solid #9FD3C6; background: #E3F3EE; color: #095C4E; font-weight: 700; box-shadow: 2px 2px 3px rgba(13, 122, 104, .22), 4px 4px 8px rgba(13, 122, 104, .1); }
+html body .okpop.undo .bt button.no { border-color: #B42318; background: #B42318; color: #fff; box-shadow: 2px 2px 3px rgba(180, 35, 24, .3), 4px 4px 8px rgba(180, 35, 24, .12); }
