@@ -17,7 +17,8 @@ public sealed record TenantRow(int Id, string Name, string Slug, string JoinCode
     public bool MissionBookEnabled { get; init; }
 }
 
-public sealed record NewTenant(string Name, string Slug, string TimeZoneId, string ThemeColor, bool Mission, bool Reading, string? AdminEmail, bool Copy = true);
+/// <summary>새 부서. 네 도전(미션 · 통독 · 필사 · 365)은 모든 부서에서 늘 켬(2026-12-19 사용자) — 고르는 칸이 없다.</summary>
+public sealed record NewTenant(string Name, string Slug, string TimeZoneId, string ThemeColor, string? AdminEmail);
 
 /// <summary>
 /// 플랫폼 관리자의 부서 관리(API 계약 4-5 · 5-4b): 만들기, 프로그램, 참여 코드, 부서 관리자, 정지.
@@ -78,7 +79,6 @@ public sealed partial class PlatformTenantService(ISystemDb systemDb, TimeProvid
         if (name.Length is 0 or > 100) errors["Name"] = "부서 이름을 1 ~ 100자로 써 주세요.";
         if (slug.Length is < 2 or > 40 || !SlugRule().IsMatch(slug)) errors["Slug"] = "영어 소문자 · 숫자 · 하이픈으로 2 ~ 40자를 써 주세요.";
         else if (ReservedSlugs.Contains(slug)) errors["Slug"] = "다른 화면 주소와 겹쳐요. 다른 주소를 써 주세요.";
-        if (!input.Mission && !input.Reading && !input.Copy) errors["Programs"] = "프로그램을 하나는 골라 주세요(R-150).";
         if (!ThemeColors.Contains(input.ThemeColor)) errors["ThemeColor"] = "정해 둔 색 중에서 골라 주세요.";
         if (!TimeZones.Contains(input.TimeZoneId)) errors["TimeZoneId"] = "시간대를 골라 주세요.";
         return (name, slug, errors);
@@ -102,7 +102,7 @@ public sealed partial class PlatformTenantService(ISystemDb systemDb, TimeProvid
         var t = new Tenant
         {
             Name = name, Slug = slug, JoinCode = await UniqueCodeAsync(ctx, ct), TimeZoneId = input.TimeZoneId, ThemeColor = input.ThemeColor,
-            MissionEnabled = input.Mission, ReadingEnabled = input.Reading, CopyEnabled = input.Copy, JoinListed = true, SortOrder = TenantOrder.FromName(name), CreatedUtc = time.GetUtcNow().UtcDateTime,
+            MissionEnabled = true, ReadingEnabled = true, CopyEnabled = true, JoinListed = true, SortOrder = TenantOrder.FromName(name), CreatedUtc = time.GetUtcNow().UtcDateTime,
         };
         ctx.Tenants.Add(t);
         await ctx.SaveChangesAsync(ct);
@@ -146,17 +146,6 @@ public sealed partial class PlatformTenantService(ISystemDb systemDb, TimeProvid
         (t.Name, t.TimeZoneId, t.ThemeColor) = (name, timeZoneId, themeColor);
         await ctx.SaveChangesAsync(ct);
         return errors;
-    }
-
-    public async Task<string?> SetProgramsAsync(string actor, int tenantId, bool mission, bool reading, CancellationToken ct = default, bool? copy = null)
-    {
-        await using var ctx = await OpenAsync(actor, ct);
-        var t = await ctx.Tenants.SingleAsync(x => x.Id == tenantId, ct);
-        var c = copy ?? t.CopyEnabled;   // 성경필사(ADR 0099): 넘기지 않으면 그대로
-        if (!mission && !reading && !c) return "프로그램을 하나는 켜 주세요(R-150).";
-        (t.MissionEnabled, t.ReadingEnabled, t.CopyEnabled) = (mission, reading, c);
-        await ctx.SaveChangesAsync(ct);
-        return null;
     }
 
     /// <summary>메인화면의 「부모님과 함께하는 미션북」 칸 보이기 켜기 · 끄기(ADR 0142, 처음엔 유년부만).</summary>

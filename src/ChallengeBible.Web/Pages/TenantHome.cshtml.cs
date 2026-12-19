@@ -95,7 +95,6 @@ public class TenantHomeModel(TenantContext tenant, FamilyTeamService teams, Fami
         if (afterLogin || popN > 0) NewMessages = popN > 0 ? popN : await msgs.UnreadAsync(me, ct);
         MyPhoto = await photos.FileOfAsync(me, ct);
 
-        if (tenant.Current.MissionEnabled)
         {
             Family = await teams.MyFamilyAsync(ct);
             var kind = UserRole.KindOf(tenant.RoleCode);

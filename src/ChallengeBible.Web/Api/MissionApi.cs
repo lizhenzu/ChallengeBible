@@ -17,7 +17,7 @@ public sealed record WordReadRequest(DateOnly Date, bool On, byte? Book, short? 
 public sealed record MissionResponse(bool Ok, int PointsEarned, int SeasonTotal, IReadOnlyList<string> CompletedItems,
     IReadOnlyList<int> MilestonesReached, string Message, bool? IsCorrect = null, int? AttemptsLeft = null,
     int? CorrectChoiceId = null, string? Explanation = null, FamilyCelebration? FamilyMilestone = null,
-    int? ReadTotal = null, int? ReadCount = null);
+    int? ReadTotal = null, int? ReadCount = null, string? CorrectText = null);
 
 /// <summary>
 /// 미션 버튼 동작 JSON API(API 계약 5-1, ADR 0034). 화면은 Razor Pages, 버튼은 이 API 를 부르고 화면 일부만 바꾼다.
@@ -71,10 +71,12 @@ public static class MissionApi
             var finished = day.QuizState.Solved || day.QuizState.AttemptsUsed >= day.QuizState.MaxAttempts;
             int? correctChoice = null;
             if (finished && day.Quiz?.Format == QuizFormat.Choice) correctChoice = await s.CorrectChoiceAsync(day.Quiz.Id, h.RequestAborted);
+            string? correctText = null;
+            if (finished && !day.QuizState.Solved && day.Quiz is { Format: not QuizFormat.Choice }) correctText = await s.CorrectTextAsync(day.Quiz.Id, h.RequestAborted);
             return Results.Ok(new MissionResponse(res.Ok, res.Added, res.SeasonPoints, day.QuizState.Solved ? ["Quiz.Correct"] : [],
                 res.NewMilestones, res.Added > 0 ? $"정답! +{res.Added}점 · 올해 총 {res.SeasonPoints:N0}점" : res.Message,
                 res.Correct, day.QuizState.MaxAttempts - day.QuizState.AttemptsUsed, correctChoice, finished ? day.Quiz?.Explanation : null,
-                await Family(f, pid, res.Added, h)));
+                await Family(f, pid, res.Added, h), CorrectText: correctText));
         });
     }
 
@@ -180,7 +182,6 @@ public sealed class ParticipantEndpointFilter(TenantResolver resolver, TenantCon
         var r = await resolver.ResolveAsync(http, slug);
         if (r == TenantResolution.NotFound) return Results.NotFound();
         if (r == TenantResolution.NotMember) return Results.Json(new { code = "NotApprovedMember", message = "아직 승인되지 않았어요" }, statusCode: 403);
-        if (!tenant.Current.MissionEnabled) return Results.NotFound();   // R-150
         var pid = await missions.UserNameAsync(http.RequestAborted);
         if (pid is null) return Results.Json(new { code = "NotParticipant", message = "참여자만 미션을 할 수 있어요." }, statusCode: 403);
         http.Items[ParticipantKey] = pid;

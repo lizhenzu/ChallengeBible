@@ -276,6 +276,13 @@ public sealed class MissionService(IAppDb db, RequestScope scope, TenantContext 
         return r with { Correct = true, Message = r.Added > 0 ? $"정답! +{r.Added}점" : "정답!" };
     }
 
+    /// <summary>끝난 주관식 퀴즈의 정답 글(최종 실패 때 알려 주기용). 끝나기 전에는 부르지 않는다.</summary>
+    public async Task<string?> CorrectTextAsync(int quizId, CancellationToken ct = default)
+    {
+        await using var ctx = db.Create();
+        return await ctx.DailyQuizzes.Where(q => q.Id == quizId).SelectMany(q => q.AcceptedAnswers).Select(a => a.NormalizedText).FirstOrDefaultAsync(ct);
+    }
+
     /// <summary>끝난 퀴즈의 정답 보기(화면에 "정답" 표시용). 끝나기 전에는 부르지 않는다.</summary>
     public async Task<int?> CorrectChoiceAsync(int quizId, CancellationToken ct = default)
     {

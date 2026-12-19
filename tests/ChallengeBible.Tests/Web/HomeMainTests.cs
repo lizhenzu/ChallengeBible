@@ -139,14 +139,15 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
     }
 
     [Fact]
-    public async Task 꺼진_프로그램_아이콘은_보이지_않는다()
+    public async Task 예전_끄기_값이_남아도_도전_아이콘은_늘_보인다()
     {
-        using (var raw = InMemoryDb.Raw(_db)) { raw.Tenants.Single(t => t.Id == _kids.Id).MissionEnabled = false; raw.SaveChanges(); }
+        // 2026-12-19 사용자: 네 도전은 모든 부서에서 늘 켬(ADR 0158). 예전 칸에 끔이 남아 있어도 읽지 않는다
+        using (var raw = InMemoryDb.Raw(_db)) { var k = raw.Tenants.Single(t => t.Id == _kids.Id); (k.MissionEnabled, k.ReadingEnabled, k.CopyEnabled) = (false, false, false); raw.SaveChanges(); }
         var (c, _) = await Member("cheolsu", Roles.Participant);
         var home = await c.GetStringAsync("/jamsil-kids");
-        Assert.DoesNotContain("href=\"/jamsil-kids/word-mission\"", home);   // 미션 아이콘 · 오늘의 말씀 메뉴 모두 숨김
+        Assert.Contains("href=\"/jamsil-kids/word-mission\"", home);
         Assert.Contains("href=\"/jamsil-kids/reading\"", home);
-        Assert.DoesNotContain("오늘 미션</div>", home);                       // 현황에서도 뺀다
+        Assert.Contains("href=\"/jamsil-kids/copy\"", home);
     }
 
     [Fact]   // ADR 0133 — 통합 카드: 프로그램 진행 줄

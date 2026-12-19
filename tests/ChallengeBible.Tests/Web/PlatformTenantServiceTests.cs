@@ -20,8 +20,8 @@ public class PlatformTenantServiceTests
         InMemoryDb.AddRole(_db, "seed", IdentityRoles.Admin);
     }
 
-    private static NewTenant Input(string slug = "jamsil-kids", string? admin = null, bool mission = true, bool reading = true) =>
-        new("잠실새내교회 유년부", slug, "Asia/Seoul", "blue", mission, reading, admin);
+    private static NewTenant Input(string slug = "jamsil-kids", string? admin = null) =>
+        new("잠실새내교회 유년부", slug, "Asia/Seoul", "blue", admin);
 
     [Fact]
     public async Task 부서_관리자로_추가하면_기다리던_참여_신청도_승인으로_닫힌다()
@@ -67,13 +67,11 @@ public class PlatformTenantServiceTests
     }
 
     [Fact]
-    public async Task R150_프로그램은_하나_이상()
+    public async Task 새_부서는_세_프로그램이_모두_켜진다()   // ADR 0158: 고르는 칸 없음
     {
-        Assert.True((await Svc.CreateAsync(_op.UserName!, Input(mission: false, reading: false) with { Copy = false })).Errors.ContainsKey("Programs"));
-        Assert.False((await Svc.CreateAsync(_op.UserName!, Input(mission: false, reading: false))).Errors.ContainsKey("Programs"));   // 필사만 켜도 된다(ADR 0099, 기본 켬)
-        var (t, _) = await Svc.CreateAsync(_op.UserName!, Input() with { Slug = "jamsil-two" });
-        Assert.NotNull(await Svc.SetProgramsAsync(_op.UserName!, t!.Id, false, false, default, copy: false));
-        Assert.Null(await Svc.SetProgramsAsync(_op.UserName!, t.Id, false, true));
+        var (t, e) = await Svc.CreateAsync(_op.UserName!, Input() with { Slug = "jamsil-two" });
+        Assert.True(e.Ok);
+        Assert.True(t!.MissionEnabled && t.ReadingEnabled && t.CopyEnabled);
     }
 
     [Fact]

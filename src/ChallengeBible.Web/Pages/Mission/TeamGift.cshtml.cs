@@ -27,7 +27,6 @@ public class TeamGiftModel(TeamGiftService gifts, FamilyTeamService teams, Tenan
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
-        if (!tenant.Current.MissionEnabled) return NotFound();
         await gifts.EnsureAsync(ct);
         var mine = await gifts.MineAsync(ct);
         Gift = mine.FirstOrDefault(g => g.Id == Id);
@@ -41,7 +40,6 @@ public class TeamGiftModel(TeamGiftService gifts, FamilyTeamService teams, Tenan
 
     public async Task<IActionResult> OnPostAsync(int item, CancellationToken ct)
     {
-        if (!tenant.Current.MissionEnabled) return NotFound();
         var e = await gifts.PickAsync(Id, item, ct);
         if (e == TeamPickError.NotMember || e == TeamPickError.NotFound) return NotFound();
         Msg = e switch { TeamPickError.None => "picked", TeamPickError.Closed => "closed", _ => "gone" };

@@ -144,6 +144,8 @@ public class QuizModel(MissionService missions, TenantContext tenant) : MissionP
 {
     public override string Title => "퀴즈 미션";
     public int? CorrectChoiceId { get; private set; }
+    /// <summary>주관식을 두 번 다 틀려 끝났을 때 알려 줄 정답 글.</summary>
+    public string? CorrectText { get; private set; }
 
     /// <summary>
     /// 옛 사이트(DailyMission4 Quiz)와 같게: 문제 글이 "배경 … (줄 바꿈)Q. 질문" 모양이면 배경과 질문을 가르고 앞머리 표식을 뗀다.
@@ -166,6 +168,8 @@ public class QuizModel(MissionService missions, TenantContext tenant) : MissionP
         var s = Data!.QuizState;
         if (Data.Quiz is { Format: Infrastructure.Data.QuizFormat.Choice } q && (s.Solved || s.AttemptsUsed >= s.MaxAttempts))
             CorrectChoiceId = await Missions.CorrectChoiceAsync(q.Id, ct);
+        else if (Data.Quiz is { } t && t.Format != Infrastructure.Data.QuizFormat.Choice && !s.Solved && s.AttemptsUsed >= s.MaxAttempts)
+            CorrectText = await Missions.CorrectTextAsync(t.Id, ct);
     }
 }
 

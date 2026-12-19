@@ -32,7 +32,6 @@ public class GuardianModel(GuardianService guardian, MissionService missions, Te
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
-        if (!tenant.Current.MissionEnabled) return NotFound();
         Children = await guardian.ChildrenAsync(ct);
         Today = missions.Today;
         if (Children.Count == 0) return Page();

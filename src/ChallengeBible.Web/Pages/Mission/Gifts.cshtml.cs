@@ -23,7 +23,6 @@ public class GiftsModel(PersonalGiftService gifts, TenantContext tenant) : PageM
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
-        if (!tenant.Current.MissionEnabled) return NotFound();
         Wallet = await gifts.WalletAsync(ct);
         if (Wallet is { Student: true, Active: null }) Items = await gifts.ItemsAsync(Wallet, ct);
         return Page();
@@ -31,7 +30,6 @@ public class GiftsModel(PersonalGiftService gifts, TenantContext tenant) : PageM
 
     public async Task<IActionResult> OnPostPickAsync(int item, CancellationToken ct)
     {
-        if (!tenant.Current.MissionEnabled) return NotFound();
         var (result, _) = await gifts.PickAsync(item, ct);
         Msg = result switch
         {
@@ -46,7 +44,6 @@ public class GiftsModel(PersonalGiftService gifts, TenantContext tenant) : PageM
 
     public async Task<IActionResult> OnPostCancelAsync(long id, CancellationToken ct)
     {
-        if (!tenant.Current.MissionEnabled) return NotFound();
         Msg = await gifts.CancelAsync(id, ct) ? "cancelled" : "nocancel";
         return Redirect($"/{Slug}/gifts");
     }

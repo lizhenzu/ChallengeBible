@@ -10,3 +10,4 @@
 </select>
 <label class="vc-l" for="tmp">속도 <small>output.audio_tempo · 1.0 이 기본</small></label>
 <input class="in" id="tmp" name="AudioTempo" value="@Model.Tempo" inputmode="decimal" maxlength="4" autocomplete="off" />
+<p class="vc-note">모델은 오류가 나면 ssfm-v30 으로 한 번 더 시도해요. 아래 값은 고정이에요: 감정 smart · 음량 target_lufs -14 · 음높이 audio_pitch 0 · 호출 주소 /v1/text-to-speech(스트리밍 아님). API 키는 서버 환경변수 TYPECAST_API_KEY 가 있으면 그것을 먼저 써요.</p>

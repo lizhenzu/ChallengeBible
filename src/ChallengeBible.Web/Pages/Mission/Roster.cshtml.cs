@@ -35,7 +35,7 @@ public class RosterModel(RosterService roster, TenantContext tenant, CheerServic
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
-        if (tenant.IsLobby || !tenant.Current.MissionEnabled) return NotFound();
+        if (tenant.IsLobby) return NotFound();
         Data = await roster.ParticipantsAsync(ct);
         CheeredToday = await cheer.SentTodayAsync(ct);
         var q = Q?.Trim();

@@ -30,7 +30,7 @@
     if (Model.IsAdmin && !Model.IsLobby) menu = [.. menu, ($"/{slug}/leaves", "탈퇴 신청", await Leaves.CountAsync(User.UserName()!, Model.Current.Id))];
     if (Model.IsAdmin) menu = [.. menu, ($"/{slug}/admin/content", "콘텐츠", 0)];
     if (Model.IsAdmin && !Model.IsLobby) menu = [.. menu, ($"/{slug}/admin/prayer365", "365축복기도", 0)];   // 자녀를 위한 365축복기도 참여자(ADR 0106)
-    if (Model.Current.ReadingEnabled) menu = [.. menu, ($"/{slug}/admin/reading", "통독 현황", 0)];
+    menu = [.. menu, ($"/{slug}/admin/reading", "통독 현황", 0)];
     if (Model.IsAdmin) menu = [.. menu, ($"/{slug}/admin/season", "시즌", 0), ($"/{slug}/admin/branding", "이름 · 색", 0), ($"/{slug}/admin/worship", "예배 안내", 0), ($"/{slug}/admin/todo", "할 일", 0)];   // 할 일 · 누가 보나(ADR 0100)
     // 메인화면 입력(ADR 0142, 2026-11-27): 모든 부서 — 소개 글 · 대표 사진, 이번 주 말씀
     if (Model.IsAdmin && !Model.IsLobby) menu = [.. menu, ($"/{slug}/admin/intro", "소개 화면", 0), ($"/{slug}/admin/weekly-word", "이번 주 말씀", 0)];

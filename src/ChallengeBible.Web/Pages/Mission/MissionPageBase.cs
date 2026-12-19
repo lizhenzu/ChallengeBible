@@ -8,7 +8,7 @@ namespace ChallengeBible.Web.Pages.Mission;
 
 /// <summary>
 /// 미션 화면 공통: `?date=` (없으면 오늘), 내 참여자 Id, 그날 데이터.
-/// 참여자 역할이 없으면 보기만(보호자 · 교사), 성경말씀을 끈 부서면 404(R-150).
+/// 참여자 역할이 없으면 보기만(보호자 · 교사). 네 도전은 모든 부서에서 늘 켬(ADR 0158).
 /// </summary>
 public abstract class MissionPageBase(MissionService missions, TenantContext tenant) : PageModel, ITitled
 {
@@ -34,7 +34,6 @@ public abstract class MissionPageBase(MissionService missions, TenantContext ten
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
-        if (!tenant.Current.MissionEnabled) return NotFound();
         Day = Date ?? missions.Today;
         UserName = await missions.UserNameAsync(ct);
         // 참여자가 아니어도 화면은 보여 준다(콘텐츠 보기). 기록은 없으니 빈 아이디로 읽는다.

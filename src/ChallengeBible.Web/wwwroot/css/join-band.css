@@ -74,3 +74,8 @@
 .jb-l2 { flex: 1; min-height: 48px; border-radius: 5px; border: 1.5px solid #0D7A68; background: #fff; color: #0D7A68; font-size: 15px; font-weight: 900; }
 .jb-res .jb-two form { display: flex; flex: 1; }
 .jb-res .jb-two form .jb-l2 { width: 100%; }
+
+/* 버튼 표준 4단계(2026-12-19 사용자 시안) */
+html body .jb-acc, html body .jb-ok, html body .jb-wrap .jb-g2 { background: var(--mb-dk-bg); border-color: var(--mb-dk-bd); color: var(--mb-dk-tx); box-shadow: var(--mb-dk-shadow); }
+html body .jb-acc:disabled { background: var(--mb-gray-bg); border-color: var(--mb-gray-bg); color: var(--mb-gray-tx); box-shadow: var(--mb-done-shadow); }
+html body .jb-no summary { background: var(--mb-lt-bg); border-color: var(--mb-lt-bd); color: var(--mb-lt-tx); box-shadow: var(--mb-lt-shadow); }

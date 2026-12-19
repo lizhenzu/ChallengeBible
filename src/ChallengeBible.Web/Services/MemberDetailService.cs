@@ -62,7 +62,6 @@ public sealed class MemberDetailService(IAppDb db, ISystemDb systemDb, TenantCon
         }
 
         DetailReading? reading = null;
-        if (tenant.Current.ReadingEnabled)
         {
             // 통독 기록은 계정 범위라 앱 필터가 "본인만" — 관리자 화면에서만 끄고 이 계정으로 직접 거른다(DB 는 fn_ReadingRead 가 관리자 · 교사에게 허용)
             var rounds = await ctx.ReadingRounds.IgnoreQueryFilters().AsNoTracking().Where(r => r.UserName == name)

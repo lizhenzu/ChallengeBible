@@ -20,10 +20,6 @@ public class TenantsModel(PlatformTenantService platform) : PageModel, ITitled
     [BindProperty] public string Slug { get; set; } = "";
     [BindProperty] public string TimeZoneId { get; set; } = "Asia/Seoul";
     [BindProperty] public string ThemeColor { get; set; } = "blue";
-    [BindProperty] public bool Mission { get; set; } = true;
-    [BindProperty] public bool Reading { get; set; } = true;
-    /// <summary>도전!!!성경필사(ADR 0099): 기본 켬.</summary>
-    [BindProperty] public bool Copy { get; set; } = true;
     [BindProperty] public string? AdminEmail { get; set; }
 
     public List<TenantRow> Rows { get; private set; } = [];
@@ -64,7 +60,7 @@ public class TenantsModel(PlatformTenantService platform) : PageModel, ITitled
 
     public async Task<IActionResult> OnPostCreateAsync(CancellationToken ct)
     {
-        var (t, errors) = await platform.CreateAsync(Me, new NewTenant(Name, Slug, TimeZoneId, ThemeColor, Mission, Reading, AdminEmail, Copy), ct);
+        var (t, errors) = await platform.CreateAsync(Me, new NewTenant(Name, Slug, TimeZoneId, ThemeColor, AdminEmail), ct);
         if (t is null)
         {
             CreateErrors = errors;
@@ -79,12 +75,6 @@ public class TenantsModel(PlatformTenantService platform) : PageModel, ITitled
     {
         var errors = await platform.UpdateInfoAsync(Me, id, name, timeZoneId, themeColor, ct);
         return errors.Ok ? Back(id, "info") : await RowFail(id, string.Join(" ", errors.Values), ct);
-    }
-
-    public async Task<IActionResult> OnPostProgramsAsync(int id, bool mission, bool reading, bool copy, CancellationToken ct)
-    {
-        var err = await platform.SetProgramsAsync(Me, id, mission, reading, ct, copy);
-        return err is null ? Back(id, "saved") : await RowFail(id, err, ct);
     }
 
     /// <summary>부서 순서 번호 저장(칸 이름 o_부서번호). 숫자가 아니거나 1 ~ 999 밖이면 저장하지 않고 안내한다.</summary>

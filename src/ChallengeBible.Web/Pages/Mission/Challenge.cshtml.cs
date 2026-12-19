@@ -23,7 +23,6 @@ public class ChallengeModel(HomeService home, ChallengeCardService cards, Tenant
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
-        if (!tenant.Current.MissionEnabled) return NotFound();
         Data = await home.GetAsync(ct);
         Card = await cards.GetAsync(Data, User.IsPlatformAdmin(), ct);
         Ring = ChallengeCardService.RingOf(Data, Slug) is { } r ? r with { Href = null } : null;

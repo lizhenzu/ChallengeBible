@@ -22,7 +22,7 @@ public sealed record VoiceResult(byte[]? Audio, string? ContentType, string? Err
 /// 음성 만들기(Typecast REST). Voice ID · API 키는 DB 에 한 번 저장(키는 암호화), 화면에서는 키를 다시 보여 주지 않는다.
 /// 플랫폼 관리자만(호출하는 화면이 정책으로 막는다 + 저장은 한 번 더 확인).
 /// </summary>
-public sealed class VoiceService(ISystemDb systemDb, TimeProvider time, IDataProtectionProvider dp, IHttpClientFactory http)
+public sealed class VoiceService(ISystemDb systemDb, TimeProvider time, IDataProtectionProvider dp, IHttpClientFactory http, Microsoft.Extensions.Logging.ILogger<VoiceService> log)
 {
     public const int MaxText = 2000;
     public static readonly string[] Formats = ["mp3", "wav"];
@@ -131,35 +131,145 @@ public sealed class VoiceService(ISystemDb systemDb, TimeProvider time, IDataPro
 
     private string? Unprotect(string s) { try { return Protector.Unprotect(s); } catch { return null; } }
 
-    /// <summary>저장된 Voice ID · 키로 Typecast 를 불러 음성(wav)을 만든다. 키 · 글은 로그에 남기지 않는다.</summary>
+    // ── Typecast 호출 스펙(2026-12-19 사용자: 값은 그대로 적용) ──
+    public const string PrimaryModel = "ssfm-v31", FallbackModel = "ssfm-v30", DefaultLanguage = "kor", DefaultFormat = "wav", EmotionType = "smart", KeyEnv = "TYPECAST_API_KEY";
+    public const int TargetLufs = -14, AudioPitch = 0, MaxTotal = 20000, MaxRetry = 3;
+    private static readonly System.Text.RegularExpressions.Regex SentenceRx = new(
+        @".+?(?:[。！？]+[""'”’)\]]*|[.!?…]+[""'”’)\]]*(?=\s|$)|$)", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    internal sealed record Chunk(string Text, string First, string Last);
+    private sealed record Attempt(VoiceResult Result, int Status, bool Ok);
+
+    /// <summary>문장 단위로 쪼개 한 덩어리가 MaxText(2000자)를 넘지 않게 묶는다. 한 문장이 2000자를 넘으면 그 문장만 글자 수로 자른다.</summary>
+    internal static List<Chunk> Split(string text)
+    {
+        var sentences = new List<string>();
+        foreach (var line in text.Split('\n'))
+            foreach (System.Text.RegularExpressions.Match m in SentenceRx.Matches(line.Trim()))
+            {
+                var sn = m.Value.Trim(); if (sn.Length == 0) continue;
+                for (var i = 0; i < sn.Length; i += MaxText) sentences.Add(sn.Substring(i, Math.Min(MaxText, sn.Length - i)));
+            }
+        var chunks = new List<Chunk>(); var cur = new List<string>(); var len = 0;
+        void Flush() { if (cur.Count == 0) return; chunks.Add(new(string.Join(" ", cur), cur[0], cur[^1])); cur = new(); len = 0; }
+        foreach (var sn in sentences) { if (len + sn.Length + (cur.Count > 0 ? 1 : 0) > MaxText) Flush(); len += sn.Length + (cur.Count > 0 ? 1 : 0); cur.Add(sn); }
+        Flush();
+        return chunks;
+    }
+
+    /// <summary>저장된 Voice ID 로 Typecast(POST /v1/text-to-speech, 스트리밍 아님)를 불러 음성을 만든다. 키는 환경변수 TYPECAST_API_KEY 우선, 없으면 저장된 키. 2000자를 넘으면 문장 단위로 나눠 순서대로 부르고 이어 붙인다. 키 · 글은 로그에 남기지 않는다.</summary>
     public async Task<VoiceResult> SynthesizeAsync(string actor, string? text, CancellationToken ct = default)
     {
         var t = (text ?? "").Trim();
         if (t.Length == 0) return new(null, null, "읽을 텍스트를 입력해 주세요.");
-        if (t.Length > MaxText) return new(null, null, $"텍스트는 {MaxText}자까지예요(지금 {t.Length}자).");
+        if (t.Length > MaxTotal) return new(null, null, $"텍스트는 {MaxTotal}자까지예요(지금 {t.Length}자).");
         await using var ctx = systemDb.Create(actor);
         var row = await ctx.VoiceSettings.AsNoTracking().OrderBy(x => x.Id).FirstOrDefaultAsync(ct);
         if (row is null) return new(null, null, "Voice ID 와 API 키를 먼저 저장해 주세요.");
-        var key = Unprotect(row.ApiKeyProtected);
+        var key = Environment.GetEnvironmentVariable(KeyEnv);
+        if (string.IsNullOrWhiteSpace(key)) key = Unprotect(row.ApiKeyProtected);
         if (string.IsNullOrEmpty(key)) return new(null, null, "저장된 API 키를 읽을 수 없어요. 수정에서 다시 입력해 주세요.");
 
-        using var req = new HttpRequestMessage(HttpMethod.Post, Endpoint)
+        var chunks = Split(t);
+        var parts = new List<byte[]>(); string? ctype = null;
+        for (var i = 0; i < chunks.Count; i++)
         {
-            Content = JsonContent.Create(new { voice_id = row.VoiceId, text = t, model = row.Model, language = row.Language, output = new { audio_format = row.AudioFormat, audio_tempo = row.AudioTempo } })
-        };
-        req.Headers.Add("X-API-KEY", key);
+            var r = await CallAsync(key, row, chunks[i].Text, i > 0 ? chunks[i - 1].Last : null, i < chunks.Count - 1 ? chunks[i + 1].First : null, ct);
+            if (r.Audio is null) return r;
+            parts.Add(r.Audio); ctype ??= r.ContentType;
+        }
+        if (parts.Count == 1) return new(parts[0], ctype, null);
+        if (ctype?.Contains("mpeg") == true) return new(parts.SelectMany(p => p).ToArray(), ctype, null);
+        var wav = MergeWav(parts);
+        return wav is null ? new(null, null, "음성 조각을 이어 붙이지 못했어요.") : new(wav, ctype ?? "audio/wav", null);
+    }
+
+    /// <summary>한 덩어리 호출: 설정의 모델(기본 ssfm-v31)로 보내고, 키 · 크레딧 · 몰림(401 · 402 · 429)이 아닌 오류면 ssfm-v30 으로 한 번 더 보낸다.</summary>
+    private async Task<VoiceResult> CallAsync(string key, VoiceSetting row, string text, string? prev, string? next, CancellationToken ct)
+    {
+        Attempt a = null!;
+        foreach (var model in row.Model == FallbackModel ? new[] { FallbackModel } : new[] { row.Model, FallbackModel })
+        {
+            a = await SendWithRetryAsync(key, row, model, text, prev, next, ct);
+            if (a.Ok || a.Status is 0 or 401 or 402 or 403 or 429) return a.Result;
+            if (model != FallbackModel) log.LogWarning("Typecast {Model} 실패(HTTP {Status}) → {Fallback} 로 다시 보냅니다.", model, a.Status, FallbackModel);
+        }
+        return a.Result;
+    }
+
+    /// <summary>429 는 지수 백오프(1 · 2 · 4초)로 최대 3번 다시 보낸다.</summary>
+    private async Task<Attempt> SendWithRetryAsync(string key, VoiceSetting row, string model, string text, string? prev, string? next, CancellationToken ct)
+    {
+        var prompt = new Dictionary<string, object?> { ["emotion_type"] = EmotionType };
+        if (!string.IsNullOrWhiteSpace(prev)) prompt["previous_text"] = prev;
+        if (!string.IsNullOrWhiteSpace(next)) prompt["next_text"] = next;
+        // output 에는 target_lufs 만 보낸다(volume 과 함께 보내면 안 됨)
+        var body = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            voice_id = row.VoiceId, text, model, language = row.Language, prompt,
+            output = new { audio_format = row.AudioFormat, target_lufs = TargetLufs, audio_tempo = row.AudioTempo, audio_pitch = AudioPitch }
+        });
+        for (var attempt = 0; ; attempt++)
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Post, Endpoint) { Content = new StringContent(body, null, "application/json") };
+            req.Headers.Add("X-API-KEY", key);
+            try
+            {
+                using var res = await http.CreateClient("typecast").SendAsync(req, ct);
+                var status = (int)res.StatusCode;
+                if (res.IsSuccessStatusCode)
+                {
+                    var bytes = await res.Content.ReadAsByteArrayAsync(ct);
+                    return new(new(bytes, res.Content.Headers.ContentType?.MediaType is { Length: > 0 } m ? m : "audio/wav", null), status, true);
+                }
+                var errBody = await res.Content.ReadAsStringAsync(ct);
+                var (msg, code) = ParseError(errBody);
+                log.LogWarning("Typecast 오류 HTTP {Status} model={Model} error_code={ErrorCode} message={Message}", status, model, code, msg);
+                if (status == 429 && attempt < MaxRetry) { await Task.Delay(TimeSpan.FromSeconds(1 << attempt), ct); continue; }
+                return new(new(null, null, Explain(status, errBody), status == 429), status, false);
+            }
+            catch (HttpRequestException ex) { log.LogWarning(ex, "Typecast 연결 실패"); return new(new(null, null, "음성 서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요."), 0, false); }
+            catch (TaskCanceledException) when (!ct.IsCancellationRequested) { log.LogWarning("Typecast 응답 시간 초과"); return new(new(null, null, "음성 서버가 늦어요. 잠시 뒤 다시 해 주세요."), 0, false); }
+        }
+    }
+
+    /// <summary>오류 응답 JSON 의 message · error_code(없으면 null).</summary>
+    public static (string? Message, string? ErrorCode) ParseError(string body)
+    {
         try
         {
-            using var res = await http.CreateClient("typecast").SendAsync(req, ct);
-            if (res.IsSuccessStatusCode)
-            {
-                var bytes = await res.Content.ReadAsByteArrayAsync(ct);
-                return new(bytes, res.Content.Headers.ContentType?.MediaType is { Length: > 0 } m ? m : "audio/wav", null);
-            }
-            return new(null, null, Explain((int)res.StatusCode, await res.Content.ReadAsStringAsync(ct)), res.StatusCode == System.Net.HttpStatusCode.TooManyRequests);
+            using var d = JsonDocument.Parse(body);
+            if (d.RootElement.ValueKind != JsonValueKind.Object) return (null, null);
+            string? Get(string n) => d.RootElement.TryGetProperty(n, out var v) ? (v.ValueKind == JsonValueKind.String ? v.GetString() : v.ToString()) : null;
+            return (Get("message"), Get("error_code"));
         }
-        catch (HttpRequestException) { return new(null, null, "음성 서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요."); }
-        catch (TaskCanceledException) when (!ct.IsCancellationRequested) { return new(null, null, "음성 서버가 늦어요. 잠시 뒤 다시 해 주세요."); }
+        catch (JsonException) { return (null, null); }
+    }
+
+    /// <summary>같은 형식의 WAV 여러 개를 하나로(헤더 하나 + 소리 데이터 이어 붙이기). 형식이 다르면 null.</summary>
+    internal static byte[]? MergeWav(IReadOnlyList<byte[]> wavs)
+    {
+        byte[]? fmt = null; var data = new MemoryStream();
+        foreach (var w in wavs)
+        {
+            if (w.Length < 12 || System.Text.Encoding.ASCII.GetString(w, 0, 4) != "RIFF" || System.Text.Encoding.ASCII.GetString(w, 8, 4) != "WAVE") return null;
+            byte[]? f = null; var found = false;
+            for (var pos = 12; pos + 8 <= w.Length;)
+            {
+                var id = System.Text.Encoding.ASCII.GetString(w, pos, 4); var size = (long)BitConverter.ToUInt32(w, pos + 4); var body = pos + 8;
+                if (id == "fmt ") f = w[body..(int)Math.Min(w.Length, body + size)];
+                else if (id == "data") { var n = (int)Math.Min(size, w.Length - body); data.Write(w, body, n); found = true; break; }
+                pos = (int)Math.Min(int.MaxValue, body + size + (size & 1));
+            }
+            if (f is null || !found) return null;
+            if (fmt is null) fmt = f; else if (!fmt.AsSpan().SequenceEqual(f)) return null;
+        }
+        if (fmt is null) return null;
+        using var o = new MemoryStream(); using var bw = new BinaryWriter(o);
+        bw.Write("RIFF"u8); bw.Write((uint)(4 + 8 + fmt.Length + (fmt.Length & 1) + 8 + data.Length + (data.Length & 1))); bw.Write("WAVE"u8);
+        bw.Write("fmt "u8); bw.Write((uint)fmt.Length); bw.Write(fmt); if ((fmt.Length & 1) == 1) bw.Write((byte)0);
+        bw.Write("data"u8); bw.Write((uint)data.Length); bw.Write(data.ToArray()); if ((data.Length & 1) == 1) bw.Write((byte)0);
+        return o.ToArray();
     }
 
     /// <summary>실패 이유를 알기 쉬운 말로. 서버가 준 message 가 있으면 덧붙인다.</summary>
@@ -176,9 +286,11 @@ public sealed class VoiceService(ISystemDb systemDb, TimeProvider time, IDataPro
         {
             401 => "API 키가 맞지 않아요. 수정에서 키를 다시 입력해 주세요.",
             402 => "크레딧이 부족해요.",
+            403 => "Typecast 가 이 계정의 사용을 막았어요(비정상 활동 감지 등). Typecast 계정 상태를 확인해 주세요.",
             404 => "Voice ID 를 찾을 수 없어요. 수정에서 확인해 주세요.",
-            422 => "Voice ID 나 텍스트 형식이 맞지 않아요.",
+            422 => "합성할 수 없는 글자가 있거나 Voice ID 형식이 맞지 않아요.",
             429 => "요청이 너무 많아요. 잠시 뒤 다시 해 주세요.",
+            >= 500 => $"음성 서버에 문제가 있어요(오류 {status}). 잠시 뒤 다시 해 주세요.",
             _ => $"음성을 만들지 못했어요(오류 {status})."
         };
         return string.IsNullOrWhiteSpace(detail) ? head : $"{head} ({detail})";

@@ -12,12 +12,12 @@ public sealed class VoiceSetting
     public int Id { get; set; }
     public required string VoiceId { get; set; }
     public required string ApiKeyProtected { get; set; }
-    /// <summary>음성 모델(model). 기본 ssfm-v30.</summary>
-    public string Model { get; set; } = "ssfm-v30";
+    /// <summary>음성 모델(model). 기본 ssfm-v31(오류 시 ssfm-v30 으로 다시 시도).</summary>
+    public string Model { get; set; } = "ssfm-v31";
     /// <summary>언어(language, ISO 639-3). 기본 kor.</summary>
     public string Language { get; set; } = "kor";
-    /// <summary>저장 형식(output.audio_format): mp3 · wav. 기본 mp3.</summary>
-    public string AudioFormat { get; set; } = "mp3";
+    /// <summary>저장 형식(output.audio_format): mp3 · wav. 기본 wav(고음질).</summary>
+    public string AudioFormat { get; set; } = "wav";
     /// <summary>속도(output.audio_tempo). 1.0 이 기본.</summary>
     public decimal AudioTempo { get; set; } = 1.0m;
     public DateTime UpdatedUtc { get; set; }
