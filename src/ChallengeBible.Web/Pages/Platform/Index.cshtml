@@ -45,8 +45,8 @@
                     <td>@* 부서 이름 → 그 부서 관리자로 가장 → 관리 홈(2026-11-18 사용자). 관리자가 없으면 글자만 *@
                         @if (t.AdminUser is { } au && !t.Suspended) { <a class="nm nmlink" href="@AccountsModel.ImpToAdminUrl(au, t.Slug)" title="@(t.Name) 관리자로 들어가기"><i style="background:@TenantsModel.ColorVar(t.ThemeColor)"></i>@t.Name</a> }
                         else { <span class="nm"><i style="background:@TenantsModel.ColorVar(t.ThemeColor)"></i>@t.Name@if (t.Suspended) { <span class="tag st">정지</span> }</span> }</td>
-                    <td>@if (!t.Mission) { <span class="ph-muted">통독만</span> }
-                        else if (t.Suspended) { <span class="ph-muted">–</span> }
+                    <td>
+                        @if (t.Suspended) { <span class="ph-muted">–</span> }
                         else if (t.Participants == 0) { <span class="ph-muted">아직 참여자 없음</span> }
                         else { <span class="bar"><span><i style="width:@((t.TodayParticipants * 100.0 / t.Participants).ToString("0.#", inv))%"></i></span><em class="num">@if (t.TodayParticipants > 0) { <a class="nlink" href="/platform/today?k=mission&amp;t=@t.Id">@t.TodayParticipants</a> } else { @t.TodayParticipants }/@t.Participants</em></span> }</td>
                     <td class="r num">@if (t.Readers > 0) { <a class="nlink" href="/platform/today?k=read&amp;t=@t.Id">@t.Readers</a> } else { <text>–</text> }</td>

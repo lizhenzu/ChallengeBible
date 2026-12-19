@@ -335,13 +335,12 @@ public partial class MissionFlowTests : IClassFixture<WebApplicationFactory<Prog
     }
 
     [Fact]
-    public async Task R150_통독을_끈_부서는_통독_화면이_없다()
+    public async Task 통독은_예전_끄기_값이_남아도_늘_열린다()
     {
         var c = await Member("cheolsu", Roles.Participant);
-        using (var raw = InMemoryDb.Raw(_db)) { raw.Tenants.Single(t => t.Id == _kids.Id).ReadingEnabled = false; raw.SaveChanges(); }
-        Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync("/jamsil-kids/reading")).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync("/jamsil-kids/reading/read/1/1")).StatusCode);
-        Assert.DoesNotContain("/jamsil-kids/reading", await c.GetStringAsync("/jamsil-kids"));
+        using (var raw = InMemoryDb.Raw(_db)) { raw.Tenants.Single(t => t.Id == _kids.Id).ReadingEnabled = false; raw.SaveChanges(); }   // 2026-12-19 사용자: 끄기 기능 없음(ADR 0158)
+        Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/jamsil-kids/reading")).StatusCode);
+        Assert.Contains("/jamsil-kids/reading", await c.GetStringAsync("/jamsil-kids"));
     }
 
     [Fact]

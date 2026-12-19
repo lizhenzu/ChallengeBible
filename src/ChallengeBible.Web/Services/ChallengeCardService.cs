@@ -43,14 +43,14 @@ public sealed record ChallengeCard(
 /// <summary>
 /// 통합 카드 값 만들기. 부서 홈 · 첫 화면(`/`)이 같은 카드를 그린다.
 /// 이미 계산한 <see cref="HomeView"/>를 받아 미션 · 점수 · 성장 · 부서 숫자를 다시 세지 않고,
-/// 없던 것(필사 · 365축복기도)만 여기서 더한다. 부서가 끈 프로그램은 줄에서 뺀다.
+/// 없던 것(필사 · 365축복기도)만 여기서 더한다. 네 도전은 모든 부서에서 늘 켬(ADR 0158).
 /// </summary>
 public sealed class ChallengeCardService(TenantContext tenant, RequestScope scope, CopyService copy, Prayer365Service prayer)
 {
     public async Task<ChallengeCard> GetAsync(HomeView data, bool platformAdmin, CancellationToken ct = default)
     {
         var t = tenant.Current;
-        var chips = data.Participant && t.MissionEnabled
+        var chips = data.Participant
             ? data.Missions.Select(m => new ChallengeChip(m.Label, m.Has, m.Done, m.Key)).ToList()
             : [];
         var rows = await RowsAsync(t, data, platformAdmin, ct);
@@ -98,14 +98,12 @@ public sealed class ChallengeCardService(TenantContext tenant, RequestScope scop
         var rows = new List<ChallengeRow>();
         if (!tenant.IsApproved || scope.UserName is null) return rows;
 
-        if (t.ReadingEnabled)
         {
             rows.Add(data.Reading is { } rd
                 ? new("reading", "성경통독", true, ReadingSummary.Percent(rd.ReadChapters, ReadingSummary.Total),
                     $"{rd.ReadChapters:N0} / {ReadingSummary.Total:N0}장" + (rd.CompletedRounds > 0 ? $" · {rd.CompletedRounds + 1}독째" : ""))
                 : new("reading", "성경통독", false, 0, "아직 시작 전"));
         }
-        if (t.CopyEnabled)
         {
             var c = await copy.SummaryAsync(ct);
             rows.Add(new("copy", "성경필사", c.Done > 0, c.All, $"{c.Done:N0} / {c.Total:N0}절"));

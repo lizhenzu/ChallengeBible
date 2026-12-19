@@ -93,12 +93,13 @@ public partial class PlatformFlowTests : IClassFixture<WebApplicationFactory<Pro
     }
 
     [Fact]
-    public async Task 새_부서_만들기는_성경말씀_성경통독이_둘_다_기본으로_켜져_있다()
+    public async Task 새_부서_만들기에는_프로그램_고르기_칸이_없다()   // ADR 0158: 네 도전은 늘 켬
     {
         var c = await LoggedIn("operator", platformAdmin: true);
         var page = await c.GetStringAsync("/platform/tenants");
-        Assert.Matches("<input[^>]*type=\"checkbox\"[^>]*id=\"Mission\"[^>]*checked|<input[^>]*checked[^>]*id=\"Mission\"", page);
-        Assert.Matches("<input[^>]*type=\"checkbox\"[^>]*id=\"Reading\"[^>]*checked|<input[^>]*checked[^>]*id=\"Reading\"", page);
+        Assert.DoesNotContain("id=\"Mission\"", page);
+        Assert.DoesNotContain("id=\"Reading\"", page);
+        Assert.DoesNotContain("id=\"Copy\"", page);
     }
 
     [GeneratedRegex("name=\"listed\" value=\"([^\"]*)\"")]
@@ -163,13 +164,7 @@ public partial class PlatformFlowTests : IClassFixture<WebApplicationFactory<Pro
         Assert.DoesNotContain("handler=Info", list);
         foreach (var tab in new[] { "prog", "admin", "ops" })
             Assert.Contains($"aria-current=\"page\">{TabLabel(tab)}", await c.GetStringAsync($"/platform/tenants/{t.Id}?tab={tab}"));
-        var page = await c.GetStringAsync($"/platform/tenants/{t.Id}?tab=prog");
-        var r = await c.PostAsync("/platform/tenants?handler=Programs", new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["__RequestVerificationToken"] = TokenRx().Match(page).Groups[1].Value, ["id"] = t.Id.ToString(), ["tab"] = "prog",   // 프로그램을 하나도 안 고름
-        }));
-        Assert.Equal($"/platform/tenants/{t.Id}?tab=prog", r.Headers.Location!.OriginalString);
-        Assert.Contains("class=\"err\"", await c.GetStringAsync(r.Headers.Location!.OriginalString));
+        Assert.DoesNotContain("handler=Programs", await c.GetStringAsync($"/platform/tenants/{t.Id}?tab=prog"));   // 프로그램 켜기 · 끄기 칸 없음(ADR 0158)
         Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync("/platform/tenants/99999")).StatusCode);
         static string TabLabel(string k) => ChallengeBible.Web.Pages.Platform.TenantModel.Tabs.Single(x => x.Key == k).Label;
     }

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ChallengeBible.Web.Services;
 
-public sealed record PlatformTenantToday(int Id, string Name, string Slug, string ThemeColor, bool Mission, bool Suspended,
+public sealed record PlatformTenantToday(int Id, string Name, string Slug, string ThemeColor, bool Suspended,
     int TodayParticipants, int Participants, int Readers, int Pending, string? AdminUser = null);
 public sealed record PlatformTodo(string Kind, int Count, string Title, string Text, string Href);
 public sealed record PlatformLog(DateTime OccurredUtc, string Actor, string? Tenant, string Text);
@@ -72,7 +72,7 @@ public sealed class PlatformHomeService(ISystemDb systemDb, TenantClock clock)
                                select new { d.TenantId, UserName = u.UserName! }).ToListAsync(ct);
         string? AdminOf(Tenant t) => adminRows.Where(a => a.TenantId == t.Id).Select(a => a.UserName)
             .OrderBy(n => n.Equals($"{t.Slug}-admin", StringComparison.OrdinalIgnoreCase) ? 0 : 1).FirstOrDefault();
-        var rows = tenants.Select(t => new PlatformTenantToday(t.Id, t.Name, t.Slug, t.ThemeColor, t.MissionEnabled, t.Status != TenantStatus.Active,
+        var rows = tenants.Select(t => new PlatformTenantToday(t.Id, t.Name, t.Slug, t.ThemeColor, t.Status != TenantStatus.Active,
             todayBy.GetValueOrDefault(t.Id), participants.GetValueOrDefault(t.Id), readersBy.GetValueOrDefault(t.Id), pendingBy.GetValueOrDefault(t.Id), AdminOf(t))).ToList();
 
         // 챙길 일(0건이면 숨김)
@@ -116,7 +116,7 @@ public sealed class PlatformHomeService(ISystemDb systemDb, TenantClock clock)
             tenants.FirstOrDefault(t => t.Id == l.TenantId)?.Name, LogText(l.Action, l.Detail))).ToList();
 
         return new(nowLocal, active.Count, tenants.Count - active.Count, accounts, newAccounts,
-            todayBy.Values.Sum(), active.Count(t => t.MissionEnabled), readers.Count, reads.Count, todos, rows, log);
+            todayBy.Values.Sum(), active.Count, readers.Count, reads.Count, todos, rows, log);
     }
 
     public static string LogText(string action, string? detail) => action switch

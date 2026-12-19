@@ -101,22 +101,19 @@
         </section>
     }
 
-    @if (Model.Tenant.Current.ReadingEnabled)
-    {
-        <section class="md-card md-span" aria-labelledby="hRead">
-            <h2 id="hRead">도전!!!성경통독 @if (d.Reading is { } rd0) { <small>@(rd0.RoundNo)회차</small> }</h2>
-            @if (d.Reading is { } rd)
-            {
-                <div class="prog">
-                    <div class="l"><span>@(rd.LastBook is byte b ? $"마지막으로 읽은 곳 {BibleBooks.NameOf(b)} {rd.LastChapter}{(b == 19 ? "편" : "장")}" : "아직 읽은 장이 없어요")</span>
-                        <b class="num">@rd.ReadChapters / 1,189장 · @(rd.Percent.ToString("0.0"))%</b></div>
-                    <div class="bar"><i style="width:@(Math.Max(0.5, rd.Percent).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture))%"></i></div>
-                    <p class="note">@(rd.LastUtc is { } lu ? $"마지막으로 읽은 날 {Model.Local(lu, "M월 d일")} · " : "")완독 @(rd.Completed)번. 통독 진도는 본인 진도 그대로예요(R-159).</p>
-                </div>
-            }
-            else { <p class="note">아직 통독을 시작하지 않았어요.</p> }
-        </section>
-    }
+    <section class="md-card md-span" aria-labelledby="hRead">
+        <h2 id="hRead">도전!!!성경통독 @if (d.Reading is { } rd0) { <small>@(rd0.RoundNo)회차</small> }</h2>
+        @if (d.Reading is { } rd)
+        {
+            <div class="prog">
+                <div class="l"><span>@(rd.LastBook is byte b ? $"마지막으로 읽은 곳 {BibleBooks.NameOf(b)} {rd.LastChapter}{(b == 19 ? "편" : "장")}" : "아직 읽은 장이 없어요")</span>
+                    <b class="num">@rd.ReadChapters / 1,189장 · @(rd.Percent.ToString("0.0"))%</b></div>
+                <div class="bar"><i style="width:@(Math.Max(0.5, rd.Percent).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture))%"></i></div>
+                <p class="note">@(rd.LastUtc is { } lu ? $"마지막으로 읽은 날 {Model.Local(lu, "M월 d일")} · " : "")완독 @(rd.Completed)번. 통독 진도는 본인 진도 그대로예요(R-159).</p>
+            </div>
+        }
+        else { <p class="note">아직 통독을 시작하지 않았어요.</p> }
+    </section>
 
     <section class="md-card md-span" aria-labelledby="hMg">
         <h2 id="hMg">계정 관리</h2>

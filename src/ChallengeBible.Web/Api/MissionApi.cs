@@ -182,7 +182,6 @@ public sealed class ParticipantEndpointFilter(TenantResolver resolver, TenantCon
         var r = await resolver.ResolveAsync(http, slug);
         if (r == TenantResolution.NotFound) return Results.NotFound();
         if (r == TenantResolution.NotMember) return Results.Json(new { code = "NotApprovedMember", message = "아직 승인되지 않았어요" }, statusCode: 403);
-        if (!tenant.Current.MissionEnabled) return Results.NotFound();   // R-150
         var pid = await missions.UserNameAsync(http.RequestAborted);
         if (pid is null) return Results.Json(new { code = "NotParticipant", message = "참여자만 미션을 할 수 있어요." }, statusCode: 403);
         http.Items[ParticipantKey] = pid;

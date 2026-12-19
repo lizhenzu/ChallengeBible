@@ -23,7 +23,7 @@ public sealed class CopyGiftService(IAppDb db, TenantContext tenant, TenantClock
     /// <summary>선물 만들기 + 기한 지난 것 닫기. 필사 홈 · 선물 처리 화면을 열 때 부른다.</summary>
     public async Task EnsureAsync(CancellationToken ct = default)
     {
-        if (tenant.IsLobby || !tenant.Current.CopyEnabled) return;
+        if (tenant.IsLobby) return;
         var counts = await copy.CountsAsync(ct);
         await using var ctx = db.Create();
         var today = Today;

@@ -89,13 +89,13 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
     private List<CopyVerse> Verses(string user) { using var raw = InMemoryDb.Raw(_db); return raw.CopyVerses.Where(v => v.UserName == user).ToList(); }
 
     [Fact]
-    public async Task R308_필사는_기본으로_켜져_있고_끄면_화면_카드_메뉴가_없다()
+    public async Task R308_필사는_늘_켜져_있고_예전_끄기_값이_남아도_화면_카드가_있다()
     {
-        using (var raw = InMemoryDb.Raw(_db)) Assert.True(raw.Tenants.Single(t => t.Id == _kids.Id).CopyEnabled);   // 기본 켬(2026-11-16 사용자)
-        TurnOn(false);                                                                                              // 만일을 위해 끌 수 있다
+        using (var raw = InMemoryDb.Raw(_db)) Assert.True(raw.Tenants.Single(t => t.Id == _kids.Id).CopyEnabled);   // 기본 켬
+        TurnOn(false);                                                                                              // 2026-12-19 사용자: 끄기 기능 없음 — 예전 값이 남아도 늘 보인다(ADR 0158)
         var c = await Login("dongseok@example.com");
-        Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync("/kids/copy")).StatusCode);
-        Assert.DoesNotContain("/kids/copy", await c.GetStringAsync("/kids"));
+        Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/kids/copy")).StatusCode);
+        Assert.Contains("href=\"/kids/copy\"", await c.GetStringAsync("/kids"));
 
         TurnOn();
         var home = await c.GetStringAsync("/kids");
@@ -321,7 +321,7 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task R308_플랫폼에서_켜고_끄고_프로그램은_하나는_켜야_한다()
+    public async Task 새_부서는_네_도전이_모두_켜져_있고_끄는_기능이_없다()
     {
         using (var raw = InMemoryDb.Raw(_db))
         {
@@ -331,12 +331,7 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
         using (var raw = InMemoryDb.Raw(_db)) { foreach (var u in raw.Users) u.PasswordHash = new PasswordHasher<AppUser>().HashPassword(u, "1234"); raw.SaveChanges(); }
         using var scope = _app.Services.CreateScope();
         var platform = scope.ServiceProvider.GetRequiredService<PlatformTenantService>();
-        Assert.Equal("프로그램을 하나는 켜 주세요(R-150).", await platform.SetProgramsAsync("operator", _kids.Id, false, false, default, copy: false));
-        Assert.Null(await platform.SetProgramsAsync("operator", _kids.Id, false, false, default, copy: true));   // 필사만 켠 부서도 된다
-        using (var raw = InMemoryDb.Raw(_db)) Assert.Equal((false, false, true), (raw.Tenants.Single(t => t.Id == _kids.Id).MissionEnabled, raw.Tenants.Single(t => t.Id == _kids.Id).ReadingEnabled, raw.Tenants.Single(t => t.Id == _kids.Id).CopyEnabled));
-        Assert.Null(await platform.SetProgramsAsync("operator", _kids.Id, true, true, default));   // 필사를 넘기지 않으면 그대로
-        using (var raw = InMemoryDb.Raw(_db)) Assert.True(raw.Tenants.Single(t => t.Id == _kids.Id).CopyEnabled);
-        var (made, errors) = await platform.CreateAsync("operator", new NewTenant("새 부서", "new-dept", "Asia/Seoul", "blue", true, true, null));   // 새 부서는 세 프로그램 모두 켬
+        var (made, errors) = await platform.CreateAsync("operator", new NewTenant("새 부서", "new-dept", "Asia/Seoul", "blue", null));   // 새 부서는 모두 켬(ADR 0158)
         Assert.True(errors.Ok);
         Assert.True(made!.MissionEnabled && made.ReadingEnabled && made.CopyEnabled);
     }

@@ -77,12 +77,12 @@
     else
     {
         <div class="tdv-tbl"><table>
-            <thead><tr><th>부서</th><th class="r">소속</th><th>관리자</th><th>프로그램</th></tr></thead>
+            <thead><tr><th>부서</th><th class="r">소속</th><th>관리자</th></tr></thead>
             <tbody>
             @foreach (var t in d.Depts)
             {
                 <tr><td><a href="/platform/tenants"><i class="dot" style="background:@TenantsModel.ColorVar(t.ThemeColor)"></i>@PlatformTodayService.ShortDept(t.Name)</a>@if (t.Suspended) { <span class="tag st">정지</span> }</td>
-                    <td class="r num">@t.Members</td><td>@(t.Admins.Count > 0 ? string.Join(" · ", t.Admins) : t.IsLobby ? "–" : "없음")</td><td>@t.Programs</td></tr>
+                    <td class="r num">@t.Members</td><td>@(t.Admins.Count > 0 ? string.Join(" · ", t.Admins) : t.IsLobby ? "–" : "없음")</td></tr>
             }
             </tbody>
         </table></div>

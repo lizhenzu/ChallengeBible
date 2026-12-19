@@ -125,9 +125,9 @@ else
 
     <main class="dh-main">
         @{
-            var blk = new ChallengeBible.Web.Pages.ChallengeBlock(t.ReadingEnabled ? $"/{slug}/reading/search" : $"/{slug}", t.ReadingEnabled, Model.Guest, t.ReadingEnabled ? $"/{slug}/reading/search" : null,   // 통독을 끈 부서는 통독 주소를 화면에 내보내지 않는다(R-150)
-                t.MissionEnabled ? Go($"/{slug}/word-mission") : null, t.ReadingEnabled ? Go($"/{slug}/reading") : null,
-                t.CopyEnabled ? Go($"/{slug}/copy") : null, Model.PrayerVisible ? Go($"/{slug}/prayer365") : null);
+            var blk = new ChallengeBible.Web.Pages.ChallengeBlock($"/{slug}/reading/search", true, Model.Guest, $"/{slug}/reading/search",   // 네 도전은 모든 부서에서 늘 켬(2026-12-19 사용자)
+                Go($"/{slug}/word-mission"), Go($"/{slug}/reading"),
+                Go($"/{slug}/copy"), Model.PrayerVisible ? Go($"/{slug}/prayer365") : null);
         }
         <partial name="_ChallengeBlock" model="blk" />
 

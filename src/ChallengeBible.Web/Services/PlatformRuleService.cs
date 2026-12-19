@@ -92,11 +92,11 @@ public sealed class PlatformRuleService(ISystemDb systemDb, RuleService rules, T
         return (new RuleVersion(no, effectiveFrom, saved, now, actor), []);
     }
 
-    /// <summary>이 규칙을 쓰는 부서 수(운영 중 · 성경말씀 켬). 1차는 모든 부서가 기본 규칙을 쓴다.</summary>
+    /// <summary>이 규칙을 쓰는 부서 수(운영 중). 1차는 모든 부서가 기본 규칙을 쓴다.</summary>
     public async Task<int> MissionTenantsAsync(string actor, CancellationToken ct = default)
     {
         await using var ctx = systemDb.Create(actor);
-        return await ctx.Tenants.CountAsync(t => t.Status == TenantStatus.Active && t.MissionEnabled, ct);
+        return await ctx.Tenants.CountAsync(t => t.Status == TenantStatus.Active, ct);
     }
 
     public DateOnly TodayDate => Today;

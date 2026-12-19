@@ -72,7 +72,7 @@ public sealed class FamilyJoinService(IAppDb db, ISystemDb systemDb, RequestScop
     private sealed record Me(string UserName, UserRoleKind Kind) { public bool IsGuardian => Kind != UserRoleKind.Student; }   // 교사 · 임원도 부모로(결정 24)
 
     private async Task<bool> EnabledAsync(CancellationToken ct) =>
-        !tenant.IsLobby && tenant.Current.MissionEnabled && await teams.EnabledAsync(ct);   // R-172 · 0012
+        !tenant.IsLobby && await teams.EnabledAsync(ct);   // R-172 · 0012
 
     private Task<Me?> MeAsync(AppDbContext ctx, CancellationToken ct)
     {

@@ -27,7 +27,6 @@ public class ReadingModel(ReadingBoardService board, TenantContext tenant) : Pag
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
-        if (!tenant.Current.ReadingEnabled) return NotFound();
         Board = await board.GetAsync(ct);
         var f = Board.Rows.Where(r => St switch
         {

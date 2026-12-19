@@ -51,7 +51,7 @@
             @DrawerUi.Line($"/{s}/points", "m-score", "내 점수", Cur($"/{s}/points"))
             @DrawerUi.Line($"/{s}/ranking", "trophy", "순위", Cur($"/{s}/ranking"))
 
-            @if (!t.IsLobby && c.MissionEnabled && await FamilyTeams.EnabledAsync())
+            @if (!t.IsLobby && await FamilyTeams.EnabledAsync())
             {
                 <h2 class="tdr2-g">함께</h2>
                 @DrawerUi.Line($"/{s}/family-team", "m-team", "가족팀", Cur($"/{s}/family-team"))

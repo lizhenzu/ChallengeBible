@@ -19,7 +19,6 @@ public class GiftBoxModel(GiftBoxService box, TenantContext tenant, TimeProvider
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
-        if (!tenant.Current.MissionEnabled) return NotFound();
         Box = await box.BoxAsync(ct);
         return Page();
     }
