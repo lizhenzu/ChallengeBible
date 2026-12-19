@@ -164,3 +164,11 @@ body:has(main.fmt) .fmt-who input:checked + span { background: #E3F3EE; box-shad
 .tv-in:focus { outline: none; box-shadow: 0 0 0 3px var(--ring, rgba(13,122,104,.28)); border-color: #0D7A68; }
 .tv-rename button { height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: #0D7A68; color: #fff; font-size: 14.5px; font-weight: 800; cursor: pointer; }
 .tv-rename button:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring, rgba(13,122,104,.28)); }
+
+/* 버튼 표준 4단계(2026-12-19 사용자 시안): 진한 = 바깥 그림자, 연한 = 연한 초록, 끝남 = 회색 */
+html body .mh .tv-btn, html body .tv-cheer:not(.sent):not(:disabled), html body main.fmt .fmt-btn:not(.line):not(.no) { background: var(--mb-dk-bg); color: var(--mb-dk-tx); box-shadow: var(--mb-dk-shadow); }
+html body .mh .tv-btn, html body .tv-cheer { border-color: var(--mb-dk-bd); }
+html body main.fmt .fmt-btn.line { background: var(--mb-lt-bg); color: var(--mb-lt-tx); box-shadow: inset 0 0 0 1.5px var(--mb-lt-bd), 2px 2px 3px rgba(13, 122, 104, .22), 4px 4px 8px rgba(13, 122, 104, .1); }
+html body .tv-cheer.sent, html body .tv-cheer:disabled { background: var(--mb-gray-bg); border-color: var(--mb-gray-bg); color: var(--mb-gray-tx); box-shadow: var(--mb-done-shadow); }
+html body .tv-cheer-f .tv-cheer { background: #fff; color: #0D7A68; border-color: #0D7A68; box-shadow: none; }
+html body .tv-cheer-f .tv-cheer.sent, html body .tv-cheer-f .tv-cheer:disabled { background: #F4F7F6; color: #8A9893; border-color: #C9D6D2; box-shadow: none; }
