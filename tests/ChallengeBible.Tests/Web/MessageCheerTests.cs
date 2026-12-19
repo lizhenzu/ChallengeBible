@@ -156,7 +156,7 @@ public partial class MessageTests
     }
 
     [Fact]
-    public async Task R383_365축복기도_참여자는_한_번이라도_기도한_어른만_응원_버튼은_나를_뺀다_학생에게는_화면이_없다()
+    public async Task R383_365축복기도_참여자는_한_번이라도_기도한_사람만_응원_버튼은_나를_뺀다_학생도_화면을_본다()
     {
         Add("mom", "엄마", _kids, Roles.Guardian);
         using (var raw = InMemoryDb.Raw(_db))
@@ -185,7 +185,7 @@ public partial class MessageTests
         Assert.DoesNotContain("이은혜", nc.Substring(nc.IndexOf("chp-list", StringComparison.Ordinal)));
         if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is { Length: > 0 }) await ScreenDump.Write(page, "p365-참여자");   // 화면 확인용
 
-        Assert.Equal(HttpStatusCode.NotFound, (await (await Login("cheolsu@example.com")).GetAsync("/kids/prayer365/participants")).StatusCode);   // 학생에게는 없는 화면(R-316)
+        Assert.Equal(HttpStatusCode.OK, (await (await Login("cheolsu@example.com")).GetAsync("/kids/prayer365/participants")).StatusCode);   // 학생도 보는 화면(R-316, ADR 0159)
     }
 }
 
