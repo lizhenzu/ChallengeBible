@@ -39,7 +39,9 @@
     <form method="post" asp-page-handler="Pray" asp-route-slug="@Model.Slug" class="p365-pray">
         @if (s.PrayedToday) { <button type="button" class="done" disabled>✓ 오늘 기도했어요</button> }
         else { <button type="submit">오늘 기도 했어요</button> }
+        @if (!Model.IsLobbyDept) {
         <div class="p365-tog">@if (Model.Together > 0) { <text>우리 부서 <b>@Model.Together</b>명이 오늘 함께 기도했어요</text> } else { <text>오늘 우리 부서에서 처음으로 기도해 보세요</text> }</div>
+        }   @* 임시 부서는 「우리 부서」 숫자를 숨긴다(0064, ADR 0159) *@
     </form>
     @if (!Model.IsLobbyDept)
     {

@@ -87,16 +87,9 @@ public partial class Prayer365Tests : IClassFixture<WebApplicationFactory<Progra
     }
 
     [Fact]
-    public async Task R316_학생과_새친구에게는_화면_카드_메뉴가_없고_교사_학부모는_본다()
+    public async Task R316_학생_새친구_교사_학부모_모두_보고_손님은_로그인으로_간다()
     {
-        foreach (var who in new[] { "kid", "newbie" })
-        {
-            var c = await Login(who);
-            Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync("/kids/prayer365")).StatusCode);
-            var home = await Home(c, "kids");
-            Assert.DoesNotContain("/kids/prayer365", home);
-        }
-        foreach (var who in new[] { "teacher", "mom" })
+        foreach (var who in new[] { "kid", "newbie", "teacher", "mom" })   // ADR 0159: 학생 · 새친구도 본다
         {
             var c = await Login(who);
             var page = await c.GetStringAsync("/kids/prayer365");
@@ -108,8 +101,11 @@ public partial class Prayer365Tests : IClassFixture<WebApplicationFactory<Progra
             Assert.Contains("<a class=\"dh-item dh-k4\" href=\"/kids/prayer365\"", home);      // 프로그램 목록(시안 B)
             Assert.DoesNotContain("class=\"tdr2-r\" href=\"/kids/prayer365\"", home);      // 2026-11-22 2차: 메뉴에서 프로그램 그룹 제거
         }
-        var anon = await _app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }).GetAsync("/kids/prayer365");
-        Assert.NotEqual(HttpStatusCode.OK, anon.StatusCode);
+        var guest = _app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var anon = await guest.GetAsync("/kids/prayer365");
+        Assert.Equal(HttpStatusCode.Redirect, anon.StatusCode);
+        Assert.Contains("/account/login", anon.Headers.Location!.OriginalString);
+        Assert.Contains("href=\"/account/login?returnUrl=%2Fkids%2Fprayer365\"", await guest.GetStringAsync("/kids"));   // 손님 홈에도 365(누르면 로그인)
     }
 
     [Fact]

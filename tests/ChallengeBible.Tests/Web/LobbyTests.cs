@@ -103,6 +103,18 @@ public partial class LobbyTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
+    public async Task R316_임시_부서에서도_365축복기도를_하고_참여자_현황은_숨긴다()
+    {
+        var (c, _) = await SignUp();
+        Assert.Contains("href=\"/welcome/prayer365\"", await c.GetStringAsync("/welcome/today"));   // 홈 도전 목록(ADR 0159)
+        var page = await c.GetStringAsync("/welcome/prayer365");
+        Assert.Contains("PRAYER 365", page);
+        Assert.DoesNotContain("p365-tog", page);                                           // 「우리 부서 N명」 숫자 숨김(0064)
+        Assert.DoesNotContain("/welcome/prayer365/participants", page);
+        Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync("/welcome/prayer365/participants")).StatusCode);
+    }
+
+    [Fact]
     public async Task R172_임시_부서_1단계는_윗부분만_있고_남의_기록은_숨긴다()
     {
         var (c, _) = await SignUp();

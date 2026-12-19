@@ -9,7 +9,7 @@ namespace ChallengeBible.Web.Pages.Prayer365;
 
 /// <summary>
 /// `/{slug}/prayer365/participants` 365축복기도 참여자(ADR 0154, 확정 시안 ②): 이 부서에서 **한 번이라도 기도한 어른**만, 이름 · 역할 · 마지막 기도 · 연속일 + [응원하기].
-/// 학생 · 새친구 · 로그인 안 한 사람에게는 없는 화면(R-316). 임시 부서도 없다(R-172 · R-383). 점수는 없고 부서 안 사람만 보인다.
+/// 로그인한 승인 소속만(R-316, ADR 0159). 임시 부서에는 없다(R-172 · R-383). 점수는 없고 부서 안 사람만 보인다.
 /// </summary>
 public class ParticipantsModel(Prayer365Service prayers, TenantContext tenant, CheerService cheer) : PageModel, ITitled
 {

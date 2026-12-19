@@ -362,7 +362,7 @@ public partial class CrossFamilyTests : IClassFixture<WebApplicationFactory<Prog
         }
         await Save(g, "/x-kids/reading/participants", "1-통독참여자");
         var mom = await LoggedIn("kidsmom");
-        var p365 = await mom.GetAsync("/x-kids/prayer365/participants");   // 어른만 보는 화면
+        var p365 = await mom.GetAsync("/x-kids/prayer365/participants");   // 부서 참여자 화면
         if (p365.IsSuccessStatusCode) await Write(await p365.Content.ReadAsStringAsync(), dir, "2-365참여자");
         await Write(await Post(g, "/x-kids/reading/participants", "/x-kids/cheer", new() { ["target"] = U("minsu"), ["topic"] = "reading", ["scope"] = "dept", ["back"] = "/x-kids/reading/participants" }), dir, "3-응원쓰기");
         await Post(m, "/x-kids/reading/participants", "/x-kids/cheer", new() { ["target"] = U("gildong"), ["topic"] = "reading", ["scope"] = "dept", ["send"] = "1", ["body"] = "길동아 통독 화이팅!" });

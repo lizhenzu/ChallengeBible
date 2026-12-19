@@ -49,7 +49,7 @@ public sealed record Prayer365Dashboard(int Today, int Week, int Total, int AvgR
 
 /// <summary>
 /// 자녀를 위한 365축복기도(ADR 0106, R-316 ~ R-319). 기도문은 플랫폼 공용(월일마다 한 편, 비어 있는 날은 샘플을 보여 준다),
-/// 기도 기록 · 조회 수는 부서 표. 학생 · 새친구에게는 보이지 않는다.
+/// 기도 기록 · 조회 수는 부서 표. 모든 역할 · 임시 부서에 보인다(ADR 0159).
 /// </summary>
 public sealed class Prayer365Service(IAppDb db, ISystemDb systemDb, RequestScope scope, TenantContext tenant, TenantClock clock, TimeProvider time)
 {
@@ -90,11 +90,9 @@ public sealed class Prayer365Service(IAppDb db, ISystemDb systemDb, RequestScope
     }
 
     // ── 누가 보나(R-316) ──
-    /// <summary>학생 · 새친구 역할인가(365축복기도를 보지 않는다).</summary>
-    public static bool IsStudentRole(string? roleCode) => UserRole.KindOf(roleCode) == UserRoleKind.Student || (roleCode ?? "").Trim() == ClassService.NewcomerCode;
-    /// <summary>이 부서에서 볼 수 있나: 로그인 · 승인된 소속 · 학생 · 새친구가 아님 · 임시 부서가 아님. 플랫폼 관리자는 늘.</summary>
-    public bool CanSee(bool platformAdmin) => tenant.Tenant is not null && !tenant.IsLobby && scope.UserName is not null
-        && (platformAdmin || (tenant.IsApproved && !IsStudentRole(tenant.RoleCode)));
+    /// <summary>이 부서에서 볼 수 있나: 로그인 · 승인된 소속(임시 부서 포함). 학생 · 새친구도 본다(2026-12-19 사용자, ADR 0159). 플랫폼 관리자는 늘.</summary>
+    public bool CanSee(bool platformAdmin) => tenant.Tenant is not null && scope.UserName is not null
+        && (platformAdmin || tenant.IsApproved);
 
     private int T => tenant.Current.Id;
     public DateOnly Today => clock.Today(tenant.Current.TimeZoneId);
