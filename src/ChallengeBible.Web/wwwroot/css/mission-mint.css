@@ -188,3 +188,10 @@ html body:has(.mbody) .qgo:disabled { background: var(--mb-gray-bg); border-colo
 /* 주관식 최종 실패: 정답 알림(2026-12-19 사용자) */
 body:has(.mbody) .qans { margin: 10px 0 0; padding: 14px 16px; border-radius: 8px; border: var(--mb-bd-w, 1.5px) solid #0D7A68; background: #E3F3EE; color: #095C4E; font-size: calc(16px * var(--fs)); font-weight: 700; }
 body:has(.mbody) .qans[hidden] { display: none; }
+
+/* 아래 이동 막대(2026-12-19 사용자 시안 2): 끝낸 칸 = 회색, 지금 보는 칸 = 연한 초록 바탕. 민트 = 할 일, 회색 = 끝 */
+html body:has(.mbody) .mnav a.dn { background: var(--mb-done-bg); }
+html body:has(.mbody) .mnav a.dn .L, html body:has(.mbody) .mnav a.dn .S, html body:has(.mbody) .mnav a.dn .S.done { color: var(--mb-done-tx); }
+html body:has(.mbody) .mnav a[aria-current="page"] { background: var(--mb-lt-bg); }
+html body:has(.mbody) .mnav a[aria-current="page"] .L { color: #12302A; }
+html body:has(.mbody) .mnav a[aria-current="page"] .S, html body:has(.mbody) .mnav a[aria-current="page"] .S.done { color: #0D7A68; }
