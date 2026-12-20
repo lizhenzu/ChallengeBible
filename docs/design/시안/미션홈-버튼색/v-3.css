@@ -1,0 +1,7 @@
+/* 시안 3: 진한 초록 선 + 도장은 초록으로 채움, 두 버튼 모두 초록 채움 계열 */
+.mh .mh-m{background:#CFEDE5;border:2px solid #0D7A68;box-shadow:none;color:#12302A}
+.mh .mh-m .mh-stamp:not(.ok){background:#0D7A68;color:#fff;border:2px solid #0D7A68}
+.mh .mh-m.ok{background:#F1F4F3;border:2px solid #C5CBC9}
+.mh-promo{border:2px solid #0D7A68;box-shadow:none}
+.mh .mh-promo-b a.p{background:#0D7A68;color:#fff;border:2px solid #0D7A68;box-shadow:none}
+.mh .mh-promo-b a.s{background:#CFEDE5;color:#095C4E;border:2px solid #0D7A68;box-shadow:none}

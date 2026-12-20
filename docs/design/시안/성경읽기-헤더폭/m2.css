@@ -1,0 +1,4 @@
+/* 푸터 버튼 모양(굵기 700 · 바깥 그림자)에 글자만 15px로 키움 */
+.rc-mark,.rc .pick{font-size:15px;font-weight:700;justify-content:space-between}
+.rc .pick b,.rc .pick .pt{font-size:15px;font-weight:700}.rc-mark em{font-size:15px;font-weight:700}
+.rc-mark.done,.rc .pick[aria-pressed="true"]{box-shadow:2px 2px 3px rgba(13,122,104,.3),4px 4px 8px rgba(13,122,104,.12)}

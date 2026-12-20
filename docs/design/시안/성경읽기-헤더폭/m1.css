@@ -1,0 +1,4 @@
+/* 푸터 버튼과 똑같이: 13px 굵게(700), 가운데, 바깥 그림자 */
+.rc-mark,.rc .pick{font-size:13px;font-weight:700;justify-content:center;gap:6px}
+.rc .pick b,.rc .pick .pt{font-size:13px;font-weight:700}.rc-mark em{font-size:13px;font-weight:700}
+.rc-mark.done,.rc .pick[aria-pressed="true"]{box-shadow:2px 2px 3px rgba(13,122,104,.3),4px 4px 8px rgba(13,122,104,.12)}

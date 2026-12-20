@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>퀴즈 4지선다 A안 - 지금과 바뀜</title>
+<style>
+:root{--ink:#12302A;--ink2:#4d6660;--line:#D6EDE6;--soft:#EEF6F3;--m:#0D7A68;--md:#095C4E;--ms:#E3F3EE;--r:#B42318;--rs:#FDEEF0;--rl:#F3C4C4;--hot:#ff4fa3}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background:#e9ebef;color:var(--ink);width:420px;padding:14px;word-break:keep-all;letter-spacing:-.01em}
+h1{font-size:16px;font-weight:900;margin:2px 0 4px}
+.lead{font-size:12px;color:#56565c;line-height:1.55;margin-bottom:10px}
+.leg{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#56565c;margin-bottom:12px}
+.leg i{display:inline-block;width:34px;height:16px;border:2px dashed var(--hot);border-radius:5px}
+.pn{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 14px 30px -26px #000}
+.pn>h2{font-size:13.5px;font-weight:900;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--hot);color:#fff;font-size:11.5px;font-weight:900;flex:none}
+.chg{outline:none}
+.st{font-size:11.5px;font-weight:900;color:#56565c;margin:16px 0 10px}
+.st:first-of-type{margin-top:2px}
+.sh{display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px}
+.sh b{font-size:14px;font-weight:900}.sh b em{font-style:normal;color:var(--m);margin-right:6px}
+.life{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:var(--ink2);padding:2px 4px}
+.life svg{width:12px;height:12px;color:var(--m)}
+.life svg.off{color:#c9d8d3}
+.old{font-size:11px;font-weight:800;color:var(--ink2)}
+.opt{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font-size:13.5px;line-height:1.4;margin-bottom:16px;background:#fff;color:var(--ink)}
+.opt:last-of-type{margin-bottom:0}
+.opt .t{flex:1}
+.opt small{display:block;font-size:10.5px;font-weight:800;margin-bottom:2px}
+.rd{width:22px;height:22px;border-radius:50%;border:2px solid #9aa6a0;flex:none}
+.no{width:30px;height:30px;border-radius:9px;background:var(--soft);color:var(--m);font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.opt.on{border:1.5px solid var(--m);background:var(--ms)}
+.opt.on .no{background:var(--m);color:#fff}
+.opt.ans{border:1.5px solid var(--m);background:var(--ms);color:var(--md)}
+.opt.ans .no{background:var(--m);color:#fff}
+.opt.bad{border:1px solid var(--rl);background:var(--rs);color:var(--r)}
+.opt.bad .no{background:var(--r);color:#fff}
+.opt.dim{opacity:.55}
+.mk{width:22px;height:22px;flex:none}
+.hint{display:inline-block;font-size:12px;font-weight:800;color:var(--m);margin:12px 0 0}
+.sub{min-height:52px;border-radius:5px;border:1.5px solid #0D7A68;background:#0D7A68;color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:20px;box-shadow:2px 2px 3px rgba(13,122,104,.3),4px 4px 8px rgba(13,122,104,.12)}
+.sub.off{background:#DFE3E2;border-color:#DFE3E2;color:#3F4A47;box-shadow:0 4px 8px -4px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.06)}
+.sub svg{width:18px;height:18px}
+.note{font-size:11.5px;color:var(--ink2);text-align:center;margin-top:8px}
+.cap{font-size:11px;color:#56565c;line-height:1.5;margin-top:12px}
+
+.nw .opt{border-radius:0;margin-bottom:4px;background:#F1F2F3;border:1px solid #F1F2F3;padding:14px;gap:10px}
+.nw .opt .no{width:18px;height:auto;background:none;border-radius:0;color:var(--ink2);font-weight:700;font-size:14px;justify-content:flex-start}
+.nw .opt.on{background:var(--ms);border:1px solid var(--m)}
+.nw .opt.on .no{background:none;color:var(--md)}
+.nw .opt.ans{background:var(--ms);border:1px solid var(--m);color:var(--md)}
+.nw .opt.ans .no{background:none;color:var(--md)}
+.nw .opt.bad{background:var(--rs);border:1px solid var(--rl);color:var(--r)}
+.nw .opt.bad .no{background:none;color:var(--r)}
+.nw .opt.dim{opacity:.55}
+.nw .opt.chg{border-radius:0}
+.nw .sh{margin-bottom:12px}
+.grp{padding:0;outline-offset:6px;border-radius:2px}
+.grp .opt:last-child{margin-bottom:0}
+.nw .hint{margin-top:20px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="lf" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="currentColor"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#0D7A68"/><path d="M7.500 12.500l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#B42318"/><path d="M8.500 8.500l7 7M15.500 8.500l-7 7" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/></symbol>
+<symbol id="ck" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<h1>퀴즈 4지선다 다시 디자인 (수정안)</h1>
+<p class="lead">카드 모서리는 각지게, 안 고른 카드는 엷은 회색, 고르면 연한 민트. 번호는 평범한 숫자, 카드 사이 간격은 좁게. 색은 지금 민트 테마 값 그대로 씁니다. 폰 폭 기준.</p>
+
+<div class="pn">
+<h2><span class="n">1</span>지금</h2>
+<div class="sh"><b><em>03</em>정답을 골라요</b><span class="old">기회 2번</span></div>
+<div class="opt"><span class="rd"></span><span class="t">교회는 오래 다닌 사람들만을 위한 곳이에요</span></div>
+<div class="opt"><span class="rd"></span><span class="t">새 친구가 오면 어색하니 모른 척하는 게 좋아요</span></div>
+<div class="opt"><span class="rd"></span><span class="t">교회는 모두를 위한 하나님의 집이니 새 친구를 반갑게 맞이할 수 있어요</span></div>
+<div class="opt"><span class="rd"></span><span class="t">기도하는 집에서는 다른 나라 사람이 기도할 수 없어요</span></div>
+<p class="cap">얇은 선 카드와 빈 동그라미. 골랐을 때 달라지는 모습이 약해요.</p>
+</div>
+
+<div class="pn nw">
+<h2><span class="n">2</span>바뀐 모양, 풀기 전</h2>
+<div class="sh"><b><em>03</em>정답을 골라요</b><span class="life chg"><svg><use href="#lf"/></svg><svg><use href="#lf"/></svg>기회 2번</span></div>
+<div class="chg grp">
+<div class="opt"><span class="no">1</span><span class="t">교회는 오래 다닌 사람들만을 위한 곳이에요</span></div>
+<div class="opt"><span class="no">2</span><span class="t">새 친구가 오면 어색하니 모른 척하는 게 좋아요</span></div>
+<div class="opt"><span class="no">3</span><span class="t">교회는 모두를 위한 하나님의 집이니 새 친구를 반갑게 맞이할 수 있어요</span></div>
+<div class="opt"><span class="no">4</span><span class="t">기도하는 집에서는 다른 나라 사람이 기도할 수 없어요</span></div>
+</div>
+<span class="hint chg" style="padding:2px 6px">힌트 보기 +</span>
+<div class="sub off">답 제출하기</div>
+<p class="note">답을 먼저 골라 주세요</p>
+</div>
+
+<div class="pn nw">
+<h2><span class="n">3</span>바뀐 모양, 3번을 고른 뒤</h2>
+<div class="chg grp">
+<div class="opt"><span class="no">1</span><span class="t">교회는 오래 다닌 사람들만을 위한 곳이에요</span></div>
+<div class="opt"><span class="no">2</span><span class="t">새 친구가 오면 어색하니 모른 척하는 게 좋아요</span></div>
+<div class="opt on"><span class="no">3</span><span class="t">교회는 모두를 위한 하나님의 집이니 새 친구를 반갑게 맞이할 수 있어요</span></div>
+<div class="opt"><span class="no">4</span><span class="t">기도하는 집에서는 다른 나라 사람이 기도할 수 없어요</span></div>
+</div>
+<div class="sub">답 제출하기</div>
+<p class="cap">고르기만으로는 제출되지 않고, 「답 제출하기」를 눌러야 판정해요(지금과 같음).</p>
+</div>
+
+<div class="pn nw">
+<h2><span class="n">4</span>틀렸을 때(기회가 남음)</h2>
+<div class="sh"><b><em>03</em>정답을 골라요</b><span class="life chg"><svg><use href="#lf"/></svg><svg class="off"><use href="#lf"/></svg>1번 남았어요</span></div>
+<div class="chg grp">
+<div class="opt"><span class="no">1</span><span class="t">교회는 오래 다닌 사람들만을 위한 곳이에요</span></div>
+<div class="opt bad"><span class="no">2</span><span class="t"><small>내가 고른 답 · 오답</small>새 친구가 오면 어색하니 모른 척하는 게 좋아요</span><svg class="mk"><use href="#no"/></svg></div>
+<div class="opt"><span class="no">3</span><span class="t">교회는 모두를 위한 하나님의 집이니 새 친구를 반갑게 맞이할 수 있어요</span></div>
+<div class="opt"><span class="no">4</span><span class="t">기도하는 집에서는 다른 나라 사람이 기도할 수 없어요</span></div>
+</div>
+<p class="cap">기회 점은 남은 횟수만큼 채워져요. 글자 꼬리표는 지금과 같게 두고, 엑스 그림을 더해 색을 못 구분해도 알 수 있어요.</p>
+</div>
+
+<div class="pn nw">
+<h2><span class="n">5</span>끝났을 때(마지막 기회도 틀림)</h2>
+<div class="sh"><b><em>03</em>정답을 골라요</b><span class="life chg">오늘은 끝</span></div>
+<div class="chg grp">
+<div class="opt dim"><span class="no">1</span><span class="t">교회는 오래 다닌 사람들만을 위한 곳이에요</span></div>
+<div class="opt bad"><span class="no">2</span><span class="t"><small>내가 고른 답 · 오답</small>새 친구가 오면 어색하니 모른 척하는 게 좋아요</span><svg class="mk"><use href="#no"/></svg></div>
+<div class="opt ans"><span class="no">3</span><span class="t"><small>정답은 이것</small>교회는 모두를 위한 하나님의 집이니 새 친구를 반갑게 맞이할 수 있어요</span><svg class="mk"><use href="#ok"/></svg></div>
+<div class="opt dim"><span class="no">4</span><span class="t">기도하는 집에서는 다른 나라 사람이 기도할 수 없어요</span></div>
+</div>
+<div class="sub off">오늘은 2번 도전했어요 <svg><use href="#ck"/></svg></div>
+<p class="cap">나머지 카드는 흐리게, 틀린 카드와 정답 카드만 또렷하게. 오른쪽 그림은 새로 들어가고, 기존 라디오 동그라미 규칙은 덮어써서 바꿔요.</p>
+</div>
+</body></html>

@@ -1,0 +1,1 @@
+html body .rc .rc-mark.done, html body .rc .pick[aria-pressed="true"]{background:#DFE3E2;color:#3F4A47;border-color:#BCC4C2;box-shadow:var(--mb-done-shadow)}.rc .pick[aria-pressed="true"] b,.rc .pick[aria-pressed="true"] .pt{color:#3F4A47} html body .rc .pick[aria-pressed="false"]{background:#B8E2D2;border-color:#3D9A82;color:#16302A}

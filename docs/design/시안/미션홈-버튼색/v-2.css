@@ -1,0 +1,7 @@
+/* 시안 2: 연민트 바탕 + 아래가 두꺼운 단단한 선(눌리는 버튼 느낌) */
+.mh .mh-m{background:#DDF2EC;border:1.5px solid #9FD3C6;border-bottom:5px solid #3D9A82;box-shadow:none;color:#12302A}
+.mh .mh-m .mh-stamp:not(.ok){color:#0D7A68;border:3px solid #0D7A68;background:#fff}
+.mh .mh-m.ok{background:#EEF0EF;border-color:#DCDFDE;border-bottom:5px solid #C5CBC9}
+.mh-promo{border:1.5px solid #9FD3C6;border-bottom:5px solid #3D9A82;box-shadow:none}
+.mh .mh-promo-b a.p{background:#0D7A68;color:#fff;border:0;border-bottom:4px solid #095C4E;box-shadow:none}
+.mh .mh-promo-b a.s{background:#DDF2EC;color:#0B5A49;border:1.5px solid #9FD3C6;border-bottom:4px solid #3D9A82;box-shadow:none}

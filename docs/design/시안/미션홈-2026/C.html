@@ -1,0 +1,46 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>시안 C</title>
+<link rel="stylesheet" href="common.css"><style>
+:root{--ink:#10231F;--lime:#D8F26A;--mint:#BFE6D8;--bg:#EDF3EF;--mut:#587068}
+body{word-break:keep-all;background:var(--bg);color:var(--ink)}
+.w{max-width:720px;margin:0 auto;padding:26px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.top small{font-size:13px;color:var(--mut);font-weight:600}
+.top h1{font-size:34px;font-weight:850;letter-spacing:-.04em;line-height:1.05;margin-top:4px}
+.big{font-size:44px;font-weight:300;letter-spacing:-.05em;line-height:1}.big small{font-size:18px;color:var(--mut);font-weight:500}
+.path{display:flex;align-items:center;margin:20px 4px 20px}
+.path i{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);background:#fff;flex:none}
+.path u{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 11px)}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.t{border-radius:18px;padding:18px;display:flex;flex-direction:column;min-height:150px;position:relative}
+.t .k{font-size:13px;font-weight:700;opacity:.7}
+.t h2{font-size:26px;font-weight:800;letter-spacing:-.03em;margin-top:auto}
+.t p{font-size:13.5px;line-height:1.5;margin-top:6px;opacity:.78}
+.pill small{font-size:12px;font-weight:600;margin-left:8px;opacity:.75}.pill{align-self:flex-start;margin-top:12px;font-size:13px;font-weight:700;border-radius:999px;padding:5px 12px}
+.go{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.w1{grid-column:span 2;background:var(--ink);color:#fff;min-height:220px}
+.w1 h2{font-size:38px}.w1 .go{background:var(--lime);color:var(--ink)}.w1 .pill small{font-size:12px;font-weight:600;margin-left:8px;opacity:.75}.pill{background:var(--lime);color:var(--ink)}
+.w2{background:var(--lime)}.w2 .go{background:var(--ink);color:var(--lime)}.w2 .pill small{font-size:12px;font-weight:600;margin-left:8px;opacity:.75}.pill{background:var(--ink);color:var(--lime)}
+.w3{background:var(--mint)}.w3 .go{background:var(--ink);color:#fff}.w3 .pill small{font-size:12px;font-weight:600;margin-left:8px;opacity:.75}.pill{background:#fff}
+.w4{grid-column:span 2;background:#fff;min-height:150px}.w4 .go{background:var(--ink);color:#fff}.w4 .pill small{font-size:12px;font-weight:600;margin-left:8px;opacity:.75}.pill{background:var(--bg)}
+.promo{margin-top:12px;background:#fff;border-radius:18px;padding:16px;display:grid;gap:14px}
+.pt{display:flex;gap:12px;align-items:flex-start}
+.av{display:flex}.av span{width:34px;height:34px;border-radius:50%;border:2px solid #fff;margin-left:-8px;display:grid;place-items:center}.av span:first-child{margin-left:0}
+.pt h3{font-size:16px;font-weight:750;letter-spacing:-.02em}.pt p{text-wrap:pretty;font-size:13px;color:var(--mut);line-height:1.45;margin-top:2px}
+.bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bt a{height:48px;border-radius:999px;display:grid;place-items:center;font-size:15px;font-weight:700}
+.p{background:var(--ink);color:#fff}.s{background:var(--bg)}
+.lk{min-height:44px;display:flex;justify-content:center;align-items:center;gap:4px;font-size:14px;color:var(--mut)}
+@media(min-width:640px){.w{padding-top:40px}.bento{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,minmax(150px,auto))}.w1{grid-column:span 2;grid-row:span 2;min-height:320px}.w2,.w3{grid-column:span 1}.w4{grid-column:span 2}.promo{grid-template-columns:1fr auto;align-items:center}.promo .lk{grid-column:span 2}.promo .bt{min-width:300px}}
+</style></head><body><main class="w">
+<div class="top"><div><small>12월 18일 금요일</small><h1>오늘의 미션</h1></div><div class="big">0<small> / 4 완료</small></div></div>
+<div class="path"><i></i><u></u><i></i><u></u><i></i><u></u><i></i></div>
+<div class="bento">
+<a class="t w1" href="#"><span class="k">01</span><span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span><h2>말씀</h2><p>이사야 55장 1~13절<br>헛되지 않은 말씀, 돌아오는 삶</p><span class="pill">2점<small>미완료</small></span></a>
+<a class="t w2" href="#"><span class="k">02</span><span class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span><h2>퀴즈</h2><p>오늘 말씀에서 한 문제<br>2번 도전할 수 있어요</p><span class="pill">1점<small>미완료</small></span></a>
+<a class="t w3" href="#"><span class="k">03</span><span class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span><h2>기도</h2><p>근면<br>골로새서 3:23</p><span class="pill">2점<small>미완료</small></span></a>
+<a class="t w4" href="#"><span class="k">04</span><span class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span><h2>암송</h2><p>로마서 5:8<br>예수님은 언제 우리를 위해 죽으셨을까요?</p><span class="pill">1점<small>미완료</small></span></a>
+</div>
+<section class="promo"><div class="pt"><div class="av"><span style="background:var(--lime)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10231F" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg></span><span style="background:var(--mint)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10231F" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg></span><span style="background:var(--ink)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg></span></div><div><h3>가족·친구팀을 구성해 보세요</h3><p>함께 미션을 하면 서로 응원하며 꾸준히 이어갈 수 있어요. 가족팀과 친구팀 중 하나를 골라 시작하세요.</p></div></div>
+<div class="bt"><a class="p" href="#">가족팀 만들기</a><a class="s" href="#">친구팀 만들기</a></div>
+<a class="lk" href="#">팀에 참여하기<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a></section>
+</main></body></html>
