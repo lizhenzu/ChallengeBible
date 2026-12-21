@@ -129,6 +129,18 @@
         </div>
     </a>
 
+    <section class="rh-bk" id="bk" aria-label="책별 진도">
+        <div class="rh-bt"><span class="rh-h2">책별 진도</span><a href="/@Model.Slug/copy/books?t=@(nt ? "nt" : "ot")">@(nt ? "신약" : "구약") 목록 →</a></div>
+        @await Html.PartialAsync("_CopyTabs", (!nt, $"/{Model.Slug}/copy#bk", "Tab"))
+        <div class="rh-books">
+            @foreach (var b in books)
+            {
+                var done = b.DoneChapters >= b.Chapters;
+                <a href="/@Model.Slug/copy/books?t=@(b.New ? "nt" : "ot")&b=@(b.BookId)#b@(b.BookId)" class="@(done ? "dn" : b.Done > 0 ? "ing" : "")" title="@b.Name @b.DoneChapters/@b.Chapters"><div class="n">@b.Name</div><div class="c">@b.DoneChapters/@b.Chapters@(done ? " ✓" : "")</div></a>
+            }
+        </div>
+    </section>
+
     <section class="rh-cal" aria-label="최근 4주">
         <div class="rh-ct2"><span class="rh-h2">최근 4주</span><span class="rh-cd">@d.Today.ToString("M'/'d") 오늘</span></div>
         <div class="rh-dow">@foreach (var w in dows) { <span>@w</span> }</div>
@@ -144,18 +156,6 @@
             }
         </div>
         <div class="rh-lgd">적음<i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i>많음</div>
-    </section>
-
-    <section class="rh-bk" id="bk" aria-label="책별 진도">
-        <div class="rh-bt"><span class="rh-h2">책별 진도</span><a href="/@Model.Slug/copy/books?t=@(nt ? "nt" : "ot")">@(nt ? "신약" : "구약") 목록 →</a></div>
-        @await Html.PartialAsync("_CopyTabs", (!nt, $"/{Model.Slug}/copy#bk", "Tab"))
-        <div class="rh-books">
-            @foreach (var b in books)
-            {
-                var done = b.DoneChapters >= b.Chapters;
-                <a href="/@Model.Slug/copy/books?t=@(b.New ? "nt" : "ot")&b=@(b.BookId)#b@(b.BookId)" class="@(done ? "dn" : b.Done > 0 ? "ing" : "")" title="@b.Name @b.DoneChapters/@b.Chapters"><div class="n">@b.Name</div><div class="c">@b.DoneChapters/@b.Chapters@(done ? " ✓" : "")</div></a>
-            }
-        </div>
     </section>
 </div></div>
 </div>

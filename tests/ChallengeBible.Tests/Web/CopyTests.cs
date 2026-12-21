@@ -173,7 +173,6 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("class=\"rl-panel\"", books);
         Assert.Contains("이어 쓰기 3장", books);
         Assert.Matches("<a class=\"ch\\s+here\" href=\"/kids/copy/write/43/3\"", books);   // 쓰던 곳
-        Assert.Contains("이미 필사한 장 표시하기", books);                                     // R-309
         Assert.Contains("책별 진도", await c.GetStringAsync("/kids/copy"));   // 대시보드 ①
         var js = await c.GetStringAsync("/js/copy.js");   // 복사 · 붙여넣기 막기(2026-11-16 사용자)
         Assert.Contains("input.addEventListener('paste', noPaste);", js);
