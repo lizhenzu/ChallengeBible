@@ -164,8 +164,8 @@ body:has(.rp.rhp[data-theme]) { background: var(--rh-bg); }
 .rv-ex .bd { margin-top: 4px; font-size: 13px; line-height: 1.5; color: var(--rh-dim); }
 
 /* 컴포넌트: 절 행(번호 + 본문 + 체크/별) */
-.rv-v { display: flex; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--rh-line); }
-.rv-v .rn { flex-shrink: 0; width: 20px; padding-top: 5px; font-size: 13px; font-weight: 700; color: var(--rh-green); }
+.rv-v { display: flex; gap: 7px; padding: 14px 0; border-bottom: 1px solid var(--rh-line); }
+.rv-v .rn { flex-shrink: 0; width: 16px; padding-top: 5px; font-size: 13px; font-weight: 700; color: var(--rh-green); }
 .rv .rt { flex: 1; min-width: 0; font-size: calc(17px * var(--fs, 1)); line-height: 1.7; }
 .rv-v .tl { display: block; }
 .rv-v .tl em { margin-right: 6px; font-style: normal; font-size: 13px; font-weight: 700; color: var(--rh-green); }
