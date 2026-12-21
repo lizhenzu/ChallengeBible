@@ -16,7 +16,8 @@ public class RecoverModel(PasswordRecoveryService recovery, IConfiguration confi
     [BindProperty] public string Login { get; set; } = "";
     public string? Error { get; private set; }
 
-    public void OnGet() { }
+    /// <summary>「보낸 곳」 화면의 「주소가 틀렸나요? 다시 입력하기」로 오면 방금 친 값을 칸에 채워 준다(한 번만).</summary>
+    public void OnGet() => Login = TempData[RecoverUrl.LoginKey] as string ?? "";
 
     public async Task<IActionResult> OnPostAsync(CancellationToken ct)
     {

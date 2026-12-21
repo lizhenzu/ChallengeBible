@@ -289,6 +289,38 @@ public partial class PasswordRecoveryTests : IClassFixture<WebApplicationFactory
     }
 
     [Fact]
+    public async Task 보냄_화면은_직접_친_이메일만_보여_주고_아이디로_치면_이메일을_숨긴다()
+    {
+        await Signup("without@example.com", false);
+        var c = Client();
+        await Post(c, "/account/recover", new() { ["Login"] = "without@example.com" });
+        var mail = await c.GetStringAsync("/account/recover-sent");
+        if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is not null) await ScreenDump.Write(mail, "recover-sent");   // 화면 확인용(시안 10 과 나란히)
+        Assert.Contains("<b>without@example.com</b>", mail);
+        Assert.Contains("주소가 틀렸나요?", mail);
+        Assert.Contains("class=\"suf-help\"", mail);   // 안내는 버튼처럼 보이는 상자가 아니다(시안 10)
+        var c2 = Client();
+        await Post(c2, "/account/recover", new() { ["Login"] = "without" });
+        var byId = await c2.GetStringAsync("/account/recover-sent");
+        Assert.Contains("<b>가입한 이메일</b>", byId);
+        Assert.DoesNotContain("without@example.com", byId);
+        // 가입 여부와 상관없이 같은 모양
+        var c3 = Client();
+        await Post(c3, "/account/recover", new() { ["Login"] = "nobody@example.com" });
+        Assert.Contains("<b>nobody@example.com</b>", await c3.GetStringAsync("/account/recover-sent"));
+    }
+
+    [Fact]
+    public async Task 다시_입력하기로_오면_방금_친_값이_채워진다()
+    {
+        var c = Client();
+        await Post(c, "/account/recover", new() { ["Login"] = "typo@exmaple.com" });
+        await c.GetStringAsync("/account/recover-sent");
+        var again = await c.GetStringAsync("/account/recover");
+        Assert.Contains("value=\"typo@exmaple.com\"", again);
+    }
+
+    [Fact]
     public async Task 찾기_화면은_입력한_값에_따라_본인_확인_또는_보냄_화면으로_보낸다()
     {
         await Signup("with@example.com", true);

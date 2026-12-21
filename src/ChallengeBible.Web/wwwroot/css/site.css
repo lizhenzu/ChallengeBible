@@ -5015,6 +5015,12 @@ main.page.suf > .wrap { gap: 0; padding-block: 4px 26px; min-height: calc(100vh 
 .suf-join { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #DCEFE6; font-size: 12.5px; color: #5A6B64; }
 .suf-join a { font-weight: 800; font-size: 13.5px; color: #0B7F60; text-decoration: none; padding: 8px 4px; margin: -8px 0; }
 .suf-quiet.suf-quiet-2 { margin-top: 8px; }
+.suf-sent { padding: 14px 16px; border-radius: 18px; background: #EAF8F2; border: 1px solid #CFEBDD; text-align: center; }   /* 보낸 곳 카드(2026-12-21 시안 10) */
+.suf-sent small { display: block; font-size: 11px; font-weight: 700; color: #5A6B64; }
+.suf-sent b { display: block; margin-top: 2px; font-size: 15px; color: #0B7F60; word-break: break-all; }
+.suf-sent a { display: inline-block; margin-top: 8px; font-size: 12px; color: #5A6B64; text-decoration: underline; text-underline-offset: 3px; }
+.suf-help { padding: 2px 0 2px 14px; border-left: 4px solid #0F9D76; font-size: 12.5px; line-height: 1.7; color: #16211C; }   /* 메일이 안 와요: 버튼과 헷갈리지 않게 왼쪽 선만 */
+.suf-help ul { margin: 4px 0 0; padding-left: 18px; color: #5A6B64; }
 .suf-hero { height: 96px; border-radius: 24px; background: linear-gradient(150deg, #EAF8F2, #D8F0E6); color: #0F9D76; display: flex; align-items: center; justify-content: center; margin: 6px 0 22px; }
 .suf-step { height: 64px; border-radius: 24px; background: linear-gradient(150deg, #EAF8F2, #D8F0E6); color: #0B7F60; display: flex; align-items: center; justify-content: center; margin: 6px 0 16px; font-size: 10.5px; font-weight: 800; letter-spacing: .14em; }
 .suf-steps { display: flex; gap: 5px; justify-content: center; margin-bottom: 16px; }
