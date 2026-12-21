@@ -226,7 +226,7 @@ body:has(.rp.rhp[data-theme]) { background: var(--rh-bg); }
 .rh-rp { margin-top: 20px; }
 .rh-rl { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; opacity: .92; }
 
-.rh-cal { margin-top: 10px; }
+.rh-cal { margin-top: 36px; }
 .rh-ct2 { display: flex; justify-content: space-between; align-items: baseline; }
 .rh-cd { font-size: 13px; color: var(--rh-dim2); }
 .rh-dow, .rh-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--rh-cell-gap); }
@@ -247,7 +247,7 @@ body:has(.rp.rhp[data-theme]) { background: var(--rh-bg); }
 .rh-lgd .c { background: var(--rh-lv2); }
 .rh-lgd .d { background: var(--rh-green); }
 
-.rh-bk { margin-top: 36px; }
+.rh-bk { margin-top: 10px; }
 .rh-bt { display: flex; justify-content: space-between; align-items: baseline; }
 .rh-bt a { font-size: 13px; color: var(--rh-dim); }
 
