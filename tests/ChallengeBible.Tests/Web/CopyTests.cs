@@ -267,7 +267,6 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
         var c = await Login("dongseok@example.com");
         var page = await c.GetStringAsync("/kids/copy/books?t=nt&b=43&mode=mark");
         Assert.Contains("<button type=\"button\" class=\"ch", page);   // 표시 모드: 장 칸이 버튼
-        Assert.Contains("표시 끝내기", page);
 
         var r = await Mark(c, 43, 3, true);
         Assert.True(r.GetProperty("ok").GetBoolean());

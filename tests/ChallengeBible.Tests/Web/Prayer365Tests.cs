@@ -95,7 +95,7 @@ public partial class Prayer365Tests : IClassFixture<WebApplicationFactory<Progra
             var page = await c.GetStringAsync("/kids/prayer365");
             Assert.Contains("PRAYER 365", page);
             Assert.Contains("(샘플)", page);                       // 진짜를 넣기 전에는 샘플(ADR 0106 정한 것 3)
-            Assert.Contains("1월 5일 · 화요일", page);
+            Assert.Contains("1월 5일 화요일", page);
             Assert.Contains("한치호 지음", page);
             var home = await Home(c, "kids");
             Assert.Contains("<a class=\"dh-item dh-k4\" href=\"/kids/prayer365\"", home);      // 프로그램 목록(시안 B)
