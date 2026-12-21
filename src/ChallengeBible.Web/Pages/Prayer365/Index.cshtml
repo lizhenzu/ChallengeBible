@@ -23,13 +23,6 @@
     <div class="p365-hd">
         <div><div class="p365-kk">PRAYER 365 · @Prayer365Service.Label(Model.MonthDay) @(wk[(int)Model.Today.DayOfWeek])요일</div><h1>@it.Title</h1><div class="p365-sub">자녀를 위한 축복 기도</div></div>
     </div>
-    @* 확정 시안 365축복기도-한해막대(2026-12-21 사용자 시안 2): 원 대신 한 해 막대 + 「오늘」 표시. 막대는 올해가 며칠째인지이지 내가 기도한 날 수가 아니다(그건 아래 「나의 기도 기록」) *@
-    <div class="p365-yr" role="img" aria-label="올해 @(Prayer365Stats.TotalDays)일 중 @(idx)일째, @(Prayer365Stats.TotalDays - idx)일 남음">
-        <div class="r"><span>올해 365축복기도 여정</span><span><b>@idx</b> / @(Prayer365Stats.TotalDays)일째</span></div>
-        <div class="trk"><i style="width:@pct%"></i><em style="left:@pct%">오늘</em></div>
-        <div class="mm" aria-hidden="true">@foreach (var (mo, lb) in new[] { ("0101", "1월"), ("0301", "3"), ("0601", "6"), ("0901", "9"), ("1201", "12월") }) { <span style="left:@(((Prayer365Service.DayIndex(mo) - 1) * 100.0 / Prayer365Stats.TotalDays).ToString("0.#", inv))%">@lb</span> }</div>
-        <div class="n">@(idx >= Prayer365Stats.TotalDays ? "올해의 마지막 날이에요" : $"올해가 끝나기까지 {Prayer365Stats.TotalDays - idx}일 남았어요")</div>
-    </div>
     @if (!string.IsNullOrWhiteSpace(it.VerseText) || !string.IsNullOrWhiteSpace(it.VerseRef))
     {
         <blockquote class="p365-vs">@if (!string.IsNullOrWhiteSpace(it.VerseText)) { <text>“@it.VerseText”</text> }@if (!string.IsNullOrWhiteSpace(it.VerseRef)) { <cite>@it.VerseRef</cite> }</blockquote>
@@ -59,6 +52,14 @@
             <span class="go">응원하기 ›</span>
         </a>
     }
+
+    @* 확정 시안 365축복기도-한해막대(2026-12-21 사용자 시안 2): 원 대신 한 해 막대 + 「오늘」 표시. 막대는 올해가 며칠째인지이지 내가 기도한 날 수가 아니다(그건 아래 「나의 기도 기록」) *@
+    <div class="p365-yr" role="img" aria-label="올해 @(Prayer365Stats.TotalDays)일 중 @(idx)일째, @(Prayer365Stats.TotalDays - idx)일 남음">
+        <div class="r"><span>올해 365축복기도 여정</span><span><b>@idx</b> / @(Prayer365Stats.TotalDays)일째</span></div>
+        <div class="trk"><i style="width:@pct%"></i><em style="left:@pct%">오늘</em></div>
+        <div class="mm" aria-hidden="true">@foreach (var (mo, lb) in new[] { ("0101", "1월"), ("0301", "3"), ("0601", "6"), ("0901", "9"), ("1201", "12월") }) { <span style="left:@(((Prayer365Service.DayIndex(mo) - 1) * 100.0 / Prayer365Stats.TotalDays).ToString("0.#", inv))%">@lb</span> }</div>
+        <div class="n">@(idx >= Prayer365Stats.TotalDays ? "올해의 마지막 날이에요" : $"올해가 끝나기까지 {Prayer365Stats.TotalDays - idx}일 남았어요")</div>
+    </div>
 
     <section class="p365-ps" aria-label="나의 기도 기록">
         <div class="t">나의 기도 기록</div>
