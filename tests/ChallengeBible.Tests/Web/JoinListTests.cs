@@ -79,85 +79,100 @@ public partial class JoinListTests : IClassFixture<WebApplicationFactory<Program
     [GeneratedRegex("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")]
     private static partial Regex TokenRx();
 
-    [Fact]
-    public async Task 화면에서_목록으로_골라_신청한다()
+    private async Task<HttpClient> SignedUp(string name, string email)
     {
         var c = _app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         var token = TokenRx().Match(await c.GetStringAsync("/account/signup")).Groups[1].Value;
         await c.PostAsync("/account/signup", new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["__RequestVerificationToken"] = token, ["DisplayName"] = "김철수", ["Email"] = "cheolsu@example.com", ["Password"] = "1234", ["PasswordConfirm"] = "1234",
+            ["__RequestVerificationToken"] = token, ["DisplayName"] = name, ["Email"] = email, ["Password"] = "1234", ["PasswordConfirm"] = "1234",
         }));
+        return c;
+    }
 
-        var html = await c.GetStringAsync("/join");
+    private static async Task<HttpResponseMessage> Next(HttpClient c, int tenantId, string role, string? code = null)
+    {
+        var html = await c.GetStringAsync("/account/onboard" + (code is null ? "" : "?code=" + code));
+        var form = new List<KeyValuePair<string, string>> { new("__RequestVerificationToken", TokenRx().Match(html).Groups[1].Value), new("TenantId", tenantId.ToString()), new("RoleKind", role) };
+        if (code is not null) form.Add(new("Code", code));
+        return await c.PostAsync("/account/onboard?handler=Next", new FormUrlEncodedContent(form));
+    }
+
+    /// <summary>2026-12-18 사용자 「최신 하나의 화면으로 통일」: 부서 고르기는 `/account/onboard`(S3) 하나. 예전 `/join` · 초대 주소는 그 화면으로 간다.</summary>
+    [Fact]
+    public async Task 화면에서_목록으로_골라_바로_들어간다_예전_주소는_새_화면으로()
+    {
+        var c = await SignedUp("김철수", "cheolsu@example.com");
+
+        var html = await c.GetStringAsync("/account/onboard");
         Assert.Contains($"name=\"TenantId\" value=\"{_kids.Id}\"", html);
         Assert.DoesNotContain($"name=\"TenantId\" value=\"{_hidden.Id}\"", html);     // 숨긴 부서는 목록에 없다
         Assert.DoesNotContain("OLDDPT", html);
-        Assert.Contains("잠실새내교회", html);
-
-        // 이름으로 거르기
-        Assert.DoesNotContain($"name=\"TenantId\" value=\"{_kids.Id}\"", await c.GetStringAsync("/join?Q=elem"));
+        Assert.Contains("부서와 역할을<br>선택해 주세요", html);
 
         // 부서 주소(코드)로 들어오면 숨긴 부서도 골라진 채로 보인다
-        var byCode = await c.GetStringAsync("/join?code=HBMID1");
-        Assert.Contains($"value=\"{_hidden.Id}\" checked=\"checked\"", byCode);
+        Assert.Contains($"value=\"{_hidden.Id}\" checked=\"checked\"", await c.GetStringAsync("/account/onboard?code=HBMID1"));
+        // 예전 주소는 새 화면으로(코드는 그대로)
+        var old = await c.GetAsync("/join?code=HBMID1");
+        Assert.Equal(HttpStatusCode.Redirect, old.StatusCode);
+        Assert.Equal("/account/onboard?code=HBMID1", old.Headers.Location!.OriginalString);
+        Assert.Equal("/account/onboard", (await c.GetAsync("/join")).Headers.Location!.OriginalString);
 
-        // v3 · v4(확정 시안 부서참여신청-v4): 찾기 칸 · 코드 칸 · 역할 고르기 · 안내 상자가 없고, 아래에 늘 두 버튼
-        Assert.DoesNotContain("name=\"Q\"", html);
-        Assert.DoesNotContain("부서 코드로 찾기", html);
-        Assert.DoesNotContain("name=\"SelectedRoles\"", html);
-        Assert.DoesNotContain("내 부서가 안 보이나요", html);
-        Assert.DoesNotContain("내 부서로 가기", html);
-        Assert.Contains("승인 없이 바로 시작해요", html);   // R-340
-        Assert.DoesNotContain("name=\"BMonth\"", html);   // 2026-11-20 사용자: 생일은 가입 때 · 내 계정에서만(참여 화면엔 없음)
-        Assert.Contains("어느 부서에서 함께할까요?", html);
-        Assert.Contains("도전!!!성경미션", html);
-        Assert.Contains(">돌아가기</a>", html);
-        Assert.Contains(">부서 참여하기</button>", html);
+        // 숨긴 부서는 코드 없이 Id 만으로는 못 들어간다
+        Assert.Contains("부서를 다시 골라 주세요", await (await Next(c, _hidden.Id, SignupRoleKind.Student)).Content.ReadAsStringAsync());
 
-        var r = await c.PostAsync("/join?handler=Apply", new FormUrlEncodedContent(new[]
-        {
-            new KeyValuePair<string, string>("__RequestVerificationToken", TokenRx().Match(html).Groups[1].Value),
-            new("TenantId", _kids.Id.ToString()), new("RoleKind", SignupRoleKind.Parent),
-        }));
+        var r = await Next(c, _kids.Id, SignupRoleKind.Parent);
         Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
-        Assert.Equal("/" + _kids.Slug, r.Headers.Location!.OriginalString);   // R-340 승인 없이 바로 그 부서로
+        Assert.Equal("/account/done", r.Headers.Location!.OriginalString);   // R-340 승인 없이 바로 그 부서로(완료 화면 다음 그 부서 홈)
         using var raw = InMemoryDb.Raw(_db);
         var m = raw.SignupApplications.Single(x => x.TenantId == _kids.Id && x.Status == SignupStatus.Approved);
         Assert.Equal(SignupRoleKind.Parent, m.RoleKind);
     }
 
-    /// <summary>2026-11-18 사용자: 이미 정식 부서 소속(한 사람 한 부서, ADR 0090)이면 /join 을 어떻게 열어도 그 부서 홈으로 · "다른 부서 참여 신청" 링크도 없다.
-    /// 신청을 보내도 "이 부서에"가 아니라 실제 소속 부서 이름으로 알린다.</summary>
     [Fact]
-    public async Task 이미_다른_부서_소속이면_참여_신청은_그_부서_홈으로_보내고_신청_링크도_없다()
+    public async Task 초대_코드_찾기는_1분_10회까지()
     {
-        var c = _app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-        var token = TokenRx().Match(await c.GetStringAsync("/account/signup")).Groups[1].Value;
-        await c.PostAsync("/account/signup", new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["__RequestVerificationToken"] = token, ["DisplayName"] = "김경결", ["Email"] = "gk@example.com", ["Password"] = "1234", ["PasswordConfirm"] = "1234",
-        }));
-        var before = await c.GetStringAsync("/join");                                     // 소속 전에는 신청 목록
+        var c = await SignedUp("최찾기", "find@example.com");
+        for (var i = 0; i < ChallengeBible.Web.Services.LookupLimiter.PerMinute; i++) await c.GetStringAsync("/account/onboard?code=ZZZZZ" + i);
+        var html = await c.GetStringAsync("/account/onboard?code=HBMID1");
+        Assert.Contains("너무 여러 번 찾았어요", html);
+        Assert.DoesNotContain($"name=\"TenantId\" value=\"{_hidden.Id}\"", html);   // 넘으면 맞는 코드여도 숨긴 부서가 안 보인다
+    }
+
+    [Fact]
+    public async Task 초대_주소로_온_숨긴_부서는_코드와_함께_들어간다()
+    {
+        var c = await SignedUp("박영희", "yh@example.com");
+        var r = await Next(c, _hidden.Id, SignupRoleKind.Student, "HBMID1");
+        Assert.Equal("/account/done", r.Headers.Location!.OriginalString);
+        using var raw = InMemoryDb.Raw(_db);
+        var u = raw.Users.Single(x => x.Email == "yh@example.com");
+        Assert.Contains(raw.DeptRoles, d => d.UserId == u.Id && d.TenantId == _hidden.Id);
+    }
+
+    /// <summary>2026-11-18 사용자: 이미 정식 부서 소속(한 사람 한 부서, ADR 0090)이면 부서 고르기를 어떻게 열어도 그 부서 홈으로 · "다른 부서 참여 신청" 링크도 없다.</summary>
+    [Fact]
+    public async Task 이미_다른_부서_소속이면_부서_고르기는_그_부서_홈으로_보내고_신청_링크도_없다()
+    {
+        var c = await SignedUp("김경결", "gk@example.com");
+        var before = await c.GetStringAsync("/account/onboard");                          // 소속 전에는 부서 고르기
         string userName;
         using (var raw = InMemoryDb.Raw(_db)) userName = raw.Users.Single(u => u.Email == "gk@example.com").UserName!;
         InMemoryDb.SeedMembership(_db, _elem.Id, userName, MembershipStatus.Approved, Roles.Participant);
 
-        var go = await c.GetAsync("/join");
+        var go = await c.GetAsync("/account/onboard");
         Assert.Equal(HttpStatusCode.Redirect, go.StatusCode);
         Assert.Equal($"/{_elem.Slug}", go.Headers.Location!.OriginalString);
         Assert.DoesNotContain("다른 부서 참여 신청", await c.GetStringAsync("/account"));
-        var html = before;
-        // 그래도 (예전 화면에서) 다른 부서로 보내면 막히고 내 부서 안내가 나온다
-        var r = await c.PostAsync("/join?handler=Apply", new FormUrlEncodedContent(new[]
+        // 그래도 (예전 화면에서) 다른 부서로 보내면 소속은 그대로, 내 부서 홈으로
+        var r = await c.PostAsync("/account/onboard?handler=Next", new FormUrlEncodedContent(new[]
         {
-            new KeyValuePair<string, string>("__RequestVerificationToken", TokenRx().Match(html).Groups[1].Value),
+            new KeyValuePair<string, string>("__RequestVerificationToken", TokenRx().Match(before).Groups[1].Value),
             new("TenantId", _kids.Id.ToString()), new("RoleKind", SignupRoleKind.Student),
         }));
-        var body = await r.Content.ReadAsStringAsync();
-        Assert.DoesNotContain("이미 이 부서에", body);
-        Assert.Contains("이미 부서에 함께하고 있어요", body);                       // 보내도 막히고, 목록 대신 내 부서 안내(이미 소속 · [○○로 가기])
-        Assert.Contains($"href=\"/{_elem.Slug}\"", body);
+        Assert.Equal($"/{_elem.Slug}", r.Headers.Location!.OriginalString);
+        using var raw2 = InMemoryDb.Raw(_db);
+        Assert.DoesNotContain(raw2.DeptRoles, d => d.TenantId == _kids.Id && raw2.Users.Any(u => u.Id == d.UserId && u.UserName == userName));
     }
 
     /// <summary>2026-11-20 사용자: 참여는 승인 없이 바로라 소속 관리는 명부 탭이 먼저 열리고, 기다리는 신청이 없으면 "참여 신청" 탭은 숨긴다.</summary>

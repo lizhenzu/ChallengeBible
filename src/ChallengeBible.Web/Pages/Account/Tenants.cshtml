@@ -12,7 +12,6 @@
         <a class="dept" href="/@m.Slug">
             <span class="mk">@Ui.DeptMark(m.TenantName)</span>
             <div><b>@m.TenantName</b>
-                <span class="tags">@if (m.MissionEnabled) { <span class="tag">성경미션</span> }@if (m.ReadingEnabled) { <span class="tag">성경통독</span> }</span>
             </div>
             <span aria-hidden="true">→</span>
         </a>
@@ -21,5 +20,5 @@
     {
         <div class="box wait"><p><b>@w.TenantName</b> · 승인 기다리는 중</p></div>
     }
-    @if (!Model.Approved.Any(m => !m.IsLobby)) { <a class="btn s" href="/join">+ 다른 부서 참여 신청</a> }   @* 정식 부서 소속이면 숨김(2026-11-18) *@
+    @if (!Model.Approved.Any(m => !m.IsLobby)) { <a class="btn s" href="/account/onboard">+ 다른 부서 참여 신청</a> }   @* 정식 부서 소속이면 숨김(2026-11-18) *@
 </div></main>

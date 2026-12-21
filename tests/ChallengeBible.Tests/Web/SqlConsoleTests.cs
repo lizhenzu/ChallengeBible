@@ -63,6 +63,15 @@ public partial class SqlConsoleTests : IClassFixture<WebApplicationFactory<Progr
     }
 
     [Fact]
+    public void 관리자_보호_지문은_표시_이름만_빼고_나머지는_그대로_비교한다()   // 2026-12-17 사용자: 관리자 이름만 고치는 것은 허용
+    {
+        var sql = ChallengeBible.Web.Services.SqlConsoleService.FingerprintSql("N'x'");
+        foreach (var no in new[] { "FirstName", "LastName", "p.Name" }) Assert.DoesNotContain(no, sql);
+        foreach (var yes in new[] { "u.UserName", "u.NormalizedUserName", "u.Email", "u.PasswordHash", "u.SecurityStamp", "u.LockoutEnd", "[Identity].[UserRoles]", "dbo.DeptRoleUserAssoc", "d.RoleCode", "app.Person", "p.UserId" })
+            Assert.Contains(yes, sql);
+    }
+
+    [Fact]
     public async Task R320_플랫폼_관리자만_들어오고_메뉴에_있다()
     {
         var admin = await Login("admin");

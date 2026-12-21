@@ -176,9 +176,15 @@ public partial class RosterLinkTests : IClassFixture<WebApplicationFactory<Progr
     {
         var (c, _) = await SignUp("홍길동", "gd2@example.com", "010-2222-3333", 12, 25);
         using (var raw = InMemoryDb.Raw(_db)) { foreach (var t in raw.Tenants) t.JoinListed = true; raw.SaveChanges(); }
-        var tok = TokenRx().Match(await c.GetStringAsync("/join")).Groups[1].Value;
-        await c.PostAsync("/join?handler=Apply", new FormUrlEncodedContent(new Dictionary<string, string>
+        var tok = TokenRx().Match(await c.GetStringAsync("/account/onboard")).Groups[1].Value;
+        var r = await c.PostAsync("/account/onboard?handler=Next", new FormUrlEncodedContent(new Dictionary<string, string>
         { ["__RequestVerificationToken"] = tok, ["TenantId"] = _kids.Id.ToString(), ["RoleKind"] = SignupRoleKind.Student }));
+        if (r.Headers.Location?.OriginalString.StartsWith("/account/match") == true)   // 같은 이름 후보가 있으면 S4 — 「이 사람이 아니에요」
+        {
+            var url = r.Headers.Location.OriginalString;
+            var t2 = TokenRx().Match(await c.GetStringAsync(url)).Groups[1].Value;
+            await c.PostAsync(url + "&handler=Skip", new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = t2 }));
+        }
         using var after = InMemoryDb.Raw(_db);
         var me = after.Users.Single(u => u.Email == "gd2@example.com");
         var mine = after.People.Single(p => p.UserId == me.Id);

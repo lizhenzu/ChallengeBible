@@ -24,7 +24,6 @@ public class PointsModel(MissionService missions, TenantContext tenant) : PageMo
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
-        if (!tenant.Current.MissionEnabled) return NotFound();
         Today = missions.Today;
         First = DateOnly.TryParseExact((Month ?? "") + "-01", "yyyy-MM-dd", out var f) && f <= Today ? f : new DateOnly(Today.Year, Today.Month, 1);
         UserName = await missions.UserNameAsync(ct);

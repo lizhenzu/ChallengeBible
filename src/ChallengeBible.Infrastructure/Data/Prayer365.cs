@@ -15,6 +15,8 @@ public sealed class Prayer365
     public string? VerseRef { get; set; }
     public string? VerseText { get; set; }
     public required string Body { get; set; }
+    /// <summary>쉬운 글 개선 전 원래 본문(2026-12-18, 유년부 Prayer365.BodyOriginal 에서 옮겨 옴). 없으면 null.</summary>
+    public string? BodyOriginal { get; set; }
     /// <summary>교정 기록 JSON [{"From":"…","To":"…"}](유년부에서 옮겨 온 그대로).</summary>
     public string? Fixes { get; set; }
     public bool IsSample { get; set; }

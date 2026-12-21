@@ -3125,6 +3125,9 @@ namespace ChallengeBible.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("BodyOriginal")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Fixes")
                         .HasColumnType("nvarchar(max)");
 
@@ -4070,6 +4073,11 @@ namespace ChallengeBible.Infrastructure.Migrations
                     b.Property<DateTime?>("FamilyInvitesSnoozedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("ImportedFrom")
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
                     b.Property<int?>("LastTenantId")
                         .HasColumnType("int");
 
@@ -4099,6 +4107,51 @@ namespace ChallengeBible.Infrastructure.Migrations
                     b.HasIndex("LastTenantId");
 
                     b.ToTable("UserSetting", "app");
+                });
+
+            modelBuilder.Entity("ChallengeBible.Infrastructure.Data.VoiceCatalog", b =>
+                {
+                    b.Property<int>("VoiceKey")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VoiceKey"));
+
+                    b.Property<string>("AgeGroup")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("EngName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Gender")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(10)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("KorName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("VoiceCode")
+                        .IsRequired()
+                        .HasColumnType("char(27)");
+
+                    b.HasKey("VoiceKey");
+
+                    b.ToTable("Voice", "dbo", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
                 });
 
             modelBuilder.Entity("ChallengeBible.Infrastructure.Data.VoiceSetting", b =>

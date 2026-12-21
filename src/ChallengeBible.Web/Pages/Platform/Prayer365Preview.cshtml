@@ -1,0 +1,31 @@
+﻿@page "/platform/prayer365/preview"
+@model ChallengeBible.Web.Pages.Platform.Prayer365PreviewModel
+@using ChallengeBible.Web.Services
+@{
+    var it = Model.Item; var md = Model.Md!;
+    var pct = (int)Math.Round(Prayer365Service.DayIndex(md) * 100.0 / 366);
+}
+<link rel="stylesheet" href="~/css/prayer365.css" asp-append-version="true" />
+<partial name="_PlatformTop" />
+<main class="admin gut p3v"><div class="wrap">
+    <section class="p365" aria-label="미리 보기">
+        <div class="p365-bar"><span><a href="/platform/prayer365/edit?md=@md">고치기로 돌아가기</a><i>/</i>미리 보기 - 저장된 글</span></div>
+        <div class="p365-prog" aria-hidden="true"><i style="width:@(pct)%"></i></div>
+        @if (Model.Missing) { <p class="p365-msg">아직 저장된 기도문이 없어서 샘플을 보여 줘요.</p> }
+        <div class="p365-hd">
+            <div class="p365-ring" style="--p:@(pct)%" aria-hidden="true"><div><b>@Prayer365Service.DayIndex(md)</b><small>/ 366</small></div></div>
+            <div style="min-width:0">
+                <div class="p365-kk">PRAYER 365 · @Prayer365Service.Label(md)</div>
+                <h1>@it.Title</h1>
+                <div class="p365-sub">자녀를 위한 365축복기도</div>
+            </div>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(it.VerseText) || !string.IsNullOrWhiteSpace(it.VerseRef))
+        {
+            <blockquote class="p365-vs">@if (!string.IsNullOrWhiteSpace(it.VerseText)) { <text>"@it.VerseText"</text> }@if (!string.IsNullOrWhiteSpace(it.VerseRef)) { <cite>@it.VerseRef</cite> }</blockquote>
+        }
+        <div class="p365-body">@foreach (var p in Model.Paras) { <p class="@(p.Call ? "call" : "")">@p.Text</p> }</div>
+        @if (Model.Amen) { <div class="p365-amen">아멘.</div> }
+        <div class="p365-src">출처 : @Prayer365Service.Author 지음, 「@Prayer365Service.BookTitle」, @Prayer365Service.Publisher</div>
+    </section>
+</div></main>

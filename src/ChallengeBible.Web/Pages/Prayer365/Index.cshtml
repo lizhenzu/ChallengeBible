@@ -19,8 +19,6 @@
 @{ ViewData["PbTitle"] = "365축복기도"; ViewData["PbPlain"] = true; }   @* ☰ · 뒤로 없이 제목 + 오른쪽 「홈으로」(2026-11-25 사용자) *@
 <partial name="_Top" view-data="ViewData" />   @* 머리줄 표준(기준표 6판): ☰ + 상위 › 현재 + 오른쪽 이동 버튼 *@
 <main class="p365" data-p365>
-    <div class="p365-bar">
-        <span class="p365-fz" role="group" aria-label="글자 크기"><button type="button" data-fs="-1" aria-label="글자 작게">가−</button><button type="button" data-fs="1" aria-label="글자 크게">가+</button></span></div>
     <div class="p365-prog"><i style="width:@pct%"></i></div>
     @if (Model.Msg is { } m) { <p class="p365-msg" role="status">@m</p> }
     <div class="p365-hd">
@@ -31,6 +29,7 @@
     {
         <blockquote class="p365-vs">@if (!string.IsNullOrWhiteSpace(it.VerseText)) { <text>“@it.VerseText”</text> }@if (!string.IsNullOrWhiteSpace(it.VerseRef)) { <cite>@it.VerseRef</cite> }</blockquote>
     }
+    <div class="p365-fzrow"><span>글자 크기</span><div class="p365-fz" role="group" aria-label="글자 크기"><button type="button" data-fs="-1" aria-label="글자 작게">가-</button><button type="button" data-fs="0" class="pct" aria-label="처음 크기로" data-fs-pct>100%</button><button type="button" data-fs="1" aria-label="글자 크게">가+</button></div></div>
     <div class="p365-body" data-p365-body>
         @foreach (var p in paras) { <p class="@(p.Call ? "call" : "")">@p.Text</p> }
     </div>
@@ -39,7 +38,9 @@
     <form method="post" asp-page-handler="Pray" asp-route-slug="@Model.Slug" class="p365-pray">
         @if (s.PrayedToday) { <button type="button" class="done" disabled>✓ 오늘 기도했어요</button> }
         else { <button type="submit">오늘 기도 했어요</button> }
+        @if (!Model.IsLobbyDept) {
         <div class="p365-tog">@if (Model.Together > 0) { <text>우리 부서 <b>@Model.Together</b>명이 오늘 함께 기도했어요</text> } else { <text>오늘 우리 부서에서 처음으로 기도해 보세요</text> }</div>
+        }   @* 임시 부서는 「우리 부서」 숫자를 숨긴다(0064, ADR 0159) *@
     </form>
     @if (!Model.IsLobbyDept)
     {
@@ -87,8 +88,9 @@
     (() => {
         const b = document.querySelector('[data-p365-body]'); if (!b) return;
         const key = 'p365-fs'; let n = +(localStorage.getItem(key) || 0);
-        const set = () => { document.querySelector('[data-p365]').style.setProperty('--fsd', (n * 1.5) + 'px'); };
+        const pct = document.querySelector('[data-fs-pct]');
+        const set = () => { document.querySelector('[data-p365]').style.setProperty('--fsd', (n * 1.5) + 'px'); if (pct) pct.textContent = Math.round((16.5 + n * 1.5) / 16.5 * 100) + '%'; };
         set();
-        document.querySelectorAll('[data-fs]').forEach(x => x.addEventListener('click', () => { n = Math.max(-2, Math.min(4, n + +x.dataset.fs)); try { localStorage.setItem(key, n); } catch { } set(); }));
+        document.querySelectorAll('[data-fs]').forEach(x => x.addEventListener('click', () => { const d = +x.dataset.fs; n = d === 0 ? 0 : Math.max(-2, Math.min(4, n + d)); try { localStorage.setItem(key, n); } catch { } set(); }));
     })();
 </script>

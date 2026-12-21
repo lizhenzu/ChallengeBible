@@ -52,6 +52,7 @@
         string Last(DateOnly? ld, DateOnly today) => ld is not { } x ? "–" : x == today ? "오늘" : x == today.AddDays(-1) ? "어제" : x.ToString("M월 d일", ko);
     var cellRows = Model.Cells().Chunk(7).Where(w => w.Any(x => x.Month == Model.FirstOfMonth.Month)).ToList();
 }
+<link rel="stylesheet" href="~/css/mission-btn.css" asp-append-version="true" />   @* 성경미션 버튼 표준(여기만 고치면 모든 버튼이 같이 바뀐다) *@
 <link rel="stylesheet" href="~/css/mission-home.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/gift-mint.css" asp-append-version="true" />   @* 선물 창(100점 단위 알림 등)도 같은 민트(2026-11-28) *@
 <div class="mh" data-slug="@slug">

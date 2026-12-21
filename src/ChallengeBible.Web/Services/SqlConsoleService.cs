@@ -40,13 +40,14 @@ public sealed partial class SqlConsoleService(ISystemDb systemDb, TimeProvider t
     public static string? Reject(string sql) => TxWords().IsMatch(sql)
         ? "COMMIT · ROLLBACK · BEGIN TRAN 은 쓸 수 없어요. 저장 여부는 아래에서 골라 주세요." : null;
 
-    // 관리자(Admin · SuperAdmin) 계정과 그 권한 · 소속 · 명부 줄 — 실행 전에 정한 아이디로 전 · 후를 비교한다(권한을 빼는 것도 잡는다)
+    // 관리자(Admin · SuperAdmin) 계정과 그 권한 · 소속 · 명부 줄 — 실행 전에 정한 아이디로 전 · 후를 비교한다(권한을 빼는 것도 잡는다).
+    // 2026-12-17 사용자: 표시 이름(성 · 이름 · 명부 이름)은 비교에서 뺀다 — 이름만 고치는 것은 허용. 아이디 · 이메일 · 비밀번호 · 권한 · 소속 · 명부 줄이 바뀌거나 없어지면 여전히 되돌린다(R-315).
     private const string AdminIdsSql = "SELECT ur.UserId FROM [Identity].[UserRoles] ur JOIN [Identity].[Role] r ON r.Id = ur.RoleId WHERE r.NormalizedName IN (N'ADMIN', N'SUPERADMIN')";
-    private static string FingerprintSql(string ids) => $"""
-        SELECT u.Id, u.UserName, u.NormalizedUserName, u.Email, u.PasswordHash, u.SecurityStamp, u.LockoutEnd, u.FirstName, u.LastName FROM [Identity].[User] u WHERE u.Id IN ({ids}) ORDER BY u.Id;
+    internal static string FingerprintSql(string ids) => $"""
+        SELECT u.Id, u.UserName, u.NormalizedUserName, u.Email, u.PasswordHash, u.SecurityStamp, u.LockoutEnd FROM [Identity].[User] u WHERE u.Id IN ({ids}) ORDER BY u.Id;
         SELECT ur.UserId, ur.RoleId FROM [Identity].[UserRoles] ur WHERE ur.UserId IN ({ids}) ORDER BY ur.UserId, ur.RoleId;
         SELECT d.Id, d.TenantId, d.UserId, d.RoleCode FROM dbo.DeptRoleUserAssoc d WHERE d.UserId IN ({ids}) ORDER BY d.Id;
-        SELECT p.TenantId, p.Id, p.UserId, p.Name FROM app.Person p WHERE p.UserId IN ({ids}) ORDER BY p.TenantId, p.Id;
+        SELECT p.TenantId, p.Id, p.UserId FROM app.Person p WHERE p.UserId IN ({ids}) ORDER BY p.TenantId, p.Id;
         """;
 
     public async Task<SqlRunResult> RunAsync(string actor, string sql, bool save, CancellationToken ct = default)

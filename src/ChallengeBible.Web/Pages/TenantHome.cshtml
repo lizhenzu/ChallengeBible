@@ -25,7 +25,7 @@
 
 @if (intro)
 {
-    <div class="wl">
+    <div class="wl wl-intro">   @* 2026-12-18 사용자 시안 A: 부서 없는 사람의 홈을 가입 흐름(0149)과 같은 초록 디자인으로 *@
         <header class="wl-top gut"><div class="wrap">
             <button type="button" class="pmenu-btn hm-menu" aria-label="메뉴 열기" aria-controls="pnav" aria-expanded="false" data-pnav-open>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg>
@@ -35,6 +35,7 @@
             <partial name="_MailBadge" />
         </div></header>
         <section class="wl-hi gut" aria-labelledby="wlHi"><div class="wrap">
+            <div class="wl-hero" aria-hidden="true"><svg width="96" height="48" viewBox="0 0 96 48" fill="none"><circle cx="26" cy="24" r="13" stroke="currentColor" stroke-width="2" opacity=".45"/><circle cx="48" cy="24" r="13" stroke="currentColor" stroke-width="2" opacity=".85"/><circle cx="70" cy="24" r="13" stroke="currentColor" stroke-width="2" opacity=".45"/><path d="M43 24c3.2-4.6 6.8-4.6 10 0" stroke="#0B7F60" stroke-width="2" stroke-linecap="round"/></svg></div>
             <div class="wl-k">환영해요</div>
             <h1 id="wlHi">@Ui.Nim(User.DisplayName()),<br>반가워요!</h1>
             <p class="wl-sub">먼저 내가 참여할 부서를 골라요.</p>
@@ -46,7 +47,7 @@
                     <li class="wl-now"><span class="wl-ic" aria-hidden="true">2</span>
                         <div class="wl-tx"><b>내 부서 참여 <span class="wl-tag wl-now">지금 할 일</span></b><span>목록에서 내 부서를 고르면 바로 시작해요</span></div></li>
                 </ol>
-                <a class="wl-btn wl-p" href="/join">내 부서 참여 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                <a class="wl-btn wl-p" href="/account/onboard">내 부서 참여 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
                 <a class="wl-btn wl-s" href="/@slug/today">먼저 미션 해 보기 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
                 <p class="wl-keep"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>여기서 한 미션 기록 · 점수는 부서로 그대로 옮겨져요.</p>
             </div>
@@ -124,9 +125,9 @@ else
 
     <main class="dh-main">
         @{
-            var blk = new ChallengeBible.Web.Pages.ChallengeBlock(t.ReadingEnabled ? $"/{slug}/reading/search" : $"/{slug}", t.ReadingEnabled, Model.Guest, t.ReadingEnabled ? $"/{slug}/reading/search" : null,   // 통독을 끈 부서는 통독 주소를 화면에 내보내지 않는다(R-150)
-                t.MissionEnabled ? Go($"/{slug}/word-mission") : null, t.ReadingEnabled ? Go($"/{slug}/reading") : null,
-                t.CopyEnabled ? Go($"/{slug}/copy") : null, Model.PrayerVisible ? Go($"/{slug}/prayer365") : null);
+            var blk = new ChallengeBible.Web.Pages.ChallengeBlock($"/{slug}/reading/search", true, Model.Guest, $"/{slug}/reading/search",   // 네 도전은 모든 부서에서 늘 켬(2026-12-19 사용자)
+                Go($"/{slug}/word-mission"), Go($"/{slug}/reading"),
+                Go($"/{slug}/copy"), Model.PrayerVisible ? Go($"/{slug}/prayer365") : null);
         }
         <partial name="_ChallengeBlock" model="blk" />
 
@@ -136,7 +137,7 @@ else
             {
                 <section class="lb-ban lb-go" aria-labelledby="lbT">
                     <p><b id="lbT">아직 내 부서가 없어요</b>내 부서에 참여 신청하면 선생님이 승인해요. 지금 한 미션 · 점수는 그 부서로 옮겨져요.</p>
-                    <a class="lb-btn p" href="/join">내 부서 참여 신청하기 →</a>
+                    <a class="lb-btn p" href="/account/onboard">내 부서 참여하기</a>
                 </section>
             }
             else
@@ -144,7 +145,7 @@ else
                 var depts = string.Join(" · ", Model.Waiting.Select(w => w.StartsWith("잠실새내교회 ") ? w["잠실새내교회 ".Length..] : w));
                 <section class="lb-ban lb-wait" aria-labelledby="lbT">
                     <p><b id="lbT"><span class="lb-pill">승인 기다리는 중</span>@depts</b>선생님이 승인하면 바로 @depts@(Ro(depts)) 바뀌어요. 그동안 여기서 미션을 계속해요.</p>
-                    <a class="lb-btn s" href="/join">신청 확인 · 바꾸기 →</a>
+                    <a class="lb-btn s" href="/account/onboard">내 부서 다시 고르기</a>
                 </section>
             }
         }
@@ -158,7 +159,10 @@ else
 {
     <div class="bdh-pop" data-bdh-pop role="dialog" aria-modal="true" aria-labelledby="bdhT">
         <div class="bdh-box">
-            <div class="bdh-em" aria-hidden="true">🎂🎁</div>
+            <div class="bdh-em" aria-hidden="true">
+                <svg width="64" height="64" viewBox="0 0 64 64"><rect x="8" y="30" width="48" height="26" rx="5" fill="#FBCFE8"/><path d="M8 38c6 6 10-4 16 0s10 6 16 0 10-4 16 0v-8H8z" fill="#fff"/><rect x="8" y="30" width="48" height="26" rx="5" fill="none" stroke="#DB2777" stroke-width="3"/><rect x="29" y="16" width="6" height="14" rx="2" fill="#F59E0B"/><path d="M32 5c3 3 3 7 0 9-3-2-3-6 0-9z" fill="#FB923C"/></svg>
+                <svg width="64" height="64" viewBox="0 0 64 64"><rect x="10" y="26" width="44" height="30" rx="4" fill="#DDF2EC" stroke="#0D7A68" stroke-width="3"/><rect x="6" y="18" width="52" height="12" rx="4" fill="#fff" stroke="#0D7A68" stroke-width="3"/><path d="M32 18v38" stroke="#0D7A68" stroke-width="3"/><path d="M32 18c-8-12-18-4-8 0M32 18c8-12 18-4 8 0" fill="none" stroke="#DB2777" stroke-width="3" stroke-linecap="round"/></svg>
+            </div>
             <h2 id="bdhT">@(bp.Name.Length > 0 ? bp.Name : User.Identity?.Name)님, 생일 축하해요!</h2>
             <p>@bp.Birthday.ToString("M월 d일") 생일 선물을 골라 주세요.@if (bp.OpenUntil is { } pu) { <br />@($"{pu:M월 d일}까지 고를 수 있어요.") }</p>
             <a class="bdh-pick" href="/@t.Slug/gifts/birthday/@bp.Id">선물 고르러 가기</a>

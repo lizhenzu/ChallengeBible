@@ -32,12 +32,13 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
         ("teams", Records, "가족팀 · 친구팀"),
         ("reading", Records, "성경통독"),
         ("copy", Records, "성경필사"),
-        ("prayer", Records, "365축복기도 기록"),   // ADR 0106
-        ("messages", Records, "쪽지 · 응원(지울 계정이 주고받은 것)"),   // ADR 0112 · 0154, 2026-12-04
+        ("prayer", Records, "365축복기도 기록 · 통계(남는 관리자 것까지 모두)"),   // ADR 0106, 2026-12-17 사용자
+        ("messages", Records, "쪽지 · 응원 · 알림(남는 관리자 것까지 모두)"),   // ADR 0112 · 0154, 2026-12-04 · 2026-12-17 사용자
         ("requests", Records, "진급 · 참여 신청"),
         ("logs", Records, "검색 기록 · 감사 로그"),
         ("accounts", People, "가짜 계정(@fake-seed.test)"),
         ("members", People, "직접 가입한 회원 계정(관리자 빼고 모두)"),   // 2026-11-21 사용자 — 기본은 꺼짐
+        ("imported", People, "유년부에서 옮겨 온 계정(관리자 권한이 있어도)"),   // ADR 0156, 2026-12-18 사용자 — 기본은 꺼짐
         ("roster", People, "명부 · 반 배정 · 보호자 연결"),
     ];
 
@@ -47,7 +48,8 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
     public static HashSet<string> Effective(IEnumerable<string>? picked)
     {
         var set = new HashSet<string>((picked ?? []).Where(k => Catalog.Any(c => c.Key == k)));
-        if (set.Contains("members")) { set.Add("accounts"); set.Add("roster"); }   // 회원까지 지우면 계정 · 명부 · 기록 모두
+        if (set.Contains("members")) set.Add("imported");   // 관리자 빼고 모두 = 옮겨 온 계정도(2026-12-18 사용자: 처음부터 있던 관리자만 남긴다)
+        if (set.Contains("members") || set.Contains("imported")) { set.Add("accounts"); set.Add("roster"); }   // 회원까지 지우면 계정 · 명부 · 기록 모두
         if (set.Contains("accounts") || set.Contains("roster"))
             foreach (var c in Catalog.Where(c => c.Group == Records)) set.Add(c.Key);
         return set;
@@ -59,18 +61,26 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
     /// </summary>
     /// <summary>이번 계산에서 직접 가입한 회원도 지우나("members").</summary>
     private bool _members;
+    /// <summary>이번 계산에서 유년부에서 옮겨 온 계정(UserSetting.ImportedFrom)도 지우나("imported", ADR 0156). 관리자 권한이 있어도 지운다.</summary>
+    private bool _imported;
 
-    /// <summary>처음 화면에서 기본으로 체크하지 않는 것(직접 가입한 회원 지우기).</summary>
-    public static bool OffByDefault(string key) => key == "members";
+    /// <summary>처음 화면에서 기본으로 체크하지 않는 것(직접 가입한 회원 · 옮겨 온 계정 지우기).</summary>
+    public static bool OffByDefault(string key) => key is "members" or "imported";
 
     private IQueryable<string> KeepIds(AppDbContext ctx)
     {
         var drop = _members;
+        var dropImported = _imported;
         var admins = from ur in ctx.UserRoles join r in ctx.IdentityRoleRows on ur.RoleId equals r.Id
                      where r.Name == IdentityRoles.Admin || r.Name == IdentityRoles.SuperAdmin
                      select ur.UserId;
-        return ctx.Users.Where(u => admins.Contains(u.Id) || (!drop && (u.Email == null || !u.Email.EndsWith(TestToolsService.EmailDomain)))).Select(u => u.Id);
+        var imported = ImportedNames(ctx);
+        return ctx.Users.Where(u => !(dropImported && imported.Contains(u.UserName!))
+                && (admins.Contains(u.Id) || (!drop && (u.Email == null || !u.Email.EndsWith(TestToolsService.EmailDomain))))).Select(u => u.Id);
     }
+
+    /// <summary>유년부에서 옮겨 온 계정의 아이디(ADR 0156).</summary>
+    private static IQueryable<string> ImportedNames(AppDbContext ctx) => ctx.UserSettings.Where(s => s.ImportedFrom != null).Select(s => s.UserName);
 
     /// <summary>남길 계정의 아이디(기록은 아이디로 잇는다). 이 밖의 아이디 기록 = 가짜 계정 · 이미 없는 계정의 기록.</summary>
     private IQueryable<string> KeepNames(AppDbContext ctx) { var keep = KeepIds(ctx); return ctx.Users.Where(u => keep.Contains(u.Id)).Select(u => u.UserName!); }
@@ -105,20 +115,15 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
         return ctx.TeamAwards.Select(a => a.AwardKey).Union(ctx.TeamAwardArchives.Select(a => a.AwardKey)).Where(k => !keepKeys.Contains(k));
     }
 
-    /// <summary>지울 쪽지: 지울 계정(가짜 계정 등)이 보냈거나 받은 쪽지 · 응원. 관리자 · 진짜 회원끼리 주고받은 것은 남긴다.</summary>
-    private IQueryable<Message> GoneMessages(AppDbContext ctx)
-    {
-        var gone = GoneUsers(ctx).Select(u => u.UserName);
-        return ctx.Messages.Where(m => (m.SenderUserName != null && gone.Contains(m.SenderUserName)) || (m.RecipientUserName != null && gone.Contains(m.RecipientUserName)));
-    }
-
+    /// <summary>
+    /// 쪽지 · 응원 · 알림 · 개선 쪽지를 모두 지운다(읽음 표시 · 단체쪽지 대상 포함). 2026-12-17 사용자: 완전 초기화하면 남는 관리자가 주고받은 것까지 비운다.
+    /// 계정은 건드리지 않는다.
+    /// </summary>
     private async Task DeleteMessagesAsync(AppDbContext ctx, CancellationToken ct)
     {
-        var goneNames = GoneUsers(ctx).Select(u => u.UserName!);
-        var ids = GoneMessages(ctx).Select(m => m.Id);
-        await DeleteAsync(ctx, ctx.MessageReceipts.Where(r => goneNames.Contains(r.UserName) || ids.Contains(r.MessageId)), ct);
-        await DeleteAsync(ctx, ctx.MessageTargets.Where(t => ids.Contains(t.MessageId)), ct);
-        await DeleteAsync(ctx, GoneMessages(ctx), ct);
+        await DeleteAsync(ctx, ctx.MessageReceipts, ct);
+        await DeleteAsync(ctx, ctx.MessageTargets, ct);
+        await DeleteAsync(ctx, ctx.Messages, ct);
     }
 
     private async Task<int> CountAsync(AppDbContext ctx, string key, CancellationToken ct)
@@ -135,12 +140,13 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
             "teams" => await GoneTeams(ctx).CountAsync(ct),
             "reading" => await ctx.ReadingRounds.CountAsync(x => !names.Contains(x.UserName), ct),
             "copy" => await ctx.CopyVerses.CountAsync(x => !names.Contains(x.UserName), ct),
-            "prayer" => await ctx.Prayer365Logs.CountAsync(x => !names.Contains(x.UserName), ct),
-            "messages" => await GoneMessages(ctx).CountAsync(ct),
+            "prayer" => await ctx.Prayer365Logs.CountAsync(ct),   // 2026-12-17 사용자: 남는 관리자 것도 모두(통계 화면까지 비운다)
+            "messages" => await ctx.Messages.CountAsync(ct),
             "requests" => await ctx.PromotionRequests.CountAsync(x => !names.Contains(x.UserName), ct) + await ctx.SignupApplications.CountAsync(s => !keep.Contains(s.UserId), ct),
             "logs" => await ctx.SearchLogs.CountAsync(ct) + await ctx.AuditLogs.CountAsync(a => a.Action != Action, ct),
             "accounts" => await GoneUsers(ctx).CountAsync(ct),
             "members" => await MembersAsync(ctx, ct),
+            "imported" => await ctx.Users.CountAsync(u => ImportedNames(ctx).Contains(u.UserName!), ct),
             "roster" => await GonePeople(ctx).CountAsync(ct),
             _ => 0,
         };
@@ -151,7 +157,8 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
     {
         var admins = from ur in ctx.UserRoles join r in ctx.IdentityRoleRows on ur.RoleId equals r.Id
                      where r.Name == IdentityRoles.Admin || r.Name == IdentityRoles.SuperAdmin select ur.UserId;
-        return await ctx.Users.CountAsync(u => !admins.Contains(u.Id) && (u.Email == null || !u.Email.EndsWith(TestToolsService.EmailDomain)), ct);
+        var imported = ImportedNames(ctx);
+        return await ctx.Users.CountAsync(u => !admins.Contains(u.Id) && !imported.Contains(u.UserName!) && (u.Email == null || !u.Email.EndsWith(TestToolsService.EmailDomain)), ct);
     }
 
     public async Task<ResetStatus> StatusAsync(string actor, CancellationToken ct = default)
@@ -177,16 +184,17 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
         var on = Effective(picked);
         if (on.Count == 0) return null;
         _members = on.Contains("members");
+        _imported = on.Contains("imported");
         await using var ctx = systemDb.Create(actor);
         await using var tx = ctx.Database.IsRelational() ? await ctx.Database.BeginTransactionAsync(ct) : null;
         var keep = KeepIds(ctx);
         var detail = new List<string>();
-        foreach (var (key, _, _) in Catalog.Where(c => on.Contains(c.Key) && c.Key != "members")) detail.Add($"{key}={await CountAsync(ctx, key, ct)}");
+        foreach (var (key, _, _) in Catalog.Where(c => on.Contains(c.Key) && c.Key is not ("members" or "imported"))) detail.Add($"{key}={await CountAsync(ctx, key, ct)}");
         var goneNames = GoneUsers(ctx).Select(u => u.UserName);
 
         var keepNames = KeepNames(ctx);
         var keepPeople = KeepPeopleIds(ctx);
-        // 기록은 지울 사람(가짜 계정 · 지울 명부 줄 · 남길 사람이 없는 팀) 것만 — 관리자 · 직접 가입한 회원의 기록은 남긴다(2026-11-20 사용자 A)
+        // 기록은 지울 사람(가짜 계정 · 지울 명부 줄 · 남길 사람이 없는 팀) 것만 — 관리자 · 직접 가입한 회원의 기록은 남긴다(2026-11-20 사용자 A) (365축복기도 · 쪽지는 예외: 2026-12-17 사용자, 남는 관리자 것까지 모두 지움)
         if (on.Contains("gifts"))
         {
             var gone = GoneGifts(ctx).Select(g => g.Id);
@@ -227,8 +235,10 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
         if (on.Contains("copy")) await DeleteAsync(ctx, ctx.CopyVerses.Where(x => !keepNames.Contains(x.UserName)), ct);
         if (on.Contains("prayer"))
         {
-            await DeleteAsync(ctx, ctx.Prayer365Logs.Where(x => !keepNames.Contains(x.UserName)), ct);
-            if (!await ctx.Prayer365Logs.AnyAsync(ct)) await DeleteAsync(ctx, ctx.Prayer365Views, ct);   // 함께 본 수는 모두의 것 — 기도 기록이 하나도 안 남을 때만. 기도문(공용 콘텐츠)은 그대로
+            // 2026-12-17 사용자: 완전 초기화하면 365축복기도 통계(/platform/prayer365-stats)도 비어야 한다 — 남는 관리자 · 진짜 회원의 기도 기록과 조회 수까지 모두.
+            // 기도문(공용 콘텐츠)은 그대로.
+            await DeleteAsync(ctx, ctx.Prayer365Logs, ct);
+            await DeleteAsync(ctx, ctx.Prayer365Views, ct);
         }
         if (on.Contains("messages")) await DeleteMessagesAsync(ctx, ct);
         if (on.Contains("requests"))
@@ -260,21 +270,26 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
                 await ctx.SaveChangesAsync(ct);
                 await DeleteAsync(ctx, ctx.GuardianLinks.Where(l => !keepNames.Contains(l.GuardianUserName) || !keepNames.Contains(l.StudentUserName)), ct);   // 보호자 연결은 아이디로 잇는다 — 계정이 없으면 남을 수 없다
             }
+            if (ctx.Database.IsRelational())
+            {
+                // 옮겨 온 계정은 설정 줄(ImportedFrom)로 알아보므로 설정을 지우기 전에 한다
+                const string adminSql = "SELECT ur.UserId FROM [Identity].[UserRoles] ur JOIN [Identity].[Role] r ON r.Id = ur.RoleId WHERE r.NormalizedName IN (N'ADMIN', N'SUPERADMIN')";
+                const string importedSql = "SELECT u.Id FROM [Identity].[User] u JOIN [app].[UserSetting] s ON s.UserName = u.UserName WHERE s.ImportedFrom IS NOT NULL";
+                var keepSql = _imported ? $"{adminSql} AND ur.UserId NOT IN ({importedSql})" : adminSql;
+                var gone = _members
+                    ? $"UserId NOT IN ({keepSql})"   // 처음부터 있던 관리자 빼고 모두(2026-11-21 · 2026-12-18)
+                    : $"UserId NOT IN ({keepSql}) AND (UserId IN (SELECT Id FROM [Identity].[User] WHERE Email LIKE N'%@fake-seed.test')"
+                      + (_imported ? $" OR UserId IN ({importedSql})" : "") + ")";   // 가짜 계정(+ 옮겨 온 계정)만
+                foreach (var t in new[] { "UserTokens", "UserLogins", "UserClaims" })
+                    await ctx.Database.ExecuteSqlRawAsync($"DELETE FROM [Identity].[{t}] WHERE {gone}", ct);
+            }
             await DeleteAsync(ctx, ctx.DeptRoles.Where(d => d.UserId == null || !keep.Contains(d.UserId)), ct);
             await DeleteAsync(ctx, ctx.MemberTags.Where(t => !keep.Contains(t.UserId)), ct);
             await DeleteAsync(ctx, ctx.SignupApplications.Where(s => !keep.Contains(s.UserId)), ct);
+            var goneIds = await ctx.Users.Where(u => !keep.Contains(u.Id)).Select(u => u.Id).ToListAsync(ct);   // 설정을 지우면 옮겨 온 계정을 못 알아보므로 먼저 받아 둔다
+            await DeleteAsync(ctx, ctx.UserRoles.Where(r => goneIds.Contains(r.UserId)), ct);
             await DeleteAsync(ctx, ctx.UserSettings.Where(s => goneNames.Contains(s.UserName)), ct);
-            await DeleteMessagesAsync(ctx, ct);   // 쪽지(ADR 0112): 지우는 계정이 주고받은 쪽지 · 읽음 기록은 함께
-            if (ctx.Database.IsRelational())
-            {
-                const string keepSql = "SELECT ur.UserId FROM [Identity].[UserRoles] ur JOIN [Identity].[Role] r ON r.Id = ur.RoleId WHERE r.NormalizedName IN (N'ADMIN', N'SUPERADMIN')";
-                foreach (var t in new[] { "UserTokens", "UserLogins", "UserClaims" })
-                    await ctx.Database.ExecuteSqlRawAsync(_members
-                        ? $"DELETE FROM [Identity].[{t}] WHERE UserId NOT IN ({keepSql})"   // 관리자 빼고 모두(2026-11-21)
-                        : $"DELETE FROM [Identity].[{t}] WHERE UserId NOT IN ({keepSql}) AND UserId IN (SELECT Id FROM [Identity].[User] WHERE Email LIKE N'%@fake-seed.test')", ct);   // 가짜 계정만
-            }
-            await DeleteAsync(ctx, ctx.UserRoles.Where(r => !keep.Contains(r.UserId)), ct);
-            await DeleteAsync(ctx, ctx.Users.Where(u => !keep.Contains(u.Id)), ct);
+            await DeleteAsync(ctx, ctx.Users.Where(u => goneIds.Contains(u.Id)), ct);
         }
 
         var text = string.Join(";", detail);

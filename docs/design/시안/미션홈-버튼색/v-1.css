@@ -1,0 +1,7 @@
+/* 시안 1: 흰 바탕 + 가는 초록 선, 주 버튼만 진한 초록 채움 */
+.mh .mh-m{background:#fff;border:1.5px solid #8FCBBB;box-shadow:0 2px 6px -3px rgba(15,122,99,.25);color:#12302A}
+.mh .mh-m .mh-stamp:not(.ok){color:#0D7A68;border:2px solid #0D7A68}
+.mh .mh-m.ok{background:#F1F4F3;border-color:#DCE3E0;box-shadow:none}
+.mh-promo{border:1.5px solid #8FCBBB;box-shadow:none}
+.mh .mh-promo-b a.p{background:#0D7A68;color:#fff;border:1.5px solid #0D7A68;box-shadow:none}
+.mh .mh-promo-b a.s{background:#fff;color:#0D7A68;border:1.5px solid #0D7A68;box-shadow:none}

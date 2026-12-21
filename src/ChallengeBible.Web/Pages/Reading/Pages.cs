@@ -13,7 +13,7 @@ namespace ChallengeBible.Web.Pages.Reading;
 /// <summary>_ReadingNav 모델: 공통 틀(왼쪽 목차 · ☰ 서랍 · 위 줄, 0071). Key = 목차에서 켤 칸, NoTop = 위 줄 빼기(본문 읽기).</summary>
 public sealed record ReadingNav(ReadingPageBase Page, string Key, string Title, bool NoTop = false);
 
-/// <summary>통독 화면 공통: 부서가 통독을 껐으면 404(R-150). 기록은 로그인 계정 것(R-158).</summary>
+/// <summary>통독 화면 공통: 모든 부서에서 늘 켬(ADR 0158). 기록은 로그인 계정 것(R-158).</summary>
 public abstract class ReadingPageBase(ReadingService reading, TenantContext tenant) : PageModel, ITitled
 {
     public abstract string Title { get; }
@@ -24,7 +24,6 @@ public abstract class ReadingPageBase(ReadingService reading, TenantContext tena
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
-        if (!tenant.Current.ReadingEnabled) return NotFound();
         return await LoadAsync(ct);
     }
 
@@ -152,7 +151,6 @@ public class RoundsModel(ReadingService reading, TenantContext tenant, TenantClo
 
     public async Task<IActionResult> OnPostAsync(CancellationToken ct)
     {
-        if (!Tenant.Current.ReadingEnabled) return NotFound();
         Rows = await Reading.RoundsAsync(ct);
         if (Now.Read == 0) return RedirectToPage(new { slug = Slug });
         var no = await Reading.StartNewRoundAsync(ct);

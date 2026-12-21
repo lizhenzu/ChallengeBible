@@ -49,7 +49,7 @@ public sealed record Prayer365Dashboard(int Today, int Week, int Total, int AvgR
 
 /// <summary>
 /// 자녀를 위한 365축복기도(ADR 0106, R-316 ~ R-319). 기도문은 플랫폼 공용(월일마다 한 편, 비어 있는 날은 샘플을 보여 준다),
-/// 기도 기록 · 조회 수는 부서 표. 학생 · 새친구에게는 보이지 않는다.
+/// 기도 기록 · 조회 수는 부서 표. 모든 역할 · 임시 부서에 보인다(ADR 0159).
 /// </summary>
 public sealed class Prayer365Service(IAppDb db, ISystemDb systemDb, RequestScope scope, TenantContext tenant, TenantClock clock, TimeProvider time)
 {
@@ -90,11 +90,9 @@ public sealed class Prayer365Service(IAppDb db, ISystemDb systemDb, RequestScope
     }
 
     // ── 누가 보나(R-316) ──
-    /// <summary>학생 · 새친구 역할인가(365축복기도를 보지 않는다).</summary>
-    public static bool IsStudentRole(string? roleCode) => UserRole.KindOf(roleCode) == UserRoleKind.Student || (roleCode ?? "").Trim() == ClassService.NewcomerCode;
-    /// <summary>이 부서에서 볼 수 있나: 로그인 · 승인된 소속 · 학생 · 새친구가 아님 · 임시 부서가 아님. 플랫폼 관리자는 늘.</summary>
-    public bool CanSee(bool platformAdmin) => tenant.Tenant is not null && !tenant.IsLobby && scope.UserName is not null
-        && (platformAdmin || (tenant.IsApproved && !IsStudentRole(tenant.RoleCode)));
+    /// <summary>이 부서에서 볼 수 있나: 로그인 · 승인된 소속(임시 부서 포함). 학생 · 새친구도 본다(2026-12-19 사용자, ADR 0159). 플랫폼 관리자는 늘.</summary>
+    public bool CanSee(bool platformAdmin) => tenant.Tenant is not null && scope.UserName is not null
+        && (platformAdmin || tenant.IsApproved);
 
     private int T => tenant.Current.Id;
     public DateOnly Today => clock.Today(tenant.Current.TimeZoneId);
@@ -232,7 +230,7 @@ public sealed class Prayer365Service(IAppDb db, ISystemDb systemDb, RequestScope
     /// API 로 한 날 기도문을 넣거나 바꾼다(R-373): 플랫폼 관리자가 아니면 UnauthorizedAccessException. 새로 넣었으면 true.
     /// 교정 기록(Fixes)은 건드리지 않는다. 한 줄 안의 줄바꿈은 \n 으로 맞춘다.
     /// </summary>
-    public async Task<bool> UpsertAsync(string actor, string md, string title, string? verseRef, string? verseText, string body, bool reviewed, CancellationToken ct = default)
+    public async Task<bool> UpsertAsync(string actor, string md, string title, string? verseRef, string? verseText, string body, bool reviewed, CancellationToken ct = default, string? bodyOriginal = null)
     {
         await using var ctx = systemDb.Create(actor);
         if (!await AccountService.IsActivePlatformAdminAsync(ctx, actor, ct)) throw new UnauthorizedAccessException("플랫폼 관리자만 할 수 있어요.");
@@ -240,51 +238,10 @@ public sealed class Prayer365Service(IAppDb db, ISystemDb systemDb, RequestScope
         var created = row is null;
         if (row is null) { row = new Prayer365 { MonthDay = md, Title = "", Body = "" }; ctx.Prayers365.Add(row); }
         (row.Title, row.VerseRef, row.VerseText, row.Body, row.IsReviewed, row.IsSample) = (title.Trim(), Blank(verseRef), Blank(verseText), body.Replace("\r\n", "\n").Trim(), reviewed, false);
+        if (bodyOriginal is not null) row.BodyOriginal = Blank(bodyOriginal)?.Replace("\r\n", "\n");   // 안 보내면(null) 있던 값을 지키고, 빈 글이면 비운다
         (row.UpdatedUtc, row.UpdatedBy) = (time.GetUtcNow().UtcDateTime, actor);
         await ctx.SaveChangesAsync(ct);
         return created;
-    }
-
-    /// <summary>비어 있는 날을 샘플로 채운다(이미 있는 날은 그대로).</summary>
-    public async Task<int> FillSamplesAsync(string actor, CancellationToken ct = default)
-    {
-        await using var ctx = systemDb.Create(actor);
-        var have = (await ctx.Prayers365.Select(p => p.MonthDay).ToListAsync(ct)).ToHashSet();
-        var now = time.GetUtcNow().UtcDateTime;
-        var add = AllDays().Where(md => !have.Contains(md)).Select(md => { var s = Sample(md); (s.UpdatedUtc, s.UpdatedBy) = (now, actor); return s; }).ToList();
-        ctx.Prayers365.AddRange(add);
-        await ctx.SaveChangesAsync(ct);
-        return add.Count;
-    }
-
-    /// <summary>
-    /// 진짜 기도문 넣기(ADR 0106 정한 것 3): 유년부 `SELECT … FROM dbo.Prayer365 FOR JSON PATH` 결과(배열)를 받아 같은 월일을 바꿔 넣는다.
-    /// 칸: MonthDay · Title · VerseRef · VerseText · Body · Fixes(문자열 또는 배열) · IsReviewed. 틀린 줄은 건너뛰고 (넣은 수, 건너뛴 수)를 돌려준다.
-    /// </summary>
-    public async Task<(int Saved, int Skipped)> ImportAsync(string actor, string json, CancellationToken ct = default)
-    {
-        using var doc = JsonDocument.Parse(json);
-        if (doc.RootElement.ValueKind != JsonValueKind.Array) throw new FormatException("JSON 배열이 아니에요.");
-        await using var ctx = systemDb.Create(actor);
-        var rows = await ctx.Prayers365.ToDictionaryAsync(p => p.MonthDay, ct);
-        var now = time.GetUtcNow().UtcDateTime;
-        int saved = 0, skipped = 0;
-        foreach (var e in doc.RootElement.EnumerateArray())
-        {
-            string? S(string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
-            var md = S("MonthDay")?.Trim();
-            var title = S("Title")?.Trim();
-            var body = S("Body")?.Replace("\r\n", "\n").Trim();
-            if (!TryParse(md, out _, out _) || string.IsNullOrEmpty(title) || string.IsNullOrEmpty(body)) { skipped++; continue; }
-            var fixes = e.TryGetProperty("Fixes", out var f) ? f.ValueKind switch { JsonValueKind.String => f.GetString(), JsonValueKind.Array => f.GetRawText(), _ => null } : null;
-            var reviewed = e.TryGetProperty("IsReviewed", out var r) && (r.ValueKind == JsonValueKind.True || (r.ValueKind == JsonValueKind.Number && r.GetInt32() == 1));
-            if (!rows.TryGetValue(md!, out var row)) { row = new Prayer365 { MonthDay = md!, Title = "", Body = "" }; ctx.Prayers365.Add(row); rows[md!] = row; }
-            (row.Title, row.VerseRef, row.VerseText, row.Body, row.Fixes, row.IsReviewed, row.IsSample) = (title!, Blank(S("VerseRef")), Blank(S("VerseText")), body!, fixes, reviewed, false);
-            (row.UpdatedUtc, row.UpdatedBy) = (now, actor);
-            saved++;
-        }
-        await ctx.SaveChangesAsync(ct);
-        return (saved, skipped);
     }
 
     private static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();

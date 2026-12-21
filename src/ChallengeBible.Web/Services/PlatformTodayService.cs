@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ChallengeBible.Web.Services;
 
-public sealed record TodayDept(int Id, string Name, string ThemeColor, bool Suspended, bool IsLobby, int Members, IReadOnlyList<string> Admins, string Programs);
+public sealed record TodayDept(int Id, string Name, string ThemeColor, bool Suspended, bool IsLobby, int Members, IReadOnlyList<string> Admins);
 public sealed record TodayAccount(string UserName, string Name, string? Depts, DateTime JoinedUtc);
 public sealed record TodayMission(string UserName, string Name, int TenantId, string Dept, IReadOnlySet<Mission> Done, int Points);
 public sealed record TodayReader(string UserName, string Name, string? Dept, string Where, int Chapters);
@@ -55,7 +55,7 @@ public sealed class PlatformTodayService(ISystemDb systemDb, TenantClock clock)
                 g.Select(a => MissionItemCodes.TryParse(a.MissionItem, out var it) ? it.Mission() : (Mission?)null).Where(m => m is not null).Select(m => m!.Value).ToHashSet(),
                 g.Sum(a => a.Points)))
             .OrderBy(r => DeptOrder.Key(names.GetValueOrDefault(r.TenantId))).ThenByDescending(r => r.Points).ThenBy(r => r.Name, StringComparer.Ordinal).ToList();
-        var targets = members.Count(m => m.RoleCode == UserRole.StudentCode && active.Any(t => t.Id == m.TenantId && t.MissionEnabled));
+        var targets = members.Count(m => m.RoleCode == UserRole.StudentCode && active.Any(t => t.Id == m.TenantId));
 
         // 통독: 한국 시간 오늘 읽은 장(계정 기록)
         var tz = TimeZoneInfo.FindSystemTimeZoneById(PlatformHomeService.PlatformTimeZone);
@@ -73,8 +73,7 @@ public sealed class PlatformTodayService(ISystemDb systemDb, TenantClock clock)
         var deptRows = tenants.Where(t => t.Status == TenantStatus.Active || kind == Depts)
             .OrderBy(t => t.Status != TenantStatus.Active).ThenBy(t => DeptOrder.AgeLastKey(t.Name)).ThenBy(t => t.Name, StringComparer.Ordinal)
             .Select(t => new TodayDept(t.Id, t.Name, t.ThemeColor, t.Status != TenantStatus.Active, t.IsLobby, members.Count(m => m.TenantId == t.Id),
-                members.Where(m => m.TenantId == t.Id && adminIds.Contains(m.Id)).Select(m => nameOf.GetValueOrDefault(m.UserName) ?? m.UserName).ToList(),
-                string.Join(" · ", new[] { t.MissionEnabled ? "미션" : null, t.ReadingEnabled ? "통독" : null, t.CopyEnabled ? "필사" : null }.Where(x => x is not null))))
+                members.Where(m => m.TenantId == t.Id && adminIds.Contains(m.Id)).Select(m => nameOf.GetValueOrDefault(m.UserName) ?? m.UserName).ToList()))
             .ToList();
 
         // 계정
@@ -105,7 +104,7 @@ public sealed class PlatformTodayService(ISystemDb systemDb, TenantClock clock)
             readRows = readRows.Where(r => deptOf.GetValueOrDefault(r.UserName)?.Contains(tid) ?? false).ToList();
         }
         return new(today, active.Count, users.Count, users.Count(u => u.InsertDT >= weekAgo), acctAll.Count(a => a.Depts is null),
-            acts.Select(a => (a.TenantId, a.UserName)).Distinct().Count(), targets, active.Count(t => t.MissionEnabled), reads.Select(r => r.UserName).Distinct().Count(),
+            acts.Select(a => (a.TenantId, a.UserName)).Distinct().Count(), targets, active.Count, reads.Select(r => r.UserName).Distinct().Count(),
             chipList, deptRows, acctRows, missionRows, readRows);
     }
 

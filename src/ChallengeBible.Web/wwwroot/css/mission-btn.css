@@ -1,0 +1,32 @@
+/* 성경미션 버튼 표준(2026-12-18 사용자: 「표준 하나만 고치면 성경미션 모든 버튼이 같이 바뀌게」).
+   성경미션의 버튼은 모두 이 값을 var() 로 읽는다. 모양을 바꾸려면 여기만 고친다.
+   진한 버튼(dk) = 켜짐 · 주 행동 / 연한 버튼(lt) = 꺼짐 · 보조 행동. 새 버튼도 이 값을 쓴다. */
+:root {
+  --mb-radius: 5px;
+  --mb-bd-w: 1.5px;
+  --mb-weight: 700;
+  --mb-size: 15px;            /* 카드 안 큰 버튼 */
+  --mb-size-sm: 13px;         /* 한 줄에 여러 개 놓는 버튼(푸터 등) */
+  --mb-dk-bg: #0D7A68;
+  --mb-dk-tx: #fff;
+  --mb-dk-bd: #0D7A68;
+  --mb-dk-shadow: 2px 2px 3px rgba(13, 122, 104, .3), 4px 4px 8px rgba(13, 122, 104, .12);
+  --mb-lt-bg: #E3F3EE;
+  --mb-lt-tx: #095C4E;
+  --mb-lt-bd: #9FD3C6;
+  /* 미션 카드(미션 홈 4칸) */
+  --mb-card-bg: #CFEDE5;
+  --mb-card-tx: #16302A;
+  --mb-card-bd: #3D9A82;
+  --mb-card-bd-w: 2px;
+  --mb-card-shadow: 0 6px 12px -5px rgba(15, 122, 99, .4), 0 1px 3px rgba(15, 122, 99, .16);
+  --mb-done-bg: #ECEEED;
+  --mb-done-tx: #8D9794;
+  --mb-done-bd: #DCDFDE;
+  --mb-done-shadow: 0 4px 8px -4px rgba(0, 0, 0, .18), 0 1px 2px rgba(0, 0, 0, .06);
+  /* 말씀 미션 읽음 표시 카드: 완료 전 = 진한 초록(dk 값), 완료 = 회색 · 테두리 없음(2026-12-18 사용자 확정) */
+  --mb-gray-bg: #DFE3E2;
+  --mb-gray-bd: #BCC4C2;
+  --mb-gray-tx: #3F4A47;
+  --mb-lt-shadow: 2px 2px 3px rgba(13, 122, 104, .22), 4px 4px 8px rgba(13, 122, 104, .1);
+}

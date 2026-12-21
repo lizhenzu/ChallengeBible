@@ -16,7 +16,7 @@ public sealed record RoleChip(string Text, string Kind);
 
 public sealed record HomeDept(int Members, int TodayPeople, int? YearChapters, int Participants = 0);
 
-/// <summary>부서 홈 메인(확정 시안: 홈메인)에 필요한 것. 프로그램이 꺼졌거나 참여자가 아니면 그 부분은 null · 0.</summary>
+/// <summary>부서 홈 메인(확정 시안: 홈메인)에 필요한 것. 참여자가 아니면 그 부분은 null · 0.</summary>
 public sealed class HomeView
 {
     public DateOnly Today { get; init; }
@@ -64,14 +64,13 @@ public sealed class HomeService(IAppDb db, TenantContext tenant, MissionService 
         var t = tenant.Current;
         var today = missions.Today;
         var r = await rules.ForDateAsync(today, ct);
-        var pid = t.MissionEnabled ? await missions.UserNameAsync(ct) : null;
+        var pid = await missions.UserNameAsync(ct);
         var seasonStart = await missions.SeasonStartAsync(today.Year, ct);
 
         MissionDay? day = null;
         int streak = 0, fullDays = 0;
         var week = Week.Of(today, r.WeekStart);
         var weekScores = new Dictionary<DateOnly, DayScore>();
-        if (t.MissionEnabled)
         {
             day = await missions.GetDayAsync(pid ?? "", today, ct);   // 참여자가 아니어도 오늘 콘텐츠는 보인다
             if (pid is { } p)
@@ -112,7 +111,7 @@ public sealed class HomeService(IAppDb db, TenantContext tenant, MissionService 
 
         ReadingSummary? sum = null;
         string? resumeText = null;
-        if (t.ReadingEnabled && await reading.StartedAsync(ct))
+        if (await reading.StartedAsync(ct))
         {
             sum = await reading.SummaryAsync(ct);
             var rs = sum.Resume;
@@ -146,12 +145,10 @@ public sealed class HomeService(IAppDb db, TenantContext tenant, MissionService 
         await using var ctx = db.Create();
         var people = await DeptMembership.PeopleAsync(ctx, ct);
         var members = people.Count;
-        var todayPeople = t.MissionEnabled
-            ? await ctx.MissionActivities.Where(a => a.MissionDate == today).Select(a => a.UserName).Distinct().CountAsync(ct)
-            : 0;
+        var todayPeople = await ctx.MissionActivities.Where(a => a.MissionDate == today).Select(a => a.UserName).Distinct().CountAsync(ct);
 
         int? chapters = null;
-        if (t.ReadingEnabled && (t.ReadingBoardPublic || tenant.IsStaff))
+        if (t.ReadingBoardPublic || tenant.IsStaff)
         {
             // 통독 기록은 계정 범위 — 참여자 현황과 같은 기준(공개 또는 관리자 · 교사)에서만 이 부서 승인 소속원 것을 센다(DB 는 fn_ReadingRead)
             var ids = people.Select(p => p.UserName).ToList();

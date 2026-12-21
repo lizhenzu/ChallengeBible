@@ -499,6 +499,8 @@
       quiz.querySelectorAll('.qopt').forEach((l) => { l.classList.remove('sel'); if (!l.classList.contains('bad') && !l.classList.contains('ans')) l.classList.add('dim', 'fixed'); });
       const ans = json.correctChoiceId && quiz.querySelector(`.qopt[data-choice="${json.correctChoiceId}"]`);
       if (ans) { ans.classList.remove('dim', 'bad'); ans.classList.add('ans', 'fixed'); tag(ans, solved ? '정답' : '정답은 이것'); }
+      if (!solved && ans) { const at = ans.querySelector('.t')?.firstChild?.textContent?.trim(); if (at) tell(`오늘은 ${max}번 도전했어요. 정답은 「${at}」이에요`, 'bad'); }
+      if (!solved && json.correctText) { const qa = document.getElementById('qans'); if (qa) { qa.querySelector('b').textContent = json.correctText; qa.hidden = false; } }
       go.innerHTML = `${solved ? '정답을 맞혔어요' : `오늘은 ${max}번 도전했어요`} <em aria-hidden="true">✓</em>`;
       go.disabled = true;
       navState(solved ? '완료' : '끝남', solved);

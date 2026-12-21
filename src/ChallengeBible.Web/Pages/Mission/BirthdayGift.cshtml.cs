@@ -10,10 +10,10 @@ public class BirthdayGiftModel(BirthdayGiftService gifts, NewcomerGiftService ne
 {
     public string Title => View is null ? "선물 고르기" : $"{View.Gift.KindLabel} 고르기";
     public string Slug => tenant.Current.Slug;
-    /// <summary>← 돌아갈 곳: 생일 선물은 부서 홈, 완독 선물은 통독 홈, 나머지는 미션 홈(미션을 안 쓰는 부서도 통독 홈).</summary>
+    /// <summary>← 돌아갈 곳: 생일 선물은 부서 홈, 완독 선물은 통독 홈, 나머지는 미션 홈.</summary>
     public (string Href, string Label) Back => View?.Gift.Kind == "Birthday" ? ($"/{Slug}", "← 부서 홈")   // 생일 선물 카드는 부서 홈에(ADR 0123)
         : View?.Gift.Kind == "Copy" ? ($"/{Slug}/copy", "← 필사 홈")
-        : View?.Gift.Kind == "Reading" || !tenant.Current.MissionEnabled ? (tenant.Current.ReadingEnabled ? ($"/{Slug}/reading", "← 통독 홈") : ($"/{Slug}", "← 부서 홈")) : ($"/{Slug}/word-mission", "← 미션 홈");
+        : View?.Gift.Kind == "Reading" ? ($"/{Slug}/reading", "← 통독 홈") : ($"/{Slug}/word-mission", "← 미션 홈");
     [BindProperty(SupportsGet = true)] public long Id { get; set; }
     [BindProperty(SupportsGet = true)] public bool Change { get; set; }
     [TempData] public string? Msg { get; set; }
@@ -21,7 +21,6 @@ public class BirthdayGiftModel(BirthdayGiftService gifts, NewcomerGiftService ne
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
-        if (!tenant.Current.MissionEnabled && !tenant.Current.ReadingEnabled && !tenant.Current.CopyEnabled) return NotFound();
         await gifts.EnsureAsync(ct);
         await newcomers.EnsureAsync(ct);
         await readings.EnsureAsync(ct);
@@ -35,7 +34,6 @@ public class BirthdayGiftModel(BirthdayGiftService gifts, NewcomerGiftService ne
 
     public async Task<IActionResult> OnPostAsync(int item, CancellationToken ct)
     {
-        if (!tenant.Current.MissionEnabled && !tenant.Current.ReadingEnabled && !tenant.Current.CopyEnabled) return NotFound();
         var e = await gifts.PickAsync(Id, item, ct);
         if (e is TeamPickError.NotMember or TeamPickError.NotFound) return NotFound();
         Msg = Code(e);
@@ -45,7 +43,6 @@ public class BirthdayGiftModel(BirthdayGiftService gifts, NewcomerGiftService ne
     /// <summary>[선물 취소](R-347): 고른 선물을 지우고 다시 고르기 화면으로.</summary>
     public async Task<IActionResult> OnPostCancelAsync(CancellationToken ct)
     {
-        if (!tenant.Current.MissionEnabled && !tenant.Current.ReadingEnabled && !tenant.Current.CopyEnabled) return NotFound();
         var e = await gifts.CancelAsync(Id, ct);
         if (e is TeamPickError.NotMember or TeamPickError.NotFound) return NotFound();
         Msg = e == TeamPickError.None ? "cancelled" : "closed";

@@ -23,7 +23,7 @@ public sealed record WordClipPut(int? Chapter, string? Youtube, string? Start, s
 public sealed record WordClipsPutRequest(List<WordClipPut?>? Clips);
 
 /// <summary>365축복기도 입력 요청 본문(ADR 0106, R-373). 날짜(월일 "MMdd")는 주소에 쓴다.</summary>
-public sealed record PrayerPutRequest(string? Title, string? VerseRef, string? VerseText, string? Body, bool IsReviewed = false);
+public sealed record PrayerPutRequest(string? Title, string? VerseRef, string? VerseText, string? Body, bool IsReviewed = false, string? BodyOriginal = null);
 
 public sealed record QuizPutResult(FieldErrors Errors, bool Created, string? Status, int? Id);
 
@@ -55,9 +55,40 @@ public static class ContentApi
         app.MapPut("/api/platform/prayers365/{md}", (string md, HttpContext http, IConfiguration config, [FromServices] Prayer365Service prayers, ILoggerFactory logs, CancellationToken ct) =>
             PutAsync<PrayerPutRequest>(md, http, config, logs, Check, async (actor, day, body) =>
             {
-                var created = await prayers.UpsertAsync(actor, Prayer365Service.Md(day), body.Title!, body.VerseRef, body.VerseText, body.Body!, body.IsReviewed, ct);
+                var created = await prayers.UpsertAsync(actor, Prayer365Service.Md(day), body.Title!, body.VerseRef, body.VerseText, body.Body!, body.IsReviewed, ct, body.BodyOriginal);
                 return Results.Ok(new { monthDay = Prayer365Service.Md(day), created });
             }, ct, monthDay: true)).AllowAnonymous();
+        // 유년부 계정 이관(ADR 0156, R-394): 유년부 사이트의 [챌린지 방으로 이관]이 몇십 명씩 보낸다. 키 · 계정은 위 API 와 같다
+        app.MapPost("/api/platform/import/yuyunbu", (HttpContext http, IConfiguration config, [FromServices] YuyunbuImportService import, ILoggerFactory logs, CancellationToken ct) =>
+            ImportAsync(http, config, import, logs, ct)).AllowAnonymous();
+    }
+
+    private static async Task<IResult> ImportAsync(HttpContext http, IConfiguration config, YuyunbuImportService import, ILoggerFactory logs, CancellationToken ct)
+    {
+        var key = config["ContentApi:Key"];
+        if (key is null || key.Length < MinKeyLength) return Results.NotFound();
+        if (!SameKey(key, http.Request.Headers[KeyHeader].ToString()))
+            return Fail(StatusCodes.Status401Unauthorized, "BadKey", "API 키가 맞지 않아요.");
+        ImportRequest? body;
+        try { body = await http.Request.ReadFromJsonAsync<ImportRequest>(ct); }
+        catch (Exception e) when (e is JsonException or InvalidOperationException or BadHttpRequestException)
+        { return Fail(StatusCodes.Status400BadRequest, "BadJson", "본문은 JSON 이어야 해요."); }
+        if (body is null) return Fail(StatusCodes.Status400BadRequest, "BadJson", "본문은 JSON 이어야 해요.");
+        var errors = YuyunbuImportService.Check(body);
+        if (!errors.Ok) return Invalid(errors);
+        if (config["ContentApi:ActorUserName"] is not { Length: > 0 } actor)
+            return NotReady(logs, "ContentApi:ActorUserName 가 없어요.");
+        try
+        {
+            var r = await import.ImportAsync(actor, body.Accounts!, ct);
+            return Results.Ok(new
+            {
+                created = r.Created, updated = r.Updated, kids = r.Kids, elementary = r.Elementary, lobby = r.Lobby, admins = r.Admins,
+                skipped = r.Skipped.Select(x => new { userName = x.UserName, reason = x.Reason }),
+            });
+        }
+        catch (UnauthorizedAccessException) { return NotReady(logs, "ContentApi:ActorUserName 가 활성 플랫폼 관리자가 아니에요."); }
+        catch (InvalidOperationException e) { return NotReady(logs, e.Message); }
     }
 
     private static string Day(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);

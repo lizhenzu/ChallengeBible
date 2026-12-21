@@ -80,6 +80,7 @@ public class TenantHomeModel(TenantContext tenant, FamilyTeamService teams, Fami
         {
             if (tenant.IsLobby || TodayScreen) return Redirect("/account/login?returnUrl=" + Uri.EscapeDataString(Request.Path + Request.QueryString));
             Guest = true;
+            PrayerVisible = true;   // 2026-12-19 사용자: 손님에게도 365축복기도를 보인다(누르면 로그인 창, ADR 0159)
             Data = GuestView(await home.GetAsync(ct));
             // 2026-11-27 사용자: 손님에게도 포인트 링을 「0점 · 첫 단계」로 보여 준다(누르면 로그인 창)
             Ring = ChallengeCardService.RingOf(Data, tenant.Current.Slug) is { } gr ? gr with { Href = "/account/login?returnUrl=" + Uri.EscapeDataString($"/{tenant.Current.Slug}/challenge") } : null;
@@ -95,7 +96,6 @@ public class TenantHomeModel(TenantContext tenant, FamilyTeamService teams, Fami
         if (afterLogin || popN > 0) NewMessages = popN > 0 ? popN : await msgs.UnreadAsync(me, ct);
         MyPhoto = await photos.FileOfAsync(me, ct);
 
-        if (tenant.Current.MissionEnabled)
         {
             Family = await teams.MyFamilyAsync(ct);
             var kind = UserRole.KindOf(tenant.RoleCode);

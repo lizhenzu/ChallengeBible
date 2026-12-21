@@ -3,8 +3,11 @@
   max-width: 760px; margin: 0 auto; padding: 0 20px 48px; color: #374151; }
 .p365-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 0 12px; font-size: 13px; color: var(--p-dim); }
 .p365-bar a { color: #374151; font-weight: 700; text-decoration: none; } .p365-bar i { font-style: normal; margin: 0 6px; color: #D1D5DB; }
-.p365-fz button { border: 0; background: var(--p-mark); border-radius: 8px; padding: 6px 10px; margin-left: 4px; font: inherit; font-weight: 800; color: var(--p-dim2); cursor: pointer; }
-.p365-prog { height: 3px; border-radius: 99px; background: var(--p-mark); overflow: hidden; } .p365-prog i { display: block; height: 100%; background: var(--p-acc); }
+.p365-fzrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; font-size: 13px; font-weight: 800; color: #56565C; }
+.p365-fz { display: flex; align-items: center; border-radius: 5px; overflow: hidden; background: #E3F3EE; flex: none; }
+.p365-fz button { height: 44px; min-width: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 900; color: #0D7A68; cursor: pointer; }
+.p365-fz .pct { min-width: 52px; height: 22px; padding: 0 6px; font-size: 12px; font-weight: 700; color: #3F665D; border-left: 1px solid #7FBFB0; border-right: 1px solid #7FBFB0; }
+.p365-prog { margin-top: 14px; height: 3px; border-radius: 99px; background: var(--p-mark); overflow: hidden; } .p365-prog i { display: block; height: 100%; background: var(--p-acc); }
 .p365-msg { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--p-okbg); color: var(--p-ok); font-size: 13.5px; font-weight: 700; }
 .p365-hd { display: flex; gap: 14px; align-items: center; margin-top: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--p-rule); }
 .p365-ring { flex: none; width: 72px; height: 72px; border-radius: 50%; background: conic-gradient(var(--p-acc) var(--p), var(--p-mark) 0); display: grid; place-items: center; }
@@ -90,8 +93,42 @@ a.tpRow:hover .tpTx b { color: #1f55c0; }
 .p3f { display: grid; gap: 10px; } .p3f label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; } .p3f textarea { min-height: 220px; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
 
 /* 기도문 고치기 /platform/prayer365/edit — 머리말 · 본문을 760px 로 맞춤(2026-11-17 사용자 "헤더 폭과 밑에가 안 맞는다") */
-body:has(main.p3e) .admintop .wrap.hd { max-width: 760px; }
-main.p3e > .wrap { max-width: 760px; }
+body:has(main.p3e) .top.pb .wrap.pbw { max-width: 1080px; }   /* 머리줄도 본문과 같은 폭(유년부 고치기 화면 폭) */
+main.p3e > .wrap { max-width: 1080px; }
+main.p3v > .wrap { max-width: 760px; }
+main.p3v .p365 { width: 100%; }
+/* 고치기 화면 모양은 유년부 /Prayer365/Edit 와 같게(2026-12-18 사용자): 밝은 흰색 · 파란 포인트(#2F80ED) · 왼쪽 교정 기록 + 오른쪽 틀 */
+main.p3e { --pe-tx:#111827; --pe-dim:#9CA3AF; --pe-dim2:#6B7280; --pe-rule:#EEF0F3; --pe-mark:#F4F6F9; --pe-acc:#2F80ED; --pe-soft:#EAF2FD; --pe-ok:#15803D; --pe-okbg:#EAF7EF;
+  background: #fff; color: #374151; font-family: "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif; }
+.pe-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 0 12px; font-size: 13px; color: var(--pe-dim); }
+.pe-bar a { color: #374151; font-weight: 700; text-decoration: none; } .pe-bar a:hover { color: var(--pe-acc); }
+.pe-bar .sep { margin: 0 6px; color: #D1D5DB; }
+.pe-kk { font-size: 12px; font-weight: 800; letter-spacing: .02em; color: var(--pe-acc); }
+.pe-h1 { margin-top: 6px; font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: var(--pe-tx); }
+.pe-toast { margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: var(--pe-okbg); color: var(--pe-ok); font-size: 13px; }
+.pe-nb { display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: 12px; font-weight: 700; padding: 7px 12px; border: 0; border-radius: 999px; background: var(--pe-mark); color: var(--pe-dim2); cursor: pointer; text-decoration: none; white-space: nowrap; }
+.pe-nb:hover { color: var(--pe-acc); }
+.pe-nb.pri { background: var(--pe-acc); color: #fff; } .pe-nb.pri:hover { background: #1F6FDB; color: #fff; }
+.pe-grp { display: flex; gap: 6px; flex-wrap: wrap; }
+.pe-edg { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; margin-top: 16px; align-items: start; }
+@media (max-width: 860px) { .pe-edg { grid-template-columns: 1fr; } }
+.pe-side { border-radius: 14px; background: var(--pe-soft); padding: 14px 16px; }
+.pe-side .pe-kk { color: var(--pe-tx); }
+.pe-t { font-size: 12.5px; color: var(--pe-dim2); line-height: 1.7; } .pe-t b { color: var(--pe-tx); }
+.pe-fix { margin-top: 8px; border-radius: 10px; background: #fff; padding: 7px 10px; font-size: 12.5px; line-height: 1.6; color: #374151; word-break: keep-all; } .pe-fix s { color: var(--pe-dim); }
+.pe-meta { margin-top: 12px; font-size: 11px; color: var(--pe-dim); line-height: 1.7; } .pe-meta a { color: var(--pe-acc); font-weight: 700; text-decoration: none; }
+.pe-fm { display: grid; gap: 14px; }
+.pe-row2 { display: grid; grid-template-columns: 150px 1fr; gap: 10px; } @media (max-width: 560px) { .pe-row2 { grid-template-columns: 1fr; gap: 14px; } }
+.pe-l { display: block; font-size: 12px; font-weight: 400; color: var(--pe-dim2); margin-bottom: 4px; }
+.pe-in { width: 100%; font: inherit; font-size: 14px; padding: 12px 13px; border: 0; border-radius: 12px; background: var(--pe-mark); color: var(--pe-tx); }
+.pe-in:focus { outline: none; background: #fff; box-shadow: inset 0 0 0 2px var(--pe-acc); }
+.pe-in[readonly] { color: var(--pe-dim2); }
+textarea.pe-in { min-height: 320px; line-height: 1.85; resize: vertical; } textarea.pe-in.tv { min-height: 76px; }
+.pe-hint { margin-top: 5px; font-size: 11.5px; color: var(--pe-dim); line-height: 1.7; }
+.pe-acts { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; padding-top: 4px; }
+.pe-chk { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #374151; cursor: pointer; } .pe-chk input { width: 18px; height: 18px; accent-color: var(--pe-acc); }
+.pe-acts .pe-nb { height: 46px; padding: 0 18px; border-radius: 14px; font-size: 14px; } .pe-acts .pe-nb.pri { min-width: 120px; font-weight: 800; }
+/* 미리 보기 /platform/prayer365/preview — 부서 화면과 같은 읽기 모양(.p365 · main.p3v) */
 
 .p365-more{margin:6px 0 0;text-align:center;font-size:13px}
 .p365-more a{color:#0D7A68;font-weight:800;text-decoration:none}

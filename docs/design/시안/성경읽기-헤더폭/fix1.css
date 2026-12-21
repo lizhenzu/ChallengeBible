@@ -1,0 +1,3 @@
+/* 머리줄 두 개를 본문 폭(560px)에 맞춤 */
+.sbar,.rm-hero{max-width:560px;margin-left:auto;margin-right:auto}
+.rm-hero{padding-left:16px;padding-right:16px}

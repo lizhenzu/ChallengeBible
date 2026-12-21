@@ -1,0 +1,3 @@
+/* 조금 더 진하게 */
+html body .rc .rc-mark.done, html body .rc .pick[aria-pressed="true"]{background:#CDD3D1;color:#2D3835;border-color:#A9B2AF;box-shadow:var(--mb-done-shadow)}
+.rc .pick[aria-pressed="true"] b,.rc .pick[aria-pressed="true"] .pt{color:#2D3835}

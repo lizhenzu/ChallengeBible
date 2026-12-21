@@ -1,0 +1,4 @@
+/* 완료 = 회색(미션 카드와 같은 규칙), 아직 = 연한 민트 */
+html body .rc .rc-mark.done, html body .rc .pick[aria-pressed="true"]{background:#ECEEED;color:#5B6663;border-color:#D5DAD8;box-shadow:var(--mb-done-shadow)}
+.rc .pick[aria-pressed="true"] b,.rc .pick[aria-pressed="true"] .pt{color:#5B6663}
+.rc-n.on,.rc-s .rc-n{}

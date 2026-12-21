@@ -32,7 +32,7 @@ public sealed class TenantPageFilter(TenantResolver resolver, TenantContext tena
             case TenantResolution.NotMember when tenant.IsFamilyGuest && context.HandlerInstance is IFamilyGuestPage:
                 break;   // 다른 부서 가족팀원은 팀보기방만(ADR 0154 결정 25)
             case TenantResolution.NotMember:
-                context.Result = new RedirectResult($"/join?code={tenant.Current.JoinCode.Trim()}");
+                context.Result = new RedirectResult($"/account/onboard?code={tenant.Current.JoinCode.Trim()}");
                 return;
         }
         var need = context.HandlerInstance.GetType().GetCustomAttribute<TenantRolesAttribute>();

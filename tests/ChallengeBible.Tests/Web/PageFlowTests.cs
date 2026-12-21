@@ -62,22 +62,16 @@ public partial class PageFlowTests : IClassFixture<WebApplicationFactory<Program
         Assert.Equal(HttpStatusCode.Redirect, signup.StatusCode);
         Assert.Equal("/account/onboard", signup.Headers.Location!.OriginalString);   // ADR 0149: 가입 다음은 S3 부서 · 역할
 
-        var found = await c.PostAsync("/join?handler=Find", new FormUrlEncodedContent(new Dictionary<string, string>
+        // 2026-12-18 사용자: 부서 고르기는 한 화면 — 부서 주소(코드)로 오면 그 부서가 골라진 채로 보인다
+        var kidsId = InMemoryDb.Raw(_db).Tenants.Single(t => t.Slug == "jamsil-kids").Id;
+        Assert.Contains($"value=\"{kidsId}\" checked=\"checked\"", await c.GetStringAsync("/account/onboard?code=jskids"));
+        var applied = await c.PostAsync("/account/onboard?handler=Next", new FormUrlEncodedContent(new[]
         {
-            ["__RequestVerificationToken"] = await Token(c, "/join"),
-            ["Code"] = "jskids",
-        }));
-        var foundHtml = await found.Content.ReadAsStringAsync();
-        Assert.Matches(@"<small>잠실새내교회</small>\s*<b>유년부</b>", foundHtml);
-
-        var applied = await c.PostAsync("/join?handler=Apply", new FormUrlEncodedContent(new[]
-        {
-            new KeyValuePair<string, string>("__RequestVerificationToken", await Token(c, "/join")),
-            new("Code", "JSKIDS"),
-            new("SelectedRoles", Roles.Participant),
+            new KeyValuePair<string, string>("__RequestVerificationToken", await Token(c, "/account/onboard?code=jskids")),
+            new("TenantId", kidsId.ToString()), new("RoleKind", SignupRoleKind.Student), new("Code", "jskids"),
         }));
         Assert.Equal(HttpStatusCode.Redirect, applied.StatusCode);
-        Assert.Equal("/jamsil-kids", applied.Headers.Location!.OriginalString);   // 승인 없이 바로 소속(R-340, 2026-11-20)
+        Assert.Equal("/account/done", applied.Headers.Location!.OriginalString);   // 승인 없이 바로 소속(R-340, 2026-11-20) — 완료 화면 다음 그 부서
         Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/jamsil-kids")).StatusCode);
     }
 }

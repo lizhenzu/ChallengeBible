@@ -1,0 +1,8 @@
+/* 시안 3: 세로 줄로 이어진 단계(타임라인) */
+.sC{padding:16px 16px 16px 14px}.sC .rc-steps{display:none}
+.sC-i{display:grid;grid-template-columns:24px 1fr;gap:12px;position:relative}
+.sC-i+.sC-i{margin-top:18px}
+.sC-i:not(:last-child)::before{content:"";position:absolute;left:11px;top:28px;bottom:-14px;width:2px;background:#9FD3C6}
+.sC-n{width:24px;height:24px;border-radius:50%;background:#0D7A68;color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.sC-t{display:block;font-size:15px;font-weight:700;color:#0D7A68;line-height:24px}
+.sC .rc-top{margin-top:8px}.sC .rc-h{margin-top:8px}.sC .rc-stamp{top:10px}

@@ -210,3 +210,80 @@ html[data-install="installed"] .dh .dh-inst { display: none; }
   .dh .rc .ring { width: 144px; height: 144px; }
   .dh .rc .rt { font-size: 17px; margin-top: 9px; }
 }
+
+/* ── 11. 폰 가로 모드(2026-12-18 사용자 시안) ──────────────────────────────
+   폰을 눕히면 높이가 330px 안팎이라 위쪽 큰 글자만 보이고 「4가지 도전」은 아래로 밀린다.
+   → 왼쪽 = 머리(인사 · 제목 · 점수 링), 오른쪽 = 검색 + 4가지 도전 2×2 카드. 색 · 글자는 그대로, 배치만.
+   가로 방향 + 높이 500px 이하일 때만 적용 → 컴퓨터 · 세로 모드는 그대로. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .vb-landing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .vb-landing > * { grid-column: 1 / -1; }
+  .vb-landing > .vb-hero { grid-column: 1; grid-row: 1; border-bottom: 0; }
+  .vb-landing > .dh { grid-column: 2; grid-row: 1; max-width: none; margin: 0; width: 100%; }
+  .dh:has(> .dh-hero) { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .dh:has(> .dh-hero) > * { grid-column: 1 / -1; }
+  .dh:has(> .dh-hero) > .dh-hero { grid-column: 1; grid-row: 1; }
+  .dh:has(> .dh-hero) > .dh-main { grid-column: 2; grid-row: 1; }
+
+  /* 왼쪽 머리를 낮게 */
+  .vb-hero-in { padding: 18px 14px 10px 20px; }
+  .vb-body { margin-top: 8px !important; }
+  .vb-hero-row .vb-ring, .vb-hero-row .vb-ringcol { margin-top: 8px !important; margin-right: 0 !important; }
+  .brand-title { font-size: 28px; }
+  .vb-tag { margin-top: 6px !important; font-size: 12.5px; }
+  .vb-pills { margin-top: 10px; }
+  .dh .dh-hero { padding: 18px 14px 10px 20px; }
+  .dh .dh-body { margin-top: 8px; }
+  .dh .dh-title { font-size: 28px; }
+  .dh .dh-tag { margin-top: 6px; font-size: 12.5px; }
+  .dh .dh-ring { margin-top: 8px; margin-right: 0; }
+  .dh .dh-ring .dh-rg { width: 92px; height: 92px; }
+
+  /* 오른쪽: 검색 + 4가지 도전(세로와 같은 줄 목록, 2열) */
+  .dh .dh-main { padding: 16px 20px 24px 14px; }
+  .dh .dh-main .dh-search { height: 36px; margin-bottom: 8px; }
+  .dh .dh-sec-h h2 { font-size: 19px; }
+  .dh .dh-sec-h p { font-size: 12px; }
+  .dh .dh-list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; margin-top: 6px; }
+  .dh .dh-item { min-width: 0; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 5px; padding: 12px 0; }
+  .dh .dh-no { font-size: 17px; }
+  .dh .dh-t small { font-size: 11px; line-height: 1.25; }
+  .dh .dh-t b { font-size: 16px; line-height: 1.25; word-break: keep-all; }
+  .dh .dh-t span { margin-top: 3px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; word-break: keep-all; }
+  .dh .dh-go { width: 24px; height: 24px; }
+  .dh .dh-go svg { width: 13px; height: 13px; }
+  .dh .dh-foot { margin-top: 14px; }
+
+  /* 링 크기 · 여백(검증자 지적): 720px 이상 규칙과 !important 를 이기도록 같은 우선순위로 */
+  :is(.vb-landing, .vb-dept) .vb-hero-row .vb-ring .ring, .vb-landing .vb-ring.rc .ring { width: 92px !important; height: 92px !important; }
+  :is(.vb-landing, .vb-dept) .vb-hero-row .vb-ring .rb-pts { font-size: 19px !important; }
+  :is(.vb-landing, .vb-dept) .vb-hero-row .vb-ring .rb-pts i { font-size: 11px !important; }
+  :is(.vb-landing, .vb-dept) .vb-hero-row .vb-ring .rb-stg { font-size: 11px !important; }
+  .vb-landing .vb-hero-in { padding-bottom: 10px; }
+  .vb-landing .vb-pills { margin-top: 10px; }
+  .vb-hi b { font-size: 20px; }
+  .dh .dh-ringcol, .dh .dh-hero-row .dh-ring { margin: 8px 0 0; }
+  .dh .rc { margin: 8px 0 0; }
+  .dh .rc .ring { width: 92px; height: 92px; }
+}
+
+/* 큰 가로 화면(아이폰 등, 높이 360px 이상)이면 글자 · 간격을 한 단계 키움(2026-12-18 사용자 시안). 작은 폰은 위 규칙 그대로 */
+@media (orientation: landscape) and (min-height: 360px) and (max-height: 500px) {
+  .vb-hero-in { padding: 22px 18px 12px 24px; }
+  .dh .dh-hero { padding: 22px 18px 12px 24px; }
+  .brand-title, .dh .dh-title { font-size: 34px; }
+  .vb-tag, .dh .dh-tag { font-size: 14px; }
+  .vb-hi b { font-size: 24px; }
+  .vb-hero-row .vb-ring .ring, .vb-landing .vb-ring.rc .ring { width: 108px !important; height: 108px !important; }
+  :is(.vb-landing, .vb-dept) .vb-hero-row .vb-ring .rb-pts { font-size: 22px !important; }
+  .dh .dh-main { padding: 20px 24px 24px 14px; }
+  .dh .dh-main .dh-search { height: 42px; margin-bottom: 10px; }
+  .dh .dh-sec-h h2 { font-size: 21px; }
+  .dh .dh-sec-h p { font-size: 13px; }
+  .dh .dh-item { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; padding: 20px 0; }
+  .dh .dh-no { font-size: 20px; }
+  .dh .dh-t small { font-size: 11.5px; }
+  .dh .dh-t b { font-size: 18px; }
+  .dh .dh-t span { font-size: 12.5px; }
+  .dh .dh-go { width: 30px; height: 30px; }
+}

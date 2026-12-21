@@ -28,7 +28,6 @@ public class RankingModel(RankingService ranking, FamilyTeamService families, Te
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
-        if (!tenant.Current.MissionEnabled) return NotFound();
         Data = await ranking.GetAsync(ct);
         if (!Data.Enabled) return NotFound();   // 기본 규칙의 "순위" 스위치
         Families = await families.RankingAsync(ct);

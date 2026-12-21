@@ -87,16 +87,9 @@ public partial class Prayer365Tests : IClassFixture<WebApplicationFactory<Progra
     }
 
     [Fact]
-    public async Task R316_학생과_새친구에게는_화면_카드_메뉴가_없고_교사_학부모는_본다()
+    public async Task R316_학생_새친구_교사_학부모_모두_보고_손님은_로그인으로_간다()
     {
-        foreach (var who in new[] { "kid", "newbie" })
-        {
-            var c = await Login(who);
-            Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync("/kids/prayer365")).StatusCode);
-            var home = await Home(c, "kids");
-            Assert.DoesNotContain("/kids/prayer365", home);
-        }
-        foreach (var who in new[] { "teacher", "mom" })
+        foreach (var who in new[] { "kid", "newbie", "teacher", "mom" })   // ADR 0159: 학생 · 새친구도 본다
         {
             var c = await Login(who);
             var page = await c.GetStringAsync("/kids/prayer365");
@@ -108,8 +101,11 @@ public partial class Prayer365Tests : IClassFixture<WebApplicationFactory<Progra
             Assert.Contains("<a class=\"dh-item dh-k4\" href=\"/kids/prayer365\"", home);      // 프로그램 목록(시안 B)
             Assert.DoesNotContain("class=\"tdr2-r\" href=\"/kids/prayer365\"", home);      // 2026-11-22 2차: 메뉴에서 프로그램 그룹 제거
         }
-        var anon = await _app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }).GetAsync("/kids/prayer365");
-        Assert.NotEqual(HttpStatusCode.OK, anon.StatusCode);
+        var guest = _app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var anon = await guest.GetAsync("/kids/prayer365");
+        Assert.Equal(HttpStatusCode.Redirect, anon.StatusCode);
+        Assert.Contains("/account/login", anon.Headers.Location!.OriginalString);
+        Assert.Contains("href=\"/account/login?returnUrl=%2Fkids%2Fprayer365\"", await guest.GetStringAsync("/kids"));   // 손님 홈에도 365(누르면 로그인)
     }
 
     [Fact]
@@ -166,37 +162,56 @@ public partial class Prayer365Tests : IClassFixture<WebApplicationFactory<Progra
     }
 
     [Fact]
-    public async Task 플랫폼_관리자는_유년부_JSON_으로_진짜_기도문을_넣고_고치고_샘플로_빈_날을_채운다()
+    public async Task 플랫폼_관리자는_달력판에서_기도문을_보고_고친다_입력_카드와_가져오기는_없다()
     {
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            raw.Prayers365.Add(new ChallengeBible.Infrastructure.Data.Prayer365 { MonthDay = "0105", Title = "진짜 제목", VerseRef = "시 1:1", Body = "사랑의 하나님,\n진짜 본문\n아멘.", IsReviewed = true, IsSample = false });
+            raw.SaveChanges();
+        }
         var op = await Login("operator");
         await op.GetAsync("/platform");
         var page = await op.GetStringAsync("/platform/prayer365");
-        Assert.Contains("href=\"/platform/prayer365/edit?md=0105\"", page);
-        var json = "Results\r\n[{\"MonthDay\":\"0105\",\"Title\":\"진짜 제목\",\"VerseRef\":\"시 1:1\",\"Body\":\"사랑의 하나님,\\n진짜 본문\\n아멘.\",\"Fixes\":\"[{\\\"From\\\":\\\"a\\\",\\\"To\\\":\\\"b\\\"}]\",\"IsReviewed\":true},"
-            + "{\"MonthDay\":\"1332\",\"Title\":\"틀린 날\",\"Body\":\"x\"}]";
+        Assert.Contains("href=\"/platform/prayer365/edit?md=0105\"", page);   // 달력판에서 눌러 고친다
+        Assert.DoesNotContain("진짜 기도문 넣기", page);   // 2026-12-17 사용자: 입력 카드 삭제
+        Assert.DoesNotContain("빈 날을 샘플로 채우기", page);
+        Assert.DoesNotContain("handler=Import", page);
         var tok = TokenRx().Match(page).Groups[1].Value;
-        var res = await op.PostAsync("/platform/prayer365?handler=Import", new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = tok, ["json"] = json }));
-        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
-        Assert.Contains("기도문 1편을 넣었어요. 날짜 · 제목 · 본문이 빠진 1줄은 건너뛰었어요.", await op.GetStringAsync("/platform/prayer365"));
-        using (var raw = InMemoryDb.Raw(_db))
-        {
-            var p = Assert.Single(raw.Prayers365);
-            Assert.Equal(("진짜 제목", false, true), (p.Title, p.IsSample, p.IsReviewed));
-        }
+        foreach (var h in new[] { "Import", "Samples" })   // 옛 주소로 보내도 아무것도 넣지 않는다
+            await op.PostAsync("/platform/prayer365?handler=" + h, new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = tok, ["json"] = "[{\"MonthDay\":\"0106\",\"Title\":\"x\",\"Body\":\"y\"}]" }));
+        using (var raw = InMemoryDb.Raw(_db)) Assert.Equal("0105", Assert.Single(raw.Prayers365).MonthDay);
+
         var mom = await Login("mom");
         var pray = await mom.GetStringAsync("/kids/prayer365");
         Assert.Contains("진짜 제목", pray);
         Assert.Contains("<p class=\"call\">사랑의 하나님,</p>", pray);
         Assert.Contains("p365-amen", pray);
+        Assert.NotEqual(HttpStatusCode.OK, (await mom.GetAsync("/platform/prayer365")).StatusCode);
+    }
 
-        tok = TokenRx().Match(await op.GetStringAsync("/platform/prayer365")).Groups[1].Value;
-        await op.PostAsync("/platform/prayer365?handler=Samples", new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = tok }));
+    [Fact]
+    public async Task 플랫폼_고치기_화면은_유년부_모양이고_교정_기록과_미리_보기가_있다()
+    {
         using (var raw = InMemoryDb.Raw(_db))
         {
-            Assert.Equal(366, raw.Prayers365.Count());
-            Assert.Equal("진짜 제목", raw.Prayers365.Single(p => p.MonthDay == "0105").Title);   // 있는 날은 그대로
+            raw.Prayers365.Add(new ChallengeBible.Infrastructure.Data.Prayer365 { MonthDay = "1109", Title = "미리 볼 제목", VerseRef = "시 1:1", VerseText = "복 있는 사람은", Body = "사랑의 하나님,\n진짜 본문\n아멘.", Fixes = "[{\"From\":\"하움소서\",\"To\":\"하옵소서\"}]", IsSample = false });
+            raw.SaveChanges();
         }
-        Assert.NotEqual(HttpStatusCode.OK, (await mom.GetAsync("/platform/prayer365")).StatusCode);
+        var op = await Login("operator");
+        await op.GetAsync("/platform");
+        var edit = await op.GetStringAsync("/platform/prayer365/edit?md=1109");
+        Assert.Contains("pe-edg", edit);                                  // 왼쪽 교정 기록 + 오른쪽 틀
+        Assert.Contains("<s>하움소서</s> / <b>하옵소서</b>", edit);   // 교정 기록(원문 / 교정)
+        Assert.Contains("href=\"/platform/prayer365/preview?md=1109\"", edit);   // 미리 보기
+        Assert.Contains("name=\"verseText\"", edit);
+
+        var prev = await op.GetStringAsync("/platform/prayer365/preview?md=1109");
+        Assert.Contains("미리 볼 제목", prev);
+        Assert.Contains("<p class=\"call\">사랑의 하나님,</p>", prev);
+        Assert.Contains("p365-amen", prev);
+
+        var mom = await Login("mom");
+        Assert.NotEqual(HttpStatusCode.OK, (await mom.GetAsync("/platform/prayer365/preview?md=1109")).StatusCode);   // 플랫폼 관리자만
     }
 
     [Fact]

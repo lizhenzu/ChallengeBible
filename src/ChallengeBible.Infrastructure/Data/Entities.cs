@@ -20,9 +20,11 @@ public sealed class Tenant
     public string? AppShortName { get; set; }
     /// <summary>주일 출결 보고서 종이 맨 위 영문 머리글(R-253). null = "ATTENDANCE REPORT". 예: JAMSIL SAENAE CHURCH</summary>
     public string? ReportOrg { get; set; }
-    public bool MissionEnabled { get; set; }
-    public bool ReadingEnabled { get; set; }
-    /// <summary>도전!!!성경필사(ADR 0099): 세 번째 프로그램. 기본 켬(2026-11-16 사용자 "무조건 on, 만일을 위해 off 는 둔다").</summary>
+    /// <summary>예전 프로그램 켜기 · 끄기 칸(R-150). 2026-12-19 사용자: 네 도전(미션 · 통독 · 필사 · 365)은 모든 부서에서 늘 켬 — 끄고 켜는 기능을 없앴다(ADR 0158). 화면 · 코드는 이 값을 읽지 않는다. 열은 DB 호환으로만 남는다.</summary>
+    public bool MissionEnabled { get; set; } = true;
+    /// <summary>예전 칸(ADR 0158 참고). 읽지 않는다.</summary>
+    public bool ReadingEnabled { get; set; } = true;
+    /// <summary>예전 칸(ADR 0158 참고). 읽지 않는다.</summary>
     public bool CopyEnabled { get; set; } = true;
     /// <summary>「부모님과 함께하는 미션북」 칸을 메인화면에 보일지(ADR 0142, 2026-11-27 사용자 「유년부만 보이고 다른 부서는 숨김」). 기본 끔 — 마이그레이션이 유년부만 켠다. 기능이 아직 없어 켜져 있어도 흐리게 · 안 눌린다.</summary>
     public bool MissionBookEnabled { get; set; }
@@ -42,11 +44,11 @@ public sealed class Tenant
     public DateTime CreatedUtc { get; set; }
 }
 
-/// <summary>부서 순서 기본값(ADR 0154, R-390): 이름에 든 연령 낱말로 정한다(영아부 1 · 유아부 2 · 유치부 3 · 유년부 4 · 초등부 5 · 중등부 6 · 고등부 7 · 청년부 8 · 장년부 9, 맞는 이름이 없으면 맨 뒤).</summary>
+/// <summary>부서 순서 기본값(ADR 0154, R-390): 이름에 든 연령 낱말로 정한다(영아부 1 · 유아부 2 · 유치부 3 · 유년부 4 · 초등부 5 · 중등부 6 · 고등부 7 · 청년부 8 · 장년부 9 · 중년부 10 · 실버부 11, 맞는 이름이 없으면 맨 뒤).</summary>
 public static class TenantOrder
 {
     public const int Unknown = 999;
-    private static readonly string[] Ages = ["영아부", "유아부", "유치부", "유년부", "초등부", "중등부", "고등부", "청년부", "장년부"];   // 플랫폼 부서 카드 순서(DeptOrder)와 같은 목록
+    private static readonly string[] Ages = ["영아부", "유아부", "유치부", "유년부", "초등부", "중등부", "고등부", "청년부", "장년부", "중년부", "실버부"];   // 플랫폼 부서 카드 순서(DeptOrder)와 같은 목록
 
     public static int FromName(string? name)
     {

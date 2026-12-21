@@ -40,8 +40,6 @@ public abstract class CopyPageBase(CopyService copy, TenantContext tenant) : Pag
     public CopyService Copy => copy;
     public string Slug => tenant.Current.Slug;
     public static readonly CultureInfo Ko = new("ko-KR");
-    /// <summary>필사를 끈 부서만 막는다. 임시 부서(가입 · 승인 전)에서도 쓴다(2026-11-17 사용자, ADR 0110) — 기록은 계정에 붙어 승인 뒤 그대로 이어진다.</summary>
-    protected bool Off => !tenant.Current.CopyEnabled;
     public string WriteUrl(byte book, short chapter, short? verse = null) => $"/{Slug}/copy/write/{book}/{chapter}" + (verse is > 0 ? $"?v={verse}" : "");
     public static string Pct(double p) => p.ToString("0.0");
     /// <summary>목차 "빠른 이동 · 이어 쓰기"(ADR 0105). 화면이 읽어 두면 보인다.</summary>
@@ -65,7 +63,6 @@ public class IndexModel(CopyService copy, TenantContext tenant, CopyGiftService 
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
-        if (Off) return NotFound();
         if (!Tenant.IsLobby) await gifts.EnsureAsync(ct);   // 신약 · 구약을 다 썼으면 완필 선물(R-307). 임시 부서에서는 안 만든다(승인된 부서에서 생김)
         Data = await Copy.SummaryAsync(ct);
         Resume = Data.Resume;
@@ -97,7 +94,6 @@ public class BooksModel(CopyService copy, TenantContext tenant) : CopyPageBase(c
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
-        if (Off) return NotFound();
         await LoadResumeAsync(ct);   // 목차 "이어 쓰기"(ADR 0105)
         (Books, ChapterDone) = await Copy.BooksAsync(ct);
         Counts = await Copy.CountsAsync(ct);
@@ -107,7 +103,6 @@ public class BooksModel(CopyService copy, TenantContext tenant) : CopyPageBase(c
     /// <summary>장 하나를 이미 필사한 장으로 표시(on) · 취소(fetch, JSON, R-309). 신약 · 구약을 막 다 채웠으면 완필 선물을 만든다.</summary>
     public async Task<IActionResult> OnPostMarkAsync(byte book, short chapter, bool on, [FromServices] CopyGiftService gifts, CancellationToken ct)
     {
-        if (Off) return NotFound();
         var r = await Copy.MarkChapterAsync(book, chapter, on, ct);
         if (r.NewlyDone && !Tenant.IsLobby) await gifts.EnsureAsync(ct);
         return new JsonResult(new { ok = r.Error == CopySaveError.None, chapterDone = r.ChapterDone, chapterVerses = r.ChapterVerses, newlyDone = r.NewlyDone });
@@ -132,7 +127,6 @@ public class WriteModel(CopyService copy, TenantContext tenant, BibleTextService
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
-        if (Off) return NotFound();
         await LoadResumeAsync(ct);   // 목차 "이어 쓰기"(ADR 0105)
         Data = await Copy.ChapterAsync(bible, Book, Chapter, V, ct);
         if (Data is null) return NotFound();
@@ -158,7 +152,6 @@ public class WriteModel(CopyService copy, TenantContext tenant, BibleTextService
     /// <summary>절 하나 저장(fetch, JSON). 글자가 다르면 저장하지 않는다. 신약 · 구약을 막 다 썼으면 완필 선물을 만든다.</summary>
     public async Task<IActionResult> OnPostSaveAsync(byte book, short chapter, short verse, string? translation, string? typed, CancellationToken ct)
     {
-        if (Off) return NotFound();
         var r = await Copy.SaveAsync(bible, book, chapter, verse, translation ?? "", typed, ct);
         if (r.NewlyDone && !Tenant.IsLobby) await gifts.EnsureAsync(ct);
         return new JsonResult(new
@@ -177,7 +170,7 @@ public class ParticipantsModel(CopyService copy, TenantContext tenant, CheerServ
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
-        if (Off || Tenant.IsLobby) return NotFound();   // 임시 부서: 모르는 사람끼리 이름 · 진도가 보이지 않게(0064, 통독과 같음)
+        if (Tenant.IsLobby) return NotFound();   // 임시 부서: 모르는 사람끼리 이름 · 진도가 보이지 않게(0064, 통독과 같음)
         var rows = await Copy.BoardAsync(ct);
         var totals = await Copy.SummaryAsync(ct);
         Resume = totals.Resume;   // 목차 "이어 쓰기"(ADR 0105)

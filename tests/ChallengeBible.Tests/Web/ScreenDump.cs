@@ -73,7 +73,7 @@ public partial class ScreenDump(WebApplicationFactory<Program> factory) : IClass
         using (var raw = InMemoryDb.Raw(db)) { raw.SaveChanges(); }
 
         var newbie = await SignUp("minji", "김민지");
-        await Save(newbie, "/join?code=JSKIDS", "04-참여신청");
+        await Save(newbie, "/account/onboard?code=JSKIDS", "04-참여신청");
 
         // 김철수: 3 · 4일 미션 + 오늘 말씀 하나
         var token = TokenRx().Match(await kid.GetStringAsync("/jamsil-kids/word")).Groups[1].Value;
@@ -481,8 +481,8 @@ public partial class ScreenDump(WebApplicationFactory<Program> factory) : IClass
             foreach (var t in raw.Tenants) t.JoinListed = true;
             raw.SaveChanges();
         }
-        await Save(newbie, "/join", "30-참여신청-목록");
-        await Save(newbie, "/join?code=JSELEM", "31-참여신청-주소로");
+        await Save(newbie, "/account/onboard", "30-참여신청-목록");
+        await Save(newbie, "/account/onboard?code=JSELEM", "31-참여신청-주소로");
 
         // 임시 부서 "처음 오신 분"(0064, 확정 시안 임시부서-내부서찾기 ㄱ안): 가입하면 바로 여기, 맨 위 "내 부서 찾기" 띠
         var lobby = InMemoryDb.SeedTenant(db, "welcome", "WELCOM");

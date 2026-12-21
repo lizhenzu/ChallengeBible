@@ -16,7 +16,10 @@
 .tl-btn b { display: block; font-size: 14px; }
 .tl-btn span { display: block; margin-top: 2px; font-size: 12px; color: #0D7A68; font-weight: 700; }
 .tl-btn small { display: block; margin-top: 2px; font-size: 11px; color: #8A9893; }
-.tl-two { display: flex; gap: 8px; }
-.tl-two a { flex: 1; min-height: 44px; border: 1px solid #DCEFE6; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #16211C; text-decoration: none; }
-.tl-chip:focus-visible, .tl-btn:focus-visible, .tl-two a:focus-visible, .tl-hd a:focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--ring); }
+.tl-chip:focus-visible, .tl-btn:focus-visible, .tl-hd a:focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--ring); }
 a.tl-btn { text-decoration: none; }
+/* 이관 명단 로그인(임시, ADR 0156) */
+.il-q { width: 100%; margin-bottom: 10px; }
+button.tl-chip { font: inherit; font-size: 12.5px; cursor: pointer; }
+.tl-btn[hidden] { display: none; }
+.tl-list > .tl-btn { margin-bottom: 7px; }

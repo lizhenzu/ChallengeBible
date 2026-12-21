@@ -50,16 +50,6 @@
     }
     else if (Model.Tab == "prog")
     {
-        <form method="post" action="@H("Programs")" asp-antiforgery="true" class="tnd-box">
-            <input type="hidden" name="id" value="@t.Id" /><input type="hidden" name="tab" value="prog" />
-            <h3>프로그램 <span>· 하나 이상</span></h3>
-            <div class="rl">
-                <label><input type="checkbox" name="mission" value="true" checked="@t.MissionEnabled" />도전!!!성경미션</label>
-                <label><input type="checkbox" name="reading" value="true" checked="@t.ReadingEnabled" />도전!!!성경통독</label>
-                <label><input type="checkbox" name="copy" value="true" checked="@t.CopyEnabled" />도전!!!성경필사</label>
-            </div>
-            <button type="submit" class="btn s sm mt">프로그램 저장</button>
-        </form>
         <form method="post" action="@H("Code")" asp-antiforgery="true" class="tnd-box">
             <input type="hidden" name="id" value="@t.Id" /><input type="hidden" name="tab" value="prog" />
             <h3>참여 코드 <span>· 선생님이 아이들에게 알려 주는 코드</span></h3>
