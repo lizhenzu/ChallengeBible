@@ -19,10 +19,12 @@ public partial class VoiceTests : IClassFixture<WebApplicationFactory<Program>>
     private sealed class FakeTypecast : HttpMessageHandler, IHttpClientFactory
     {
         public string? Key, Body; public HttpStatusCode Status = HttpStatusCode.OK;
+        public string? FailModel;   // 이 모델로 부르면 500
         public HttpClient CreateClient(string name) => new(this);
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken ct)
         {
             Key = r.Headers.GetValues("X-API-KEY").Single(); Body = await r.Content!.ReadAsStringAsync(ct);
+            if (FailModel is not null && Body.Contains($"\"model\":\"{FailModel}\"")) return new HttpResponseMessage(HttpStatusCode.InternalServerError) { Content = new StringContent("{}") };
             var res = new HttpResponseMessage(Status) { Content = new ByteArrayContent(Status == HttpStatusCode.OK ? [1, 2, 3] : "{\"message\":\"bad\"}"u8.ToArray()) };
             if (Status == HttpStatusCode.OK) res.Content.Headers.ContentType = new("audio/mpeg");
             return res;
@@ -159,7 +161,8 @@ public partial class VoiceTests : IClassFixture<WebApplicationFactory<Program>>
         var res = await Post(op, "/platform/voice", "/platform/voice?handler=MakeOne", new() { ["text"] = "안녕", ["name"] = "day01" });
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.Equal([1, 2, 3], await res.Content.ReadAsByteArrayAsync());
-        Assert.Equal("day01.mp3", res.Content.Headers.ContentDisposition!.FileName!.Trim('"'));
+        Assert.Equal("day01_ssfm-v30.mp3", res.Content.Headers.ContentDisposition!.FileName!.Trim('"'));
+        Assert.Equal("ssfm-v30", res.Headers.GetValues("X-Voice-Model").Single());   // 화면이 파일 · zip 이름에 붙인다
         Assert.Equal("KEY-ABCD", _fake.Key);
         Assert.Contains("\"voice_id\":\"tc_1\"", _fake.Body);
         // 대사 말고는 DB 값이 그대로 REST 본문으로 간다(기본: ssfm-v30 · kor · mp3 · 1.0)
@@ -169,6 +172,16 @@ public partial class VoiceTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal("mp3", o.GetProperty("output").GetProperty("audio_format").GetString());
         Assert.Equal(1.0m, o.GetProperty("output").GetProperty("audio_tempo").GetDecimal());
         Assert.Equal("안녕", System.Text.Json.JsonDocument.Parse(_fake.Body!).RootElement.GetProperty("text").GetString());
+    }
+
+    [Fact]
+    public async Task 대체_모델로_만들면_파일명에도_대체_모델이_붙는다()
+    {
+        var op = await Login("op@example.com");
+        await Post(op, "/platform/voice", "/platform/voice?handler=Save", new() { ["VoiceId"] = "tc_1", ["ApiKey"] = "KEY-ABCD", ["Model2"] = "ssfm-v31", ["Language"] = "kor", ["AudioFormat"] = "mp3", ["AudioTempo"] = "1.0" });
+        _fake.FailModel = "ssfm-v31";
+        var res = await Post(op, "/platform/voice", "/platform/voice?handler=MakeOne", new() { ["text"] = "안녕", ["name"] = "day01" });
+        Assert.Equal("day01_ssfm-v30.mp3", res.Content.Headers.ContentDisposition!.FileName!.Trim('"'));
     }
 
     [Fact]

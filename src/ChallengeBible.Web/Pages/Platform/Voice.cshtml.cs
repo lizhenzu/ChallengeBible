@@ -58,6 +58,7 @@ public class VoiceModel(VoiceService voice) : PageModel, ITitled
         var r = await voice.SynthesizeAsync(User.UserName()!, text, ct);
         if (r.Audio is null) return new JsonResult(new { error = r.Error }) { StatusCode = r.Retry ? 429 : 422 };   // 429 = 요청이 몰림 → 화면이 기다렸다 다시 부른다
         var ext = r.ContentType?.Contains("mpeg") == true ? "mp3" : r.ContentType?.Contains("wav") == true ? "wav" : (await voice.GetAsync(User.UserName()!, ct))?.AudioFormat ?? "mp3";
-        return File(r.Audio, r.ContentType ?? "audio/wav", $"{safe}.{ext}");
+        Response.Headers["X-Voice-Model"] = r.Model;   // 화면이 파일 · zip 이름에 붙인다
+        return File(r.Audio, r.ContentType ?? "audio/wav", $"{safe}_{r.Model}.{ext}");
     }
 }

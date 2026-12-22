@@ -54,7 +54,7 @@
     bump(false);
     runQueue(jobs, token).then(function () {
       var files = lastJobs.map(function (j) { return okMap.get(j.row); }).filter(Boolean);
-      if (files.length) buildZip(files).then(function (z) { var u = URL.createObjectURL(z); blobs.push(u); zipEl.href = u; zipEl.download = zipName(); zipEl.hidden = false; });
+      if (files.length) buildZip(files).then(function (z) { var u = URL.createObjectURL(z); blobs.push(u); zipEl.href = u; zipEl.download = zipName(files); zipEl.hidden = false; });
       running = false; runBtn.disabled = false; retryBtn.disabled = false; refresh(); bump(true);
     });
   }
@@ -117,9 +117,10 @@
           if (res.status === 429 && attempt < tries) return pause(attempt * retryMs).then(go);
           if (!res.ok) return res.json().catch(function () { return {}; }).then(function (d) { throw new Error(d.error || '만들지 못했어요(오류 ' + res.status + ').'); });
           return res.blob().then(function (b) {
-            var file = j.name + '.' + extOf(res.headers.get('Content-Type') || ''), link = document.createElement('a');
+            var model = (res.headers.get('X-Voice-Model') || '').replace(/[\\\/:*?"<>|\u0000-\u001f]/g, '');
+            var file = j.name + (model ? '_' + model : '') + '.' + extOf(res.headers.get('Content-Type') || ''), link = document.createElement('a');
             link.href = URL.createObjectURL(b); blobs.push(link.href); link.download = file; link.textContent = '내려받기 · ' + file;
-            setSt(j.row, link, 'ok'); j.row.classList.remove('wait'); okMap.set(j.row, { name: file, blob: b }); failed.delete(j.row); bump(false); return { name: file, blob: b };
+            setSt(j.row, link, 'ok'); j.row.classList.remove('wait'); var made = { name: file, blob: b, model: model }; okMap.set(j.row, made); failed.delete(j.row); bump(false); return made;
           });
         });
       }
@@ -140,12 +141,15 @@
     return Promise.all(ws).then(function () { return results; });
   }
 
-  /* TTS_목소리한글명_년월일_시분.zip (목소리 이름을 모르면 TTS_년월일_시분.zip, 파일명에 못 쓰는 글자는 뺀다) */
-  function zipName() {
+  /* TTS_목소리한글명_모델_년월일_시분.zip (모르는 칸은 뺀다, 파일명에 못 쓰는 글자는 뺀다). 모델은 실제로 만든 것, 섞이면 + 로 잇는다 */
+  function zipName(files) {
+    var models = [];
+    files.forEach(function (f) { f.model.split('+').forEach(function (m) { if (m && models.indexOf(m) < 0) models.push(m); }); });
+    models.sort().reverse();
     var d = new Date(), p = function (n) { return ('0' + n).slice(-2); },
         t = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()),
         who = ((form && form.dataset.who) || '').replace(/[\\\/:*?"<>|\u0000-\u001f]/g, '').trim();
-    return 'TTS_' + (who ? who + '_' : '') + t + '.zip';
+    return 'TTS_' + (who ? who + '_' : '') + (models.length ? models.join('+') + '_' : '') + t + '.zip';
   }
   function stamp() { var d = new Date(), p = function (n) { return ('0' + n).slice(-2); }; return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()); }
 
