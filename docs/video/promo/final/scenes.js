@@ -5081,6 +5081,8 @@ function build(tl, T) {
       if (window.SCENE == 'c15f_mt') { const ch = [...g.children]; for (let i = 0; i < 3; i++) { Object.assign(ch[3 + 2 * i].style, { background: C[i], color: '#10161c', borderColor: C[i], boxShadow: '0 0 26px ' + C[i] + '88' }); Object.assign(ch[2 + 2 * i].style, { background: C[i], boxShadow: '0 0 26px ' + C[i] }); } }
       if (window.SCENE == 'c15f_tf') { const ch = [...g.children], PV = new URLSearchParams(location.search).get('pv') || '1';
         for (let i = 0; i < 3; i++) { Object.assign(ch[3 + 2 * i].style, { background: C[i], color: '#10161c', borderColor: C[i], boxShadow: '0 0 26px ' + C[i] + '88' }); Object.assign(ch[2 + 2 * i].style, { background: C[i], boxShadow: '0 0 26px ' + C[i] }); }
+        // 12-22 사용자: 왼쪽 진행 표시는 2막 끝까지 사라지면 안 된다 → 가로로 펼쳐지는 동안 비워진 왼쪽에 같은 표시(네 칸 모두 켜짐, 365 현재)를 다시 켜서 끝 페이드까지 둔다
+        { const keepG = g.cloneNode(true); keepG.style.opacity = 0; keepG.style.zIndex = 80; keepG.style.pointerEvents = 'none'; S.appendChild(keepG); tl2.fromTo(keepG, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, 2.2); }
         const FN = ['성경미션', '성경통독', '성경필사', '365축복기도'], SUB = ['말씀 · 퀴즈 · 기도 · 암송', '내 속도로 읽기', '말씀 따라 쓰기', '자녀를 위한 기도'], TN = ['rgba(255,210,90,.16)', 'rgba(111,224,184,.16)', 'rgba(106,168,255,.16)', 'rgba(255,79,163,.16)'], FS = [56, 56, 56, 44], CXf = i => 395 + i * 370 + 170, CY = 500;
         const wr = [0, 1, 2, 3].map(i => { const w = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: CXf(i) + 'px ' + CY + 'px', pointerEvents: 'none' }); g.appendChild(w); w.appendChild(ch[3 + 2 * i]); return w; });
         const pill = i => ch[3 + 2 * i], circ = i => ch[2 + 2 * i];
