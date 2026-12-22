@@ -1074,7 +1074,7 @@ function c12n(tl, T, V) {
   const MG = new URLSearchParams(location.search).get('mg');
   if (!MG) {
   // 5) 도장 · 점수
-  tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l5.s - (HY ? .1 : .4));
+  tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l5.s - (HY && !/[?&]sj=1/.test(location.search) ? .1 : .4));
   const stamps = [1, 2, 3, 4].map(i => { const d = el('div', '', { position: 'absolute', left: (620 + (i - 1) * 190) + 'px', top: '340px', width: '150px', height: '150px', borderRadius: '50%', border: '7px solid #34d399', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 44px ' + F, color: '#34d399', background: 'rgba(52,211,153,.10)', opacity: 0 }, '완료'); cam.appendChild(d); return d; });
   stamps.forEach((im, i) => { const t = l5.s + 1.5 + i * .2; tl.fromTo(im, { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: .3, ease: 'power3.out', immediateRender: false }, t); sfx(t + .2, 'stamp', .8); });
   const w3 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '600px', textAlign: 'center', font: '700 64px ' + F, color: '#fff' }); cam.appendChild(w3);
@@ -1085,7 +1085,7 @@ function c12n(tl, T, V) {
   const fin = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '400px', textAlign: 'center', font: '800 92px ' + F, color: '#fff', lineHeight: 1.3, letterSpacing: '-2px' }, '<div>이렇게 매일,</div><div>' + pkT('믿음') + '이 자랍니다.</div>'); cam.appendChild(fin);
   soft(tl, fin.children[0], l6.s - .1, 1.0); soft(tl, fin.children[1], l6.s + 1.2, 1.1); sfx(l6.s + 1.3, 'ding', .6);
   }
-  if (MG) { tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l5.s - (HY ? .1 : .4)); c12x(tl, T, 'k', { S, cam }); }   // 12-10: 도장 → 줄기 대신 「다1-가」(날아오는 점수 · 계단 · 색종이)
+  if (MG) { tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l5.s - (HY && !/[?&]sj=1/.test(location.search) ? .1 : .4)); c12x(tl, T, 'k', { S, cam }); }   // 12-10: 도장 → 줄기 대신 「다1-가」(날아오는 점수 · 계단 · 색종이)
   tl.fromTo(cam, { scale: 1 }, { scale: 1.04, duration: T.total, ease: 'none', immediateRender: false }, 0);
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 }
