@@ -4096,6 +4096,7 @@ function c0910(tl, T, V) {
   soft(tl, L1, d.s + .1, .6, 14); tl.to(L1, { opacity: 0, y: -12, duration: .35 }, d.s + 1.15);
   soft(tl, L2, d.s + 1.3, .7, 14); sfx(d.s + 1.35, 'ding', .8);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.03, duration: T.total, ease: 'none', immediateRender: false }, 0);
+  document.body.style.background = document.documentElement.style.background = '#020406';   /* 끝 페이드가 초록(common.css 바탕)이 아니라 표준 검정으로 */
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 }
 BUILDERS.c0910a = (tl, T) => c0910(tl, T, 'a');
