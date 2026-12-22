@@ -142,13 +142,13 @@
     return Promise.all(ws).then(function () { return results; });
   }
 
-  /* TTS_목소리한글명_모델_년월일_시분.zip (모르는 칸은 뺀다, 파일명에 못 쓰는 글자는 뺀다). 모델은 실제로 만든 것, 섞이면 + 로 잇는다 */
+  /* TTS_목소리한글명_모델_월일_시분.zip (모르는 칸은 뺀다, 파일명에 못 쓰는 글자는 뺀다). 모델은 실제로 만든 것, 섞이면 + 로 잇는다 */
   function zipName(files) {
     var models = [];
     files.forEach(function (f) { f.model.split('+').forEach(function (m) { if (m && models.indexOf(m) < 0) models.push(m); }); });
     models.sort().reverse();
     var d = new Date(), p = function (n) { return ('0' + n).slice(-2); },
-        t = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()),
+        t = p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()),
         who = ((form && form.dataset.who) || '').replace(/[\\\/:*?"<>|\u0000-\u001f]/g, '').trim();
     return 'TTS_' + (who ? who + '_' : '') + (models.length ? models.join('+') + '_' : '') + t + '.zip';
   }
