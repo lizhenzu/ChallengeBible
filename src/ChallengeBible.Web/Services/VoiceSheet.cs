@@ -3,7 +3,7 @@ using ClosedXML.Excel;
 namespace ChallengeBible.Web.Services;
 
 public sealed record VoiceSheetRow(string Name, string Text);
-public sealed record VoiceSheetResult(List<VoiceSheetRow> Rows, int Total, string? Error, string? Note);
+public sealed record VoiceSheetResult(List<VoiceSheetRow> Rows, int Total, string? Error, string? Note, string? Acts = null);
 
 /// <summary>
 /// 음성 만들기 입력 엑셀(2026-12-07 사용자): 템플릿(파일명 · 대사) 받기, 올린 엑셀을 줄 목록으로 읽기.
@@ -42,6 +42,30 @@ public static class VoiceSheet
         return ms.ToArray();
     }
 
+    private static readonly System.Text.RegularExpressions.Regex ActRx = new(@"(?<![0-9])([1-4](?:\s*[,·+~]\s*[1-4])*)\s*막(?![대내아])", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>「1막 ~ 4막」 찾기(압축 파일 이름용, 2026-12-22 사용자). 번호 순으로 한 번씩, 여럿이면 + 로 잇는다. 없으면 null. 풀어 쓴 한글(맥 파일 이름)도 읽는다.</summary>
+    private static string? FindActs(IEnumerable<string> texts)
+    {
+        var found = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var t in texts)
+            foreach (System.Text.RegularExpressions.Match m in ActRx.Matches(t.Normalize(System.Text.NormalizationForm.FormC)))
+                {
+                var list = m.Groups[1].Value.Where(c => c is >= '1' and <= '4' or '~').ToArray();   // 1,2막 · 1~4막처럼 「막」을 한 번만 쓴 것
+                for (var i = 0; i < list.Length; i++)
+                    if (list[i] == '~') { for (var n = list[i - 1]; n <= list[i + 1]; n++) found.Add(n + "막"); }
+                    else found.Add(list[i] + "막");
+            }
+        return found.Count == 0 ? null : string.Join("+", found);
+    }
+
+    /// <summary>모든 칸에서 막 찾기. 계산 못 하는 수식 칸이 있어도 업로드는 실패시키지 않는다(막 없이).</summary>
+    private static string? CellActs(XLWorkbook wb)
+    {
+        try { return FindActs(wb.Worksheets.SelectMany(w => w.CellsUsed()).Select(c => c.GetFormattedString())); }
+        catch (Exception) { return null; }
+    }
+
     public static VoiceSheetResult Read(string fileName, Stream file)
     {
         static VoiceSheetResult Fail(string e) => new([], 0, e, null);
@@ -78,7 +102,8 @@ public static class VoiceSheet
             var notes = new List<string>();
             if (total > rows.Count) notes.Add($"{total}줄 중 앞의 {rows.Count}줄만 넣었어요(한 번에 최대 {VoiceService.MaxBatch}개).");
             if (cut) notes.Add($"{VoiceService.MaxText}자를 넘는 대사는 잘랐어요.");
-            return new(rows, total, null, notes.Count == 0 ? null : string.Join(" ", notes));
+            return new(rows, total, null, notes.Count == 0 ? null : string.Join(" ", notes),
+                FindActs([Path.GetFileNameWithoutExtension(fileName)]) ?? CellActs(wb));
         }
     }
 }

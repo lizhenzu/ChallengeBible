@@ -3,7 +3,7 @@
   var form = document.getElementById('vc-form'); if (!form) return;
   var rowsEl = document.getElementById('vc-rows'), tpl = document.getElementById('vc-tpl'), addBtn = document.getElementById('vc-add'),
       countEl = document.getElementById('vc-count'), errEl = document.getElementById('vc-err'), runBtn = document.getElementById('vc-run'), zipEl = document.getElementById('vc-zip');
-  var max = parseInt(form.dataset.max, 10) || 10, url = form.dataset.url, running = false, blobs = [];
+  var max = parseInt(form.dataset.max, 10) || 10, url = form.dataset.url, running = false, blobs = [], acts = '';   // acts: 올린 엑셀에서 찾은 막(압축 파일 이름용)
 
   function rows() { return Array.prototype.slice.call(rowsEl.children); }
   function refresh() {
@@ -82,7 +82,7 @@
     fetch(form.dataset.sheet, { method: 'POST', body: fd, credentials: 'same-origin' })
       .then(function (res) { return res.json().catch(function () { return {}; }).then(function (d) { if (!res.ok) throw new Error(d.error || '엑셀을 읽지 못했어요(오류 ' + res.status + ').'); return d; }); })
       .then(function (d) {
-        rowsEl.textContent = ''; okMap.clear(); failed.clear(); lastJobs = []; total = 0; progEl.hidden = true; zipEl.hidden = true;
+        rowsEl.textContent = ''; acts = d.acts || ''; okMap.clear(); failed.clear(); lastJobs = []; total = 0; progEl.hidden = true; zipEl.hidden = true;
         d.rows.forEach(function (r) { addRow(); var row = rowsEl.lastElementChild; row.querySelector('.vc-n').value = r.name; row.querySelector('.vc-t').value = r.text; });
         refresh(); xlNote('✓ ' + d.rows.length + '줄을 채웠어요. 확인하고 「모두 만들기」를 눌러 주세요.' + (d.note ? ' ' + d.note : ''));
       })
@@ -142,7 +142,7 @@
     return Promise.all(ws).then(function () { return results; });
   }
 
-  /* TTS_목소리한글명_모델_월일_시분.zip (모르는 칸은 뺀다, 파일명에 못 쓰는 글자는 뺀다). 모델은 실제로 만든 것, 섞이면 + 로 잇는다 */
+  /* TTS_목소리한글명_모델_막_월일_시분.zip (모르는 칸은 뺀다, 파일명에 못 쓰는 글자는 뺀다). 모델은 실제로 만든 것, 섞이면 + 로 잇는다 */
   function zipName(files) {
     var models = [];
     files.forEach(function (f) { f.model.split('+').forEach(function (m) { if (m && models.indexOf(m) < 0) models.push(m); }); });
@@ -150,7 +150,7 @@
     var d = new Date(), p = function (n) { return ('0' + n).slice(-2); },
         t = p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()),
         who = ((form && form.dataset.who) || '').replace(/[\\\/:*?"<>|\u0000-\u001f]/g, '').trim();
-    return 'TTS_' + (who ? who + '_' : '') + (models.length ? models.join('+') + '_' : '') + t + '.zip';
+    return 'TTS_' + (who ? who + '_' : '') + (models.length ? models.join('+') + '_' : '') + (acts ? acts + '_' : '') + t + '.zip';
   }
   function stamp() { var d = new Date(), p = function (n) { return ('0' + n).slice(-2); }; return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()); }
 

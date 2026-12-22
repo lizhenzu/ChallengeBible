@@ -246,6 +246,29 @@ public partial class VoiceTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal((HttpStatusCode)429, res.StatusCode);
     }
 
+    [Theory]
+    [InlineData("TTS_전체대사_제1막.xlsx", "첫째", "1막")]           // 파일 이름에서
+    [InlineData("in.xlsx", "여기부터 2 막입니다", "2막")]             // 없으면 칸 내용에서
+    [InlineData("in.xlsx", "4막 다음에 3막, 다시 4막", "3막+4막")]    // 여러 막은 번호 순으로 한 번씩
+    [InlineData("3막.xlsx", "1막 이야기", "3막")]                     // 파일 이름이 먼저
+    [InlineData("in.xlsx", "11막 · 5막 · 1막대", null)]               // 1~4막이 아니면 없음
+    [InlineData("대사_1,2막.xlsx", "첫째", "1막+2막")]                // 「막」을 한 번만 쓴 묶음
+    [InlineData("대사_1~4막.xlsx", "첫째", "1막+2막+3막+4막")]
+    [InlineData("in.xlsx", "4 막내 · 3 막아", null)]
+    public void 올린_엑셀에서_막을_찾는다(string file, string text, string? acts)
+    {
+        var x = Xlsx(ws => { ws.Cell(1, 1).Value = "파일명"; ws.Cell(1, 2).Value = "대사"; ws.Cell(2, 1).Value = "a"; ws.Cell(2, 2).Value = text; });
+        Assert.Equal(acts, ChallengeBible.Web.Services.VoiceSheet.Read(file, new MemoryStream(x)).Acts);
+    }
+
+    [Fact]
+    public void 맥에서_올린_풀어쓴_한글_파일_이름에서도_막을_찾는다()
+    {
+        var x = Xlsx(ws => { ws.Cell(1, 1).Value = "파일명"; ws.Cell(1, 2).Value = "대사"; ws.Cell(2, 1).Value = "a"; ws.Cell(2, 2).Value = "글"; });
+        var nfd = "대사_제2막.xlsx".Normalize(System.Text.NormalizationForm.FormD);
+        Assert.Equal("2막", ChallengeBible.Web.Services.VoiceSheet.Read(nfd, new MemoryStream(x)).Acts);
+    }
+
     private static byte[] Xlsx(Action<ClosedXML.Excel.IXLWorksheet> fill)
     {
         using var wb = new ClosedXML.Excel.XLWorkbook();
