@@ -18,7 +18,8 @@ T = tempfile.mkdtemp(prefix='act')
 lst = open(T + '/l.txt', 'w'); starts = []; t = 0.0
 for n, lab in ORDER:
     D = os.path.abspath(D); f = f'{D}/{n}.mp4'; assert os.path.exists(f), f
-    lst.write(f"file '{f}'\n"); starts.append(t); t += dur(f)
+    vd = float(subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=duration', '-of', 'csv=p=0', f], text=True).strip())
+    lst.write(f"file '{f}'\nduration {vd:.6f}\n"); starts.append(t); t += vd   # 컨테이너 길이(소리 패딩)로 붙이면 이음마다 화면이 밀림
 lst.close(); total = t
 # 8단계(2026-12-12): 장면 mp4 의 소리를 그대로 이어 붙이면(-c copy) 장면마다 AAC 빈 구간(약 42ms)이 쌓여 막 끝에서 소리가 0.5초 가까이 늦어진다.
 # → 영상만 이어 붙이고, 장면별 소리를 풀어 「영상 길이」에 정확히 맞춘 뒤 이어서 한 번만 압축한다(실험: 0.5 · 3.5 · 6.5초 정확).
