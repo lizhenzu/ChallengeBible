@@ -1074,7 +1074,7 @@ function c12n(tl, T, V) {
   const MG = new URLSearchParams(location.search).get('mg');
   if (!MG) {
   // 5) 도장 · 점수
-  tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l5.s - (HY ? .1 : .4));
+  tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l5.s - (HY && !/[?&]sj=1/.test(location.search) ? .1 : .4));
   const stamps = [1, 2, 3, 4].map(i => { const d = el('div', '', { position: 'absolute', left: (620 + (i - 1) * 190) + 'px', top: '340px', width: '150px', height: '150px', borderRadius: '50%', border: '7px solid #34d399', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '800 44px ' + F, color: '#34d399', background: 'rgba(52,211,153,.10)', opacity: 0 }, '완료'); cam.appendChild(d); return d; });
   stamps.forEach((im, i) => { const t = l5.s + 1.5 + i * .2; tl.fromTo(im, { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: .3, ease: 'power3.out', immediateRender: false }, t); sfx(t + .2, 'stamp', .8); });
   const w3 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '600px', textAlign: 'center', font: '700 64px ' + F, color: '#fff' }); cam.appendChild(w3);
@@ -1085,7 +1085,7 @@ function c12n(tl, T, V) {
   const fin = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '400px', textAlign: 'center', font: '800 92px ' + F, color: '#fff', lineHeight: 1.3, letterSpacing: '-2px' }, '<div>이렇게 매일,</div><div>' + pkT('믿음') + '이 자랍니다.</div>'); cam.appendChild(fin);
   soft(tl, fin.children[0], l6.s - .1, 1.0); soft(tl, fin.children[1], l6.s + 1.2, 1.1); sfx(l6.s + 1.3, 'ding', .6);
   }
-  if (MG) { tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l5.s - (HY ? .1 : .4)); c12x(tl, T, 'k', { S, cam }); }   // 12-10: 도장 → 줄기 대신 「다1-가」(날아오는 점수 · 계단 · 색종이)
+  if (MG) { tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l5.s - (HY && !/[?&]sj=1/.test(location.search) ? .1 : .4)); c12x(tl, T, 'k', { S, cam }); }   // 12-10: 도장 → 줄기 대신 「다1-가」(날아오는 점수 · 계단 · 색종이)
   tl.fromTo(cam, { scale: 1 }, { scale: 1.04, duration: T.total, ease: 'none', immediateRender: false }, 0);
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 }
@@ -1144,7 +1144,7 @@ BUILDERS.c13n = BUILDERS.c13n_mt = (tl, T) => {
   kwTrack(S, tl, '성경통독', ST.map((r, i) => [r[0] - .3, r[3]]), T.total);
   const MT = window.SCENE == 'c13n_mt' ? new URLSearchParams(location.search).get('mt') : null;
   if (MT >= '2' && MT <= '7') {   // 통독 변신: 진도율 원이 폰에서 떠올라 차오른 뒤 돌아감(3안은 장 체크 점들이 날아와 원을 채움)
-    const RC = LO ? [875, 540] : [500, 540], RS = 300, DX = LO ? PX2 - 765 : 0, W = MT == '5' || MT == '7', R6 = MT == '6' || MT == '7', o = { p: 0 }, tA = MT != '2' ? l2.s + 3.9 : l3.s - .3, tF = MT != '2' ? l2.s + 4.4 : l3.s + .1, tB = LO ? l4.s - .6 : l3.s + 2.5;
+    const RC = LO ? [875, 540] : [500, 540], RS = 300, DX = LO ? PX2 - 765 : 0, W = MT == '5' || MT == '7', R6 = MT == '6' || MT == '7', o = { p: 0 }, tA = MT != '2' ? l2.s + 3.9 : l3.s - .3, tF = MT != '2' ? l2.s + 4.4 : l3.s + .1, tB = LO ? l4.s - 1.05 : l3.s + 2.5;
     const ring = el('div', '', { position: 'absolute', left: (RC[0] - RS / 2) + 'px', top: (RC[1] - RS / 2) + 'px', width: RS + 'px', height: RS + 'px', borderRadius: '50%', opacity: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 80px rgba(111,224,184,.35)' }); cam.appendChild(ring);
     const inn = el('div', '', { width: (RS - 70) + 'px', height: (RS - 70) + 'px', borderRadius: '50%', background: '#07120d', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', font: '900 76px ' + F, color: '#fff' }); ring.appendChild(inn);
     const num = el('div', '', {}, '0%'), lab = el('div', '', { font: '700 32px ' + F, color: '#6fe0b8' }, '진도율'); inn.appendChild(num); inn.appendChild(lab);
