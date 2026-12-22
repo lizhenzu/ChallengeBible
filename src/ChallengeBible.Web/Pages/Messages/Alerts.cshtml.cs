@@ -17,6 +17,8 @@ public class AlertsModel(MessageService messages) : PageModel, ITitled
     public string? OfficeHref { get; private set; }
     [BindProperty(SupportsGet = true)] public string? Ask { get; set; }
     [BindProperty(SupportsGet = true, Name = "aid")] public long AskId { get; set; }
+    /// <summary>지운 뒤 안내 한 줄(쪽지함 화면과 같은 값).</summary>
+    [TempData] public string? Msg { get; set; }
     public MsgRow? AskRow => Ask == "delete" ? Items.FirstOrDefault(r => r.Id == AskId) : null;
     private string Me => User.UserName()!;
 

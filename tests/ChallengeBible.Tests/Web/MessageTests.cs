@@ -406,4 +406,91 @@ public partial class MessageTests : IClassFixture<WebApplicationFactory<Program>
         using (var raw = InMemoryDb.Raw(_db)) { var m = raw.Messages.Single(x => x.Id == id2); Assert.True(m.CanceledUtc is not null && m.SenderDeleted); }
         Assert.DoesNotContain("둘 다 지울 단체쪽지", await t.GetStringAsync("/messages?tab=group"));
     }
+
+    // R-360(2026-12-22 운영 오류): 읽기 화면에서 지운 뒤 방금 지운 쪽지 주소로 돌아가 404 가 되던 것 — 원래 목록으로 간다
+
+    /// <summary>읽기 화면의 확인 상자를 실제로 보내듯(back 은 화면에 있는 값) 누르고 도착 주소를 돌려준다.</summary>
+    private static async Task<string> PressAsk(HttpClient c, long id, string ask, string handler, Dictionary<string, string> form)
+    {
+        var page = $"/messages/{id}?ask={ask}";
+        form["id"] = id.ToString();
+        form["back"] = Regex.Match(await c.GetStringAsync(page), "name=\"back\" value=\"([^\"]+)\"").Groups[1].Value;
+        Assert.Equal($"/messages/{id}", form["back"]);
+        var res = await Post(c, page, "/messages?handler=" + handler, form);
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        return res.Headers.Location!.OriginalString;
+    }
+
+    private async Task<long> GroupNote(HttpClient t, string body)
+    {
+        await Post(t, "/messages/write", "/messages/write", new() { ["Mode"] = "group", ["Tid"] = _kids.Id.ToString(), ["Body"] = body });
+        using var raw = InMemoryDb.Raw(_db);
+        return raw.Messages.Single(m => m.Body == body).Id;
+    }
+
+    [Fact]
+    public async Task R360_받은_단체쪽지를_읽기_화면에서_나만_삭제하면_단체쪽지_목록으로_간다()
+    {
+        var t = await Login("eunhye@example.com");
+        var id = await GroupNote(t, "지울 단체쪽지");
+        await GroupNote(t, "남길 단체쪽지");
+        var cs = await Login("cheolsu@example.com");
+        var to = await PressAsk(cs, id, "delete", "Delete", new() { ["box"] = "in" });
+        Assert.Equal("/messages?tab=group", to);
+        var list = await cs.GetStringAsync(to);
+        Assert.Contains("지웠어요. 내 쪽지함에서만 지워졌어요.", list);
+        Assert.DoesNotContain("지울 단체쪽지", list);
+        Assert.Contains("남길 단체쪽지", list);
+        Assert.Contains("지울 단체쪽지", await t.GetStringAsync("/messages?tab=group"));   // 보낸 사람에게는 남는다
+    }
+
+    [Fact]
+    public async Task R360_보낸_단체쪽지는_취소하고_삭제하면_목록으로_취소만_하면_읽기_화면으로_간다()
+    {
+        var t = await Login("eunhye@example.com");
+        var id = await GroupNote(t, "취소하고 지울 단체쪽지");
+        var to = await PressAsk(t, id, "cancel", "Cancel", new() { ["del"] = "true" });
+        Assert.Equal("/messages?tab=group", to);
+        var list = await t.GetStringAsync(to);
+        Assert.Contains("내 쪽지함에서도 지웠어요.", list);
+        Assert.DoesNotContain("취소하고 지울 단체쪽지", list);
+
+        var id2 = await GroupNote(t, "취소만 할 단체쪽지");
+        to = await PressAsk(t, id2, "cancel", "Cancel", new() { ["del"] = "false" });
+        Assert.Equal($"/messages/{id2}", to);
+        Assert.Contains("보내기를 취소했어요", await t.GetStringAsync(to));
+    }
+
+    [Fact]
+    public async Task R360_지운_쪽지의_확인_주소를_다시_열면_쪽지함으로_가고_ask_없는_주소는_404()
+    {
+        var t = await Login("eunhye@example.com");
+        var id = await GroupNote(t, "다시 열 단체쪽지");
+        var cs = await Login("cheolsu@example.com");
+        await PressAsk(cs, id, "delete", "Delete", new() { ["box"] = "in" });
+        foreach (var ask in new[] { "delete", "cancel" })
+        {
+            var res = await cs.GetAsync($"/messages/{id}?ask={ask}");
+            Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+            Assert.Equal("/messages", res.Headers.Location!.OriginalString);
+        }
+        Assert.Equal(HttpStatusCode.NotFound, (await cs.GetAsync($"/messages/{id}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task R360_받은_개선_쪽지를_읽기_화면에서_지우면_알림으로_가고_안내가_보인다()
+    {
+        var cs = await Login("cheolsu@example.com");
+        await Post(cs, "/kids/feedback", "/messages?handler=Feedback", new() { ["tid"] = _kids.Id.ToString(), ["body"] = "글자가 작아요", ["anon"] = "false", ["back"] = "/kids" });
+        long id; using (var raw = InMemoryDb.Raw(_db)) id = raw.Messages.Single(m => m.Body == "글자가 작아요").Id;
+        var sa = await Login("superadmin@example.com");
+        var to = await PressAsk(sa, id, "delete", "Delete", new() { ["box"] = "in" });
+        Assert.Equal("/messages/alerts", to);
+        var list = await sa.GetStringAsync(to);
+        Assert.Contains("지웠어요. 내 쪽지함에서만 지워졌어요.", list);
+        Assert.DoesNotContain("글자가 작아요", list);
+
+        Assert.Equal("/messages", await PressAsk(cs, id, "delete", "Delete", new() { ["box"] = "sent" }));   // 보낸 개선 쪽지는 대화 목록에 있던 것
+        Assert.Contains("지웠어요. 내 쪽지함에서만 지워졌어요.", await cs.GetStringAsync("/messages"));
+    }
 }

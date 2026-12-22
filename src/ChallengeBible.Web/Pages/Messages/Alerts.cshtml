@@ -14,6 +14,7 @@
 <div class="mtw">
 <partial name="_MsgHead" model='new ChallengeBible.Web.Pages.Messages.MsgHeadVm("알림")' />
 <main class="mt-main">
+    @if (Model.Msg is { } m) { <p class="mt-ok" role="status">@m</p> }
     @if (Model.Items.Count == 0) { <div class="mt-empty"><b>알림이 없어요</b><p>새 알림이 오면 여기에 모여요.</p></div> }
     else
     {
