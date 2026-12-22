@@ -5,6 +5,7 @@ const CINE_FIT = 1;   // 1 = 줄이지 않음(2026-12-12 사용자: 검은 줄 �
 const BG_STD = 'radial-gradient(ellipse at 50% 38%, #0a0d12 0%, #05080c 60%, #020406 100%)';
 const HY = /[?&]hy=1/.test(location.search);
 const HN = /[?&]hn=1/.test(location.search);   // 12-17 하늘 음성 전용 시각 조정(소진과 길이가 비슷해 필요한 곳만)   // 12-17 혜리 음성(말이 짧음)에서만 켜는 시각 조정. 소진 · 연화 렌더는 기존 그대로
+const SY = /[?&]sy=1/.test(location.search);   // 12-22 서연 음성 전용(c18k_6 마지막 문구 유지)
 // 2차 장면(P2 ~ 엔딩): 확정 그림(고해상도)을 바탕으로, 말하는 문장에 맞춰 카메라가 이동 · 확대하고 강조 테두리가 켜진다.
 // 좌표는 모두 1920×1080 그림 기준. 카메라 {id: 문장 ID, off: 문장 시작 후 몇 초, cx/cy: 보여 줄 중심, z: 확대, d: 이동 시간}
 const BUILDERS = {};
@@ -2457,9 +2458,9 @@ function c18k(tl, T, k) {
     const bub = (t, x, y) => hid(g.appendChild(el('div', '', { position: 'absolute', left: x + 'px', top: y + 'px', padding: '14px 30px', borderRadius: '36px', background: '#fffdf7', color: '#0f1f3a', font: '700 38px ' + F, boxShadow: '0 14px 30px rgba(0,0,0,.4)', whiteSpace: 'nowrap' }, t)));
     const b1 = bub('오늘도 힘내요', 590, 345), b2 = bub('같이 가요!', 1060, 805); const fin = TXT('끝까지 <span style="color:' + PKc + '">함께</span>', 960, 400, 190, '#fff');
     unfold(card, 960, 540, 840, l.s - .6); rise(lab, l.s + .3); orbs.forEach((d, i) => orb(d, at(.25) + i * .1)); sfx(at(.25), 'tick', 1.6);
-    const ln1 = LINE(850, 1070, 500, '#fff', at(.45)), ln2 = LINE(850, 1070, 730, '#fff', at(.49)); tl.fromTo(b1, { opacity: 0, scale: .3, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: .6, ease: 'back.out(2)', immediateRender: false }, at((HY || HN) ? .46 : .6)); tl.fromTo(b2, { opacity: 0, scale: .3, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: .6, ease: 'back.out(2)', immediateRender: false }, at((HY || HN) ? .54 : .7)); sfx(at((HY || HN) ? .46 : .6), 'pop', .7); sfx(at((HY || HN) ? .54 : .7), 'pop', .7);
+    const ln1 = LINE(850, 1070, 500, '#fff', at(.45)), ln2 = LINE(850, 1070, 730, '#fff', at(.49)); tl.fromTo(b1, { opacity: 0, scale: .3, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: .6, ease: 'back.out(2)', immediateRender: false }, at((HY || HN || SY) ? .46 : .6)); tl.fromTo(b2, { opacity: 0, scale: .3, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: .6, ease: 'back.out(2)', immediateRender: false }, at((HY || HN || SY) ? .54 : .7)); sfx(at((HY || HN || SY) ? .46 : .6), 'pop', .7); sfx(at((HY || HN || SY) ? .54 : .7), 'pop', .7);
     [card, lab, ...orbs, b1, b2, ln1, ln2].forEach(d => grpc.appendChild(d));
-    tl.to(grpc, { opacity: 0, scale: .9, duration: .6, ease: 'power2.in' }, at((HY || HN) ? .68 : .84)); foldText(fin, at((HY || HN) ? .68 : .84) + ((HY || HN) ? .1 : .3)); sfx(at((HY || HN) ? .68 : .84) + ((HY || HN) ? .75 : .95), 'ding', .8);
+    tl.to(grpc, { opacity: 0, scale: .9, duration: .6, ease: 'power2.in' }, at((HY || HN || SY) ? .68 : .84)); foldText(fin, at((HY || HN || SY) ? .68 : .84) + ((HY || HN || SY) ? .1 : .3)); sfx(at((HY || HN || SY) ? .68 : .84) + ((HY || HN || SY) ? .75 : .95), 'ding', .8);
   }
   if (k != 1) { tl.fromTo(cam, { scale: 1 }, { scale: 1.02, duration: T.total, ease: 'none', immediateRender: false }, 0); tl.to(g, { opacity: 0, duration: .9 }, T.total - .9); }
 }
