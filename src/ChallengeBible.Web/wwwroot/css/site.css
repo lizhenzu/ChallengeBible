@@ -5172,3 +5172,5 @@ body:has(.ma-hero) .ma-card > .hint { display: flex; align-items: center; backgr
 .vp-it small { font-size: 12px; color: var(--dim); }
 .vp-it:focus-visible, .vp-it:hover { outline: none; box-shadow: var(--ring); }
 .vp-now { margin: 0; font-size: 12px; color: var(--dim); overflow-wrap: anywhere; }
+/* 음성 만들기: 다 만든 뒤 잠근 「모두 만들기」는 흐리게(2026-12-22) */
+#vc-run:disabled, #vc-up:disabled { opacity: .4; cursor: not-allowed; }

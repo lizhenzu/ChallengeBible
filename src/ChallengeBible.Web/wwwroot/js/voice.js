@@ -47,15 +47,16 @@
     return jobs;
   }
   function start(jobs, fresh) {
-    running = true; runBtn.disabled = true; retryBtn.disabled = true; addBtn.disabled = true; zipEl.hidden = true;
+    running = true; upBtn.disabled = true; runBtn.disabled = true; retryBtn.disabled = true; addBtn.disabled = true; zipEl.hidden = true;
     if (fresh) { okMap.clear(); failed.clear(); lastJobs = jobs; total = jobs.length; blobs.forEach(function (b) { URL.revokeObjectURL(b); }); blobs = []; }
     token = form.querySelector('input[name="__RequestVerificationToken"]').value;
     jobs.forEach(function (j) { failed.delete(j.row); j.row.classList.add('wait'); setSt(j.row, '', 'wait'); });
     bump(false);
     runQueue(jobs, token).then(function () {
+      /* 음성이 하나라도 만들어지면 새로고침 전까지 「모두 만들기」는 잠그고 내려받기만(2026-12-22 사용자). 모두 실패하면 그대로 켠다 */
       var files = lastJobs.map(function (j) { return okMap.get(j.row); }).filter(Boolean);
       if (files.length) buildZip(files).then(function (z) { var u = URL.createObjectURL(z); blobs.push(u); zipEl.href = u; zipEl.download = zipName(files); zipEl.hidden = false; });
-      running = false; runBtn.disabled = false; retryBtn.disabled = false; refresh(); bump(true);
+      running = false; runBtn.disabled = okMap.size > 0; upBtn.disabled = okMap.size > 0; retryBtn.disabled = false; refresh(); bump(true);
     });
   }
   form.addEventListener('submit', function (e) {
