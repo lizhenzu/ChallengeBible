@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const [, , html, outDir, only] = process.argv; fs.mkdirSync(outDir, { recursive: true });
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: process.env.LOW ? 0.5 : 1 });
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: process.env.LOW ? 0.5 : +(process.env.SCALE || 1) });
   const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   const [hp, hq] = html.split('?'); await p.goto('file://' + path.resolve(hp) + (hq ? '?' + hq : '')); await p.waitForFunction(() => window.READY, null, { timeout: 20000 }); await p.waitForTimeout(300);
   const total = await p.evaluate(() => TOTAL); const fps = 30;

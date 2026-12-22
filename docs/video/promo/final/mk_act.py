@@ -71,5 +71,7 @@ if sw: cmd += ['-i', T + '/sw.wav', '-filter_complex', '[0:a][1:a]amix=inputs=2:
 else: cmd += ['-af', 'alimiter=limit=0.89:level=disabled', '-map', '0:v', '-map', '0:a']
 cmd += ['-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', FINAL]
 subprocess.check_call(cmd)
+if os.environ.get('NO_NUM'):
+    print('total', round(total, 2), 'final', dur(FINAL)); sys.exit(0)
 subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', FINAL, '-vf', fl, '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'copy', OUT])
 print('total', round(total, 2), 'final', dur(FINAL), 'out', dur(OUT))
