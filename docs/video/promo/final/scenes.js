@@ -1144,7 +1144,7 @@ BUILDERS.c13n = BUILDERS.c13n_mt = (tl, T) => {
   kwTrack(S, tl, '성경통독', ST.map((r, i) => [r[0] - .3, r[3]]), T.total);
   const MT = window.SCENE == 'c13n_mt' ? new URLSearchParams(location.search).get('mt') : null;
   if (MT >= '2' && MT <= '7') {   // 통독 변신: 진도율 원이 폰에서 떠올라 차오른 뒤 돌아감(3안은 장 체크 점들이 날아와 원을 채움)
-    const RC = LO ? [875, 540] : [500, 540], RS = 300, DX = LO ? PX2 - 765 : 0, W = MT == '5' || MT == '7', R6 = MT == '6' || MT == '7', o = { p: 0 }, tA = MT != '2' ? l2.s + 3.9 : l3.s - .3, tF = MT != '2' ? l2.s + 4.4 : l3.s + .1, tB = LO ? l4.s - .6 : l3.s + 2.5;
+    const RC = LO ? [875, 540] : [500, 540], RS = 300, DX = LO ? PX2 - 765 : 0, W = MT == '5' || MT == '7', R6 = MT == '6' || MT == '7', o = { p: 0 }, tA = MT != '2' ? l2.s + 3.9 : l3.s - .3, tF = MT != '2' ? l2.s + 4.4 : l3.s + .1, tB = LO ? l4.s - 1.05 : l3.s + 2.5;
     const ring = el('div', '', { position: 'absolute', left: (RC[0] - RS / 2) + 'px', top: (RC[1] - RS / 2) + 'px', width: RS + 'px', height: RS + 'px', borderRadius: '50%', opacity: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 80px rgba(111,224,184,.35)' }); cam.appendChild(ring);
     const inn = el('div', '', { width: (RS - 70) + 'px', height: (RS - 70) + 'px', borderRadius: '50%', background: '#07120d', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', font: '900 76px ' + F, color: '#fff' }); ring.appendChild(inn);
     const num = el('div', '', {}, '0%'), lab = el('div', '', { font: '700 32px ' + F, color: '#6fe0b8' }, '진도율'); inn.appendChild(num); inn.appendChild(lab);
