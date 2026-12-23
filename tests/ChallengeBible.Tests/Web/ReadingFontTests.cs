@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace ChallengeBible.Tests.Web;
 
-/// <summary>성경통독 글자 크기(R-218, ADR 0089): 실제 페이지 + 스크립트 + CSS 를 Edge headless 에서. Edge 가 없는 환경에서는 건너뛴다.</summary>
+/// <summary>본문 글자 크기(R-167, ADR 0162): 실제 페이지 + 스크립트 + CSS 를 Edge headless 에서. Edge 가 없는 환경에서는 건너뛴다.</summary>
 public partial class ReadingFontTests : IClassFixture<WebApplicationFactory<Program>>
 {
     private static readonly DateOnly Jan5 = new(2027, 1, 5);
@@ -62,108 +62,100 @@ public partial class ReadingFontTests : IClassFixture<WebApplicationFactory<Prog
 
         """;
 
-    /// <summary>절 하나를 만들어 번호와 말씀 글 사이 여백을 본다(시험 자료에 본문이 없어도 된다).</summary>
-    private const string VerseGap = """
-        var wrap = document.createElement('div'); wrap.className = 'brd';
-        var verse = document.createElement('div'); verse.className = 'vr';
-        wrap.appendChild(verse); document.body.appendChild(wrap);
-        var verseGap = getComputedStyle(verse).columnGap;
-
-        """;
-
     private const string Finish ="\nfetch('/result', { method: 'POST', body: fails.length ? fails.join('\\n') : 'OK' });";
 
-    /// <summary>글자가 있는 요소마다 --rs 를 1 로 되돌려 보고, 안 줄어든 것을 찾는다(11px 이하 · 화살표 아이콘은 그대로).</summary>
-    private const string AllShrink = """
-        var texted = [].slice.call(document.querySelectorAll('body *')).filter(function (e) {
-          return !/^(SCRIPT|STYLE)$/.test(e.tagName) && !e.classList.contains('chev') && !e.closest('header.pb') && !e.closest('.b2dr')   // 공통 머리줄(2026-11-24) · ☰ 메뉴(2026-11-25, 미션 메뉴와 같은 고정 크기)는 글자 크기와 상관없이 고정
-            && [].some.call(e.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); });
-        });
-        var now = texted.map(function (e) { return parseFloat(getComputedStyle(e).fontSize); });
-        var buttonNow = q('.brd-pills a').getBoundingClientRect().height;
-        var numberNow = q('[data-fs="-1"]').getBoundingClientRect().height;
-        root.style.setProperty('--rs', '1');
-        var missed = texted.filter(function (e, i) { var b = parseFloat(getComputedStyle(e).fontSize); return Math.abs(b - now[i]) < .01 && b > 11; });
-        eq('every text shrinks', missed.map(function (e) { return e.tagName + '.' + e.className + ':' + e.textContent.trim().slice(0, 12); }).join(' | '), '');
-        eq('no text under 11px unless it was', texted.filter(function (e, i) { return now[i] < 11 && parseFloat(getComputedStyle(e).fontSize) > 11; }).length, 0);
-        eq('pill height stays', q('.brd-pills a').getBoundingClientRect().height >= 36, true);
-        eq('size button stays', q('[data-fs="-1"]').getBoundingClientRect().height, numberNow);
-        root.style.removeProperty('--rs');
-
-        """;
-
-    private async Task<string?> Run(HttpClient c, string url, string? legacy, string? newer, string checks, params string[] css)
+    private async Task<string?> Run(HttpClient c, string url, string? saved, string checks, params string[] css)
     {
         var html = await c.GetStringAsync(url);
-        var setup = "<script>" + (legacy is null ? "" : $"localStorage.setItem('cb.fs','{legacy}');") + (newer is null ? "" : $"localStorage.setItem('cb.fs.rd','{newer}');") + "</script>";
-        var page = EdgePage.Inline(html, "mission.js", Helpers + checks + Finish, css).Replace("</head>", setup + "</head>");
+        // 예전 저장 값들은 있어도 쓰지 않는다(ADR 0162)
+        var setup = "<script>localStorage.setItem('cb.fs','2');localStorage.setItem('cb.fs.mm','0');localStorage.setItem('cb.fs.rd','9');localStorage.setItem('p365-fs','3');"
+            + (saved is null ? "" : $"localStorage.setItem('cb.fs.pct','{saved}');") + "</script>";
+        var page = EdgePage.Inline(html, "font-size.js", Helpers + checks + Finish, css).Replace("</head>", setup + "</head>");
         return await EdgePage.RunAsync(page);
     }
 
-    private static readonly string[] ReadingCss = ["reading.css", "reading-b2.css", "reading-home.css"];
     private const string ReadUrl = "/jamsil-kids/reading/read/1/1";
 
-    [Fact]
-    public async Task R218_통독_본문_글자_크기는_절_본문만_바꾸고_기본이_100이다()
+    /// <summary>네 도전의 본문 화면: 주소 · CSS · 본문 요소(시험 자료에 본문이 없어도 되게 직접 만든다)</summary>
+    public static TheoryData<string, string[], string> Screens => new()
+    {
+        { "/jamsil-kids/word", ["mission-old.css", "mission-mint.css"], "<div class=\"wvbox\"><p id=\"t\"></p></div>" },
+        { "/jamsil-kids/read?from=word", ["read-mint.css"], "<div class=\"brd rm\"><div class=\"vr\"><div class=\"vt\" id=\"t\"></div></div></div>" },
+        { ReadUrl, ["reading.css", "reading-b2.css", "reading-home.css"], "<div class=\"rv\"><div class=\"rt\" id=\"t\"></div></div>" },
+        { "/jamsil-kids/copy/write/1/1", ["reading.css", "reading-b2.css", "reading-home.css", "copy-home.css"], "<p class=\"cw-verse\" id=\"t\"></p>" },
+        { "/jamsil-kids/prayer365", ["prayer365.css"], "<div class=\"p365-body\" id=\"t\"></div>" },
+    };
+
+    [Theory, MemberData(nameof(Screens))]
+    public async Task R167_네_도전_본문은_100이_16px이고_10씩_바뀐다(string url, string[] css, string body)
     {
         if (!EdgePage.Available) return;
-        // 확정 시안(2026-11-28): 통독 본문은 값이 고정 px 이고, 글자 크기(가−/가+)는 절 본문만 바꾼다
-        Assert.Equal("OK", await Run(await Kid(), ReadUrl, null, null, """
-            var rt = document.createElement('div'); rt.className = 'rt'; q('.rv').appendChild(rt);   // 시험 자료에 본문이 없어도 되게 직접 만든다
-            eq('verse 17px at 100%', parseFloat(getComputedStyle(rt).fontSize).toFixed(1), '17.0');
-            eq('rs', rs, '.85');
-            eq('label', q('.fs .pct').textContent, '100%');
-            eq('fs', root.style.getPropertyValue('--fs'), '1');
-            eq('saved', stored('cb.fs.rd'), '5');
-            eq('mission key untouched', stored('cb.fs'), null);
+        Assert.Equal("OK", await Run(await Kid(), url, null, $"document.body.insertAdjacentHTML('beforeend', '{body}');" + """
+            var size = function () { return parseFloat(getComputedStyle(q('#t')).fontSize).toFixed(1); };
+            var label = function () { return q('[data-fs="0"]').textContent; };
+            eq('label', label(), '100%'); eq('size', size(), '16.0');
             q('[data-fs="-1"]').click();
-            eq('smaller', q('.fs .pct').textContent, '95%');
-            eq('verse smaller', parseFloat(getComputedStyle(rt).fontSize).toFixed(2), '16.15');
-            eq('saved smaller', stored('cb.fs.rd'), '4');
+            eq('smaller', label(), '90%'); eq('size smaller', size(), '14.4'); eq('saved', stored('cb.fs.pct'), '90');
+            q('[data-fs="-1"]').click(); q('[data-fs="-1"]').click();
+            eq('min', label(), '80%');
             q('[data-fs="0"]').click();
-            eq('reset', q('.fs .pct').textContent, '100%');
-            q('[data-fs="1"]').click();
-            eq('bigger', q('.fs .pct').textContent, '110%');
-            eq('verse bigger', parseFloat(getComputedStyle(rt).fontSize).toFixed(1), '18.7');
-            """, ReadingCss));
+            eq('reset', label(), '100%');
+            for (var i = 0; i < 5; i++) q('[data-fs="1"]').click();
+            eq('max', label(), '130%'); eq('size max', size(), '20.8');
+            """, css));
     }
 
-    [Theory]
-    [InlineData("2", "100%")]   // 85% 쓰던 사람: 보이는 크기 그대로
-    [InlineData("0", "90%")]    // 75% → 88% 에 가까운 단계
-    [InlineData("5", "100%")]   // 100% 쓰던 사람: 새 기본
-    [InlineData("6", "130%")]   // 110% → 129% 에 가까운 단계
-    [InlineData("10", "150%")]  // 넘치면 맨 끝
-    public async Task R218_전에_고른_크기를_옮긴다(string legacy, string label)
+    [Theory, MemberData(nameof(Screens))]
+    public async Task R167_다른_도전에서_고른_비율로_열린다(string url, string[] css, string body)
     {
         if (!EdgePage.Available) return;
-        Assert.Equal("OK", await Run(await Kid(), ReadUrl, legacy, null, $"eq('label', q('.fs .pct').textContent, '{label}');\neq('old stays', stored('cb.fs'), '{legacy}');", ReadingCss));
+        Assert.Equal("OK", await Run(await Kid(), url, "90", $"document.body.insertAdjacentHTML('beforeend', '{body}');" + """
+            eq('label', q('[data-fs="0"]').textContent, '90%');
+            eq('size', parseFloat(getComputedStyle(q('#t')).fontSize).toFixed(1), '14.4');
+            """, css));
     }
 
-    [Fact]
-    public async Task R218_통독_값이_있으면_다시_옮기지_않는다()
+    /// <summary>브라우저가 없는 환경에서도 도는 시험: 다섯 화면 모두 버튼 세 개와 같은 스크립트 하나를 쓴다</summary>
+    [Theory, MemberData(nameof(Screens))]
+    public async Task R167_글자_크기_버튼과_스크립트는_어디서나_같다(string url, string[] css, string body)
     {
-        if (!EdgePage.Available) return;
-        Assert.Equal("OK", await Run(await Kid(), ReadUrl, "2", "7", "eq('label', q('.fs .pct').textContent, '120%');", ReadingCss));
-    }
-
-    [Fact]
-    public async Task R218_말씀_미션은_민트_시안_크기_단계를_따로_저장한다()
-    {
-        if (!EdgePage.Available) return;
+        _ = body;
         var c = await Kid();
-        Assert.DoesNotContain("reading.css", await c.GetStringAsync("/jamsil-kids/word"));
-        Assert.Equal("OK", await Run(c, "/jamsil-kids/word", "2", null, VerseGap + """
-            eq('mission keeps gap', verseGap, '12px');
-            var pills = document.createElement('div'); pills.className = 'brd-pills';
-            var pill = document.createElement('a'); pills.appendChild(pill); wrap.appendChild(pills);
-            eq('mission keeps corner', getComputedStyle(pill).borderTopLeftRadius, '99px');
-            eq('no scale', rs, '');
-            eq('label', q('.fs .pct').textContent, '100%');   // 민트 시안(2026-11-27): 말씀 · 퀴즈 · 기도 · 암송은 80~130% 새 단계, 예전 저장 값(cb.fs)은 쓰지 않는다
-            eq('saved', stored('cb.fs.mm'), '2');
-            eq('old key untouched', stored('cb.fs'), '2');
-            eq('reading key untouched', stored('cb.fs.rd'), null);
-            eq('body size', getComputedStyle(document.body).fontSize, '15px');
-            """));
+        var html = await c.GetStringAsync(url);
+        foreach (var v in new[] { "-1", "0", "1" }) Assert.Single(Regex.Matches(html, $"data-fs=\"{v}\""));
+        Assert.Single(Regex.Matches(html, "<script[^>]*/js/font-size\\."));
+        Assert.DoesNotContain("p365-fs", html);
+        var all = string.Concat(await Task.WhenAll(css.Select(f => c.GetStringAsync("/css/" + f))));
+        Assert.Matches("font-size: calc\\(16px \\* var\\(--fs", all);
+        Assert.DoesNotContain("cb.fs", await c.GetStringAsync("/js/mission.js"));
+    }
+
+    /// <summary>본문마다 마지막에 이기는 규칙이 16px 인지(브라우저 없이)</summary>
+    [Theory]
+    [InlineData("mission-mint.css", "body:has(.mbody) .story {", "body:has(.mbody) .story.big {", "body:has(.mbody) .story.pray {", ".wvbox p {", "body:has(.mbody) .vlines p {",
+        "body:has(.mbody) .rverse p {", "body:has(.mbody) .gls p {", "body:has(.mbody) .qbg, body:has(.mbody) .qq {", "body:has(.mbody) .qopt .t {", "body:has(.mbody) .qhint {")]
+    [InlineData("read-mint.css", ".brd.rm .vr .vt {")]
+    [InlineData("reading-home.css", ".rv .rt {")]
+    [InlineData("copy-home.css", ".cw-verse {")]
+    [InlineData("prayer365.css", ".p365-body {", ".p365-amen {")]
+    public async Task R167_본문_규칙은_모두_16px이다(string file, params string[] rules)
+    {
+        var lines = (await _app.CreateClient().GetStringAsync("/css/" + file)).Split('\n');
+        foreach (var rule in rules)
+        {
+            var hit = lines.Where(l => l.StartsWith(rule, StringComparison.Ordinal)).ToList();
+            Assert.True(hit.Count > 0, rule);
+            Assert.All(hit, l => Assert.Contains("font-size: calc(16px * var(--fs", l));
+        }
+    }
+
+    [Fact]
+    public async Task R218_통독_화면_글자는_85가_기본이고_미션에는_쓰지_않는다()
+    {
+        var c = await Kid();
+        Assert.Contains("--rs: .85", await c.GetStringAsync("/css/reading.css"));
+        Assert.Contains("max(11px, calc(12px * var(--rs, 1)))", await c.GetStringAsync("/css/site.css"));   // 11px 아래로는 줄지 않는다
+        Assert.Contains("/css/reading.", await c.GetStringAsync(ReadUrl));
+        Assert.DoesNotContain("/css/reading.", await c.GetStringAsync("/jamsil-kids/word"));
     }
 }

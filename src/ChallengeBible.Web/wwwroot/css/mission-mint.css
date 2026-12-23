@@ -30,7 +30,7 @@ body:has(.mbody) .mhead .kd { white-space: nowrap; }
 body:has(.mbody) .mhead h1 { margin: 10px 0 0; font-size: 24px; font-weight: 900; letter-spacing: -.5px; line-height: 1.3; color: #12302A; }
 body:has(.mbody) .mhead h1 .en { font-size: 15px; font-weight: 700; color: #3F665D; letter-spacing: 0; }
 body:has(.mbody) .mhead .ref { margin-top: 6px; padding: 0; background: none; font-size: 14px; font-weight: 700; color: #0D7A68; }
-/* 글자 크기 버튼: 연민트 배경 · 테두리 없음 · 가운데 %의 양옆에만 얇은 세로선 · 높이 44px(80 ~ 130%, mission.js) */
+/* 글자 크기 버튼: 연민트 배경 · 테두리 없음 · 가운데 %의 양옆에만 얇은 세로선 · 높이 44px(80 ~ 130%, font-size.js) */
 body:has(.mbody) .mhead .fs { --rr: 5px; margin: 0; padding: 0; display: flex; align-items: center; border-radius: 5px; overflow: hidden; background: #E3F3EE; }
 body:has(.mbody) .mhead .fs button { height: 44px; min-width: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; font-size: 13px; font-weight: 900; color: #0D7A68; cursor: pointer; }
 body:has(.mbody) .mhead .fs .pct { min-width: 40px; height: auto; padding: 0 6px; font-size: 12px; font-weight: 700; line-height: 22px; color: #3F665D; border-left: 1px solid #7FBFB0; border-right: 1px solid #7FBFB0; border-radius: 0; }
@@ -55,30 +55,30 @@ body:has(.mbody) .sec h2 small, body:has(.mbody) .sec.done h2 small, body:has(.m
 body:has(.mbody) .sec.done h2 small, body:has(.mbody) .sec h2 small.ok { color: #0D7A68; }
 body:has(.mbody) .sec h2 small.warn { color: #B42318; }
 body:has(.mbody) .mbody .empty { padding: 26px 0; color: #3F665D; border-top: 0; border-bottom: 1px solid #E3EAE8; }
-body:has(.mbody) .story { margin: 12px 0 0; font-size: calc(15px * var(--fs)); line-height: 1.75; color: #12302A; }
+body:has(.mbody) .story { margin: 12px 0 0; font-size: calc(16px * var(--fs)); line-height: 1.75; color: #12302A; }
 body:has(.mbody) .more { display: block; margin: 10px auto 0; padding: 0 12px; min-height: 44px; border: 0; background: transparent; font-size: 13px; font-weight: 700; color: #0D7A68; cursor: pointer; }
 body:has(.mbody) .wlnk { margin-top: 12px; font-size: calc(15px * var(--fs)); font-weight: 700; color: #0D7A68; border-bottom-color: #0D7A68; }
 
 /* 성경 본문 상자(말씀 02 · 기도 본문 · 암송 외울 구절): 연한 바탕 + 옅은 테두리 · 절 번호 민트 */
 .wvbox { margin: 12px 0 0; border-radius: 5px; background: #F3F8F7; padding: 12px 14px 2px; box-shadow: none; border: 1.5px solid #CFE8E1; }
 .wvbox .ref { font-size: 12px; font-weight: 700; color: #0D7A68; }
-.wvbox p { margin: 6px 0 0; font-size: calc(15px * var(--fs, 1)); line-height: 1.8; font-weight: 400; color: #12302A; word-break: keep-all; }
+.wvbox p { margin: 6px 0 0; font-size: calc(16px * var(--fs, 1)); line-height: 1.8; font-weight: 400; color: #12302A; word-break: keep-all; }
 .wvbox p i { margin-right: 4px; vertical-align: baseline; font-size: 12px; font-weight: 700; color: #0D7A68; }
 body:has(.mbody) .wvbox .more { margin: 0 auto -3px; padding: 0 2px; min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #0D7A68; }
 body:has(.mbody) .vlines { margin-top: 12px; padding: 12px 14px; gap: 4px; border-radius: 5px; background: #F3F8F7; border: 1.5px solid #CFE8E1; }
 body:has(.mbody) .vlines[hidden] { display: none; }
-body:has(.mbody) .vlines p { font-size: calc(15px * var(--fs)); line-height: 1.8; color: #12302A; }
+body:has(.mbody) .vlines p { font-size: calc(16px * var(--fs)); line-height: 1.8; color: #12302A; }
 body:has(.mbody) .vlines .num { color: #0D7A68; font-weight: 700; }
 body:has(.mbody) .rdmore { color: #0D7A68; font-size: 13px; font-weight: 700; }
 body:has(.mbody) .rverse, body:has(.mbody) .story.big { margin-top: 12px; padding: 12px 14px; border-radius: 5px; background: #F3F8F7; border: 1.5px solid #CFE8E1; }
-body:has(.mbody) .rverse p { font-size: calc(15px * var(--fs)); line-height: 1.8; color: #12302A; }
+body:has(.mbody) .rverse p { font-size: calc(16px * var(--fs)); line-height: 1.8; color: #12302A; }
 body:has(.mbody) .rverse i { color: #0D7A68; font-weight: 700; }
-body:has(.mbody) .story.big { font-size: calc(15px * var(--fs)); line-height: 1.8; }
+body:has(.mbody) .story.big { font-size: calc(16px * var(--fs)); line-height: 1.8; }
 body:has(.mbody) .gls { margin-top: 12px; }
-body:has(.mbody) .gls p { border-left: 3px solid #CFE8E1; color: #12302A; font-size: calc(15px * var(--fs)); line-height: 1.75; }
+body:has(.mbody) .gls p { border-left: 3px solid #CFE8E1; color: #12302A; font-size: calc(16px * var(--fs)); line-height: 1.75; }
 body:has(.mbody) .gls b { color: #0D7A68; }
 /* 기도문: 이름 부분 민트 굵게 · 아멘 오른쪽 */
-body:has(.mbody) .story.pray { margin-top: 12px; font-size: calc(15px * var(--fs)); line-height: 1.75; font-weight: 400; color: #12302A; }
+body:has(.mbody) .story.pray { margin-top: 12px; font-size: calc(16px * var(--fs)); line-height: 1.75; font-weight: 400; color: #12302A; }
 body:has(.mbody) .story.pray + .story.pray { margin-top: 14px; }
 /* 기도문 카드(2026-11-29 시안): 성경 본문 카드와 같은 모양 — 연한 바탕 · 1.5px 옅은 테두리 · 모서리 5 · 안쪽 14 · 위 12 */
 body:has(.mbody) .pcard { margin-top: 12px; padding: 14px; border-radius: 5px; background: #F3F8F7; border: 1.5px solid #CFE8E1; }
@@ -101,11 +101,11 @@ body:has(.mbody) .sec.done .pnote { color: #0D7A68; font-weight: 700; }
 body:has(.mbody) .uhint { margin: 8px 0 0; text-align: center; font-size: 12px; color: #5F6F6B; }   /* 「잘못 눌렀으면 완료 버튼을…」 가운데(2026-11-27) */
 
 /* ── 퀴즈: 보기 4개(번호 민트) · 답 제출하기 ── */
-body:has(.mbody) .qbg, body:has(.mbody) .qq { margin: 12px 0 0; font-size: calc(15px * var(--fs)); line-height: 1.75; font-weight: 400; color: #12302A; }   /* 배경 · 문제 · 정답 보기 글자: 15px(글자 크기 배율) · 두께 400 */
+body:has(.mbody) .qbg, body:has(.mbody) .qq { margin: 12px 0 0; font-size: calc(16px * var(--fs)); line-height: 1.75; font-weight: 400; color: #12302A; }   /* 배경 · 문제 · 정답 보기 글자: 16px(글자 크기 배율) · 두께 400 */
 body:has(.mbody) .qopts { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
 body:has(.mbody) .qopt { width: 100%; min-height: 52px; box-sizing: border-box; display: flex; align-items: center; gap: 0; padding: 0 16px 0 8px; border-radius: 5px; border: 1px solid #D6EDE6; background: #E3F3EE; box-shadow: none; cursor: pointer; }   /* 왼쪽 8 · 오른쪽 16 */
 body:has(.mbody) .qopt i { width: 20px; flex: none; font-size: 14px; font-weight: 900; font-style: normal; color: #0D7A68; }
-body:has(.mbody) .qopt .t { font-size: calc(15px * var(--fs)); font-weight: 400; color: #12302A; }
+body:has(.mbody) .qopt .t { font-size: calc(16px * var(--fs)); font-weight: 400; color: #12302A; }
 body:has(.mbody) .qopt.sel { background: #0D7A68; border: 1.5px solid #0D7A68; box-shadow: none; }
 body:has(.mbody) .qopt.sel .t, body:has(.mbody) .qopt.sel i { color: #FFFFFF; }
 body:has(.mbody) .qopt.ans { background: #E3F3EE; border: 1.5px solid #0D7A68; }
@@ -115,7 +115,7 @@ body:has(.mbody) .qopt.bad .t, body:has(.mbody) .qopt.bad i, body:has(.mbody) .q
 body:has(.mbody) .qopt.dim { opacity: .55; }
 body:has(.mbody) .qtext { margin-top: 14px; min-height: 52px; padding: 0 16px; border: 1px solid #D6EDE6; border-radius: 5px; background: #E3F3EE; font-size: 16px; color: #12302A; }
 body:has(.mbody) .qtext:focus { background: #FFFFFF; box-shadow: inset 0 0 0 2px #0D7A68; outline: 0; }
-body:has(.mbody) .qhint { border-radius: 5px; background: #F3F8F7; color: #12302A; }
+body:has(.mbody) .qhint { font-size: calc(16px * var(--fs)); border-radius: 5px; background: #F3F8F7; color: #12302A; }
 body:has(.mbody) .msg { margin: 10px 0 0; text-align: center; font-size: 12.5px; color: #3F665D; }
 body:has(.mbody) .msg.ok { color: #0D7A68; font-weight: 700; }
 body:has(.mbody) .msg.bad { color: #B42318; }

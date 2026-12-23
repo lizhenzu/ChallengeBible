@@ -61,6 +61,11 @@
 .cw-chs .rv-cg { margin-top: var(--rh-gap); }
 
 .cw-card { margin-top: 24px; padding: 16px; background: var(--rh-white); border: 1px solid var(--rh-card-bd); border-radius: var(--rh-r-card); }
+/* 본문 글자 크기(ADR 0162): 통독 본문(.rv-fs)과 같은 줄 */
+.cw-card .rv-fs { margin-top: 14px; }
+.cw-card .fs { display: flex; align-items: center; padding: 0; border: 1px solid var(--rh-btn-bd); border-radius: var(--rh-r-btn); overflow: hidden; background: var(--rh-white); }
+.cw-card .fs button { min-width: 48px; height: 44px; padding: 0 12px; border: 0; border-radius: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; line-height: normal; color: inherit; cursor: pointer; }
+.cw-card .fs .pct { min-width: 56px; padding: 0 8px; border-left: 1px solid var(--rh-btn-bd); border-right: 1px solid var(--rh-btn-bd); font-size: 13px; font-weight: 500; color: var(--rh-dim); }
 .cw-row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 20px; }
 .cw-row .n { font-size: 13px; color: var(--rh-dim); }
 .cw-vp { display: grid; gap: 3px; margin-top: 10px; }
@@ -68,14 +73,14 @@
 .cw-vp .d { background: var(--rh-green); }
 .cw-vp .c { background: var(--rh-cur); }
 
-.cw-verse { margin: 18px 0 0; padding: 14px; background: var(--rh-chip-bg); border: 1px solid var(--rh-card-bd); border-radius: var(--rh-r-card); font-size: 16px; line-height: 1.75; color: var(--rh-ink); user-select: none; -webkit-user-select: none; }
+.cw-verse { margin: 18px 0 0; padding: 14px; background: var(--rh-chip-bg); border: 1px solid var(--rh-card-bd); border-radius: var(--rh-r-card); font-size: calc(16px * var(--fs, 1)); line-height: 1.75; color: var(--rh-ink); user-select: none; -webkit-user-select: none; }
 .cw-vno { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; margin-right: 6px; border-radius: 6px; background: var(--rh-cur); color: var(--rh-cur-tx); font-size: 13px; font-weight: 700; vertical-align: 2px; }
 .cw-verse .ok { color: var(--rh-green); }          /* 맞게 친 글자(시안에 없음) */
 .cw-verse .bad { color: var(--rh-bad); }           /* 틀린 글자 = 빨간 글자 */
 .cw-verse .todo { color: var(--rh-ink); }          /* 아직 안 친 글자 */
 .cw-verse .cur { text-decoration: underline; text-decoration-color: var(--rh-green); text-underline-offset: 3px; }
 .cw-lbl { display: block; margin-top: 14px; font-size: 13px; font-weight: 700; color: var(--rh-dim); }
-.cw-ta { display: block; width: 100%; height: 130px; margin-top: 6px; padding: 12px 14px; border: 2px solid var(--rh-green); border-radius: var(--rh-r-card); background: var(--rh-white); font-family: inherit; font-size: 16px; line-height: 1.7; color: var(--rh-ink); resize: vertical; outline: none; }
+.cw-ta { display: block; width: 100%; height: 130px; margin-top: 6px; padding: 12px 14px; border: 2px solid var(--rh-green); border-radius: var(--rh-r-card); background: var(--rh-white); font-family: inherit; font-size: max(16px, calc(16px * var(--fs, 1))); line-height: 1.7; color: var(--rh-ink); resize: vertical; outline: none; }
 .cw-ta::placeholder { color: var(--rh-dim2); }
 .cw-hint { margin: 10px 0 0; font-size: 13px; line-height: 1.6; color: var(--rh-dim); }
 .cw-hint b { font-weight: 700; color: var(--rh-bad); }

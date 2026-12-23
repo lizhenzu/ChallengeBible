@@ -25,11 +25,11 @@
 .p365-yr .n { margin-top: 8px; font-size: 12px; color: var(--p-dim2); }
 .p365-vs { margin: 18px 0 0; padding-left: 12px; border-left: 3px solid #D6E4FA; font-size: 13.5px; line-height: 1.85; color: var(--p-dim2); word-break: keep-all; }
 .p365-vs cite { display: block; margin-top: 4px; font-style: normal; font-size: 12px; font-weight: 800; color: var(--p-acc-tx, var(--p-acc)); }
-.p365-body { margin-top: 18px; font-size: calc(16.5px + var(--fsd, 0px)); line-height: 1.95; color: #2A2F3A; word-break: keep-all; }
+.p365-body { margin-top: 18px; font-size: calc(16px * var(--fs, 1)); line-height: 1.95; color: #2A2F3A; word-break: keep-all; }
 .p365-body p { margin: 0 0 4px; }
 .p365-body p.call { margin-top: 14px; padding-left: 10px; border-left: 3px solid var(--p-acc); line-height: 1.5; font-weight: 800; color: var(--p-tx); }
 .p365-body p.call:first-child { margin-top: 0; }
-.p365-amen { margin-top: 10px; text-align: right; font-weight: 800; color: var(--p-tx); font-size: calc(16.5px + var(--fsd, 0px)); }
+.p365-amen { margin-top: 10px; text-align: right; font-weight: 800; color: var(--p-tx); font-size: calc(16px * var(--fs, 1)); }
 .p365-pray { margin: 22px 0 0; text-align: center; }
 .p365-pray button { border: 0; border-radius: 999px; background: var(--p-acc); color: #fff; font: inherit; font-size: 15px; font-weight: 800; padding: 13px 30px; cursor: pointer; }
 .p365-pray button.done { background: var(--p-okbg); color: var(--p-ok); cursor: default; }

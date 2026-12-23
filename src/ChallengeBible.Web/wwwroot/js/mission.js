@@ -548,39 +548,6 @@
     });
     refresh();
   }
-
-  // 글자 크기: − 5%씩, + 10%씩, 각 5번(75% ~ 150%), 가운데 = 100% (R-167). 이 기기에 기억.
-  // 2026-11-27 민트 시안(말씀 · 퀴즈 · 기도 · 암송): 80% ~ 130% 10%씩, 가운데 100%. 통독 · 필사는 예전 단계(75 ~ 150%) 그대로.
-  const mint = !!document.querySelector('.mhead.mm, .brd.rm');
-  const steps = mint ? [80, 90, 100, 110, 120, 130] : [75, 80, 85, 90, 95, 100, 110, 120, 130, 140, 150];
-  const mid = mint ? 2 : 5, top = steps.length - 1;
-  // 성경통독은 기본 크기가 작아져(--rs, ADR 0089) 따로 기억한다. 전에 고른 크기는 보이는 크기가 비슷하게 옮긴다(그대로 100% 였으면 새 100%).
-  const reading = getComputedStyle(document.documentElement).getPropertyValue('--rs').trim();
-  const fsKey = mint ? 'cb.fs.mm' : reading ? 'cb.fs.rd' : 'cb.fs';
-  const clampStep = (n) => (Number.isNaN(n) ? mid : Math.max(0, Math.min(top, n)));
-  const carried = (old) => {
-    if (old === 5) return 5;
-    const want = steps[old] / Number(reading);
-    return steps.reduce((best, s, k) => (Math.abs(s - want) < Math.abs(steps[best] - want) ? k : best), 0);
-  };
-  let i = mid;
-  try {
-    const saved = localStorage.getItem(fsKey);
-    if (saved !== null) i = clampStep(Number(saved));
-    else if (reading && !mint) i = carried(clampStep(Number(localStorage.getItem('cb.fs') ?? 5)));
-  } catch { /* 저장 못 해도 화면은 된다 */ }
-  const pct = document.querySelector('.fs .pct');
-  const apply = () => {
-    document.documentElement.style.setProperty('--fs', String(steps[i] / 100));
-    if (pct) pct.textContent = `${steps[i]}%`;
-    try { localStorage.setItem(fsKey, String(i)); } catch { /* 무시 */ }
-  };
-  document.querySelectorAll('.fs button').forEach((b) => b.addEventListener('click', () => {
-    const v = Number(b.dataset.fs);
-    i = v === 0 ? mid : Math.max(0, Math.min(top, i + v));
-    apply();
-  }));
-  apply();
 })();
 
 // 통독 본문 도구 줄(확정 시안 보기설정 ㄴ안): 누른 버튼의 판만 펼치고, 다시 누르면 접는다. 처음엔 모두 접힘
