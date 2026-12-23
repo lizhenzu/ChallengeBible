@@ -31,7 +31,7 @@
     <div class="wk-grid" id="wkGrid" role="group" aria-label="날짜"></div>
 
     <div class="wk-legend">
-        <div><span><u class="wk-sw all"></u>모두 채움</span><span><u class="wk-sw some"></u>빠진 곳 있음</span><span><u class="wk-sw none"></u>@Model.Noun 없음</span><span><u class="wk-sw dr"></u>초안</span></div>
+        <div><span><u class="wk-sw all"></u>모두 채움</span><span><u class="wk-sw some"></u>빠진 곳 있음</span><span><u class="wk-sw none"></u>@Model.Noun 없음</span>@if (Model.IsQuiz) { <span><u class="wk-sw dr"></u>초안</span> }</div>
         <div><span><span class="wk-dots"><i></i></span>입력</span><span><span class="wk-dots"><i class="o"></i></span>없음</span><span>점 순서: @Model.DotOrder</span></div>
     </div>
 

@@ -55,7 +55,7 @@ public class ContentModel(ContentAdminService content, TimeProvider time) : Page
     public string OkMessage => Ok switch
     {
         "draft" => "초안으로 저장했어요 · 아이들에게는 아직 안 보여요",
-        "published" => "공개했어요 · 덮어쓰지 않은 모든 부서에 보여요",
+        "published" => Kind == "word" ? "저장했어요 · 덮어쓰지 않은 모든 부서에 바로 보여요" : "공개했어요 · 덮어쓰지 않은 모든 부서에 보여요",
         _ when Ok?.StartsWith("bulk") == true => $"{Ok[4..]}개를 공개했어요",
         _ => "",
     };

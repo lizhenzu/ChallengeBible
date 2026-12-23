@@ -8,7 +8,7 @@ namespace ChallengeBible.Web.Pages.Platform;
 
 /// <summary>
 /// `/platform/content/word/month?month=yyyy-MM` 한 달 입력(유년부 /JuManNa/MonthlyBulk 그대로, 챌린지 테마, 확정 시안 퀴즈출제-말씀입력 ③).
-/// 날짜마다 제목 · 성경 · 장절. 바꾼 날만 저장, 새 날은 초안. 이야기 · 해설 · 영상 구간은 건드리지 않는다. 플랫폼 관리자만.
+/// 날짜마다 제목 · 성경 · 장절. 바꾼 날만 저장, 저장하면 바로 보인다(ADR 0161). 이야기 · 해설 · 영상 구간은 건드리지 않는다. 플랫폼 관리자만.
 /// </summary>
 [Authorize(Policy = CurrentUser.PlatformAdminPolicy)]
 public class WordMonthModel(WordToolsService tools, TimeProvider time) : PageModel, ITitled
@@ -42,7 +42,7 @@ public class WordMonthModel(WordToolsService tools, TimeProvider time) : PageMod
             Saved = $"{added}일 새로 · {updated}일 고침 · 틀린 {errors.Count}일은 저장하지 않았어요";
             return Page();
         }
-        Saved = added + updated == 0 ? "바뀐 날이 없어요" : added > 0 ? $"새로 {added}일 넣고(초안) · {updated}일 고쳤어요" : $"{updated}일 고쳤어요";
+        Saved = added + updated == 0 ? "바뀐 날이 없어요" : added > 0 ? $"새로 {added}일 넣고 · {updated}일 고쳤어요" : $"{updated}일 고쳤어요";
         return Redirect($"/platform/content/word/month?month={First:yyyy-MM}");
     }
 

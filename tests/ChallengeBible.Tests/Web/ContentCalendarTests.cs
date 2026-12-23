@@ -88,20 +88,22 @@ public partial class ContentCalendarTests : IClassFixture<WebApplicationFactory<
         {
             raw.DailyQuizzes.RemoveRange(raw.DailyQuizzes.Where(q => q.ExposeDate == new DateOnly(2027, 1, 9) || q.ExposeDate == new DateOnly(2027, 1, 25)));
             foreach (var w in raw.DailyWords.Where(w => w.ExposeDate >= new DateOnly(2027, 1, 20))) w.Status = ContentStatus.Draft;
+            foreach (var q in raw.DailyQuizzes.Where(q => q.ExposeDate >= new DateOnly(2027, 1, 20))) q.Status = ContentStatus.Draft;
             raw.SaveChanges();
         }
         var m = await In(_kids).GetAsync(null);
         Assert.Equal(ContentSource.None, Item(m, 9, "q").Source);
         Assert.True(m.Days.Single(x => x.Date.Day == 9).HasNone);
-        Assert.Equal(ContentSource.Draft, Item(m, 20, "w").Source);
-        Assert.StartsWith("공용 · 초안(공개 전)", Item(m, 20, "w").Detail);
+        Assert.Equal(ContentSource.Common, Item(m, 20, "w").Source);             // 말씀은 초안이 없다(ADR 0161)
+        Assert.Equal(ContentSource.Draft, Item(m, 20, "q").Source);
+        Assert.StartsWith("공용 · 초안(공개 전)", Item(m, 20, "q").Detail);
         Assert.Equal(ContentSource.None, Item(m, 3, "w").Source);                 // 콘텐츠를 넣기 전 날
 
         var soon = m.Alerts.Single(a => a.Bad);
         Assert.Equal("곧 비어요", soon.Label);
         Assert.Contains("1월 9일(토) 퀴즈", soon.Text);
         Assert.Equal(new DateOnly(2027, 1, 9), soon.Go);
-        Assert.Contains(m.Alerts, a => a.Label == "공개 전" && a.Text.StartsWith("1월 20일(수)부터 12칸"));
+        Assert.Contains(m.Alerts, a => a.Label == "공개 전" && a.Text.StartsWith("1월 20일(수)부터 11칸"));
         Assert.Contains(m.Alerts, a => a.Label == "없음" && a.Text.Contains("1월 25일(월) 퀴즈"));
     }
 

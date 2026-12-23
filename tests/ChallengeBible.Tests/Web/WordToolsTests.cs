@@ -31,7 +31,7 @@ public class WordToolsTests
         new() { Date = new DateOnly(2026, 11, day), Title = title, Book = book, StartChapter = sc, StartVerse = sv, EndChapter = ec, EndVerse = ev, Changed = true };
 
     [Fact]
-    public async Task 한_달_입력_새_날은_초안_공개된_날은_새_개정_바뀌지_않은_날과_빈_줄은_건너뛴다()
+    public async Task 한_달_입력_새_날도_바로_보이고_이야기_있는_날은_새_개정_바뀌지_않은_날과_빈_줄은_건너뛴다()
     {
         await Content.SaveAsync(Op, ContentKind.Word, new ContentInput { Date = new(2026, 11, 2), Title = "옛 제목", Summary = "이야기", Book = 40, StartChapter = 6, StartVerse = 9, EndChapter = 6, EndVerse = 13 }, publish: true);
         var rows = await Tools.MonthAsync(Op, Nov1);
@@ -44,13 +44,24 @@ public class WordToolsTests
         using (var raw = InMemoryDb.Raw(_db))
         {
             var d1 = raw.DailyWords.Single(w => w.ExposeDate == new DateOnly(2026, 11, 1));
-            Assert.Equal((ContentStatus.Draft, "빛과 소금", ""), (d1.Status, d1.Title, d1.Summary));
+            Assert.Equal((ContentStatus.Published, "빛과 소금", ""), (d1.Status, d1.Title, d1.Summary));
             var d2 = raw.DailyWords.Single(w => w.ExposeDate == new DateOnly(2026, 11, 2) && w.IsCurrent);
             Assert.Equal((ContentStatus.Published, "주기도문", "이야기", 2), (d2.Status, d2.Title, d2.Summary, d2.Revision));   // 이야기는 그대로
         }
         var again = await Tools.MonthAsync(Op, Nov1);
         foreach (var r in again) r.Changed = true;
         Assert.Equal((0, 0), (await Tools.SaveMonthAsync(Op, Nov1, again)) is var x ? (x.Added, x.Updated) : default);   // 바뀐 날 없음
+    }
+
+    [Fact]
+    public async Task 한_달_입력으로_넣은_이야기_없는_날은_다시_고쳐도_저장된다_ADR0161()
+    {
+        await Tools.SaveMonthAsync(Op, Nov1, [Row(7, "처음", 3, 1, 3, 5)]);
+        var (added, updated, errors) = await Tools.SaveMonthAsync(Op, Nov1, [Row(7, "고침", 3, 1, 3, 6)]);
+        Assert.Equal((0, 1, 0), (added, updated, errors.Count));
+        using var raw = InMemoryDb.Raw(_db);
+        var w = raw.DailyWords.Single();
+        Assert.Equal((ContentStatus.Published, "고침", 1), (w.Status, w.Title, w.Revision));
     }
 
     [Fact]

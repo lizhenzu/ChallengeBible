@@ -95,11 +95,11 @@ public sealed class AdminHomeService(IAppDb db, TenantContext tenant, TenantCloc
         };
     }
 
-    /// <summary>앞으로 7일 중 말씀 · 퀴즈 콘텐츠가 없는 날(공개된 현재 개정, 공용 또는 이 부서 것). 기도 · 암송은 번호로 반복해서 대상이 아니다(0052 · 0053).</summary>
+    /// <summary>앞으로 7일 중 말씀 · 퀴즈 콘텐츠가 없는 날(현재 개정 · 퀴즈는 공개된 것, 공용 또는 이 부서 것). 기도 · 암송은 번호로 반복해서 대상이 아니다(0052 · 0053).</summary>
     private static async Task<EmptyContent?> EmptyContentAsync(AppDbContext ctx, DateOnly today, CancellationToken ct)
     {
         var last = today.AddDays(LookAheadDays - 1);
-        var words = (await ctx.DailyWords.AsNoTracking().Where(w => w.IsCurrent && w.Status == ContentStatus.Published && w.ExposeDate >= today && w.ExposeDate <= last)
+        var words = (await ctx.DailyWords.AsNoTracking().Where(w => w.IsCurrent && w.Status != ContentStatus.Archived && w.ExposeDate >= today && w.ExposeDate <= last)
             .Select(w => w.ExposeDate).ToListAsync(ct)).ToHashSet();
         var quizzes = (await ctx.DailyQuizzes.AsNoTracking().Where(q => q.IsCurrent && q.Status == ContentStatus.Published && q.ExposeDate >= today && q.ExposeDate <= last)
             .Select(q => q.ExposeDate).ToListAsync(ct)).ToHashSet();

@@ -203,16 +203,13 @@ public class ContentApiTests(WebApplicationFactory<Program> app) : IClassFixture
             Assert.Equal("둘째", rows[1].Title);
         }
 
-        res = await c.SendAsync(Put(new { title = "초안", book = 1, startChapter = 1, startVerse = 1, endChapter = 1, endVerse = 2, summary = "요약", publish = false }, url: WordUrl));
-        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);   // 공개된 날은 초안으로 되돌리지 못한다
-        Assert.True((await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("errors").TryGetProperty("status", out _));
     }
 
     [Fact]
-    public async Task R126_초안으로도_넣는다()
+    public async Task R126_말씀은_publish_false_로_보내도_바로_공개된다_ADR0161()
     {
         var res = await Client(actor: Admin()).SendAsync(Put(new { title = "제목", book = 1, startChapter = 1, startVerse = 1, endChapter = 1, endVerse = 2, summary = "요약", publish = false }, url: WordUrl));
-        Assert.Equal(ContentStatus.Draft, (await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("status").GetString());
+        Assert.Equal(ContentStatus.Published, (await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("status").GetString());
     }
 
     public static TheoryData<object, string> BadWord => new()
