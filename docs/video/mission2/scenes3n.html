@@ -158,7 +158,7 @@ function s1() {
 }
 function s2() {
   const { ph, enter } = stepScene(0, '팀 고르기', 'find'), L1 = LN(1), L2 = LN(2), L = ph.layers.find;
-  focus(L1.s + 1.1, rectOf(byText(L, '팀보기')), 14);
+  focus(L1.s + 1.1, rectOf(byText(L.querySelector('.nvh'), '팀보기')), 14);
   focus(L2.s + .1, q1(L, '.seg2'), 10);
   unfocus(D - 1.9); enter(); unfold(); fold(D - .55);
 }

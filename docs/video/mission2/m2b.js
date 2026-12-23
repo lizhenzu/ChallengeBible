@@ -56,7 +56,7 @@
   const homeHTML = (dn, wv) => A2.html('home', dn, wv);
   function homeR(ph) {
     const q = id => ph.el.querySelector('#' + id), gr = q('gr');
-    const rc = id => { const e = q(id); return [gr.offsetLeft + e.offsetLeft, gr.offsetTop + e.offsetTop, e.offsetWidth, e.offsetHeight]; };
+    const rc = id => { const e = q(id); return [gr.offsetLeft + e.offsetLeft, q('sc').offsetTop + gr.offsetTop + e.offsetTop, e.offsetWidth, e.offsetHeight]; };
     return { rc, q };
   }
   const tapAt = (ph, t, r) => { ph.quiet && ph.quiet(t - .1); const p = ph.pt(r); tap(p[0], p[1], t); return p; };

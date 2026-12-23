@@ -98,7 +98,7 @@
   const head = (t, html) => { master.call(() => { document.getElementById('ht').innerHTML = html; const h2 = document.getElementById('ht2'); if (h2) h2.innerHTML = ''; }, null, t); master.fromTo('#ht', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .35, ease: 'power2.out', immediateRender: false }, t); };
   const set = (t, html) => master.call(() => { document.getElementById('ht2').innerHTML = html; }, null, t);
   const tagH = (s, c = C[0]) => `<span class=tag style="--c:${c}"><i></i>${s}</span>`;
-  const homeR = ph => { const q = id => ph.el.querySelector('#' + id), gr = q('gr'); return { rc: id => { const e = q(id); return [gr.offsetLeft + e.offsetLeft, gr.offsetTop + e.offsetTop, e.offsetWidth, e.offsetHeight]; }, q }; };
+  const homeR = ph => { const q = id => ph.el.querySelector('#' + id), gr = q('gr'); return { rc: id => { const e = q(id); return [gr.offsetLeft + e.offsetLeft, q('sc').offsetTop + gr.offsetTop + e.offsetTop, e.offsetWidth, e.offsetHeight]; }, q }; };
 
   // ───────── 2-1 추가 부품: 동그라미 · 카드 등장 · 완료 표시 ─────────
   const CXS_ = i => CL(i) + CW / 2;
@@ -203,7 +203,9 @@
     master.fromTo(PI.el, { x: 1500, filter: 'blur(10px)' }, { x: 0, filter: 'blur(0px)', duration: 1.0, ease: 'power3.out', immediateRender: false }, I1.s - .7); sfx(I1.s - .7, 'whoosh', .5);
     PI.spot(I1.s + 2.4, m1, .45);
     const pp = PI.pt(m1); tap(pp[0] + 90, pp[1], I1.s + 3.9);
-    PI.off(I2.s - .2); PI.swapHTML(I2.s - .15, A2.html('home', [0, 0, 0, 0]), .4); sfx(I2.s - .15, 'whoosh', .5);
+    PI.off(I2.s - .2); const hw = PI.swapHTML(I2.s - .15, A2.html('homeTop', [0, 0, 0, 0]), .4); sfx(I2.s - .15, 'whoosh', .5);
+    // 미션홈은 맨 위에서 열리고, 「오늘의 미션」 카드까지 내려간다(실제 앱과 같게)
+    const sc = hw.querySelector('#sc'); master.to(sc, { top: 58 - +sc.dataset.sc, duration: 1.1, ease: 'power2.inOut' }, I2.s + .75);
     master.to(PI.el, { x: 1500, filter: 'blur(10px)', duration: .7, ease: 'power3.in' }, I2.e + .2);
     const c2 = L('c-toc', 2), s1 = L('c-s1', 1), cue = [.26, 1.56, 2.81, 4.16];
     kwAt(s1.s, '말씀');
