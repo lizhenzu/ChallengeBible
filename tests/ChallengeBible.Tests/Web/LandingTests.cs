@@ -35,7 +35,12 @@ public class LandingTests : IClassFixture<WebApplicationFactory<Program>>
         var login = html.IndexOf("class=\"btn p\">로그인</button>", StringComparison.Ordinal);
         var back = html.IndexOf("<a class=\"btn back\" href=\"/\">", StringComparison.Ordinal);
         Assert.True(login > 0 && back > login, "돌아가기는 로그인 버튼 바로 밑");
-        Assert.True(back < html.IndexOf("class=\"btn s\" href=\"/account/signup\"", StringComparison.Ordinal), "돌아가기 다음이 회원가입");
+        var join = html.IndexOf("class=\"suf-join\"", StringComparison.Ordinal);
+        Assert.True(join > back, "돌아가기 다음이 「아직 회원이 아니신가요? 회원가입」(2026-12-21 시안 1)");
+        Assert.Contains("<span>아직 회원이 아니신가요?</span><a href=\"/account/signup\">회원가입</a>", html);
+        var forgot = html.IndexOf("class=\"suf-forgot\" href=\"/account/recover\"", StringComparison.Ordinal);
+        Assert.True(forgot > html.IndexOf("id=\"pw\"", StringComparison.Ordinal) && forgot < login, "비밀번호를 잊었어요는 비밀번호 칸 아래, 로그인 버튼 위");
+        Assert.True(html.IndexOf("href=\"/account/admin-login\"", StringComparison.Ordinal) > join, "관리자 로그인은 맨 아래");
         // 2026-12-17 사용자: 예전 테스트 로그인 버튼 삭제. 2026-12-18 사용자: 「로그인(테스트)」는 이관 명단 로그인으로 다시(임시, ImportedLoginModel.Open)
         Assert.Equal(ChallengeBible.Web.Pages.Account.ImportedLoginModel.Open, html.Contains("href=\"/account/imported-login\">로그인(테스트)</a>"));
         Assert.DoesNotContain("/account/test-login", html);
@@ -75,7 +80,7 @@ public class LandingTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("class=\"rc\"", html);                         // 링 자리에 클로버 + 「포인트 도전!!!」
         Assert.Contains("포인트 도전<i class=\"e1\">!</i>", html);
         Assert.Contains("class=\"lf-foot\"", html);   // 2026-12-15 사용자: 맨 아래는 작은 푸터 한 줄(시안 A1)
-        Assert.Contains(">메인화면</a>", html);                              // 아래 두 링크(로그인 전 · 후 같음)
+        Assert.Contains(">부서홈</a>", html);                              // 아래 두 링크(로그인 전 · 후 같음)
         Assert.Contains(">불편사항 접수</a>", html);
         Assert.Contains(">앱 설치</a>", html);   // 설치 띠 + 주소
         Assert.DoesNotContain("개선사항 · 불편사항 접수", html);   // 큰 상자 두 개 · 설치 띠는 푸터로 모았다

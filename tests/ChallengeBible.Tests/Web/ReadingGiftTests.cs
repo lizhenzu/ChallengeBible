@@ -98,7 +98,7 @@ public partial class ReadingGiftTests : IClassFixture<WebApplicationFactory<Prog
         var page = await c.GetStringAsync($"/kids/gifts/birthday/{g.Id}");
         Assert.Contains("완독 선물 고르기", page);
         Assert.Contains("1독 완독", page);
-        Assert.Contains("← 통독 홈", page);
+        Assert.Contains("← 통독홈", page);
         Assert.Contains("성경 필사 노트", page);
         Assert.DoesNotContain("비싼 레고", page);
         Assert.DoesNotContain("9,000", page);

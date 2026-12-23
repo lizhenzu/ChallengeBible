@@ -21,7 +21,7 @@
     (string Key, string Label)[] themes = [("default", "파랑"), ("paper", "한지 · 나무"), ("forest", "숲 · 세이지"), ("sand", "모래 · 하늘")];
 }
 <script>document.currentScript.closest('.rp').dataset.theme = '@theme';</script>
-@{ var b2m = new ChallengeBible.Web.Pages.B2DrawerModel(p.Tenant, "성경통독", $"/{s}", Model.Key, menu, themes, theme); }
+@{ var b2m = new ChallengeBible.Web.Pages.B2DrawerModel(p.Tenant, "성경통독", Model.Key, menu, themes, theme); }
 <partial name="_B2Drawer" model="b2m" />
 @if (!Model.NoTop)
 {

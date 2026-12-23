@@ -23,7 +23,7 @@
         </button>
     </div>
     <div class="tdr2-nav">
-        @DrawerUi.Line(Model.Home, "home", "홈으로", false)
+        @DrawerUi.Line("/", "home", "홈으로", false)
         @foreach (var (href, label, icon, key) in Model.Menu)
         {
             @DrawerUi.Line(href, icon, label, Model.CurKey == key)

@@ -214,7 +214,7 @@ public partial class ClassFlowTests : IClassFixture<WebApplicationFactory<Progra
         var done = await a.GetStringAsync(mv.Headers.Location!.OriginalString);
         Assert.Contains("1명을 옮겼어요", done);
         Assert.Contains("href=\"/jamsil-kids/admin/classes\"", done);
-        Assert.Contains("href=\"/jamsil-kids\"", done);
+        Assert.Contains("href=\"/\">홈으로</a>", done);   // R-396
         using (var raw = InMemoryDb.Raw(_db)) Assert.DoesNotContain(raw.ClassMembers, m => m.PersonId == kid);
 
         var t = await Member("teacher", Roles.Teacher);

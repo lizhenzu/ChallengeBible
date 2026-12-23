@@ -11,10 +11,10 @@
 <partial name="_AdminTop" model="Model.Tenant" />
 <main class="admin gut w760"><div class="wrap wsa">
     <h1>예배 안내</h1>
-    <p class="ar-lead">부서 홈 "말씀 찾기" 위에 보이는 예배 시간 · 장소예요. 바뀌면 여기서 고치면 바로 보여요. 주보 버튼은 주보 기능을 정한 뒤에 붙어요.</p>
-    @if (Model.Ok == "save") { <p class="okmsg" role="status">저장했어요 · 부서 홈에 바로 보여요</p> }
+    <p class="ar-lead">부서홈에 보이는 예배 시간 · 주소예요. 바뀌면 여기서 고치면 바로 보여요. 주보 버튼은 주보 기능을 정한 뒤에 붙어요.</p>
+    @if (Model.Ok == "save") { <p class="okmsg" role="status">저장했어요 · 부서홈에 바로 보여요</p> }
     @if (Model.Ok == "delete") { <p class="okmsg" role="status">지웠어요</p> }
-    @if (Model.Rows.Count == 0) { <p class="ph-muted">아직 예배 안내가 없어요. 아래에서 넣으면 부서 홈에 카드가 생겨요.</p> }
+    @if (Model.Rows.Count == 0) { <p class="ph-muted">아직 예배 안내가 없어요. 아래에서 넣으면 부서홈에 예배 시간이 보여요.</p> }
 
     @foreach (var r in Model.Rows.Append(null))
     {
@@ -30,7 +30,7 @@
                 <label class="w">주소 <small>비우면 안 보여요</small><input class="in" name="address" maxlength="200" value="@(mine?.Address ?? r?.Address)" placeholder="예: 서울특별시 송파구 석촌호수로 102" />@if (Err(id, "Address") is { } e4) { <span class="hint bad">@e4</span> }</label>
                 <label class="w">예배 이름 <small>여러 예배가 있을 때만(예: 1부 예배)</small><input class="in" name="title" maxlength="50" value="@(mine?.Title ?? r?.Title)" />@if (Err(id, "Title") is { } e5) { <span class="hint bad">@e5</span> }</label>
                 <label>보이는 순서<input class="in" type="number" name="sortOrder" value="@(mine?.SortOrder ?? r?.SortOrder ?? Model.Rows.Count + 1)" min="0" max="99" /></label>
-                <label class="ck"><input type="checkbox" name="active" value="true" checked="@(mine?.IsActive ?? r?.IsActive ?? true)" />부서 홈에 보이기</label>
+                <label class="ck"><input type="checkbox" name="active" value="true" checked="@(mine?.IsActive ?? r?.IsActive ?? true)" />부서홈에 보이기</label>
             </div>
             <div class="wsa-acts">
                 <button type="submit" class="btn p sm">@(r is null ? "더하기" : "저장")</button>

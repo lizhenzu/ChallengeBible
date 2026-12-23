@@ -103,6 +103,8 @@ public partial class ChapterMediaTests : IClassFixture<WebApplicationFactory<Pro
         Assert.Contains("class=\"rnv-bar two\"", html);                                // 같은 도구 줄 — 장 번호판 없이 [보기] [듣기]
         Assert.Contains("data-rnv-open=\"set\" aria-expanded=\"false\"", html);
         Assert.Contains("data-rnv-open=\"md\"", html);
+        Assert.Contains("<b>유튜브 · 개요 듣기</b>", html);                              // 2026-12-23 사용자 시안 1: 흰 바탕에 빨간 유튜브 표시
+        Assert.Contains("class=\"ytlg\"", html);
         Assert.DoesNotContain("data-rnv-open=\"ch\"", html);
     }
 

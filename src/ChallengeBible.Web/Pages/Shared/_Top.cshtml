@@ -17,10 +17,9 @@
     var isLogin = page == "/Account/Login";
     var inDept = Ten.Tenant is not null && (ViewContext.RouteData.Values.ContainsKey("slug") || force);
     var member = me is not null && inDept && Ten.IsApproved && !Ten.IsLobby;
-    var hasHome = me is not null && Ten.Tenant is not null && Ten.IsApproved && !Ten.IsLobby;
-    var homeHref = hasHome ? $"/{Ten.Current.Slug}" : "/";
+    var homeHref = "/";   // 「홈으로」 는 어디서나 / (2026-12-23 사용자, 한 사람 한 부서라 / 가 내 부서 홈으로 보낸다)
     var back = inDept ? $"/{Ten.Current.Slug}" : "/";
-    var btnLabel = btn?[0] ?? (hasHome ? "홈으로" : "처음 화면");
+    var btnLabel = btn?[0] ?? "홈으로";
     var btnHref = btn?[1] ?? homeHref;
     var b2 = ViewData["PbDrawer"] as string == "b2";   // 통독 · 필사: ☰ 는 그 프로그램 자체 서랍(_ReadingNav · _CopyNav)을 연다
     // 출석 화면(PbDrawer="att"): 관리자 · 새친구반 담당은 하단 탭 대신 출석 전용 ☰ 메뉴(시안 출석-햄버거-메뉴). 반 담임은 부서 ☰ 메뉴.
@@ -34,8 +33,8 @@
     // 주보 보기(2026-11-26 사용자): 왼쪽 「홈 › 현재」(☰ 없음), 오른쪽 = 손님은 사람 아이콘(로그인), 올릴 수 있는 사람은 PbAction 버튼(예: + 주보 작성)
     var homeL = ViewData["PbHomeL"] as bool? == true && inDept;
     var act = ViewData["PbAction"] as string[];
-    var firstHref = ViewData["PbHomeHref"] as string ?? (inDept ? $"/{Ten.Current.Slug}" : "/");   // 왼쪽 첫 칸 주소(기본 홈, 메인화면에서 열리는 화면은 메인)
-    var homeLbl = ViewData["PbHomeLabel"] as string ?? "홈";
+    var firstHref = ViewData["PbHomeHref"] as string ?? "/";   // 왼쪽 첫 칸 주소(기본 홈, 부서홈에서 열리는 화면은 부서홈)
+    var homeLbl = ViewData["PbHomeLabel"] as string ?? "홈으로";
     // 행정업무 화면(오늘 할 일 · 출석 · 교적부 · 인명 검색 · 생일자) 은 부서 공통 ☰ 대신 행정업무 ☰(2026-11-25 사용자)
     var rh = ViewData["PbClass"] as string == "rhtop";   // 성경통독 메인(확정 시안 2026-11-28): ☰ · 홈 아이콘 모양이 시안 값
     var officeMenu = page is "/Todo/Index" or "/ClassBook/Index" or "/ClassBook/Class" or "/People/Index" or "/Birthdays/Index" or "/Attendance/Index" or "/Attendance/More" or "/Attendance/ClassCheck";

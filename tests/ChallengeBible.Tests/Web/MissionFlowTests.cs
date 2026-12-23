@@ -557,8 +557,8 @@ public partial class MissionFlowTests : IClassFixture<WebApplicationFactory<Prog
         var html = await c.GetStringAsync("/jamsil-kids/word-mission");
         Assert.Contains("/css/mission-drawer", html);
         Assert.Contains("class=\"pdrawer tdr2 mdr\"", html);
-        Assert.Matches(@"href=""/jamsil-kids""[\s\S]*홈으로[\s\S]*href=""/jamsil-kids/welcome""[\s\S]*메인화면[\s\S]*<h2 class=""tdr2-g"">미션</h2>", html);
-        Assert.Matches(@"<a class=""tdr2-r"" href=""/jamsil-kids/word-mission"" aria-current=""page"">[\s\S]*?미션 홈", html);   // 보고 있는 화면은 강조
+        Assert.Matches(@"href=""/""[^>]*>(?:(?!</a>)[\s\S])*홈으로[\s\S]*href=""/jamsil-kids/welcome""[\s\S]*부서홈[\s\S]*<h2 class=""tdr2-g"">미션</h2>", html);
+        Assert.Matches(@"<a class=""tdr2-r"" href=""/jamsil-kids/word-mission"" aria-current=""page"">[\s\S]*?미션홈", html);   // 보고 있는 화면은 강조
         Assert.Contains("class=\"tdr2-prof mdr-me\" href=\"/account\"", html);   // 맨 아래 프로필(사진 · 이름 · 소속 ›)
         Assert.Contains("GROW IN THE WORD", html);
     }

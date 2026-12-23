@@ -5,23 +5,23 @@
 @{
     var path = Context.Request.Path.Value ?? "";
     // 확정 시안 플랫폼-메뉴-햄버거(2026-11-15 사용자 "1"): 왼쪽 위 ☰ → 왼쪽 메뉴판. 묶음별 세로 목록이라 데스크톱에서도 좌우로 넘길 일이 없다.
-    // 항목: (주소, 이름, 아이콘, 색, 한 줄 설명) — 확정 시안 플랫폼관리메뉴(2026-11-18): 그룹 · 색 아이콘 · 한 줄 설명. 항목 · 순서는 그대로
-    var groups = new List<(string Title, bool Danger, (string Href, string Label, string Icon, string Tone, string Desc)[] Items)>
+    // 항목: (주소, 이름, 아이콘, 색) — 확정 시안 플랫폼관리메뉴(2026-11-18): 그룹 · 색 아이콘. 한 줄 설명은 뺐다(2026-12-22 사용자). 항목 · 순서는 그대로
+    var groups = new List<(string Title, bool Danger, (string Href, string Label, string Icon, string Tone)[] Items)>
     {
-        ("한눈에", false, [("/platform", "플랫폼 홈", "home", "s", "전체 현황 · 챙길 일"), ("/platform/todo", "오늘 할 일", "todo", "g", "승인 · 빈 콘텐츠 · 관리자 없는 부서"), ("/platform/depttodostatus", "오늘 할 일(부서)", "todo", "g", "부서별 밀린 일 · 보기만"), ("/platform/leaves", "탈퇴 신청", "user", "r", "기다리는 탈퇴 · 승인 · 반려"), ("/messages", "쪽지", "msg", "v", "받은 · 보낸 쪽지 · 개선 접수")]),
-        ("부서", false, [("/platform/tenants", "부서", "dept", "b", "만들기 · 프로그램 · 관리자 · 참여 코드"), ("/platform/roster-upload", "명단 올리기", "upload", "b", "엑셀 명단을 부서에 넣기"),
-                         ("/platform/admin-rule", "부서 관리자 규칙", "key", "s", "어떤 역할 · 업무가 관리자인지"), ("/platform/todorules", "할 일 공통 규칙", "key", "s", "누가 어떤 할 일을 보나"), ("/platform/families", "온가족", "family", "p", "부서를 넘는 가족 묶기")]),
-        ("콘텐츠", false, [("/platform/content/word/check", "말씀 입력", "word", "g", "날짜별 오늘의 말씀"), ("/platform/content/quiz/check", "퀴즈 출제", "quiz", "g", "날짜별 퀴즈 확인"),
-                           ("/platform/content", "공용 콘텐츠", "common", "s", "말씀 · 퀴즈 · 기도 · 암송 전체"), ("/platform/quiz-input", "퀴즈 넣기", "input", "s", "여러 문제 한꺼번에"),
-                           ("/platform/quiz-ai-prompt", "AI 프롬프트", "ai", "v", "퀴즈 만들기 지시문"), ("/platform/voice", "음성 만들기", "ai", "v", "텍스트 → 음성 파일"), ("/platform/bible", "성경 데이터", "bible", "b", "본문 · 개관 · 장 미디어"),
-                           ("/platform/prayer365", "365축복기도문", "pray", "p", "자녀를 위한 365축복기도"), ("/platform/prayer365-stats", "365축복기도 통계", "chart", "p", "부서별 함께 기도"),
-                           ("/platform/rules", "기본 규칙", "rules", "s", "점수 · 단계 · 스위치")]),
-        ("선물 · 계정", false, [("/platform/gifts", "공통 상품", "gift", "o", "상품 · 총비용"), ("/platform/accounts", "계정 찾기", "search", "s", "비밀번호 · 부서 옮기기 · 가장")]),
+        ("한눈에", false, [("/platform", "플랫폼 홈", "home", "s"), ("/platform/todo", "오늘 할 일", "todo", "g"), ("/platform/depttodostatus", "오늘 할 일(부서)", "todo", "g"), ("/platform/leaves", "탈퇴 신청", "user", "r"), ("/messages", "쪽지", "msg", "v")]),
+        ("부서", false, [("/platform/tenants", "부서", "dept", "b"), ("/platform/roster-upload", "명단 올리기", "upload", "b"),
+                         ("/platform/admin-rule", "부서 관리자 규칙", "key", "s"), ("/platform/todorules", "할 일 공통 규칙", "key", "s"), ("/platform/families", "온가족", "family", "p")]),
+        ("콘텐츠", false, [("/platform/content/word/check", "말씀 입력", "word", "g"), ("/platform/content/quiz/check", "퀴즈 출제", "quiz", "g"),
+                           ("/platform/content", "공용 콘텐츠", "common", "s"), ("/platform/quiz-input", "퀴즈 넣기", "input", "s"),
+                           ("/platform/quiz-ai-prompt", "AI 프롬프트", "ai", "v"), ("/platform/voice", "음성 만들기", "ai", "v"), ("/platform/bible", "성경 데이터", "bible", "b"),
+                           ("/platform/prayer365", "365축복기도문", "pray", "p"), ("/platform/prayer365-stats", "365축복기도 통계", "chart", "p"),
+                           ("/platform/rules", "기본 규칙", "rules", "s")]),
+        ("선물 · 계정", false, [("/platform/gifts", "공통 상품", "gift", "o"), ("/platform/accounts", "계정 찾기", "search", "s")]),
     };
     // 완전 초기화(ADR 0102) = 예전 새해 초기화 + 관리자만 남기기 + 가짜 데이터 지우기
-    (string, string, string, string, string)[] tools = [("/platform/ops", "운영 점검", "pulse", "s", "오류 · 느린 화면"), ("/platform/reset", "완전 초기화", "reset", "r", "관리자 · 부서 · 반은 남김"), ("/platform/sql", "SQL 실행", "sql", "r", "시험 실행 / 저장")];
+    (string, string, string, string)[] tools = [("/platform/ops", "운영 점검", "pulse", "s"), ("/platform/reset", "완전 초기화", "reset", "r"), ("/platform/sql", "SQL 실행", "sql", "r")];
     // 임시 시험 도구(ADR 0095 · 0102): 설정 TestTools:Enabled 일 때만 메뉴에 보인다. 목적별 두 화면
-    if (Config.GetValue<bool>("TestTools:Enabled")) tools = [.. tools, ("/test-tools/data", "가짜 데이터 넣기(임시)", "flask", "o", "시험용 사람 · 기록 넣기"), ("/account/test-login", "테스트 로그인(임시)", "login", "o", "시나리오별 가짜 계정으로 바로 들어가기")];
+    if (Config.GetValue<bool>("TestTools:Enabled")) tools = [.. tools, ("/test-tools/data", "가짜 데이터 넣기(임시)", "flask", "o"), ("/account/test-login", "테스트 로그인(임시)", "login", "o")];
     groups.Add(("도구 — 되돌릴 수 없는 일이 있어요", true, tools));
     // 플랫폼 홈 주소는 다른 플랫폼 주소의 앞부분이라 정확히 같을 때만 현재 화면으로 본다
     // 말씀 입력 = /platform/content/word/check · month · clips, 퀴즈 출제 = /platform/content/quiz/check — 이때 "공용 콘텐츠"는 현재 화면이 아니다
@@ -60,11 +60,11 @@
             </button>
         </div>
         <nav class="tdr2-nav" aria-label="플랫폼 메뉴">
-            @DrawerUi.Line("/", "home", "처음 화면", false)
+            @DrawerUi.Line("/", "home", "홈으로", false)
             @foreach (var g in groups)
             {
                 <h2 class="tdr2-g@(g.Danger ? " danger" : "")">@g.Title</h2>
-                foreach (var (href, label, icon, tone, desc) in g.Items) { @DrawerUi.RowD(href, icon, label, desc, Current(href), href == "/platform/leaves" ? leaveCount : 0) }
+                foreach (var (href, label, icon, tone) in g.Items) { @DrawerUi.RowD(href, icon, label, "", Current(href), href == "/platform/leaves" ? leaveCount : 0) }
             }
         </nav>
         @Html.AntiForgeryToken()   @* 로그아웃 줄을 뺀 뒤에도 화면 스크립트가 쓰는 요청 확인 값은 여기서 계속 낸다 *@

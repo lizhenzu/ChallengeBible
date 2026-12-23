@@ -62,10 +62,16 @@ public class MissionServiceTests
     }
 
     [Fact]
-    public async Task R123_초안_콘텐츠는_없는_것과_같다()
+    public async Task 말씀은_예전_초안도_보이고_보관된_것은_안_보인다_ADR0161()
     {
         ContentSeed.Word(_db, Jan5, status: ContentStatus.Draft);
-        Assert.False((await Svc().PressAsync(_pid, MissionItem.WordMe, Jan5)).Ok);
+        Assert.NotNull((await Svc().GetDayAsync(_pid, Jan5)).Word);
+        Assert.True((await Svc().PressAsync(_pid, MissionItem.WordMe, Jan5)).Ok);
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            raw.DailyWords.Single().Status = ContentStatus.Archived;
+            raw.SaveChanges();
+        }
         Assert.Null((await Svc().GetDayAsync(_pid, Jan5)).Word);
     }
 

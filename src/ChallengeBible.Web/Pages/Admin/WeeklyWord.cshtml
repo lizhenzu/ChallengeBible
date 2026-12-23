@@ -10,7 +10,7 @@
 <partial name="_AdminTop" model="Model.Tenant" />
 <main class="admin gut w760"><div class="wrap wsa">
     <h1>이번 주 말씀</h1>
-    <p class="ar-lead">부서 관리자만 올리고 고칠 수 있어요. 메인화면의 「이번 주 말씀」으로 누구나 볼 수 있고, 주일에서 7일이 지나면 「준비중」으로 바뀌어요.</p>
+    <p class="ar-lead">부서 관리자만 올리고 고칠 수 있어요. 부서홈의 「이번 주 말씀」으로 누구나 볼 수 있고, 주일에서 7일이 지나면 「준비중」으로 바뀌어요.</p>
     @if (Model.Ok == "save") { <p class="okmsg" role="status">저장했어요 · <a href="/@slug/weekly-word">말씀 보기</a></p> }
     @if (Model.Ok == "delete") { <p class="okmsg" role="status">지웠어요.</p> }
     <form method="post" asp-page-handler="Save" asp-route-slug="@slug" class="wsa-row" novalidate>

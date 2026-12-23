@@ -11,7 +11,7 @@
 <partial name="_Top" />
 <link rel="stylesheet" href="~/css/album.css" asp-append-version="true" />
 <main class="gut w760 al-pg"><div class="wrap">
-    <a class="al-back" href="/@slug">‹ 부서 홈</a>
+    <a class="al-back" href="/">‹ 홈으로</a>
     <div class="al-h"><h1>@dept 사진첩</h1>@if (Model.CanManage) { <a class="al-btn p" href="/@slug/album/edit">+ 앨범 만들기</a> }</div>
     @if (Model.Msg is { } m) { <p class="ok-box" role="status">@m</p> }
     <form method="get" class="al-srch"><input class="in" name="q" value="@Model.Q" placeholder="앨범 이름 · 행사 · 날짜" aria-label="앨범 찾기" /><input type="hidden" name="s" value="@Model.Sort" /><button class="al-btn" type="submit">찾기</button></form>

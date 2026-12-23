@@ -1,0 +1,31 @@
+@page "/account/recover-verify"
+@model ChallengeBible.Web.Pages.Account.RecoverVerifyModel
+@* 확정 시안: 로그인-아이디비번찾기-시안.html 화면 3A (ADR 0158) *@
+@{ ViewData["SufRight"] = Html.Raw("<a href=\"/account/login\">로그인</a>"); }
+<partial name="_SufTop" />
+<main class="page gut w760 suf"><div class="wrap">
+    <div>
+        <h1>나인지 확인할게요</h1>
+        <p class="sub">가입할 때 적은 정보를 넣어 주세요.<br>맞으면 바로 새 비밀번호를 정해요.</p>
+    </div>
+    <form method="post" class="stack" novalidate>
+        <input type="hidden" asp-for="Login" />
+        <div class="f">
+            <label>생일 <small>월 / 일</small></label>
+            <div class="bd-two">
+                <select class="sel" name="BMonth" aria-label="생일 월"><option value="0">월</option>@for (var m = 1; m <= 12; m++) { <option value="@m" selected="@(Model.BMonth == m)">@(m)월</option> }</select>
+                <select class="sel" name="BDay" aria-label="생일 일"><option value="0">일</option>@for (var d = 1; d <= 31; d++) { <option value="@d" selected="@(Model.BDay == d)">@(d)일</option> }</select>
+            </div>
+        </div>
+        <div class="f">
+            <label for="l4">전화번호 뒤 4자리</label>
+            <input class="in" id="l4" asp-for="Last4" type="tel" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="0000"
+                   aria-invalid="@(Model.Error is null ? "false" : "true")" />
+            <p class="hint">부모님 번호로 가입했다면 부모님 번호 뒤 4자리를 넣어요.</p>
+        </div>
+        @if (Model.Error is not null) { <p class="err" role="alert">@Model.Error</p> }
+        <button type="submit" class="btn p">확인</button>
+        <button type="submit" class="btn s" asp-page-handler="Email" formnovalidate>기억이 안 나요 · 이메일로 링크 받기</button>
+        <a class="suf-quiet" href="/account/recover-help">그래도 안 되면</a>
+    </form>
+</div></main>

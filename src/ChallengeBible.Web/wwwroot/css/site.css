@@ -3663,7 +3663,7 @@ body:has(main.tt) .top .wrap { max-width: 760px; }   /* 시험 도구: 머리말
 
 .gk-pg { max-width: 760px; margin: 0 auto; padding: 18px 16px 48px; color: #111827; font-family: "Gothic A1", "Malgun Gothic", system-ui, sans-serif; }
 .gk-bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid #E5E7EB; font-size: 14px; }
-.gk-bar a { color: #374151; font-weight: 600; text-decoration: none; }
+.gk-bar a { display: inline-flex; align-items: center; min-height: 44px; padding-right: 16px; font-size: 16px; color: #374151; font-weight: 600; text-decoration: none; }
 .gk-bar span { color: #6e6e75; font-size: 12px; }
 .gk-pg h1 { margin: 0 0 4px; font-size: 21px; font-weight: 800; }
 .gk-sub { margin: 0; font-size: 12.5px; color: #6B7280; }
@@ -5011,6 +5011,16 @@ main.page.suf > .wrap { gap: 0; padding-block: 4px 26px; min-height: calc(100vh 
 .suf .btn.s { margin-top: 9px; border: 1px solid #DCEFE6; background: #fff; color: #16211C; font-size: 12px; font-weight: 600; }
 .suf .btn.back { margin-top: 9px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid #C6EBDC; background: #C6EBDC; color: #0B7F60; font-size: 12.5px; font-weight: 800; text-decoration: none; }   /* 돌아가기(2026-12-15 사용자 시안 H) */
 .suf-quiet, button.suf-quiet { display: flex; align-items: center; justify-content: center; margin-top: 12px; font: inherit; font-size: 11.5px; color: #5A6B64; text-decoration: underline; text-underline-offset: 3px; text-align: center; line-height: 1.5; background: none; border: 0; padding: 0; cursor: pointer; }
+.suf-forgot { display: block; text-align: right; margin-top: 8px; padding: 6px 2px; font-size: 13px; font-weight: 800; color: #0B7F60; text-decoration: none; }   /* 비밀번호를 잊었어요(2026-12-21 시안 1) */
+.suf-join { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #DCEFE6; font-size: 12.5px; color: #5A6B64; }
+.suf-join a { font-weight: 800; font-size: 13.5px; color: #0B7F60; text-decoration: none; padding: 8px 4px; margin: -8px 0; }
+.suf-quiet.suf-quiet-2 { margin-top: 8px; }
+.suf-sent { margin: 18px 0 14px; padding: 18px 4px 16px; text-align: center; border-top: 1px solid #DCEFE6; border-bottom: 1px solid #DCEFE6; }   /* 보낸 곳(2026-12-21 시안 16): 가는 선 두 줄 사이에 큰 이메일 */
+.suf-sent small { display: block; font-size: 11px; font-weight: 700; color: #8A9A93; letter-spacing: .04em; }
+.suf-sent b { display: block; margin-top: 6px; font-size: 18px; font-weight: 800; color: #0B7F60; word-break: break-all; }
+.suf-sent a { display: inline-block; margin-top: 10px; font-size: 12px; color: #5A6B64; text-decoration: none; padding: 5px 12px; border-radius: 99px; background: #EEF2F0; }
+.suf-help { padding: 2px 0 2px 14px; border-left: 4px solid #0F9D76; font-size: 12.5px; line-height: 1.7; color: #16211C; }   /* 메일이 안 와요: 버튼과 헷갈리지 않게 왼쪽 선만 */
+.suf-help ul { margin: 4px 0 0; padding-left: 18px; color: #5A6B64; }
 .suf-hero { height: 96px; border-radius: 24px; background: linear-gradient(150deg, #EAF8F2, #D8F0E6); color: #0F9D76; display: flex; align-items: center; justify-content: center; margin: 6px 0 22px; }
 .suf-step { height: 64px; border-radius: 24px; background: linear-gradient(150deg, #EAF8F2, #D8F0E6); color: #0B7F60; display: flex; align-items: center; justify-content: center; margin: 6px 0 16px; font-size: 10.5px; font-weight: 800; letter-spacing: .14em; }
 .suf-steps { display: flex; gap: 5px; justify-content: center; margin-bottom: 16px; }
@@ -5172,3 +5182,5 @@ body:has(.ma-hero) .ma-card > .hint { display: flex; align-items: center; backgr
 .vp-it small { font-size: 12px; color: var(--dim); }
 .vp-it:focus-visible, .vp-it:hover { outline: none; box-shadow: var(--ring); }
 .vp-now { margin: 0; font-size: 12px; color: var(--dim); overflow-wrap: anywhere; }
+/* 음성 만들기: 다 만든 뒤 잠근 「모두 만들기」는 흐리게(2026-12-22) */
+#vc-run:disabled, #vc-up:disabled { opacity: .4; cursor: not-allowed; }

@@ -49,7 +49,7 @@
     var full = 0;
     for (var day = 1; day <= lastDay; day++) if (isFull(rows[day])) full++;
     $('wkDone').innerHTML = lastDay + '일 중 <b>' + full + '일</b> 완성';
-    var keys = [NONE, DRAFT].concat(ITEMS), html = '';
+    var keys = (d.kind === 'quiz' ? [NONE, DRAFT] : [NONE]).concat(ITEMS), html = '';
     keys.forEach(function (k) {
       var n = count(k), name = k === NONE || k === DRAFT ? k : k + ' 없음';
       html += '<button type="button" class="' + (n === 0 ? 'z' : k === NONE ? 'g' : 'n') + '" data-k="' + esc(k) + '"' + (n === 0 ? ' disabled' : ' aria-pressed="false"') + '>' + esc(name) + ' ' + n + '</button>';
@@ -130,7 +130,7 @@
       html += '<p class="wk-empty">이 날은 아직 ' + esc(d.noun) + (quiz ? '가' : '이') + ' 없어요</p><p class="wk-note">이대로 두면 아이들 화면에 "오늘은 없음"으로 보여요.</p>'
         + '<div class="qw-btns one">' + link('p', '이 날 ' + esc(d.noun) + ' 입력', edit) + '</div>';
     } else {
-      var state = tag(isDraft(x) ? DRAFT : '공개', !isDraft(x));
+      var state = quiz ? tag(isDraft(x) ? DRAFT : '공개', !isDraft(x)) : '';   // 말씀은 초안 · 공개가 없다
       html += '<p class="wk-ref">' + (x.ref ? esc(x.ref) + ' ' : '') + state + '</p>'
         + (quiz ? quizBody(x) : wordBody(x))
         + (quiz

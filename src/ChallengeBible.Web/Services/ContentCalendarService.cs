@@ -51,7 +51,7 @@ public sealed class ContentCalendarService(IAppDb db, TenantContext tenant, Tena
         await using var ctx = db.Create();
         // 현재 개정만(공개 · 초안). 공용(TenantId null) + 이 부서 것은 전역 필터가 거른다.
         var words = (await ctx.DailyWords.AsNoTracking().Where(w => w.IsCurrent && w.ExposeDate >= from && w.ExposeDate <= to).ToListAsync(ct))
-            .ToLookup(w => w.ExposeDate, w => new Cand(w.TenantId, w.Status, w.Title, BibleBooks.Range(w.BookId, w.StartChapter, w.StartVerse, w.EndChapter, w.EndVerse), w.CreatedByUserName, w.CreatedUtc));
+            .ToLookup(w => w.ExposeDate, w => new Cand(w.TenantId, ContentStatus.Published, w.Title, BibleBooks.Range(w.BookId, w.StartChapter, w.StartVerse, w.EndChapter, w.EndVerse), w.CreatedByUserName, w.CreatedUtc));
         var quizzes = (await ctx.DailyQuizzes.AsNoTracking().Include(q => q.Choices).Where(q => q.IsCurrent && q.ExposeDate >= from && q.ExposeDate <= to).ToListAsync(ct))
             .ToLookup(q => q.ExposeDate, q => new Cand(q.TenantId, q.Status, q.Question,
                 q.Format == QuizFormat.Text ? "답 쓰기" : $"보기 {q.Choices.Count}개", q.CreatedByUserName, q.CreatedUtc));

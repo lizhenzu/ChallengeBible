@@ -26,7 +26,7 @@ public sealed record ClipDay(DateOnly Date, string Ref, byte Book, IReadOnlyList
 
 /// <summary>
 /// 말씀 입력 · 퀴즈 출제에 더한 것(유년부 /JuManNa · /Question 을 챌린지에 옮김, 확정 시안 퀴즈출제-말씀입력, 2026-11-15).
-/// ① 한 달 입력(제목 · 성경 · 장절만, 바꾼 날만, 새 날은 초안) ② 영상 구간 편집(그날 목록 통째로, R-127) ③ 퀴즈 삭제(지금 개정을 내림 — 기록이 가리키므로 지우지 않는다).
+/// ① 한 달 입력(제목 · 성경 · 장절만, 바꾼 날만, 저장하면 바로 보임) ② 영상 구간 편집(그날 목록 통째로, R-127) ③ 퀴즈 삭제(지금 개정을 내림 — 기록이 가리키므로 지우지 않는다).
 /// 플랫폼 관리자만(시스템 연결, 공용 콘텐츠).
 /// </summary>
 public sealed class WordToolsService(ISystemDb systemDb, ContentAdminService content, TimeProvider time)
@@ -61,7 +61,7 @@ public sealed class WordToolsService(ISystemDb systemDb, ContentAdminService con
     }
 
     /// <summary>
-    /// 한 달 저장: 바뀐 날만. 있는 날은 제목 · 범위만 바꾸고(공개면 새 개정으로 공개, 초안이면 그 자리), 없는 날은 초안으로 새로 넣는다(이야기는 비움).
+    /// 한 달 저장: 바뀐 날만. 있는 날은 제목 · 범위만 바꾸고(이야기가 있으면 새 개정, 없으면 그 자리), 없는 날은 새로 넣는다(이야기는 비움). 저장하면 바로 보인다(ADR 0161).
     /// 비운 줄은 건너뛴다. 틀린 줄은 저장하지 않고 날짜별 오류로 돌려준다.
     /// </summary>
     public async Task<(int Added, int Updated, Dictionary<DateOnly, string> Errors)> SaveMonthAsync(string actor, DateOnly first, IReadOnlyList<WordMonthRow> rows, CancellationToken ct = default)
@@ -84,23 +84,24 @@ public sealed class WordToolsService(ISystemDb systemDb, ContentAdminService con
             var check = ContentAdminService.Validate(ContentKind.Word, input);   // 이야기는 이 화면에서 쓰지 않으니 "-" 로 검사만
             if (!check.Ok) { errors[r.Date] = string.Join(" ", check.Values); continue; }
 
-            if (was.Id is null || was.Status != ContentStatus.Published)
+            var (full, _, id) = await content.LoadAsync(actor, ContentKind.Word, r.Date, ct);
+            if (id is null || string.IsNullOrWhiteSpace(full.Summary))   // 새 날 · 이야기가 아직 없는 날은 그 자리에서
             {
                 await using var ctx = await OpenAsync(actor, ct);
                 var w = await Words(ctx).SingleOrDefaultAsync(x => x.ExposeDate == r.Date, ct);
                 if (w is null)
                 {
-                    w = new DailyWord { Title = "", Summary = "", ExposeDate = r.Date, Status = ContentStatus.Draft, CreatedUtc = time.GetUtcNow().UtcDateTime, CreatedByUserName = actor };
+                    w = new DailyWord { Title = "", Summary = "", ExposeDate = r.Date, CreatedUtc = time.GetUtcNow().UtcDateTime, CreatedByUserName = actor };
                     ctx.DailyWords.Add(w);
                     added++;
                 }
                 else updated++;
+                w.Status = ContentStatus.Published;
                 (w.Title, w.BookId, w.StartChapter, w.StartVerse, w.EndChapter, w.EndVerse) = (input.Title!, input.Book, input.StartChapter, input.StartVerse, input.EndChapter, input.EndVerse);
                 await ctx.SaveChangesAsync(ct);
             }
             else
             {
-                var (full, _, _) = await content.LoadAsync(actor, ContentKind.Word, r.Date, ct);
                 (full.Title, full.Book, full.StartChapter, full.StartVerse, full.EndChapter, full.EndVerse) = (input.Title, input.Book, input.StartChapter, input.StartVerse, input.EndChapter, input.EndVerse);
                 var e = await content.SaveAsync(actor, ContentKind.Word, full, publish: true, ct);
                 if (!e.Ok) { errors[r.Date] = string.Join(" ", e.Values); continue; }

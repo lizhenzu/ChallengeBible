@@ -14,11 +14,15 @@
     }
     else
     {
+        var hasStory = !string.IsNullOrWhiteSpace(w.Summary);   // 이야기가 빈 날은 구역을 빼고 번호를 당긴다(ADR 0161)
+        if (hasStory)
+        {
         <section class="sec" id="storySec"><h2><span class="n">01</span>오늘 이야기 <small>@ReadTime(w.Summary)</small></h2>
             <p class="story clip" id="story">@w.Summary</p>
             <button type="button" class="more" id="storyMore" aria-expanded="false" aria-controls="story" hidden>이야기 더 보기 ＋</button>
         </section>
-        <section class="sec s-read"><h2><span class="n">02</span>성경 읽기 <small>@w.Range</small></h2>
+        }
+        <section class="sec s-read"><h2><span class="n">@(hasStory ? "02" : "01")</span>성경 읽기 <small>@w.Range</small></h2>
             @{ var readUrl = $"/{Model.Slug}/read?from=word" + (Model.IsToday ? "" : "&date=" + Model.Day.ToString("yyyy-MM-dd")); }
             @if (Model.FirstVerse is { } fv && fv.Texts.GetValueOrDefault("KRV") is { Length: > 0 } fvt)
             {
@@ -34,7 +38,7 @@
                 <a class="wlnk" href="@readUrl">@chapter 읽으러 가기 <em aria-hidden="true">→</em></a>
             }
         </section>
-        @await Html.PartialAsync("_PickSection", new PickSection(Model, "03", "어떻게 읽었나요?", Mission.Word, "word"))   @* 읽음 표시 카드는 성경 읽기 화면(/read?from=word)에만 둔다(2026-11-28 사용자) *@
+        @await Html.PartialAsync("_PickSection", new PickSection(Model, hasStory ? "03" : "02", "어떻게 읽었나요?", Mission.Word, "word"))   @* 읽음 표시 카드는 성경 읽기 화면(/read?from=word)에만 둔다(2026-11-28 사용자) *@
     }
 </div></main>
 @Html.AntiForgeryToken()

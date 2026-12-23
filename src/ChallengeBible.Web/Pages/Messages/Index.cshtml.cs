@@ -65,10 +65,18 @@ public class IndexModel(MessageService messages, TenantResolver resolver, Tenant
     /// <summary>
     /// 대화 화면에서 눌렀다면 돌아갈 곳을 다시 잡는다: 대화 번호(= 가장 새 쪽지)가 방금 지운 쪽지일 수 있어 그대로 돌아가면 404 가 된다(2026-12-01 운영 오류).
     /// 그 사람과의 대화가 아직 있으면 그 대화의 가장 새 쪽지로, 비었으면 쪽지함으로.
+    /// 읽기 화면(/messages/{번호})에서 눌렀고 그 쪽지가 이제 열리지 않으면 그 쪽지가 있던 목록으로(R-360, 2026-12-22 운영 오류).
     /// </summary>
     private async Task<string> ConvBackAsync(string? back, string fallback, Func<Task> act, CancellationToken ct)
     {
         var target = Back(back, fallback);
+        var read = System.Text.RegularExpressions.Regex.Match(target, @"^/messages/(\d+)$");
+        if (read.Success && long.TryParse(read.Groups[1].Value, out var rid))
+        {
+            var row = await messages.OpenAsync(Me, rid, ct);   // 지운 뒤에는 종류를 알 수 없어 먼저 본다
+            await act();
+            return await messages.OpenAsync(Me, rid, ct) is not null ? target : ListOf(row);
+        }
         var m = System.Text.RegularExpressions.Regex.Match(target, @"^/messages/c/(\d+)$");
         var peer = m.Success && long.TryParse(m.Groups[1].Value, out var key) ? await messages.PeerAsync(Me, key, ct) : null;
         await act();
@@ -76,6 +84,14 @@ public class IndexModel(MessageService messages, TenantResolver resolver, Tenant
         var next = peer is null ? null : await messages.ConvKeyAsync(Me, peer.UserName, ct);
         return next is long k ? $"/messages/c/{k}" : "/messages";
     }
+
+    /// <summary>그 쪽지가 있던 목록: 단체쪽지 탭 · 알림(받은 자동 알림 · 개선 쪽지) · 그 밖은 대화 목록.</summary>
+    private static string ListOf(MsgRow? r) => r switch
+    {
+        { Broadcast: true } => "/messages?tab=group",
+        { Mine: false } and ({ System: true } or { Feedback: true }) => "/messages/alerts",
+        _ => "/messages",
+    };
 
     public async Task<IActionResult> OnPostDeleteAsync(long id, string? box, string? back, CancellationToken ct)
     {

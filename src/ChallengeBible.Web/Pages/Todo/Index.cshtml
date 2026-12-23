@@ -20,7 +20,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg>
         </button>
         <div class="tn-crumb"><a href="/@Model.Slug/office">행정업무</a><span class="sep" aria-hidden="true">&gt;</span><b>챙길 아이</b></div>
-        <a class="tn-home" href="/@Model.Slug"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>홈으로</a>
+        <a class="tn-home" href="/"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>홈으로</a>
     </div>
 </header>
 @{ var tdPhoto = await Photos.FileOfAsync(User.UserName() ?? ""); }

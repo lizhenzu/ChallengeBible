@@ -153,6 +153,7 @@ public class YuyunbuImportTests : IClassFixture<WebApplicationFactory<Program>>
         // 임시(2차 이관 시험): 비밀번호는 모두 1234. 정식 이관(TempPassword = null)에서는 예전 해시 그대로
         Assert.Equal(PasswordVerificationResult.Success, Hasher.VerifyHashedPassword(kid, kid.PasswordHash!, YuyunbuImportService.TempPassword ?? "old-1234"));
         if (YuyunbuImportService.TempPassword is not null) Assert.NotEqual(_hash, kid.PasswordHash);
+        else Assert.Equal(_hash, kid.PasswordHash);   // 정식 이관: 보낸 예전 해시 그대로(2026-12-20)
         Assert.Equal("010-1234-5678", kid.PhoneNumber);
         Assert.Equal("김이름kid1", kid.DisplayName);
         Assert.All(raw.UserSettings.Where(s => s.UserName != _op && s.UserName != "jamsil-kids-admin"), s => Assert.Equal(YuyunbuImportService.Source, s.ImportedFrom));

@@ -23,7 +23,7 @@ public class HomeModel(MissionService missions, TenantContext tenant, FamilyJoin
     public IReadOnlyList<BirthdayGiftView> Birthdays { get; private set; } = [];
     /// <summary>"내 선물" 카드 · 100점 창(확정 시안 말씀-선물고르기 ① · ②, R-285). 참여자가 아니면 null.</summary>
     public GiftWallet? Gift { get; private set; }
-    public override string Title => "미션 홈";
+    public override string Title => "미션홈";
     /// <summary>맨 아래 가족팀 입구(ADR 0083). 쓸 수 없거나 참여자가 아니면 null.</summary>
     public FamilyEntry? Family { get; private set; }
     public IReadOnlyList<(DateOnly Date, int Points)> Week { get; private set; } = [];

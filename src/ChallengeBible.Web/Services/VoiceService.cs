@@ -15,8 +15,8 @@ public sealed record VoiceHit(string Code, string KorName, string EngName, strin
 /// <summary>고칠 수 있는 값 묶음.</summary>
 public sealed record VoiceInput(string? VoiceId, string? ApiKey, string? Model, string? Language, string? AudioFormat, string? AudioTempo);
 
-/// <summary>한 번의 음성 만들기 결과. 성공이면 Audio, 실패면 Error.</summary>
-public sealed record VoiceResult(byte[]? Audio, string? ContentType, string? Error, bool Retry = false);
+/// <summary>한 번의 음성 만들기 결과. 성공이면 Audio 와 실제로 만든 모델(덩어리마다 다르면 + 로 잇는다), 실패면 Error.</summary>
+public sealed record VoiceResult(byte[]? Audio, string? ContentType, string? Error, bool Retry = false, string? Model = null);
 
 /// <summary>
 /// 음성 만들기(Typecast REST). Voice ID · API 키는 DB 에 한 번 저장(키는 암호화), 화면에서는 키를 다시 보여 주지 않는다.
@@ -171,17 +171,19 @@ public sealed class VoiceService(ISystemDb systemDb, TimeProvider time, IDataPro
         if (string.IsNullOrEmpty(key)) return new(null, null, "저장된 API 키를 읽을 수 없어요. 수정에서 다시 입력해 주세요.");
 
         var chunks = Split(t);
-        var parts = new List<byte[]>(); string? ctype = null;
+        var parts = new List<byte[]>(); var models = new List<string>(); string? ctype = null;
         for (var i = 0; i < chunks.Count; i++)
         {
             var r = await CallAsync(key, row, chunks[i].Text, i > 0 ? chunks[i - 1].Last : null, i < chunks.Count - 1 ? chunks[i + 1].First : null, ct);
             if (r.Audio is null) return r;
             parts.Add(r.Audio); ctype ??= r.ContentType;
+            if (!models.Contains(r.Model!)) models.Add(r.Model!);
         }
-        if (parts.Count == 1) return new(parts[0], ctype, null);
-        if (ctype?.Contains("mpeg") == true) return new(parts.SelectMany(p => p).ToArray(), ctype, null);
+        var used = string.Join("+", models);
+        if (parts.Count == 1) return new(parts[0], ctype, null, Model: used);
+        if (ctype?.Contains("mpeg") == true) return new(parts.SelectMany(p => p).ToArray(), ctype, null, Model: used);
         var wav = MergeWav(parts);
-        return wav is null ? new(null, null, "음성 조각을 이어 붙이지 못했어요.") : new(wav, ctype ?? "audio/wav", null);
+        return wav is null ? new(null, null, "음성 조각을 이어 붙이지 못했어요.") : new(wav, ctype ?? "audio/wav", null, Model: used);
     }
 
     /// <summary>한 덩어리 호출: 설정의 모델(기본 ssfm-v31)로 보내고, 키 · 크레딧 · 몰림(401 · 402 · 429)이 아닌 오류면 ssfm-v30 으로 한 번 더 보낸다.</summary>
@@ -191,7 +193,8 @@ public sealed class VoiceService(ISystemDb systemDb, TimeProvider time, IDataPro
         foreach (var model in row.Model == FallbackModel ? new[] { FallbackModel } : new[] { row.Model, FallbackModel })
         {
             a = await SendWithRetryAsync(key, row, model, text, prev, next, ct);
-            if (a.Ok || a.Status is 0 or 401 or 402 or 403 or 429) return a.Result;
+            if (a.Ok) return a.Result with { Model = model };
+            if (a.Status is 0 or 401 or 402 or 403 or 429) return a.Result;
             if (model != FallbackModel) log.LogWarning("Typecast {Model} 실패(HTTP {Status}) → {Fallback} 로 다시 보냅니다.", model, a.Status, FallbackModel);
         }
         return a.Result;

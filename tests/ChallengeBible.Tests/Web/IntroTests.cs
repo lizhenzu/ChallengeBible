@@ -114,7 +114,7 @@ public partial class IntroTests : IClassFixture<WebApplicationFactory<Program>>,
         Assert.Contains(_infant.Name, infant);                                                // 글이 없으면 부서 이름
         Assert.DoesNotContain("부모님과 함께하는 미션북", infant);                              // 미션북 칸은 숨김
         Assert.Contains("준비중", infant);                                                    // 주보 · 말씀 · 앨범 · 소개 모두 준비중
-        Assert.Contains(">메인화면</a>", await guest.GetStringAsync("/jamsil-infant"));     // 홈 맨 아래 메인 화면 링크도 모든 부서(2026-11-29 시안)
+        Assert.Contains(">부서홈</a>", await guest.GetStringAsync("/jamsil-infant"));     // 홈 맨 아래 「부서홈」 링크도 모든 부서(2026-11-29 시안)
         Assert.Equal(HttpStatusCode.NotFound, (await guest.GetAsync("/jamsil-infant/welcome/photo")).StatusCode);   // 사진이 없으면 404
     }
 
@@ -173,8 +173,8 @@ public partial class IntroTests : IClassFixture<WebApplicationFactory<Program>>,
             Assert.Equal(HttpStatusCode.OK, (await FromPage(c, "/jamsil-kids", "/account/login")).StatusCode);
         }
         var home = await a.GetStringAsync("/jamsil-kids");
-        Assert.Contains("href=\"/jamsil-kids/welcome\"", home);                                // 홈 맨 아래 「메인화면으로」
-        Assert.Contains(">메인화면</a>", home);   // 2026-11-29 시안 문구(띄어쓰기 있음)
+        Assert.Contains("href=\"/jamsil-kids/welcome\"", home);                                // 홈 맨 아래 「부서홈」
+        Assert.Contains(">부서홈</a>", home);   // R-396
 
         var go = await a.GetAsync("/jamsil-kids/welcome?handler=Go");                         // 메인화면의 「성경말씀으로 가기」
         Assert.Equal("/jamsil-kids", go.Headers.Location?.ToString());
@@ -292,7 +292,7 @@ public partial class IntroTests : IClassFixture<WebApplicationFactory<Program>>,
         Assert.Contains("data-pnav-open", bul);                                   // ☰ 메뉴가 새로 생김
         Assert.DoesNotContain("class=\"par\"", bul);                            // 부서 이름(유년부 ›)은 머리줄에서 뺐다(2026-11-24 사용자)
         Assert.Contains("class=\"cur\">사진첩</b>", bul);                           // 현재 화면
-        Assert.Contains("class=\"hb\" href=\"/jamsil-kids\">", bul);                // 오른쪽은 「홈으로」 이동 버튼(알약은 부서 홈 · 첫 화면에만, 기준표 6판)
+        Assert.Contains("class=\"hb\" href=\"/\">", bul);                           // R-396: 오른쪽 「홈으로」 는 어디서나 / (알약은 부서 홈 · 첫 화면에만, 기준표 6판)
         Assert.Contains("홈으로</a>", bul);
         Assert.DoesNotContain("class=\"hpill\"", bul);
         Assert.DoesNotContain("class=\"brand\"", bul);                            // 「도전!!! 성경말씀」 글자는 뺐다

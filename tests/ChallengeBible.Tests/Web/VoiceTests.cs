@@ -19,10 +19,12 @@ public partial class VoiceTests : IClassFixture<WebApplicationFactory<Program>>
     private sealed class FakeTypecast : HttpMessageHandler, IHttpClientFactory
     {
         public string? Key, Body; public HttpStatusCode Status = HttpStatusCode.OK;
+        public string? FailModel;   // 이 모델로 부르면 500
         public HttpClient CreateClient(string name) => new(this);
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken ct)
         {
             Key = r.Headers.GetValues("X-API-KEY").Single(); Body = await r.Content!.ReadAsStringAsync(ct);
+            if (FailModel is not null && Body.Contains($"\"model\":\"{FailModel}\"")) return new HttpResponseMessage(HttpStatusCode.InternalServerError) { Content = new StringContent("{}") };
             var res = new HttpResponseMessage(Status) { Content = new ByteArrayContent(Status == HttpStatusCode.OK ? [1, 2, 3] : "{\"message\":\"bad\"}"u8.ToArray()) };
             if (Status == HttpStatusCode.OK) res.Content.Headers.ContentType = new("audio/mpeg");
             return res;
@@ -159,7 +161,8 @@ public partial class VoiceTests : IClassFixture<WebApplicationFactory<Program>>
         var res = await Post(op, "/platform/voice", "/platform/voice?handler=MakeOne", new() { ["text"] = "안녕", ["name"] = "day01" });
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.Equal([1, 2, 3], await res.Content.ReadAsByteArrayAsync());
-        Assert.Equal("day01.mp3", res.Content.Headers.ContentDisposition!.FileName!.Trim('"'));
+        Assert.Equal("day01_ssfm-v30.mp3", res.Content.Headers.ContentDisposition!.FileName!.Trim('"'));
+        Assert.Equal("ssfm-v30", res.Headers.GetValues("X-Voice-Model").Single());   // 화면이 파일 · zip 이름에 붙인다
         Assert.Equal("KEY-ABCD", _fake.Key);
         Assert.Contains("\"voice_id\":\"tc_1\"", _fake.Body);
         // 대사 말고는 DB 값이 그대로 REST 본문으로 간다(기본: ssfm-v30 · kor · mp3 · 1.0)
@@ -169,6 +172,16 @@ public partial class VoiceTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal("mp3", o.GetProperty("output").GetProperty("audio_format").GetString());
         Assert.Equal(1.0m, o.GetProperty("output").GetProperty("audio_tempo").GetDecimal());
         Assert.Equal("안녕", System.Text.Json.JsonDocument.Parse(_fake.Body!).RootElement.GetProperty("text").GetString());
+    }
+
+    [Fact]
+    public async Task 대체_모델로_만들면_파일명에도_대체_모델이_붙는다()
+    {
+        var op = await Login("op@example.com");
+        await Post(op, "/platform/voice", "/platform/voice?handler=Save", new() { ["VoiceId"] = "tc_1", ["ApiKey"] = "KEY-ABCD", ["Model2"] = "ssfm-v31", ["Language"] = "kor", ["AudioFormat"] = "mp3", ["AudioTempo"] = "1.0" });
+        _fake.FailModel = "ssfm-v31";
+        var res = await Post(op, "/platform/voice", "/platform/voice?handler=MakeOne", new() { ["text"] = "안녕", ["name"] = "day01" });
+        Assert.Equal("day01_ssfm-v30.mp3", res.Content.Headers.ContentDisposition!.FileName!.Trim('"'));
     }
 
     [Fact]
@@ -231,6 +244,29 @@ public partial class VoiceTests : IClassFixture<WebApplicationFactory<Program>>
         _fake.Status = (HttpStatusCode)429;
         var res = await Post(op, "/platform/voice", "/platform/voice?handler=MakeOne", new() { ["text"] = "안녕", ["name"] = "day01" });
         Assert.Equal((HttpStatusCode)429, res.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("TTS_전체대사_제1막.xlsx", "첫째", "1막")]           // 파일 이름에서
+    [InlineData("in.xlsx", "여기부터 2 막입니다", "2막")]             // 없으면 칸 내용에서
+    [InlineData("in.xlsx", "4막 다음에 3막, 다시 4막", "3막+4막")]    // 여러 막은 번호 순으로 한 번씩
+    [InlineData("3막.xlsx", "1막 이야기", "3막")]                     // 파일 이름이 먼저
+    [InlineData("in.xlsx", "11막 · 5막 · 1막대", null)]               // 1~4막이 아니면 없음
+    [InlineData("대사_1,2막.xlsx", "첫째", "1막+2막")]                // 「막」을 한 번만 쓴 묶음
+    [InlineData("대사_1~4막.xlsx", "첫째", "1막+2막+3막+4막")]
+    [InlineData("in.xlsx", "4 막내 · 3 막아", null)]
+    public void 올린_엑셀에서_막을_찾는다(string file, string text, string? acts)
+    {
+        var x = Xlsx(ws => { ws.Cell(1, 1).Value = "파일명"; ws.Cell(1, 2).Value = "대사"; ws.Cell(2, 1).Value = "a"; ws.Cell(2, 2).Value = text; });
+        Assert.Equal(acts, ChallengeBible.Web.Services.VoiceSheet.Read(file, new MemoryStream(x)).Acts);
+    }
+
+    [Fact]
+    public void 맥에서_올린_풀어쓴_한글_파일_이름에서도_막을_찾는다()
+    {
+        var x = Xlsx(ws => { ws.Cell(1, 1).Value = "파일명"; ws.Cell(1, 2).Value = "대사"; ws.Cell(2, 1).Value = "a"; ws.Cell(2, 2).Value = "글"; });
+        var nfd = "대사_제2막.xlsx".Normalize(System.Text.NormalizationForm.FormD);
+        Assert.Equal("2막", ChallengeBible.Web.Services.VoiceSheet.Read(nfd, new MemoryStream(x)).Acts);
     }
 
     private static byte[] Xlsx(Action<ClosedXML.Excel.IXLWorksheet> fill)

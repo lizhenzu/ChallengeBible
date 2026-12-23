@@ -13,7 +13,7 @@
     <a class="qa-back" href="/platform/content/word/check?month=@Model.MonthText(f)">‹ 말씀 입력</a>
     <div class="wm-head"><h1>@(f.Year)년 @(f.Month)월 · 한 달 입력</h1>
         <span><a href="?month=@Model.MonthText(f.AddMonths(-1))">‹ @(f.AddMonths(-1).Month)월</a> · <a href="?month=@Model.MonthText(f.AddMonths(1))">@(f.AddMonths(1).Month)월 ›</a></span></div>
-    <p class="lead">날짜마다 제목 · 성경 · 장절을 넣어요. 바꾼 날만 저장하고(노란 줄), 비어 있던 날은 <b>초안</b>으로 새로 넣어요. 오늘 이야기 · 해설 · 영상 구간은 바뀌지 않아요. 지금 @(Model.Rows.Count)일 중 @(have)일 있음.</p>
+    <p class="lead">날짜마다 제목 · 성경 · 장절을 넣어요. 바꾼 날만 저장하고(노란 줄), <b>저장하면 아이들 화면에 바로 보여요.</b> 오늘 이야기 · 해설 · 영상 구간은 바뀌지 않아요. 지금 @(Model.Rows.Count)일 중 @(have)일 있음.</p>
     @if (Model.Saved is { } sv) { <p class="ok-box" role="status">@sv</p> }
     <form method="post" class="wm-form" id="wmForm">
         <input type="hidden" name="Month" value="@Model.MonthText(f)" />
@@ -26,7 +26,7 @@
                 <div class="wm-r@(err is null ? "" : " err")" data-row>
                     <input type="hidden" name="Rows[@i].Date" value="@r.Date.ToString("yyyy-MM-dd")" />
                     <div class="wm-d"><b class="@(sun ? "sun" : "")">@(r.Date.Month)월 @(r.Date.Day)일 @week[(int)r.Date.DayOfWeek]</b>
-                        <small class="wm-st">@(r.Id is null ? "새로" : r.Status == ContentStatus.Published ? "공개" : "초안")</small><small class="wm-chg">바뀜</small></div>
+                        <small class="wm-st">@(r.Id is null ? "새로" : "입력")</small><small class="wm-chg">바뀜</small></div>
                     <input class="in" name="Rows[@i].Title" value="@r.Title" placeholder="제목" aria-label="@(r.Date.Day)일 제목" autocomplete="off" />
                     <div class="wm-rng">
                         <select class="in" name="Rows[@i].Book" aria-label="@(r.Date.Day)일 성경">

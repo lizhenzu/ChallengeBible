@@ -1,0 +1,27 @@
+@page "/account/recover"
+@model ChallengeBible.Web.Pages.Account.RecoverModel
+@* 확정 시안: docs/design/시안/로그인-아이디비번찾기-시안.html 화면 2 (ADR 0158) *@
+@{ ViewData["SufRight"] = Html.Raw("<a href=\"/account/login\">로그인</a>"); }
+<partial name="_SufTop" />
+<main class="page gut w760 suf"><div class="wrap">
+    <div>
+        <h1>비밀번호를<br>새로 정해요</h1>
+        <p class="sub">가입할 때 쓴 이메일(또는 아이디)을 넣어 주세요.<br>계정에 맞춰 다음 길을 안내해 드려요.</p>
+    </div>
+    <form method="post" class="stack" novalidate>
+        <div class="f">
+            <label for="rc-login">이메일 또는 아이디</label>
+            <input class="in" id="rc-login" asp-for="Login" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="name@example.com"
+                   aria-invalid="@(Model.Error is null ? "false" : "true")" />
+            @if (Model.Error is not null) { <p class="hint bad" role="alert">@Model.Error</p> }
+        </div>
+        <button type="submit" class="btn p">다음</button>
+        <a class="btn s" href="/account/login">로그인으로 돌아가기</a>
+    </form>
+</div></main>
+<script>
+(function () {   // 로그인 화면 칸에 적어 둔 이메일 · 아이디를 이어받는다(한 번만)
+  var el = document.getElementById('rc-login');
+  try { var v = sessionStorage.getItem('cb-rec-login'); sessionStorage.removeItem('cb-rec-login'); if (el && !el.value && v) el.value = v; } catch (e) { }
+})();
+</script>

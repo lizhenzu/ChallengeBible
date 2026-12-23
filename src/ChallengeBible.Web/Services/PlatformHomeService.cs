@@ -124,6 +124,7 @@ public sealed class PlatformHomeService(ISystemDb systemDb, TenantClock clock)
         "PromotionApproved" => "진급 승인",
         BrandingService.LogAction or SeasonService.LogAction => detail ?? "",
         PlatformAccountService.ResetPasswordAction => $"임시 비밀번호 발급 · {Target(detail)}",
+        PasswordRecoveryService.SelfResetAction => $"본인 비밀번호 찾기 · {Target(detail)}",
         PlatformAccountService.ResetMarksAction => $"성경 읽음 · 책갈피 초기화 · {Target(detail)}",
         PlatformAccountService.MoveDeptAction => $"부서 바로 옮기기 · {Target(detail)}",
         _ => detail is null ? action : $"{action} · {detail}",
@@ -138,7 +139,7 @@ public sealed class PlatformHomeService(ISystemDb systemDb, TenantClock clock)
     {
         var last = today.AddDays(SoonDays - 1);
         var words = await ctx.DailyWords.AsNoTracking().Where(w => w.TenantId == null && w.IsCurrent && w.ExposeDate >= today)
-            .Select(w => new { w.ExposeDate, w.Status }).ToListAsync(ct);
+            .Select(w => new { w.ExposeDate, Status = ContentStatus.Published }).ToListAsync(ct);   // 말씀은 초안이 없다(ADR 0161)
         var quizzes = await ctx.DailyQuizzes.AsNoTracking().Where(q => q.TenantId == null && q.IsCurrent && q.ExposeDate >= today)
             .Select(q => new { q.ExposeDate, q.Status }).ToListAsync(ct);
         var prayers = await ctx.DailyPrayers.AsNoTracking().Where(p => p.TenantId == null && p.IsCurrent && p.DayNo != null)
@@ -159,8 +160,6 @@ public sealed class PlatformHomeService(ISystemDb systemDb, TenantClock clock)
         }
 
         var drafts = new List<string>();
-        var wd = words.Where(w => !Pub(w.Status)).Select(w => w.ExposeDate).Order().ToList();
-        if (wd.Count > 0) drafts.Add($"말씀 {wd.Count}건({wd[0]:M'/'d}~)");
         var qd = quizzes.Where(q => !Pub(q.Status)).Select(q => q.ExposeDate).Order().ToList();
         if (qd.Count > 0) drafts.Add($"퀴즈 {qd.Count}건({qd[0]:M'/'d}~)");
         var pd = prayers.Where(p => !Pub(p.Status) && !prayers.Any(x => x.DayNo == p.DayNo && Pub(x.Status))).Count();

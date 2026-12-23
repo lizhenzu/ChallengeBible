@@ -100,8 +100,14 @@ public partial class ContentPageTests : IClassFixture<WebApplicationFactory<Prog
     {
         if (!EdgePage.Available) return;
         var op = await Operator();
-        Seed(W(1), W(2, ContentStatus.Draft), W(3, ContentStatus.Draft), W(5, title: "<b>태그</b>"));
-        await Run(op, "/platform/content/word?month=2027-01", """
+        // 초안 고르기는 퀴즈에만 있다(말씀은 ADR 0161 로 초안이 없다)
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            foreach (var (day, status, question) in new[] { (1, ContentStatus.Published, "문제"), (2, ContentStatus.Draft, "문제"), (3, ContentStatus.Draft, "문제"), (5, ContentStatus.Published, "<b>태그</b>") })
+                raw.DailyQuizzes.Add(new DailyQuiz { ExposeDate = new DateOnly(2027, 1, day), Status = status, Question = question, Format = QuizFormat.Text, CreatedUtc = DateTime.UtcNow, CreatedByUserName = "operator" });
+            raw.SaveChanges();
+        }
+        await Run(op, "/platform/content/quiz?month=2027-01", """
             eq('edit hidden', shown(q('.cp-edit')), false);
             eq('list shown', shown(q('.cp-rows')), true);
             eq('rows', qa('.cp-rows li').length, 31);
@@ -113,7 +119,6 @@ public partial class ContentPageTests : IClassFixture<WebApplicationFactory<Prog
             eq('checkboxes only on drafts', qa('.cp-cb input').length, 2);
             eq('row checkbox', !!q('#d-2027-01-02 .cp-cb input'), true);
             eq('published no checkbox', !!q('#d-2027-01-01 .cp-cb input'), false);
-            eq('range', q('#d-2027-01-01 .t small').textContent, '요한복음 3장 1~16절');
             eq('title is text', q('#d-2027-01-05 .tx').textContent, '<b>태그</b>');
             eq('today', !!q('#d-2027-01-05 .cp-today'), true);
             eq('sunday', q('#d-2027-01-03 .d').classList.contains('sun'), true);
@@ -152,7 +157,7 @@ public partial class ContentPageTests : IClassFixture<WebApplicationFactory<Prog
             eq('edit shown', shown(q('.cp-edit')), true);
             eq('overflow', overflow(), 0);
             eq('dock sticky', getComputedStyle(q('.cp-form .cp-dock')).position, 'sticky');
-            eq('none buttons', qa('.cp-form .cp-dock button').length, 2);
+            eq('word save only', qa('.cp-form .cp-dock button').length, 1);
             eq('no back link', !!q('.cp-ehead .back'), false);
             var arrows = qa('.cp-ehead a.ar');
             eq('prev', arrows[0].getAttribute('href'), '/platform/content/word?month=2027-01&date=2027-01-30');
@@ -172,14 +177,14 @@ public partial class ContentPageTests : IClassFixture<WebApplicationFactory<Prog
     }
 
     [Fact]
-    public async Task 공개된_말씀은_고친_내용_공개_버튼_하나다()
+    public async Task 말씀은_저장_버튼_하나다()
     {
         if (!EdgePage.Available) return;
         var op = await Operator();
         Seed(W(5));
         await Run(op, "/platform/content/word?month=2027-01&date=2027-01-05", """
             eq('one button', qa('.cp-form .cp-dock button').length, 1);
-            eq('label', q('.cp-form .cp-dock button').textContent, '고친 내용 공개');
+            eq('label', q('.cp-form .cp-dock button').textContent, '저장');
             eq('preview', q('[data-cp-prev]').textContent, '요한복음 3장 1~16절');
             """);
     }

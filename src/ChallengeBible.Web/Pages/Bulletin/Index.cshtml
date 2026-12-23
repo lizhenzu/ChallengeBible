@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="~/css/bulletin.css" asp-append-version="true" />
 <main class="bk" data-bk data-slug="@slug"@(Model.FocusId is int fid ? Html.Raw($" data-focus=\"{fid}\"") : Html.Raw(""))>
 <header class="bk-appbar"><div class="bk-appbar-in">
-    <a class="bk-to-main" href="/@slug/welcome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/></svg>메인화면</a>
+    <a class="bk-to-main" href="/@slug/welcome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/></svg>부서홈</a>
     <h1 class="bk-title">주보 서재</h1>
     <div class="bk-right">
         @if (Model.CanEdit)

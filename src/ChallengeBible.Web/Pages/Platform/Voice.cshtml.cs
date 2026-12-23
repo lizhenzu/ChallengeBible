@@ -47,7 +47,7 @@ public class VoiceModel(VoiceService voice) : PageModel, ITitled
         await s.CopyToAsync(ms, ct);
         ms.Position = 0;
         var r = VoiceSheet.Read(file.FileName, ms);
-        return r.Error is not null ? new JsonResult(new { error = r.Error }) { StatusCode = 422 } : new JsonResult(new { rows = r.Rows.Select(x => new { name = x.Name, text = x.Text }), total = r.Total, note = r.Note });
+        return r.Error is not null ? new JsonResult(new { error = r.Error }) { StatusCode = 422 } : new JsonResult(new { rows = r.Rows.Select(x => new { name = x.Name, text = x.Text }), total = r.Total, note = r.Note, acts = r.Acts });
     }
 
     /// <summary>한 줄(텍스트 + 출력 파일명)을 음성 파일로. 화면 스크립트가 줄마다 동시에 부른다(한 번에 최대 50줄). 실패하면 JSON { error }.</summary>
@@ -58,6 +58,7 @@ public class VoiceModel(VoiceService voice) : PageModel, ITitled
         var r = await voice.SynthesizeAsync(User.UserName()!, text, ct);
         if (r.Audio is null) return new JsonResult(new { error = r.Error }) { StatusCode = r.Retry ? 429 : 422 };   // 429 = 요청이 몰림 → 화면이 기다렸다 다시 부른다
         var ext = r.ContentType?.Contains("mpeg") == true ? "mp3" : r.ContentType?.Contains("wav") == true ? "wav" : (await voice.GetAsync(User.UserName()!, ct))?.AudioFormat ?? "mp3";
-        return File(r.Audio, r.ContentType ?? "audio/wav", $"{safe}.{ext}");
+        Response.Headers["X-Voice-Model"] = r.Model;   // 화면이 파일 · zip 이름에 붙인다
+        return File(r.Audio, r.ContentType ?? "audio/wav", $"{safe}_{r.Model}.{ext}");
     }
 }

@@ -555,7 +555,7 @@ public partial class BirthdayGiftTests : IClassFixture<WebApplicationFactory<Pro
         Assert.DoesNotContain("data-bdh-pop", home);
         Assert.DoesNotContain("bdh-got", home);   // 홈 카드는 2026-11-22 확정으로 뺐다(ADR 0127)
         var page = await (await Login("hajun@example.com")).GetStringAsync($"/kids/gifts/birthday/{GiftOf("김하준").Id}");
-        Assert.Contains("← 부서 홈", page);   // 생일 선물은 부서 홈으로 돌아간다
+        Assert.Contains("<a href=\"/\">← 홈으로</a>", page);   // R-396: 생일 선물은 홈으로 돌아간다
         Assert.Contains("gkd-pic", page);
         Assert.Contains($"/images/AwardItem/{ItemId("스티커북")}.jpg", page);
         Assert.Contains("준비 중이에요", page);

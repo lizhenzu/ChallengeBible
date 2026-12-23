@@ -3,7 +3,7 @@
 @using ChallengeBible.Web.Pages.Reading
 @using ChallengeBible.Web.Services
 @* 확정 시안: 성경통독 메인 「현재 화면 (모바일 구현본)」 360px(2026-11-28). 값은 시안 그대로 — wwwroot/css/reading-home.css.
-   위에서 아래: 머리줄 · 나의 성경 통독(링 3 · 통독 히트맵 · 연속 읽기 띠) · 이어 읽기 · 최근 4주 · 책별 진도. 점수 · 순위 없음(R-157) *@
+   위에서 아래: 머리줄 · 나의 성경 통독(링 3 · 통독 히트맵 · 연속 읽기 띠) · 이어 읽기 · 책별 진도 · 최근 4주(맨 아래, 2026-12-21 사용자). 점수 · 순위 없음(R-157) *@
 @{
     var d = Model.Data;
     var inv = System.Globalization.CultureInfo.InvariantCulture;
@@ -118,6 +118,17 @@
         </div>
     </a>
 
+    <section class="rh-bk" aria-label="책별 진도">
+        <div class="rh-bt"><span class="rh-h2">책별 진도</span><a href="@Model.ListUrl(nt ? "nt" : "ot")">@(nt ? "신약" : "구약") 목록 →</a></div>
+        @await Html.PartialAsync("_RhTabs", (!nt, "?Tab=ot", "?Tab=nt"))
+        <div class="rh-books">
+            @foreach (var b in books)
+            {
+                <a href="@Model.ListUrl(ReadingPageBase.TestamentOf(b.BookId), b.BookId)" class="@(b.Done ? "dn" : b.Read > 0 ? "ing" : "")" title="@b.Name @b.Read/@b.Total"><div class="n">@b.Name</div><div class="c">@b.Read/@b.Total@(b.Done ? " ✓" : "")</div></a>
+            }
+        </div>
+    </section>
+
     <section class="rh-cal" aria-label="최근 4주">
         <div class="rh-ct2"><span class="rh-h2">최근 4주</span><span class="rh-cd">@d.Today.ToString("M'/'d") 오늘</span></div>
         <div class="rh-dow">@foreach (var w in dows) { <span>@w</span> }</div>
@@ -133,17 +144,6 @@
             }
         </div>
         <div class="rh-lgd">적음<i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i>많음</div>
-    </section>
-
-    <section class="rh-bk" aria-label="책별 진도">
-        <div class="rh-bt"><span class="rh-h2">책별 진도</span><a href="@Model.ListUrl(nt ? "nt" : "ot")">@(nt ? "신약" : "구약") 목록 →</a></div>
-        @await Html.PartialAsync("_RhTabs", (!nt, "?Tab=ot", "?Tab=nt"))
-        <div class="rh-books">
-            @foreach (var b in books)
-            {
-                <a href="@Model.ListUrl(ReadingPageBase.TestamentOf(b.BookId), b.BookId)" class="@(b.Done ? "dn" : b.Read > 0 ? "ing" : "")" title="@b.Name @b.Read/@b.Total"><div class="n">@b.Name</div><div class="c">@b.Read/@b.Total@(b.Done ? " ✓" : "")</div></a>
-            }
-        </div>
     </section>
 </div></div>
 </div>

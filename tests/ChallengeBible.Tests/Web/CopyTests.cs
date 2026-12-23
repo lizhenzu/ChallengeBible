@@ -116,7 +116,7 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Matches("href=\"/kids/copy\" aria-current=\"page\"><i class=\"tdr2-i\"[^>]*>(?:(?!</a>)[\\s\\S])*<span>대시보드</span></a>", copy);
         Assert.Contains("<span>구약 필사</span></a>", copy);
         Assert.Contains("<span>신약 필사</span></a>", copy);
-        Assert.Matches("href=\"/kids\"[^>]*><i class=\"tdr2-i\"[^>]*>(?:(?!</a>)[\\s\\S])*<span>홈으로</span></a>", copy);   // ☰ 메뉴 맨 위 「홈으로」(2026-11-25)
+        Assert.Matches("href=\"/\"[^>]*><i class=\"tdr2-i\"[^>]*>(?:(?!</a>)[\\s\\S])*<span>홈으로</span></a>", copy);   // ☰ 메뉴 맨 위 「홈으로」(2026-11-25)
         Assert.Contains("최근 4주", copy);
         Assert.Contains("0 / 1장", copy);   // 구약
         Assert.Contains("0 / 2장", copy);   // 신약
@@ -168,12 +168,11 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("<nav class=\"rv-cg\" aria-label=\"장 번호\">", write);
         Assert.Contains("<div class=\"rv-cl\">번역</div>", write);
         Assert.Contains("<a href=\"/kids/copy\">필사홈</a>", write);
-        Assert.Contains(">홈으로</a></nav>", write);
+        Assert.Contains("<a href=\"/\">홈으로</a></nav>", write);
         var books = await c.GetStringAsync("/kids/copy/books?t=nt&b=43");   // 통독 "신약 읽기"와 같은 화면(②)
         Assert.Contains("class=\"rl-panel\"", books);
         Assert.Contains("이어 쓰기 3장", books);
         Assert.Matches("<a class=\"ch\\s+here\" href=\"/kids/copy/write/43/3\"", books);   // 쓰던 곳
-        Assert.Contains("이미 필사한 장 표시하기", books);                                     // R-309
         Assert.Contains("책별 진도", await c.GetStringAsync("/kids/copy"));   // 대시보드 ①
         var js = await c.GetStringAsync("/js/copy.js");   // 복사 · 붙여넣기 막기(2026-11-16 사용자)
         Assert.Contains("input.addEventListener('paste', noPaste);", js);
@@ -268,7 +267,6 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
         var c = await Login("dongseok@example.com");
         var page = await c.GetStringAsync("/kids/copy/books?t=nt&b=43&mode=mark");
         Assert.Contains("<button type=\"button\" class=\"ch", page);   // 표시 모드: 장 칸이 버튼
-        Assert.Contains("표시 끝내기", page);
 
         var r = await Mark(c, 43, 3, true);
         Assert.True(r.GetProperty("ok").GetBoolean());

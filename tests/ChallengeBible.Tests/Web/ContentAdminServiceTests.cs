@@ -32,15 +32,13 @@ public class ContentAdminServiceTests
     };
 
     [Fact]
-    public async Task 초안은_아이들에게_안_보이고_공개하면_보인다_R123()
+    public async Task 말씀은_초안으로_저장해도_바로_공개된다_ADR0161()
     {
         Assert.True((await Svc.SaveAsync(_op.UserName!, ContentKind.Word, Word(), publish: false)).Ok);
         var month = await Svc.MonthAsync(_op.UserName!, ContentKind.Word, 2027, 1);
         Assert.Equal(31, month.Count);
-        Assert.Equal(ContentStatus.Draft, month[4].Status);
+        Assert.Equal(ContentStatus.Published, month[4].Status);
         Assert.Equal("None", month[3].Status);
-
-        Assert.True((await Svc.SaveAsync(_op.UserName!, ContentKind.Word, Word(), publish: true)).Ok);
         using var raw = InMemoryDb.Raw(_db);
         var w = raw.DailyWords.Single();
         Assert.Equal((ContentStatus.Published, 1, (int?)null), (w.Status, w.Revision, w.TenantId));
@@ -61,8 +59,8 @@ public class ContentAdminServiceTests
             Assert.Equal((false, ContentStatus.Archived), (all[0].IsCurrent, all[0].Status));
             Assert.Equal((true, 2, oldId, "고친 제목"), (all[1].IsCurrent, all[1].Revision, all[1].ReplacesId!.Value, all[1].Title));
         }
-        // 공개된 것을 초안으로 되돌릴 수는 없다
-        Assert.False((await Svc.SaveAsync(_op.UserName!, ContentKind.Word, Word(), publish: false)).Ok);
+        // 말씀은 publish=false 로 보내도 공개로 저장한다(ADR 0161)
+        Assert.True((await Svc.SaveAsync(_op.UserName!, ContentKind.Word, Word(), publish: false)).Ok);
     }
 
     [Fact]
@@ -166,11 +164,9 @@ public class ContentAdminServiceTests
     [Fact]
     public async Task 고른_초안_한꺼번에_공개()
     {
-        await Svc.SaveAsync(_op.UserName!, ContentKind.Word, Word(), publish: false);
-        var w6 = Word();
-        w6.Date = Jan5.AddDays(1);
-        await Svc.SaveAsync(_op.UserName!, ContentKind.Word, w6, publish: false);
-        var (ok, skipped) = await Svc.PublishManyAsync(_op.UserName!, ContentKind.Word, [Jan5, Jan5.AddDays(1)]);
+        foreach (var d in new[] { Jan5, Jan5.AddDays(1) })
+            await Svc.SaveAsync(_op.UserName!, ContentKind.Quiz, new ContentInput { Date = d, Question = "이름은?", Format = QuizFormat.Text, AcceptedAnswers = "이삭" }, publish: false);
+        var (ok, skipped) = await Svc.PublishManyAsync(_op.UserName!, ContentKind.Quiz, [Jan5, Jan5.AddDays(1)]);
         Assert.Equal((2, 0), (ok, skipped));
     }
 

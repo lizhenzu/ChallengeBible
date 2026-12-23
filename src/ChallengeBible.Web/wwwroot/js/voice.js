@@ -3,7 +3,7 @@
   var form = document.getElementById('vc-form'); if (!form) return;
   var rowsEl = document.getElementById('vc-rows'), tpl = document.getElementById('vc-tpl'), addBtn = document.getElementById('vc-add'),
       countEl = document.getElementById('vc-count'), errEl = document.getElementById('vc-err'), runBtn = document.getElementById('vc-run'), zipEl = document.getElementById('vc-zip');
-  var max = parseInt(form.dataset.max, 10) || 10, url = form.dataset.url, running = false, blobs = [];
+  var max = parseInt(form.dataset.max, 10) || 10, url = form.dataset.url, running = false, blobs = [], acts = '';   // acts: 올린 엑셀에서 찾은 막(압축 파일 이름용)
 
   function rows() { return Array.prototype.slice.call(rowsEl.children); }
   function refresh() {
@@ -47,15 +47,16 @@
     return jobs;
   }
   function start(jobs, fresh) {
-    running = true; runBtn.disabled = true; retryBtn.disabled = true; addBtn.disabled = true; zipEl.hidden = true;
+    running = true; upBtn.disabled = true; runBtn.disabled = true; retryBtn.disabled = true; addBtn.disabled = true; zipEl.hidden = true;
     if (fresh) { okMap.clear(); failed.clear(); lastJobs = jobs; total = jobs.length; blobs.forEach(function (b) { URL.revokeObjectURL(b); }); blobs = []; }
     token = form.querySelector('input[name="__RequestVerificationToken"]').value;
     jobs.forEach(function (j) { failed.delete(j.row); j.row.classList.add('wait'); setSt(j.row, '', 'wait'); });
     bump(false);
     runQueue(jobs, token).then(function () {
+      /* 음성이 하나라도 만들어지면 새로고침 전까지 「모두 만들기」는 잠그고 내려받기만(2026-12-22 사용자). 모두 실패하면 그대로 켠다 */
       var files = lastJobs.map(function (j) { return okMap.get(j.row); }).filter(Boolean);
-      if (files.length) buildZip(files).then(function (z) { var u = URL.createObjectURL(z); blobs.push(u); zipEl.href = u; zipEl.download = zipName(); zipEl.hidden = false; });
-      running = false; runBtn.disabled = false; retryBtn.disabled = false; refresh(); bump(true);
+      if (files.length) buildZip(files).then(function (z) { var u = URL.createObjectURL(z); blobs.push(u); zipEl.href = u; zipEl.download = zipName(files); zipEl.hidden = false; });
+      running = false; runBtn.disabled = okMap.size > 0; upBtn.disabled = okMap.size > 0; retryBtn.disabled = false; refresh(); bump(true);
     });
   }
   form.addEventListener('submit', function (e) {
@@ -81,7 +82,7 @@
     fetch(form.dataset.sheet, { method: 'POST', body: fd, credentials: 'same-origin' })
       .then(function (res) { return res.json().catch(function () { return {}; }).then(function (d) { if (!res.ok) throw new Error(d.error || '엑셀을 읽지 못했어요(오류 ' + res.status + ').'); return d; }); })
       .then(function (d) {
-        rowsEl.textContent = ''; okMap.clear(); failed.clear(); lastJobs = []; total = 0; progEl.hidden = true; zipEl.hidden = true;
+        rowsEl.textContent = ''; acts = d.acts || ''; okMap.clear(); failed.clear(); lastJobs = []; total = 0; progEl.hidden = true; zipEl.hidden = true;
         d.rows.forEach(function (r) { addRow(); var row = rowsEl.lastElementChild; row.querySelector('.vc-n').value = r.name; row.querySelector('.vc-t').value = r.text; });
         refresh(); xlNote('✓ ' + d.rows.length + '줄을 채웠어요. 확인하고 「모두 만들기」를 눌러 주세요.' + (d.note ? ' ' + d.note : ''));
       })
@@ -117,9 +118,10 @@
           if (res.status === 429 && attempt < tries) return pause(attempt * retryMs).then(go);
           if (!res.ok) return res.json().catch(function () { return {}; }).then(function (d) { throw new Error(d.error || '만들지 못했어요(오류 ' + res.status + ').'); });
           return res.blob().then(function (b) {
-            var file = j.name + '.' + extOf(res.headers.get('Content-Type') || ''), link = document.createElement('a');
+            var model = (res.headers.get('X-Voice-Model') || '').replace(/[\\\/:*?"<>|\u0000-\u001f]/g, '');
+            var file = j.name + (model ? '_' + model : '') + '.' + extOf(res.headers.get('Content-Type') || ''), link = document.createElement('a');
             link.href = URL.createObjectURL(b); blobs.push(link.href); link.download = file; link.textContent = '내려받기 · ' + file;
-            setSt(j.row, link, 'ok'); j.row.classList.remove('wait'); okMap.set(j.row, { name: file, blob: b }); failed.delete(j.row); bump(false); return { name: file, blob: b };
+            setSt(j.row, link, 'ok'); j.row.classList.remove('wait'); var made = { name: file, blob: b, model: model }; okMap.set(j.row, made); failed.delete(j.row); bump(false); return made;
           });
         });
       }
@@ -140,12 +142,15 @@
     return Promise.all(ws).then(function () { return results; });
   }
 
-  /* TTS_목소리한글명_년월일_시분.zip (목소리 이름을 모르면 TTS_년월일_시분.zip, 파일명에 못 쓰는 글자는 뺀다) */
-  function zipName() {
+  /* TTS_목소리한글명_모델_막_월일_시분.zip (모르는 칸은 뺀다, 파일명에 못 쓰는 글자는 뺀다). 모델은 실제로 만든 것, 섞이면 + 로 잇는다 */
+  function zipName(files) {
+    var models = [];
+    files.forEach(function (f) { f.model.split('+').forEach(function (m) { if (m && models.indexOf(m) < 0) models.push(m); }); });
+    models.sort().reverse();
     var d = new Date(), p = function (n) { return ('0' + n).slice(-2); },
-        t = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()),
+        t = p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()),
         who = ((form && form.dataset.who) || '').replace(/[\\\/:*?"<>|\u0000-\u001f]/g, '').trim();
-    return 'TTS_' + (who ? who + '_' : '') + t + '.zip';
+    return 'TTS_' + (who ? who + '_' : '') + (models.length ? models.join('+') + '_' : '') + (acts ? acts + '_' : '') + t + '.zip';
   }
   function stamp() { var d = new Date(), p = function (n) { return ('0' + n).slice(-2); }; return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()); }
 

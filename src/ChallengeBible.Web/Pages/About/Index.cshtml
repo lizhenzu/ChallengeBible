@@ -5,7 +5,7 @@
     var slug = Model.Tenant.Current.Slug;
     var it = Model.Item;
     var dept = PlatformTodayService.ShortDept(Model.Tenant.Current.Name);
-    ViewData["PbHomeL"] = true; ViewData["PbHomeHref"] = $"/{slug}/welcome"; ViewData["PbHomeLabel"] = "메인"; ViewData["PbTitle"] = dept + " 소개";
+    ViewData["PbHomeL"] = true; ViewData["PbHomeHref"] = $"/{slug}/welcome"; ViewData["PbHomeLabel"] = "부서홈"; ViewData["PbTitle"] = dept + " 소개";
 }
 @* 부서 소개 보기(ADR 0142, 2026-11-27 사용자): 소개 글만. 글은 관리 › 소개 화면에서 입력 *@
 <partial name="_Top" />

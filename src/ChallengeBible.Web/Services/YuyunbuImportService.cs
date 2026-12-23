@@ -36,10 +36,10 @@ public sealed class YuyunbuImportService(ISystemDb systemDb, TimeProvider time)
     public const int MaxBatch = 100;
 
     /// <summary>
-    /// 임시(2026-12-18 사용자, 2차 이관 시험): 값이 있으면 보낸 비밀번호 해시 대신 이 비밀번호("1234")의 해시를 넣는다.
-    /// 정식 이관은 예전 비밀번호 해시 그대로 — 사용자가 「원래 비번 해시로」라고 할 때 null 로 바꾼다(그 전에는 바꾸지 않는다).
+    /// 2026-12-20 사용자 「원래 비번 해시로」로 null(예전 해시 그대로). 2026-12-18 시험 때는 "1234" 였다. 값이 있으면 보낸 비밀번호 해시 대신 이 비밀번호("1234")의 해시를 넣는다.
+    /// 정식 이관은 예전 비밀번호 해시 그대로 — 2026-12-20 사용자 「원래 비번 해시로」로 null 로 바꿨다.
     /// </summary>
-    public const string? TempPassword = "1234";
+    public const string? TempPassword = null;   // 2026-12-20 사용자 「원래 비번 해시로」: 예전 비밀번호 해시 그대로(시험 때 "1234" 로 되돌리려면 여기에 값을 넣는다)
     private static readonly PasswordHasher<AppUser> Hasher = new();
 
     /// <summary>요청 형식만 본다(칸 길이 · 개수). 한 사람의 값이 틀리면 그 사람만 건너뛴다.</summary>
