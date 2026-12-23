@@ -82,7 +82,7 @@
     <div class=fl style="margin:8px 0 4px">생일 <span style="font-weight:600;color:#8FA49D">월 / 일만</span></div><div style="display:flex;gap:8px"><div class=op2 style="flex:1;height:40px">월${SV('M6 9l6 6 6-6', 14, 2.2)}</div><div class=op2 style="flex:1;height:40px">일${SV('M6 9l6 6 6-6', 14, 2.2)}</div></div>
     <div class=fl style="margin:8px 0 4px">전화번호 <span style="font-weight:600;color:#8FA49D">선택</span></div><div class=op2 style="height:40px">010 0000 0000</div>
     <div class=bk id=su style="margin-top:14px;height:50px">가입하기</div></div>`);
-  const DEP = ['영아부', '유아부', '유치부', '유년부', '초등부', '중등부', '고등부', '청년부', '장년부'], ROL = ['학생', '교사', '학부모', '기타'];
+  const DEP = ['영아부', '유아부', '유치부', '유년부', '초등부', '중등부', '고등부', '청년부', '장년부', '중년부', '실버부'], ROL = ['학생', '교사', '학부모', '기타'];
   S.onboard = () => pg(T, `${topbar('건너뛰기')}<div style="margin:14px 20px 0;height:50px;border-radius:14px;background:#E3F2EE;display:grid;place-items:center;font:800 12.5px Pre;letter-spacing:.18em;color:${T}">STEP 1 / 2</div>
     <div style="text-align:center;margin-top:36px"><h2 style="font:800 23px/1.4 Pre">부서와 역할을<br>선택해 주세요</h2><p style="font:500 12.5px/1.6 Pre;color:#5B7069;margin-top:6px">소속을 알려주시면<br>같은 공동체 소식을 먼저 받아요.</p></div>
     <div style="padding:28px 20px 0"><div class=fl>부서</div><div id=dp style="display:flex;flex-wrap:wrap;gap:8px">${DEP.map(d => `<span class="cp ${d === '유년부' ? 'on' : ''}">${d}</span>`).join('')}</div>
