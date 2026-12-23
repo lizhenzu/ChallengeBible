@@ -170,9 +170,11 @@
     const logo = $(`<div id=lg style="position:absolute;left:0;width:1920px;top:300px;display:flex;justify-content:center;align-items:flex-end;font:900 ${h}px/1 Pre;letter-spacing:-.04em;white-space:nowrap;z-index:6"><span id=l2>성경미션</span></div>`);
     const T0_ = .6;
     // 앞 장면 「준비 끝」의 세 걸음 점이 모여 제목이 된다
-    ['#3B82F6', '#F59E0B', '#8B5CF6'].forEach((col, i) => { const d = $(`<i style="position:absolute;left:${660 + i * 270}px;top:340px;width:60px;height:60px;border-radius:50%;background:${col};box-shadow:0 0 34px ${col};opacity:0;z-index:7"></i>`);
+    const ln0 = $(`<div style="position:absolute;left:260px;top:537px;width:1400px;height:6px;border-radius:3px;z-index:8;background:linear-gradient(90deg,transparent,#3B82F6,#F59E0B,#8B5CF6,#14B8A6,#EC4899,transparent);box-shadow:0 0 40px rgba(255,255,255,.5)"></div>`);   // 앞 장면 끝의 빛 줄에서 이어진다
+    master.fromTo(ln0, { opacity: 1, scaleX: 1 }, { opacity: 0, scaleX: .55, duration: .45, ease: 'power2.in', immediateRender: false }, 0);
+    ['#3B82F6', '#F59E0B', '#8B5CF6', '#14B8A6'].forEach((col, i) => { const x0 = 525 + i * 270; const d = $(`<i style="position:absolute;left:${x0}px;top:510px;width:60px;height:60px;border-radius:50%;background:${col};box-shadow:0 0 34px ${col};opacity:0;z-index:7"></i>`);
       master.fromTo(d, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .25, immediateRender: false }, .2 + i * .06);
-      master.to(d, { x: 930 - (660 + i * 270), y: 45, scale: 2.2, opacity: 0, duration: .55, ease: 'power3.in' }, .55 + i * .06); });
+      master.to(d, { x: 930 - x0, y: -125, scale: 2.2, opacity: 0, duration: .55, ease: 'power3.in' }, .55 + i * .06); });
     master.from('#l2', { y: 70, opacity: 0, duration: .5, ease: 'back.out(1.6)' }, T0_ + .4);
     sfx(T0_ + .5, 'pop', .8); sfx(T0_ - .1, 'whoosh', .6);
     master.to(logo, { scale: 1.04, duration: .35, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 1.9);

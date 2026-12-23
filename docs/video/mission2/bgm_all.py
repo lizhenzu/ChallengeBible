@@ -38,6 +38,8 @@ music = np.zeros((N, 2), dtype=np.float32)
 for i, (a, b) in enumerate(zip(starts, ends)):
     t0 = DELAY1 if i == 0 else a - OVER / 2
     t1 = D if i == 3 else b + OVER / 2
+    if i == 3:
+        t0 = max(t0, D - len(stereo(os.path.join(BGM, SONG[4]))) / SR)   # 끝 곡은 반복되지 않게 시작을 늦춘다
     i0, i1 = int(t0 * SR), min(N, int(t1 * SR))
     n = i1 - i0
     song = stereo(os.path.join(BGM, SONG[i + 1]))
@@ -63,6 +65,7 @@ mix = music * duck[:N, None] + voice[:, None]
 raw = f'{TMP}/all_mix.wav'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-',
                 '-c:a', 'pcm_f32le', raw], input=mix.astype(np.float32).tobytes(), check=True)
+LIMIT_DB -= 0.7   # AAC 인코딩에서 정점이 약 0.6dB 넘친다
 gain2 = min(0.0, LIMIT_DB - float(integrated(raw)['input_tp']))
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-i', raw, '-map', '0:v:0', '-map', '1:a:0',
                 '-af', f'volume={gain2:.2f}dB,alimiter=limit={10 ** (LIMIT_DB / 20):.4f}:level=false',
