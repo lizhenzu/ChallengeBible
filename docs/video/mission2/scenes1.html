@@ -97,7 +97,7 @@ const union = rs => [Math.min(...rs.map(r => r[0])), Math.min(...rs.map(r => r[1
 let curF = null, lastRC = null;
 function focus(t, rc, pad = 12, noUl = false) {
   let [x0, y0, x1, y1] = [rc[0] - pad, rc[1] - pad, rc[2] + pad, rc[3] + pad];
-  x0 = Math.max(x0, PX + 18); x1 = Math.min(x1, PX + 420);   // 괄호가 폰 테두리에 닿지 않게
+  x0 = Math.max(x0, PX + 18); x1 = Math.min(x1, PX + 420); y1 = Math.min(y1, PHB - 4);   // 괄호가 폰 테두리에 닿지 않게
   const prevRC = curF ? lastRC : null;
   if (curF) master.to(curF, { opacity: 0, duration: .3 }, t);
   const NS = 'http://www.w3.org/2000/svg', mn = Math.min(x1 - x0, y1 - y0), L = (mn >= 104 ? 52 : Math.max(22, mn * .4)) * .5, Wd = (mn > 120 ? 10 : 8) * .7, G = 92, Dd = .9;
@@ -109,7 +109,7 @@ function focus(t, rc, pad = 12, noUl = false) {
     master.fromTo(e, { x: p ? p[0] - c[0] : -c[2] * G, y: p ? p[1] - c[1] : -c[3] * G, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: p ? .6 : Dd, ease: p ? 'power3.inOut' : 'back.out(2.2)', immediateRender: false }, t); });
   master.set(svg, { opacity: 1 }, t); sfx(t, 'tick', .8); curF = svg; lastRC = [x0, y0, x1, y1]; return svg;
 }
-const unfocus = t => { if (curF) master.to(curF, { opacity: 0, duration: .4 }, t); curF = null; };
+const unfocus = t => { if (curF) master.to(curF, { opacity: 0, duration: .2 }, t - .2); curF = null; };
 const reveal = (el, t, o = {}) => master.fromTo(el, { y: o.y ?? 36, opacity: 0, scale: o.sc ?? 1 }, { y: 0, opacity: 1, scale: 1, duration: o.d ?? .6, ease: o.e ?? 'power3.out' }, t);
 
 const PX = 1310, PY = 80, PHB = PY + 14 + 887 - 10;       // 폰 위치(장면 좌표)
@@ -127,7 +127,7 @@ function typeIn(el, text, t, dur, dots) { const o = { k: 0 };
 function stepScene(idx, word, key, col) {
   const r = col ? null : railPersist([idx, idx]); const C0 = col || SCOL[idx];
   const kw = $(`<div class=kw style="top:360px;--c:${C0}">${word}</div>`); gsap.set(kw, { opacity: 0 });
-  const ph = phone(PX, PY, key); ph.show(0, key, .01);
+  const ph = phone(PX, PY, key); ph.show(0, key, .01); gsap.set(ph.layers[key], { opacity: 1 });
   const enter = () => master.fromTo(ph.el, { x: 140, opacity: 0 }, { x: 0, opacity: 1, duration: .75, ease: 'power3.out' }, .35);
   reveal(kw, LN(1).s, { y: 50, d: .7, sc: .96 });
   const ul = $(`<div style="position:absolute;left:112px;top:585px;width:170px;height:12px;border-radius:6px;background:${C0};opacity:0;box-shadow:0 0 30px ${C0}"></div>`);
@@ -207,7 +207,7 @@ function s6() {
   focus(L2.s + .1, union(dp.map(rectOf)), 6); tapR(L2.s + .8, a); master.call(() => a.classList.add('on'), null, L2.s + .85);
   focus(L2.s + 1.15, union(rl.map(rectOf)), 6); tapR(L2.s + 1.8, b); master.call(() => b.classList.add('on'), null, L2.s + 1.85);
   focus(L2.s + 2.2, rectOf(nx), 8); tapR(L2.s + 2.9, nx);
-  unfocus(D - 1.9); enter(); unfold(); fold(D - .55);
+  unfocus(D - 1.2); enter(); unfold(); fold(D - .55);
 }
 function s7() {
   const L1 = LN(1);

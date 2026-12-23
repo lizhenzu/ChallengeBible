@@ -96,7 +96,7 @@ const union = rs => [Math.min(...rs.map(r => r[0])), Math.min(...rs.map(r => r[1
 let curF = null, lastRC = null;
 function focus(t, rc, pad = 12) {
   let [x0, y0, x1, y1] = [rc[0] - pad, rc[1] - pad, rc[2] + pad, rc[3] + pad];
-  x0 = Math.max(x0, PX + 18); x1 = Math.min(x1, PX + 420);   // 괄호가 폰 테두리에 닿지 않게
+  x0 = Math.max(x0, PX + 18); x1 = Math.min(x1, PX + 420); y1 = Math.min(y1, PHB - 4);   // 괄호가 폰 테두리에 닿지 않게
   const prevRC = curF ? lastRC : null;
   if (curF) master.to(curF, { opacity: 0, duration: .3 }, t);
   const NS = 'http://www.w3.org/2000/svg', mn = Math.min(x1 - x0, y1 - y0), L = (mn >= 104 ? 52 : Math.max(22, mn * .4)) * .5, Wd = (mn > 120 ? 10 : 8) * .7, G = 92, Dd = .9;
@@ -108,7 +108,7 @@ function focus(t, rc, pad = 12) {
     master.fromTo(e, { x: p ? p[0] - c[0] : -c[2] * G, y: p ? p[1] - c[1] : -c[3] * G, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: p ? .6 : Dd, ease: p ? 'power3.inOut' : 'back.out(2.2)', immediateRender: false }, t); });
   master.set(svg, { opacity: 1 }, t); sfx(t, 'tick', .8); curF = svg; lastRC = [x0, y0, x1, y1]; return svg;
 }
-const unfocus = t => { if (curF) master.to(curF, { opacity: 0, duration: .4 }, t); curF = null; };
+const unfocus = t => { if (curF) master.to(curF, { opacity: 0, duration: .2 }, t - .2); curF = null; };
 const reveal = (el, t, o = {}) => master.fromTo(el, { y: o.y ?? 36, opacity: 0, scale: o.sc ?? 1 }, { y: 0, opacity: 1, scale: 1, duration: o.d ?? .6, ease: o.e ?? 'power3.out' }, t);
 
 
@@ -126,7 +126,7 @@ function typeIn(el, text, t, dur, dots) { const o = { k: 0 };
 function stepScene(idx, word, key, keep) {
   const r = railPersist([idx, idx]);
   const kw = $(`<div class=kw style="top:360px;--c:${SCOL[idx]}">${word}</div>`); gsap.set(kw, { opacity: 0 });
-  const ph = phone(PX, PY, key); ph.show(0, key, .01);
+  const ph = phone(PX, PY, key); ph.show(0, key, .01); gsap.set(ph.layers[key], { opacity: 1 });
   const enter = () => keep ? null : master.fromTo(ph.el, { x: 140, opacity: 0 }, { x: 0, opacity: 1, duration: .75, ease: 'power3.out' }, .35);
   reveal(kw, LN(1).s, { y: 50, d: .7, sc: .96 });
   const ul = $(`<div style="position:absolute;left:112px;top:585px;width:170px;height:12px;border-radius:6px;background:${SCOL[idx]};opacity:0;box-shadow:0 0 30px ${SCOL[idx]}"></div>`);
@@ -179,7 +179,7 @@ function s1() {
 function s2() {
   const { ph, enter, bye } = stepScene(0, '팀 고르기', 'find'), L1 = LN(1), L2 = LN(2), L = ph.layers.find;
   friendTab(L, L2.s + .9, L2.s + 1.9);
-  focus(L1.s + 1.1, rectOf(byText(L.querySelector('.nvh'), '팀보기')), 14);
+  const tb = byText(L.querySelector('.nvh'), '팀보기'); focus(L1.s + 1.1, rectOf(tb), 4); tapR(L1.s + 2.4, tb);
   focus(L2.s + .1, q1(L, '.seg2'), 6);
   unfocus(D - .9); enter(); unfold(); bye();
 }
@@ -209,7 +209,7 @@ function s4() {
   const ok = document.createElement('div'); ok.style.cssText = 'position:absolute;left:18px;right:18px;top:96px;padding:14px 16px;border-radius:10px;background:#DCF0EA;border:1.5px solid #0E7C66;color:#0A5F4E;font:800 14px/1.5 Pre;box-shadow:0 10px 24px rgba(0,0,0,.18);z-index:6';
   ok.textContent = '초대를 보냈어요. 상대가 수락하면 합류돼요'; V.appendChild(ok); gsap.set(ok, { opacity: 0 });
   unfocus(L3.s + 2.0); master.fromTo(ok, { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: .35, immediateRender: false }, L3.s + 2.0); sfx(L3.s + 2.05, 'ding', .45, 1.1);
-  unfold(); fold(D - .55);
+  fold(D - .55);
 }
 function s5() {
   const { ph, enter } = stepScene(2, '수락하기', 'missionBand'), L1 = LN(1), L2 = LN(2);
