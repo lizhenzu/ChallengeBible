@@ -197,6 +197,7 @@
     HT('첫 화면에서 성경미션을 눌러요', I1.s - .05, I2.s - .35); TG('첫 화면', '#10B981', I1.s + .3, I2.s - .35);
     HT('오늘의 미션이 나와요', I2.s - .05, I2.e + .3); TG('미션홈', '#10B981', I2.s + .3, I2.e + .3);
     const PI = phone(PXM, PY, A2.html('home4n'), 0);
+    PI.el.querySelectorAll('.st').forEach(e => e.style.display = 'none');   // 제2막 폰은 상태 줄이 따로 있어 그림 안 것은 감춘다(두 번 보이던 것)
     const vw = PI.el.querySelector('.view'), vr = vw.getBoundingClientRect(), mr = PI.el.querySelector('#m1').getBoundingClientRect();
     const m1 = [mr.left - vr.left, mr.top - vr.top, mr.width, mr.height];
     gsap.set(PI.el, { rotateY: -8, x: 1500 });
