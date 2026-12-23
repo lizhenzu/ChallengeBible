@@ -60,7 +60,7 @@ public partial class OfficeTests : IClassFixture<WebApplicationFactory<Program>>
     public async Task 관리자는_여덟_가지가_번호_순서로_보이고_도전_성경말씀_링크가_있다()
     {
         var html = await (await Login("admin")).GetStringAsync("/kids/office");
-        Assert.Contains("<h1>행정업무</h1>", html);
+        Assert.Contains("<h1>교사전용</h1>", html);
         foreach (var (no, label) in new[] { ("01", "오늘 할 일"), ("02", "생일자 보기"), ("03", "선물 처리(구매)"), ("04", "출석 관리"), ("05", "주보 관리"), ("06", "교적부"), ("07", "인명 검색"), ("08", "명부 관리") })   // 용어 2026-12-02: 생일자 보기 · 선물 처리(구매)
             Assert.Contains($"<span class=\"of-no\">{no}</span>{label}", html);
         Assert.Contains("href=\"/kids/admin/gifts\"", html);
@@ -76,7 +76,7 @@ public partial class OfficeTests : IClassFixture<WebApplicationFactory<Program>>
     public async Task 교사도_열고_볼_수_있는_일만_번호가_이어진다()
     {
         var html = await (await Login("teacher")).GetStringAsync("/kids/office");
-        Assert.Contains("<h1>행정업무</h1>", html);
+        Assert.Contains("<h1>교사전용</h1>", html);
         Assert.Contains("<span class=\"of-no\">01</span>", html);
         Assert.DoesNotContain("<span class=\"of-no\">08</span>", html);   // 번호는 보이는 일만 센다(최대 일곱)
         Assert.Contains("href=\"/kids/birthdays\"", html);
