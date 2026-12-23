@@ -6,6 +6,7 @@
   const data = JSON.parse(root.querySelector('[data-bc-data]').textContent);
   const $ = s => root.querySelector(s);
   const verseEl = $('[data-bc-verse]'), input = $('[data-bc-input]'), err = $('[data-bc-err]');
+  const mirror = $('[data-bc-mirror]'), wrongEl = $('[data-bc-wrong]');
   const prevBtn = $('[data-bc-prev]'), nextBtn = $('[data-bc-next]'), doneBox = $('[data-bc-done]');
   const dotsEl = $('[data-bc-dots]'), trEl = document.querySelector('[data-bc-tr]');   // 번역 칸은 따라 쓰기 영역 밖(ADR 0105 통독 틀의 번역 줄)
   const posEl = document.querySelector('[data-bc-pos]');   // 절 진행 "n / m절"(지금 보는 절)
@@ -42,6 +43,7 @@
     const src = text();
     err.hidden = true;
     if (!src) {
+      mirror.innerHTML = ''; wrongEl.hidden = true;
       verseEl.innerHTML = `<span class="cw-vno">${verses[idx].v}</span><span class="todo">이 번역에는 이 절이 없어요. 다른 번역을 골라 주세요.</span>`;
       input.disabled = true;
       nextBtn.disabled = !done.has(verses[idx].v);
@@ -65,6 +67,7 @@
     }
     verseEl.innerHTML = `<span class="cw-vno">${verses[idx].v}</span>${html}`;
     const need = letters(src);
+    markWrong(need);
     const left = need.length - typed.length;
     if (left < 0) { err.textContent = `글자가 ${-left}개 더 많아요.`; err.hidden = false; }
     const isDone = done.has(verses[idx].v);
@@ -93,15 +96,16 @@
       const r = await res.json();
       if (!r.ok) { err.textContent = r.error || '저장하지 못했어요. 다시 해 주세요.'; err.hidden = false; return; }
       done.add(v);
+      clearDraft();
       doneBox.hidden = false;
-      doneBox.querySelector('b').textContent = r.newlyDone ? `✓ ${v}절 필사했어요 · 축하해요! 필사홈에서 선물을 확인해 보세요` : `✓ ${v}절 필사했어요`;
+      doneBox.querySelector('b').textContent = r.newlyDone ? `${v}절 필사했어요 · 축하해요! 필사홈에서 선물을 확인해 보세요` : `${v}절 필사했어요`;
       doneBox.querySelector('p').textContent = src;
       const n = nextUnwritten();
       if (n >= 0) go(n);
       else {
         input.value = '';
         drawDots(); paint();
-        doneBox.querySelector('b').textContent = `✓ 이 장을 다 필사했어요${data.nextName ? ` · 다음은 ${data.nextName}` : ''}`;
+        doneBox.querySelector('b').textContent = `이 장을 다 필사했어요${data.nextName ? ` · 다음은 ${data.nextName}` : ''}`;
         const nx = document.querySelector('[data-bc-nextch]');   // 다음 장 링크는 영역 밖(장 이동 줄)
         if (nx) nx.classList.add('p');
       }
@@ -110,8 +114,86 @@
     } finally { saving = false; }
   }
 
-  input.addEventListener('input', paint);
-  input.addEventListener('compositionend', paint);
+  // 틀린 글자 표시(ADR 0156): 입력 칸 뒤에 같은 글자를 투명하게 깔고, 틀린 글자 밑에만 빨간 물결선을 그린다. 한글을 조립하는 중인 마지막 글자는 틀렸다고 하지 않는다.
+  let composing = false;
+  function markWrong(need) {
+    const chars = Array.from((input.value || '').normalize('NFC'));
+    let k = 0, firstBad = -1, html = '';
+    let lastLetter = -1;
+    chars.forEach((c, i) => { if (isLetter(c)) lastLetter = i; });
+    chars.forEach((c, i) => {
+      let bad = false;
+      if (isLetter(c)) {
+        bad = k >= need.length || need[k] !== c.toLowerCase();
+        if (bad && composing && i === lastLetter) bad = false;
+        if (bad && firstBad < 0) firstBad = k + 1;
+        k++;
+      }
+      html += bad ? `<span class="w">${esc(c)}</span>` : esc(c);
+    });
+    mirror.innerHTML = html + '\u200b';
+    mirror.scrollTop = input.scrollTop;
+    if (firstBad > 0) { wrongEl.textContent = `${firstBad}번째 글자를 고쳐 주세요`; wrongEl.hidden = false; } else wrongEl.hidden = true;
+  }
+  input.addEventListener('scroll', () => { mirror.scrollTop = input.scrollTop; });
+  input.addEventListener('compositionstart', () => { composing = true; });
+  input.addEventListener('compositionend', () => { composing = false; });
+
+  // 쓰던 글 저장(ADR 0156): 이 폰(localStorage)에만 둔다. 절을 다 쓰면 지우고, 7일이 지나도 지운다. 이름 · 점수와 무관.
+  const DRAFT_KEY = 'bc-draft:' + (root.dataset.draft || location.pathname);
+  const DRAFT_DAYS = 7;
+  const readDraft = () => {
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+      if (!d || !d.text || Date.now() - d.ts > DRAFT_DAYS * 864e5) { localStorage.removeItem(DRAFT_KEY); return null; }
+      return d;
+    } catch { return null; }
+  };
+  const clearDraft = () => { try { localStorage.removeItem(DRAFT_KEY); } catch { } };
+  let draftTimer = 0;
+  function saveDraft() {
+    try {
+      if (!letters(input.value).length || done.has(verses[idx].v)) return;   // 비어 있다고 지우지 않는다(이어 쓰기 카드가 떠 있을 때 지켜야 함). 지우는 곳: 저장 성공 · 처음부터 · 사용자가 직접 다 지웠을 때
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ v: verses[idx].v, tr, text: input.value, ts: Date.now() }));
+    } catch { }
+  }
+  const queueDraft = () => { clearTimeout(draftTimer); if (!letters(input.value).length) { clearDraft(); return; } draftTimer = setTimeout(saveDraft, 400); };
+
+  // 키보드가 열리면(쓰는 중) 큰 칸을 줄이고 쓰는 영역을 화면 위로 올린다(ADR 0156)
+  const lift = () => setTimeout(() => root.scrollIntoView({ block: 'start', behavior: 'smooth' }), 250);
+  input.addEventListener('focus', () => { root.classList.add('cw-typing'); lift(); });
+  input.addEventListener('blur', () => { root.classList.remove('cw-typing'); saveDraft(); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if (document.activeElement === input) lift(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { clearTimeout(draftTimer); saveDraft(); } });
+  window.addEventListener('pagehide', () => { clearTimeout(draftTimer); saveDraft(); });
+
+  function showResume() {
+    const d = readDraft();
+    if (!d) return;
+    const j = verses.findIndex(x => x.v === d.v);
+    if (j < 0 || done.has(d.v)) { clearDraft(); return; }
+    const box = document.createElement('div');
+    box.className = 'cw-resume';
+    box.setAttribute('role', 'group'); box.setAttribute('aria-label', '쓰던 글 이어 쓰기');
+    const t = document.createElement('b'); t.textContent = '쓰던 글이 있어요';
+    const p = document.createElement('p');
+    const head = Array.from(d.text.trim()).slice(0, 14).join('');
+    p.textContent = `${d.v}절에 「${head}」까지 썼어요. 이어서 쓸까요?`;
+    const row = document.createElement('div');
+    const no = document.createElement('button'); no.type = 'button'; no.className = 'no'; no.textContent = '처음부터';
+    const go2 = document.createElement('button'); go2.type = 'button'; go2.className = 'go'; go2.textContent = '이어 쓰기';
+    row.append(no, go2); box.append(t, p, row);
+    dotsEl.parentNode.insertBefore(box, dotsEl.nextSibling);
+    no.addEventListener('click', () => { clearDraft(); box.remove(); });
+    go2.addEventListener('click', () => {
+      box.remove();
+      if (data.codes.includes(d.tr)) { tr = d.tr; try { localStorage.setItem('bc-tr', tr); } catch { } drawChips(); }
+      idx = j; input.value = d.text; drawDots(); paint(); input.focus();
+    });
+  }
+
+  input.addEventListener('input', () => { paint(); queueDraft(); });
+  input.addEventListener('compositionend', () => { paint(); queueDraft(); });
   // 복사 · 붙여넣기 막기(2026-11-16 사용자, ADR 0105): 본문은 고를 · 복사할 수 없고, 쓰는 칸에는 붙여넣기 · 끌어 놓기를 받지 않는다(직접 따라 쓰기)
   const noPaste = (e) => { e.preventDefault(); err.textContent = '붙여넣기는 할 수 없어요. 본문을 보고 직접 따라 써 주세요.'; err.hidden = false; };
   input.addEventListener('paste', noPaste);
@@ -132,4 +214,5 @@
   });
   drawChips();
   go(idx);
+  showResume();
 })();

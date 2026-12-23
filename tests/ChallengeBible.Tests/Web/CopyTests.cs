@@ -181,6 +181,16 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
         // 번역 칸 · 다음 장 링크는 따라 쓰기 영역(data-bc-write) 밖이라 문서 전체에서 찾는다 — 영역 안에서 찾으면 스크립트가 멈춰 화면이 빈다(2026-11-16 버그)
         Assert.Contains("trEl = document.querySelector('[data-bc-tr]')", js);
         Assert.DoesNotContain("root.querySelector('[data-bc-nextch]')", js);
+        // R-394 쓰는 화면 개선(ADR 0156): 틀린 글자 물결선 · 키보드가 열리면 줄이기 · 쓰던 글 이 폰에 임시 저장
+        Assert.Contains("data-bc-mirror", write);
+        Assert.Contains("data-bc-wrong", write);
+        Assert.Contains("data-draft=\"/kids/copy/write/43/3\"", write);
+        Assert.Contains("번째 글자를 고쳐 주세요", js);
+        Assert.Contains("cw-typing", js);
+        Assert.Contains("localStorage.setItem(DRAFT_KEY", js);
+        Assert.Contains("DRAFT_DAYS = 7", js);
+        Assert.Contains("clearDraft();", js);   // 절을 다 쓰면 지운다
+        Assert.DoesNotContain("fetch(" + "'/copy/draft", js);   // 서버에는 보내지 않는다
         Assert.True(write.IndexOf("data-bc-tr", StringComparison.Ordinal) < write.IndexOf("data-bc-write", StringComparison.Ordinal));
         // 참여자 현황(확정 시안 2026-11-28): 1절이라도 쓴 사람만 · 본인 카드 · 요약 · 거르기 버튼
         var board = await c.GetStringAsync("/kids/copy/participants");
