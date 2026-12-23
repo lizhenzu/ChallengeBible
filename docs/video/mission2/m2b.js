@@ -106,12 +106,12 @@
     head(a.s - .05, '정답!');
     PH.spot(a.s + .7, R1('08b-퀴즈-정답', '정답'), .4); set(a.s + .7, tagH('정답!'));
     master.fromTo('#ht', { scale: .6 }, { scale: 1, duration: .5, ease: 'back.out(2)', transformOrigin: '0 50%', immediateRender: false }, a.s + .7); sfx(a.s + .7, 'ding', .7);
-    head(b.s - .05, '그 아래 해설을 읽어요');
-    PH.spot(b.s + .1, R1('08b-퀴즈-정답', '해설'), .5); set(b.s + .1, tagH('해설'));
-    master.fromTo('#ht', { x: 0 }, { x: 8, duration: .25, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, b.s + 1.4);
-    head(c.s - .05, '점수도 올라가요');
-    PH.off(c.s - .1);
-    const p = PH.pt(R1('08b-퀴즈-정답', '정답')); starFly(1, c.s + .1, p[0], p[1]);
+    head(b.s - .05, '점수도 올라가요');
+    PH.off(b.s - .1);
+    const p = PH.pt(R1('08b-퀴즈-정답', '정답')); starFly(1, b.s + .1, p[0], p[1]);
+    head(c.s - .05, '그 아래 해설을 읽어요');
+    PH.spot(c.s + .1, R1('08b-퀴즈-정답', '해설'), .5); set(c.s + .1, tagH('해설'));
+    master.fromTo('#ht', { x: 0 }, { x: 8, duration: .25, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, c.s + .5);
     PH.off(c.e + .1);
   }
   // 기도 (2-7, 2-8, 2-9)
@@ -164,17 +164,17 @@
     starFly(3, c.s + .1, p[0], p[1]);
     b = L('2-12', 2); c = L('2-12', 3);
     const nav = BXK('_x').tab[3];
-    head(b.s - .05, '암송 점수는');
+    head(b.s - .05, '암송 점수는 한 주에 한 번만');
     PH.spot(b.s + .1, R1('10b-암송-완료', '주1'), .5); set(b.s + .1, tagH('암송 점수'));
-    head(c.s - .05, '한 주에 한 번만');
+    head(c.s - .05, '이미 한 주는 그대로예요');
     const days = ['월', '화', '수', '목', '금', '토', '일'];
     const cal = $(`<div style="position:absolute;left:620px;top:560px;display:flex;gap:8px;opacity:0;z-index:12">${days.map((d, k) => `<div class=glass style="width:80px;height:112px;border-radius:22px;text-align:center;padding-top:14px"><div class=dim style="font:700 24px Pre">${d}</div></div>`).join('')}</div>`);
-    master.fromTo(cal, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .5, immediateRender: false }, c.s + .1); sfx(c.s + .2, 'pop', .6);
+    master.fromTo(cal, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .5, immediateRender: false }, b.s + .1); sfx(b.s + .2, 'pop', .6);
     const cells = cal.children, hit = cells[1];
-    master.to([...cells].filter((x, k) => k !== 1), { opacity: .6, duration: .3 }, c.s + 1.2);
-    master.to(hit, { y: -16, scale: 1.08, borderColor: '#E8CD94', backgroundColor: '#E8CD9430', boxShadow: '0 0 28px #E8CD9470', duration: .35, ease: 'back.out(2)', immediateRender: false }, c.s + 1.2);
+    master.to([...cells].filter((x, k) => k !== 1), { opacity: .6, duration: .3 }, b.s + 1.2);
+    master.to(hit, { y: -16, scale: 1.08, borderColor: '#E8CD94', backgroundColor: '#E8CD9430', boxShadow: '0 0 28px #E8CD9470', duration: .35, ease: 'back.out(2)', immediateRender: false }, b.s + 1.2);
     hit.style.border = '3px solid transparent';
-    master.to(hit.firstChild, { color: '#E8CD94', fontWeight: 800, fontSize: 28, duration: .3 }, c.s + 1.2); sfx(c.s + 1.45, 'tap', .9);
+    master.to(hit.firstChild, { color: '#E8CD94', fontWeight: 800, fontSize: 28, duration: .3 }, b.s + 1.2); sfx(b.s + 1.45, 'tap', .9);
     master.to(cal, { opacity: 0, duration: .3 }, c.e + .1);
     PH.off(c.e + .1);
   }
