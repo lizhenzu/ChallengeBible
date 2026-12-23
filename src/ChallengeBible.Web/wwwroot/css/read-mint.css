@@ -39,7 +39,13 @@ body:has(.brd.rm) { background: #F3F8F7; }
 .brd.rm .brd-ex .rg { font-size: 12px; font-weight: 700; color: #3F665D; }
 .brd.rm .brd-ex strong { display: block; margin-top: 6px; font-size: 16px; font-weight: 900; color: #12302A; line-height: normal; }
 .brd.rm .brd-ex .bd { margin: 2px 0 0; font-size: 13px; color: #3F665D; line-height: normal; }
-.brd.rm .rnv-tb.yt { background: #E3F3EE; border-color: #9FD3C6; }   /* 듣기 버튼의 분홍도 민트로 */
+/* 「유튜브 · 개요 듣기」 버튼(2026-12-23 사용자 시안 1): 흰 바탕에 빨간 유튜브 표시. 글자가 길어 오른쪽 칸을 조금 넓게 */
+.brd.rm .rnv-bar.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+.brd.rm .rnv-bar.two .rnv-tb { padding: 0 6px; gap: 4px; }
+.brd.rm .rnv-bar.two .rnv-tb i { display: inline-flex; }
+.brd.rm .rnv-bar.two .rnv-tb.yt { gap: 6px; background: #fff; border: 1.5px solid #F2B8B8; color: #0F0F0F; }
+.brd.rm .rnv-bar.two .rnv-tb.yt[aria-expanded="true"] { border-color: var(--b-acc); }
+.brd.rm .rnv-tb .ytlg { flex: none; }
 /* D. 맨 아래 안내(시안 A): 안내 한 줄 + 버튼 3개(1 : 1 : 1.3 · 간격 8 · 높이 48 · 13px 700) + 보조 문구 */
 .rf { margin: 0; padding: 20px 18px 24px; background: #F3F8F7; border-top: 1px solid #CFE8E1; font-family: 'Noto Sans KR', system-ui, sans-serif; line-height: normal; }
 .rf, .rf * { box-sizing: border-box; }
