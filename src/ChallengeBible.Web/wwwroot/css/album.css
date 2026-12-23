@@ -29,6 +29,8 @@
 .al-desc { margin: 6px 0 0; font-size: 14px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
 .al-bar { display: flex; gap: 6px; flex-wrap: wrap; }
 .al-bar form { margin: 0; }
+.al-acts { gap: 4px; }
+.al-acts .al-btn { padding: 0 8px; font-size: 13px; white-space: nowrap; }
 .al-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 @media (min-width: 600px) { .al-photos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .al-ph { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; background: var(--soft); cursor: pointer; display: block; }
