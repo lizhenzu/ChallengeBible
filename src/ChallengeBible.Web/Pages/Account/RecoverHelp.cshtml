@@ -1,0 +1,42 @@
+@page "/account/recover-help"
+@model ChallengeBible.Web.Pages.Account.RecoverHelpModel
+@* 확정 시안: 로그인-아이디비번찾기-시안.html 화면 6 (ADR 0158) *@
+@{ ViewData["SufRight"] = Html.Raw("<a href=\"/account/login\">로그인</a>"); }
+<partial name="_SufTop" />
+<main class="page gut w760 suf"><div class="wrap">
+    @if (Model.Done)
+    {
+        <div>
+            <h1>선생님께 전했어요</h1>
+            <p class="sub">선생님이 확인하고 임시 비밀번호를 만들어 주시면<br>그 비밀번호로 로그인해서 새로 바꿔요.</p>
+        </div>
+        <a class="btn p" href="/account/login">로그인으로</a>
+    }
+    else
+    {
+        <div>
+            <h1>선생님께<br>도움을 요청해요</h1>
+            <p class="sub">이메일이 기억나지 않거나 메일을 받을 수 없을 때 써요.</p>
+        </div>
+        <form method="post" class="stack" novalidate>
+            <div class="f">
+                <label for="hd">부서</label>
+                <select class="sel" id="hd" asp-for="TenantId">
+                    <option value="0">부서를 골라 주세요</option>
+                    @foreach (var d in Model.Depts) { <option value="@d.Id" selected="@(Model.TenantId == d.Id)">@d.Name</option> }
+                </select>
+            </div>
+            <div class="f">
+                <label for="hn">이름</label>
+                <input class="in" id="hn" asp-for="PersonName" maxlength="@PasswordRecoveryService.MaxName" autocomplete="name" />
+            </div>
+            <div class="f">
+                <label for="hc">연락받을 방법 <small>선택</small></label>
+                <input class="in" id="hc" asp-for="Contact" maxlength="@PasswordRecoveryService.MaxContact" placeholder="전화번호나 한 줄 메모" />
+            </div>
+            @if (Model.Error is not null) { <p class="err" role="alert">@Model.Error</p> }
+            <button type="submit" class="btn p">선생님께 요청 보내기</button>
+            <p class="hint">보내면 그 부서 관리자의 쪽지함에 요청이 가요. 로그인 전 요청이라 선생님이 본인인지 직접 확인해요.</p>
+        </form>
+    }
+</div></main>

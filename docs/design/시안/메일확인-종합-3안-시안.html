@@ -1,0 +1,85 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메일을 확인해 주세요 · 합친 3안</title>
+<link rel="stylesheet" href="../../../src/ChallengeBible.Web/wwwroot/css/site.css">
+<style>
+body{background:#E9ECF1;margin:0;font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+h2.t{margin:0;padding:22px 24px 0;font-size:20px;font-weight:900} p.lead{margin:4px 24px 0;color:#5B6470;font-size:13.5px}
+.row{display:flex;gap:24px;padding:20px 24px 28px;align-items:flex-start}
+.col{width:340px;flex:none} .cap{display:flex;gap:8px;align-items:center;margin:0 0 2px;font-weight:800;font-size:14px} .d{margin:0 0 10px;font-size:12px;color:#5B6470;min-height:34px}
+.num{width:22px;height:22px;border-radius:50%;background:#0B7F60;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
+.phone{width:340px;border:1px solid #C9CED5;border-radius:22px;overflow:hidden;background:#fff}
+.phone main.page{min-height:0} .phone .wrap{padding-block:22px 28px} form{display:contents} .stack{display:block}
+
+.fgl{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:16px;font-size:14px;font-weight:800;color:#0B7F60;text-decoration:none;padding:8px}
+.fg{display:block;text-align:right;margin-top:8px;font-size:13px;font-weight:800;color:#0B7F60;text-decoration:none;padding:6px 2px}
+
+
+
+
+ 
+.suf .btn.fgbtn{display:flex;align-items:center;justify-content:center;gap:7px;background:#E6F6EF;border:1px solid #BFE5D5;color:#0B7F60;font-size:13px;font-weight:800;margin-top:9px;text-decoration:none}
+.jn1{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid #DCEFE6;font-size:12.5px;color:#5A6B64}
+.jn1 a{font-weight:800;color:#0B7F60;text-decoration:none;font-size:13.5px}
+.jn2{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;padding:14px 16px;border-radius:18px;background:#EAF8F2;border:1px solid #CFEBDD;font-size:12.5px;color:#3F5A4F;font-weight:700;line-height:1.5}
+.jn2 a{flex:none;padding:10px 18px;border-radius:14px;border:1.5px solid #0F9D76;background:#fff;color:#0B7F60;font-weight:800;font-size:13px;text-decoration:none}
+.jn3{margin-top:20px;text-align:center;font-size:12.5px;color:#5A6B64}
+.jn3 .btn{display:flex;align-items:center;justify-content:center;margin-top:8px;border:1.5px solid #0F9D76;background:#fff;color:#0B7F60;font-size:13px;font-weight:800;text-decoration:none}
+.alt{margin:10px 0 0;font-size:11.5px;color:#5B6470;line-height:1.5}
+.nb{margin-top:6px;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid #DCEFE6;font-size:12.5px;color:#16211C;line-height:1.7}
+.nb ul{margin:4px 0 0;padding-left:18px;color:#5A6B64}
+.a1{display:flex;justify-content:center}.a1 span{padding:10px 18px;border-radius:99px;background:#EAF8F2;border:1px solid #CFEBDD;color:#0B7F60;font-weight:800;font-size:14px}
+.a3{padding:14px 16px;border-radius:18px;background:#EAF8F2;border:1px solid #CFEBDD;text-align:center}
+.a3 small{display:block;font-size:11px;font-weight:700;color:#5A6B64}.a3 b{display:block;margin-top:2px;font-size:15px;color:#0B7F60}
+.a3 a{display:inline-block;margin-top:8px;font-size:12px;color:#5A6B64;text-decoration:underline;text-underline-offset:3px}
+.mp{border:1px solid #DCEFE6;border-radius:18px;background:#fff;overflow:hidden;margin-top:2px}
+.mp .r{padding:10px 14px;border-top:1px solid #E8F3EE}.mp .r:first-child{border-top:0}
+.mp small{display:block;font-size:10.5px;font-weight:700;color:#8A9A93}.mp b{display:block;font-size:12.5px;color:#16211C;word-break:break-all}
+.mp .r:first-child b{color:#0B7F60;font-size:13.5px}
+.em{color:#0B7F60;font-size:19px;word-break:break-all}
+.st{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.st li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;background:#fff;border:1px solid #DCEFE6;font-size:12.5px;color:#16211C;line-height:1.5}
+.st li span{flex:none;width:26px;height:26px;border-radius:50%;background:#0F9D76;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.st b{color:#0B7F60;word-break:break-all}
+.nb0{margin-top:6px;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid #DCEFE6;font-size:12.5px;color:#16211C;line-height:1.7}
+.nb0 ul{margin:4px 0 0;padding-left:18px;color:#5A6B64}
+.h7{margin-top:10px;padding:2px 0 2px 14px;border-left:4px solid #0F9D76;font-size:12.5px;line-height:1.7;color:#16211C}
+.h7 ul{margin:4px 0 0;padding-left:18px;color:#5A6B64}
+.h8{margin-top:10px;padding:12px 14px;border-radius:8px;background:#EEF2F0;font-size:12px;line-height:1.7;color:#5A6B64}
+.h8 .t{display:flex;align-items:center;gap:6px;color:#3F5A4F;font-size:12.5px}
+.h8 ul{margin:4px 0 0;padding-left:18px}
+.h9{margin-top:8px;border-top:1px solid #DCEFE6;border-bottom:1px solid #DCEFE6;font-size:12.5px;color:#5A6B64;line-height:1.7}
+.h9 summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:12px 2px;color:#16211C;cursor:pointer}
+.h9 summary::-webkit-details-marker{display:none}.h9 svg{color:#5A6B64}
+.h9 ul{margin:0;padding:0 2px 12px 20px}
+.nb0{margin-top:6px;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid #DCEFE6;font-size:12.5px;color:#16211C;line-height:1.7}
+.nb0 ul{margin:4px 0 0;padding-left:18px;color:#5A6B64}
+.stack{display:block}
+.a3{padding:14px 16px;border-radius:18px;background:#EAF8F2;border:1px solid #CFEBDD;text-align:center}
+.a3 small{display:block;font-size:11px;font-weight:700;color:#5A6B64}.a3 b{display:block;margin-top:2px;font-size:15px;color:#0B7F60}
+.a3 a{display:inline-block;margin-top:8px;font-size:12px;color:#5A6B64;text-decoration:underline;text-underline-offset:3px}
+.mp{border:1px solid #DCEFE6;border-radius:18px;background:#fff;overflow:hidden;margin-top:2px}
+.mp .r{padding:10px 14px;border-top:1px solid #E8F3EE}.mp .r:first-child{border-top:0}
+.mp small{display:block;font-size:10.5px;font-weight:700;color:#8A9A93}.mp b{display:block;font-size:12.5px;color:#16211C;word-break:break-all}
+.mp .r:first-child b{color:#0B7F60;font-size:13.5px}
+.em{color:#0B7F60;font-size:19px;word-break:break-all}
+.st{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.st li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;background:#fff;border:1px solid #DCEFE6;font-size:12.5px;color:#16211C;line-height:1.5}
+.st li span{flex:none;width:26px;height:26px;border-radius:50%;background:#0F9D76;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.st b{color:#0B7F60;word-break:break-all}
+.stack{display:block}
+.a3{padding:14px 16px;border-radius:18px;background:#EAF8F2;border:1px solid #CFEBDD;text-align:center}
+.a3 small{display:block;font-size:11px;font-weight:700;color:#5A6B64}.a3 b{display:block;margin-top:2px;font-size:15px;color:#0B7F60}
+.a3 a{display:inline-block;margin-top:8px;font-size:12px;color:#5A6B64;text-decoration:underline;text-underline-offset:3px}
+.h7{margin-top:10px;padding:2px 0 2px 14px;border-left:4px solid #0F9D76;font-size:12.5px;line-height:1.7;color:#16211C}
+.h7 ul{margin:4px 0 0;padding-left:18px;color:#5A6B64}
+.h8{margin-top:10px;padding:12px 14px;border-radius:8px;background:#EEF2F0;font-size:12px;line-height:1.7;color:#5A6B64}
+.h8 .t{display:flex;align-items:center;gap:6px;color:#3F5A4F;font-size:12.5px}
+.h8 ul{margin:4px 0 0;padding-left:18px}
+.h9{margin-top:8px;border-top:1px solid #DCEFE6;border-bottom:1px solid #DCEFE6;font-size:12.5px;color:#5A6B64;line-height:1.7}
+.h9 summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:12px 2px;color:#16211C;cursor:pointer}
+.h9 summary::-webkit-details-marker{display:none}.h9 svg{color:#5A6B64}
+.h9 ul{margin:0;padding:0 2px 12px 20px}
+</style></head><body>
+<h2 class="t">「메일을 확인해 주세요」 화면: 보낸 이메일 표시 + 버튼처럼 안 보이는 안내 상자, 합친 3안</h2>
+<p class="lead">앞의 「보낸 곳 표시」와 「안내 상자 개선」을 합쳤어요. 이메일을 직접 입력했을 때의 모습이에요(아이디로 넣으면 이메일 줄은 「가입한 이메일」로만 써요). 왼쪽은 지금 화면이에요.</p>
+<div class="row"><section class="col"><p class="cap">지금</p><p class="d">어디로 보냈는지 안 보이고, 안내 상자가 버튼 같아요.</p><div class="phone"><main class="page gut w760 suf"><div class="wrap"><div class="suf-hero" aria-hidden="true"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg></div><div><h1>메일을 확인해 주세요</h1><p class="sub">입력한 정보와 맞는 계정이 있으면 새 비밀번호를 정하는 링크를 보냈어요.<br>링크는 30분 동안, 한 번만 쓸 수 있어요.</p></div><div class="nb0"><b>메일이 안 와요</b><ul><li>스팸메일함도 봐 주세요.</li><li>1분 뒤에 다시 보낼 수 있어요.</li></ul></div><form class="stack" onsubmit="return false"><a class="btn s" href="#">다시 보내기</a><a class="btn s" href="#">로그인으로</a><a class="suf-quiet" href="#">그래도 안 되면</a></form></div></main></div></section><section class="col"><p class="cap"><span class="num">10</span>안 10 · 보낸 곳 카드 + 초록 선 안내</p><p class="d">보낸 곳 카드(주소가 틀렸나요? 다시 입력)에 왼쪽 초록 선 안내.</p><div class="phone"><main class="page gut w760 suf"><div class="wrap"><div class="suf-hero" aria-hidden="true"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg></div><div><h1>메일을 확인해 주세요</h1><p class="sub">링크는 30분 동안, 한 번만 쓸 수 있어요.</p></div><div class="a3"><small>보낸 곳</small><b>gildong@naver.com</b><a href="#">주소가 틀렸나요? 다시 입력하기</a></div><div class="h7"><b>메일이 안 와요</b><ul><li>스팸메일함도 봐 주세요.</li><li>1분 뒤에 다시 보낼 수 있어요.</li></ul></div><form class="stack" onsubmit="return false"><a class="btn s" href="#">다시 보내기</a><a class="btn s" href="#">로그인으로</a><a class="suf-quiet" href="#">그래도 안 되면</a></form></div></main></div></section><section class="col"><p class="cap"><span class="num">11</span>안 11 · 받은 메일 미리보기 + 회색 안내</p><p class="d">받는 사람 · 보낸 사람 · 제목 표에 회색 안내 문구.</p><div class="phone"><main class="page gut w760 suf"><div class="wrap"><div class="suf-hero" aria-hidden="true"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg></div><div><h1>메일을 확인해 주세요</h1><p class="sub">링크는 30분 동안, 한 번만 쓸 수 있어요.</p></div><div class="mp"><div class="r"><small>받는 사람</small><b>gildong@naver.com</b></div><div class="r"><small>보낸 사람</small><b>도전!!! 성경말씀</b><em style="display:block;font-style:normal;font-size:11px;color:#5A6B64">no-reply@wordcamp.co.kr</em></div><div class="r"><small>제목</small><b>비밀번호를 새로 정해 주세요</b></div></div><div class="h8"><div class="t"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><b>메일이 안 와요</b></div><ul><li>스팸메일함도 봐 주세요.</li><li>1분 뒤에 다시 보낼 수 있어요.</li></ul></div><form class="stack" onsubmit="return false"><a class="btn s" href="#">다시 보내기</a><a class="btn s" href="#">로그인으로</a><a class="suf-quiet" href="#">그래도 안 되면</a></form></div></main></div></section><section class="col"><p class="cap"><span class="num">12</span>안 12 · 세 단계 + 접는 안내</p><p class="d">이메일이 들어간 세 단계, 안내는 한 줄로 접어 둬요.</p><div class="phone"><main class="page gut w760 suf"><div class="wrap"><div class="suf-hero" aria-hidden="true"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg></div><div><h1>메일을 확인해 주세요</h1><p class="sub">링크는 30분 동안, 한 번만 쓸 수 있어요.</p></div><ol class="st"><li><span>1</span><div><b>gildong@naver.com</b> 메일함을 열어요</div></li><li><span>2</span><div>「비밀번호를 새로 정해 주세요」 메일을 찾아요</div></li><li><span>3</span><div>메일 안의 초록 버튼을 눌러요</div></li></ol><details class="h9"><summary><b>메일이 안 와요?</b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul><li>스팸메일함도 봐 주세요.</li><li>1분 뒤에 다시 보낼 수 있어요.</li></ul></details><form class="stack" onsubmit="return false"><a class="btn s" href="#">다시 보내기</a><a class="btn s" href="#">로그인으로</a><a class="suf-quiet" href="#">그래도 안 되면</a></form></div></main></div></section></div></body></html>

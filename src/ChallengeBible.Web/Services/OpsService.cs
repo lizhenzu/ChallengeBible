@@ -109,6 +109,7 @@ public sealed class OpsService(ISystemDb systemDb, AppInfo app, TimeProvider tim
         BrandingService.LogAction => "이름 · 색",
         SeasonService.LogAction => "시즌",
         PlatformAccountService.ResetPasswordAction => "임시 비밀번호",
+        PasswordRecoveryService.SelfResetAction => "본인 비밀번호 찾기",
         PlatformAccountService.ResetMarksAction => "읽음 초기화",
         MigrateAction => "마이그레이션 적용",
         _ => action,
