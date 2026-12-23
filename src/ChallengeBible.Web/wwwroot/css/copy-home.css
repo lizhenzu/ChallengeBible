@@ -75,10 +75,10 @@
 
 .cw-verse { margin: 18px 0 0; padding: 14px; background: var(--rh-chip-bg); border: 1px solid var(--rh-card-bd); border-radius: var(--rh-r-card); font-size: calc(16px * var(--fs, 1)); line-height: 1.75; color: var(--rh-ink); user-select: none; -webkit-user-select: none; }
 .cw-vno { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; margin-right: 6px; border-radius: 6px; background: var(--rh-cur); color: var(--rh-cur-tx); font-size: 13px; font-weight: 700; vertical-align: 2px; }
-.cw-verse .ok { color: var(--rh-green); }          /* 맞게 친 글자(시안에 없음) */
+.cw-verse .ok { color: #1E7A3C; text-shadow: 0.45px 0 0 currentColor; }   /* 쓴 글자 = 진한 초록 · 굵게(글자 폭은 그대로여서 줄바꿈이 안 흔들림, ADR 0163) */
 .cw-verse .bad { color: var(--rh-bad); font-weight: 700; }           /* 틀린 글자 = 빨간 글자 */
-.cw-verse .todo { color: var(--rh-ink); }          /* 아직 안 친 글자 */
-.cw-verse .cur { text-decoration: underline; text-decoration-color: var(--rh-green); text-underline-offset: 3px; }
+.cw-verse .todo { color: #857665; }          /* 아직 안 쓴 글자 = 연한 회갈색(읽을 수 있는 대비 유지) */
+.cw-verse .cur { text-decoration: underline; text-decoration-color: #1E7A3C; text-underline-offset: 3px; }
 .cw-lbl { display: block; margin-top: 14px; font-size: 13px; font-weight: 700; color: var(--rh-dim); }
 .cw-tw { position: relative; margin-top: 6px; }
 .cw-mir { position: absolute; inset: 0; padding: 12px 14px; border: 2px solid transparent; border-radius: var(--rh-r-card); background: var(--rh-white); font-family: inherit; font-size: max(16px, calc(16px * var(--fs, 1))); line-height: 1.7; color: transparent; white-space: pre-wrap; overflow-wrap: break-word; overflow-y: scroll; scrollbar-width: none; pointer-events: none; }
