@@ -20,7 +20,7 @@
         @if (p.CanUpload) { <label class="al-btn p al-pick">+ 사진 올리기<input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" data-al-files /></label> }
         @if (ps.Count > 0 && (p.CanDownload || p.CanUpload)) { <button type="button" class="al-btn" data-al-select>선택</button> }
         @if (ps.Count > 0 && p.CanDownload) { <a class="al-btn" href="/@slug/album/@a.Id?handler=Zip">⬇ 전체 ZIP</a> }
-        @if (p.CanManage) { <a class="al-btn" href="/@slug/album/edit/@a.Id">⚙ 앨범</a> }
+        @if (p.CanManage) { <a class="al-btn" href="/@slug/album/edit/@a.Id">⚙ 앨범 설정</a> }
     </div>
 
     @if (p.CanUpload)
