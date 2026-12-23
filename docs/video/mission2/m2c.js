@@ -208,7 +208,7 @@
     // 미션홈은 맨 위에서 열리고, 「오늘의 미션」 카드까지 내려간다(실제 앱과 같게)
     const sc = hw.querySelector('#sc'); master.to(sc, { top: 58 - +sc.dataset.sc, duration: 1.1, ease: 'power2.inOut' }, I2.s + .75);
     master.to(PI.el, { x: 1500, filter: 'blur(10px)', duration: .7, ease: 'power3.in' }, I2.e + .2);
-    const c2 = L('c-toc', 2), s1 = L('c-s1', 1), cue = [.26, 1.56, 2.81, 4.16];
+    const c2 = L('c-toc', 2), s1 = L('c-s1', 1), cue = [.15, .95, 1.71, 2.75];   // 2026-12-23 서연 m01_2 의 낱말 시작 시각
     kwAt(s1.s, '말씀');
     const circs = chips;   // 새 동그라미 대신 제목의 동그라미 박스를 그대로 카드로 변신시킨다
     // 「말씀, 퀴즈, 기도, 그리고 암송」 — 동그라미가 카드로 변신(한 장씩 천천히)
