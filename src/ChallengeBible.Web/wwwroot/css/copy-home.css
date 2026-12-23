@@ -105,6 +105,10 @@
 .cw-btm { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rh-cell-gap); margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rh-line); }
 .cw-btm a { display: flex; align-items: center; justify-content: center; height: 44px; border: 1px solid var(--rh-card-bd); border-radius: var(--rh-r-btn); background: var(--rh-chip-bg); font-size: 14px; font-weight: 700; color: var(--rh-btn-tx); }
 
+/* 필사홈 정리(2026-12-23 사용자 시안): 안 온 날은 원 없이 숫자만 · 히트맵 「안 함」은 한 색 */
+.rhc .rh-wk .f { border-color: transparent; background: none; color: rgba(255, 255, 255, .6); font-size: 13px; }
+.rhc .rh-tk.b { background: var(--rh-map-a); }
+
 /* ⑤ 모바일 카드 축소(확정 시안 「현재 화면 (모바일 구현본)」 · 「쓰기 화면」 2026-11-28): 모바일 폭(768px 이하 = 공통 틀의 왼쪽 목차가 없는 폭)에만. PC 폭은 위 값 그대로.
    구약 · 신약 필사 화면의 같은 부분은 바꾸지 않는다. 적지 않은 값(색 · 문구 · 요일 원 테두리)은 그대로 */
 @media (max-width: 768px) {
@@ -114,7 +118,11 @@
   .rhc .rh-sn span { font-size: 13px; }
   .rhc .rh-wk { margin-top: 10px; }
   .rhc .rh-wk > div { gap: 4px; }
-  .rhc .rh-wk i { width: 30px; height: 30px; }
+  .rhc .rh-wk i { width: 30px; height: 30px; border-width: 4px; }
+  .rhc .rh-wk .t { font-size: 13px; }
+  .rhc .rh-wk .wk-o { display: none; }   /* 30px 원에는 「오늘」이 갈라진다 — 통독홈처럼 날짜 숫자 */
+  .rhc .rh-wk .wk-n { display: inline; }
+  .rhc .rh-sn { gap: 1px; }              /* 「0일 연속」 */
   /* 메인: 「이어 쓰기」 카드 */
   .rhc .rh-resume { padding: 16px 18px 16px; }
   .rhc .rh-rm { margin-top: 10px; }

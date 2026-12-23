@@ -12,7 +12,6 @@
     ViewData["FontsLite"] = true;   // Noto Sans KR 400 / 500 / 700 만 불러온다(디자인 기준표)
     string F(double v, string f = "0.##") => v.ToString(f, inv);
     string Unit(byte book) => book == 19 ? "편" : "장";
-    string DayWord(DateOnly day) => day == d.Today ? "오늘" : day == d.Today.AddDays(-1) ? "어제" : day.ToString("M'/'d");
 
     // 링 3개(_RhRing): 한 장을 다 쓰면 필사한 장. 색은 토큰 이름
     int oldRead = Model.Books.Where(b => !b.New).Sum(b => b.DoneChapters), oldAll = Model.Books.Where(b => !b.New).Sum(b => b.Chapters);
@@ -42,11 +41,9 @@
     var bookAll = book?.Chapters ?? 0;
     var bookPct = bookAll == 0 ? 0 : bookDone * 100 / bookAll;
     var fresh = d.Done == 0;
-    var last = d.Recent.FirstOrDefault();
     var resumeVerses = Model.Counts.GetValueOrDefault((r.BookId, r.Chapter));
-    string resumeSub = last is not null
-        ? $"{DayWord(last.On)} {(last.BookId == r.BookId ? "" : last.Name + " ")}{last.Chapter}{Unit(last.BookId)}까지 필사했어요"
-        : $"{r.Verse}절부터 · {resumeVerses}절 중 {d.Done}절 필사함";
+    // 이어 쓸 장의 절 수를 그대로 알린다. 한 절만 써도 「N장까지 필사했어요」로 읽히던 문구는 버렸다(2026-12-23 사용자 시안)
+    var resumeSub = $"{r.Verse}절부터 · {resumeVerses}절 중 {Model.ChapterDone.GetValueOrDefault((r.BookId, r.Chapter))}절 필사함";
 
     // 최근 4주: 일요일 시작 4줄, 오늘 뒤는 빈 칸
     var gridStart = d.Today.AddDays(-(int)d.Today.DayOfWeek - 21);
@@ -107,8 +104,9 @@
                 @for (var i = 0; i < 7; i++)
                 {
                     var day = weekStart.AddDays(i);
-                    var cls = day == d.Today ? "t" : day < d.Today && daily.GetValueOrDefault(day) > 0 ? "o" : "x";
-                    <div><span>@dows[i]</span><i class="@cls">@(day == d.Today ? "오늘" : day.Day.ToString())</i></div>
+                    // o = 필사한 날(오늘 포함) · t = 아직 안 쓴 오늘 · x = 안 쓴 지난 날 · f = 아직 안 온 날(원 없음)
+                    var cls = day > d.Today ? "f" : daily.GetValueOrDefault(day) > 0 ? "o" : day == d.Today ? "t" : "x";
+                    <div><span>@dows[i]</span><i class="@cls">@if (day == d.Today) { <em class="wk-o">오늘</em><em class="wk-n">@day.Day</em> } else { @day.Day }</i></div>
                 }
             </div>
         </div>
