@@ -104,7 +104,7 @@ public sealed class ContentAdminService(ISystemDb systemDb, TimeProvider time)
         var rows = kind switch
         {
             ContentKind.Word => await Shared(ctx.DailyWords).Where(x => x.ExposeDate >= from && x.ExposeDate <= to)
-                .Select(x => new { D = x.ExposeDate, x.Id, x.Status, T = x.Title, B = x.BookId, SC = x.StartChapter, SV = x.StartVerse, EC = x.EndChapter, EV = x.EndVerse }).ToListAsync(ct),
+                .Select(x => new { D = x.ExposeDate, x.Id, Status = ContentStatus.Published, T = x.Title, B = x.BookId, SC = x.StartChapter, SV = x.StartVerse, EC = x.EndChapter, EV = x.EndVerse }).ToListAsync(ct),
             _ => await Shared(ctx.DailyQuizzes).Where(x => x.ExposeDate >= from && x.ExposeDate <= to)
                 .Select(x => new { D = x.ExposeDate, x.Id, x.Status, T = x.Question, B = (byte)0, SC = (short)0, SV = (short)0, EC = (short)0, EV = (short)0 }).ToListAsync(ct),
         };
@@ -159,7 +159,7 @@ public sealed class ContentAdminService(ISystemDb systemDb, TimeProvider time)
             case ContentKind.Word when await Shared(ctx.DailyWords).SingleOrDefaultAsync(x => x.ExposeDate == date, ct) is { } w:
                 (i.Title, i.Summary, i.Commentary) = (w.Title, w.Summary, w.Commentary);
                 SetRange(i, w);
-                return (i, w.Status, w.Id);
+                return (i, ContentStatus.Published, w.Id);
             case ContentKind.Quiz when await Shared(ctx.DailyQuizzes).Include(x => x.Choices).Include(x => x.AcceptedAnswers).SingleOrDefaultAsync(x => x.ExposeDate == date, ct) is { } q:
                 (i.Question, i.Background, i.Format, i.Explanation) = (q.Question, q.Background, q.Format, q.Explanation);
                 var ch = q.Choices.OrderBy(c => c.SortOrder).ToList();
@@ -244,6 +244,7 @@ public sealed class ContentAdminService(ISystemDb systemDb, TimeProvider time)
     {
         var errors = Validate(kind, input);
         if (!errors.Ok) return errors;
+        if (kind == ContentKind.Word) publish = true;   // 말씀은 저장하면 바로 보인다(ADR 0161)
         await using var ctx = await OpenAsync(actor, ct);
         await using var tx = ctx.Database.IsRelational() ? await ctx.Database.BeginTransactionAsync(ct) : null;
         var now = time.GetUtcNow().UtcDateTime;

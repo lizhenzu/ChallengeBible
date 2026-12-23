@@ -31,7 +31,7 @@ public static class WordCheck
         if (!inRange.Any(c => c.StartSec > 0 || c.EndSec > 0)) missing.Add(ClipItem);
 
         var unit = word.BookId == 19 ? "편" : "장";
-        return new WordCheckDay(word.Id, word.ExposeDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), word.Status,
+        return new WordCheckDay(word.Id, word.ExposeDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), ContentStatus.Published,
             rangeOk ? BibleBooks.Range(word.BookId, word.StartChapter, word.StartVerse, word.EndChapter, word.EndVerse) : null,
             Clean(word.Title), Clean(word.Summary), Clean(word.Commentary),
             inRange.Select(c => new WordCheckClip($"{c.Chapter}{unit}", ChapterMediaService.ClipRange(c.StartSec, c.EndSec))).ToList(),

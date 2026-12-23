@@ -40,8 +40,8 @@ public sealed class LandingService(IAppDb db, ISystemDb systemDb, TenantClock cl
         var r = await rules.ForDateAsync(today, ct);
         await using var ctx = db.Create();
 
-        // 공용만(TenantId 없음): 공개된 현재 개정
-        var word = await ctx.DailyWords.Where(w => w.TenantId == null && w.ExposeDate == today && w.IsCurrent && w.Status == ContentStatus.Published).FirstOrDefaultAsync(ct);
+        // 공용만(TenantId 없음): 현재 개정. 말씀은 초안이 없고(ADR 0161) 나머지는 공개된 것만
+        var word = await ctx.DailyWords.Where(w => w.TenantId == null && w.ExposeDate == today && w.IsCurrent && w.Status != ContentStatus.Archived).FirstOrDefaultAsync(ct);
         var day = (byte)today.Day;
         var prayer = await ctx.DailyPrayers.Where(p => p.TenantId == null && p.DayNo == day && p.IsCurrent && p.Status == ContentStatus.Published).FirstOrDefaultAsync(ct);
         var week = Week.Of(today, r.WeekStart);

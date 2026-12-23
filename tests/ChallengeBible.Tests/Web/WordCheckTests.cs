@@ -383,7 +383,7 @@ public partial class WordCheckTests : IClassFixture<WebApplicationFactory<Progra
         })();
         """;
 
-    /// <summary>자료: 1 · 2 · 3 · 4 · 5일에 말씀(3일은 영상 없음, 4일은 초안, 5일은 이야기 · 영상 없음 + 제목에 태그), 나머지는 없음.</summary>
+    /// <summary>자료: 1 · 2 · 3 · 4 · 5일에 말씀(3일은 영상 없음, 4일은 예전 초안(ADR 0161 로 보통 날과 같다), 5일은 이야기 · 영상 없음 + 제목에 태그), 나머지는 없음.</summary>
     private const string BrowserChecks = """
         (function () {
           var fails = [];
@@ -406,9 +406,9 @@ public partial class WordCheckTests : IClassFixture<WebApplicationFactory<Progra
           eq('all class', cell(1).classList.contains('all'), true);
           eq('some class', cell(3).classList.contains('some'), true);
           eq('none class', cell(20).classList.contains('none'), true);
-          eq('draft', cell(4).classList.contains('dr') && cell(4).classList.contains('some'), true);
+          eq('no draft', cell(4).classList.contains('dr'), false);
           eq('sunday', cell(3).classList.contains('sun'), true);
-          eq('done', q('#wkDone').textContent, '31일 중 2일 완성');
+          eq('done', q('#wkDone').textContent, '31일 중 3일 완성');
           eq('aria', cell(3).getAttribute('aria-label'), '1월 3일, 빠진 곳 영상 구간');
           eq('aria none', cell(20).getAttribute('aria-label'), '1월 20일, 말씀 없음');
           eq('aria full', cell(1).getAttribute('aria-label'), '1월 1일, 모두 입력');

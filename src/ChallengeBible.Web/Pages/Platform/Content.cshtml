@@ -11,6 +11,8 @@
     string? E(string f) => Model.Errors.GetValueOrDefault(f);
     var kindLabel = ContentModel.Kinds.First(x => x.Key == Model.Kind).Label;
     var published = Model.Status == ContentStatus.Published;
+    var isWord = Model.Kind == "word";   // 말씀은 초안 · 공개 구분이 없다(ADR 0161)
+    string Label(string s) => isWord && s == ContentStatus.Published ? "입력" : ContentModel.StatusLabel(s);
     var isDate = !Model.BySlot;
 
     // 날짜 목록과 번호 목록을 한 모양의 줄로 맞춘다
@@ -62,8 +64,8 @@
         }
         <div class="cp-chips" role="group" aria-label="상태로 거르기">
             <button type="button" data-f="" aria-pressed="true">전체 @rows.Count</button>
-            <button type="button" data-f="@ContentStatus.Published" aria-pressed="false" disabled="@(Count(ContentStatus.Published) == 0)">공개 @Count(ContentStatus.Published)</button>
-            <button type="button" class="w" data-f="@ContentStatus.Draft" aria-pressed="false" disabled="@(!hasDraft)">초안 @Count(ContentStatus.Draft)</button>
+            <button type="button" data-f="@ContentStatus.Published" aria-pressed="false" disabled="@(Count(ContentStatus.Published) == 0)">@Label(ContentStatus.Published) @Count(ContentStatus.Published)</button>
+            @if (!isWord) { <button type="button" class="w" data-f="@ContentStatus.Draft" aria-pressed="false" disabled="@(!hasDraft)">초안 @Count(ContentStatus.Draft)</button> }
             <button type="button" class="b" data-f="None" aria-pressed="false" disabled="@(Count("None") == 0)">없음 @Count("None")</button>
         </div>
         @if (isDate)
@@ -76,7 +78,7 @@
     <nav class="cp-strip" aria-label="@(isDate ? "날짜" : Model.IsRecite ? "주" : "번호") 고르기">
         @foreach (var r in rows)
         {
-            <a href="@r.Href" data-status="@r.Status" class="@(r.On ? "on" : "")@(r.Today ? " today" : "")@(r.Sun ? " sun" : "")" aria-label="@r.Aria.Replace(" 고르기", "") · @ContentModel.StatusLabel(r.Status)@(r.Today ? " · 오늘" : "")" aria-current="@(r.On ? "true" : null)">@r.Num@if (isDate) { <small>@r.Small</small> }<i aria-hidden="true"></i></a>
+            <a href="@r.Href" data-status="@r.Status" class="@(r.On ? "on" : "")@(r.Today ? " today" : "")@(r.Sun ? " sun" : "")" aria-label="@r.Aria.Replace(" 고르기", "") · @Label(r.Status)@(r.Today ? " · 오늘" : "")" aria-current="@(r.On ? "true" : null)">@r.Num@if (isDate) { <small>@r.Small</small> }<i aria-hidden="true"></i></a>
         }
     </nav>
 
@@ -96,7 +98,7 @@
                                 <span class="l1"><span class="tx">@(r.Title ?? "비어 있어요 · 눌러서 입력")</span>@if (r.Today) { <b class="cp-today">오늘</b> }</span>
                                 @if (r.Sub is not null) { <small>@r.Sub</small> }
                             </span>
-                            <span class="tag @ContentModel.StatusClass(r.Status)">@ContentModel.StatusLabel(r.Status)</span>
+                            <span class="tag @ContentModel.StatusClass(r.Status)">@Label(r.Status)</span>
                             <i aria-hidden="true">›</i>
                         </a>
                     </li>
@@ -119,7 +121,7 @@
                     ? $"{Model.No}주" + (Model.ThisYearWeek(Model.No!.Value) is { } tw ? $" ({tw.Start:M'/'d} ~ {tw.End:M'/'d})" : " (올해는 없는 주)")
                     : Model.BySlot ? $"매달 {Model.No}일" : Model.Date!.Value.ToString("M월 d일 dddd", ko);
                 <div class="cp-ehead">
-                    <div class="tt"><b>@slot</b><span class="tag @ContentModel.StatusClass(Model.Status)">@ContentModel.StatusLabel(Model.Status)</span></div>
+                    <div class="tt"><b>@slot</b><span class="tag @ContentModel.StatusClass(Model.Status)">@Label(Model.Status)</span></div>
                     @if (Model.PrevLink is { } prev) { <a class="ar" href="@prev" aria-label="앞 @(Model.BySlot ? "번호" : "날짜")">‹<span> @Model.NeighborLabel(-1)</span></a> } else { <span class="ar off" aria-hidden="true">‹</span> }
                     @if (Model.NextLink is { } next) { <a class="ar" href="@next" aria-label="다음 @(Model.BySlot ? "번호" : "날짜")"><span>@Model.NeighborLabel(1) </span>›</a> } else { <span class="ar off" aria-hidden="true">›</span> }
                 </div>
@@ -189,11 +191,11 @@
                                 <div class="f"><label for="rt">제목(질문)</label><input class="in" id="rt" name="Input.Title" value="@i.Title" maxlength="200" /><p class="hint bad">@E("Title")</p></div>
                                 break;
                         }
-                        @if (published) { <p class="hint">이미 공개됐어요. 고쳐도 이미 한 아이들의 기록 · 점수는 그대로예요(R-124).</p> }
+                        @if (published && !isWord) { <p class="hint">이미 공개됐어요. 고쳐도 이미 한 아이들의 기록 · 점수는 그대로예요(R-124).</p> }
                     </div>
                     <div class="cp-dock">
-                        @if (!published) { <button type="submit" class="btn s" name="publish" value="false">초안으로 저장</button> }
-                        <button type="submit" class="btn p" name="publish" value="true">@(published ? "고친 내용 공개" : "공개")</button>
+                        @if (!published && !isWord) { <button type="submit" class="btn s" name="publish" value="false">초안으로 저장</button> }
+                        <button type="submit" class="btn p" name="publish" value="true">@(isWord ? "저장" : published ? "고친 내용 공개" : "공개")</button>
                     </div>
                 </form>
             }

@@ -69,7 +69,7 @@ public sealed class MissionService(IAppDb db, RequestScope scope, TenantContext 
         var season = await SeasonAsync(ctx, date.Year, ct);
         var window = MissionWindow.Check(today, date, Rules.GraceDays, season.StartDate);
 
-        var word = await Current(ctx.DailyWords.Where(w => w.ExposeDate == date)).FirstOrDefaultAsync(ct);
+        var word = await Words(ctx, date).FirstOrDefaultAsync(ct);
         var prayer = await Current(Prayers(ctx, date)).FirstOrDefaultAsync(ct);
         var quiz = await Current(ctx.DailyQuizzes.Include(q => q.Choices).Where(q => q.ExposeDate == date)).FirstOrDefaultAsync(ct);
         var (verse, week) = await VerseAsync(ctx, date, ct);
@@ -104,6 +104,10 @@ public sealed class MissionService(IAppDb db, RequestScope scope, TenantContext 
     /// <summary>R-120: 공개된 현재 개정 중 내 영역 덮어쓰기가 먼저, 없으면 공용.</summary>
     private static IQueryable<T> Current<T>(IQueryable<T> q) where T : ContentBase =>
         q.Where(c => c.IsCurrent && c.Status == ContentStatus.Published).OrderByDescending(c => c.TenantId != null);
+
+    /// <summary>그날 말씀 후보. 말씀에는 초안 · 공개 구분이 없다(ADR 0161): 현재 개정이면 바로 보인다. 부서 것이 먼저(R-120).</summary>
+    private static IQueryable<DailyWord> Words(AppDbContext ctx, DateOnly date) =>
+        ctx.DailyWords.Where(w => w.ExposeDate == date && w.IsCurrent && w.Status != ContentStatus.Archived).OrderByDescending(w => w.TenantId != null);
 
     /// <summary>그날 기도 후보(0053): 내 부서의 그날 기도 + 그달 날짜 번호의 공용 기도. 부서 것이 먼저(<see cref="Current{T}"/>).</summary>
     private static IQueryable<DailyPrayer> Prayers(AppDbContext ctx, DateOnly date)
@@ -159,7 +163,7 @@ public sealed class MissionService(IAppDb db, RequestScope scope, TenantContext 
         switch (item.Mission())
         {
             case Mission.Word:
-                if (!await Current(ctx.DailyWords.Where(x => x.ExposeDate == date)).AnyAsync(ct)) return Fail("오늘은 말씀이 없어요.");   // R-22
+                if (!await Words(ctx, date).AnyAsync(ct)) return Fail("오늘은 말씀이 없어요.");   // R-22
                 break;
             case Mission.Prayer:
                 if (!await Current(Prayers(ctx, date)).AnyAsync(ct)) return Fail("오늘은 기도가 없어요.");

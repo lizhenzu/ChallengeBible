@@ -64,13 +64,18 @@ public class PlatformHomeTests
     [Fact]
     public async Task 챙길_일은_빈_공용_콘텐츠_관리자_없는_부서_오래_기다리는_신청()
     {
-        ContentSeed.Word(_db, Jan5, status: ContentStatus.Draft);
+        ContentSeed.Word(_db, Jan5, status: ContentStatus.Draft);   // 말씀은 초안이어도 보인다(ADR 0161)
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            raw.DailyQuizzes.Add(new DailyQuiz { ExposeDate = Jan5, Status = ContentStatus.Draft, Question = "문제", Format = QuizFormat.Text, CreatedUtc = DateTime.UtcNow, CreatedByUserName = "operator" });
+            raw.SaveChanges();
+        }
         var h = await Service().GetAsync(_op);
         var empty = h.Todos.Single(t => t.Title == "곧 비는 공용 콘텐츠");
-        Assert.Equal(14 * 4, empty.Count);                                 // 공용 콘텐츠가 하나도 공개되지 않았다
-        Assert.StartsWith("1월 5일(화) 말씀 · 오늘", empty.Text);
-        Assert.Equal("/platform/content/word?month=2027-01&date=2027-01-05", empty.Href);
-        Assert.Contains("말씀 1건(1/5~)", h.Todos.Single(t => t.Title == "공개 전 공용 초안").Text);
+        Assert.Equal(14 * 4 - 1, empty.Count);                             // 말씀 한 건만 보인다
+        Assert.StartsWith("1월 5일(화) 퀴즈", empty.Text);
+        Assert.Equal("/platform/content/quiz?month=2027-01&date=2027-01-05", empty.Href);
+        Assert.Contains("퀴즈 1건(1/5~)", h.Todos.Single(t => t.Title == "공개 전 공용 초안").Text);
         Assert.Equal("jamsil-elem 부서", h.Todos.Single(t => t.Title == "관리자가 없는 부서").Text);   // 정지한 부서는 빼고
         Assert.Equal(1, h.Todos.Single(t => t.Title.Contains("기다리는 참여 신청")).Count);
     }
