@@ -203,7 +203,7 @@
     gsap.set(PI.el, { rotateY: -8, x: 1500 });
     master.fromTo(PI.el, { x: 1500, filter: 'blur(10px)' }, { x: 0, filter: 'blur(0px)', duration: 1.0, ease: 'power3.out', immediateRender: false }, I1.s - .7); sfx(I1.s - .7, 'whoosh', .5);
     PI.spot(I1.s + 2.4, m1, .45);
-    const pp = PI.pt(m1); tap(pp[0] + 90, pp[1], I1.s + 3.9);
+    const pp = PI.pt(m1); tap(pp[0] + 90, pp[1], I1.s + 3.3);
     PI.off(I2.s - .2); const hw = PI.swapHTML(I2.s - .15, A2.html('homeTop', [0, 0, 0, 0]), .4); sfx(I2.s - .15, 'whoosh', .5);
     // 미션홈은 맨 위에서 열리고, 「오늘의 미션」 카드까지 내려간다(실제 앱과 같게)
     const sc = hw.querySelector('#sc'); master.to(sc, { top: 58 - +sc.dataset.sc, duration: 1.1, ease: 'power2.inOut' }, I2.s + .75);
