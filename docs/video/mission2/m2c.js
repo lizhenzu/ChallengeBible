@@ -194,7 +194,7 @@
       master.fromTo(e, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power3.out', immediateRender: false }, t0); master.to(e, { opacity: 0, duration: .3 }, t1); return e; };
     const TG = (txt, c, t0, t1) => { const e = $(`<div style="position:absolute;left:150px;top:540px;opacity:0;z-index:12"><div style="display:inline-flex;align-items:center;gap:14px;height:76px;padding:0 34px;border-radius:38px;font:800 40px Pre;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.14)"><i style="width:16px;height:16px;border-radius:50%;background:${c}"></i>${txt}</div></div>`);
       master.fromTo(e, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .45, ease: 'power2.out', immediateRender: false }, t0); master.to(e, { opacity: 0, duration: .3 }, t1); return e; };
-    HT('첫 화면에서 성경미션을 눌러요', I1.s - .05, I2.s - .35); TG('첫 화면', '#10B981', I1.s + .3, I2.s - .35);
+    HT('홈에서 성경미션을 눌러요', I1.s - .05, I2.s - .35); TG('홈', '#10B981', I1.s + .3, I2.s - .35);
     HT('오늘의 미션이 나와요', I2.s - .05, I2.e + .3); TG('미션홈', '#10B981', I2.s + .3, I2.e + .3);
     const PI = phone(PXM, PY, A2.html('home4n'), 0);
     PI.el.querySelectorAll('.st').forEach(e => e.style.display = 'none');   // 제2막 폰은 상태 줄이 따로 있어 그림 안 것은 감춘다(두 번 보이던 것)
