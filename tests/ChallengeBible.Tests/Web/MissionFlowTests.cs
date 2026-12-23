@@ -506,8 +506,8 @@ public partial class MissionFlowTests : IClassFixture<WebApplicationFactory<Prog
         Assert.Contains("body:has(.mbody) .pcard { margin-top: 12px; padding: 14px; border-radius: 5px; background: #F3F8F7; border: 1.5px solid #CFE8E1; }", css);   // 기도문 카드
         Assert.Contains("gap: 0; padding: 0 16px 0 8px;", css);                                          // 보기 버튼: 왼쪽 8 · 오른쪽 16
         Assert.Contains("body:has(.mbody) .qopt i { width: 20px; flex: none;", css);                      // 번호 칸 20
-        Assert.Contains("body:has(.mbody) .qopt .t { font-size: calc(15px * var(--fs)); font-weight: 400; color: #12302A; }", css);   // 보기 글자 15px · 400
-        Assert.Contains("body:has(.mbody) .qbg, body:has(.mbody) .qq { margin: 12px 0 0; font-size: calc(15px * var(--fs)); line-height: 1.75; font-weight: 400;", css);   // 배경 · 문제 글자
+        Assert.Contains("body:has(.mbody) .qopt .t { font-size: calc(16px * var(--fs)); font-weight: 400; color: #12302A; }", css);   // 보기 글자 16px(ADR 0162) · 400
+        Assert.Contains("body:has(.mbody) .qbg, body:has(.mbody) .qq { margin: 12px 0 0; font-size: calc(16px * var(--fs)); line-height: 1.75; font-weight: 400;", css);   // 배경 · 문제 글자
     }
 
     [Fact]

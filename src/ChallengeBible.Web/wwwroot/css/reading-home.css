@@ -166,7 +166,7 @@ body:has(.rp.rhp[data-theme]) { background: var(--rh-bg); }
 /* 컴포넌트: 절 행(번호 + 본문 + 체크/별) */
 .rv-v { display: flex; gap: 7px; padding: 14px 0; border-bottom: 1px solid var(--rh-line); }
 .rv-v .rn { flex-shrink: 0; width: 16px; padding-top: 5px; font-size: 13px; font-weight: 700; color: var(--rh-green); }
-.rv .rt { flex: 1; min-width: 0; font-size: calc(17px * var(--fs, 1)); line-height: 1.7; }
+.rv .rt { flex: 1; min-width: 0; font-size: calc(16px * var(--fs, 1)); line-height: 1.7; }   /* 100% = 16px, 네 도전이 같다(ADR 0162) */
 .rv-v .tl { display: block; }
 .rv-v .tl em { margin-right: 6px; font-style: normal; font-size: 13px; font-weight: 700; color: var(--rh-green); }
 .rv-acts { display: inline-flex; gap: 6px; margin-left: 8px; vertical-align: middle; }

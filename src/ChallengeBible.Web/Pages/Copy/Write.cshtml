@@ -53,6 +53,10 @@
     <section class="cw-card" aria-label="따라 쓰기">
         <div class="rv-cl">번역</div>
         <div class="rh-tabs cw-tr3" role="group" aria-label="번역" data-bc-tr></div>
+        <div class="rv-fs">
+            <span>본문 글자 크기</span>
+            <div class="fs" role="group" aria-label="글자 크기"><button type="button" data-fs="-1" aria-label="글자 작게">가-</button><button type="button" data-fs="0" class="pct" aria-label="처음 크기로">100%</button><button type="button" data-fs="1" aria-label="글자 크게">가+</button></div>
+        </div>
 
         <div data-bc-write data-save="/@Model.Slug/copy/write/@d.BookId/@d.Chapter?handler=Save">
             @Html.AntiForgeryToken()
@@ -83,4 +87,5 @@
 </main>
 </div>
 </div>
+<script src="~/js/font-size.js" asp-append-version="true"></script>
 <script src="~/js/copy.js" asp-append-version="true" defer></script>

@@ -155,7 +155,12 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
         var home = await c.GetStringAsync("/kids/copy");
         Assert.Contains("이어 쓰기", home);
         Assert.Contains("href=\"/kids/copy/write/43/3?v=2\"", home);   // 이어 쓰기 = 같은 장의 안 쓴 첫 절(요한복음 3장 2절)
-        Assert.Contains("오늘 3장까지 필사했어요", home);
+        // 이어 쓰기 아래 줄은 그 장의 절 수(2026-12-23 사용자 시안) · 오늘 쓴 날은 요일 원이 「필사한 날」(o) · 안 온 날은 원 없음(f)
+        Assert.Contains("2절부터 · ", home);
+        Assert.Contains("절 중 1절 필사함", home);
+        Assert.DoesNotContain("까지 필사했어요", home);
+        Assert.Matches("<i class=\"o\">\\s*<em class=\"wk-o\">오늘</em><em class=\"wk-n\">\\d+</em>\\s*</i>", home);
+        Assert.Contains("<i class=\"f\">", home);
         var dept = await c.GetStringAsync("/kids");   // 부서 홈은 아이콘만(ADR 0127)
         Assert.DoesNotContain("hj-card hj-pg c", dept);
         Assert.Contains("href=\"/kids/copy\"", dept);
@@ -207,9 +212,13 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
         var css = await c.GetStringAsync("/css/copy-home.css");
         var mobile = css[css.IndexOf("@media (max-width: 768px)", StringComparison.Ordinal)..];
         Assert.Contains(".rhc .rh-streak { padding: 14px 16px; }", mobile);
-        Assert.Contains(".rhc .rh-wk i { width: 30px; height: 30px; }", mobile);
+        Assert.Contains(".rhc .rh-wk i { width: 30px; height: 30px; border-width: 4px; }", mobile);
         Assert.Contains(".rhc .rh-resume { padding: 16px 18px 16px; }", mobile);
         Assert.Contains(".rhc .rh-go { width: 40px; height: 40px; }", mobile);
+        Assert.Contains(".rhc .rh-wk .wk-o { display: none; }", mobile);
+        Assert.Contains(".rhc .rh-sn { gap: 1px; }", mobile);
+        Assert.Contains(".rhc .rh-wk .f { border-color: transparent; background: none;", css);
+        Assert.Contains(".rhc .rh-tk.b { background: var(--rh-map-a); }", css);
         Assert.Contains(".rhc .cw-top { padding: 16px 18px 16px; }", mobile);
         Assert.Contains(".rhc .cw-chs .rv-cg a { aspect-ratio: auto; height: 40px; }", mobile);
         Assert.Contains(".rh-streak { margin-top: var(--rh-gap); padding: 18px 20px; }", await c.GetStringAsync("/css/reading-home.css"));   // 통독 · PC 값은 그대로

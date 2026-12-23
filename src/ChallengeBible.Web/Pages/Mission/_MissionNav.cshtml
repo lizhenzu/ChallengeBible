@@ -30,4 +30,5 @@
 <div id="cb-ms" hidden data-milestones="@string.Join(",", p.Data!.Rules.Milestones)" data-points="/@p.Slug/points"
      data-who="@p.Tenant.Current.Name · @ChallengeBible.Web.Auth.CurrentUser.DisplayName(p.User)"
      data-home="/@p.Slug" data-today="@(p.IsToday ? "1" : "")" data-next="@(nextTab.Key is null || !p.IsToday ? "" : p.Link(nextTab.Key))" data-next-label="@nextTab.Label"></div>
+<script src="~/js/font-size.js" asp-append-version="true"></script>
 <script src="~/js/mission.js" asp-append-version="true"></script>
