@@ -106,7 +106,7 @@
     head(a.s - .05, '정답!');
     PH.spot(a.s + .7, R1('08b-퀴즈-정답', '정답'), .4); set(a.s + .7, tagH('정답!'));
     master.fromTo('#ht', { scale: .6 }, { scale: 1, duration: .5, ease: 'back.out(2)', transformOrigin: '0 50%', immediateRender: false }, a.s + .7); sfx(a.s + .7, 'ding', .7);
-    head(b.s - .05, '점수도 올라가요');
+    head(b.s - .05, '점수가 올라가요');
     PH.off(b.s - .1);
     const p = PH.pt(R1('08b-퀴즈-정답', '정답')); starFly(1, b.s + .1, p[0], p[1]);
     head(c.s - .05, '그 아래 해설을 읽어요');
