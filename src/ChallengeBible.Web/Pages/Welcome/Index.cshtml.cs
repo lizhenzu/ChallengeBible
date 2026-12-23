@@ -15,7 +15,7 @@ namespace ChallengeBible.Web.Pages.Welcome;
 /// </summary>
 public class IndexModel(IntroService intro, WorshipService worship, BulletinService bulletins, GiftOrderService gifts, WeeklyWordService words, AlbumService albums, TenantContext tenant, TimeProvider time) : PageModel, ITitled, IPublicTenantPage
 {
-    public string Title => "메인화면";
+    public string Title => "부서홈";
     public TenantContext Tenant => tenant;
     public TenantIntro Item { get; private set; } = null!;
     public IReadOnlyList<WorshipSchedule> Worship { get; private set; } = [];

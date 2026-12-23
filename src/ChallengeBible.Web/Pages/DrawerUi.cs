@@ -8,7 +8,7 @@ namespace ChallengeBible.Web.Pages;
 /// tone: g 초록 · b 파랑 · o 주황 · p 분홍 · v 보라 · s 회색 · r 빨강(되돌릴 수 없는 도구).
 /// </summary>
 /// <summary>통독 · 필사 ☰ 메뉴(_B2Drawer) 재료. Menu = (주소, 이름, 아이콘 이름, 현재 위치 키).</summary>
-public sealed record B2DrawerModel(ChallengeBible.Web.Tenancy.TenantContext Tenant, string Name, string Home, string CurKey,
+public sealed record B2DrawerModel(ChallengeBible.Web.Tenancy.TenantContext Tenant, string Name, string CurKey,
     (string Href, string Label, string Icon, string Key)[] Menu, (string Key, string Label)[]? Themes, string? Theme);
 
 public static class DrawerUi

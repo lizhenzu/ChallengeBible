@@ -1,10 +1,10 @@
 ﻿@model (string? Welcome, string Feedback)
 @* 맨 아래 푸터 — 첫 화면(/) · 부서 홈 공용(2026-12-15 사용자 「푸터는 공용으로」).
-   메인화면 · 불편사항 접수 · 앱 설치를 작은 글자 링크 한 줄로, 아래에 주소만. Welcome 이 null 이면 메인화면 링크는 뺀다. *@
+   부서홈 · 불편사항 접수 · 앱 설치를 작은 글자 링크 한 줄로, 아래에 주소만. Welcome 이 null 이면 부서홈 링크는 뺀다. *@
 <link rel="stylesheet" href="~/css/page-foot.css" asp-append-version="true" />
 <footer class="lf-foot">
     <nav class="lf-links" aria-label="바로가기">
-        @if (Model.Welcome is { } w) { <a href="@w">메인화면</a> }
+        @if (Model.Welcome is { } w) { <a href="@w">부서홈</a> }
         <a href="@Model.Feedback">불편사항 접수</a>
         <a href="/install" data-lf-install>앱 설치</a>
     </nav>

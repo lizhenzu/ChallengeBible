@@ -100,7 +100,7 @@
                     <button type="submit" class="tdr2-r"><i class="tdr2-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></i><span>복귀</span></button>
                 </form>
             }
-            @DrawerUi.Line($"/{slug}", "home", "홈으로", false)
+            @DrawerUi.Line("/", "home", "홈으로", false)
             @{ var last = (string?)null; }
             @foreach (var (href, label, count) in menu.OrderBy(m => Array.IndexOf(Groups, Group(m.Href))))   // 묶음 순서대로(같은 묶음 안은 원래 순서)
             {

@@ -60,8 +60,8 @@
         <form method="post" action="@H("MissionBook")" asp-antiforgery="true" class="tnd-box">
             <input type="hidden" name="id" value="@t.Id" /><input type="hidden" name="tab" value="prog" />
             <input type="hidden" name="on" value="@(t.MissionBookEnabled ? "false" : "true")" />
-            <h3>메인화면 「미션북」 칸 보이기</h3>
-            <button type="submit" class="toggle" role="switch" aria-checked="@(t.MissionBookEnabled ? "true" : "false")" aria-label="메인화면 미션북 칸 보이기">
+            <h3>부서홈 「미션북」 칸 보이기</h3>
+            <button type="submit" class="toggle" role="switch" aria-checked="@(t.MissionBookEnabled ? "true" : "false")" aria-label="부서홈 미션북 칸 보이기">
                 <span class="tr" aria-hidden="true"></span>@(t.MissionBookEnabled ? "보임" : "숨김")
             </button>
             <p class="hint">「부모님과 함께하는 미션북」 칸은 기능이 아직 없어 켜도 흐리게 · 안 눌려요. 처음엔 유년부만 켰어요.</p>

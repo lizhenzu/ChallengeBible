@@ -36,11 +36,11 @@
         }
 
         <nav class="tdr2-nav" aria-label="메뉴">
-            @DrawerUi.Line($"/{s}", "m-home", "홈으로", false)
-            @if (!t.IsLobby) { @DrawerUi.Line($"/{s}/welcome", "m-main", "메인화면", Cur($"/{s}/welcome")) }   @* 2026-11-28 시안 Menu: 「홈으로」 바로 아래(메인화면은 모든 부서에 있다, ADR 0142) *@
+            @DrawerUi.Line("/", "m-home", "홈으로", false)
+            @if (!t.IsLobby) { @DrawerUi.Line($"/{s}/welcome", "m-main", "부서홈", Cur($"/{s}/welcome")) }   @* 2026-11-28 시안 Menu: 「홈으로」 바로 아래(메인화면은 모든 부서에 있다, ADR 0142) *@
 
             <h2 class="tdr2-g">미션</h2>
-            @DrawerUi.Line($"/{s}/word-mission", "m-book", "미션 홈", Cur($"/{s}/word-mission"))
+            @DrawerUi.Line($"/{s}/word-mission", "m-book", "미션홈", Cur($"/{s}/word-mission"))
             @DrawerUi.Line($"/{s}/word", "m-book", "말씀", Cur($"/{s}/word"))
             @DrawerUi.Line($"/{s}/quiz", "m-quiz", "퀴즈", Cur($"/{s}/quiz"))
             @DrawerUi.Line($"/{s}/prayer", "m-pray", "기도", Cur($"/{s}/prayer"))

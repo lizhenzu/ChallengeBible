@@ -4,7 +4,7 @@
     var slug = Model.Tenant.Current.Slug;
     var it = Model.Item;
     var ko = new System.Globalization.CultureInfo("ko-KR");
-    ViewData["PbHomeL"] = true; ViewData["PbHomeHref"] = $"/{slug}/welcome"; ViewData["PbHomeLabel"] = "메인"; ViewData["PbTitle"] = "이번 주 말씀";
+    ViewData["PbHomeL"] = true; ViewData["PbHomeHref"] = $"/{slug}/welcome"; ViewData["PbHomeLabel"] = "부서홈"; ViewData["PbTitle"] = "이번 주 말씀";
 }
 @* 이번 주 말씀 보기(ADR 0142, 2026-11-27 사용자): 부서가 직접 입력한 주일 날짜 · 제목 · 설교 내용. 7일이 지나면 준비중 *@
 <partial name="_Top" />

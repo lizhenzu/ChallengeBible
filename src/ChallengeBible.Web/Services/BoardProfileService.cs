@@ -47,7 +47,7 @@ public sealed record BoardEntry(string Name, string Kind, string Meta, int OtDon
 }
 
 /// <summary>참여자 현황 화면 부품(_ParticipantBoard)에 넘기는 값: 사람들 · 진도율 분모(장 수) · 오늘 · 프로그램별 문구와 주소.</summary>
-public sealed record BoardView(IReadOnlyList<BoardEntry> Rows, int OtTotal, int NtTotal, DateOnly Today, BoardTexts Texts, string HomeUrl, string AppHomeUrl)
+public sealed record BoardView(IReadOnlyList<BoardEntry> Rows, int OtTotal, int NtTotal, DateOnly Today, BoardTexts Texts, string HomeUrl)
 {
     /// <summary>이름 옆 [응원하기](ADR 0154, R-383): 도전(CheerTopics) · 부서 주소 · 오늘 이미 응원한 사람. 비면 버튼이 없다.</summary>
     public CheerLink? Cheer { get; init; }

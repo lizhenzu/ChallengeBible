@@ -111,7 +111,7 @@ public partial class BulletinTests : IClassFixture<WebApplicationFactory<Program
         Assert.DoesNotContain("class=\"pb-act\"", page);
         Assert.Contains("주보 서재", page);                                   // 책장 서재(2026-11-27 새 퍼블리시본)
         Assert.Contains("class=\"bk-tap bk-login\"", page);   // 손님 앱바 오른쪽 = 사람 아이콘 + 「로그인」(새 퍼블리시본 앱바, 2026-11-27)
-        Assert.Contains("href=\"/jamsil-kids/welcome\"", page);   // 왼쪽 = 집 + 「메인화면」
+        Assert.Contains("href=\"/jamsil-kids/welcome\"", page);   // 왼쪽 = 집 + 「부서홈」
         int fileId;
         using (var raw = InMemoryDb.Raw(_db)) fileId = raw.BulletinFiles.Single(f => f.ContentType == "application/pdf").Id;
         var file = await guest.GetAsync($"/jamsil-kids/bulletin/file/{fileId}");
@@ -130,7 +130,7 @@ public partial class BulletinTests : IClassFixture<WebApplicationFactory<Program
         Assert.Contains("class=\"bk-tap bk-me\"", page);                          // ＋ 오른쪽에 내 정보 동그라미도 함께(사용자 2026-11-27)
         Assert.DoesNotContain("class=\"bk-tap bk-login\"", page);
         Assert.Contains("주보 서재", page);
-        Assert.Contains("메인화면", page);                                       // 왼쪽 위 = 집 + 메인화면
+        Assert.Contains("</svg>부서홈</a>", page);                              // 왼쪽 위 = 집 + 부서홈(R-396)
         Assert.Contains("data-bk-menu", page);                                  // 읽기 화면 ⋯ 메뉴(고치기 · 지우기)
         Assert.Contains("data-bk-delform", page);
     }

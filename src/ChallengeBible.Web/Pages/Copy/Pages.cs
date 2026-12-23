@@ -178,7 +178,7 @@ public class ParticipantsModel(CopyService copy, TenantContext tenant, CheerServ
         Board = new BoardView(rows, counts.Keys.Count(k => !CopyService.IsNew(k.Book)), counts.Keys.Count(k => CopyService.IsNew(k.Book)), totals.Today,
             new BoardTexts("최근에 필사한 순서예요.", "1절이라도 쓴 사람만 보여요.", "오늘 필사", "1절 이상 시작", "최근 필사 순", "필사 참여자 목록",
                 "아직 한 절도 쓰지 않은 사람은 보이지 않아요. 한 절이라도 필사하면 목록에 나타나요.", "필사홈", "아직 필사한 사람이 없어요."),
-            $"/{Slug}/copy", $"/{Slug}") { Cheer = new CheerLink(CheerTopics.Copy, Slug, await cheer.SentTodayAsync(ct)) };
+            $"/{Slug}/copy") { Cheer = new CheerLink(CheerTopics.Copy, Slug, await cheer.SentTodayAsync(ct)) };
         return Page();
     }
 }

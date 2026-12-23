@@ -75,7 +75,7 @@ public class LandingTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("class=\"rc\"", html);                         // 링 자리에 클로버 + 「포인트 도전!!!」
         Assert.Contains("포인트 도전<i class=\"e1\">!</i>", html);
         Assert.Contains("class=\"lf-foot\"", html);   // 2026-12-15 사용자: 맨 아래는 작은 푸터 한 줄(시안 A1)
-        Assert.Contains(">메인화면</a>", html);                              // 아래 두 링크(로그인 전 · 후 같음)
+        Assert.Contains(">부서홈</a>", html);                              // 아래 두 링크(로그인 전 · 후 같음)
         Assert.Contains(">불편사항 접수</a>", html);
         Assert.Contains(">앱 설치</a>", html);   // 설치 띠 + 주소
         Assert.DoesNotContain("개선사항 · 불편사항 접수", html);   // 큰 상자 두 개 · 설치 띠는 푸터로 모았다

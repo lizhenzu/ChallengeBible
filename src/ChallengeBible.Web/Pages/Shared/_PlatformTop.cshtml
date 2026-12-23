@@ -60,7 +60,7 @@
             </button>
         </div>
         <nav class="tdr2-nav" aria-label="플랫폼 메뉴">
-            @DrawerUi.Line("/", "home", "처음 화면", false)
+            @DrawerUi.Line("/", "home", "홈으로", false)
             @foreach (var g in groups)
             {
                 <h2 class="tdr2-g@(g.Danger ? " danger" : "")">@g.Title</h2>

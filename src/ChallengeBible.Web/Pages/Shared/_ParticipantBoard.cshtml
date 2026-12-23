@@ -118,6 +118,6 @@
     <p class="cb-empty" data-cb-empty @(rows.Count > 0 ? "hidden" : "")>@(rows.Count == 0 ? tx.Empty : "")</p>
 
     <p class="cb-foot">@tx.Foot</p>
-    <div class="cb-btm"><a href="@Model.HomeUrl">@tx.HomeLabel</a><a href="@Model.AppHomeUrl">홈으로</a></div>
+    <div class="cb-btm"><a href="@Model.HomeUrl">@tx.HomeLabel</a><a href="/">홈으로</a></div>
 </main>
 <script src="~/js/participant-board.js" asp-append-version="true" defer></script>

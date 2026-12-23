@@ -385,4 +385,29 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
         Assert.Contains("data-lf-install>앱 설치</a>", dept);
         Assert.DoesNotContain("class=\"foot-copy\"", dept);
     }
+
+    /// <summary>R-396(ADR 0160): 「홈으로」 는 어디서나 `/`, 옛 이름(메인화면 · 부서 홈 · 처음 화면)은 화면에 없다.</summary>
+    [Fact]
+    public async Task R396_홈으로는_어디서나_전체_홈으로_가고_옛_이름은_없다()
+    {
+        var (c, _) = await Member("cheolsu", Roles.Participant);
+        foreach (var path in new[] { "", "/word-mission", "/reading", "/reading/participants", "/copy", "/album", "/feedback", "/prayer365" })
+        {
+            var html = await c.GetStringAsync("/jamsil-kids" + path);
+            var links = System.Text.RegularExpressions.Regex.Matches(html, @"<a\b[^>]*href=""([^""]*)""[^>]*>((?:(?!</a>)[\s\S])*)</a>")
+                .Where(m => System.Text.RegularExpressions.Regex.Replace(m.Groups[2].Value, "<[^>]+>", "").Trim(' ', '‹', '←', '\n', '\r') is "홈으로" or "홈").ToList();
+            Assert.NotEmpty(links);
+            Assert.All(links, m => { Assert.Equal("/", m.Groups[1].Value); Assert.Contains("홈으로", m.Groups[2].Value); });
+            NoOldNames(html);
+        }
+        var anon = _app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        foreach (var path in new[] { "/", "/feedback", "/account/login", "/jamsil-kids", "/jamsil-kids/welcome" }) NoOldNames(await anon.GetStringAsync(path));
+
+        // 스타일 · 스크립트 · 주석 · 태그를 뺀 화면 글자에서 옛 이름을 찾는다
+        static void NoOldNames(string html)
+        {
+            var text = System.Text.RegularExpressions.Regex.Replace(html, @"<(style|script)\b[\s\S]*?</\1>|<!--[\s\S]*?-->|<[^>]+>", " ");
+            foreach (var old in new[] { "메인화면", "부서 홈", "처음 화면", "첫 화면", "미션 홈", "통독 홈", "필사 홈" }) Assert.DoesNotContain(old, text);
+        }
+    }
 }
