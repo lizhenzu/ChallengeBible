@@ -3,7 +3,7 @@
 import json, sys, subprocess, numpy as np, wave, pathlib, os
 S = int(sys.argv[1]); sfx = json.load(open(sys.argv[2])); out = sys.argv[3]
 HERE = pathlib.Path(__file__).parent; R = HERE.parent.parent.parent
-TL = json.load(open(HERE / 'tl1.json'))
+TL = json.load(open((pathlib.Path(os.environ['TLDIR']) if os.environ.get('TLDIR') else HERE) / 'tl1.json'))
 SR = 44100; D = TL[str(S)]['D']; N = int(SR * D)
 mix = np.zeros(N, dtype=np.float32)
 def put(sig, t, g):

@@ -2,7 +2,8 @@
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const [, , S, out] = process.argv; fs.mkdirSync(out, { recursive: true });
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: process.env.LOW ? 0.5 : 1 });
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: process.env.LOW ? 0.5 : (Number(process.env.SCALE) || 1) });
+    if (process.env.TLDIR) await p.route(/\/(tl1|tl2n|tl3n|tl4)\.js$/, r => r.fulfill({ path: path.join(path.resolve(process.env.TLDIR), path.basename(new URL(r.request().url()).pathname)) }));   // 2026-12-23 서연 목소리 시간표(없으면 옛 시간표)
   const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   await p.goto('file://' + path.resolve(__dirname, 'scenes2b.html') + '?v=' + (process.env.VAR || 'a') + (process.env.BG ? '&bg=' + process.env.BG : '') + (process.env.FINAL ? '&final=1' : '')); await p.waitForFunction(() => window.READY, null, { timeout: 20000 }); await p.waitForTimeout(500);
   const total = await p.evaluate(() => TOTAL), fps = 30, only = process.argv[4];
