@@ -90,7 +90,7 @@
       master.set(r.nm, { opacity: 1 }, t + D); master.to([c.num, c.nm, c.st], { opacity: 0, duration: .15 }, t + D);
       rowOn(i, t + D, i === 0);
     }
-    sfx(t + .2, 'whoosh', .4); sfx(t + .9, 'pop', .6, 1 + i * .15);
+    if (i === 0) sfx(t + .2, 'whoosh', .4); if (i === 3) sfx(t + .9, 'pop', .6, 1.3);
   }
 
   // ───────── 폰 · 글 ─────────
@@ -141,7 +141,7 @@
       [c.dv, c.num, c.nm, c.st].forEach((e, k) => { gsap.set(e, { opacity: 0 });
         master.fromTo(e, { x: R(0, 7 + k), y: R(0, 3 + k) * .6, rotation: (k - 1.5) * 22, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: 1.0, ease: 'power3.out', immediateRender: false }, t + .25 + k * .1); });
     }
-    sfx(t + .4, 'whoosh', .35); sfx(t + .6, 'pop', .6, 1 + i * .15);
+    sfx(t + .6, 'pop', .55, 1 + i * .15);
   }
   const badges = [];
   function buildBadges() {
@@ -169,6 +169,10 @@
     const h = 150, bw = h * .2;
     const logo = $(`<div id=lg style="position:absolute;left:0;width:1920px;top:300px;display:flex;justify-content:center;align-items:flex-end;font:900 ${h}px/1 Pre;letter-spacing:-.04em;white-space:nowrap;z-index:6"><span id=l2>성경미션</span></div>`);
     const T0_ = .6;
+    // 앞 장면 「준비 끝」의 세 걸음 점이 모여 제목이 된다
+    ['#3B82F6', '#F59E0B', '#8B5CF6'].forEach((col, i) => { const d = $(`<i style="position:absolute;left:${660 + i * 270}px;top:340px;width:60px;height:60px;border-radius:50%;background:${col};box-shadow:0 0 34px ${col};opacity:0;z-index:7"></i>`);
+      master.fromTo(d, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .25, immediateRender: false }, .2 + i * .06);
+      master.to(d, { x: 930 - (660 + i * 270), y: 45, scale: 2.2, opacity: 0, duration: .55, ease: 'power3.in' }, .55 + i * .06); });
     master.from('#l2', { y: 70, opacity: 0, duration: .5, ease: 'back.out(1.6)' }, T0_ + .4);
     sfx(T0_ + .5, 'pop', .8); sfx(T0_ - .1, 'whoosh', .6);
     master.to(logo, { scale: 1.04, duration: .35, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 1.9);
@@ -206,8 +210,8 @@
     const pp = PI.pt(m1); tap(pp[0] + 90, pp[1], I1.s + 3.3);
     PI.off(I2.s - .2); const hw = PI.swapHTML(I2.s - .15, A2.html('homeTop', [0, 0, 0, 0]), .4); sfx(I2.s - .15, 'whoosh', .5);
     // 미션홈은 맨 위에서 열리고, 「오늘의 미션」 카드까지 내려간다(실제 앱과 같게)
-    const sc = hw.querySelector('#sc'); master.to(sc, { top: 58 - +sc.dataset.sc, duration: 1.1, ease: 'power2.inOut' }, I2.s + .75);
-    master.to(PI.el, { x: 1500, filter: 'blur(10px)', duration: .7, ease: 'power3.in' }, I2.e + .2);
+    const sc = hw.querySelector('#sc'); master.to(sc, { top: 58 - +sc.dataset.sc, duration: 1.1, ease: 'power2.inOut' }, I2.s + .75); sfx(I2.s + .8, 'whoosh', .25, 1.2);
+    master.to(PI.el, { x: 1500, filter: 'blur(10px)', duration: .7, ease: 'power3.in' }, I2.e + .2); sfx(I2.e + .25, 'whoosh', .3);
     const c2 = L('c-toc', 2), s1 = L('c-s1', 1), cue = [.15, .95, 1.71, 2.75];   // 2026-12-23 서연 m01_2 의 낱말 시작 시각
     kwAt(s1.s, '말씀');
     const circs = chips;   // 새 동그라미 대신 제목의 동그라미 박스를 그대로 카드로 변신시킨다

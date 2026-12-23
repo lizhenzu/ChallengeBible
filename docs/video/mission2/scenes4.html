@@ -141,17 +141,17 @@ function s3() {
   // 클로버: 앱 로고와 같은 하트 모양 잎 넷 + 줄기(홍보 영상 `common.js` 의 모양을 읽어 와 같은 그림으로 그림 · 홍보 코드는 건드리지 않음)
   const CP = 'M20 38C6 28 0 20 0 12C0 5 5 0 11 0C15 0 18 2 20 6C22 2 25 0 29 0C35 0 40 5 40 12C40 20 34 28 20 38Z', CC = ['#FF2E93', '#10D45A', '#FF7A00', '#2E7BFF'], CPOS = [['47 47', -45], ['53 47', 45], ['47 53', -135], ['53 53', 135]];
   const cd = $(`<div style="position:absolute;left:835px;top:130px;width:250px;height:250px"><svg viewBox="0 0 100 100" width="250" height="250" style="overflow:visible">${CPOS.map(([t, r], i) => `<g class=lf data-o="${t}"><g transform="translate(${t}) rotate(${r}) scale(.95) translate(-20 -38)"><path d="${CP}" fill="${CC[i]}"/><path d="M20 34C9 26 4 19 4 12C4 8 7 4 11 4" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></g></g>`).join('')}<path class=stem d="M61 92Q50 74 49.5 50" fill="none" stroke="#18b85a" stroke-width="4.8" stroke-linecap="round"/></svg></div>`);
-  cd.querySelectorAll('.lf').forEach((g, i) => { gsap.set(g, { opacity: 0 }); master.fromTo(g, { scale: 0, opacity: 0, svgOrigin: g.dataset.o }, { scale: 1, opacity: 1, svgOrigin: g.dataset.o, duration: .6, ease: 'back.out(2)', immediateRender: false }, L1.s - .5 + i * .3); sfx(L1.s - .5 + i * .3, 'ding', .5 + i * .08); });
+  cd.querySelectorAll('.lf').forEach((g, i) => { gsap.set(g, { opacity: 0 }); master.fromTo(g, { scale: 0, opacity: 0, svgOrigin: g.dataset.o }, { scale: 1, opacity: 1, svgOrigin: g.dataset.o, duration: .6, ease: 'back.out(2)', immediateRender: false }, L1.s - .5 + i * .3); sfx(L1.s - .5 + i * .3, i === 3 ? 'ding' : 'pop', i === 3 ? .6 : .4, 1 + i * .1); });
   gsap.set(cd.querySelector('.stem'), { opacity: 0 }); master.fromTo(cd.querySelector('.stem'), { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, L1.s + .8);
   const c1 = $(`<div style="position:absolute;left:0;width:1920px;top:450px;text-align:center;opacity:0;font:700 44px Pre;color:#cfe3f5">대한예수교장로회</div>`);
   const c2 = $(`<div style="position:absolute;left:0;width:1920px;top:510px;text-align:center;opacity:0;font:900 140px Pre;color:#fff;text-shadow:0 0 36px rgba(255,255,255,.25)">잠실새내교회</div>`);
   const c3 = $(`<div style="position:absolute;left:0;width:1920px;top:740px;text-align:center;opacity:0;font:800 72px Pre;color:#fff">감사합니다</div>`);
   master.fromTo(c1, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'power2.out', immediateRender: false }, L1.s + .1);
-  master.fromTo(c2, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 1.0, ease: 'power2.out', immediateRender: false }, L1.s + .4); sfx(L1.s + .45, 'ding', .6);
+  master.fromTo(c2, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 1.0, ease: 'power2.out', immediateRender: false }, L1.s + .4);
   master.fromTo(c3, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'power2.out', immediateRender: false }, L1.s + 2.2);
   const ad = AD(); ad.style.top = '845px'; master.fromTo(ad, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, L1.s + 2.9);
   // 2026-12-12 검수 결정: 가입 주소 아래에 행동 안내 한 줄(화면 글자만, 새 녹음 없음)
-  const adn = $(`<div style="position:absolute;left:0;width:1920px;top:945px;text-align:center;opacity:0;font:700 36px Pre;color:#94A3B8">주소창에 써서 시작해요</div>`);
+  const adn = $(`<div style="position:absolute;left:0;width:1920px;top:945px;text-align:center;opacity:0;font:800 46px Pre;color:#CBD5E1">주소창에 써서 시작해요</div>`);
   master.fromTo(adn, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out', immediateRender: false }, L1.s + 3.3);
   chromeEnd(D - .75, .5);   // 영상 끝: 대표 문구 · 키워드 · 교회 이름이 장면과 함께 사라진다
   unfold(); fold(D - 1.4); master.to(W, { opacity: 0, duration: .12 }, D - .9);   // 접힌 장면 조각(점선 잔상)도 줄이 나온 뒤 지운다

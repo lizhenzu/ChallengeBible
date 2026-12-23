@@ -22,15 +22,15 @@ def make(k):
         return lp(rng.standard_normal(n), .05) * e * .5
     if k == 'ding':
         n = int(1.4 * SR); t = np.arange(n) / SR
-        return (np.sin(2 * np.pi * 1318.5 * t) + .4 * np.sin(2 * np.pi * 2637 * t)) * env(n, .003, .35) * .10
+        return (np.sin(2 * np.pi * 1318.5 * t) + .4 * np.sin(2 * np.pi * 2637 * t)) * env(n, .003, .35) * .20
     if k == 'pop':
         n = int(.35 * SR); t = np.arange(n) / SR
         return np.sin(2 * np.pi * (260 + 520 * np.exp(-t * 30)) * t) * env(n, .002, .09) * .5
     if k == 'tick':
-        n = int(.05 * SR); s = rng.standard_normal(n); return (s - lp(s, .3)) * env(n, .0003, .004) * .08
+        n = int(.05 * SR); s = rng.standard_normal(n); return (s - lp(s, .3)) * env(n, .0003, .004) * .22
     if k == 'tok':
         n = int(.12 * SR); t = np.arange(n) / SR
-        return (np.sin(2 * np.pi * (520 - 1500 * t) * t) * env(n, .001, .03) * .35 + rng.standard_normal(n) * env(n, .0005, .004) * .03)
+        return (np.sin(2 * np.pi * (520 - 1500 * t) * t) * env(n, .001, .03) * .24 + rng.standard_normal(n) * env(n, .0005, .004) * .03)
     raise SystemExit('모르는 효과음 ' + k)
 MAP = {'tap': 'tok'}
 ev = [dict(e, type=MAP.get(e['type'], e['type'])) for e in sfx]

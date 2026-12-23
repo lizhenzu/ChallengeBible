@@ -16,7 +16,7 @@ def make(k):
         return lp(rng.standard_normal(n), .05) * e * .5
     if k == 'ding':
         n = int(1.4 * SR); t = np.arange(n) / SR
-        return (np.sin(2 * np.pi * 1318.5 * t) + .4 * np.sin(2 * np.pi * 2637 * t)) * env(n, .003, .35) * .10
+        return (np.sin(2 * np.pi * 1318.5 * t) + .4 * np.sin(2 * np.pi * 2637 * t)) * env(n, .003, .35) * .20
     if k == 'pop':
         n = int(.35 * SR); t = np.arange(n) / SR
         return np.sin(2 * np.pi * (260 + 520 * np.exp(-t * 30)) * t) * env(n, .002, .09) * .5

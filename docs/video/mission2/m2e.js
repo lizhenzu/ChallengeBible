@@ -21,7 +21,7 @@
       const y = RYs + i * SPs;
       const ring = $(`<div style="position:absolute;left:${RXs}px;top:${y}px;width:84px;height:84px;opacity:0;z-index:12"><svg width="84" height="84" viewBox="0 0 84 84" style="position:absolute;left:0;top:0;transform:rotate(-90deg)"><circle cx="42" cy="42" r="${RR}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="6"/><circle class=arc cx="42" cy="42" r="${RR}" fill="none" stroke="${C[i]}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${RL}" stroke-dashoffset="${RL}"/></svg><div class=rn style="position:absolute;inset:0;display:grid;place-items:center;font:800 36px Pre;color:rgba(255,255,255,.45)">${i + 1}</div></div>`);
       const nm = $(`<div style="position:absolute;left:${NMX}px;top:${y}px;height:84px;line-height:84px;font:800 54px Pre;color:rgba(255,255,255,.4);opacity:0;z-index:12">${NMS[i]}</div>`);
-      const st = $(`<div style="position:absolute;left:${STX}px;top:${y}px;height:84px;line-height:84px;font:700 26px Pre;color:${C[i]};opacity:0;z-index:12"></div>`);
+      const st = $(`<div style="position:absolute;left:${STX}px;top:${y}px;height:84px;line-height:84px;font:800 34px Pre;color:${C[i]};opacity:0;z-index:12"></div>`);
       rows.push({ ring, nm, st, arc: ring.querySelector('.arc'), rn: ring.querySelector('.rn'), cx: RXs + 42, cy: y + 42 });
     }
   }
@@ -46,8 +46,8 @@
       const num = reg($(`<div style="position:absolute;left:${L0}px;width:${CWk}px;top:${TOPk + 33}px;text-align:center;font:800 27px/1 Pre;color:${C[i]};letter-spacing:.08em;opacity:0;z-index:22">0${i + 1}</div>`), TOPk + 33);
       const nm = reg($(`<div style="position:absolute;left:${L0}px;width:${CWk}px;top:${TOPk + 114}px;text-align:center;font:800 79px/1 Pre;color:#fff;opacity:0;z-index:22">${NMS[i]}</div>`), TOPk + 114);
       const st = reg($(`<div style="position:absolute;left:${L0}px;width:${CWk}px;top:${TOPk + CHk - 50}px;text-align:center;font:800 26px/1 Pre;color:rgba(255,255,255,.5);opacity:0;z-index:22">아직</div>`), TOPk + CHk - 50);
-      const bd = reg($(`<div style="position:absolute;left:${L0 + CWk - 17 - 67}px;top:${TOPk + 15}px;width:67px;height:67px;opacity:0;z-index:23"><svg width="67" height="67" viewBox="0 0 88 88" style="position:absolute;left:0;top:0;transform:rotate(-90deg)"><circle class=bgc cx="44" cy="44" r="38" fill="${C[i]}22" stroke="${C[i]}" stroke-width="5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg><div style="position:absolute;inset:0;display:grid;place-items:center;font:800 21px Pre;color:${C[i]}">완료</div></div>`), TOPk + 15);
-      cards.push({ body, dv, num, nm, st, bd, ring: bd.querySelector('.bgc'), all: [body, dv, num, nm, st], cx: L0 + CWk - 17 - 33, cy: TOPk + 15 + 33 });
+      const bd = reg($(`<div style="position:absolute;left:${L0 + CWk - 10 - 88}px;top:${TOPk + 15}px;width:88px;height:88px;opacity:0;z-index:23"><svg width="88" height="88" viewBox="0 0 88 88" style="position:absolute;left:0;top:0;transform:rotate(-90deg)"><circle class=bgc cx="44" cy="44" r="38" fill="${C[i]}22" stroke="${C[i]}" stroke-width="5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg><div style="position:absolute;inset:0;display:grid;place-items:center;font:900 30px Pre;color:${C[i]}">완료</div></div>`), TOPk + 15);
+      cards.push({ body, dv, num, nm, st, bd, ring: bd.querySelector('.bgc'), all: [body, dv, num, nm, st], cx: L0 + CWk - 10 - 44, cy: TOPk + 15 + 44 });
     }
   }
   const burst = (x, y, t, n = 10, col = '#fff') => { for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + .3, d = 80 + (k % 3) * 36;
@@ -90,7 +90,7 @@
   window.buildAll = function () {
     buildRail(); buildCards();
     // 인디케이터는 앞 장면에서 그대로 이어져 처음부터 보인다(사라졌다 나타나지 않는다)
-    rows.forEach(r => gsap.set([r.ring, r.nm], { opacity: 1 }));
+    rows.forEach(r => { gsap.set([r.ring, r.nm], { opacity: 1 }); gsap.set(r.arc, { strokeDashoffset: 0 }); gsap.set(r.nm, { color: 'rgba(255,255,255,.65)' }); gsap.set(r.rn, { color: '#fff' }); });
     // 카드 4장이 가로선에서 위아래로 펼쳐진다(접히는 가로선 이음) — 바로 완료 설명으로 이어진다
     cards.forEach((c, i) => { const t = .25 + i * .22;
       gsap.set(c.all, { scaleY: .03, opacity: 0 });
@@ -119,13 +119,13 @@
       const tR = E.e + .3;                                           // 카드가 모이고 링이 그려지는 시작
       cards.forEach((c, i) => master.to([c.bd, ...c.all], { x: 1150 - (LK(i) + CWk / 2), y: 0, scale: .25, opacity: 0, duration: .8, ease: 'power3.in' }, tR + i * .04));
       const L = 2 * Math.PI * 110, ring = $(`<div style="position:absolute;left:1000px;top:390px;width:300px;height:300px;opacity:0;z-index:25"><svg width="300" height="300" viewBox="0 0 300 300">${[0, 1, 2, 3].map(i => `<circle class=q cx="150" cy="150" r="110" fill="none" stroke="${C[i]}" stroke-width="20" stroke-linecap="round" stroke-dasharray="${L / 4 - 26} ${L}" stroke-dashoffset="${L / 4 - 26}" transform="rotate(${-90 + i * 90 + 8} 150 150)"/>`).join('')}</svg><div class=rt style="position:absolute;inset:0;display:grid;place-items:center;font:800 56px Pre;color:#fff">완료</div></div>`);
-      master.set(ring, { opacity: 1 }, tR + .6);
-      ring.querySelectorAll('.q').forEach((q, i) => master.to(q, { strokeDashoffset: 0, duration: .5, ease: 'power2.out' }, tR + .6 + i * .3));
-      master.fromTo(ring, { scale: .6 }, { scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, tR + .6);
-      sfx(tR + .6, 'pop', .7, .9); sfx(tR + 1.8, 'ding', .6, 1.4); burst(1150, 540, tR + 1.85, 14, C[1]);
-      master.fromTo(ring, { scale: 1 }, { scale: 1.08, duration: .25, yoyo: true, repeat: 1, immediateRender: false }, tR + 1.85);
+      master.set(ring, { opacity: 1 }, tR + .95);
+      ring.querySelectorAll('.q').forEach((q, i) => master.to(q, { strokeDashoffset: 0, duration: .5, ease: 'power2.out' }, tR + .95 + i * .3));
+      master.fromTo(ring, { scale: .6 }, { scale: 1, duration: .6, ease: 'back.out(1.8)', immediateRender: false }, tR + .95);
+      sfx(tR + .95, 'pop', .7, .9); sfx(tR + 2.15, 'ding', .6, 1.4); burst(1150, 540, tR + 2.2, 14, C[1]);
+      master.fromTo(ring, { scale: 1 }, { scale: 1.08, duration: .25, yoyo: true, repeat: 1, immediateRender: false }, tR + 2.2);
       // 잠시 뒤 — 링이 풀려 4색 밑줄이 되고, 「완료」는 「말씀과 함께 자라요」로 변신한다
-      const tM = Math.max(tR + 2.7, s3.s + 1.5);
+      const tM = Math.max(tR + 3.0, s3.s + 1.5);
       master.to(ring, { scale: 1.5, opacity: 0, duration: .35, ease: 'power2.in' }, tM);
       const UL = 760, seg = (UL - 30) / 4, ux = 1150 - UL / 2, uy = 600, bars = [];
       [0, 1, 2, 3].forEach(i => { const ang = (-90 + i * 90 + 45) * Math.PI / 180, bx = 1150 + 110 * Math.cos(ang), by = 540 + 110 * Math.sin(ang);
