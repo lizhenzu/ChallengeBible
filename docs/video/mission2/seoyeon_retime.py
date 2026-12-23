@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """서연 목소리(Typecast ssfm-v30, 2026-12-23 사용자 올림) 로 제1~4막 시간표를 다시 만든다.
 
-사용: python3 seoyeon_retime.py <압축 푼 폴더>   (폴더 안에 1/ 2/ 3/ 4/ 막별 *_ssfm-v30.wav)
+사용: python3 seoyeon_retime.py <압축 푼 폴더> [목소리 이름, 기본 seoyeon] [목소리 이름: seoyeon 기본 | yeonhwa]   (폴더 안에 1/ 2/ 3/ 4/ 막별 *_ssfm-v30.wav)
 결과: tts_seoyeon/<막>/<id>.mp3 (wav 를 mp3 로)  +  tl_seoyeon/{tl1.js,tl1.json,tl2n.js,tl3n.js,tl3n.json,tl4.js,tl4.json}
 
 방법: 옛 시간표의 줄 순서 · 앞 여유 · 줄 사이 틈 · 장면 끝 여유(꼬리)를 그대로 두고, 서연 음성이 있는 줄만 파일 · 길이(d)를 바꾼 뒤
@@ -10,7 +10,8 @@
 """
 import json, os, subprocess, sys, glob, pathlib
 HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parent.parent.parent
-SRC = pathlib.Path(sys.argv[1]); OUT = HERE / 'tl_seoyeon'; VO = HERE / 'tts_seoyeon'
+NAME = sys.argv[2] if len(sys.argv) > 2 else 'seoyeon'   # 목소리 이름: seoyeon(기본) · yeonhwa
+SRC = pathlib.Path(sys.argv[1]); OUT = HERE / ('tl_' + NAME); VO = HERE / ('tts_' + NAME)
 OUT.mkdir(exist_ok=True)
 
 def dur(p):
