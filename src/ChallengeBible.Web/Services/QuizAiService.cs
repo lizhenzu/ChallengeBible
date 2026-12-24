@@ -34,6 +34,8 @@ public sealed record QuizAiView(DateOnly Date, string? WordTitle, string? Ref, b
 {
     public bool WordChanged => Items.Count > 0 && DraftRef != Ref;
     public string NextType => QuizAiService.NextType(Items);
+    /// <summary>다음에 만들 번호. 예: 6 ~ 10번</summary>
+    public string NextNumbers => $"{Items.Count + 1} ~ {Items.Count + QuizAiService.PerCall}번";
     /// <summary>한 바퀴를 다 돌아 다음이 첫 유형인가.</summary>
     public bool BackToFirst => Items.Count > 0 && NextType == QuizAiService.Types[0];
 }
@@ -50,25 +52,25 @@ public sealed class QuizAiQueue
 }
 
 /// <summary>
-/// AI 퀴즈 출제(ADR 0164, R-398): 그날 말씀의 개역개정 본문으로 클로드가 문제를 한 번에 하나씩 유형을 돌아가며 만들고, 관리자가 하나를 골라 그날 공용 퀴즈로 등록한다.
+/// AI 퀴즈 출제(ADR 0164, R-398): 그날 말씀의 개역개정 본문으로 클로드가 문제를 한 번에 다섯 개씩 유형을 돌아가며 만들고, 관리자가 하나를 골라 그날 공용 퀴즈로 등록한다.
 /// 플랫폼 관리자만(화면 정책 + 여기서 한 번 더).
 /// </summary>
 public sealed class QuizAiService(ISystemDb systemDb, ContentAdminService content, IQuizAiClient ai, QuizAiQueue queue, IDataProtectionProvider dp, TimeProvider time, ILogger<QuizAiService> log)
 {
-    /// <summary>문제 유형. 「문제 추가」를 누를 때마다 다음 유형으로 가고, 끝까지 가면 처음으로 돌아온다.</summary>
+    /// <summary>문제 유형. 한 번에 PerCall 개씩 차례로 쓰고, 끝까지 가면 처음으로 돌아온다.</summary>
     public static readonly string[] Types = ["인물·화자 찾기", "행동 내용 고르기", "반복어 찾기", "이유 찾기", "하나님의 성품", "하나님의 명령·부탁", "약속과 복", "낱말 뜻 알기", "빈칸 암송", "상황 적용"];
-    public const int MaxKey = 300, MaxPrompt = 8000, PsalmsId = 19;
+    public const int PerCall = 5, MaxKey = 300, MaxPrompt = 8000, PsalmsId = 19;
     public static readonly TimeSpan CallLimit = TimeSpan.FromMinutes(8), StaleAfter = TimeSpan.FromMinutes(10);
     public static readonly (string Id, string Label, string Note)[] Models =
     [
-        ("claude-opus-5-6", "Opus 5.6", "품질이 가장 좋아요 · 한 문제에 약 50~100원(어림)"),
-        ("claude-sonnet-5-6", "Sonnet 5.6", "한 문제에 약 30~60원(어림)"),
+        ("claude-opus-5-6", "Opus 5.6", "품질이 가장 좋아요 · 5문제에 약 250~500원(어림)"),
+        ("claude-sonnet-5-6", "Sonnet 5.6", "5문제에 약 150~300원(어림)"),
     ];
     private const string Interrupted = "만드는 도중에 멈췄어요. 다시 눌러 주세요.";
 
     public const string DefaultPrompt = """
         너는 성경 교육 전문가이자 유년부 문제 출제자다.
-        아래 입력을 바탕으로 문제 후보를 한 번에 1개씩 만든다. 이번에 만들 유형은 함께 보낸 글에 있다. 사용자는 모인 후보 중 1개를 골라 쓴다.
+        아래 입력을 바탕으로 문제 후보를 한 번에 5개씩 만든다. 이번에 만들 유형 5개는 함께 보낸 글에 있다. 사용자는 모인 후보 중 1개를 골라 쓴다.
 
         ## 입력
         - 성경 범위: {{BibleRange}}
@@ -78,11 +80,11 @@ public sealed class QuizAiService(ISystemDb systemDb, ContentAdminService conten
         - 역본: 개역개정(함께 보낸 본문)
         - 대상: 유년부(초1~3)
         - 용도: 공과 복습
-        - 한 번에 1개, 4지선다
+        - 한 번에 5개, 4지선다
 
         ## 진행 순서
         1. 본문을 먼저 속으로 분석한다(출력하지 않는다): 장르, 흐름, 반복어, 인물과 화자, 하나님의 성품, 직접 나온 감정과 이유, 대조, 명령, 어려운 낱말, 암송 구절, 중심 교훈
-        2. 이번 유형에 맞는 문제 1개를 만든다
+        2. 이번 유형마다 하나씩, 서로 다른 내용을 묻는 문제 5개를 만든다
            - 인물·화자 찾기: 이름이나 호칭이 본문에 직접 나와야 한다
            - 행동 내용 고르기: 본문에 나온 행동이나 간구를 고른다. 본문에 없는 것 찾기도 된다
            - 반복어 찾기: 본문에 여러 번 나온 낱말이나 표현을 고른다
@@ -107,11 +109,11 @@ public sealed class QuizAiService(ISystemDb systemDb, ContentAdminService conten
         """;
 
     /// <summary>지시문을 고쳐도 늘 붙는 약속(화면과 등록이 기대는 모양).</summary>
-    private const string FixedRules = """
+    private static readonly string FixedRules = $"""
 
 
         ## 답의 모양
-        - 위 글에 다른 개수나 유형 나누기가 적혀 있어도, 이번에는 함께 보낸 「이번 유형」으로 문제를 정확히 1개만 만들어 items 에 넣는다
+        - 위 글에 다른 개수나 유형 나누기가 적혀 있어도, 이번에는 함께 보낸 「이번 유형」마다 하나씩, 모두 {PerCall}개를 만들어 그 순서대로 items 에 넣는다
         - type 에는 실제로 만든 유형 이름을 그대로 쓴다. 보기(choices)는 늘 4개이고 서로 달라야 하며, 번호를 붙이지 않는다
         - correctNumber 는 정답 보기의 순서(1~4)다
         - 이모지와 기호 글자, 마크다운 표시는 쓰지 않는다
@@ -191,8 +193,8 @@ public sealed class QuizAiService(ISystemDb systemDb, ContentAdminService conten
 
     // ── 만들기 ──
     /// <summary>
-    /// 문제 하나 만들기를 시작한다. 그냥 열면 이미 만든 문제를 그대로 쓴다(비용이 또 들지 않게).
-    /// add = 화면에 보이던 문제 수: 그 뒤에 하나를 더 만든다(수가 다르면 이미 처리된 누름). again = 모두 지우고 첫 유형부터. 만드는 중이면 또 부르지 않는다.
+    /// 문제 다섯 개(PerCall) 만들기를 시작한다. 그냥 열면 이미 만든 문제를 그대로 쓴다(비용이 또 들지 않게).
+    /// add = 화면에 보이던 문제 수: 그 뒤에 다섯 개를 더 만든다(수가 다르면 이미 처리된 누름). again = 모두 지우고 첫 유형부터. 만드는 중이면 또 부르지 않는다.
     /// </summary>
     public async Task<QuizAiStart> StartAsync(string actor, DateOnly date, bool again, int? add = null, CancellationToken ct = default)
     {
@@ -245,9 +247,11 @@ public sealed class QuizAiService(ISystemDb systemDb, ContentAdminService conten
             var user = $"출제 일자: {day}\n성경 범위: {range}\n제목: {word.Title}\n\n{Ask(items)}\n<본문>\n{text}</본문>";
             var reply = await ai.AskAsync(key, row.Model, system, user, limit.Token);
             (d.Model, d.InputTokens, d.OutputTokens) = (reply.Model, d.InputTokens + reply.InputTokens, d.OutputTokens + reply.OutputTokens);
-            var item = Parse(reply.Json).FirstOrDefault() ?? throw new QuizAiException("AI가 준 문제의 모양이 맞지 않아요. 다시 눌러 주세요.");
-            if (items.Any(x => (x.Question, x.Background, x.Choices[x.CorrectNumber - 1]) == (item.Question, item.Background, item.Choices[item.CorrectNumber - 1]))) throw new QuizAiException("앞과 똑같은 문제가 나왔어요. 다시 눌러 주세요.");
-            items.Add(Types.Contains(item.Type) ? item : item with { Type = NextType(items) });
+            var made = Parse(reply.Json);
+            if (made.Count == 0) throw new QuizAiException("AI가 준 문제의 모양이 맞지 않아요. 다시 눌러 주세요.");
+            var fresh = Fresh(items, made);
+            if (fresh.Count == 0) throw new QuizAiException("앞과 똑같은 문제가 나왔어요. 다시 눌러 주세요.");
+            items.AddRange(fresh);
             (d.ItemsJson, d.Status, d.Error) = (JsonSerializer.Serialize(items, JsonSerializerOptions.Web), QuizAiDraft.Done, null);
         }
         catch (QuizAiException e) { (d.Status, d.Error) = (QuizAiDraft.Failed, e.Message); }
@@ -262,13 +266,24 @@ public sealed class QuizAiService(ISystemDb systemDb, ContentAdminService conten
         catch (DbUpdateConcurrencyException) { }   // 다시 만들기가 새로 시작됐다 — 새 결과를 쓴다
     }
 
-    /// <summary>이번 유형과, 겹치지 않게 앞에서 낸 문제들.</summary>
+    /// <summary>새로 받은 문제에서 앞 문제 · 서로와 똑같은 것을 빼고 PerCall 개까지, 유형 순서대로. 마지막 문제의 유형 다음부터 이어 가므로 순서가 맞아야 한다.</summary>
+    private static List<QuizAiItem> Fresh(List<QuizAiItem> items, List<QuizAiItem> made)
+    {
+        static (string, string, string) Same(QuizAiItem x) => (x.Question, x.Background, x.Choices[x.CorrectNumber - 1]);
+        var seen = items.Select(Same).ToHashSet();
+        var at = Array.IndexOf(Types, NextType(items));
+        return made.Where(x => seen.Add(Same(x))).Take(PerCall)
+            .Select((x, i) => Types.Contains(x.Type) ? x : x with { Type = Types[(at + i) % Types.Length] })
+            .OrderBy(x => (Array.IndexOf(Types, x.Type) - at + Types.Length) % Types.Length).ToList();
+    }
+
+    /// <summary>이번 유형 다섯 개와, 겹치지 않게 앞에서 낸 문제들.</summary>
     private static string Ask(List<QuizAiItem> items)
     {
-        var type = NextType(items);
-        var at = Array.IndexOf(Types, type);
-        var sb = new StringBuilder($"이번 유형: {type}\n본문에 근거가 없어 이 유형을 낼 수 없을 때만 다음 순서에서 처음으로 맞는 유형으로 낸다: ");
-        sb.AppendJoin(", ", Enumerable.Range(1, Types.Length - 1).Select(i => Types[(at + i) % Types.Length])).Append('\n');
+        var at = Array.IndexOf(Types, NextType(items));
+        var turn = Enumerable.Range(0, Types.Length).Select(i => Types[(at + i) % Types.Length]).ToList();
+        var sb = new StringBuilder($"이번 유형 {PerCall}개(이 순서대로 하나씩): ").AppendJoin(", ", turn.Take(PerCall));
+        sb.Append("\n본문에 근거가 없어 낼 수 없는 유형만 다음에서 아직 쓰지 않은 앞쪽 유형으로 바꾼다: ").AppendJoin(", ", turn.Skip(PerCall)).Append('\n');
         if (items.Count > 0) sb.Append("\n앞에서 낸 문제(겹치지 않게 한다):\n");
         foreach (var x in items) sb.Append($"- ({x.Type}) {x.Question} 정답 {x.CorrectNumber}번: {x.Choices[x.CorrectNumber - 1]}\n");
         return sb.ToString();

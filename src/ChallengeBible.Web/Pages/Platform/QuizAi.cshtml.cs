@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace ChallengeBible.Web.Pages.Platform;
 
-/// <summary>`/platform/quiz-ai?date=` AI 퀴즈 출제(ADR 0164, R-398): 그날 말씀으로 한 문제씩 만들고, 그중 하나를 골라 그날 공용 퀴즈로 등록한다. 플랫폼 관리자만.</summary>
+/// <summary>`/platform/quiz-ai?date=` AI 퀴즈 출제(ADR 0164, R-398): 그날 말씀으로 다섯 문제씩 만들고, 그중 하나를 골라 그날 공용 퀴즈로 등록한다. 플랫폼 관리자만.</summary>
 [Authorize(Policy = CurrentUser.PlatformAdminPolicy)]
 public class QuizAiModel(QuizAiService quizAi, TimeProvider time) : PageModel, ITitled
 {
@@ -58,7 +58,7 @@ public class QuizAiModel(QuizAiService quizAi, TimeProvider time) : PageModel, I
         return new JsonResult(new { running = (await quizAi.ViewAsync(User.UserName()!, Date, ct)).Status == ChallengeBible.Infrastructure.Data.QuizAiDraft.Running });
     }
 
-    /// <summary>[AI 출제] · [문제 추가](add = 보이던 문제 수) · [처음부터](again). 그냥 열면 이미 만든 문제를 보여 준다.</summary>
+    /// <summary>[AI 출제] · [5문제 추가](add = 보이던 문제 수) · [처음부터](again). 그냥 열면 이미 만든 문제를 보여 준다.</summary>
     public async Task<IActionResult> OnPostStartAsync(bool again, int? add, CancellationToken ct)
     {
         if (BadDate) return Redirect("/platform/content/quiz/check");
@@ -68,7 +68,7 @@ public class QuizAiModel(QuizAiService quizAi, TimeProvider time) : PageModel, I
             QuizAiStart.NoWord => "이 날은 말씀 구절이 없어서 만들지 못했어요. 말씀 입력에서 먼저 넣어 주세요.",
             _ => null,   // 말씀이 바뀐 것은 화면이 늘 알린다
         };
-        return Redirect(add is null || Note is not null ? Here : Here + "#add");
+        return Redirect(add is null || Note is not null ? Here : $"{Here}#q{add + 1}");
     }
 
     /// <summary>[N번 문제로 등록].</summary>
