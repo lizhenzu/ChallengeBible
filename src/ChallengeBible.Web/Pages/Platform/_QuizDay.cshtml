@@ -1,0 +1,55 @@
+﻿@model ChallengeBible.Web.Pages.Platform.ContentModel
+@using ChallengeBible.Infrastructure.Data
+@using ChallengeBible.Web.Pages.Platform
+@* R-403 (ADR 0168): 고른 날짜의 퀴즈 하나만 고친다 — 월 이동 · 날짜 띠 · 앞뒤 화살표 없음. 날짜는 입력 점검 달력에서 고른다. 휴대폰 한 칸, 넓은 화면 두 칸 *@
+@{
+    var ko = new System.Globalization.CultureInfo("ko-KR");
+    var i = Model.Input;
+    string? E(string f) => Model.Errors.GetValueOrDefault(f);
+    var day = Model.Date!.Value;
+    var published = Model.Status == ContentStatus.Published;
+}
+<main class="admin gut qzed"><div class="wrap cp" data-kind="quiz">
+    <header class="qzed-head">
+        <a class="qzed-back" href="/platform/content/quiz/check?month=@day.ToString("yyyy-MM")&amp;date=@day.ToString("yyyy-MM-dd")"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>입력 점검 달력</a>
+        <div class="qzed-ttl"><h1>@day.ToString("M월 d일 dddd", ko)</h1><span class="tag @ContentModel.StatusClass(Model.Status)">@ContentModel.StatusLabel(Model.Status)</span></div>
+        <p>이 날짜의 퀴즈만 고쳐요</p>
+    </header>
+    @if (!string.IsNullOrEmpty(Model.OkMessage)) { <p class="okmsg" role="status">@Model.OkMessage</p> }
+    @if (Model.Notice is not null) { <p class="note-block">@Model.Notice</p> }
+    <form method="post" asp-page-handler="Save" asp-route-month="@day.ToString("yyyy-MM")" asp-route-date="@day.ToString("yyyy-MM-dd")" class="qzed-form" novalidate>
+        @if (Model.Status == "None") { <p class="note-block qzed-all">이날은 퀴즈가 없어요. 이대로 두면 아이들 화면에 "오늘은 없음"으로 보여요(R-122).</p> }
+        @if (E("Status") is { } st) { <p class="err qzed-all">@st</p> }
+        @if (E("Date") is { } dt) { <p class="err qzed-all">@dt</p> }
+        <div class="qzed-grid">
+            <section class="qzed-card a">
+                <div class="f"><label for="bg">배경 <small>있으면</small></label><textarea class="in ta" id="bg" name="Input.Background" rows="9" data-qzed-grow>@i.Background</textarea></div>
+                <div class="f"><label for="q">문제</label><textarea class="in ta" id="q" name="Input.Question" maxlength="1000" rows="6" data-qzed-grow>@i.Question</textarea><p class="hint bad">@E("Question")</p></div>
+            </section>
+            <section class="qzed-card b">
+                <div class="f"><span class="cp-lb">답 형식</span>
+                    <div class="cp-fmt">
+                        <label><input type="radio" name="Input.Format" value="@QuizFormat.Choice" checked="@(i.Format == QuizFormat.Choice)" data-cp-format /><span>객관식</span></label>
+                        <label><input type="radio" name="Input.Format" value="@QuizFormat.Text" checked="@(i.Format == QuizFormat.Text)" data-cp-format /><span>주관식</span></label>
+                    </div>
+                </div>
+                <div class="f" data-cp-for="@QuizFormat.Choice"><span class="cp-lb">보기 <small>눌러서 정답을 고르세요</small></span>
+                    <div class="cp-opts">
+                        @for (var k = 0; k < 4; k++)
+                        {
+                            <div class="cp-opt"><label><input type="radio" name="Input.CorrectIndex" value="@k" checked="@(i.CorrectIndex == k)" aria-label="@(k + 1)번이 정답" /></label><input class="in" name="Input.Choices[@k]" value="@(k < i.Choices.Count ? i.Choices[k] : null)" placeholder="@(k + 1)번 보기" aria-label="@(k + 1)번 보기" maxlength="300" /><em aria-hidden="true">정답</em></div>
+                        }
+                    </div><p class="hint bad">@E("Choices")</p></div>
+                <div class="f" data-cp-for="@QuizFormat.Text"><label for="aa">맞는 답 <small>한 줄에 하나(띄어쓰기 · 대소문자는 무시)</small></label><textarea class="in ta" id="aa" name="Input.AcceptedAnswers" rows="4">@i.AcceptedAnswers</textarea><p class="hint bad">@E("AcceptedAnswers")</p></div>
+            </section>
+            <section class="qzed-card c">
+                <div class="f"><label for="ex">힌트 · 해설 <small>풀기 전 "힌트 보기"와 푼 뒤에 나와요</small></label><textarea class="in ta" id="ex" name="Input.Explanation" rows="6" data-qzed-grow>@i.Explanation</textarea></div>
+            </section>
+        </div>
+        <div class="cp-dock qzed-dock">
+            @if (published) { <p>고쳐도 아이들의 기록 · 점수는 그대로예요</p> }
+            else { <button type="submit" class="btn s" name="publish" value="false">초안으로 저장</button> }
+            <button type="submit" class="btn p" name="publish" value="true">@(published ? "고친 내용 공개" : "공개")</button>
+        </div>
+    </form>
+</div></main>

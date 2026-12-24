@@ -28,6 +28,10 @@
 {
     <partial name="_SlotCalendar" model="Model" />
 }
+else if (Model.Kind == "quiz" && Model.HasSelection)
+{
+    <partial name="_QuizDay" model="Model" />
+}
 else
 {
 <main class="admin gut w760"><div class="wrap wide cp@(Model.HasSelection ? " has-sel" : "")" data-kind="@Model.Kind" data-unit="일">

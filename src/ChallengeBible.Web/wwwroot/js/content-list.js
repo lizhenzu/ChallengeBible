@@ -40,6 +40,21 @@
     update();
   }
 
+  // 퀴즈 한 날 화면(R-403): 입력칸은 글 길이 + 3줄
+  all('[data-qzed-grow]').forEach(function (t) {
+    var fit = function () {
+      var st = getComputedStyle(t), line = parseFloat(st.lineHeight) || 24;
+      var y = window.scrollY;
+      t.style.height = 'auto';
+      t.rows = 1;
+      t.style.height = Math.ceil(t.scrollHeight + 3 * line + 2) + 'px';
+      window.scrollTo(window.scrollX, y);
+    };
+    t.addEventListener('input', fit);
+    window.addEventListener('resize', fit);
+    fit();
+  });
+
   // 답 형식에 맞는 칸만 보여 준다.
   var formats = all('[data-cp-format]');
   function showFormat() {
