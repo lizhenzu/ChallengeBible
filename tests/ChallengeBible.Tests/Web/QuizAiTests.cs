@@ -173,8 +173,9 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.DoesNotContain("example.com", _ai.User + _ai.System);   // 개인정보는 보내지 않는다
         var html = await Html(op, Page);
         Assert.Contains("문제 10개", html);
+        Assert.Equal(10, Regex.Count(html, "<b>배경</b>.*?<b>문제</b>.*?<b>4지선다</b>.*?<b>힌트</b>", RegexOptions.Singleline));   // 접지 않고 이 순서로
         Assert.Contains("10번 · 내용 확인", html);
-        Assert.Contains("정답: 다1", html);
+        Assert.Matches("class=\"qai-c ok\">3\\. 다1\\s*<em>정답</em>", html);
         Assert.Equal(10, Regex.Count(html, "name=\"item\""));
     }
 
