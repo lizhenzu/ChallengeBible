@@ -30,7 +30,7 @@ public sealed class ClaudeQuizAiClient(IHttpClientFactory http, ILogger<ClaudeQu
             "type": "object", "additionalProperties": false,
             "required": ["type", "verse", "background", "question", "choices", "correctNumber", "hint"],
             "properties": {
-              "type": { "type": "string", "description": "문제 유형(짧게)" },
+              "type": { "type": "string", "enum": __TYPES__ },
               "verse": { "type": "string", "description": "정답의 근거 절. 예: 시편 23편 4절" },
               "background": { "type": "string" },
               "question": { "type": "string" },
@@ -39,7 +39,7 @@ public sealed class ClaudeQuizAiClient(IHttpClientFactory http, ILogger<ClaudeQu
               "hint": { "type": "string" }
             } } } }
         }
-        """)!;
+        """.Replace("__TYPES__", JsonSerializer.Serialize(QuizAiService.Types)))!;
 
     public async Task<QuizAiReply> AskAsync(string apiKey, string model, string system, string user, CancellationToken ct)
     {
@@ -61,7 +61,7 @@ public sealed class ClaudeQuizAiClient(IHttpClientFactory http, ILogger<ClaudeQu
             if (stop != "end_turn")
             {
                 log.LogWarning("클로드가 문제를 끝까지 만들지 못했습니다. stop_reason={Stop}", stop);
-                throw new QuizAiException(stop == "refusal" ? "AI가 이 본문으로는 문제를 만들지 않았어요. 출제 지시문을 확인해 주세요." : "AI가 답을 끝까지 쓰지 못했어요. 다시 만들어 주세요.");
+                throw new QuizAiException(stop == "refusal" ? "AI가 이 본문으로는 문제를 만들지 않았어요. 출제 지시문을 확인해 주세요." : "AI가 답을 끝까지 쓰지 못했어요. 다시 눌러 주세요.");
             }
             var text = m.Content.Select(b => b.Value).OfType<BetaTextBlock>().LastOrDefault()?.Text ?? "";
             return new(text, m.Model.Raw(), m.Usage.InputTokens, m.Usage.OutputTokens);

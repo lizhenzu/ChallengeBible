@@ -20,6 +20,7 @@
         // 쪽지(2026-12-01 사용자 "저장하기가 아니라 보내는 중"): 보내기 · 받는 사람 고르기 · 삭제 · 보내기 취소는 저마다 맞는 말
         if (p === 'messages/write') return /handler=pick/i.test(search) ? WAIT : '쪽지를 보내고 있어요';
         if (p === 'messages') return /handler=delete/i.test(search) ? '쪽지를 지우고 있어요' : /handler=cancel/i.test(search) ? '보내기를 취소하고 있어요' : '저장하고 있어요';
+        if (p === 'platform/quiz-ai' && /handler=start/i.test(search)) return '문제를 준비하고 있어요';
         return '저장하고 있어요';
     };
     // 파일을 받는 주소는 이동이 아니라 카드를 띄우지 않는다
