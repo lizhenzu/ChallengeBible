@@ -188,7 +188,7 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.DoesNotContain("범위 밖", _ai.User); Assert.DoesNotContain("앞 장", _ai.User);
         Assert.DoesNotContain("example.com", _ai.User + _ai.System);   // 개인정보는 보내지 않는다
         var html = await Html(op, Page);
-        Assert.Contains("문제 5개", html); Assert.Contains("한 번에 5문제씩", html);
+        Assert.Contains("문제 5개", html); Assert.Contains("한 번에 5문제씩", html); Assert.Contains(">돌아가기</a>", html);   // 만든 문제는 지우지 않는다
         Assert.Equal(5, Regex.Count(html, "<b>배경</b>.*?<b>문제</b>.*?<b>4지선다</b>.*?<b>힌트</b>", RegexOptions.Singleline));   // 접지 않고 이 순서로
         Assert.Contains("1번 · 인물·화자 찾기", html); Assert.Contains("5번 · 하나님의 성품", html); Assert.Contains("5문제 추가", html); Assert.Contains("다음 유형: 하나님의 명령·부탁부터 5가지", html);
         Assert.Contains("이번 유형 5개(이 순서대로 하나씩): 인물·화자 찾기, 행동 내용 고르기, 반복어 찾기, 이유 찾기, 하나님의 성품\n", _ai.User); Assert.Contains("모두 5개를", _ai.System); Assert.DoesNotContain("1개만", _ai.System); Assert.DoesNotContain("앞에서 낸 문제", _ai.User);
