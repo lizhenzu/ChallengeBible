@@ -4190,6 +4190,14 @@ main.admin > .wrap.qai { display: block; padding: 8px 0 28px; }
 .qai-ref i { font-style: normal; font-size: 12px; font-weight: 800; color: var(--accent-tx, var(--accent)); }
 .qai-ref b { display: block; font-size: 15px; }
 .qai-ref span { font-size: 13px; color: #374151; }
+.qai-now { margin-top: 14px; padding: 12px 14px; border: 1.5px solid #efcb82; border-radius: 14px; background: var(--warn-bg); }
+.qai-nh { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.qai-nh h2 { margin: 0; font-size: 15px; color: var(--warn); }
+.qai-tag { flex: none; padding: 2px 9px; border-radius: 99px; background: var(--warn); color: #fff; font-size: 12px; font-weight: 700; }
+.qai-ty .qai-tag { float: right; margin-left: 8px; padding: 1px 8px; font-size: 11px; }
+.qai-now .qai-bd { border-top-color: #efcb82; }
+.qai-now .qai-c:not(.ok) { background: #fff; }
+.qai-now ~ .qai-meta { margin-top: 22px; }
 .qai-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 14px 0 8px; font-size: 13px; color: var(--dim); }
 .qai-meta b { color: var(--fg); font-size: 15px; }
 .qai-re { display: grid; place-items: center; min-height: 44px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--line); background: #fff; color: var(--fg); font: inherit; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; }
@@ -4206,7 +4214,7 @@ main.admin > .wrap.qai { display: block; padding: 8px 0 28px; }
 :checked + .qai-h .qai-rd::after, :checked + .qai-rd::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 .qai-ty { display: block; font-size: 12px; font-weight: 700; color: var(--accent-tx, var(--accent)); }
 .qai-ty em { margin-left: 6px; font-style: normal; font-weight: 400; color: var(--dim); }
-.qai-qq { display: block; font-size: 15px; font-weight: 700; line-height: 1.5; }
+.qai-qt { display: block; font-size: 15px; font-weight: 700; line-height: 1.5; }
 .qai-bd { display: grid; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 14px; }
 .qai-bd > span { display: grid; gap: 6px; white-space: normal; }
 .qai-bd b { font-size: 12px; color: var(--dim); margin-bottom: -4px; }

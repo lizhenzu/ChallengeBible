@@ -289,6 +289,36 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
+    public async Task R398_출제된_문제는_맨_위에_따로_보이고_AI_목록에서는_출제됨을_붙인다()
+    {
+        var op = await Ready(2);
+        Assert.DoesNotContain("지금 출제된 문제", await Html(op, Page));
+        await Post(op, Page + "&handler=Register", ("item", (await Keys(op))[1]));
+        var html = await Html(op, Page);
+        var now = Regex.Match(html, "<section class=\"qai-now\".*?</section>", RegexOptions.Singleline).Value;
+        Assert.Contains("공개 중", now);
+        Assert.Matches(new Regex("<b>배경</b>배경 2.*<b>문제</b>.*AI 문제 2\\?.*<b>4지선다</b>.*1\\. 가2.*qai-c ok\">3\\. 다2\\s*<em>정답</em>.*<b>힌트</b>힌트 2", RegexOptions.Singleline), now);
+        Assert.True(html.IndexOf("qai-now", StringComparison.Ordinal) < html.IndexOf("AI가 만든 문제 2개", StringComparison.Ordinal));
+        Assert.Equal(1, Regex.Count(html, "출제됨</span>"));
+        Assert.Matches("출제됨</span>\\s*2번", html);
+    }
+
+    [Fact]
+    public async Task R398_직접_넣은_초안과_주관식도_맨_위에_보인다()
+    {
+        var op = await Login();
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            var q = new DailyQuiz { ExposeDate = Day, Question = "직접 넣은 문제?", Format = QuizFormat.Text, Status = ContentStatus.Draft };
+            q.AcceptedAnswers.Add(new DailyQuizAcceptedAnswer { NormalizedText = "다윗" });
+            raw.DailyQuizzes.Add(q); raw.SaveChanges();
+        }
+        var now = Regex.Match(await Html(op, Page), "<section class=\"qai-now\".*?</section>", RegexOptions.Singleline).Value;   // 키가 없어도, AI 문제가 없어도
+        Assert.Contains("초안</span>", now); Assert.Contains("직접 넣은 문제?", now); Assert.Contains("다윗", now);
+        Assert.DoesNotContain("4지선다", now); Assert.DoesNotContain("<b>배경</b>", now);
+    }
+
+    [Fact]
     public async Task R398_추가를_연달아_눌러도_하나만_늘어난다()
     {
         var op = await Ready();
@@ -571,6 +601,7 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
         _ai.Json = Mockup[0].Replace(JsonSerializer.Serialize("비유했나요").Trim('"'), "견주었나요"); await Add(op, 10); await Finished(); await Save(op, Page, "ai-3e-열한문제");
         var keys = await Keys(op);
         var r = await Post(op, Page + "&handler=Register", ("item", keys[0]));
+        await Save(op, Page, "ai-8-출제된문제");
         await Save(op, r.Headers.Location!.ToString(), "ai-5-등록뒤"); await Save(op, Page + "&pick=" + keys[5], "ai-4-바꾸기");
     }
 
