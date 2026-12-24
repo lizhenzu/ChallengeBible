@@ -55,7 +55,12 @@ public class ContentCheckModel(ContentAdminService content, QuizAiPromptService 
         {
             Kind, Noun, Items = items, Month = MonthText(First),
             Initial = initial.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), Days = days, Words = words, Prompt = prompt,
-            Msg = Ok switch { "deleted" => "퀴즈를 내렸어요. 아이들 화면에는 \"오늘은 없음\"으로 보여요.", _ => null },
+            Msg = Ok switch
+            {
+                "deleted" => "퀴즈를 내렸어요. 아이들 화면에는 \"오늘은 없음\"으로 보여요.",
+                "ai-registered" => $"{initial.Month}월 {initial.Day}일 퀴즈를 등록했어요. 바로 공개됐어요.",
+                _ => null,
+            },
         }, JsonSerializerOptions.Web);
         return Page();
     }

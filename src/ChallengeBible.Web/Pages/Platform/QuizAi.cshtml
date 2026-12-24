@@ -1,0 +1,101 @@
+@page "/platform/quiz-ai"
+@model ChallengeBible.Web.Pages.Platform.QuizAiModel
+@using ChallengeBible.Infrastructure.Data
+@* 확정 시안: docs/design/시안/퀴즈-AI출제-시안 화면 2 ~ 6 *@
+@{
+    var v = Model.View;
+    var running = v.Status == QuizAiDraft.Running;
+    var done = v.Status == QuizAiDraft.Done;
+}
+@section Scripts { <script src="~/js/quiz-ai.js" asp-append-version="true"></script> }
+<partial name="_PlatformTop" />
+<main class="admin gut w760"><div class="wrap qai" data-status="@(running ? $"{Model.Here}&handler=Status" : null)">
+    <a class="qai-back" href="@Model.BackUrl"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>퀴즈 출제</a>
+    <h1>AI 퀴즈 출제</h1>
+    @if (done) { <p class="qai-lead">마음에 드는 문제 하나를 골라 등록하세요. 누르면 배경, 보기, 힌트가 펼쳐져요.</p> }
+    @if (Model.Note is { } note) { <p class="err" role="alert">@note</p> }
+    <div class="qai-ref"><i>@Model.DateText · 오늘의 말씀</i><b>@(v.WordTitle ?? "말씀이 아직 없어요")</b><span>@v.Ref</span></div>
+
+    @if (running)
+    {
+        <div class="qai-wait" role="status">
+            <div class="qai-spin" aria-hidden="true"></div>
+            <b>AI가 문제 @(QuizAiService.ItemCount)개를 만들고 있어요</b>
+            <p>말씀 본문을 읽고 문제를 만들어요.<br />이 화면을 닫아도 계속 만들어요.</p>
+        </div>
+        <div class="qai-sk" aria-hidden="true"><div></div><div></div><div></div></div>
+        <noscript><p class="qai-lead">잠시 뒤 새로 고침을 눌러 주세요.</p></noscript>
+    }
+    else if (done)
+    {
+        <div class="qai-meta">
+            <div><b>문제 @(v.Items.Count)개</b><br />@Model.MadeText</div>
+            <form method="post" action="/platform/quiz-ai?handler=Start&amp;date=@Model.Date.ToString("yyyy-MM-dd")" data-again><input type="hidden" name="again" value="true" /><button type="submit" class="qai-re">다시 만들기</button></form>
+        </div>
+        @if (v.WordChanged) { <p class="qai-warn" role="status">이 문제는 예전 말씀(@v.DraftRef)으로 만들었어요. 다시 만들기를 눌러 주세요.</p> }
+        <form method="post" id="qaiForm" action="/platform/quiz-ai?handler=Register&amp;date=@Model.Date.ToString("yyyy-MM-dd")" data-has="@(v.CurrentQuestion is null ? null : "1")" data-ask="@(Model.Pick is null ? null : "1")">
+            <input type="hidden" name="stamp" value="@v.Stamp" />
+            <div class="qai-list" role="radiogroup" aria-label="문제 고르기">
+                @for (var i = 0; i < v.Items.Count; i++)
+                {
+                    var q = v.Items[i];
+                    <label class="qai-q">
+                        <input type="radio" name="item" value="@i" checked="@(Model.Pick == i)" />
+                        <span class="qai-h">
+                            <span class="qai-rd" aria-hidden="true"></span>
+                            <span>
+                                <span class="qai-ty">@(i + 1)번 · @q.Type<em>@q.Verse</em></span>
+                                <span class="qai-qq">@q.Question</span>
+                                <span class="qai-an">정답: @q.Choices[q.CorrectNumber - 1]</span>
+                            </span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg>
+                        </span>
+                        <span class="qai-bd">
+                            <span><b>배경</b>@q.Background</span>
+                            <span><b>보기</b>
+                                @for (var c = 0; c < q.Choices.Count; c++)
+                                {
+                                    <span class="qai-c@(c + 1 == q.CorrectNumber ? " ok" : "")">@(c + 1). @q.Choices[c]@if (c + 1 == q.CorrectNumber) { <em>정답</em> }</span>
+                                }
+                            </span>
+                            <span><b>힌트</b>@q.Hint</span>
+                        </span>
+                    </label>
+                }
+            </div>
+            <div class="qai-bar"><a class="btn s" href="@Model.BackUrl">취소</a><button type="submit" class="btn p" id="qaiGo">고른 문제로 등록</button></div>
+            @if (v.CurrentQuestion is { } now)
+            {
+                <dialog class="qai-dlg" id="qaiDlg" aria-labelledby="qaiDlgT">
+                    <h2 id="qaiDlgT">그날 퀴즈를 바꿀까요?</h2>
+                    <p>@(Model.Date.Month)월 @(Model.Date.Day)일에는 이미 퀴즈@(v.CurrentIsDraft ? " 초안이" : "가") 있어요. @(v.CurrentIsDraft ? "바꾸면 초안 대신 새 퀴즈가 아이들 화면에 보여요." : "바꾸면 아이들 화면에 새 퀴즈가 보이고, 예전 퀴즈는 보관돼요.")</p>
+                    <div class="qai-cmp"><small>지금 퀴즈</small>@now</div>
+                    <div class="qai-cmp new"><small>새 퀴즈</small><span id="qaiNew"></span></div>
+                    <div class="qai-two"><button type="button" class="btn s" id="qaiNo">취소</button><button type="submit" class="btn p" name="replace" value="true">바꾸기</button></div>
+                </dialog>
+            }
+        </form>
+    }
+    else if (v.Ref is null)
+    {
+        <div class="qai-err"><b>이 날은 말씀 구절이 없어요</b>말씀 입력에서 먼저 넣으면 AI로 문제를 만들 수 있어요.</div>
+        <div class="qai-acts"><a class="btn p" href="/platform/content/word?month=@Model.Date.ToString("yyyy-MM")&amp;date=@Model.Date.ToString("yyyy-MM-dd")">말씀 입력하기</a></div>
+    }
+    else if (!v.HasKey)
+    {
+        <div class="qai-err"><b>클로드 API 키가 아직 없어요</b>AI 출제 설정에서 키를 한 번 저장하면 바로 쓸 수 있어요.</div>
+        <div class="qai-acts"><a class="btn p" href="@Model.SettingUrl">AI 출제 설정 열기</a><a class="btn s" href="@Model.InputUrl">직접 입력하기</a></div>
+    }
+    else
+    {
+        if (v.Status == QuizAiDraft.Failed)
+        {
+            <div class="qai-err" role="alert"><b>문제를 만들지 못했어요</b>@v.Error 등록된 퀴즈는 그대로예요.</div>
+        }
+        <form method="post" class="qai-acts" action="/platform/quiz-ai?handler=Start&amp;date=@Model.Date.ToString("yyyy-MM-dd")">
+            <button type="submit" class="btn p">@(v.Status is null ? $"문제 {QuizAiService.ItemCount}개 만들기" : "다시 만들기")</button>
+            <a class="btn s" href="@Model.InputUrl">직접 입력하기</a>
+        </form>
+        @if (v.Status == QuizAiDraft.Failed) { <p class="qai-lead qai-set"><a href="@Model.SettingUrl">AI 출제 설정</a></p> }
+    }
+</div></main>

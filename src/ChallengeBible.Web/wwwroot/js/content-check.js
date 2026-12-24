@@ -7,7 +7,6 @@
   var ITEMS = d.items;
   var NONE = d.noun + ' 없음', DRAFT = '초안', CHOICE = '4지선다', CLIP = '영상 구간';
   var WEEK = '일월화수목금토';
-  var MARKS = '①②③④';
   var parts = d.month.split('-');
   var year = +parts[0], month = +parts[1];
   var lastDay = new Date(year, month, 0).getDate();
@@ -69,6 +68,9 @@
     }
     $('wkGrid').innerHTML = html;
   }
+  function svg(path, size) { return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>'; }
+  function mark(ok) { return svg(ok ? '<path d="M4 12l5 6L20 6"/>' : '<path d="M6 6l12 12M18 6 6 18"/>', 14) + '<span class="sr-only">' + (ok ? '있음 ' : '없음 ') + '</span>'; }
+  var GEAR = svg('<circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>', 18);
   function tag(text, ok) { return '<span class="wk-tag' + (ok ? ' ok' : '') + '">' + esc(text) + '</span>'; }
   function field(name, value) {
     return '<div class="wk-f"><b>' + name + (value ? '' : tag('없음')) + '</b>' + (value ? '<p>' + esc(value) + '</p>' : '') + '</div>';
@@ -76,7 +78,7 @@
   function statusGrid(x, rename) {
     return '<div class="wk-st">' + ITEMS.map(function (k) {
       var no = x.missing.indexOf(k) >= 0, name = rename ? rename(k) : k;
-      return '<div class="' + (no ? 'x' : 'y') + '">' + (no ? '✕ ' : '✓ ') + esc(name) + '</div>';
+      return '<div class="' + (no ? 'x' : 'y') + '">' + mark(!no) + esc(name) + '</div>';
     }).join('') + '</div>';
   }
   function wordBody(x) {
@@ -97,7 +99,7 @@
     } else {
       var hasRight = x.choices.some(function (c) { return c.correct; });
       var head = (x.choices.length !== 4 ? tag('보기 ' + x.choices.length + '개') : '') + (hasRight ? '' : tag('정답 없음'));
-      var list = x.choices.map(function (c, i) { return MARKS.charAt(i) + ' ' + esc(c.text) + (c.correct ? ' ' + tag('정답', true) : ''); }).join('<br>');
+      var list = x.choices.map(function (c, i) { return (i + 1) + '. ' + esc(c.text) + (c.correct ? ' ' + tag('정답', true) : ''); }).join('<br>');
       html += '<div class="wk-f"><b>' + CHOICE + head + '</b>' + (list ? '<p>' + list + '</p>' : '') + '</div>';
     }
     return html + field('힌트', x.hint);
@@ -105,7 +107,7 @@
   // ── 유년부 /Question · /JuManNa 에서 옮긴 것(확정 시안 퀴즈출제-말씀입력, 2026-11-15) ──
   var WORDS = d.words || {};
   function dateKey(day) { return d.month + '-' + pad(day); }
-  // 오늘의 말씀 카드: [구절 복사] · [AI 프롬프트](프롬프트 문구의 {{BibleRange}} · {{ExposeDate}} 를 채워 복사)
+  // 오늘의 말씀 카드: [구절 복사] · [AI 프롬프트](프롬프트 문구의 {{BibleRange}} · {{ExposeDate}} 를 채워 복사) · [AI 출제](ADR 0164) · 설정
   function wordCard(day) {
     var w = WORDS[dateKey(day)];
     if (!w) return '<p class="wk-note">이 날은 말씀이 없어요 · 말씀 입력에서 먼저 넣으면 구절을 복사할 수 있어요.</p>';
@@ -114,7 +116,8 @@
     return '<div class="qw-scr"><i>오늘의 말씀</i><b>' + esc(w.title || '(제목 없음)') + '</b><div class="qw-rg"><span>' + esc(ref) + '</span>'
       + (ref ? '<button type="button" class="qw-cp" data-copy="' + esc(ref) + '">구절 복사</button>' : '')
       + (ref && d.prompt ? '<button type="button" class="qw-cp" data-copy="' + esc(prompt) + '">AI 프롬프트</button>'
-        + '<a class="qw-gear" href="/platform/quiz-ai-prompt?back=' + encodeURIComponent(location.pathname + location.search) + '" aria-label="AI 프롬프트 문구 고치기" title="AI 프롬프트 문구 고치기">⚙</a>' : '') + '</div></div>';
+        + '<button type="button" class="qw-cp go" data-ai="' + dateKey(day) + '">AI 출제</button>'
+        + '<a class="qw-gear" href="/platform/quiz-ai/setting?back=' + encodeURIComponent(location.pathname + '?month=' + d.month + '&date=' + dateKey(day)) + '" aria-label="AI 출제 설정" title="AI 출제 설정">' + GEAR + '</a>' : '') + '</div></div>';
   }
   function btn(cls, text, attrs) { return '<button type="button" class="btn ' + cls + '" ' + (attrs || '') + '>' + text + '</button>'; }
   function link(cls, text, href) { return '<a class="btn ' + cls + '" href="' + href + '">' + text + '</a>'; }
@@ -162,7 +165,7 @@
   }
   function copy(b) {
     var text = b.getAttribute('data-copy');
-    var done = function () { var t = b.textContent; b.textContent = '복사했어요 ✓'; b.classList.add('ok'); setTimeout(function () { b.textContent = t; b.classList.remove('ok'); }, 1500); };
+    var done = function () { var t = b.textContent; b.textContent = '복사했어요'; b.classList.add('ok'); setTimeout(function () { b.textContent = t; b.classList.remove('ok'); }, 1500); };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
     else { fallback(text); done(); }
   }
@@ -178,6 +181,12 @@
     if (!b) return;
     if (b.hasAttribute('data-copy')) copy(b);
     else if (b.hasAttribute('data-view')) preview();
+    else if (b.hasAttribute('data-ai')) {   // 이미 만든 문제가 있으면 서버가 그대로 보여 준다
+      b.disabled = true;
+      var a = $('qwTok');
+      a.action = '/platform/quiz-ai?handler=Start&date=' + b.getAttribute('data-ai');
+      a.submit();
+    }
     else if (b.hasAttribute('data-del')) {
       if (!confirm(month + '월 ' + sel + '일 퀴즈를 삭제할까요? 아이들 화면에는 "오늘은 없음"으로 보여요.')) return;
       var f = $('qwTok');
@@ -220,6 +229,7 @@
     if (this.value) this.form.submit();
   });
 
+  window.addEventListener('pageshow', function (e) { if (e.persisted) drawDay(); });
   buildChips();
   buildGrid();
   drawDay();
