@@ -127,6 +127,7 @@ public class ContentModel(ContentAdminService content, BibleTextService bible, T
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         if (!Init()) return NotFound();
+        if (!BySlot && ContentCheckModel.ParseMonth(Month) is { } asked) ContentCheckModel.Remember(HttpContext, Kind, asked);   // R-402
         await LoadAsync(ct);
         await LoadSelectedAsync(ct);
         return Page();

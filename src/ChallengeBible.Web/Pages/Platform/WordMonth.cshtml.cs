@@ -26,6 +26,7 @@ public class WordMonthModel(WordToolsService tools, TimeProvider time) : PageMod
     public async Task OnGetAsync(CancellationToken ct)
     {
         First = Resolve();
+        if (ContentCheckModel.ParseMonth(Month) is { } asked) ContentCheckModel.Remember(HttpContext, "word", asked);   // R-402
         Rows = await tools.MonthAsync(User.UserName()!, First, ct);
     }
 

@@ -22,6 +22,7 @@ public class WordClipsModel(WordToolsService tools, TimeProvider time) : PageMod
     {
         First = ContentCheckModel.ParseMonth(Month)
             ?? (Domain.Time.TenantClock.ToTenantDate(time.GetUtcNow().UtcDateTime, PlatformHomeService.PlatformTimeZone) is var t ? new DateOnly(t.Year, t.Month, 1) : default);
+        if (ContentCheckModel.ParseMonth(Month) is { } asked) ContentCheckModel.Remember(HttpContext, "word", asked);   // R-402
         Days = await tools.ClipMonthAsync(User.UserName()!, First, ct);
     }
 

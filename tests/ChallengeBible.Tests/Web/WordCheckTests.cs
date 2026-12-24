@@ -184,6 +184,51 @@ public partial class WordCheckTests : IClassFixture<WebApplicationFactory<Progra
     }
 
     [Fact]
+    public async Task R402_메뉴로_열면_마지막에_보던_달이_나오고_말씀과_퀴즈는_따로_기억한다()
+    {
+        const string word = "/platform/content/word/check", quiz = "/platform/content/quiz/check";
+        var op = await Operator();
+        async Task<string> Month(string url) => Regex.Match(await op.GetStringAsync(url), "type=\"month\" name=\"month\" value=\"([^\"]+)\"").Groups[1].Value;
+
+        Assert.Equal("2027-01", await Month(quiz));                     // 처음에는 이번 달
+        Assert.Equal("2027-03", await Month(quiz + "?month=2027-03"));
+        Assert.Equal("2027-03", await Month(quiz));                     // 다시 열면 보던 달
+        Assert.Equal("2027-01", await Month(word));                     // 말씀은 따로
+        Assert.Equal("2026-11", await Month(word + "?month=2026-11"));
+        Assert.Equal("2026-11", await Month(word));
+        Assert.Equal("2027-03", await Month(quiz));
+        Assert.Equal("2027-03", await Month(quiz + "?month=abc"));      // 틀린 달은 기억하지 않는다
+        Assert.Equal("2027-05", await Month(quiz + "?date=2027-05-09"));   // 날짜만 와도 그 달
+        Assert.Equal("2027-05", await Month(quiz));
+        Assert.Equal("2027-01", await Month(quiz + "?month=2027-01"));  // 이번 달로 돌아오면 이번 달
+        Assert.Equal("2027-01", await Month(quiz));
+
+        // 이어진 입력 화면에서 넘긴 달도 기억한다
+        foreach (var (url, menu, want) in new[]
+        {
+            ("/platform/content/word/month?month=2027-06", word, "2027-06"), ("/platform/content/word/clips?month=2027-07", word, "2027-07"),
+            ("/platform/content/word?month=2027-08&date=2027-08-01", word, "2027-08"), ("/platform/content/quiz?month=2027-09&date=2027-09-01", quiz, "2027-09"),
+        })
+        {
+            Assert.Equal(HttpStatusCode.OK, (await op.GetAsync(url)).StatusCode);
+            Assert.Equal(want, await Month(menu));
+        }
+        await op.GetAsync("/platform/content/word/month");              // 달 없이 열면 기억을 바꾸지 않는다
+        Assert.Equal("2027-08", await Month(word));
+    }
+
+    [Fact]
+    public async Task R402_기억한_값이_틀리면_이번_달을_연다()
+    {
+        var op = await Operator();
+        var req = new HttpRequestMessage(HttpMethod.Get, "/platform/content/quiz/check");
+        req.Headers.Add("Cookie", "cb-check-quiz=9999-99");
+        var res = await op.SendAsync(req);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("value=\"2027-01\"", await res.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public void R216_스크립트에_닫는_태그_글자가_없다() =>
         Assert.DoesNotContain("</script", File.ReadAllText(Path.Combine(EdgePage.WebRoot(), "js", "content-check.js")), StringComparison.OrdinalIgnoreCase);
 

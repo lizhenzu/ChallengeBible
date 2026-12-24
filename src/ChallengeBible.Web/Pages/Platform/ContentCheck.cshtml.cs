@@ -29,6 +29,14 @@ public class ContentCheckModel(ContentAdminService content, QuizAiPromptService 
     public string Noun => IsQuiz ? "퀴즈" : "말씀";
     public string DotOrder => IsQuiz ? "배경 · 문제 · 4지선다 · 힌트" : "범위 · 제목 · 이야기 · 영상";
     public DateOnly First { get; private set; }
+    private static string MonthCookie(string kind) => $"cb-check-{kind}";
+
+    /// <summary>마지막에 보던 달을 기억한다(R-402). 말씀 · 퀴즈 따로, 그 기기에만 남는다. 한 달 입력 · 영상 구간 · 수정 화면도 부른다.</summary>
+    public static void Remember(HttpContext http, string kind, DateOnly month) =>
+        http.Response.Cookies.Append(MonthCookie(kind), month.ToString("yyyy-MM", CultureInfo.InvariantCulture), new CookieOptions
+        {
+            HttpOnly = true, Secure = http.Request.IsHttps, SameSite = SameSiteMode.Lax, MaxAge = TimeSpan.FromDays(365), IsEssential = true, Path = "/platform/content",
+        });
     /// <summary>스크립트에 넘기는 자료. 기본 직렬화라 한글과 태그 글자가 \uXXXX 로 들어가 script 안에서 안전하다.</summary>
     public string DataJson { get; private set; } = "{}";
 
@@ -39,7 +47,10 @@ public class ContentCheckModel(ContentAdminService content, QuizAiPromptService 
     {
         if (Kind is not ("word" or "quiz")) return NotFound();
         var today = TenantClock.ToTenantDate(time.GetUtcNow().UtcDateTime, PlatformHomeService.PlatformTimeZone);
-        First = ParseMonth(Month) ?? new DateOnly(today.Year, today.Month, 1);
+        // 주소에 달(또는 날짜)이 있으면 그 달을 열고 기억한다. 없으면(메뉴로 열면) 마지막에 보던 달, 그것도 없으면 이번 달(R-402)
+        var asked = ParseMonth(Month) ?? (Date is { } on ? ParseMonth(MonthText(on)) : null);
+        First = asked ?? ParseMonth(Request.Cookies[MonthCookie(Kind)]) ?? new DateOnly(today.Year, today.Month, 1);
+        if (asked is { } m) Remember(HttpContext, Kind, m);
         var last = First.AddMonths(1).AddDays(-1);
         var initial = Date is { } d && d >= First && d <= last ? d : today >= First && today <= last ? today : First;
         var me = User.UserName()!;
