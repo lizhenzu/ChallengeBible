@@ -206,7 +206,8 @@ public partial class ContentPageTests : IClassFixture<WebApplicationFactory<Prog
             eq('text shown', shown(text), true);
             q('input[data-cp-format][value="Choice"]').click();
             q('.cp-opt input[type=radio]').click();
-            eq('picked green', getComputedStyle(q('.cp-opt .in')).backgroundColor !== getComputedStyle(qa('.cp-opt .in')[1]).backgroundColor, true);
+            eq('picked green', getComputedStyle(qa('.cp-opt')[0]).backgroundColor !== getComputedStyle(qa('.cp-opt')[1]).backgroundColor, true);
+            eq('no other day', qa('.cp-strip, .cp-mon, .cp-chips, .ar').length, 0);
             eq('hint label', q('label[for="ex"]').textContent.indexOf('힌트') === 0, true);
             """);
     }
@@ -295,6 +296,19 @@ public partial class ContentPageTests : IClassFixture<WebApplicationFactory<Prog
         var res = await op.GetAsync("/platform/content");
         Assert.Equal("/platform/content/word/check", res.Headers.Location!.OriginalString);
         Assert.Equal(HttpStatusCode.NotFound, (await op.GetAsync("/platform/quiz-input")).StatusCode);
+    }
+
+    [Fact]   // R-403: 고른 날짜만 — 다른 날로 옮기는 장치 없이, 입력 점검 달력으로 돌아간다
+    public async Task R403_퀴즈_수정은_고른_날짜만_고친다()
+    {
+        var op = await Operator();
+        var html = await op.GetStringAsync("/platform/content/quiz?month=2027-01&date=2027-01-05");
+        Assert.Contains("class=\"qzed-back\" href=\"/platform/content/quiz/check?month=2027-01&amp;date=2027-01-05\"", html);
+        Assert.DoesNotContain("cp-strip", html);
+        Assert.DoesNotContain("cp-mon", html);
+        Assert.DoesNotContain("cp-chips", html);
+        Assert.Contains("name=\"Input.Explanation\"", html);
+        Assert.Contains("초안으로 저장", html);
     }
 
     private static int Count(string s, string part) => s.Split(part).Length - 1;
