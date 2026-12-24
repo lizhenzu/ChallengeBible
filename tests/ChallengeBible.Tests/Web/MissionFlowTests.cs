@@ -469,6 +469,23 @@ public partial class MissionFlowTests : IClassFixture<WebApplicationFactory<Prog
         Assert.Equal("나를 위해 기도했어요", global::ChallengeBible.Domain.Rules.RuleSet.Default.Item(global::ChallengeBible.Domain.Rules.MissionItem.PrayerMe).DisplayName);
     }
 
+    [Fact]   // R-401: 아이 화면은 하나만 — 내가 드리는 기도가 있으면 그것만
+    public async Task R401_내가_드리는_기도가_있으면_아이_화면에_그것만_나온다()
+    {
+        ContentSeed.Prayer(_db, Jan5);
+        var c = await Member("cheolsu", Roles.Participant);
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            var row = Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.IgnoreQueryFilters(raw.DailyPrayers).Single();
+            row.Paragraphs = System.Text.Json.JsonSerializer.Serialize(new[] { "{이름}의 FIRSTONE", "SECONDONE" });
+            raw.Update(row);
+            raw.SaveChanges();
+        }
+        var html = await c.GetStringAsync("/jamsil-kids/prayer");
+        Assert.Contains("SECONDONE", html);
+        Assert.DoesNotContain("FIRSTONE", html);
+    }
+
     [Fact]
     public async Task 말씀_화면은_이야기_접기와_읽는_시간_성경_읽기_줄을_보여준다()
     {

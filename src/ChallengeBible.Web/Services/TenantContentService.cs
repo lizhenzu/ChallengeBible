@@ -61,7 +61,7 @@ public sealed class TenantContentService(IAppDb db, TenantContext tenant, Tenant
         {
             case DailyPrayer p:
                 (i.TraitName, i.TraitNameEn) = (p.TraitName, p.TraitNameEn);
-                i.Paragraphs = string.Join("\n", JsonSerializer.Deserialize<List<string>>(p.Paragraphs) ?? []);
+                (i.Paragraphs, i.OwnPrayer) = PrayerText.Split(JsonSerializer.Deserialize<List<string>>(p.Paragraphs) ?? []);
                 break;
             case WeeklyVerse v:
                 (i.Title, i.LessonNo, i.LessonSummary, i.LessonPoint, i.LessonApply) = (v.Title, v.LessonNo, v.LessonSummary, v.LessonPoint, v.LessonApply);
@@ -98,6 +98,11 @@ public sealed class TenantContentService(IAppDb db, TenantContext tenant, Tenant
                 await ctx.SaveChangesAsync(ct);       // 날짜 고유 인덱스 때문에 먼저 내린다
             }
             target = kind == ContentKind.Prayer ? new DailyPrayer { TraitName = "", Paragraphs = "[]" } : new WeeklyVerse { Title = "" };
+            // 새 행은 원본(이전 부서 글, 없으면 공용)의 기도문을 이어받는다 — 고치지 않으면 문단 모양 그대로(R-401)
+            if (target is DailyPrayer np)
+                np.Paragraphs = (current as DailyPrayer)?.Paragraphs
+                    ?? (await ctx.DailyPrayers.AsNoTracking().FirstOrDefaultAsync(p => p.TenantId == null && p.IsCurrent && p.Status == ContentStatus.Published && p.DayNo == from.Day, ct))?.Paragraphs
+                    ?? "[]";
             target.TenantId = tenant.Current.Id;
             target.Revision = (current?.Revision ?? 0) + 1;
             target.ReplacesId = current?.Id;
@@ -114,7 +119,8 @@ public sealed class TenantContentService(IAppDb db, TenantContext tenant, Tenant
         {
             case DailyPrayer p:   // 부서 기도는 날짜만(0053)
                 (p.ExposeDate, p.DayNo, p.TraitName, p.TraitNameEn) = (from, null, input.TraitName!.Trim(), Trim(input.TraitNameEn));
-                p.Paragraphs = JsonSerializer.Serialize((input.Paragraphs ?? "").Split('\n').Select(x => x.Trim()).Where(x => x.Length > 0).ToList(), Json);
+                if (!PrayerText.Same(JsonSerializer.Deserialize<List<string>>(p.Paragraphs) ?? [], input.Paragraphs, input.OwnPrayer))
+                    p.Paragraphs = JsonSerializer.Serialize(PrayerText.Join(input.Paragraphs, input.OwnPrayer), Json);
                 break;
             case WeeklyVerse v:   // 부서 암송은 그 주 일요일 ~ 토요일(0052)
                 (v.StartDate, v.EndDate, v.WeekNo, v.Title) = (from, to, null, input.Title!.Trim());

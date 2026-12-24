@@ -27,8 +27,16 @@
             </section>
         }
         <section class="sec done s-ptext"><h2><span class="n">@no2</span>오늘의 기도문</h2>
+            @* R-401: 하나만 보여 준다 — 두 번째 기도문이 있으면 그것만, 없으면 첫 번째 *@
             <div class="pcard">
-                @foreach (var para in PrayerModel.Shown(p.Paragraphs)) { <p class="story pray">@PrayerModel.Paragraph(para)</p> }
+                @if (ChallengeBible.Web.Services.PrayerText.Own(p.Paragraphs) is { } own)
+                {
+                    <p class="story pray">@PrayerModel.Paragraph(own)</p>
+                }
+                else
+                {
+                    @foreach (var para in PrayerModel.Shown(p.Paragraphs)) { <p class="story pray">@PrayerModel.Paragraph(para)</p> }
+                }
             </div>
         </section>
         @await Html.PartialAsync("_PickSection", new PickSection(Model, no3, "누구를 위해 기도했나요?", Mission.Prayer, "prayer"))

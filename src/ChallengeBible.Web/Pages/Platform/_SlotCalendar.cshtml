@@ -17,6 +17,9 @@
     var last = Model.First.AddMonths(1).AddDays(-1).Day;
     string Cls(ContentSlot s) => (s.Status == ContentStatus.Published ? "pub" : s.Status == ContentStatus.Draft ? "draft" : "miss") + (s.No == Model.No ? " sel" : "");
     string Aria(ContentSlot s, string name) => $"{name} · {ContentModel.StatusLabel(s.Status)}";
+    // {이름}(이) 자리를 눈에 띄게. 원본의 ** 강조 표시는 아이 화면처럼 지운다(입력칸에는 그대로)
+    Microsoft.AspNetCore.Html.HtmlString Marked(string? text) => new(System.Text.RegularExpressions.Regex.Replace(
+        System.Net.WebUtility.HtmlEncode((text ?? "").Replace("**", "")), @"\{이름\}(\([^)\n]{1,3}\))?", "<b class=\"nm\">$0</b>"));
 }
 <main class="admin gut w760"><div class="wrap wk cp slc" data-kind="@Model.Kind">
     <h1>@noun 입력</h1>
@@ -91,7 +94,13 @@
                 <p class="slc-ref">@BibleBooks.Range(i.Book, i.StartChapter, i.StartVerse, i.EndChapter, i.EndVerse)</p>
                 if (prayer)
                 {
-                    <div class="slc-txt">@foreach (var line in (i.Paragraphs ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries)) { <p>@line</p> }</div>
+                    <div class="slc-ver"><b>이름 넣는 기도</b>@if (string.IsNullOrWhiteSpace(i.OwnPrayer)) { <span class="on">아이 화면에 나와요</span> } else { <span>저장만 해요</span> }</div>
+                    <div class="slc-txt pre">@Marked(i.Paragraphs)</div>
+                    if (!string.IsNullOrWhiteSpace(i.OwnPrayer))
+                    {
+                        <div class="slc-ver"><b>내가 드리는 기도</b><span class="on">아이에게 이 글만 보여요</span></div>
+                        <div class="slc-txt pre">@Marked(i.OwnPrayer)</div>
+                    }
                 }
                 else
                 {
@@ -114,7 +123,9 @@
                                 <div class="f"><label for="tn">성품 이름</label><input class="in" id="tn" name="Input.TraitName" value="@i.TraitName" maxlength="30" /><p class="hint bad">@E("TraitName")</p></div>
                                 <div class="f"><label for="te">영어 이름</label><input class="in" id="te" name="Input.TraitNameEn" value="@i.TraitNameEn" maxlength="40" /></div>
                             </div>
-                            <div class="f"><label for="pp">기도문 <small>{이름} 자리에 아이 이름이 들어가요 · 한 줄이 한 문단</small></label><textarea class="in ta" id="pp" name="Input.Paragraphs">@i.Paragraphs</textarea><p class="hint bad">@E("Paragraphs")</p></div>
+                            <div class="f"><label for="pp">이름 넣는 기도 <small>두 번째 칸이 비어 있으면 아이 화면에 나와요. {이름} 자리를 꼭 남기세요</small></label><textarea class="in ta slc-pray" id="pp" name="Input.Paragraphs">@i.Paragraphs</textarea><p class="hint bad">@E("Paragraphs")</p></div>
+                            <div class="f"><label for="po">내가 드리는 기도 <small>쓰면 아이에게 이 글만 보여요. 비워 두어도 돼요</small></label><textarea class="in ta slc-pray" id="po" name="Input.OwnPrayer">@i.OwnPrayer</textarea><p class="hint bad">@E("OwnPrayer")</p></div>
+                            <p class="hint">줄바꿈과 빈 줄은 쓴 그대로 저장돼요.</p>
                         }
                         else
                         {

@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using Microsoft.EntityFrameworkCore;
 using System.Text.RegularExpressions;
 using ChallengeBible.Infrastructure.Data;
 using ChallengeBible.Infrastructure.Tenancy;
@@ -230,12 +231,34 @@ public partial class ContentPageTests : IClassFixture<WebApplicationFactory<Prog
         var res = await Save(op, "/platform/content/prayer?month=2027-02&no=24", publish: true, new()
         {
             ["Input.Book"] = "48", ["Input.StartChapter"] = "5", ["Input.StartVerse"] = "22", ["Input.EndChapter"] = "5", ["Input.EndVerse"] = "23",
-            ["Input.TraitName"] = "온유", ["Input.TraitNameEn"] = "Gentleness", ["Input.Paragraphs"] = "첫 줄\n둘째 줄",
+            ["Input.TraitName"] = "온유", ["Input.TraitNameEn"] = "Gentleness", ["Input.Paragraphs"] = "{이름}의 첫 줄\n\n둘째 줄", ["Input.OwnPrayer"] = "제 첫 줄\n제 둘째 줄",
         });
         Assert.Equal("/platform/content/prayer?month=2027-02&no=24&ok=published", res.Headers.Location!.OriginalString);
         // 공개된 것은 보기 → [수정]을 눌러야 입력칸
         html = await op.GetStringAsync(res.Headers.Location!.OriginalString);
-        Assert.Contains("<p>둘째 줄</p>", html);
+        Assert.Contains("내가 드리는 기도", html);
+        using (var raw = InMemoryDb.Raw(_db))   // 한 판 = 문단 하나, 줄바꿈 · 빈 줄 그대로(R-401)
+        {
+            var saved = System.Text.Json.JsonSerializer.Deserialize<List<string>>(raw.DailyPrayers.IgnoreQueryFilters().Single().Paragraphs)!;
+            Assert.Equal(["{이름}의 첫 줄\n\n둘째 줄", "제 첫 줄\n제 둘째 줄"], saved);
+            Assert.Equal([saved[0]], ChallengeBible.Web.Pages.Mission.PrayerModel.Shown(saved));
+        }
+        // 예전 줄 단위 저장: 공개본의 성품 이름만 고치면 새 개정도 문단 모양 그대로
+        const string old = "[\"하나님,\",\"{이름} 기도\",\"제 기도\"]";
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            var row = raw.DailyPrayers.IgnoreQueryFilters().Single();
+            row.Paragraphs = old;
+            raw.Update(row);
+            raw.SaveChanges();
+        }
+        await Save(op, "/platform/content/prayer?month=2027-02&no=24", true, new()
+        {
+            ["Input.Book"] = "20", ["Input.StartChapter"] = "3", ["Input.StartVerse"] = "5", ["Input.EndChapter"] = "3", ["Input.EndVerse"] = "6",
+            ["Input.TraitName"] = "고친 이름", ["Input.Paragraphs"] = "하나님,\r\n\r\n{이름} 기도\r\n\r\n제 기도",
+        });
+        using (var raw = InMemoryDb.Raw(_db))
+            Assert.Equal(old, raw.DailyPrayers.IgnoreQueryFilters().Single(p => p.IsCurrent && p.TraitName == "고친 이름").Paragraphs);
         Assert.DoesNotContain("name=\"Input.TraitName\"", html);
         html = await op.GetStringAsync("/platform/content/prayer?month=2027-02&no=24&edit=true");
         Assert.Contains("name=\"Input.TraitName\"", html);
