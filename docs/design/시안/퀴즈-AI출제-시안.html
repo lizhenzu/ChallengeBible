@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>퀴즈 AI 출제 시안</title>
+<!-- 주소 끝에 ?s=1 ~ 7 을 붙이면 그 화면 하나만 보인다. 분홍 점선 = 새로 생기거나 바뀌는 곳(실제 화면에는 없음) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap">
+<link rel="stylesheet" href="../../../src/ChallengeBible.Web/wwwroot/css/site.css">
+<style>
+body{max-width:430px;margin:0 auto;padding:0}
+.scn{display:none;position:relative;background:#fff;min-height:780px}
+.scn.on{display:block}
+.top{display:flex;align-items:center;gap:14px;height:60px;padding:0 14px;border-bottom:1px solid var(--rule)}
+.top div{flex:1;line-height:1.25;font-weight:700;font-size:16px}.top small{display:block;font-size:12px;font-weight:400;color:var(--dim)}
+.top a{color:var(--accent);font-weight:700;font-size:15px}
+.pg{padding:16px 12px 28px}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:32px;color:var(--accent);font-size:13px;font-weight:700}
+.pg h1{font-size:22px;margin:4px 0 6px;line-height:1.3}
+.lead{margin:0;font-size:13px;color:var(--dim)}
+/* 표시(시안 전용) */
+.mk{position:relative;outline:2px dashed #ff4fa3;outline-offset:4px;border-radius:10px}
+.mk>.n{position:absolute;top:-15px;left:-9px;z-index:5;min-width:22px;height:22px;border-radius:11px;background:#ff4fa3;color:#fff!important;font:800 12px/22px var(--sans);text-align:center;margin:0;padding:0}
+/* 새 부품 */
+.qw-rg.ai{grid-template-columns:repeat(3,minmax(0,1fr)) 36px;column-gap:8px}.qw-rg.ai .qw-cp{padding:0 4px}.qw-rg .mk{outline-offset:2px}
+.qw-cp.go{background:var(--accent);border-color:var(--accent);color:#fff;width:100%}
+.qw-rg .mk{display:block}
+.ref{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--accent-bg)}
+.ref i{font-style:normal;font-size:12px;font-weight:800;color:var(--accent)}.ref b{display:block;font-size:15px}.ref span{font-size:13px;color:#374151}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 8px;font-size:13px;color:var(--dim)}
+.meta b{color:var(--fg);font-size:15px}
+.re{min-height:44px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:700}
+.ailist{display:grid;gap:8px}
+.q{border:1px solid var(--rule);border-radius:14px;padding:12px 14px;background:#fff}
+.q.on{border-color:transparent;box-shadow:0 0 0 2px var(--ring),0 0 0 6px var(--ring-glow)}
+.q .h{display:grid;grid-template-columns:22px 1fr 18px;gap:10px;align-items:start}
+.rd{width:20px;height:20px;margin-top:2px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center}
+.q.on .rd{border-color:var(--accent)}.q.on .rd:after{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.ty{font-size:12px;font-weight:700;color:var(--accent)}.ty span{color:var(--dim);font-weight:400;margin-left:6px}
+.qq{font-size:15px;font-weight:700;line-height:1.5;word-break:keep-all}
+.an{font-size:13px;color:var(--ok-tx);margin-top:2px}
+.bd{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule);display:grid;gap:10px;font-size:14px}
+.bd b{display:block;font-size:12px;color:var(--dim)}.bd p{margin:0;word-break:keep-all}
+.ch{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ch li{padding:9px 12px;border:1px solid var(--rule);border-radius:10px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.ch li.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok-tx);font-weight:700}
+.bar{position:sticky;bottom:0;margin:14px -12px -28px;padding:12px;background:#fff;border-top:1px solid var(--rule);display:grid;grid-template-columns:104px 1fr;gap:8px}
+.bar .btn,.w .btn{width:100%;min-height:48px}
+.wait{padding-top:22px;text-align:center}
+.spin{width:52px;height:52px;margin:0 auto 14px;border-radius:50%;border:5px solid var(--accent-bg);border-top-color:var(--accent);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.wait b{font-size:17px}.wait p{margin:4px 0 0;font-size:13px;color:var(--dim)}
+.sk{margin-top:20px;display:grid;gap:8px}.sk div{height:66px;border-radius:14px;background:var(--soft)}
+.dim{position:absolute;inset:0;background:rgba(15,23,42,.45);padding:200px 20px 20px;z-index:20}
+.aidlg{background:#fff;border-radius:18px;padding:20px 18px 16px;width:100%}
+.aidlg h2{margin:0 0 8px;font-size:18px}.aidlg p{margin:0 0 10px;font-size:14px;word-break:keep-all}
+.cmp{border-radius:10px;background:var(--soft);padding:10px 12px;font-size:14px;margin-bottom:8px}.cmp small{display:block;color:var(--dim);font-size:12px}
+.cmp.new{background:var(--accent-bg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.errb{margin-top:18px;padding:14px;border-radius:12px;background:var(--bad-bg);color:var(--bad);font-size:14px}.errb b{display:block;font-size:15px}
+.fm{display:grid;gap:8px;margin-top:16px}.fm label{font-size:13px;font-weight:700;margin-top:8px}
+.fm .in{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px;background:#fff}
+.fm textarea.in{min-height:270px;font-size:13px;line-height:1.6;resize:none}
+.op{display:grid;gap:8px}.op div{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:14px}
+.op div.on{border-color:transparent;box-shadow:0 0 0 2px var(--ring),0 0 0 6px var(--ring-glow)}.op small{display:block;color:var(--dim);font-size:12px}
+.op .on .rd{border-color:var(--accent)}.op .on .rd:after{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.okb{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--ok-bg);color:var(--ok-tx);font-size:14px;font-weight:700}
+.wk-st svg{vertical-align:-2px;margin-right:4px}
+.lead,.errb,.wk-f p,.fm textarea,.okb{word-break:keep-all}.bl{display:inline-block;width:44px;border-bottom:2px solid currentColor}
+</style></head><body><div id="root"></div>
+<script>
+var ic=function(p,w){return '<svg width="'+(w||18)+'" height="'+(w||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'};
+var L='<path d="M15 5l-7 7 7 7"/>',D='<path d="M5 9l7 7 7-7"/>',U='<path d="M5 15l7-7 7 7"/>',V='<path d="M4 12l5 6L20 6"/>',
+ G='<circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>';
+var top_=function(t){return '<div class="top">'+ic('<path d="M3 6h18M3 12h18M3 18h12"/>',24)+'<div><small>도전!!! 플랫폼</small>'+t+'</div><a>플랫폼홈</a></div>'};
+var mk=function(n,h,st){return '<div class="mk" style="'+(st||'')+'"><span class="n">'+n+'</span>'+h+'</div>'};
+var ref='<div class="ref"><i>12월 28일 월요일 · 오늘의 말씀</i><b>여호와는 나의 목자</b><span>시편 23편 1~6절</span></div>';
+var back='<a class="back">'+ic(L,14)+'퀴즈 출제</a>';
+var Q=[
+['비유 이해','시편 23편에서 여호와를 누구에 비유했나요?','목자','1절'],
+['내용 확인','목자이신 하나님이 함께하시니 나에게 무엇이 없다고 했나요?','부족함','1절'],
+['행동 내용','하나님이 나를 누이시는 곳은 어디인가요?','푸른 풀밭','2절'],
+['행동 내용','하나님은 나를 어떤 물 가로 인도하시나요?','쉴 만한 물 가','2절'],
+['빈칸 암송','「내 <i class="bl"></i>을 소생시키시고」 빈칸에 들어갈 말은?','영혼','3절'],
+['약속','어두운 골짜기로 다녀도 두려워하지 않는 까닭은 무엇인가요?','주께서 나와 함께하셔서','4절'],
+['비유 이해','나를 안위하시는 주의 물건 두 가지는 무엇인가요?','지팡이와 막대기','4절'],
+['표현 찾기','원수의 눈앞에서 주께서 차려 주신 것은 무엇인가요?','상','5절'],
+['약속','평생에 나를 따르는 것은 무엇인가요?','선하심과 인자하심','6절'],
+['상황 적용','무서운 일이 생겼을 때 이 말씀처럼 할 일은 무엇인가요?','함께하시는 하나님을 믿고 기도하기','4절']];
+var body='<div class="bd"><div><b>배경</b><p>다윗은 어릴 때 양을 돌보는 목자였어요. 양을 지키던 때를 떠올리며 하나님이 자기를 돌보신다고 노래했어요. 골짜기처럼 무서운 곳을 지날 때도 마음이 든든했대요.</p></div>'
++'<div><b>보기</b><ul class="ch"><li>1. 길을 잘 알아서</li><li>2. 친구가 많아서</li><li class="ok">3. 주께서 나와 함께하셔서<span>정답</span></li><li>4. 힘이 아주 세서</li></ul></div>'
++'<div><b>힌트</b><p>다윗의 곁에 누가 계셨는지 떠올려 보세요. 시편 23편 4절을 읽어 보세요.</p></div></div>';
+function card(i,on){var q=Q[i];return '<div class="q'+(on?' on':'')+'"><div class="h"><span class="rd"></span><div><div class="ty">'+(i+1)+'번 · '+q[0]+'<span>시편 23편 '+q[3]+'</span></div><div class="qq">'+q[1]+'</div>'+(on?'':'<div class="an">정답: '+q[2]+'</div>')+'</div>'+ic(on?U:D,18)+'</div>'+(on?body:'')+'</div>'}
+function list(sel,a,b){var h='';for(var i=a;i<b;i++)h+=card(i,i===sel);return '<div class="ailist">'+h+'</div>'}
+var scr=function(ai){return '<div class="qw-scr"><i>오늘의 말씀</i><b>여호와는 나의 목자</b><div class="qw-rg ai"><span>시편 23편 1~6절</span><button class="qw-cp">구절 복사</button><button class="qw-cp">AI 프롬프트</button>'+(ai?mk(1,'<button class="qw-cp go">AI 출제</button>'):'<button class="qw-cp go">AI 출제</button>')+(ai?mk(12,'<a class="qw-gear">'+ic(G,18)+'</a>'):'<a class="qw-gear">'+ic(G,18)+'</a>')+'</div></div>'};
+var head='<h1>AI 퀴즈 출제</h1>';
+var meta=function(n){var r='<button class="re">다시 만들기</button>';return '<div class="meta"><div><b>문제 10개</b><br>오늘 오후 2:10에 만듦</div>'+(n?mk(n,r):r)+'</div>'};
+var bar=function(n,t){return '<div class="bar"><button class="btn s">취소</button>'+(n?mk(n,'<button class="btn p" style="width:100%;min-height:48px">'+t+'</button>'):'<button class="btn p">'+t+'</button>')+'</div>'};
+var S=[
+top_('퀴즈 출제')+'<div class="pg wk"><section class="wk-day" style="margin-top:0"><h2>12월 28일 월요일</h2>'+scr(1)+'<p class="wk-empty">이 날은 아직 퀴즈가 없어요</p><p class="wk-note">이대로 두면 아이들 화면에 "오늘은 없음"으로 보여요.</p><div class="qw-btns one"><a class="btn p">이 날 퀴즈 입력</a></div></section></div>',
+top_('AI 퀴즈 출제')+'<div class="pg">'+back+head+ref+mk(2,'<div class="wait"><div class="spin"></div><b>AI가 문제 10개를 만들고 있어요</b><p>말씀 본문을 읽고 문제를 만들어요.<br>이 화면을 닫아도 계속 만들어요.</p></div>','margin-top:26px;padding:1px 0 14px')+'<div class="sk"><div></div><div></div><div></div></div></div>',
+top_('AI 퀴즈 출제')+'<div class="pg">'+back+head+'<p class="lead">마음에 드는 문제 하나를 골라 등록하세요. 누르면 배경, 보기, 힌트가 펼쳐져요.</p>'+ref+meta(3)+mk(4,list(5,0,10),'margin-top:18px')+bar(5,'6번 문제로 등록')+'</div>',
+top_('AI 퀴즈 출제')+'<div class="pg">'+back+head+'<p class="lead">마음에 드는 문제 하나를 골라 등록하세요. 누르면 배경, 보기, 힌트가 펼쳐져요.</p>'+ref+meta()+list(5,0,10)+bar(0,'6번 문제로 등록')+'</div><div class="dim">'+mk(6,'<div class="aidlg"><h2>그날 퀴즈를 바꿀까요?</h2><p>12월 28일에는 이미 퀴즈가 있어요. 바꾸면 아이들 화면에 새 퀴즈가 보이고, 예전 퀴즈는 보관돼요.</p><div class="cmp"><small>지금 퀴즈</small>다윗의 직업은 무엇이었나요?</div><div class="cmp new"><small>새 퀴즈</small>어두운 골짜기로 다녀도 두려워하지 않는 까닭은 무엇인가요?</div><div class="two w"><button class="btn s">취소</button><button class="btn p">바꾸기</button></div></div>','width:100%')+'</div>',
+top_('퀴즈 출제')+'<div class="pg wk">'+mk(7,'<p class="okb" style="margin:0">12월 28일 퀴즈를 등록했어요. 바로 공개됐어요.</p>','margin:6px 0 18px')+'<section class="wk-day" style="margin-top:0"><h2>12월 28일 월요일 · 객관식</h2>'+scr(0)+'<p class="wk-ref"><span class="wk-tag ok">공개</span></p><div class="wk-st">'+['배경','문제','4지선다','힌트'].map(function(x){return '<div class="y">'+ic(V,14)+x+'</div>'}).join('')+'</div><div class="wk-f"><b>배경</b><p>다윗은 어릴 때 양을 돌보는 목자였어요. 양을 지키던 때를 떠올리며 하나님이 자기를 돌보신다고 노래했어요. 골짜기처럼 무서운 곳을 지날 때도 마음이 든든했대요.</p></div><div class="wk-f"><b>문제</b><p>어두운 골짜기로 다녀도 두려워하지 않는 까닭은 무엇인가요?</p></div><div class="wk-f"><b>4지선다</b><p>1. 길을 잘 알아서<br>2. 친구가 많아서<br>3. 주께서 나와 함께하셔서 <span class="wk-tag ok">정답</span><br>4. 힘이 아주 세서</p></div><div class="wk-f"><b>힌트</b><p>다윗의 곁에 누가 계셨는지 떠올려 보세요. 시편 23편 4절을 읽어 보세요.</p></div><div class="qw-btns"><a class="btn s">퀴즈 수정</a><button class="btn qw-del">퀴즈 삭제</button><button class="btn p">미리 보기</button></div></section></div>',
+top_('AI 퀴즈 출제')+'<div class="pg">'+back+head+ref+mk(8,'<div class="errb" style="margin:0"><b>문제를 만들지 못했어요</b>AI 서버가 바빠요. 잠시 뒤 다시 눌러 주세요. 등록된 퀴즈는 그대로예요.</div>','margin-top:26px')+'<div class="w" style="margin-top:18px;display:grid;gap:8px"><button class="btn p">다시 만들기</button><button class="btn s">직접 입력하기</button></div></div>',
+top_('AI 출제 설정')+'<div class="pg">'+back+'<h1>AI 출제 설정</h1><p class="lead">API 키는 처음 한 번만 저장해요.</p>'+mk(9,'<div class="fm" style="margin:0;padding:8px 4px 4px"><label style="margin:0">클로드 API 키</label><input class="in" value="저장됨 · 끝자리 4f2a" readonly><p class="lead">암호화해서 저장하고 다시 보여 주지 않아요. 바꿀 때만 새 키를 넣으세요.</p></div>','margin-top:26px')+mk(10,'<div class="fm" style="margin:0;padding:8px 4px 4px"><label style="margin:0">모델</label><div class="op"><div class="on"><span class="rd"></span><span>Opus 5.6<small>품질이 가장 좋아요 · 한 번에 약 200~300원(어림)</small></span></div><div><span class="rd"></span><span>Sonnet 5.6<small>한 번에 약 100~150원(어림)</small></span></div></div></div>','margin-top:28px')+mk(11,'<div class="fm" style="margin:0;padding:8px 4px 4px"><label style="margin:0">출제 지시문</label><textarea class="in" readonly>너는 성경 교육 전문가이자 유년부 문제 출제자다.\n함께 보낸 개역개정 본문만 근거로 4지선다 문제 10개를 만들어라.\n\n- 대상: 유년부(초1~3)\n- 정답은 하나만, 근거 절을 붙인다\n- 정답 번호를 1~4번에 고르게 나눈다\n- 배경은 3~4문장, 쉬운 말로 쓴다\n- 힌트는 정답을 직접 말하지 않는다</textarea></div>','margin-top:28px')+'<div class="two w" style="grid-template-columns:120px 1fr;margin-top:20px"><button class="btn s">기본으로</button><button class="btn p">저장</button></div>'+mk(13,'<a class="re" style="display:grid;place-items:center">복사용 AI 프롬프트 문구 고치기</a>','margin-top:26px')+'</div>'
+];
+var only=+(new URLSearchParams(location.search).get('s')||0);
+document.getElementById('root').innerHTML=S.map(function(h,i){return '<div class="scn'+(!only||only===i+1?' on':'')+'" id="s'+(i+1)+'">'+h+'</div>'}).join('');
+</script></body></html>

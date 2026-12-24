@@ -353,7 +353,7 @@ public partial class WordCheckTests : IClassFixture<WebApplicationFactory<Progra
           eq('chip choice', chip('4지선다').textContent, '4지선다 없음 2');
           eq('chip zero', chip('문제').disabled, true);
 
-          eq('status 4', status(), '✕ 배경|✓ 문제|✓ 4지선다|✕ 힌트');
+          eq('status 4', status(), '없음 배경|있음 문제|있음 4지선다|없음 힌트');
           var ask = qa('.wk-f')[1];
           eq('tag as text', q('p', ask).textContent, '<b>태그</b> & "따옴표"');
           eq('no element', qa('b', q('p', ask)).length, 0);
@@ -365,10 +365,10 @@ public partial class WordCheckTests : IClassFixture<WebApplicationFactory<Progra
           eq('short', q('.wk-day').textContent.indexOf('보기 3개') >= 0, true);
           eq('no right', q('.wk-day').textContent.indexOf('정답 없음') >= 0, true);
           cell(2).click();
-          eq('text status', status(), '✓ 배경|✓ 문제|✓ 주관식 답|✓ 힌트');
+          eq('text status', status(), '있음 배경|있음 문제|있음 주관식 답|있음 힌트');
           eq('text answer', q('.wk-day').textContent.indexOf('이삭') >= 0, true);
           cell(5).click();
-          eq('text none', status(), '✓ 배경|✓ 문제|✕ 주관식 답|✓ 힌트');
+          eq('text none', status(), '있음 배경|있음 문제|없음 주관식 답|있음 힌트');
           cell(20).click();
           eq('empty', q('.wk-empty').textContent, '이 날은 아직 퀴즈가 없어요');
           eq('empty link', q('.qw-btns a').textContent, '이 날 퀴즈 입력');
@@ -414,7 +414,7 @@ public partial class WordCheckTests : IClassFixture<WebApplicationFactory<Progra
           eq('aria full', cell(1).getAttribute('aria-label'), '1월 1일, 모두 입력');
           eq('selected', cell(5).classList.contains('sel'), true);
           eq('head', q('#wkDay h2').textContent, '1월 5일 화요일');
-          eq('status', qa('.wk-st div').map(function (x) { return x.textContent; }).join('|'), '✓ 성경 범위|✓ 제목|✕ 오늘 이야기|✕ 영상 구간');
+          eq('status', qa('.wk-st div').map(function (x) { return x.textContent; }).join('|'), '있음 성경 범위|있음 제목|없음 오늘 이야기|없음 영상 구간');
           var title = qa('.wk-f')[0];
           eq('tag as text', q('p', title).textContent, '<b>태그</b> & "따옴표"');
           eq('no tag element', qa('b', q('p', title)).length, 0);

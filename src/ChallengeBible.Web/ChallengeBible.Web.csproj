@@ -26,6 +26,7 @@
     <EmbeddedResource Include="TestTools\*.sql" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Anthropic" Version="13.25.0" />
     <PackageReference Include="ClosedXML" Version="0.105.0" />
     <PackageReference Include="MailKit" Version="5.1.1" />
   </ItemGroup>

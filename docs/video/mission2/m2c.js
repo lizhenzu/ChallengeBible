@@ -90,7 +90,7 @@
       master.set(r.nm, { opacity: 1 }, t + D); master.to([c.num, c.nm, c.st], { opacity: 0, duration: .15 }, t + D);
       rowOn(i, t + D, i === 0);
     }
-    sfx(t + .2, 'whoosh', .4); sfx(t + .9, 'pop', .6, 1 + i * .15);
+    if (i === 0) sfx(t + .2, 'whoosh', .4); if (i === 3) sfx(t + .9, 'pop', .6, 1.3);
   }
 
   // ───────── 폰 · 글 ─────────
@@ -98,7 +98,7 @@
   const head = (t, html) => { master.call(() => { document.getElementById('ht').innerHTML = html; const h2 = document.getElementById('ht2'); if (h2) h2.innerHTML = ''; }, null, t); master.fromTo('#ht', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .35, ease: 'power2.out', immediateRender: false }, t); };
   const set = (t, html) => master.call(() => { document.getElementById('ht2').innerHTML = html; }, null, t);
   const tagH = (s, c = C[0]) => `<span class=tag style="--c:${c}"><i></i>${s}</span>`;
-  const homeR = ph => { const q = id => ph.el.querySelector('#' + id), gr = q('gr'); return { rc: id => { const e = q(id); return [gr.offsetLeft + e.offsetLeft, gr.offsetTop + e.offsetTop, e.offsetWidth, e.offsetHeight]; }, q }; };
+  const homeR = ph => { const q = id => ph.el.querySelector('#' + id), gr = q('gr'); return { rc: id => { const e = q(id); return [gr.offsetLeft + e.offsetLeft, q('sc').offsetTop + gr.offsetTop + e.offsetTop, e.offsetWidth, e.offsetHeight]; }, q }; };
 
   // ───────── 2-1 추가 부품: 동그라미 · 카드 등장 · 완료 표시 ─────────
   const CXS_ = i => CL(i) + CW / 2;
@@ -141,7 +141,7 @@
       [c.dv, c.num, c.nm, c.st].forEach((e, k) => { gsap.set(e, { opacity: 0 });
         master.fromTo(e, { x: R(0, 7 + k), y: R(0, 3 + k) * .6, rotation: (k - 1.5) * 22, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: 1.0, ease: 'power3.out', immediateRender: false }, t + .25 + k * .1); });
     }
-    sfx(t + .4, 'whoosh', .35); sfx(t + .6, 'pop', .6, 1 + i * .15);
+    sfx(t + .6, 'pop', .55, 1 + i * .15);
   }
   const badges = [];
   function buildBadges() {
@@ -169,6 +169,12 @@
     const h = 150, bw = h * .2;
     const logo = $(`<div id=lg style="position:absolute;left:0;width:1920px;top:300px;display:flex;justify-content:center;align-items:flex-end;font:900 ${h}px/1 Pre;letter-spacing:-.04em;white-space:nowrap;z-index:6"><span id=l2>성경미션</span></div>`);
     const T0_ = .6;
+    // 앞 장면 「준비 끝」의 세 걸음 점이 모여 제목이 된다
+    const ln0 = $(`<div style="position:absolute;left:260px;top:537px;width:1400px;height:6px;border-radius:3px;z-index:8;background:linear-gradient(90deg,transparent,#3B82F6,#F59E0B,#8B5CF6,#14B8A6,#EC4899,transparent);box-shadow:0 0 40px rgba(255,255,255,.5)"></div>`);   // 앞 장면 끝의 빛 줄에서 이어진다
+    master.fromTo(ln0, { opacity: 1, scaleX: 1 }, { opacity: 0, scaleX: .55, duration: .45, ease: 'power2.in', immediateRender: false }, 0);
+    ['#3B82F6', '#F59E0B', '#8B5CF6', '#14B8A6'].forEach((col, i) => { const x0 = 525 + i * 270; const d = $(`<i style="position:absolute;left:${x0}px;top:510px;width:60px;height:60px;border-radius:50%;background:${col};box-shadow:0 0 34px ${col};opacity:0;z-index:7"></i>`);
+      master.fromTo(d, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .25, immediateRender: false }, .2 + i * .06);
+      master.to(d, { x: 930 - x0, y: -125, scale: 2.2, opacity: 0, duration: .55, ease: 'power3.in' }, .55 + i * .06); });
     master.from('#l2', { y: 70, opacity: 0, duration: .5, ease: 'back.out(1.6)' }, T0_ + .4);
     sfx(T0_ + .5, 'pop', .8); sfx(T0_ - .1, 'whoosh', .6);
     master.to(logo, { scale: 1.04, duration: .35, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 1.9);
@@ -194,18 +200,21 @@
       master.fromTo(e, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power3.out', immediateRender: false }, t0); master.to(e, { opacity: 0, duration: .3 }, t1); return e; };
     const TG = (txt, c, t0, t1) => { const e = $(`<div style="position:absolute;left:150px;top:540px;opacity:0;z-index:12"><div style="display:inline-flex;align-items:center;gap:14px;height:76px;padding:0 34px;border-radius:38px;font:800 40px Pre;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.14)"><i style="width:16px;height:16px;border-radius:50%;background:${c}"></i>${txt}</div></div>`);
       master.fromTo(e, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .45, ease: 'power2.out', immediateRender: false }, t0); master.to(e, { opacity: 0, duration: .3 }, t1); return e; };
-    HT('첫 화면에서 성경미션을 눌러요', I1.s - .05, I2.s - .35); TG('첫 화면', '#10B981', I1.s + .3, I2.s - .35);
+    HT('홈에서 성경미션을 눌러요', I1.s - .05, I2.s - .35); TG('홈', '#10B981', I1.s + .3, I2.s - .35);
     HT('오늘의 미션이 나와요', I2.s - .05, I2.e + .3); TG('미션홈', '#10B981', I2.s + .3, I2.e + .3);
     const PI = phone(PXM, PY, A2.html('home4n'), 0);
+    PI.el.querySelectorAll('.st').forEach(e => e.style.display = 'none');   // 제2막 폰은 상태 줄이 따로 있어 그림 안 것은 감춘다(두 번 보이던 것)
     const vw = PI.el.querySelector('.view'), vr = vw.getBoundingClientRect(), mr = PI.el.querySelector('#m1').getBoundingClientRect();
     const m1 = [mr.left - vr.left, mr.top - vr.top, mr.width, mr.height];
     gsap.set(PI.el, { rotateY: -8, x: 1500 });
     master.fromTo(PI.el, { x: 1500, filter: 'blur(10px)' }, { x: 0, filter: 'blur(0px)', duration: 1.0, ease: 'power3.out', immediateRender: false }, I1.s - .7); sfx(I1.s - .7, 'whoosh', .5);
     PI.spot(I1.s + 2.4, m1, .45);
-    const pp = PI.pt(m1); tap(pp[0] + 90, pp[1], I1.s + 3.9);
-    PI.off(I2.s - .2); PI.swapHTML(I2.s - .15, A2.html('home', [0, 0, 0, 0]), .4); sfx(I2.s - .15, 'whoosh', .5);
-    master.to(PI.el, { x: 1500, filter: 'blur(10px)', duration: .7, ease: 'power3.in' }, I2.e + .2);
-    const c2 = L('c-toc', 2), s1 = L('c-s1', 1), cue = [.26, 1.56, 2.81, 4.16];
+    const pp = PI.pt(m1); tap(pp[0] + 90, pp[1], I1.s + 3.3);
+    PI.off(I2.s - .2); const hw = PI.swapHTML(I2.s - .15, A2.html('homeTop', [0, 0, 0, 0]), .4); sfx(I2.s - .15, 'whoosh', .5);
+    // 미션홈은 맨 위에서 열리고, 「오늘의 미션」 카드까지 내려간다(실제 앱과 같게)
+    const sc = hw.querySelector('#sc'); master.to(sc, { top: 58 - +sc.dataset.sc, duration: 1.1, ease: 'power2.inOut' }, I2.s + .75); sfx(I2.s + .8, 'whoosh', .25, 1.2);
+    master.to(PI.el, { x: 1500, filter: 'blur(10px)', duration: .7, ease: 'power3.in' }, I2.e + .2); sfx(I2.e + .25, 'whoosh', .3);
+    const c2 = L('c-toc', 2), s1 = L('c-s1', 1), cue = [.15, .95, 1.71, 2.75];   // 2026-12-23 서연 m01_2 의 낱말 시작 시각
     kwAt(s1.s, '말씀');
     const circs = chips;   // 새 동그라미 대신 제목의 동그라미 박스를 그대로 카드로 변신시킨다
     // 「말씀, 퀴즈, 기도, 그리고 암송」 — 동그라미가 카드로 변신(한 장씩 천천히)

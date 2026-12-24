@@ -36,7 +36,7 @@
     master.to([r.nm, r.rn], { color: '#fff', duration: .3 }, t); master.to(r.ring, { filter: `drop-shadow(0 0 12px ${C[i]}aa)`, duration: .4 }, t);
     master.fromTo(r.st, { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: .35, immediateRender: false }, t + .1); };
   const rowIdle = (i, t) => { const r = rows[i];
-    master.to(r.arc, { strokeDashoffset: RL, duration: .5 }, t); master.to(r.nm, { color: 'rgba(255,255,255,.4)', duration: .4 }, t); master.to(r.rn, { color: 'rgba(255,255,255,.45)', duration: .4 }, t);
+    master.to(r.arc, { strokeDashoffset: 0, duration: .5 }, t); master.to(r.nm, { color: 'rgba(255,255,255,.65)', duration: .4 }, t); master.to(r.rn, { color: '#fff', duration: .4 }, t);
     master.to(r.ring, { filter: `drop-shadow(0 0 0px ${C[i]}00)`, duration: .4 }, t); master.to(r.st, { opacity: 0, duration: .3 }, t); };
   const rowDone = () => {};     // 완료 표시는 끝부분에서만
   // 점수가 올라갈 때: 빛 알갱이가 인디케이터 링으로 날아가 링이 반짝인다(완료 표시는 아님)
@@ -46,6 +46,10 @@
     master.to(el, { left: r.cx - 20, top: r.cy - 20, scale: .5, duration: .8, ease: 'power2.inOut' }, t + .3);
     master.to(el, { opacity: 0, duration: .12 }, t + 1.1); sfx(t + .05, 'pop', .6, 1.2);
     master.fromTo(r.ring, { scale: 1 }, { scale: 1.14, duration: .2, yoyo: true, repeat: 1, immediateRender: false }, t + 1.1); sfx(t + 1.1, 'ding', .5, 1.1);
+    const pl = $(`<div style="position:absolute;left:${fx - 50}px;top:${fy - 80}px;height:56px;padding:0 22px;border-radius:28px;background:${C[row]};color:#0a0d12;font:900 34px/56px Pre;white-space:nowrap;opacity:0;z-index:41">+1점</div>`);
+    master.fromTo(pl, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .3, ease: 'back.out(2)', immediateRender: false }, t);
+    master.to(pl, { left: STX + 130, top: r.cy - 28, duration: .8, ease: 'power2.inOut' }, t + .3);
+    master.to(pl, { opacity: 0, duration: .4 }, t + 2.0);
   }
   // ───────── 글 · 폰 도우미 ─────────
   let LT;
@@ -56,7 +60,7 @@
   const homeHTML = (dn, wv) => A2.html('home', dn, wv);
   function homeR(ph) {
     const q = id => ph.el.querySelector('#' + id), gr = q('gr');
-    const rc = id => { const e = q(id); return [gr.offsetLeft + e.offsetLeft, gr.offsetTop + e.offsetTop, e.offsetWidth, e.offsetHeight]; };
+    const rc = id => { const e = q(id); return [gr.offsetLeft + e.offsetLeft, q('sc').offsetTop + gr.offsetTop + e.offsetTop, e.offsetWidth, e.offsetHeight]; };
     return { rc, q };
   }
   const tapAt = (ph, t, r) => { ph.quiet && ph.quiet(t - .1); const p = ph.pt(r); tap(p[0], p[1], t); return p; };
@@ -80,10 +84,10 @@
     head(L2.s - .05, '둘 중 하나를 눌러요');
     PH.spot(L2.s + .3, b1, .4, true); set(L2.s + .3, tagH('혼자 읽었어요'));
     PH.spot(L2.s + 1.9, b2, .45, true); set(L2.s + 1.9, tagH('부모님께 읽어드렸어요'));
-    head(L3.s - .05, '미션 완료!');
+    head(L3.s + 1.15, '미션 완료!');
     PH.spot(L3.s - .05, b1, .3);
     const p = tapAt(PH, L3.s + .2, b1); set(L3.s + .2, tagH('혼자 읽었어요'));
-    PH.swap(L3.s + .55, '07-말씀_done', 0, .35); PH.off(L3.s + .6); sfx(L3.s + .6, 'ding', .5);
+    PH.swap(L3.s + .55, '07-말씀_done', 0, .35); PH.off(L3.s + .6); sfx(L3.s + 1.2, 'ding', .5);
     PH.spot(L3.s + 1.4, nav, .45); set(L3.s + 1.4, tagH('완료 표시'));
     starFly(0, L3.s + 2.6, p[0], p[1]);
     PH.off(L3.e + .1);
@@ -99,19 +103,19 @@
     PH.spot(b.s + 1.3, X.opt[1], .4); set(b.s + 1.3, tagH('하나 고르기'));
     tapAt(PH, b.s + 1.9, X.opt[1]); PH.swap(b.s + 2.2, '08-퀴즈_sel', 0, .3);
     head(c.s - .05, '제출하기를 눌러요');
-    PH.spot(c.s - .05, X.go[0], .4, true); set(c.s - .05, tagH('제출하기'));
+    PH.spot(c.s - .05, X.go[0], .4, true);
     tapAt(PH, c.s + 1.9, X.go[0]); PH.off(c.e + .1);
     a = L('2-5', 1); b = L('2-5', 2); c = L('2-5', 3);
     PH.swap(a.s - .35, '08b-퀴즈-정답_first', 0, .35);
     head(a.s - .05, '정답!');
-    PH.spot(a.s + .7, R1('08b-퀴즈-정답', '정답'), .4); set(a.s + .7, tagH('정답!'));
+    PH.spot(a.s + .7, R1('08b-퀴즈-정답', '정답'), .4);
     master.fromTo('#ht', { scale: .6 }, { scale: 1, duration: .5, ease: 'back.out(2)', transformOrigin: '0 50%', immediateRender: false }, a.s + .7); sfx(a.s + .7, 'ding', .7);
-    head(b.s - .05, '그 아래 해설을 읽어요');
-    PH.spot(b.s + .1, R1('08b-퀴즈-정답', '해설'), .5); set(b.s + .1, tagH('해설'));
-    master.fromTo('#ht', { x: 0 }, { x: 8, duration: .25, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, b.s + 1.4);
-    head(c.s - .05, '점수도 올라가요');
-    PH.off(c.s - .1);
-    const p = PH.pt(R1('08b-퀴즈-정답', '정답')); starFly(1, c.s + .1, p[0], p[1]);
+    head(b.s - .05, '점수가 올라가요');
+    PH.off(b.s - .1);
+    const p = PH.pt(R1('08b-퀴즈-정답', '정답')); starFly(1, b.s + .1, p[0], p[1]);
+    head(c.s - .05, '그 아래 해설을 읽어요');
+    PH.spot(c.s + .1, R1('08b-퀴즈-정답', '해설'), .5); set(c.s + .1, tagH('해설'));
+    master.fromTo('#ht', { x: 0 }, { x: 8, duration: .25, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, c.s + .5);
     PH.off(c.e + .1);
   }
   // 기도 (2-7, 2-8, 2-9)
@@ -120,9 +124,9 @@
     head(a.s - .05, '기도문을 읽어요');
     PH.spot(a.s + .1, R1('09-기도', '기도문'), .5); set(a.s + .1, tagH('오늘의 기도문'));
     head(b.s - .05, '마음을 모아요');
-    for (let k = 0; k < 14; k++) { const x = 640 + (k * 53) % 610, d = 3 + (k % 4) * .5, sz = 8 + k % 3 * 4;
-      const o = $(`<i style="position:absolute;left:${x}px;top:960px;width:${sz}px;height:${sz}px;border-radius:50%;background:${CUR()};opacity:0;z-index:25"></i>`);
-      master.fromTo(o, { y: 0, opacity: 0 }, { y: -560, opacity: .8, duration: d, ease: 'none', immediateRender: false }, b.s + .1 + k * .12); master.to(o, { opacity: 0, duration: .5 }, b.s + .1 + k * .12 + d - .5); }
+    const gw = $(`<div style="position:absolute;left:700px;top:520px;width:440px;height:440px;border-radius:50%;background:radial-gradient(circle,${CUR()}66,${CUR()}00 68%);opacity:0;z-index:11"></div>`);
+    master.fromTo(gw, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .8, ease: 'sine.inOut', immediateRender: false }, b.s + .1);
+    master.to(gw, { scale: 1.12, duration: .9, yoyo: true, repeat: 1, ease: 'sine.inOut' }, b.s + .9); master.to(gw, { opacity: 0, duration: .4 }, b.e + .1);
     set(b.s + .1, tagH('마음 모으기'));
     PH.off(b.e + .15);
     b = L('2-8', 2); c = L('2-8', 3);
@@ -131,14 +135,15 @@
     PH.spot(b.s + .3, b0, .4, true); set(b.s + .3, tagH('나를 위해'));
     PH.spot(b.s + 1.7, b1, .45, true); set(b.s + 1.7, tagH('가족 · 친구를 위해'));
     head(c.s - .05, '누구를 위해 기도했어요?');
-    PH.spot(c.s + .9, b0, .4); tapAt(PH, c.s + 1.3, b0);
-    PH.off(c.e - .35); PH.swap(c.e - .3, '09b-기도-완료_s', 0, .3);
+    PH.spot(c.s + .9, b0, .4);
+    PH.off(c.e + .1);
     a = L('2-9', 1); b = L('2-9', 2); c = L('2-9', 3);
     const nav = BXK('_x').tab[2];
     head(a.s - .05, '버튼을 누르면');
-    PH.spot(a.s + .15, UN(R1('09b-기도-완료', '버튼', 0), R1('09b-기도-완료', '버튼', 1)), .5); set(a.s + .15, tagH('버튼을 누르면'));
+    PH.spot(a.s + .1, b0, .4); tapAt(PH, a.s + .3, b0); PH.swap(a.s + .65, '09b-기도-완료_s', 0, .12);
+    PH.spot(a.s + 1.0, UN(R1('09b-기도-완료', '버튼', 0), R1('09b-기도-완료', '버튼', 1)), .5);
     head(b.s - .05, '완료 표시가 붙어요');
-    PH.spot(b.s + .1, nav, .5); set(b.s + .1, tagH('완료 표시')); sfx(b.s + .3, 'ding', .6);
+    PH.spot(b.s + .1, nav, .5); sfx(b.s + .3, 'ding', .6);
     head(c.s - .05, '점수가 올라가요');
     PH.off(c.s - .1);
     const p = PH.pt(nav); starFly(2, c.s + .15, p[0], p[1]);
@@ -157,24 +162,25 @@
     PH.off(b.e + .15);
     b = L('2-11', 2); c = L('2-11', 3);
     const bb = R1('10-암송', '암송');
-    head(b.s - .05, '암송했어요를 눌러요'); PH.spot(b.s + .1, bb, .5, true); set(b.s + .1, tagH('암송했어요'));
+    head(b.s - .05, '암송했어요를 눌러요'); PH.spot(b.s + .1, bb, .5, true);
     const p = tapAt(PH, b.s + .9, bb); PH.off(b.s + 1.0); PH.swap(b.s + 1.2, '10b-암송-완료_s', 0, .3);
     head(c.s - .05, '점수가 올라가요');
     PH.off(c.s - .1);
     starFly(3, c.s + .1, p[0], p[1]);
     b = L('2-12', 2); c = L('2-12', 3);
     const nav = BXK('_x').tab[3];
-    head(b.s - .05, '암송 점수는');
+    head(b.s - .05, '암송 점수는 한 주에 한 번만');
     PH.spot(b.s + .1, R1('10b-암송-완료', '주1'), .5); set(b.s + .1, tagH('암송 점수'));
-    head(c.s - .05, '한 주에 한 번만');
+    head(c.s - .05, '<span style="font-size:52px">이미 암송한 주에는 그대로</span>');
+    const again = R1('10b-암송-완료', '암송'); PH.spot(c.s + .3, again, .5); tapAt(PH, c.s + 1.1, again); set(c.s + 1.6, tagH('점수는 그대로'));
     const days = ['월', '화', '수', '목', '금', '토', '일'];
     const cal = $(`<div style="position:absolute;left:620px;top:560px;display:flex;gap:8px;opacity:0;z-index:12">${days.map((d, k) => `<div class=glass style="width:80px;height:112px;border-radius:22px;text-align:center;padding-top:14px"><div class=dim style="font:700 24px Pre">${d}</div></div>`).join('')}</div>`);
-    master.fromTo(cal, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .5, immediateRender: false }, c.s + .1); sfx(c.s + .2, 'pop', .6);
+    master.fromTo(cal, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .5, immediateRender: false }, b.s + .1); sfx(b.s + .2, 'pop', .6);
     const cells = cal.children, hit = cells[1];
-    master.to([...cells].filter((x, k) => k !== 1), { opacity: .6, duration: .3 }, c.s + 1.2);
-    master.to(hit, { y: -16, scale: 1.08, borderColor: '#E8CD94', backgroundColor: '#E8CD9430', boxShadow: '0 0 28px #E8CD9470', duration: .35, ease: 'back.out(2)', immediateRender: false }, c.s + 1.2);
+    master.to([...cells].filter((x, k) => k !== 1), { opacity: .6, duration: .3 }, b.s + 1.2);
+    master.to(hit, { y: -16, scale: 1.08, borderColor: '#E8CD94', backgroundColor: '#E8CD9430', boxShadow: '0 0 28px #E8CD9470', duration: .35, ease: 'back.out(2)', immediateRender: false }, b.s + 1.2);
     hit.style.border = '3px solid transparent';
-    master.to(hit.firstChild, { color: '#E8CD94', fontWeight: 800, fontSize: 28, duration: .3 }, c.s + 1.2); sfx(c.s + 1.45, 'tap', .9);
+    master.to(hit.firstChild, { color: '#E8CD94', fontWeight: 800, fontSize: 28, duration: .3 }, b.s + 1.2); sfx(b.s + 1.45, 'pop', .6);
     master.to(cal, { opacity: 0, duration: .3 }, c.e + .1);
     PH.off(c.e + .1);
   }

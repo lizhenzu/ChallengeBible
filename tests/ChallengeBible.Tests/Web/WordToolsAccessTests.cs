@@ -49,7 +49,7 @@ public partial class WordToolsAccessTests : IClassFixture<WebApplicationFactory<
     }
 
     private static readonly string[] Pages =
-        ["/platform/content/quiz/check", "/platform/content/word/check", "/platform/content/word/month", "/platform/content/word/clips", "/platform/quiz-ai-prompt"];
+        ["/platform/content/quiz/check", "/platform/content/word/check", "/platform/content/word/month", "/platform/content/word/clips", "/platform/quiz-ai-prompt", "/platform/quiz-ai?date=2027-01-04", "/platform/quiz-ai/setting"];
 
     [Fact]
     public async Task 부서_관리자는_퀴즈_출제_말씀_입력_AI_프롬프트를_열_수_없다()

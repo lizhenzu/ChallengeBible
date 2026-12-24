@@ -1976,7 +1976,7 @@ body:has(main.w760) .top .wrap, body:has(main.w760) .admintop .wrap.hd, body:has
 .wk-cell.none { background: var(--soft); color: var(--dim); }
 .wk-cell.dr { border: 1.5px dashed var(--warn); }
 .wk-cell.sun .no { text-decoration: underline; }
-.wk-cell.sel { outline: 2px solid var(--accent); outline-offset: 0; }
+.wk-cell.sel { box-shadow: 0 0 0 2px var(--ring), 0 0 0 6px var(--ring-glow); }
 .wk-cell.dim { opacity: .28; }
 .wk-dots { display: inline-flex; gap: 3px; }
 .wk-dots i { box-sizing: border-box; width: 6px; height: 6px; border-radius: 50%; background: var(--fg); border: 1px solid var(--fg); }
@@ -1997,6 +1997,7 @@ body:has(main.w760) .top .wrap, body:has(main.w760) .admintop .wrap.hd, body:has
 .wk-tag.ok { background: var(--ok-bg); color: var(--ok-tx, var(--ok)); }
 .wk-ref .wk-tag:first-child { margin-left: 0; }
 .wk-st { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.wk-st svg { vertical-align: -2px; margin-right: 4px; }
 .wk-st div { padding: 7px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; }
 .wk-st .y { background: var(--ok-bg); color: var(--ok-tx, var(--ok)); }
 .wk-st .x { background: var(--warn-bg); color: var(--warn); }
@@ -4134,9 +4135,77 @@ details.create.tn-new[open] > summary { margin-bottom: 12px; }
 .qw-rg .qw-cp { width: 100%; min-height: 44px; }
 .qw-btns .btn { min-height: 46px; }
 /* 2026-11-15 사용자: [AI 프롬프트] 옆 ⚙(문구 고치기), AI 프롬프트 화면 휴대폰 최적화 */
-.qw-rg { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px; }
+.qw-rg { grid-template-columns: repeat(3, minmax(0, 1fr)) 36px; }
+.qw-rg .qw-cp { padding: 0 2px; white-space: nowrap; }
+@media (max-width: 380px) { .qw-rg { gap: 4px; } .qw-rg .qw-cp { font-size: 11px; letter-spacing: -.04em; } .qw-scr { padding-left: 10px; padding-right: 10px; } }
+.qw-cp.go { background: var(--accent); border-color: var(--accent); color: #fff; }
 .qw-gear { display: grid; place-items: center; width: 36px; min-height: 44px; border-radius: 9px; border: 1px solid #BBD3F7; background: #fff; color: var(--accent-tx, var(--accent)); font-size: 17px; text-decoration: none; line-height: 1; }
-.qw-gear:focus-visible { outline: 3px solid #93B9F2; outline-offset: 2px; }
+.qw-gear:focus-visible { outline: 2px solid var(--ring-key); outline-offset: 2px; }
+/* AI 퀴즈 출제 · AI 출제 설정(ADR 0164, 확정 시안 퀴즈-AI출제) */
+main.admin > .wrap.qai { display: block; padding: 8px 0 28px; }
+.qai > .ok-box, .qai > .err { margin: 12px 0 0; }
+.qai { word-break: keep-all; overflow-wrap: anywhere; }
+.qai-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--accent-tx, var(--accent)); font-size: 13px; font-weight: 700; text-decoration: none; }
+.qai h1 { font-size: 22px; margin: 0 0 6px; line-height: 1.3; }
+.qai-lead { margin: 0; font-size: 13px; color: var(--dim); }
+.qai-set { margin-top: 4px; text-align: center; }
+.qai-set a { display: inline-block; padding: 12px; color: var(--accent-tx, var(--accent)); font-weight: 700; }
+.qai-ref { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--accent-bg); }
+.qai-ref i { font-style: normal; font-size: 12px; font-weight: 800; color: var(--accent-tx, var(--accent)); }
+.qai-ref b { display: block; font-size: 15px; }
+.qai-ref span { font-size: 13px; color: #374151; }
+.qai-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 14px 0 8px; font-size: 13px; color: var(--dim); }
+.qai-meta b { color: var(--fg); font-size: 15px; }
+.qai-re { display: grid; place-items: center; min-height: 44px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--line); background: #fff; color: var(--fg); font: inherit; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.qai-re.wide { margin-top: 20px; }
+.qai-warn { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); font-size: 13px; }
+.qai-list { display: grid; gap: 8px; }
+.qai-q { display: block; position: relative; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 14px; background: #fff; cursor: pointer; }
+.qai-q input, .qai-op input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.qai-q:has(input:checked), .qai-op label:has(input:checked) { border-color: transparent; box-shadow: 0 0 0 2px var(--ring), 0 0 0 6px var(--ring-glow); }
+.qai-q:has(input:focus-visible), .qai-op label:has(input:focus-visible) { outline: 2px solid var(--ring-key); outline-offset: 2px; }
+.qai-h { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: center; }
+.qai-rd { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; }
+:checked + .qai-h .qai-rd, :checked + .qai-rd { border-color: var(--accent); }
+:checked + .qai-h .qai-rd::after, :checked + .qai-rd::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.qai-ty { display: block; font-size: 12px; font-weight: 700; color: var(--accent-tx, var(--accent)); }
+.qai-ty em { margin-left: 6px; font-style: normal; font-weight: 400; color: var(--dim); }
+.qai-qq { display: block; font-size: 15px; font-weight: 700; line-height: 1.5; }
+.qai-bd { display: grid; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 14px; }
+.qai-bd > span { display: grid; gap: 6px; white-space: normal; }
+.qai-bd b { font-size: 12px; color: var(--dim); margin-bottom: -4px; }
+.qai-c { display: flex; justify-content: space-between; gap: 8px; padding: 9px 12px; border: 1px solid var(--rule); border-radius: 10px; }
+.qai-c em { flex: none; font-style: normal; }
+.qai-c.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok-tx, var(--ok)); font-weight: 700; }
+.qai-bar { position: sticky; bottom: 0; z-index: 3; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px; margin: 14px -10px -28px; padding: 12px 10px max(12px, env(safe-area-inset-bottom, 0px)); background: #fff; border-top: 1px solid var(--rule); }
+.qai-bar .btn, .qai-acts .btn, .qai-two .btn { width: 100%; min-height: 48px; }
+.qai-wait { margin-top: 26px; padding-top: 22px; text-align: center; }
+.qai-wait b { font-size: 17px; }
+.qai-wait p { margin: 4px 0 0; font-size: 13px; color: var(--dim); }
+.qai-spin { width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 50%; border: 5px solid var(--accent-bg); border-top-color: var(--accent); animation: wspin 1s linear infinite; }
+.qai-sk { display: grid; gap: 8px; margin-top: 28px; }
+.qai-sk div { height: 66px; border-radius: 14px; background: var(--soft); }
+.qai-err { margin-top: 22px; padding: 14px; border-radius: 12px; background: var(--bad-bg); color: var(--bad); font-size: 14px; }
+.qai-err b { display: block; font-size: 15px; }
+.qai-acts { display: grid; gap: 8px; margin-top: 18px; }
+.qai-dlg { width: min(420px, calc(100% - 40px)); padding: 20px 18px 16px; border: 0; border-radius: 18px; color: var(--fg); }
+.qai-dlg::backdrop { background: rgba(15, 23, 42, .45); }
+.qai-dlg h2 { margin: 0 0 8px; font-size: 18px; }
+.qai-dlg p { margin: 0 0 10px; font-size: 14px; }
+.qai-cmp { margin-bottom: 8px; padding: 10px 12px; border-radius: 10px; background: var(--soft); font-size: 14px; }
+.qai-cmp small { display: block; font-size: 12px; color: var(--dim); }
+.qai-cmp.new { background: var(--accent-bg); }
+.qai-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.qai-two.set { grid-template-columns: 120px minmax(0, 1fr); }
+.qai-fm { display: grid; gap: 8px; margin-top: 16px; }
+.qai-fm > b { margin-top: 8px; font-size: 13px; }
+.qai-fm .in { width: 100%; min-height: 46px; padding: 10px 12px; font-size: 16px; }
+.qai-fm textarea.in { min-height: 300px; font-size: 13px; line-height: 1.6; resize: vertical; }
+.qai-op { display: grid; gap: 8px; }
+.qai-op label { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 12px; font-size: 14px; cursor: pointer; }
+.qai-op .qai-rd { margin-top: 2px; }
+.qai-op small { display: block; font-size: 12px; color: var(--dim); }
+@media (prefers-reduced-motion: reduce) { .qai-spin { animation-duration: 3s; } }
 .qa { gap: 10px; }
 .qa h1 { margin: 0; }
 .qa-lead { margin: 0; font-size: 13px; line-height: 1.6; color: var(--dim); }

@@ -58,14 +58,15 @@
             <div class="fs" role="group" aria-label="글자 크기"><button type="button" data-fs="-1" aria-label="글자 작게">가-</button><button type="button" data-fs="0" class="pct" aria-label="처음 크기로">100%</button><button type="button" data-fs="1" aria-label="글자 크게">가+</button></div>
         </div>
 
-        <div data-bc-write data-save="/@Model.Slug/copy/write/@d.BookId/@d.Chapter?handler=Save">
+        <div data-bc-write data-draft="/@Model.Slug/copy/write/@d.BookId/@d.Chapter" data-save="/@Model.Slug/copy/write/@d.BookId/@d.Chapter?handler=Save">
             @Html.AntiForgeryToken()
             <script type="application/json" data-bc-data>@Html.Raw(Model.Json)</script>
             <div class="cw-row"><span class="rv-cl">절 진행</span><span class="n" data-bc-pos></span></div>
             <div class="cw-vp" role="group" aria-label="절 고르기" data-bc-dots></div>
             <p class="cw-verse" data-bc-verse aria-live="polite"></p>
             <label class="cw-lbl" for="verse-input">따라 쓰기</label>
-            <textarea id="verse-input" class="cw-ta" data-bc-input placeholder="위 말씀을 한 글자씩 따라 써 보세요" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+            <div class="cw-tw"><div class="cw-mir" data-bc-mirror aria-hidden="true"></div><textarea id="verse-input" class="cw-ta" data-bc-input aria-describedby="verse-wrong" placeholder="위 말씀을 한 글자씩 따라 써 보세요" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></div>
+            <p class="cw-wrong" id="verse-wrong" data-bc-wrong role="status" hidden></p>
             <p class="cw-hint">띄어쓰기 · 문장 부호는 틀려도 괜찮아요. <b>빨간 글자</b>만 고치면 돼요. 다 맞게 치면 저절로 다음 절로 넘어가요.</p>
             <p class="cw-err" data-bc-err hidden></p>
             <div class="cw-btns">

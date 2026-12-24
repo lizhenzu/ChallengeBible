@@ -54,11 +54,12 @@ const CHK = c => `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" st
 
 // 접히는 가로선 이음(기본 방식)
 function unfold() { gsap.set(W, { scaleY: .004 }); gsap.set('#line', { opacity: 1 });
-  master.to('#line', { opacity: 0, duration: .14, ease: 'power1.in' }, .06);
-  master.to(W, { scaleY: 1, duration: .55, ease: 'power2.inOut' }, .16); sfx(0, 'whoosh', .6); }
+  master.to('#line', { opacity: 0, duration: .12, ease: 'power1.in' }, .03);
+  master.to(W, { scaleY: 1, duration: .4, ease: 'power2.inOut' }, .08); sfx(0, 'whoosh', .6); }
 function fold(t) {
-  master.to(W, { scaleY: .004, duration: .5, ease: 'power2.inOut' }, t);
-  master.fromTo('#line', { opacity: 0 }, { opacity: 1, duration: .1, ease: 'power1.out', immediateRender: false }, t + .47);
+  t += .14;
+  master.to(W, { scaleY: .004, duration: .36, ease: 'power2.inOut' }, t);
+  master.fromTo('#line', { opacity: 0 }, { opacity: 1, duration: .1, ease: 'power1.out', immediateRender: false }, t + .33);
   sfx(t, 'whoosh', .6, .8); }
 
 // 진행 표시(다섯 걸음). active: 0~4, doneUntil: 앞의 몇 개가 끝났는지, scale
@@ -92,38 +93,56 @@ const rectOf = el => { const r = el.getBoundingClientRect(); return [r.left, r.t
 const byText = (root, txt, tag) => { let best = null; root.querySelectorAll(tag || '*').forEach(e => { if (e.textContent.trim() === txt && (!best || best.contains(e))) best = e; }); return best; };
 const union = rs => [Math.min(...rs.map(r => r[0])), Math.min(...rs.map(r => r[1])), Math.max(...rs.map(r => r[2])), Math.max(...rs.map(r => r[3]))];
 // 홍보 영상과 같은 강조 사각 괄호(분홍 #ff4fa3 고정) + 파란 밑줄
-let curF = null;
+let curF = null, lastRC = null;
 function focus(t, rc, pad = 12) {
-  const [x0, y0, x1, y1] = [rc[0] - pad, rc[1] - pad, rc[2] + pad, rc[3] + pad];
+  let [x0, y0, x1, y1] = [rc[0] - pad, rc[1] - pad, rc[2] + pad, rc[3] + pad];
+  x0 = Math.max(x0, PX + 18); x1 = Math.min(x1, PX + 420); y1 = Math.min(y1, PHB - 4);   // 괄호가 폰 테두리에 닿지 않게
+  const prevRC = curF ? lastRC : null;
   if (curF) master.to(curF, { opacity: 0, duration: .3 }, t);
   const NS = 'http://www.w3.org/2000/svg', mn = Math.min(x1 - x0, y1 - y0), L = (mn >= 104 ? 52 : Math.max(22, mn * .4)) * .5, Wd = (mn > 120 ? 10 : 8) * .7, G = 92, Dd = .9;
   const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', 1920); svg.setAttribute('height', 1080); svg.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;overflow:visible;opacity:0'; HL.appendChild(svg);
   const mkp = (d, st) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('stroke', st || '#ff4fa3'); e.setAttribute('stroke-width', Wd); e.setAttribute('stroke-linecap', 'butt'); e.setAttribute('stroke-linejoin', 'miter'); e.setAttribute('fill', 'none'); svg.appendChild(e); return e; };
-  [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(c => {
+  [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach((c, ci) => {
+    const p = prevRC && [[prevRC[0], prevRC[1]], [prevRC[2], prevRC[1]], [prevRC[0], prevRC[3]], [prevRC[2], prevRC[3]]][ci];
     const e = mkp('M' + c[0] + ' ' + (c[1] + c[3] * L) + ' L' + c[0] + ' ' + c[1] + ' L' + (c[0] + c[2] * L) + ' ' + c[1]);
-    master.fromTo(e, { x: -c[2] * G, y: -c[3] * G, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: Dd, ease: 'back.out(2.2)', immediateRender: false }, t); });
-  const ul = mkp('M' + (x0 + 20) + ' ' + Math.min(y1 + 14, PHB) + ' L' + (x1 - 20) + ' ' + Math.min(y1 + 14, PHB), '#1f6bff'); ul.setAttribute('pathLength', 1); ul.style.strokeDasharray = '1'; ul.style.strokeDashoffset = '1';
-  master.set(ul, { opacity: 1 }, t + Dd - .3); master.to(ul, { strokeDashoffset: 0, duration: Dd * .6, ease: 'power2.inOut' }, t + Dd - .3);
-  master.set(svg, { opacity: 1 }, t); sfx(t, 'tok', .9); curF = svg; return svg;
+    master.fromTo(e, { x: p ? p[0] - c[0] : -c[2] * G, y: p ? p[1] - c[1] : -c[3] * G, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: p ? .6 : Dd, ease: p ? 'power3.inOut' : 'back.out(2.2)', immediateRender: false }, t); });
+  master.set(svg, { opacity: 1 }, t); sfx(t, 'tick', .8); curF = svg; lastRC = [x0, y0, x1, y1]; return svg;
 }
-const unfocus = t => { if (curF) master.to(curF, { opacity: 0, duration: .4 }, t); curF = null; };
+const unfocus = t => { if (curF) master.to(curF, { opacity: 0, duration: .2 }, t - .2); curF = null; };
 const reveal = (el, t, o = {}) => master.fromTo(el, { y: o.y ?? 36, opacity: 0, scale: o.sc ?? 1 }, { y: 0, opacity: 1, scale: 1, duration: o.d ?? .6, ease: o.e ?? 'power3.out' }, t);
 
 
-const PX = 1090, PY = 82, PHB = PY + 14 + 887 - 10;
-function stepScene(idx, word, key) {
+const PX = 1310, PY = 80, PHB = PY + 14 + 887 - 10;
+// 누르기(분홍 고리 + 단추가 눌림 + 똑) · 글자 입력
+function tapR(t, el, dx = 0) { const r = rectOf(el), x = (r[0] + r[2]) / 2 + dx, y = (r[1] + r[3]) / 2;
+  const d = document.createElement('div'); d.style.cssText = `position:absolute;left:${x - 32}px;top:${y - 32}px;width:64px;height:64px;border-radius:50%;border:5px solid #ff4fa3;background:rgba(255,79,163,.22);opacity:0`; HL.appendChild(d);
+  master.fromTo(d, { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: .25, ease: 'power2.out', immediateRender: false }, t - .3);
+  master.to(d, { scale: .75, duration: .12, yoyo: true, repeat: 1 }, t); master.to(d, { opacity: 0, duration: .25 }, t + .3);
+  master.to(el, { scale: .95, duration: .12, yoyo: true, repeat: 1 }, t); sfx(t, 'tap', .9); }
+function typeIn(el, text, t, dur, dots) { const o = { k: 0 };
+  master.to(o, { k: 1, duration: dur, ease: 'none', onUpdate() { const n = Math.round(o.k * text.length);
+    el.innerHTML = dots ? Array.from({ length: n }, () => '<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#122B26;margin-right:5px"></i>').join('') : text.slice(0, n); } }, t);
+  for (let k = 0; k < Math.min(4, text.length); k++) sfx(t + k * dur / 4, 'tick', .35); }
+function stepScene(idx, word, key, keep) {
   const r = railPersist([idx, idx]);
   const kw = $(`<div class=kw style="top:360px;--c:${SCOL[idx]}">${word}</div>`); gsap.set(kw, { opacity: 0 });
-  const ph = phone(PX, PY, key); ph.show(0, key, .01);
-  const enter = () => master.fromTo(ph.el, { x: 140, opacity: 0 }, { x: 0, opacity: 1, duration: .75, ease: 'power3.out' }, .35);
+  const ph = phone(PX, PY, key); ph.show(0, key, .01); gsap.set(ph.layers[key], { opacity: 1 });
+  const enter = () => keep ? null : master.fromTo(ph.el, { x: 140, opacity: 0 }, { x: 0, opacity: 1, duration: .75, ease: 'power3.out' }, .35);
   reveal(kw, LN(1).s, { y: 50, d: .7, sc: .96 });
   const ul = $(`<div style="position:absolute;left:112px;top:585px;width:170px;height:12px;border-radius:6px;background:${SCOL[idx]};opacity:0;box-shadow:0 0 30px ${SCOL[idx]}"></div>`);
   master.fromTo(ul, { scaleX: 0, opacity: 0, transformOrigin: '0 50%' }, { scaleX: 1, opacity: 1, duration: .6, ease: 'power2.out' }, LN(1).s + .35);
-  sfx(LN(1).s + .1, 'ding', .5);
-  return { r, kw, ph, enter };
+  sfx(LN(1).s + .1, 'pop', .45);
+  const bye = () => master.to([kw, ul], { opacity: 0, y: -30, duration: .3, ease: 'power2.in' }, D - .32);   // 폰은 그대로 두고 낱말만 바꾼다
+  return { r, kw, ph, enter, bye };
 }
 const q1 = (root, sel) => rectOf(root.querySelector(sel));
 const tag = (txt, c) => `<div class=tgp style="--c:${c}"><i></i>${txt}</div>`;
+function friendTab(L, t, back) {
+  const seg = L.querySelector('.seg2'), tabs = [...seg.children], nw = L.querySelector('#nw');
+  const on = tabs[0].getAttribute('style') || '', off = tabs[1].getAttribute('style') || '', c0 = tabs[0].className, c1 = tabs[1].className, h = nw.innerHTML;
+  const set = f => { tabs[0].setAttribute('style', f ? off : on); tabs[1].setAttribute('style', f ? on : off); tabs[0].className = f ? c1 : c0; tabs[1].className = f ? c0 : c1; nw.innerHTML = f ? h.replace('가족팀', '친구팀') : h; };
+  tapR(t, tabs[1]); master.call(() => set(true), null, t + .05); master.call(() => set(false), null, back);
+}
 function s0() {
   const h = 170, L1 = LN(1);
   const logo = $(`<div style="position:absolute;left:0;width:1920px;top:330px;display:flex;justify-content:center;align-items:flex-end;font:900 ${h}px/1 Pre;letter-spacing:-.04em;white-space:nowrap"><span id=l2>성경미션</span></div>`);
@@ -152,47 +171,56 @@ function s1() {
     master.fromTo(el, { boxShadow: orig }, { boxShadow: `0 0 56px 6px ${c}aa`, duration: .5, yoyo: true, repeat: n * 2 - 1, ease: 'sine.inOut', immediateRender: false }, t0);
     master.set(el, { boxShadow: orig }, t0 + n * 1.0 + .02); };
   breathe(c1, '#EC4899', L2.s + .7, L2.s + 2.2); breathe(c2, '#3B82F6', L2.s + 2.8, Math.min(D - .7, L3.e + .3));
+  sfx(L2.s + .55, 'pop', .4, 1.3); sfx(L3.s + .25, 'pop', .4, 1.4); sfx(L2.s + 2.3, 'whoosh', .35, 1.2);
   // 친구팀 두 명, 가족팀 여러 명
   master.to(c1.querySelector('.sb'), { opacity: 1, duration: .5 }, L2.s + .5); master.to(c2.querySelector('.sb'), { opacity: 1, duration: .5 }, L3.s + .2);
   unfold(); fold(D - .55);
 }
 function s2() {
-  const { ph, enter } = stepScene(0, '팀 고르기', 'find'), L1 = LN(1), L2 = LN(2), L = ph.layers.find;
-  focus(L1.s + 1.1, rectOf(byText(L, '팀보기')), 14);
-  focus(L2.s + .1, q1(L, '.seg2'), 10);
-  unfocus(D - 1.9); enter(); unfold(); fold(D - .55);
+  const { ph, enter, bye } = stepScene(0, '팀 고르기', 'find'), L1 = LN(1), L2 = LN(2), L = ph.layers.find;
+  friendTab(L, L2.s + .9, L2.s + 1.9);
+  const tb = byText(L.querySelector('.nvh'), '팀보기'); focus(L1.s + 1.1, rectOf(tb), 4); tapR(L1.s + 2.4, tb);
+  focus(L2.s + .1, q1(L, '.seg2'), 6);
+  unfocus(D - .9); enter(); unfold(); bye();
 }
 function s3() {
-  const { ph, enter, kw } = stepScene(0, '팀 만들기', 'find'), L1 = LN(1), L2 = LN(2);
+  const { ph, bye } = stepScene(0, '팀 만들기', 'find', true), L1 = LN(1), L2 = LN(2);
   ph.mk('newFamily'); ph.mk('family0');
-  focus(L1.s + .5, q1(ph.layers.find, '#nw'), 10); unfocus(L2.s - .25);
+  friendTab(ph.layers.find, L1.s + 2.5, L1.e - .35);
+  focus(L1.s + .5, q1(ph.layers.find, '#nw'), 8); tapR(L1.e - .05, ph.layers.find.querySelector('#nw')); unfocus(L2.s - .25);
   ph.show(L2.s - .1, 'newFamily', .12);
-  focus(L2.s + .1, q1(ph.layers.newFamily, '#nm'), 10);
-  focus(L2.s + 1.0, rectOf(byText(ph.layers.newFamily, '만들고 학생으로 시작하기')), 12); unfocus(L2.s + 2.3);
+  focus(L2.s + .1, q1(ph.layers.newFamily, '#nm'), 6); const nm = ph.layers.newFamily.querySelector('#nm'); nm.textContent = ''; typeIn(nm, '철수네 가족', L2.s + .25, .7);
+  focus(L2.s + 1.1, rectOf(byText(ph.layers.newFamily, '만들고 학생으로 시작하기')), 8); tapR(L2.s + 1.9, byText(ph.layers.newFamily, '만들고 학생으로 시작하기')); unfocus(L2.s + 2.3);
   ph.show(L2.s + 2.35, 'family0', .12);
-  const b = $(`<div style="position:absolute;left:112px;top:660px;opacity:0">${tag('방장', '#F59E0B')}</div>`); reveal(b, L2.s + 2.5, { y: 24, d: .5 });
-  unfocus(D - 1.9); enter(); unfold(); fold(D - .55);
+  const b = $(`<div style="position:absolute;left:112px;top:660px;opacity:0">${tag('방장', '#F59E0B')}</div>`); reveal(b, L2.s + 2.5, { y: 24, d: .5 }); sfx(L2.s + 2.55, 'ding', .7);
+  unfocus(D - .9); bye(); master.to(b, { opacity: 0, duration: .3 }, D - .32);
 }
 function s4() {
-  const { ph, enter } = stepScene(1, '초대하기', 'family0'), L1 = LN(1), L2 = LN(2), L3 = LN(3);
+  const { ph } = stepScene(1, '초대하기', 'family0', true), L1 = LN(1), L2 = LN(2), L3 = LN(3);
   ph.mk('invFind');
-  focus(L1.s + .4, q1(ph.layers.family0, '.menu .li2'), 8); unfocus(L2.s - .3);
+  focus(L1.s + .4, q1(ph.layers.family0, '.menu .li2'), 4); tapR(L2.s - .25, ph.layers.family0.querySelector('.menu .li2')); unfocus(L2.s - .1);
   ph.show(L2.s - .1, 'invFind', .12);
-  focus(L2.s + .2, union([q1(ph.layers.invFind, '#q'), q1(ph.layers.invFind, '.row .bk')]), 10);
-  focus(L3.s + .1, q1(ph.layers.invFind, '#pk'), 8);
-  focus(L3.s + 1.4, q1(ph.layers.invFind, '#sd'), 10);
-  unfocus(D - 1.9); enter(); unfold(); fold(D - .55);
+  const V = ph.layers.invFind, q = V.querySelector('#q'), row = V.querySelector('.row'), rest = []; for (let e = row.nextElementSibling; e; e = e.nextElementSibling) rest.push(e);
+  q.textContent = ''; gsap.set(rest, { opacity: 0 });
+  focus(L2.s + .2, union([q1(V, '#q'), q1(V, '.row .bk')]), 6); typeIn(q, '영희', L2.s + 1.0, .6); tapR(L2.s + 2.5, V.querySelector('.row .bk'));
+  master.to(rest, { opacity: 1, duration: .3, stagger: .06 }, L2.s + 2.65); sfx(L2.s + 2.7, 'pop', .5);
+  focus(L3.s + .1, q1(V, '#pk'), 4); tapR(L3.s + .8, V.querySelector('#pk'));
+  focus(L3.s + 1.1, q1(V, '#sd'), 6); tapR(L3.s + 1.7, V.querySelector('#sd'));
+  const ok = document.createElement('div'); ok.style.cssText = 'position:absolute;left:18px;right:18px;top:96px;padding:14px 16px;border-radius:10px;background:#DCF0EA;border:1.5px solid #0E7C66;color:#0A5F4E;font:800 14px/1.5 Pre;box-shadow:0 10px 24px rgba(0,0,0,.18);z-index:6';
+  ok.textContent = '초대를 보냈어요. 상대가 수락하면 합류돼요'; V.appendChild(ok); gsap.set(ok, { opacity: 0 });
+  unfocus(L3.s + 2.0); master.fromTo(ok, { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: .35, immediateRender: false }, L3.s + 2.0); sfx(L3.s + 2.05, 'ding', .45, 1.1);
+  fold(D - .55);
 }
 function s5() {
   const { ph, enter } = stepScene(2, '수락하기', 'missionBand'), L1 = LN(1), L2 = LN(2);
   ph.mk('received'); ph.mk('joined');
   const b = $(`<div style="position:absolute;left:112px;top:660px;opacity:0">${tag('받은 사람 폰', '#EC4899')}</div>`); reveal(b, LN(1).s + .3, { y: 24, d: .5 });
   focus(L1.s + 1.0, q1(ph.layers.missionBand, '#bd'), 8);
-  focus(L1.s + 2.6, q1(ph.layers.missionBand, '#ck'), 10); unfocus(L2.s - .3);
+  focus(L1.s + 2.6, q1(ph.layers.missionBand, '#ck'), 6); tapR(L2.s - .35, ph.layers.missionBand.querySelector('#ck')); unfocus(L2.s - .2);
   ph.show(L2.s - .1, 'received', .12);
-  focus(L2.s + .1, rectOf(byText(ph.layers.received, '엄마로 수락')), 12); unfocus(L2.s + 1.5);
+  focus(L2.s + .1, rectOf(byText(ph.layers.received, '엄마로 수락')), 6); tapR(L2.s + 1.1, byText(ph.layers.received, '엄마로 수락')); unfocus(L2.s + 1.4);
   ph.show(L2.s + 1.6, 'joined', .12);
-  focus(L2.s + 1.7, q1(ph.layers.joined, '#jn'), 10);
+  focus(L2.s + 1.7, q1(ph.layers.joined, '#jn'), 6); sfx(L2.s + 1.75, 'ding', .7);
   unfocus(D - 1.9); enter(); unfold(); fold(D - .55);
 }
 function s6() {

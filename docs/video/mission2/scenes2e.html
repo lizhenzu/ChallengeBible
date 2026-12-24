@@ -130,33 +130,32 @@ function phone(x, y, img, scroll) {
   const H0 = img.startsWith('<');
   const p = $(`<div class=phone style="left:${x}px;top:${y}px"><div class=scr><div class=sbar>9:41</div><div class=view>${H0 ? img : `<img src="shots/${img}_full.png" style="top:${-(scroll || 0)}px">`}<div class=spot style="opacity:0"></div></div><div class=notch></div></div></div>`);
   const view = p.querySelector('.view'), sp = p.querySelector('.spot'), o = { x: x + 14, y: y + 14 + 46 };
-  const cur = { H: H0, scroll: scroll || 0, img: H0 ? null : view.querySelector('img') }; let vis = false, curF = null;
+  const cur = { H: H0, scroll: scroll || 0, img: H0 ? null : view.querySelector('img') }; let vis = false, curF = null, lastRC = null;
   const lay = (t, el, d) => { view.insertBefore(el, sp); gsap.set(el, { opacity: 0 }); master.to(el, { opacity: 1, duration: d }, t); };
   // 폰 속 그림 좌표(rect = [x,y,w,h]) -> 장면 좌표
   const pt = r => [o.x + (cur.H ? 0 : 10) + r[0] + r[2] / 2, o.y + r[1] - (cur.H ? 0 : cur.scroll) + r[3] / 2];
   // 홍보 영상과 같은 강조 사각 괄호(focusA): 모서리 4개가 바깥에서 튕겨 들어오고, 파란 밑줄이 그어진다. 괄호는 항상 분홍 #ff4fa3
   const focus = (t, x0, y0, x1, y1) => {
+    const prevRC = curF && vis ? lastRC : null; lastRC = [x0, y0, x1, y1];
     if (curF) master.to(curF, { opacity: 0, duration: .35 }, t);
     const NS = 'http://www.w3.org/2000/svg', mn = Math.min(x1 - x0, y1 - y0), L = mn >= 104 ? 52 : Math.max(22, mn * .4), Wd = mn > 120 ? 15 : 11, G = 92, D = 1.3;
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', 1920); svg.setAttribute('height', 1080); svg.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:20'; W.appendChild(svg);
     const mk = (d, st) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('stroke', st || '#ff4fa3'); e.setAttribute('stroke-width', Wd); e.setAttribute('stroke-linecap', 'round'); e.setAttribute('stroke-linejoin', 'round'); e.setAttribute('fill', 'none'); e.style.opacity = 0; svg.appendChild(e); return e; };
-    [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(c => { const e = mk('M' + c[0] + ' ' + (c[1] + c[3] * L) + ' L' + c[0] + ' ' + c[1] + ' L' + (c[0] + c[2] * L) + ' ' + c[1]);
-      master.fromTo(e, { x: -c[2] * G, y: -c[3] * G, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: D, ease: 'back.out(2.2)', immediateRender: false }, t); });
-    const ul = mk('M' + (x0 + 20) + ' ' + (y1 + 22) + ' L' + (x1 - 20) + ' ' + (y1 + 22), '#1f6bff'); ul.setAttribute('pathLength', 1); ul.style.strokeDasharray = '1'; ul.style.strokeDashoffset = '1';
-    master.set(ul, { opacity: 1 }, t + D - .3); master.to(ul, { strokeDashoffset: 0, duration: D * .6, ease: 'power2.inOut' }, t + D - .3);
+    [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach((c, ci) => { const p = prevRC && [[prevRC[0], prevRC[1]], [prevRC[2], prevRC[1]], [prevRC[0], prevRC[3]], [prevRC[2], prevRC[3]]][ci]; const e = mk('M' + c[0] + ' ' + (c[1] + c[3] * L) + ' L' + c[0] + ' ' + c[1] + ' L' + (c[0] + c[2] * L) + ' ' + c[1]);
+      master.fromTo(e, { x: p ? p[0] - c[0] : -c[2] * G, y: p ? p[1] - c[1] : -c[3] * G, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: p ? .6 : D, ease: p ? 'power3.inOut' : 'back.out(2.2)', immediateRender: false }, t); });
     master.set(svg, { opacity: 1 }, 0); curF = svg; return svg;
   };
   const spot = (t, rect, d = .45) => {
-    const l = (cur.H ? 0 : 10) + rect[0] - 8, tp = rect[1] - (cur.H ? 0 : cur.scroll) - 8, w = rect[2] + 16, h = rect[3] + 16;
+    const l = (cur.H ? 0 : 10) + rect[0] - 5, tp = rect[1] - (cur.H ? 0 : cur.scroll) - 5, w = rect[2] + 10, h = rect[3] + 10;
     if (!vis) { master.set(sp, { left: l, top: tp, width: w, height: h }, t); master.to(sp, { opacity: 1, duration: .3 }, t); vis = true; }
     else master.to(sp, { opacity: 1, left: l, top: tp, width: w, height: h, duration: d, ease: 'power2.out' }, t);
     master.to(sp, { opacity: 0, duration: .45, ease: 'power1.inOut' }, t + Math.max(d, .3) + 1.3);   // 강조가 아닌 동안엔 화면이 어두워지지 않는다
     focus(t, o.x + l, o.y + tp, o.x + l + w, o.y + tp + h);
-    sfx(t, 'tok', .9);
+    sfx(t, 'tick', .8);
   };
   const off = t => { master.to(sp, { opacity: 0, duration: .25 }, t); if (curF) { master.to(curF, { opacity: 0, duration: .5 }, t); master.set(curF, { opacity: 0 }, t + .55); } vis = false; };
   const swap = (t, name, sc = 0, d = .3) => { if (window.A2MAP && A2MAP[name]) return swapHTML(t, A2.html(A2MAP[name]), d); const im = document.createElement('img'); im.src = `shots/${name}_full.png`; im.style.top = -sc + 'px'; lay(t, im, d); cur.H = false; cur.scroll = sc; cur.img = im; };
-  const swapHTML = (t, html, d = .3) => { const w = document.createElement('div'); w.style.cssText = 'position:absolute;inset:0'; w.innerHTML = html; lay(t, w, d); cur.H = true; cur.img = null; return w; };
+  const swapHTML = (t, html, d = .3) => { const w = document.createElement('div'); w.style.cssText = 'position:absolute;inset:0'; w.innerHTML = html; lay(t, w, Math.min(d, .12)); cur.H = true; cur.img = null; return w; };
   const scrollTo = (t, sc, d = .8) => { master.to(cur.img, { top: -sc, duration: d, ease: 'power2.inOut' }, t); cur.scroll = sc; };
   const pulse = (t, n = 3) => { if (curF) { const f = curF; master.to(f, { opacity: .5, duration: .45, yoyo: true, repeat: n * 2 - 1, ease: 'sine.inOut' }, t); master.set(f, { opacity: 1 }, t + n * .9 + .02); } };
   return { el: p, spot, off, o, pt, swap, swapHTML, scrollTo, pulse };
