@@ -1,0 +1,139 @@
+@model ChallengeBible.Web.Pages.Platform.ContentModel
+@using ChallengeBible.Infrastructure.Data
+@using ChallengeBible.Web.Pages.Platform
+@using ChallengeBible.Web.Services
+@* 확정 시안: docs/design/시안/플랫폼-기도암송입력-시안.png (2026-12-24). 달을 넘기고 달력에서 고른다. 기도 = 매달 1 ~ 31일, 암송 = 해마다 1 ~ 55주 *@
+@{
+    var i = Model.Input;
+    string? E(string f) => Model.Errors.GetValueOrDefault(f);
+    var prayer = !Model.IsRecite;
+    var noun = prayer ? "기도" : "암송";
+    var slots = Model.Slots.ToDictionary(s => s.No);
+    var shown = prayer ? Model.Slots : Model.Weeks.Select(w => slots[w.No]).ToList();
+    int Count(string s) => shown.Count(x => x.Status == s);
+    var drafts = Model.Slots.Where(s => s.Status == ContentStatus.Draft).Select(s => s.No).ToList();
+    var published = Model.Status == ContentStatus.Published;
+    var open = !published || Model.Edit;
+    var last = Model.First.AddMonths(1).AddDays(-1).Day;
+    string Cls(ContentSlot s) => (s.Status == ContentStatus.Published ? "pub" : s.Status == ContentStatus.Draft ? "draft" : "miss") + (s.No == Model.No ? " sel" : "");
+    string Aria(ContentSlot s, string name) => $"{name} · {ContentModel.StatusLabel(s.Status)}";
+}
+<main class="admin gut w760"><div class="wrap wk cp slc" data-kind="@Model.Kind">
+    <h1>@noun 입력</h1>
+    <p class="wk-sub">@(prayer ? "매달 같은 날짜에 같은 기도가 나와요" : "해마다 같은 주에 같은 구절이 나와요 · 줄을 누르세요")<br />부서가 따로 넣은 것이 있으면 그 부서에는 그것이 먼저예요</p>
+    @if (!string.IsNullOrEmpty(Model.OkMessage)) { <p class="okmsg" role="status">@Model.OkMessage</p> }
+    @if (Model.Notice is not null) { <p class="note-block">@Model.Notice</p> }
+
+    <form class="wk-bar" method="get" action="/platform/content/@Model.Kind" id="slMonth">
+        <a href="@Model.SlotLink(null, Model.First.AddMonths(-1))" aria-label="이전 달">‹</a>
+        <input type="month" name="month" value="@Model.First.ToString("yyyy-MM")" aria-label="달 고르기" min="2000-01" max="2100-12" />
+        <a href="@Model.SlotLink(null, Model.First.AddMonths(1))" aria-label="다음 달">›</a>
+    </form>
+
+    <div class="slc-chips" role="group" aria-label="상태로 거르기">
+        <button type="button" data-f="" aria-pressed="true">전체 @shown.Count</button>
+        <button type="button" class="p" data-f="pub" aria-pressed="false">공개 @Count(ContentStatus.Published)</button>
+        <button type="button" class="d" data-f="draft" aria-pressed="false">초안 @Count(ContentStatus.Draft)</button>
+        <button type="button" class="m" data-f="miss" aria-pressed="false">없음 @Count("None")</button>
+    </div>
+
+    @if (drafts.Count > 0)
+    {
+        <form method="post" asp-page-handler="Bulk" asp-route-month="@Model.First.ToString("yyyy-MM")" asp-route-no="@Model.No" class="slc-bulk">
+            @foreach (var n in drafts) { <input type="hidden" name="nos" value="@n" /> }
+            <button type="submit">초안 @(drafts.Count)개 모두 공개</button>
+        </form>
+    }
+
+    @if (prayer)
+    {
+        <div class="wk-dow" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+        <div class="wk-grid">
+            @for (var k = 0; k < (int)Model.First.DayOfWeek; k++) { <span></span> }
+            @foreach (var s in Model.Slots)
+            {
+                <a class="slc-cell @Cls(s)@(s.No > last ? " extra" : "")" href="@Model.SlotLink(s.No)" aria-label="@Aria(s, $"매달 {s.No}일")" aria-current="@(s.No == Model.No ? "true" : null)">@s.No<i aria-hidden="true"></i></a>
+            }
+        </div>
+        @if (last < 31) { <p class="slc-note">@(last + 1)일부터 31일까지는 이 달에 없지만 다른 달을 위해 넣어요.</p> }
+    }
+    else
+    {
+        <div class="slc-row slc-head" aria-hidden="true"><span>주</span><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+        @foreach (var w in Model.Weeks)
+        {
+            var s = slots[w.No];
+            <a class="slc-row slc-cell @Cls(s)" href="@Model.SlotLink(w.No)" aria-label="@Aria(s, $"{w.No}주")" aria-current="@(w.No == Model.No ? "true" : null)">
+                <b>@(w.No)주<i aria-hidden="true"></i></b>
+                @for (var k = 0; k < 7; k++) { var d = w.Start.AddDays(k); <span>@(d.Month == Model.First.Month ? d.Day.ToString() : "")</span> }
+            </a>
+        }
+        <div class="slc-spare"><span>여유분</span>
+            @foreach (var n in ContentModel.SpareWeeks)
+            {
+                <a class="slc-cell @Cls(slots[n])" href="@Model.SlotLink(n)" aria-label="@Aria(slots[n], $"{n}주")">@(n)주<i aria-hidden="true"></i></a>
+            }
+        </div>
+    }
+    <p class="slc-legend" aria-hidden="true"><span><i class="pub"></i>공개</span><span><i class="draft"></i>초안</span><span><i class="miss"></i>없음</span></p>
+
+    @if (Model.No is { } no && slots.ContainsKey(no))
+    {
+        var dates = Model.IsRecite ? Model.WeekDates(no) : null;
+        <section class="wk-day" id="slDay">
+            <div class="slc-dh">
+                <h2>@(prayer ? $"매달 {no}일 기도" : $"{no}주 암송")</h2>
+                <em>@(published && Model.Edit ? "수정 중" : prayer ? "모든 달에 같이 바뀌어요" : dates is { } t ? $"{t.Start:M월 d일}부터 {t.End:M월 d일}까지" : "올해는 없는 주")</em>
+            </div>
+            @if (!open)
+            {
+                if (prayer) { <p class="slc-tag">성품 <b>@i.TraitName</b>@(string.IsNullOrWhiteSpace(i.TraitNameEn) ? "" : $" · {i.TraitNameEn}")</p> }
+                <p class="slc-ref">@BibleBooks.Range(i.Book, i.StartChapter, i.StartVerse, i.EndChapter, i.EndVerse)</p>
+                if (prayer)
+                {
+                    <div class="slc-txt">@foreach (var line in (i.Paragraphs ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries)) { <p>@line</p> }</div>
+                }
+                else
+                {
+                    <p class="slc-tag">제목(질문) <b>@i.Title</b></p>
+                    if (Model.Verses.Count > 0) { <div class="slc-txt">@foreach (var v in Model.Verses) { <p>@v.Texts.Values.First()</p> }</div> }
+                }
+                <div class="slc-btns"><a class="btn p" href="@Model.SlotLink(no)&edit=true#slDay">수정</a></div>
+            }
+            else
+            {
+                <form method="post" asp-page-handler="Save" asp-route-month="@Model.First.ToString("yyyy-MM")" asp-route-no="@no" class="cp-form" novalidate>
+                    <div class="cp-fields">
+                        @if (Model.Status == "None") { <p class="note-block">@(prayer ? "이날은 기도가" : "이 주는 암송이") 없어요. 이대로 두면 아이들 화면에 "오늘은 없음"으로 보여요(R-122).</p> }
+                        @if (E("Status") is { } st) { <p class="err">@st</p> }
+                        @if (E("Date") is { } dt) { <p class="err">@dt</p> }
+                        <partial name="_ContentRange" model="Model" />
+                        @if (prayer)
+                        {
+                            <div class="grid2">
+                                <div class="f"><label for="tn">성품 이름</label><input class="in" id="tn" name="Input.TraitName" value="@i.TraitName" maxlength="30" /><p class="hint bad">@E("TraitName")</p></div>
+                                <div class="f"><label for="te">영어 이름</label><input class="in" id="te" name="Input.TraitNameEn" value="@i.TraitNameEn" maxlength="40" /></div>
+                            </div>
+                            <div class="f"><label for="pp">기도문 <small>{이름} 자리에 아이 이름이 들어가요 · 한 줄이 한 문단</small></label><textarea class="in ta" id="pp" name="Input.Paragraphs">@i.Paragraphs</textarea><p class="hint bad">@E("Paragraphs")</p></div>
+                        }
+                        else
+                        {
+                            @* 공용 암송은 특정 공과와 상관없어 공과 칸을 두지 않는다(저장하면 공과 칸은 비워진다) *@
+                            <div class="f"><label for="rt">제목(질문)</label><input class="in" id="rt" name="Input.Title" value="@i.Title" maxlength="200" /><p class="hint bad">@E("Title")</p></div>
+                        }
+                        @if (published) { <p class="hint">이미 공개됐어요. 고쳐도 이미 한 아이들의 기록 · 점수는 그대로예요(R-124).</p> }
+                    </div>
+                    <div class="slc-btns">
+                        @if (published) { <a class="btn s" href="@Model.SlotLink(no)#slDay">취소</a> }
+                        else { <button type="submit" class="btn s" name="publish" value="false">초안으로 저장</button> }
+                        <button type="submit" class="btn p" name="publish" value="true">@(published ? "고친 내용 공개" : "공개")</button>
+                    </div>
+                </form>
+            }
+        </section>
+    }
+    else
+    {
+        <p class="slc-note">달력에서 @(prayer ? "날짜" : "주")를 고르세요.</p>
+    }
+</div></main>

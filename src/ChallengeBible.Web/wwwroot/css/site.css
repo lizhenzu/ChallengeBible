@@ -1679,9 +1679,6 @@ main.admin > .wrap.pfam { max-width: 640px; gap: 16px; }
 .ma-me div { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
 .ma-me b { font-size: 20px; }
 .ma-me small { color: var(--dim); font-size: 13px; overflow-wrap: anywhere; }
-/* 0079 퀴즈 넣기 */
-.qput { max-width: 720px; }
-.qput .qput-json { width: 100%; min-height: 300px; padding: 10px 12px; font: 13px/1.55 ui-monospace, Consolas, monospace; resize: vertical; }
 /* 0078 얼굴 사진: 내 계정 동그라미 · 내 사진 화면 · 회원 상세 */
 .ma-me a.av, .md-who .av { overflow: hidden; }
 .ma-me .av img, .md-who .av img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -2009,6 +2006,45 @@ body:has(main.w760) .top .wrap, body:has(main.w760) .admintop .wrap.hd, body:has
 .wk-go { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 14px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none; }
 
 /* 공용 콘텐츠(확정 시안 platform-content): 휴대폰은 목록 또는 편집 한 화면, 넓은 화면은 나란히 */
+/* 기도 입력 · 암송 입력 달력(시안 플랫폼-기도암송입력, 2026-12-24) */
+.cp.slc { gap: 0; padding-bottom: 32px; }
+.slc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.slc-chips button { min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font-size: 13px; font-weight: 700; }
+.slc-chips .d { color: #7C3AED; }
+.slc-chips .m { color: var(--warn); }
+.slc-chips button[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.slc-bulk { margin-top: 10px; }
+.slc .grid2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.slc-bulk button { width: 100%; min-height: 44px; border: 1px solid #7C3AED; border-radius: 8px; background: var(--bg); color: #7C3AED; font-weight: 800; font-size: 14px; }
+.slc-cell { color: var(--fg); text-decoration: none; border: 0; border-radius: 8px; background: var(--accent-bg); }
+.slc-row.slc-cell { padding: 0; }
+.wk-grid .slc-cell { min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-weight: 700; font-size: 14px; }
+.slc i { box-sizing: border-box; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.slc-cell.draft { background: #F3ECFF; }
+.slc-cell.draft i, .slc-legend i.draft { background: #7C3AED; }
+.slc-cell.miss { background: var(--warn-bg); }
+.slc-cell.miss i, .slc-legend i.miss { background: transparent; border: 1.5px solid var(--warn); }
+.slc-cell.extra { border: 1.5px dashed var(--line); }
+.slc-cell.sel { background: var(--accent); color: var(--on-accent); }
+.slc-cell.sel i { background: var(--on-accent); border-color: var(--on-accent); }
+.slc-cell.dim { opacity: .28; }
+.slc-row { display: grid; grid-template-columns: 56px repeat(7, 1fr); gap: 4px; align-items: center; text-align: center; min-height: 40px; margin-top: 4px; font-size: 13px; }
+.slc-row b { display: flex; gap: 5px; align-items: center; justify-content: center; }
+.slc-head { min-height: 0; margin-top: 14px; font-size: 12px; color: var(--dim); }
+.slc-spare { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--dim); }
+.slc-spare a { min-height: 40px; padding: 0 10px; display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; }
+.slc-legend { display: flex; gap: 12px; margin: 10px 0 0; font-size: 12px; color: var(--dim); }
+.slc-legend span { display: inline-flex; gap: 4px; align-items: center; }
+.slc-note { margin: 8px 0 0; font-size: 13px; color: var(--dim); }
+.slc-dh { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.slc-dh em { font-style: normal; font-size: 12px; padding: 3px 8px; border-radius: 10px; background: var(--soft); color: var(--dim); }
+.slc-tag { margin: 10px 0 0; font-size: 13px; color: var(--dim); }
+.slc-tag b { color: var(--fg); font-size: 15px; }
+.slc-ref { margin: 10px 0 0; font-size: 13px; font-weight: 800; color: var(--accent-tx, var(--accent)); }
+.slc-txt { margin-top: 6px; padding: 12px; border-radius: 10px; background: var(--soft); font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
+.slc-txt p { margin: 0; }
+.slc-btns { display: flex; gap: 8px; margin-top: 14px; }
+.slc-btns .btn { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; font-size: 15px; border-radius: 10px; text-decoration: none; }
 .cp { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; padding-bottom: 16px; }
 .cp-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .cp-head { display: flex; flex-direction: column; gap: 10px; }
