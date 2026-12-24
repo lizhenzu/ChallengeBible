@@ -20,9 +20,17 @@ public sealed record QuizAiItem(string Type, string Verse, string Background, st
 /// <summary>설정 화면에 보일 값(키는 끝 4자리만).</summary>
 public sealed record QuizAiSettingInfo(string KeyHint, string Model, string Prompt, bool HasKey);
 
+/// <summary>그날 이미 출제된 공용 퀴즈(AI 로 만들었든 직접 넣었든). 주관식은 Choices 대신 Answers.</summary>
+public sealed record QuizAiCurrent(string Question, string? Background, IReadOnlyList<(string Text, bool Correct)> Choices, IReadOnlyList<string> Answers, string? Hint, bool IsDraft)
+{
+    /// <summary>AI 가 만든 이 문제가 지금 공개된 그 문제인가.</summary>
+    public bool Is(QuizAiItem x) => !IsDraft && Question == x.Question && Background == x.Background && Hint == x.Hint
+        && Choices.SequenceEqual(x.Choices.Select((c, i) => (c, i + 1 == x.CorrectNumber)));
+}
+
 /// <summary>한 날짜의 출제 화면. 만드는 중이거나 실패해도 먼저 만든 문제(Items)는 그대로 보인다.</summary>
 public sealed record QuizAiView(DateOnly Date, string? WordTitle, string? Ref, bool HasKey, string? Status, string? Error, string? DraftRef,
-    DateTime? FinishedUtc, IReadOnlyList<QuizAiItem> Items, string? CurrentQuestion, bool CurrentIsDraft)
+    DateTime? FinishedUtc, IReadOnlyList<QuizAiItem> Items, QuizAiCurrent? Current)
 {
     public bool WordChanged => Items.Count > 0 && DraftRef != Ref;
     public string NextType => QuizAiService.NextType(Items);
@@ -161,12 +169,14 @@ public sealed class QuizAiService(ISystemDb systemDb, ContentAdminService conten
         await using var ctx = await OpenAsync(actor, ct);
         var word = await WordAsync(ctx, date, ct);
         var d = await ctx.QuizAiDrafts.AsNoTracking().SingleOrDefaultAsync(x => x.ExposeDate == date, ct);
-        var quiz = await ctx.DailyQuizzes.AsNoTracking().Where(q => q.TenantId == null && q.IsCurrent && q.ExposeDate == date).Select(q => new { q.Question, q.Status }).SingleOrDefaultAsync(ct);
+        var quiz = await ctx.DailyQuizzes.AsNoTracking().Where(q => q.TenantId == null && q.IsCurrent && q.ExposeDate == date)
+            .Include(q => q.Choices).Include(q => q.AcceptedAnswers).AsSplitQuery().SingleOrDefaultAsync(ct);
         var row = await ctx.QuizAiSettings.AsNoTracking().OrderBy(x => x.Id).FirstOrDefaultAsync(ct);
         var stale = d is not null && IsStale(d);
         return new(date, word?.Title, RefOf(word), row is not null && Unprotect(row.ApiKeyProtected) is not null,
             stale ? QuizAiDraft.Failed : d?.Status, stale ? Interrupted : d?.Error, d?.BibleRef, d?.FinishedUtc,
-            d is null ? [] : Items(d), quiz?.Question, quiz is not null && quiz.Status != ContentStatus.Published);
+            d is null ? [] : Items(d), quiz is null ? null : new(quiz.Question, quiz.Background,
+                quiz.Choices.OrderBy(c => c.SortOrder).Select(c => (c.Text, c.Id == quiz.CorrectChoiceId)).ToList(), quiz.AcceptedAnswers.Select(a => a.NormalizedText).ToList(), quiz.Explanation, quiz.Status != ContentStatus.Published));
     }
 
     private bool IsStale(QuizAiDraft d) => d.Status == QuizAiDraft.Running && Now() - d.StartedUtc > StaleAfter;
