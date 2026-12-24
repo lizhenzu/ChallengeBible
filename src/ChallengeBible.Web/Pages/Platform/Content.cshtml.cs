@@ -1,4 +1,4 @@
-﻿using ChallengeBible.Infrastructure.Data;
+using ChallengeBible.Infrastructure.Data;
 using ChallengeBible.Web.Auth;
 using ChallengeBible.Web.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -8,14 +8,17 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace ChallengeBible.Web.Pages.Platform;
 
 /// <summary>
-/// `/platform/content/{kind}?month=&amp;date=` 공용 콘텐츠(확정 시안: 플랫폼-공용콘텐츠).
-/// 기도는 `/platform/content/prayer?no=` — 날짜 대신 매달 1 ~ 31일(0053),
-/// 암송은 `/platform/content/recite?no=` — 날짜 대신 매년 1 ~ 55주(0052, 예전 주소 `?week=` 도 받음).
+/// `/platform/content/{kind}?month=&amp;date=` 말씀 · 퀴즈 수정. 기도 · 암송은 「기도 입력」 · 「암송 입력」 달력 화면(시안 플랫폼-기도암송입력, 2026-12-24).
+/// 기도는 `/platform/content/prayer?month=&amp;no=` — 날짜 대신 매달 1 ~ 31일(0053),
+/// 암송은 `/platform/content/recite?month=&amp;no=` — 날짜 대신 매년 1 ~ 55주(0052, 예전 주소 `?week=` 도 받음).
 /// </summary>
 [Authorize(Policy = CurrentUser.PlatformAdminPolicy)]
-public class ContentModel(ContentAdminService content, TimeProvider time) : PageModel, ITitled
+public class ContentModel(ContentAdminService content, BibleTextService bible, TimeProvider time) : PageModel, ITitled
 {
-    public string Title => "공용 콘텐츠 · 플랫폼";
+    public string Title => Kind switch
+    {
+        "prayer" => "기도 입력 · 플랫폼", "recite" => "암송 입력 · 플랫폼", "quiz" => "퀴즈 수정 · 플랫폼", _ => "말씀 수정 · 플랫폼",
+    };
 
     [BindProperty(SupportsGet = true)] public string Kind { get; set; } = "word";
     [BindProperty(SupportsGet = true)] public string? Month { get; set; }
@@ -24,6 +27,15 @@ public class ContentModel(ContentAdminService content, TimeProvider time) : Page
     [BindProperty(SupportsGet = true)] public byte? Week { get; set; }   // 예전 암송 주소
     [BindProperty(SupportsGet = true)] public string? Ok { get; set; }
     [BindProperty] public ContentInput Input { get; set; } = new();
+    /// <summary>공개된 기도 · 암송은 [수정]을 눌러야 입력칸이 열린다.</summary>
+    [BindProperty(SupportsGet = true)] public bool Edit { get; set; }
+
+    /// <summary>암송 달력의 한 줄(일요일부터 토요일까지)과 그 주 번호.</summary>
+    public sealed record WeekRow(byte No, DateOnly Start);
+    public List<WeekRow> Weeks { get; private set; } = [];
+    public IReadOnlyList<VerseLine> Verses { get; private set; } = [];
+    /// <summary>달력에 안 나오는 여유 번호(53 ~ 55주).</summary>
+    public static readonly byte[] SpareWeeks = [53, 54, 55];
 
     public ContentKind K { get; private set; }
     public DateOnly First { get; private set; }
@@ -32,7 +44,6 @@ public class ContentModel(ContentAdminService content, TimeProvider time) : Page
     public bool IsRecite => K == ContentKind.Recite;
     public bool BySlot => ContentAdminService.BySlot(K);
     public string SlotUnit => IsRecite ? "주" : "일";
-    public int ThisYear { get; private set; }
     public string Status { get; private set; } = "None";
     public FieldErrors Errors { get; private set; } = new();
     public string? Notice { get; private set; }
@@ -63,7 +74,8 @@ public class ContentModel(ContentAdminService content, TimeProvider time) : Page
     public string Link(DateOnly? date = null, string? kind = null, DateOnly? month = null) =>
         $"/platform/content/{kind ?? Kind}?month={(month ?? First):yyyy-MM}" + (date is { } d ? $"&date={d:yyyy-MM-dd}" : "");
 
-    public string SlotLink(byte? no) => $"/platform/content/{Kind}" + (no is { } n ? $"?no={n}" : "");
+    public string SlotLink(byte? no, DateOnly? month = null) =>
+        $"/platform/content/{Kind}?month={(month ?? First):yyyy-MM}" + (no is { } n ? $"&no={n}" : "");
 
     /// <summary>플랫폼 시간대의 오늘(확정 시안 platform-content: 목록의 "오늘" 표시).</summary>
     public DateOnly Today { get; private set; }
@@ -77,25 +89,21 @@ public class ContentModel(ContentAdminService content, TimeProvider time) : Page
     public string? PrevLink => Neighbor(-1);
     public string? NextLink => Neighbor(1);
     /// <summary>앞 · 뒤 버튼 글(날짜 띠 시안 A, 2026-11-17): "2일" · "4주".</summary>
-    public string NeighborLabel(int step) => BySlot ? $"{(No ?? 0) + step}{SlotUnit}" : Date is { } d ? $"{d.AddDays(step).Day}일" : "";
+    public string NeighborLabel(int step) => Date is { } d ? $"{d.AddDays(step).Day}일" : "";
 
     private string? Neighbor(int step)
     {
-        if (BySlot)
-        {
-            var n = (No ?? 0) + step;
-            return n >= 1 && n <= ContentAdminService.MaxSlot(K) ? SlotLink((byte)n) : null;
-        }
         if (Date is not { } d) return null;
         var near = d.AddDays(step);
         return Link(near, month: new DateOnly(near.Year, near.Month, 1));
     }
 
-    /// <summary>올해 그 주의 날짜(안내용). 올해에 없는 주(53 · 54 · 55)는 null.</summary>
-    public (DateOnly Start, DateOnly End)? ThisYearWeek(byte no)
+    /// <summary>주 번호의 날짜: 보고 있는 달에 있으면 그 줄, 없으면 보고 있는 해의 그 주(그해에 없는 주는 null).</summary>
+    public (DateOnly Start, DateOnly End)? WeekDates(byte no)
     {
-        var w = Domain.Time.Week.NthOfYear(ThisYear, no, DayOfWeek.Sunday);
-        return w.Start.Year == ThisYear ? (w.Start, w.End) : null;
+        if (Weeks.FirstOrDefault(w => w.No == no) is { } row) return (row.Start, row.Start.AddDays(6));
+        var w = Domain.Time.Week.NthOfYear(First.Year, no, DayOfWeek.Sunday);
+        return w.Start.Year == First.Year ? (w.Start, w.End) : null;
     }
 
     private bool Init()
@@ -105,9 +113,14 @@ public class ContentModel(ContentAdminService content, TimeProvider time) : Page
         K = k.K;
         var today = Domain.Time.TenantClock.ToTenantDate(time.GetUtcNow().UtcDateTime, PlatformHomeService.PlatformTimeZone);
         Today = today;
-        First =DateOnly.TryParseExact((Month ?? "") + "-01", "yyyy-MM-dd", out var f) ? f : new DateOnly(today.Year, today.Month, 1);
-        ThisYear = today.Year;
+        First = DateOnly.TryParseExact((Month ?? "") + "-01", "yyyy-MM-dd", out var f) ? f : new DateOnly(today.Year, today.Month, 1);
         No ??= Week;
+        // 번호만 온 암송 주소(할 일 목록 등)는 올해 그 주가 있는 달을 보여 준다
+        if (IsRecite && Month is null && No is >= 1 and <= 52)
+        {
+            var start = Domain.Time.Week.NthOfYear(today.Year, No.Value, DayOfWeek.Sunday).Start;
+            First = new DateOnly(start.Year, start.Month, 1);
+        }
         return true;
     }
 
@@ -115,8 +128,7 @@ public class ContentModel(ContentAdminService content, TimeProvider time) : Page
     {
         if (!Init()) return NotFound();
         await LoadAsync(ct);
-        if (BySlot) { if (No is { } n) (Input, Status, _) = await content.LoadSlotAsync(Me, K, n, ct); }
-        else if (Date is { } d) (Input, Status, _) = await content.LoadAsync(Me, K, d, ct);
+        await LoadSelectedAsync(ct);
         return Page();
     }
 
@@ -128,6 +140,7 @@ public class ContentModel(ContentAdminService content, TimeProvider time) : Page
         Errors = await content.SaveAsync(Me, K, Input, publish, ct);
         var ok = $"ok={(publish ? "published" : "draft")}";
         if (Errors.Ok) return Redirect(BySlot ? SlotLink(Input.SlotNo) + "&" + ok : Link(Input.Date) + "&" + ok);
+        Edit = true;
         await LoadAsync(ct);
         Status = BySlot ? (await content.LoadSlotAsync(Me, K, Input.SlotNo, ct)).Status : (await content.LoadAsync(Me, K, Input.Date, ct)).Status;
         return Page();
@@ -141,14 +154,31 @@ public class ContentModel(ContentAdminService content, TimeProvider time) : Page
         {
             Notice = $"{ok}개를 공개했어요. 칸이 덜 채워진 초안 {skipped}개는 건너뛰었어요.";
             await LoadAsync(ct);
+            await LoadSelectedAsync(ct);   // 고른 칸이 빈 칸으로 보여 덮어쓰지 않게
             return Page();
         }
-        return Redirect(BySlot ? SlotLink(No) + (No is null ? "?" : "&") + $"ok=bulk{ok}" : Link(Date) + $"&ok=bulk{ok}");
+        return Redirect((BySlot ? SlotLink(No) : Link(Date)) + $"&ok=bulk{ok}");
     }
 
     private async Task LoadAsync(CancellationToken ct)
     {
-        if (BySlot) Slots = await content.SlotsAsync(Me, K, ct);
-        else Days = await content.MonthAsync(Me, K, First.Year, First.Month, ct);
+        if (!BySlot) { Days = await content.MonthAsync(Me, K, First.Year, First.Month, ct); return; }
+        Slots = await content.SlotsAsync(Me, K, ct);
+        if (!IsRecite) return;
+        var last = First.AddMonths(1).AddDays(-1);
+        for (var d = Domain.Time.Week.Of(First, DayOfWeek.Sunday).Start; d <= last; d = d.AddDays(7))
+            Weeks.Add(new((byte)Domain.Time.Week.Of(d, DayOfWeek.Sunday).NumberInYear, d));
+    }
+
+    private async Task LoadSelectedAsync(CancellationToken ct)
+    {
+        if (BySlot) { if (No is { } n) { (Input, Status, _) = await content.LoadSlotAsync(Me, K, n, ct); await LoadVersesAsync(ct); } }
+        else if (Date is { } d) (Input, Status, _) = await content.LoadAsync(Me, K, d, ct);
+    }
+
+    private async Task LoadVersesAsync(CancellationToken ct)
+    {
+        if (IsRecite && Status != "None")
+            Verses = await bible.RangeAsync(new BibleRef(Input.Book, Input.StartChapter, Input.StartVerse, Input.EndChapter, Input.EndVerse), [BibleTranslation.Krv], ct);
     }
 }

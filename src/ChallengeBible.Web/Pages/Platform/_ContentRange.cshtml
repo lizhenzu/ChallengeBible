@@ -1,0 +1,22 @@
+@model ChallengeBible.Web.Pages.Platform.ContentModel
+@using ChallengeBible.Web.Services
+@using ChallengeBible.Infrastructure.Data
+@{ var i = Model.Input; string? E(string f) => Model.Errors.GetValueOrDefault(f); }
+    <div class="f cp-range"><label for="bk">성경 범위</label>
+        <div class="cp-rrow"><select class="sel cp-book" id="bk" name="Input.Book" data-cp-book>
+            @foreach (var b in BibleBooks.All()) { <option value="@b.Id" selected="@(b.Id == i.Book)">@b.Name</option> }
+        </select>
+        <div class="cp-rg">
+            <div class="cp-pair">
+                <label>시작 장<input class="in" type="number" inputmode="numeric" name="Input.StartChapter" value="@i.StartChapter" min="1" data-cp-r="sc" /></label>
+                <label>절<input class="in" type="number" inputmode="numeric" name="Input.StartVerse" value="@i.StartVerse" min="1" data-cp-r="sv" /></label>
+            </div>
+            <span aria-hidden="true">~</span>
+            <div class="cp-pair">
+                <label>끝 장<input class="in" type="number" inputmode="numeric" name="Input.EndChapter" value="@i.EndChapter" min="1" data-cp-r="ec" /></label>
+                <label>절<input class="in" type="number" inputmode="numeric" name="Input.EndVerse" value="@i.EndVerse" min="1" data-cp-r="ev" /></label>
+            </div>
+        </div></div>
+        @if (E("Range") is { } rangeError) { <p class="hint bad">@rangeError</p> }
+        else { <p class="hint" data-cp-prev>@(Model.Status == "None" ? "예: 창세기 24:1 ~ 24:9" : BibleBooks.Range(i.Book, i.StartChapter, i.StartVerse, i.EndChapter, i.EndVerse))</p> }
+    </div>

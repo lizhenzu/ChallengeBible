@@ -160,7 +160,7 @@ public partial class IntroTests : IClassFixture<WebApplicationFactory<Program>>,
         var admin = await Member("eunhye", _kids.Id, Roles.TenantAdmin);
         var adm = await admin.GetStringAsync("/jamsil-kids/welcome");
         Assert.Contains("<a class=\"wl-tile-wide wl-tile--t\" href=\"/jamsil-kids/office\"", adm);                // 행정업무 버튼(교사 · 관리자, 2026-11-25)
-        Assert.Contains("교사행정업무", adm);                                                         // 표 맨 아래 한 줄(2026-11-26 새 디자인)
+        Assert.Contains("교사전용", adm);                                                         // 표 맨 아래 한 줄(2026-11-26 새 디자인)
     }
 
     [Fact]   // R-370 — 메인화면은 자동으로 끼어들지 않는다(2026-11-26 사용자). 홈 맨 아래 「메인화면으로」 버튼으로만 가고, 「도전!!!성경말씀」 칸은 홈으로 간다

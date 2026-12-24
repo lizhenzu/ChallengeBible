@@ -211,18 +211,76 @@ public partial class ContentPageTests : IClassFixture<WebApplicationFactory<Prog
     }
 
     [Fact]
-    public async Task 기도_번호_목록과_앞뒤_번호가_맞다()
+    public async Task R399_기도_입력은_31칸_달력이고_고르면_아래에서_넣고_고친다()
     {
-        if (!EdgePage.Available) return;
         var op = await Operator();
-        await Run(op, "/platform/content/prayer?no=1", """
-            eq('list hidden', shown(q('.cp-rows')), false);
-            eq('rows', qa('.cp-rows li').length, 31);
-            eq('overflow', overflow(), 0);
-            eq('first has no prev', !!q('.cp-ehead .ar.off'), true);
-            eq('next', q('.cp-ehead a.ar').getAttribute('href'), '/platform/content/prayer?no=2');
-            eq('strip', qa('.cp-strip a').length, 31);
-            eq('strip first picked', q('.cp-strip a.on').getAttribute('href'), '/platform/content/prayer?no=1');
-            """);
+        var html = await op.GetStringAsync("/platform/content/prayer?month=2027-02");
+        Assert.Equal(31, Count(html, "class=\"slc-cell"));   // 2월에도 1 ~ 31일이 모두 있다
+        Assert.Contains("href=\"/platform/content/prayer?month=2027-02&amp;no=31\"", html);
+        Assert.Contains("href=\"/platform/content/prayer\" aria-current=\"page\"", html);
+        Assert.DoesNotContain("cp-tabs", html);
+        Assert.Contains("/js/slot-cal", html);   // 칩 · 달 이동 스크립트
+        Assert.DoesNotContain("name=\"Input.TraitName\"", html);
+
+        // 없는 날은 바로 입력칸(초안 저장 · 공개)
+        html = await op.GetStringAsync("/platform/content/prayer?month=2027-02&no=24");
+        Assert.Contains("name=\"Input.TraitName\"", html);
+        Assert.Contains("초안으로 저장", html);
+
+        var res = await Save(op, "/platform/content/prayer?month=2027-02&no=24", publish: true, new()
+        {
+            ["Input.Book"] = "48", ["Input.StartChapter"] = "5", ["Input.StartVerse"] = "22", ["Input.EndChapter"] = "5", ["Input.EndVerse"] = "23",
+            ["Input.TraitName"] = "온유", ["Input.TraitNameEn"] = "Gentleness", ["Input.Paragraphs"] = "첫 줄\n둘째 줄",
+        });
+        Assert.Equal("/platform/content/prayer?month=2027-02&no=24&ok=published", res.Headers.Location!.OriginalString);
+        // 공개된 것은 보기 → [수정]을 눌러야 입력칸
+        html = await op.GetStringAsync(res.Headers.Location!.OriginalString);
+        Assert.Contains("<p>둘째 줄</p>", html);
+        Assert.DoesNotContain("name=\"Input.TraitName\"", html);
+        html = await op.GetStringAsync("/platform/content/prayer?month=2027-02&no=24&edit=true");
+        Assert.Contains("name=\"Input.TraitName\"", html);
+        Assert.Contains("고친 내용 공개", html);
+        Assert.DoesNotContain("초안으로 저장", html);
+    }
+
+    [Fact]
+    public async Task R399_암송_입력은_주_줄_달력이고_번호만_온_주소는_그_주의_달을_보여_준다()
+    {
+        var op = await Operator();
+        var html = await op.GetStringAsync("/platform/content/recite?month=2027-01&no=2");
+        Assert.Contains("href=\"/platform/content/recite?month=2027-01&amp;no=1\"", html);
+        Assert.Contains("href=\"/platform/content/recite?month=2027-01&amp;no=55\"", html);   // 여유분 53 ~ 55주
+        Assert.Contains("<h2>2주 암송</h2>", html);
+        Assert.Contains("1월 10일부터 1월 16일까지", System.Net.WebUtility.HtmlDecode(html));
+
+        // 할 일 목록처럼 번호만 온 주소: 올해 그 주가 있는 달
+        var start = ChallengeBible.Domain.Time.Week.NthOfYear(2027, 30, DayOfWeek.Sunday).Start;
+        html = await op.GetStringAsync("/platform/content/recite?no=30");
+        Assert.Matches("name=\"month\" value=\"\\d{4}-\\d{2}\"", html);
+        Assert.Contains("<h2>30주 암송</h2>", html);
+    }
+
+    [Fact]
+    public async Task R399_메뉴는_공용_콘텐츠와_퀴즈_넣기가_없고_예전_주소는_말씀_입력으로_간다()
+    {
+        var op = await Operator();
+        var html = await op.GetStringAsync("/platform/content/quiz?month=2027-01&date=2027-01-05");
+        Assert.Contains("href=\"/platform/content/quiz/check\" aria-current=\"page\"", html);
+        Assert.Contains("href=\"/platform/content/recite\"", html);
+        Assert.DoesNotContain("공용 콘텐츠", html);
+        Assert.DoesNotContain("quiz-input", html);
+        var res = await op.GetAsync("/platform/content");
+        Assert.Equal("/platform/content/word/check", res.Headers.Location!.OriginalString);
+        Assert.Equal(HttpStatusCode.NotFound, (await op.GetAsync("/platform/quiz-input")).StatusCode);
+    }
+
+    private static int Count(string s, string part) => s.Split(part).Length - 1;
+
+    private static async Task<HttpResponseMessage> Save(HttpClient op, string url, bool publish, Dictionary<string, string> fields)
+    {
+        var page = await op.GetStringAsync(url);
+        fields["__RequestVerificationToken"] = System.Text.RegularExpressions.Regex.Match(page, "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"").Groups[1].Value;
+        fields["publish"] = publish ? "true" : "false";
+        return await op.PostAsync(url + "&handler=Save", new FormUrlEncodedContent(fields));
     }
 }

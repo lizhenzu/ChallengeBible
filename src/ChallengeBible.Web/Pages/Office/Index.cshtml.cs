@@ -17,7 +17,7 @@ public sealed record OfficeItem(string No, string Href, string Label, string Des
 /// </summary>
 public class IndexModel(TenantContext tenant, TodoService todo, MemberAdminService members, TimeProvider time) : PageModel, ITitled
 {
-    public string Title => "행정업무";
+    public string Title => "교사전용";
     public string Slug => tenant.Current.Slug;
     public TenantContext Tenant => tenant;
     /// <summary>로그인했지만 교사 · 관리자가 아니라 볼 수 없다(2026-11-26 사용자 — 「찾을 수 없음」 대신 「권한이 없어요」 안내).</summary>

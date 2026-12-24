@@ -77,7 +77,7 @@ public sealed class PlatformHomeService(ISystemDb systemDb, TenantClock clock)
 
         // 챙길 일(0건이면 숨김)
         var todos = new List<PlatformTodo>();
-        var (empty, drafts) = await CommonContentAsync(ctx, today, ct);
+        var (empty, drafts, draftHref) = await CommonContentAsync(ctx, today, ct);
         if (empty.Count > 0)
         {
             var (d, label) = empty[0];
@@ -92,7 +92,7 @@ public sealed class PlatformHomeService(ISystemDb systemDb, TenantClock clock)
             todos.Add(new("a", empty.Count, "곧 비는 공용 콘텐츠", $"{d.ToString("M월 d일(ddd)", Ko)} {label} · {(inDays == 0 ? "오늘" : $"{inDays}일 뒤")}", href));
         }
         if (drafts.Count > 0)
-            todos.Add(new("c", drafts.Count, "공개 전 공용 초안", string.Join(" · ", drafts.Take(3)) + (drafts.Count > 3 ? $" 외 {drafts.Count - 3}건" : ""), "/platform/content"));
+            todos.Add(new("c", drafts.Count, "공개 전 공용 초안", string.Join(" · ", drafts.Take(3)) + (drafts.Count > 3 ? $" 외 {drafts.Count - 3}건" : ""), draftHref));
         var adminIds = await DeptMembership.AdminIdsAsync(ctx, ct);
         var admins = await ctx.DeptRoles.Where(d => adminIds.Contains(d.UserId!)).Select(d => d.TenantId).Distinct().ToListAsync(ct);
         var noAdmin = active.Where(t => !t.IsLobby && !admins.Contains(t.Id)).ToList();   // 임시 부서(처음 오신 분)는 관리자가 없어도 된다(2026-11-16 사용자)
@@ -135,7 +135,7 @@ public sealed class PlatformHomeService(ISystemDb systemDb, TenantClock clock)
         detail is null ? "" : detail.StartsWith("account=") && detail.IndexOf(' ') is > 0 and var i ? detail[(i + 1)..] : detail;
 
     /// <summary>앞으로 14일 공용 콘텐츠 빈 칸(종류별)과 공개 전 초안 목록. 고르기는 미션 화면과 같다(공용 공개본만 보인다).</summary>
-    private static async Task<(List<(DateOnly Date, string Label)> Empty, List<string> Drafts)> CommonContentAsync(AppDbContext ctx, DateOnly today, CancellationToken ct)
+    private static async Task<(List<(DateOnly Date, string Label)> Empty, List<string> Drafts, string DraftHref)> CommonContentAsync(AppDbContext ctx, DateOnly today, CancellationToken ct)
     {
         var last = today.AddDays(SoonDays - 1);
         var words = await ctx.DailyWords.AsNoTracking().Where(w => w.TenantId == null && w.IsCurrent && w.ExposeDate >= today)
@@ -160,12 +160,16 @@ public sealed class PlatformHomeService(ISystemDb systemDb, TenantClock clock)
         }
 
         var drafts = new List<string>();
+        var draftHref = "/platform/content/word/check";
         var qd = quizzes.Where(q => !Pub(q.Status)).Select(q => q.ExposeDate).Order().ToList();
         if (qd.Count > 0) drafts.Add($"퀴즈 {qd.Count}건({qd[0]:M'/'d}~)");
-        var pd = prayers.Where(p => !Pub(p.Status) && !prayers.Any(x => x.DayNo == p.DayNo && Pub(x.Status))).Count();
-        if (pd > 0) drafts.Add($"기도 {pd}건");
-        var vd = verses.Where(v => !Pub(v.Status) && !verses.Any(x => x.WeekNo == v.WeekNo && Pub(x.Status))).Count();
-        if (vd > 0) drafts.Add($"암송 {vd}건");
-        return (empty, drafts);
+        if (qd.Count > 0) draftHref = $"/platform/content/quiz/check?month={qd[0]:yyyy-MM}&date={qd[0]:yyyy-MM-dd}";
+        var pd = prayers.Where(p => !Pub(p.Status) && !prayers.Any(x => x.DayNo == p.DayNo && Pub(x.Status))).ToList();
+        if (pd.Count > 0) drafts.Add($"기도 {pd.Count}건");
+        if (pd.Count > 0 && qd.Count == 0) draftHref = $"/platform/content/prayer?no={pd.Min(p => p.DayNo)}";
+        var vd = verses.Where(v => !Pub(v.Status) && !verses.Any(x => x.WeekNo == v.WeekNo && Pub(x.Status))).ToList();
+        if (vd.Count > 0) drafts.Add($"암송 {vd.Count}건");
+        if (vd.Count > 0 && drafts.Count == 1) draftHref = $"/platform/content/recite?no={vd.Min(v => v.WeekNo)}";
+        return (empty, drafts, draftHref);
     }
 }

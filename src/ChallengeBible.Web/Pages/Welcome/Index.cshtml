@@ -4,7 +4,7 @@
 @using ChallengeBible.Web.Auth
 @using ChallengeBible.Web.Pages
 @inject ChallengeBible.Web.Services.PhotoService Photos
-@* 부서 소개(웰컴) 화면 — 2026-11-25 사용자 새 퍼블리시본 「JAMSIL KIDS · 유년부 주보 v2 — 홈」으로 완전 교체(ADR 0140 · 이전 틴트 카드판 대체). 2026-11-26 사용자 새 퍼블리시본(jamsil-kids-home.html)으로 다시 완전 교체, 2026-11-27 하단(선물 카드 · 개선사항 접수 · 설치 띠)은 새 퍼블리시본(welcome.html)으로 교체, 2026-11-27 모든 부서 · 칸마다 준비중(ADR 0142): 교사행정업무는 표 맨 아래 한 줄, 챙길 선물 카드, 앱 설치. 행정업무(교사 · 관리자) 버튼은 /{부서}/office 로 연결. 아래는 이전 설명:  순백 바탕 · 헤어라인 · 검정 헤비 제목 · 컬러 번호 2열 표.
+@* 부서 소개(웰컴) 화면 — 2026-11-25 사용자 새 퍼블리시본 「JAMSIL KIDS · 유년부 주보 v2 — 홈」으로 완전 교체(ADR 0140 · 이전 틴트 카드판 대체). 2026-11-26 사용자 새 퍼블리시본(jamsil-kids-home.html)으로 다시 완전 교체, 2026-11-27 하단(선물 카드 · 개선사항 접수 · 설치 띠)은 새 퍼블리시본(welcome.html)으로 교체, 2026-11-27 모든 부서 · 칸마다 준비중(ADR 0142): 교사전용은 표 맨 아래 한 줄, 챙길 선물 카드, 앱 설치. 행정업무(교사 · 관리자) 버튼은 /{부서}/office 로 연결. 아래는 이전 설명:  순백 바탕 · 헤어라인 · 검정 헤비 제목 · 컬러 번호 2열 표.
    현재 있는 기능만 연결: 내 정보(계정) · 대표 사진 · 날짜 · 제목 · 예배 줄 · 주보 · 앨범 · 도전!!! 성경말씀으로 가기 · 소개(글 + 예배 안내) · 앱 설치 ·
    (로그인한 사람만) 1주일 후 다시 보기 · 다시 보지 않기. 퍼블리시본의 「이번 주 말씀」 · 「미션북」 칸은 아직 없는 기능이라 연결하지 않았다. *@
 @{
@@ -99,10 +99,10 @@
                 <div class="@cls wl-tile--off" data-id="@t.Id" role="link" aria-disabled="true" aria-label="@(t.Label)@(t.NoLabel ? "" : " (준비중)")"><span class="wl-tile__row"><span class="wl-tile__num">@n</span><span class="wl-tile__go">@Html.Raw(ARROW)</span></span><span class="wl-tile__label">@t.Label</span>@if (!t.NoLabel) { <span class="wl-soon" aria-hidden="true"><span>@Html.Raw(CLOCK)준비중</span></span> }</div>
             }
         }
-        @* 교사행정업무: 표 전체 폭 한 줄 — 교사 · 관리자는 화살표, 로그인 전에는 자물쇠(누르면 로그인), 그 밖의 회원에게는 보이지 않는다 *@
+        @* 교사전용: 표 전체 폭 한 줄 — 교사 · 관리자는 화살표, 로그인 전에는 자물쇠(누르면 로그인), 그 밖의 회원에게는 보이지 않는다 *@
         @if (officeShow)
         {
-            <a class="wl-tile-wide wl-tile--t@(office ? "" : " wl-is-locked")" href="@officeHref"@(office ? Html.Raw("") : Html.Raw(" aria-label=\"교사행정업무 (로그인 필요)\""))><span class="wl-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="7.2" width="17.2" height="12.2" rx="1.8"/><path d="M9 7.2V5.6a1.4 1.4 0 0 1 1.4-1.4h3.2A1.4 1.4 0 0 1 15 5.6v1.6"/><path d="M3.4 12.2h17.2"/></svg></span><span class="wl-tile__label">교사행정업무</span><span class="wl-tile__go">@Html.Raw(office ? ARROW : LOCK)</span></a>
+            <a class="wl-tile-wide wl-tile--t@(office ? "" : " wl-is-locked")" href="@officeHref"@(office ? Html.Raw("") : Html.Raw(" aria-label=\"교사전용 (로그인 필요)\""))><span class="wl-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="7.2" width="17.2" height="12.2" rx="1.8"/><path d="M9 7.2V5.6a1.4 1.4 0 0 1 1.4-1.4h3.2A1.4 1.4 0 0 1 15 5.6v1.6"/><path d="M3.4 12.2h17.2"/></svg></span><span class="wl-tile__label">교사전용</span><span class="wl-tile__go">@Html.Raw(office ? ARROW : LOCK)</span></a>
         }
     </nav>
 
