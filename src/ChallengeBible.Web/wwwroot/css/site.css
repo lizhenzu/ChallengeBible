@@ -218,6 +218,9 @@ details.create > summary::-webkit-details-marker { display: none; }
 .story { margin: 0; font-size: calc(16px * var(--fs)); line-height: 1.9; word-break: keep-all; }
 .story.big { font-size: calc(19px * var(--fs)); font-weight: 700; }
 .story .nm { color: var(--accent-tx, var(--accent)); }
+.story.pray { white-space: pre-line; }   /* 기도문은 쓴 줄바꿈 그대로(R-401) */
+.ce-pv .story .half { display: block; height: .5lh; }
+.ce-pv .story .amen { display: block; text-align: right; }
 .mbody .empty { padding: 32px 0; text-align: center; color: var(--dim); }
 .picks { display: flex; flex-direction: column; gap: 8px; }
 /* 선택 카드(시안): 아직 안 한 것은 연한 초록, 한 것은 회색 + 초록 체크 */
@@ -2043,6 +2046,13 @@ body:has(main.w760) .top .wrap, body:has(main.w760) .admintop .wrap.hd, body:has
 .slc-ref { margin: 10px 0 0; font-size: 13px; font-weight: 800; color: var(--accent-tx, var(--accent)); }
 .slc-txt { margin-top: 6px; padding: 12px; border-radius: 10px; background: var(--soft); font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
 .slc-txt p { margin: 0; }
+.slc-txt.pre { white-space: pre-wrap; }
+.slc-txt.own { color: var(--dim); }
+.slc-txt .nm { color: var(--accent-tx, var(--accent)); }
+.slc-ver { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; }
+.slc-ver span { font-size: 12px; padding: 3px 8px; border-radius: 10px; background: var(--soft); color: var(--dim); }
+.slc-ver span.on { background: var(--accent-bg); color: var(--accent-tx, var(--accent)); font-weight: 800; }
+.cp-fields .in.ta.slc-pray { min-height: 240px; line-height: 1.7; resize: vertical; }
 .slc-btns { display: flex; gap: 8px; margin-top: 14px; }
 .slc-btns .btn { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; font-size: 15px; border-radius: 10px; text-decoration: none; }
 .cp { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; padding-bottom: 16px; }

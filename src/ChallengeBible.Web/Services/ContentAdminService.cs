@@ -23,7 +23,8 @@ public sealed class ContentInput
     public string? Commentary { get; set; }
     public string? TraitName { get; set; }
     public string? TraitNameEn { get; set; }
-    public string? Paragraphs { get; set; }   // 한 줄 = 한 문단
+    public string? Paragraphs { get; set; }   // 기도: 이름 넣는 기도(통째로 한 문단, R-401)
+    public string? OwnPrayer { get; set; }    // 기도: 내가 드리는 기도
     public string? Question { get; set; }
     public string? Background { get; set; }
     public string Format { get; set; } = QuizFormat.Choice;
@@ -186,7 +187,7 @@ public sealed class ContentAdminService(ISystemDb systemDb, TimeProvider time)
         {
             case ContentKind.Prayer when await Shared(ctx.DailyPrayers).SingleOrDefaultAsync(x => x.DayNo == no, ct) is { } p:
                 (i.TraitName, i.TraitNameEn) = (p.TraitName, p.TraitNameEn);
-                i.Paragraphs = string.Join("\n", JsonSerializer.Deserialize<List<string>>(p.Paragraphs) ?? []);
+                (i.Paragraphs, i.OwnPrayer) = PrayerText.Split(JsonSerializer.Deserialize<List<string>>(p.Paragraphs) ?? []);
                 SetRange(i, p);
                 return (i, p.Status, p.Id);
             case ContentKind.Recite when await Shared(ctx.WeeklyVerses).SingleOrDefaultAsync(x => x.WeekNo == no, ct) is { } v:
@@ -221,7 +222,7 @@ public sealed class ContentAdminService(ISystemDb systemDb, TimeProvider time)
                 break;
             case ContentKind.Prayer:
                 if (Blank(i.TraitName)) e["TraitName"] = "성품 이름을 써 주세요.";
-                if (Lines(i.Paragraphs).Count == 0) e["Paragraphs"] = "기도문을 한 줄 이상 써 주세요.";
+                PrayerText.Validate(i.Paragraphs, i.OwnPrayer, e);
                 if (i.SlotNo is < 1 or > DailyPrayer.MaxDayNo) e["Date"] = $"기도는 1 ~ {DailyPrayer.MaxDayNo}일 가운데 골라요.";
                 break;
             case ContentKind.Quiz:
@@ -295,6 +296,8 @@ public sealed class ContentAdminService(ISystemDb systemDb, TimeProvider time)
 
         // 공개된 객관식은 정답 보기가 있어야 해서(CK_DailyQuiz_Correct) 퀴즈는 초안으로 저장 → 보기 · 정답 → 상태
         target.Status = target is DailyQuiz ? ContentStatus.Draft : status;
+        // 새 개정도 원본 기도문을 이어받아야, 고치지 않은 문단 모양이 지켜진다(R-401)
+        if (target is DailyPrayer np && current is DailyPrayer cp) np.Paragraphs = cp.Paragraphs;
         Apply(kind, target, input);
         await ctx.SaveChangesAsync(ct);
         if (target is DailyQuiz quiz)
@@ -317,7 +320,8 @@ public sealed class ContentAdminService(ISystemDb systemDb, TimeProvider time)
                 break;
             case DailyPrayer p:
                 (p.DayNo, p.TraitName, p.TraitNameEn) = (i.SlotNo, i.TraitName!.Trim(), Trim(i.TraitNameEn));   // 공용은 날짜 없이 날짜 번호만(0053)
-                p.Paragraphs = JsonSerializer.Serialize(Lines(i.Paragraphs), Json);
+                if (!PrayerText.Same(JsonSerializer.Deserialize<List<string>>(p.Paragraphs) ?? [], i.Paragraphs, i.OwnPrayer))
+                    p.Paragraphs = JsonSerializer.Serialize(PrayerText.Join(i.Paragraphs, i.OwnPrayer), Json);
                 break;
             case DailyQuiz q:
                 (q.ExposeDate, q.Question, q.Background, q.Format, q.Explanation) = (i.Date, i.Question!.Trim(), Trim(i.Background), i.Format, Trim(i.Explanation));

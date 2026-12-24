@@ -125,7 +125,7 @@ public class ContentAdminServiceTests
     }
 
     [Fact]
-    public async Task 공용_기도는_날짜_번호_1_31_줄마다_문단_0053()
+    public async Task 공용_기도는_날짜_번호_1_31_판마다_문단_하나_0053_R401()
     {
         var p = new ContentInput { SlotNo = 32, TraitName = "신뢰", Paragraphs = "하나님, {이름}이(가) 믿게 해 주세요.\n\n두 번째 문단", Book = 20, StartChapter = 3, StartVerse = 5, EndChapter = 3, EndVerse = 6 };
         Assert.True((await Svc.SaveAsync(_op.UserName!, ContentKind.Prayer, p, true)).ContainsKey("Date"));
@@ -135,7 +135,7 @@ public class ContentAdminServiceTests
         {
             var row = raw.DailyPrayers.Single();
             Assert.Equal(((byte?)5, (DateOnly?)null), (row.DayNo, row.ExposeDate));
-            Assert.Equal("[\"하나님, {이름}이(가) 믿게 해 주세요.\",\"두 번째 문단\"]", row.Paragraphs);
+            Assert.Equal("[\"하나님, {이름}이(가) 믿게 해 주세요.\\n\\n두 번째 문단\"]", row.Paragraphs);
         }
         var days = await Svc.SlotsAsync(_op.UserName!, ContentKind.Prayer);
         Assert.Equal((31, ContentStatus.Published, "신뢰"), (days.Count, days[4].Status, days[4].Title));
@@ -175,5 +175,16 @@ public class ContentAdminServiceTests
     {
         var t = InMemoryDb.SeedAccount(_db, "eunhye", "이은혜");
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Svc.SaveAsync(t.UserName!, ContentKind.Word, Word(), true));
+    }
+
+    [Fact]   // R-401: 두 판일 때만 나누고, 고치지 않으면 저장 모양을 그대로 둔다(예전 줄 단위 저장)
+    public void R401_기도_두_판_나누기와_예전_모양_지키기()
+    {
+        Assert.Equal(("{이름} 기도", "제 기도"), PrayerText.Split(["{이름} 기도", "제 기도"]));
+        string[] old = ["하나님,", "{이름} 기도", "아멘"];
+        var (named, own) = PrayerText.Split(old);
+        Assert.Equal(("하나님,\n\n{이름} 기도\n\n아멘", ""), (named, own));
+        Assert.True(PrayerText.Same(old, named.Replace("\n", "\r\n"), own));
+        Assert.False(PrayerText.Same(old, named + " 고침", own));
     }
 }
