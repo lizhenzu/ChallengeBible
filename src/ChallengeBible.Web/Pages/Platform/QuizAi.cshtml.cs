@@ -8,14 +8,14 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace ChallengeBible.Web.Pages.Platform;
 
-/// <summary>`/platform/quiz-ai?date=` AI 퀴즈 출제(ADR 0164, R-398): 그날 말씀으로 만든 문제 10개에서 하나를 골라 그날 공용 퀴즈로 등록한다. 플랫폼 관리자만.</summary>
+/// <summary>`/platform/quiz-ai?date=` AI 퀴즈 출제(ADR 0164, R-398): 그날 말씀으로 한 문제씩 만들고, 그중 하나를 골라 그날 공용 퀴즈로 등록한다. 플랫폼 관리자만.</summary>
 [Authorize(Policy = CurrentUser.PlatformAdminPolicy)]
 public class QuizAiModel(QuizAiService quizAi, TimeProvider time) : PageModel, ITitled
 {
     public string Title => "AI 퀴즈 출제 · 플랫폼";
     [BindProperty(SupportsGet = true)] public DateOnly Date { get; set; }
-    /// <summary>바꾸기 확인이 필요해 돌아왔을 때 고른 문제(0부터).</summary>
-    [BindProperty(SupportsGet = true)] public int? Pick { get; set; }
+    /// <summary>바꾸기 확인이 필요해 돌아왔을 때 고른 문제의 표식.</summary>
+    [BindProperty(SupportsGet = true)] public string? Pick { get; set; }
     [TempData] public string? Note { get; set; }
     /// <summary>퀴즈 출제 화면이 읽는 알림.</summary>
     [TempData] public string? Ok { get; set; }
@@ -58,24 +58,29 @@ public class QuizAiModel(QuizAiService quizAi, TimeProvider time) : PageModel, I
         return new JsonResult(new { running = (await quizAi.ViewAsync(User.UserName()!, Date, ct)).Status == ChallengeBible.Infrastructure.Data.QuizAiDraft.Running });
     }
 
-    /// <summary>[AI 출제] · [다시 만들기]. 이미 만든 문제가 있으면 again 일 때만 새로 부른다.</summary>
-    public async Task<IActionResult> OnPostStartAsync(bool again, CancellationToken ct)
+    /// <summary>[AI 출제] · [문제 추가](add = 보이던 문제 수) · [처음부터](again). 그냥 열면 이미 만든 문제를 보여 준다.</summary>
+    public async Task<IActionResult> OnPostStartAsync(bool again, int? add, CancellationToken ct)
     {
         if (BadDate) return Redirect("/platform/content/quiz/check");
-        await quizAi.StartAsync(User.UserName()!, Date, again, ct);
-        return Redirect(Here);
+        Note = await quizAi.StartAsync(User.UserName()!, Date, again, add, ct) switch
+        {
+            QuizAiStart.NoKey => "클로드 API 키가 없어서 만들지 못했어요. AI 출제 설정에서 키를 넣어 주세요.",
+            QuizAiStart.NoWord => "이 날은 말씀 구절이 없어서 만들지 못했어요. 말씀 입력에서 먼저 넣어 주세요.",
+            _ => null,   // 말씀이 바뀐 것은 화면이 늘 알린다
+        };
+        return Redirect(add is null || Note is not null ? Here : Here + "#add");
     }
 
     /// <summary>[N번 문제로 등록].</summary>
-    public async Task<IActionResult> OnPostRegisterAsync(long stamp, int? item, bool replace, CancellationToken ct)
+    public async Task<IActionResult> OnPostRegisterAsync(string? item, bool replace, CancellationToken ct)
     {
         if (BadDate) return Redirect("/platform/content/quiz/check");
         if (item is not { } pick) { Note = "문제를 하나 골라 주세요."; return Redirect(Here); }
-        switch (await quizAi.RegisterAsync(User.UserName()!, Date, stamp, pick, replace, ct))
+        switch (await quizAi.RegisterAsync(User.UserName()!, Date, pick, replace, ct))
         {
             case QuizAiRegister.Ok: Ok = "ai-registered"; return Redirect(BackUrl);
-            case QuizAiRegister.NeedConfirm: return Redirect($"{Here}&pick={pick}");
-            case QuizAiRegister.Stale: Note = "그 사이 문제를 다시 만들었어요. 새 문제에서 골라 주세요."; return Redirect(Here);
+            case QuizAiRegister.NeedConfirm: return Redirect($"{Here}&pick={Uri.EscapeDataString(pick)}");
+            case QuizAiRegister.Stale: Note = "그 사이 문제가 바뀌었어요. 다시 골라 주세요."; return Redirect(Here);
             default: Note = "이 문제는 등록하지 못했어요. 다른 문제를 골라 주세요."; return Redirect(Here);
         }
     }

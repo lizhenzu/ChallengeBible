@@ -14,7 +14,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ChallengeBible.Tests.Web;
 
-/// <summary>AI 퀴즈 출제(ADR 0164, R-398): 그날 말씀 본문 → 클로드 → 문제 10개 → 하나 골라 등록. 플랫폼 관리자만.</summary>
+/// <summary>AI 퀴즈 출제(ADR 0164, R-398): 그날 말씀 본문 → 클로드 → 한 문제씩 유형을 돌아가며 → 하나 골라 등록. 플랫폼 관리자만.</summary>
 public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
 {
     private const string Key = "sk-ant-SECRET-4f2a", Page = "/platform/quiz-ai?date=2027-01-04", Setting = "/platform/quiz-ai/setting";
@@ -27,14 +27,15 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
     internal sealed class FakeAi : IQuizAiClient
     {
         public int Calls; public string? Key, Model, System, User, Error;
-        public string Json = Sample();
+        /// <summary>비우면 부를 때마다 새 문제(AI 문제 1?, 2? …).</summary>
+        public string? Json;
         public TaskCompletionSource? Gate;
         public async Task<QuizAiReply> AskAsync(string apiKey, string model, string system, string user, CancellationToken ct)
         {
-            Interlocked.Increment(ref Calls);
+            var n = Interlocked.Increment(ref Calls);
             (Key, Model, System, User) = (apiKey, model, system, user);
             if (Gate is not null) await Gate.Task.WaitAsync(ct);
-            return Error is null ? new(Json, model, 1200, 5000) : throw new QuizAiException(Error);
+            return Error is null ? new(Json ?? JsonSerializer.Serialize(new { items = new[] { Item(n) } }), model, 1200, 5000) : throw new QuizAiException(Error);
         }
     }
 
@@ -74,8 +75,8 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
 
     [GeneratedRegex("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")]
     private static partial Regex TokenRx();
-    [GeneratedRegex("name=\"stamp\" value=\"(\\d+)\"")]
-    private static partial Regex StampRx();
+    [GeneratedRegex("name=\"item\" value=\"([0-9A-F]+)\"")]
+    private static partial Regex ItemRx();
 
     private async Task<HttpClient> Login(string email = "op@example.com")
     {
@@ -103,15 +104,26 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
         for (var i = 0; i < 200; i++) { if (Draft() is { Status: not QuizAiDraft.Running } d) return d; await Task.Delay(25); }
         throw new TimeoutException("만들기가 끝나지 않았다");
     }
-    private async Task<HttpClient> Ready()
+    /// <summary>화면에 있는 폼을 브라우저처럼 그대로 보낸다: 그 폼 안의 숨은 값(확인 값 포함)만 쓴다.</summary>
+    private static async Task<HttpResponseMessage> Submit(HttpClient c, string mark, params (string, string)[] f)
+    {
+        var form = Regex.Matches(await c.GetStringAsync(Page), "<form\\b[^>]*>.*?</form>", RegexOptions.Singleline).Select(m => m.Value).Single(x => x.Contains(mark));
+        var hidden = Regex.Matches(form, "<input[^>]*type=\"hidden\"[^>]*>").Select(m => (Regex.Match(m.Value, "name=\"([^\"]+)\"").Groups[1].Value, WebUtility.HtmlDecode(Regex.Match(m.Value, "value=\"([^\"]*)\"").Groups[1].Value)));
+        var action = WebUtility.HtmlDecode(Regex.Match(form, "action=\"([^\"]+)\"").Groups[1].Value);
+        return await c.PostAsync(action, new FormUrlEncodedContent(hidden.Concat(f).Select(x => new KeyValuePair<string, string>(x.Item1, x.Item2))));
+    }
+    private static Task<HttpResponseMessage> Add(HttpClient c, int shown) => Post(c, Page + "&handler=Start", ("add", shown.ToString()));
+    private List<QuizAiItem> Made() => JsonSerializer.Deserialize<List<QuizAiItem>>(Draft().ItemsJson ?? "[]", JsonSerializerOptions.Web)!;
+    private async Task<HttpClient> Ready(int count = 1)
     {
         var op = await Login();
         await SaveKey(op);
         await Start(op);
         await Finished();
+        for (var i = 1; i < count; i++) { await Add(op, i); await Finished(); }
         return op;
     }
-    private static async Task<string> Stamp(HttpClient c) => StampRx().Match(await c.GetStringAsync(Page)).Groups[1].Value;
+    private static async Task<string[]> Keys(HttpClient c) => ItemRx().Matches(await c.GetStringAsync(Page)).Select(m => m.Groups[1].Value).ToArray();
 
     [Fact]
     public async Task 부서_관리자는_화면도_만들기도_등록도_설정도_못_한다()
@@ -121,7 +133,7 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
         using var scope = _app.Services.CreateScope();
         var svc = scope.ServiceProvider.GetRequiredService<QuizAiService>();
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => svc.StartAsync("kidsadmin@example.com", Day, true));
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => svc.RegisterAsync("kidsadmin@example.com", Day, 0, 0, true));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => svc.RegisterAsync("kidsadmin@example.com", Day, "x", true));
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => svc.SettingAsync("kidsadmin@example.com"));
         Assert.Equal(0, _ai.Calls);
     }
@@ -154,16 +166,18 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var op = await Login();
         await Start(op);
-        Assert.Contains("클로드 API 키가 아직 없어요", await Html(op, Page));
+        var html = await Html(op, Page);
+        Assert.Contains("클로드 API 키가 아직 없어요", html); Assert.DoesNotContain("키가 없어서", html);   // 같은 안내를 두 번 하지 않는다
         await SaveKey(op);
         await Post(op, "/platform/quiz-ai?date=2027-01-05&handler=Start");
-        Assert.Contains("말씀 구절이 없어요", await Html(op, "/platform/quiz-ai?date=2027-01-05"));
+        html = await Html(op, "/platform/quiz-ai?date=2027-01-05");
+        Assert.Contains("말씀 구절이 없어요", html); Assert.DoesNotContain("구절이 없어서", html);
         Assert.Equal(0, _ai.Calls);
         Assert.Equal(HttpStatusCode.Redirect, (await op.GetAsync("/platform/quiz-ai?date=abc")).StatusCode);
     }
 
     [Fact]
-    public async Task R398_그날_말씀의_개역개정_본문만_보내고_문제_10개를_보여_준다()
+    public async Task R398_그날_말씀의_개역개정_본문만_보내고_한_문제를_보여_준다()
     {
         var op = await Ready();
         Assert.Contains("23:1 여호와는 나의 목자시니\n23:2 푸른 풀밭에 누이시며\n", _ai.User);
@@ -172,21 +186,125 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.DoesNotContain("범위 밖", _ai.User); Assert.DoesNotContain("앞 장", _ai.User);
         Assert.DoesNotContain("example.com", _ai.User + _ai.System);   // 개인정보는 보내지 않는다
         var html = await Html(op, Page);
-        Assert.Contains("문제 10개", html);
-        Assert.Equal(10, Regex.Count(html, "<b>배경</b>.*?<b>문제</b>.*?<b>4지선다</b>.*?<b>힌트</b>", RegexOptions.Singleline));   // 접지 않고 이 순서로
-        Assert.Contains("10번 · 내용 확인", html);
+        Assert.Contains("문제 1개", html);
+        Assert.Equal(1, Regex.Count(html, "<b>배경</b>.*?<b>문제</b>.*?<b>4지선다</b>.*?<b>힌트</b>", RegexOptions.Singleline));   // 접지 않고 이 순서로
+        Assert.Contains("1번 · 인물·화자 찾기", html); Assert.Contains("다음 유형: 행동 내용 고르기", html);
+        Assert.Contains("이번 유형: 인물·화자 찾기\n", _ai.User); Assert.DoesNotContain("앞에서 낸 문제", _ai.User);
         Assert.Matches("class=\"qai-c ok\">3\\. 다1\\s*<em>정답</em>", html);
-        Assert.Equal(10, Regex.Count(html, "name=\"item\""));
+        Assert.Single(await Keys(op));
     }
 
     [Fact]
-    public async Task R398_이미_만든_문제는_다시_부르지_않고_다시_만들기_때만_부른다()
+    public async Task R398_추가할_때마다_다음_유형으로_하나씩_늘고_열_개_다음은_첫_유형이다()
+    {
+        var op = await Ready(10);
+        Assert.Equal(QuizAiService.Types, Made().Select(x => x.Type));
+        Assert.Contains("다음 유형: 인물·화자 찾기 (처음 유형으로 돌아가요)", await Html(op, Page));
+        var r = await Add(op, 10); await Finished();
+        Assert.EndsWith("#add", r.Headers.Location!.ToString());
+        await Add(op, 11); await Finished();
+        Assert.Equal((12, 12), (_ai.Calls, Made().Count));
+        Assert.Equal(QuizAiService.Types[..2], Made().Skip(10).Select(x => x.Type));
+        Assert.Equal(Enumerable.Range(1, 12).Select(n => $"AI 문제 {n}?"), Made().Select(x => x.Question));   // 앞 문제는 그대로
+        Assert.Contains("- (상황 적용) AI 문제 10? 정답 3번: 다10\n", _ai.User);   // 겹치지 않게 앞 문제를 알려 준다
+        Assert.Equal((12 * 1200L, 12 * 5000L), (Draft().InputTokens, Draft().OutputTokens));
+    }
+
+    [Fact]
+    public async Task R398_본문에_맞지_않는_유형을_AI가_넘기면_그_다음_유형부터_이어_간다()
     {
         var op = await Ready();
+        _ai.Json = JsonSerializer.Serialize(new { items = new[] { new { type = "이유 찾기", verse = "v", background = "b", question = "q?", choices = new[] { "1", "2", "3", "4" }, correctNumber = 1, hint = "h" } } });
+        await Add(op, 1); await Finished();
+        Assert.Equal("이유 찾기", Made()[1].Type);
+        Assert.Contains("다음 유형: 하나님의 성품", await Html(op, Page));
+        QuizAiItem Old(string type) => new(type, "", "", "", [], 1, "");
+        Assert.Equal(QuizAiService.Types[0], QuizAiService.NextType(Enumerable.Repeat(Old("내용 확인"), 10).ToList()));   // 유형 이름이 다른 예전 묶음
+    }
+
+    [Fact]
+    public async Task R398_추가가_실패하거나_만드는_중이어도_앞_문제는_남고_등록할_수_있다()
+    {
+        var op = await Ready(2);
+        _ai.Error = "AI 서버가 바빠요.";
+        await Add(op, 2); await Finished();
+        var html = await Html(op, Page);
+        Assert.Contains("3번 문제를 만들지 못했어요", html); Assert.Contains("AI 서버가 바빠요. 앞의 문제는 그대로예요.", html);
+        Assert.Equal(2, (await Keys(op)).Length);
+        await Start(op);   // [AI 출제]로 다시 열어도 새로 부르지 않는다
+        Assert.Equal(3, _ai.Calls);
+
+        (_ai.Error, _ai.Json) = (null, JsonSerializer.Serialize(new { items = new[] { Item(1) } }));
+        await Add(op, 2); await Finished();
+        Assert.Contains("앞과 똑같은 문제가 나왔어요", await Html(op, Page));
+
+        (_ai.Json, _ai.Gate) = (null, new());
+        await Add(op, 2);
+        html = await Html(op, Page);
+        Assert.Contains("3번 문제를 만들고 있어요", html); Assert.Contains("data-status=\"/platform/quiz-ai", html); Assert.DoesNotContain("다음 유형:", html);
+        await Post(op, Page + "&handler=Register", ("item", (await Keys(op))[1]));
+        using (var raw = InMemoryDb.Raw(_db)) Assert.Equal("AI 문제 2?", raw.DailyQuizzes.Single().Question);
+        _ai.Gate.SetResult(); await Finished();
+        Assert.Equal(3, Made().Count);
+    }
+
+    [Fact]
+    public async Task R398_화면의_폼을_그대로_보내도_만들기_추가_등록_바꾸기_처음부터가_된다()
+    {
+        var op = await Login();
+        await SaveKey(op);
+        async Task Ok(Task<HttpResponseMessage> r) => Assert.Equal(HttpStatusCode.Redirect, (await r).StatusCode);
+        await Ok(Submit(op, "qai-acts")); await Finished();
+        await Ok(Submit(op, "id=\"qaiAdd\"")); await Finished();
+        Assert.Equal(2, Made().Count);
+        var keys = await Keys(op);
+        await Ok(Submit(op, "id=\"qaiForm\"", ("item", keys[0])));
+        await Ok(Submit(op, "id=\"qaiForm\"", ("item", keys[1]), ("replace", "true")));
+        using (var raw = InMemoryDb.Raw(_db)) Assert.Equal("AI 문제 2?", raw.DailyQuizzes.Single(q => q.IsCurrent).Question);
+        await Ok(Submit(op, "data-again")); await Finished();
+        Assert.Equal("AI 문제 3?", Made().Single().Question);
+    }
+
+    [Fact]
+    public async Task 문제가_있는데_키나_말씀이_없어지면_만들지_못한_이유를_알린다()
+    {
+        var op = await Ready();
+        using (var raw = InMemoryDb.Raw(_db)) { raw.QuizAiSettings.Single().ApiKeyProtected = "x"; raw.SaveChanges(); }
+        await Add(op, 1);
+        Assert.Contains("클로드 API 키가 없어서", await Html(op, Page));
+        await SaveKey(op);
+        using (var raw = InMemoryDb.Raw(_db)) { raw.DailyWords.Remove(raw.DailyWords.Single()); raw.SaveChanges(); }
+        await Start(op, again: true);
+        Assert.Contains("말씀 구절이 없어서", await Html(op, Page));
+        Assert.Equal((1, 1), (_ai.Calls, Made().Count));
+    }
+
+    [Fact]
+    public async Task R398_질문_글이_같아도_배경이나_정답이_다르면_새_문제다()
+    {
+        var op = await Ready();
+        _ai.Json = JsonSerializer.Serialize(new { items = new[] { Item(1, correct: 2) } });
+        await Add(op, 1); await Finished();
+        Assert.Equal(2, Made().Count);
+    }
+
+    [Fact]
+    public async Task R398_추가를_연달아_눌러도_하나만_늘어난다()
+    {
+        var op = await Ready();
+        await Add(op, 1); await Finished();
+        await Add(op, 1);   // 문제가 하나 보이던 화면에서 또 누른 것
+        Assert.Equal((2, 2), (_ai.Calls, Made().Count));
+    }
+
+    [Fact]
+    public async Task R398_이미_만든_문제는_다시_부르지_않고_처음부터는_모두_지우고_첫_유형부터다()
+    {
+        var op = await Ready(3);
         await Start(op); await op.GetStringAsync(Page);
-        Assert.Equal(1, _ai.Calls);
+        Assert.Equal(3, _ai.Calls);
         await Start(op, again: true); await Finished();
-        Assert.Equal(2, _ai.Calls);
+        Assert.Equal((4, QuizAiService.Types[0], "AI 문제 4?"), (_ai.Calls, Made().Single().Type, Made().Single().Question));
     }
 
     [Fact]
@@ -244,8 +362,8 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
     [Fact]
     public async Task R398_고른_문제가_바로_공개되고_퀴즈_출제로_돌아간다()
     {
-        var op = await Ready();
-        var r = await Post(op, Page + "&handler=Register", ("stamp", await Stamp(op)), ("item", "5"));
+        var op = await Ready(6);
+        var r = await Post(op, Page + "&handler=Register", ("item", (await Keys(op))[5]));
         Assert.Equal("/platform/content/quiz/check?month=2027-01&date=2027-01-04", r.Headers.Location!.ToString());
         using (var raw = InMemoryDb.Raw(_db))
         {
@@ -262,16 +380,16 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
     [Fact]
     public async Task R398_이미_퀴즈가_있으면_확인한_뒤에만_바꾸고_예전_퀴즈는_보관한다()
     {
-        var op = await Ready();
-        var stamp = await Stamp(op);
-        await Post(op, Page + "&handler=Register", ("stamp", stamp), ("item", "0"));
-        var ask = await Post(op, Page + "&handler=Register", ("stamp", stamp), ("item", "1"));
-        Assert.EndsWith("&pick=1", ask.Headers.Location!.ToString());
+        var op = await Ready(2);
+        var keys = await Keys(op);
+        await Post(op, Page + "&handler=Register", ("item", keys[0]));
+        var ask = await Post(op, Page + "&handler=Register", ("item", keys[1]));
+        Assert.EndsWith("&pick=" + keys[1], ask.Headers.Location!.ToString());
         var html = await Html(op, ask.Headers.Location.ToString());
-        Assert.Contains("그날 퀴즈를 바꿀까요?", html); Assert.Contains("data-ask=\"1\"", html);
+        Assert.Contains("그날 퀴즈를 바꿀까요?", html); Assert.Contains("data-ask=\"1\"", html); Assert.Matches("value=\"" + keys[1] + "\"[^>]* checked", html);
         using (var raw = InMemoryDb.Raw(_db)) Assert.Equal("AI 문제 1?", raw.DailyQuizzes.Single().Question);
 
-        await Post(op, Page + "&handler=Register", ("stamp", stamp), ("item", "1"), ("replace", "true"));
+        await Post(op, Page + "&handler=Register", ("item", keys[1]), ("replace", "true"));
         using (var raw = InMemoryDb.Raw(_db))
         {
             Assert.Equal("AI 문제 2?", raw.DailyQuizzes.Single(q => q.IsCurrent).Question);
@@ -283,13 +401,12 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
     public async Task 그_사이_다시_만들었거나_없는_번호면_등록하지_않는다()
     {
         var op = await Ready();
-        var old = await Stamp(op);
-        await Task.Delay(5);
+        var old = (await Keys(op))[0];
         await Start(op, again: true); await Finished();
-        await Post(op, Page + "&handler=Register", ("stamp", old), ("item", "0"));
-        Assert.Contains("그 사이 문제를 다시 만들었어요", await Html(op, Page));
-        await Post(op, Page + "&handler=Register", ("stamp", await Stamp(op)), ("item", "10"));
-        await Post(op, Page + "&handler=Register", ("stamp", await Stamp(op)));
+        await Post(op, Page + "&handler=Register", ("item", old));
+        Assert.Contains("그 사이 문제가 바뀌었어요", await Html(op, Page));
+        await Post(op, Page + "&handler=Register", ("item", "0"));
+        await Post(op, Page + "&handler=Register");
         using var raw = InMemoryDb.Raw(_db);
         Assert.Empty(raw.DailyQuizzes);
     }
@@ -313,15 +430,19 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var op = await Ready();
         using (var raw = InMemoryDb.Raw(_db)) { raw.DailyWords.Single().EndVerse = 6; raw.SaveChanges(); }
-        Assert.Contains("예전 말씀(", await Html(op, Page));
+        var html = await Html(op, Page);
+        Assert.Contains("예전 말씀(", html); Assert.DoesNotContain("다음 유형:", html);
+        await Add(op, 1);   // 다른 말씀의 문제가 섞이지 않게 추가는 받지 않는다
+        Assert.Equal(1, _ai.Calls);
+        await Start(op, again: true); await Finished();
+        Assert.DoesNotContain("예전 말씀(", await Html(op, Page));
     }
 
     [Fact]
-    public void 모양이_틀린_문제는_빼고_열_개까지만_받는다()
+    public void 모양이_틀린_문제는_뺀다()
     {
         var json = JsonSerializer.Serialize(new { items = new[] { Item(1), Item(2, correct: 5), Item(3, choices: ["가", "나", "다"]), Item(4, choices: ["가", "가", "다", "라"]), Item(5, hint: " "), Item(6) } });
         Assert.Equal(["AI 문제 1?", "AI 문제 6?"], QuizAiService.Parse(json).Select(x => x.Question));
-        Assert.Equal(10, QuizAiService.Parse(Sample(13)).Count);
         foreach (var bad in new[] { "", "글", "[]", "{\"items\":null}", "{\"items\":[null]}", "{\"items\":[{}]}", "{\"items\":3}" }) Assert.Empty(QuizAiService.Parse(bad));
     }
 
@@ -367,6 +488,7 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.True(b.GetProperty("stream").GetBoolean());
         Assert.Equal("medium", b.GetProperty("output_config").GetProperty("effort").GetString());
         Assert.Equal("json_schema", b.GetProperty("output_config").GetProperty("format").GetProperty("type").GetString());
+        Assert.Equal(QuizAiService.Types, b.GetProperty("output_config").GetProperty("format").GetProperty("schema").GetProperty("properties").GetProperty("items").GetProperty("items").GetProperty("properties").GetProperty("type").GetProperty("enum").EnumerateArray().Select(x => x.GetString()));
         Assert.Equal("지시", b.GetProperty("system").GetString());
         foreach (var no in new[] { "thinking", "temperature", "tool_choice" }) Assert.False(b.TryGetProperty(no, out _));   // 이 모델들은 받지 않는다
     }
@@ -414,7 +536,7 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("AI 출제 설정", await Html(await Login(), Setting));
     }
 
-    private static readonly string Mockup = JsonSerializer.Serialize(new { items = new (string T, string V, string Q, string A)[]
+    private static readonly string[] Mockup = new (string T, string V, string Q, string A)[]
     {
         ("비유 이해", "1", "시편 23편에서 여호와를 누구에 비유했나요?", "목자"), ("내용 확인", "1", "목자이신 하나님이 함께하시니 나에게 무엇이 없다고 했나요?", "부족함"),
         ("행동 내용", "2", "하나님이 나를 누이시는 곳은 어디인가요?", "푸른 풀밭"), ("행동 내용", "2", "하나님은 나를 어떤 물 가로 인도하시나요?", "쉴 만한 물 가"),
@@ -423,7 +545,7 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
         ("약속", "6", "평생에 나를 따르는 것은 무엇인가요?", "선하심과 인자하심"), ("상황 적용", "4", "무서운 일이 생겼을 때 이 말씀처럼 할 일은 무엇인가요?", "함께하시는 하나님을 믿고 기도하기"),
     }.Select(x => new { type = x.T, verse = $"시편 23편 {x.V}절", question = x.Q, choices = new[] { "길을 잘 알아서", "친구가 많아서", x.A, "힘이 아주 세서" }, correctNumber = 3,
         background = "다윗은 어릴 때 양을 돌보는 목자였어요. 양을 지키던 때를 떠올리며 하나님이 자기를 돌보신다고 노래했어요. 골짜기처럼 무서운 곳을 지날 때도 마음이 든든했대요.",
-        hint = "다윗의 곁에 누가 계셨는지 떠올려 보세요. 시편 23편 4절을 읽어 보세요." }) });
+        hint = "다윗의 곁에 누가 계셨는지 떠올려 보세요. 시편 23편 4절을 읽어 보세요." }).Select(x => JsonSerializer.Serialize(new { items = new[] { x } })).ToArray();
 
     /// <summary>시안과 견줄 화면 HTML 저장(CB_SCREENS_DIR 이 있을 때만).</summary>
     [Fact]
@@ -437,11 +559,19 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
         await SaveKey(op); await Save(op, Setting, "ai-7-설정");
         _ai.Error = "AI 서버가 바빠요. 잠시 뒤 다시 눌러 주세요.";
         await Start(op); await Finished(); await Save(op, Page, "ai-6-실패");
-        (_ai.Error, _ai.Gate, _ai.Json) = (null, new(), Mockup);
+        (_ai.Error, _ai.Gate, _ai.Json) = (null, new(), Mockup[0]);
         await Start(op); await Save(op, Page, "ai-2-만드는중");
-        _ai.Gate.SetResult(); await Finished(); await Save(op, Page, "ai-3-목록");
-        var r = await Post(op, Page + "&handler=Register", ("stamp", await Stamp(op)), ("item", "0"));
-        await Save(op, r.Headers.Location!.ToString(), "ai-5-등록뒤"); await Save(op, Page + "&pick=5", "ai-4-바꾸기");
+        _ai.Gate.SetResult(); await Finished(); await Save(op, Page, "ai-3a-한문제");
+        (_ai.Gate, _ai.Json) = (new(), Mockup[1]);
+        await Add(op, 1); await Save(op, Page, "ai-3b-추가중");
+        _ai.Gate.SetResult(); await Finished(); _ai.Gate = null; await Save(op, Page, "ai-3c-두문제");
+        _ai.Error = "AI 서버가 바빠요. 잠시 뒤 다시 눌러 주세요."; await Add(op, 2); await Finished(); await Save(op, Page, "ai-3f-추가실패"); _ai.Error = null;
+        for (var i = 2; i < 10; i++) { _ai.Json = Mockup[i]; await Add(op, i); await Finished(); }
+        await Save(op, Page, "ai-3d-열문제");
+        _ai.Json = Mockup[0].Replace(JsonSerializer.Serialize("비유했나요").Trim('"'), "견주었나요"); await Add(op, 10); await Finished(); await Save(op, Page, "ai-3e-열한문제");
+        var keys = await Keys(op);
+        var r = await Post(op, Page + "&handler=Register", ("item", keys[0]));
+        await Save(op, r.Headers.Location!.ToString(), "ai-5-등록뒤"); await Save(op, Page + "&pick=" + keys[5], "ai-4-바꾸기");
     }
 
     [Fact]
