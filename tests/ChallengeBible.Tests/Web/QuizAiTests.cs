@@ -167,6 +167,8 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var op = await Ready();
         Assert.Contains("23:1 여호와는 나의 목자시니\n23:2 푸른 풀밭에 누이시며\n", _ai.User);
+        Assert.Contains("- 성경 범위: 시편 23편 1~2절\n- 출제 일자: 2027-01-04\n", _ai.System);   // 지시문의 자리도 그날 값으로
+        Assert.DoesNotContain("{{", _ai.System);
         Assert.DoesNotContain("범위 밖", _ai.User); Assert.DoesNotContain("앞 장", _ai.User);
         Assert.DoesNotContain("example.com", _ai.User + _ai.System);   // 개인정보는 보내지 않는다
         var html = await Html(op, Page);

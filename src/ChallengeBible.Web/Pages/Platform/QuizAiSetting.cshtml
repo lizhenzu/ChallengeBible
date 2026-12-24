@@ -24,6 +24,7 @@
         </div>
         <b><label for="qaiPrompt">출제 지시문</label></b>
         <textarea class="in" id="qaiPrompt" name="Prompt" spellcheck="false" maxlength="@QuizAiService.MaxPrompt">@Model.Prompt</textarea>
+        <p class="qai-lead"><code>@QuizAiPromptService.BibleRangeToken</code>는 그날 말씀 범위, <code>@QuizAiPromptService.ExposeDateToken</code>는 그날 날짜로 매일 저절로 바뀌어요.</p>
         <div class="qai-two set"><button type="button" class="btn s" id="qaiReset">기본으로</button><button type="submit" class="btn p">저장</button></div>
     </form>
     <template id="qaiDefault">@QuizAiService.Normalize(QuizAiService.DefaultPrompt)</template>

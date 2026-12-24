@@ -38,7 +38,7 @@ public sealed class QuizAiQueue
 /// </summary>
 public sealed class QuizAiService(ISystemDb systemDb, ContentAdminService content, IQuizAiClient ai, QuizAiQueue queue, IDataProtectionProvider dp, TimeProvider time, ILogger<QuizAiService> log)
 {
-    public const int ItemCount = 10, MaxKey = 300, MaxPrompt = 8000;
+    public const int ItemCount = 10, MaxKey = 300, MaxPrompt = 8000, PsalmsId = 19;
     public static readonly TimeSpan CallLimit = TimeSpan.FromMinutes(8), StaleAfter = TimeSpan.FromMinutes(10);
     public static readonly (string Id, string Label, string Note)[] Models =
     [
@@ -49,16 +49,40 @@ public sealed class QuizAiService(ISystemDb systemDb, ContentAdminService conten
 
     public const string DefaultPrompt = """
         너는 성경 교육 전문가이자 유년부 문제 출제자다.
-        함께 보낸 개역개정 본문만 근거로 4지선다 문제 10개를 만들어라.
+        아래 입력을 바탕으로 하루치 문제 후보 10개를 만들어라. 사용자는 이 중 1개를 골라 쓴다.
 
-        - 대상: 유년부(초1~3). 쉬운 낱말과 짧은 문장을 쓴다
-        - 10문제는 서로 다른 내용을 묻고, 본문 흐름 순서로 놓는다. 마지막은 상황 적용 문제로 한다
-        - 유형을 골고루 섞는다: 내용 확인, 반복어, 하나님의 성품, 약속, 사건 순서, 비유 이해, 빈칸 암송, 상황 적용
-        - 정답은 하나만, 근거 절을 붙인다. 본문에 없는 추측은 쓰지 않는다
-        - 오답은 그럴듯하게 쓰되 분명히 틀린 것으로 한다
-        - 정답 번호를 1~4번에 고르게 나눈다
-        - 배경은 3~4문장, 본문 상황을 쉬운 말로 쓴다. 정답을 미리 말하지 않는다
-        - 힌트는 정답을 직접 말하지 않고, 읽어 볼 절을 알려 준다
+        ## 입력
+        - 성경 범위: {{BibleRange}}
+        - 출제 일자: {{ExposeDate}}
+
+        ## 고정 조건
+        - 역본: 개역개정(함께 보낸 본문)
+        - 대상: 유년부(초1~3)
+        - 용도: 공과 복습
+        - 후보 10개, 4지선다
+
+        ## 진행 순서
+        1. 본문을 먼저 속으로 분석한다(출력하지 않는다): 장르, 흐름, 반복어, 인물과 화자, 하나님의 성품, 직접 나온 감정과 이유, 대조, 명령, 어려운 낱말, 암송 구절, 중심 교훈
+        2. 본문에 근거가 있는 유형만 골라 10개에 나눈다. 한 유형은 최대 2개
+           - 반복어 찾기 / 인물·화자 찾기 / 간구·행동 내용 고르기 / 인물의 마음 알기 / 이유 찾기 / 하나님의 성품 / 하나님의 명령·부탁 찾기 / 약속과 복 / 사건 순서 / 비교하기 / 비유 표현 이해 / 낱말 뜻 알기 / 빈칸 암송(1개) / 교훈 찾기(0~1개) / 상황 적용(1개)
+           - 인물·화자 찾기: 이름이나 호칭이 본문에 직접 나와야 한다
+           - 인물의 마음 알기, 이유 찾기: 본문에 직접 나온 경우에만 낸다
+           - 하나님의 명령·부탁 찾기: 약속과 복과 구분한다
+           - 비교하기: 대조가 분명히 나올 때만 낸다
+           - 낱말 뜻 알기: 일반적인 뜻이나 문맥으로 확인되는 뜻만 쓴다
+           - 교훈 찾기: 정답은 본문의 중심 교훈과 일치하고, 오답은 본문에 없는 교훈으로 한다
+           - 순서는 본문 흐름을 따른다. 교훈 찾기는 상황 적용 바로 앞, 상황 적용은 마지막
+
+        ## 출제 규칙
+        - 모든 정답은 본문에 근거하고 근거 절을 붙인다. 본문에 없는 추측은 쓰지 않는다
+        - 인용은 함께 보낸 본문의 표현을 그대로 쓴다. 기억으로 지어내지 않는다
+        - 오답은 그럴듯하게 만들되 정답은 하나만 되게 한다
+        - 정답 번호는 1~4번에 고르게 나눈다(같은 번호는 최대 3번)
+        - 쉬운 낱말과 짧은 문장을 쓴다. 10개 질문은 서로 다른 문장이어야 한다
+        - 배경: 1~5문장. 상황을 아이 눈높이로 설명하고, 근거 구절을 큰따옴표로 1~2절 인용한 뒤 위치를 붙인다. 빈칸 암송은 정답 단어를 가린다. 정답을 미리 말하지 않는다
+        - 문제: 끝에 근거 구절을 괄호로 붙인다. 예: 민준이는 어떻게 하는 것이 좋을까요? (고린도후서 5장 9~10절)
+        - 힌트: 정답을 말하지 않고 떠올리게 하는 한 문장 뒤에 "○○ ○장 ○절을 읽어 보세요."를 붙인다
+        - 위치 표기: 시편은 '편', 그 외는 '장', 절 범위는 '~'로 쓴다
         """;
 
     /// <summary>지시문을 고쳐도 늘 붙는 약속(화면과 등록이 기대는 모양).</summary>
@@ -176,8 +200,10 @@ public sealed class QuizAiService(ISystemDb systemDb, ContentAdminService conten
             var text = await PassageAsync(ctx, word, limit.Token);
             if (text.Length == 0) throw new QuizAiException("이 구절의 개역개정 본문이 없어요. 성경 데이터를 확인해 주세요.");
 
-            var user = $"출제 일자: {d.ExposeDate:yyyy-MM-dd}\n성경 범위: {d.BibleRef}\n제목: {word.Title}\n\n<본문>\n{text}</본문>";
-            var reply = await ai.AskAsync(key, row!.Model, (row.PromptText ?? Normalize(DefaultPrompt)) + FixedRules, user, limit.Token);
+            var (range, day) = (word.BookId == PsalmsId ? d.BibleRef.Replace("장", "편") : d.BibleRef, d.ExposeDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));   // 시편은 「편」
+            var system = QuizAiPromptService.Build(row!.PromptText ?? Normalize(DefaultPrompt), range, day) + FixedRules;
+            var user = $"출제 일자: {day}\n성경 범위: {range}\n제목: {word.Title}\n\n<본문>\n{text}</본문>";
+            var reply = await ai.AskAsync(key, row.Model, system, user, limit.Token);
             (d.Model, d.InputTokens, d.OutputTokens) = (reply.Model, reply.InputTokens, reply.OutputTokens);
             var items = Parse(reply.Json);
             if (items.Count == 0) throw new QuizAiException("AI가 준 문제의 모양이 맞지 않아요. 다시 만들어 주세요.");
