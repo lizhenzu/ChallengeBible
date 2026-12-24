@@ -98,8 +98,8 @@
                     <div class="slc-txt pre">@Marked(i.Paragraphs)</div>
                     if (!string.IsNullOrWhiteSpace(i.OwnPrayer))
                     {
-                        <div class="slc-ver"><b>내가 드리는 기도</b><span>저장만 해요</span></div>
-                        <div class="slc-txt pre own">@Marked(i.OwnPrayer)</div>
+                        <div class="slc-ver"><b>내가 드리는 기도</b><span class="on">아이 화면에 함께 나와요</span></div>
+                        <div class="slc-txt pre">@Marked(i.OwnPrayer)</div>
                     }
                 }
                 else
@@ -124,7 +124,7 @@
                                 <div class="f"><label for="te">영어 이름</label><input class="in" id="te" name="Input.TraitNameEn" value="@i.TraitNameEn" maxlength="40" /></div>
                             </div>
                             <div class="f"><label for="pp">이름 넣는 기도 <small>아이 화면에 나와요. {이름} 자리를 꼭 남기세요</small></label><textarea class="in ta slc-pray" id="pp" name="Input.Paragraphs">@i.Paragraphs</textarea><p class="hint bad">@E("Paragraphs")</p></div>
-                            <div class="f"><label for="po">내가 드리는 기도 <small>저장만 해요. 비워 두어도 돼요</small></label><textarea class="in ta slc-pray" id="po" name="Input.OwnPrayer">@i.OwnPrayer</textarea><p class="hint bad">@E("OwnPrayer")</p></div>
+                            <div class="f"><label for="po">내가 드리는 기도 <small>쓰면 아이 화면 아래에 함께 나와요. 비워 두어도 돼요</small></label><textarea class="in ta slc-pray" id="po" name="Input.OwnPrayer">@i.OwnPrayer</textarea><p class="hint bad">@E("OwnPrayer")</p></div>
                             <p class="hint">줄바꿈과 빈 줄은 쓴 그대로 저장돼요.</p>
                         }
                         else

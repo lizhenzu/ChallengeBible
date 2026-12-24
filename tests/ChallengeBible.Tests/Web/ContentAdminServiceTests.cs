@@ -181,6 +181,9 @@ public class ContentAdminServiceTests
     public void R401_기도_두_판_나누기와_예전_모양_지키기()
     {
         Assert.Equal(("{이름} 기도", "제 기도"), PrayerText.Split(["{이름} 기도", "제 기도"]));
+        Assert.Equal("제 기도", PrayerText.Own(["{이름} 기도", "제 기도"]));
+        Assert.Null(PrayerText.Own(["{이름} 기도"]));
+        Assert.Null(PrayerText.Own(["하나님,", "{이름} 기도", "아멘"]));
         string[] old = ["하나님,", "{이름} 기도", "아멘"];
         var (named, own) = PrayerText.Split(old);
         Assert.Equal(("하나님,\n\n{이름} 기도\n\n아멘", ""), (named, own));

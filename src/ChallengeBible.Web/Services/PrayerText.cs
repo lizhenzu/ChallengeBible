@@ -1,7 +1,7 @@
 namespace ChallengeBible.Web.Services;
 
 /// <summary>
-/// 기도문 두 판(R-401, ADR 0167): 「이름 넣는 기도」({이름} 있음, 아이 화면에 나옴)와 「내가 드리는 기도」(저장만).
+/// 기도문 두 판(R-401, ADR 0167): 「이름 넣는 기도」({이름} 있음, 아이 화면에 나옴)와 「내가 드리는 기도」(있으면 아이 화면에 아래에 함께 나옴).
 /// 저장은 한 판 = 문단 하나, 줄바꿈 · 빈 줄은 쓴 그대로. 아이 화면은 {이름} 있는 문단만 보여 준다(PrayerModel.Shown).
 /// </summary>
 public static class PrayerText
@@ -16,6 +16,9 @@ public static class PrayerText
         paragraphs is [var named, var own] && named.Contains(NameSlot) && !own.Contains(NameSlot)
             ? (named, own)
             : (string.Join("\n\n", paragraphs), "");
+
+    /// <summary>두 판으로 저장된 기도의 「내가 드리는 기도」. 없거나 예전 줄 단위 모양이면 null.</summary>
+    public static string? Own(IReadOnlyList<string> paragraphs) => Split(paragraphs).Own is { Length: > 0 } own ? own : null;
 
     /// <summary>입력이 저장된 것과 같으면 문단 모양을 건드리지 않는다(일괄 공개 · 다른 칸만 고침).</summary>
     public static bool Same(IReadOnlyList<string> saved, string? named, string? own)

@@ -27,9 +27,16 @@
             </section>
         }
         <section class="sec done s-ptext"><h2><span class="n">@no2</span>오늘의 기도문</h2>
+            @{ var own = ChallengeBible.Web.Services.PrayerText.Own(p.Paragraphs); }
+            @if (own is not null) { <h3 class="pray-h">가족 · 친구를 위한 기도</h3> }
             <div class="pcard">
                 @foreach (var para in PrayerModel.Shown(p.Paragraphs)) { <p class="story pray">@PrayerModel.Paragraph(para)</p> }
             </div>
+            @if (own is not null)
+            {
+                <h3 class="pray-h own">나를 위한 기도</h3>
+                <div class="pcard"><p class="story pray">@PrayerModel.Paragraph(own)</p></div>
+            }
         </section>
         @await Html.PartialAsync("_PickSection", new PickSection(Model, no3, "누구를 위해 기도했나요?", Mission.Prayer, "prayer"))
     }
