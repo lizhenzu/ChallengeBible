@@ -115,21 +115,27 @@ public sealed class ContentAdminService(ISystemDb systemDb, TimeProvider time)
     }
 
     /// <summary>공용 말씀 한 달의 입력 점검(R-216). 현재 개정만 읽고 말씀이 있는 날만 돌려준다. 플랫폼 관리자가 아니면 UnauthorizedAccessException.</summary>
-    public async Task<List<WordCheckDay>> WordCheckMonthAsync(string actor, DateOnly first, CancellationToken ct = default)
+    public Task<List<WordCheckDay>> WordCheckMonthAsync(string actor, DateOnly first, CancellationToken ct = default) =>
+        WordCheckAsync(actor, first, first.AddMonths(1).AddDays(-1), ct);
+
+    /// <summary>공용 말씀의 입력 점검(R-216), first ~ to. 한 해 입력 현황(R-400)도 같은 판정을 쓴다.</summary>
+    public async Task<List<WordCheckDay>> WordCheckAsync(string actor, DateOnly first, DateOnly to, CancellationToken ct = default)
     {
         await using var ctx = await OpenAsync(actor, ct);
-        var to = first.AddMonths(1).AddDays(-1);
         var words = await Shared(ctx.DailyWords).AsNoTracking().Where(x => x.ExposeDate >= first && x.ExposeDate <= to).OrderBy(x => x.ExposeDate).ToListAsync(ct);
         var clips = (await ctx.DailyWordClips.AsNoTracking().Where(c => c.WordDate >= first && c.WordDate <= to).ToListAsync(ct)).ToLookup(c => c.WordDate);
         return words.Select(w => WordCheck.Day(w, clips[w.ExposeDate])).ToList();
     }
 
     /// <summary>공용 퀴즈 한 달의 입력 점검(R-217). 현재 개정만 읽고 퀴즈가 있는 날만 돌려준다. 플랫폼 관리자가 아니면 UnauthorizedAccessException.</summary>
-    public async Task<List<QuizCheckDay>> QuizCheckMonthAsync(string actor, DateOnly first, CancellationToken ct = default)
+    public Task<List<QuizCheckDay>> QuizCheckMonthAsync(string actor, DateOnly first, CancellationToken ct = default) =>
+        QuizCheckAsync(actor, first, first.AddMonths(1).AddDays(-1), ct);
+
+    /// <summary>공용 퀴즈의 입력 점검(R-217), first ~ to. 한 해 입력 현황(R-400)도 같은 판정을 쓴다.</summary>
+    public async Task<List<QuizCheckDay>> QuizCheckAsync(string actor, DateOnly first, DateOnly to, CancellationToken ct = default)
     {
         await using var ctx = await OpenAsync(actor, ct);
-        var to = first.AddMonths(1).AddDays(-1);
-        var quizzes = await Shared(ctx.DailyQuizzes).AsNoTracking().Include(q => q.Choices).Include(q => q.AcceptedAnswers)
+        var quizzes = await Shared(ctx.DailyQuizzes).AsNoTracking().Include(q => q.Choices).Include(q => q.AcceptedAnswers).AsSplitQuery()
             .Where(q => q.ExposeDate >= first && q.ExposeDate <= to).OrderBy(q => q.ExposeDate).ToListAsync(ct);
         return quizzes.Select(QuizCheck.Day).ToList();
     }

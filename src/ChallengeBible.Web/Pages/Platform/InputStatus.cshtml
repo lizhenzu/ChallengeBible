@@ -1,0 +1,153 @@
+@page "/platform/input-status/{kind?}"
+@model ChallengeBible.Web.Pages.Platform.InputStatusModel
+@using ChallengeBible.Web.Pages.Platform
+@using ChallengeBible.Web.Services
+@* 확정 시안: docs/design/시안/플랫폼-입력현황-시안-1 ~ 3.png (2026-12-24, R-400) *@
+@{
+    var k = Model.K;
+    var prayer = k == ContentKind.Prayer;
+    var recite = k == ContentKind.Recite;
+    var hasSome = k is null or ContentKind.Word or ContentKind.Quiz;
+    var hasDraft = k != ContentKind.Word;   // 말씀은 초안이 없다(ADR 0161)
+    string Cls(InputState s) => s switch { InputState.Full => "a", InputState.Some => "s", InputState.Draft => "r", _ => "n" };
+    // 화면 낭독기: "빠진 곳 있음 2일, 없음 1일"
+    string Say(InputCount c, string unit) => c.Left == 0 ? "모두 채움" : string.Join(", ",
+        new[] { (InputState.Some, c.Some), (InputState.Draft, c.Draft), (InputState.None, c.None) }.Where(x => x.Item2 > 0).Select(x => $"{InputYear.Label(x.Item1)} {x.Item2}{unit}"));
+    IEnumerable<DateOnly> Month(int m) => Enumerable.Range(1, DateTime.DaysInMonth(Model.Year, m)).Select(d => new DateOnly(Model.Year, m, d));
+}
+@functions {
+    static Microsoft.AspNetCore.Html.HtmlString Chevron(bool left) => new($"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"{(left ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7")}\"/></svg>");
+}
+<partial name="_PlatformTop" />
+<main class="admin gut w760"><div class="wrap iv">
+    <h1>@Model.Heading</h1>
+    <p class="iv-sub">@(k switch
+    {
+        ContentKind.Word => "달을 누르면 말씀 입력으로 가요",
+        ContentKind.Quiz => "달을 누르면 퀴즈 출제로 가요",
+        ContentKind.Recite => "한 줄이 한 주예요 · 해마다 같은 주에 같은 구절이 나와요",
+        ContentKind.Prayer => "매달 같은 날짜에 같은 기도 · 31개면 1년이 다 차요",
+        _ => "말씀 · 퀴즈 · 암송 · 기도가 들어 있는지 봐요",
+    })</p>
+
+    <nav class="iv-tabs" aria-label="입력 현황 종류">
+        <a href="@Model.Link(null)" class="@(k is null ? "on" : null)" aria-current="@(k is null ? "page" : null)">전체</a>
+        @foreach (var t in InputStatusModel.Keys)
+        {
+            <a href="@Model.Link(t.Key)" class="@(k == t.Kind ? "on" : null)" aria-current="@(k == t.Kind ? "page" : null)">@InputYear.Name(t.Kind)</a>
+        }
+    </nav>
+
+    @if (!prayer)
+    {
+        <div class="iv-year">
+            @if (Model.Year > 2000) { <a href="@Model.Link(Model.Kind, Model.Year - 1)" aria-label="이전 해">@Chevron(true)</a> } else { <span></span> }
+            <b>@(Model.Year)년</b>
+            @if (Model.Year < 2100) { <a href="@Model.Link(Model.Kind, Model.Year + 1)" aria-label="다음 해">@Chevron(false)</a> } else { <span></span> }
+        </div>
+    }
+
+    @if (k is null)
+    {
+        <div class="iv-cards">
+            @foreach (var x in InputYear.Kinds)
+            {
+                var c = InputCount.Of(Model.Days[x].Values);
+                <a href="@Model.Link(InputStatusModel.Key(x))">
+                    <span class="iv-ct"><b>@InputYear.Name(x)</b><i>@(c.Percent)%</i></span>
+                    <span class="iv-cn"><b>@c.Full</b> / @(c.Total)일</span>
+                    <span class="iv-bar" aria-hidden="true"><i style="width:@(c.Percent)%"></i></span>
+                    <small class="@(c.Left > 0 ? "m" : null)">@(c.Left > 0 ? $"남은 날 {c.Left}일" : "모두 채웠어요")</small>
+                </a>
+            }
+        </div>
+        @if (Model.ShowTodo)
+        {
+            <section class="iv-todo">
+                <h2>@(Model.Year == Model.Today.Year ? "오늘부터 아직 안 된 날" : "아직 안 된 날")</h2>
+                @foreach (var t in Model.Todo)
+                {
+                    <a href="@InputStatusModel.DayLink(t.First, t.Date)"><span>@(t.Date.Month)월 @(t.Date.Day)일 @("일월화수목금토"[(int)t.Date.DayOfWeek])</span><b>@t.Text</b>@Chevron(false)</a>
+                }
+                @if (Model.Todo.Count == 0) { <p>@(Model.Year)년 끝까지 모두 채웠어요.</p> }
+            </section>
+        }
+    }
+    else
+    {
+        var c = InputCount.Of(prayer ? Model.Slots.Values : recite ? InputYear.WeeksIn(Model.Year).Select(n => Model.Slots[n]) : Model.Days[k.Value].Values);
+        var u = recite ? "주" : "일";
+        <p class="iv-done">@(c.Total)@u 중 <b>@(c.Full)@u</b> 완성</p>
+        <div class="iv-chips">
+            <span class="@(c.None > 0 ? "n" : "z")">없음 @c.None</span>
+            @if (hasDraft) { <span class="@(c.Draft > 0 ? "r" : "z")">초안 @c.Draft</span> }
+            @if (hasSome) { <span class="@(c.Some > 0 ? "s" : "z")">빠진 곳 있음 @c.Some</span> }
+        </div>
+    }
+
+    <p class="iv-legend" aria-hidden="true">
+        <span><i class="a"></i>@(hasSome ? "모두 채움" : "채움")</span>
+        @if (hasSome) { <span><i class="s"></i>빠진 곳 있음</span> }
+        @if (hasDraft) { <span><i class="r"></i>초안</span> }
+        <span><i class="n"></i>없음</span>
+        <span><i class="t"></i>오늘</span>
+    </p>
+
+    @if (k is null)
+    {
+        <div class="iv-months">
+            @for (var m = 1; m <= 12; m++)
+            {
+                <section>
+                    <h2>@(m)월</h2>
+                    @foreach (var x in InputYear.Kinds)
+                    {
+                        var days = Month(m).ToList();
+                        <div class="iv-row" role="img" aria-label="@(m)월 @InputYear.Name(x): @Say(InputCount.Of(days.Select(d => Model.Days[x][d])), "일")">
+                            <span>@InputYear.Name(x)</span>@foreach (var d in days) {<i class="@Cls(Model.Days[x][d])@(d == Model.Today ? " t" : "")"></i>}
+                        </div>
+                    }
+                </section>
+            }
+        </div>
+    }
+    else if (prayer)
+    {
+        <div class="iv-31">
+            @foreach (var (no, s) in Model.Slots.OrderBy(x => x.Key))
+            {
+                <a href="/platform/content/prayer?no=@no" class="@Cls(s)@(no == Model.Today.Day ? " t" : "")">@no<small>@(s == InputState.Full ? "공개" : InputYear.Label(s))</small></a>
+            }
+        </div>
+        <p class="iv-note">날짜를 누르면 기도 입력으로 가요. 29 ~ 31일은 그 날짜가 있는 달에만 나와요.</p>
+    }
+    else
+    {
+        <div class="iv-grid">
+            @for (var m = 1; m <= 12; m++)
+            {
+                var days = Month(m).ToList();
+                var weeks = days.GroupBy(InputYear.WeekNo).ToList();
+                var c = InputCount.Of(recite ? weeks.Select(w => Model.Slots[w.Key]) : days.Select(d => Model.Days[k.Value][d]));
+                var u = recite ? "주" : "일";
+                <a class="iv-mon" href="@Model.MonthLink(k.Value, m)" aria-label="@(m)월: @Say(c, u)">
+                    <span class="iv-mh"><b>@(m)월</b><i class="@(c.Left > 0 ? "m" : null)">@(c.Left > 0 ? $"{c.Left}{u} 남음" : "완성")</i></span>
+                    @if (recite)
+                    {
+                        @foreach (var w in weeks)
+                        {
+                            <span class="iv-wk @Cls(Model.Slots[w.Key])@(w.Contains(Model.Today) ? " t" : "")"><b>@(w.Key)주</b><span>@(w.Count() == 1 ? $"{w.First().Day}일" : $"{w.First().Day} ~ {w.Last().Day}일")</span></span>
+                        }
+                    }
+                    else
+                    {
+                        <span class="iv-cal">
+                            @for (var b = 0; b < (int)days[0].DayOfWeek; b++) {<i></i>}
+                            @foreach (var d in days) {<i class="@Cls(Model.Days[k.Value][d])@(d == Model.Today ? " t" : "")">@d.Day</i>}
+                        </span>
+                    }
+                </a>
+            }
+        </div>
+    }
+</div></main>
