@@ -103,6 +103,7 @@ builder.Services.AddHostedService<QuizAiWorker>();
 builder.Services.AddScoped<WordToolsService>();   // 말씀 입력 · 퀴즈 출제 도구(유년부에서 옮김)
 builder.Services.AddScoped<ResetService>();   // 완전 초기화(ADR 0102)
 builder.Services.AddScoped<YuyunbuImportService>();   // 유년부 계정 이관 API(ADR 0156)
+builder.Services.AddScoped<YuyunbuReadingImportService>();   // 유년부 통독 실적 반영 API(ADR 0169)
 builder.Services.AddScoped<MemberExportService>();   // 회원 내보내기(복원용 SQL, 2026-11-21)
 builder.Services.AddScoped<Prayer365Service>();   // 자녀를 위한 365축복기도(ADR 0106)
 builder.Services.AddScoped<SqlConsoleService>();   // 플랫폼 SQL 실행(ADR 0107)

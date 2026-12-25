@@ -71,7 +71,7 @@
                 var done = r.State == RoundState.Completed;
                 <li>
                     <span><b>@(r.RoundNo)회차</b> <span class="rr-tag @(done ? "ok" : "cl")">@(done ? "완독" : "중간에 닫음")</span><br />
-                        <small>@RoundsModel.Ymd(r.Started) ~ @(r.Ended is { } e ? RoundsModel.Ymd(e) : "")@(r.Days is int d ? $" · {d}일 걸림" : "")</small></span>
+                        <small>@(r.StartKnown ? RoundsModel.Ymd(r.Started) + " ~ " : "")@(r.Ended is { } e ? RoundsModel.Ymd(e) : "")@(r.Days is int d ? $" · {d}일 걸림" : "")</small></span>
                     <span class="r"><b class="num">@r.Percent.ToString("0.0")%</b><small class="num">@(r.Read.ToString("N0"))장</small></span>
                 </li>
             }

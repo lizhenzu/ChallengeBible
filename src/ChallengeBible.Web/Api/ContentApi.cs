@@ -61,6 +61,8 @@ public static class ContentApi
         // 유년부 계정 이관(ADR 0156, R-394): 유년부 사이트의 [챌린지 방으로 이관]이 몇십 명씩 보낸다. 키 · 계정은 위 API 와 같다
         app.MapPost("/api/platform/import/yuyunbu", (HttpContext http, IConfiguration config, [FromServices] YuyunbuImportService import, ILoggerFactory logs, CancellationToken ct) =>
             ImportAsync(http, config, import, logs, ct)).AllowAnonymous();
+        app.MapPost("/api/platform/import/yuyunbu/reading", (HttpContext http, IConfiguration config, [FromServices] YuyunbuReadingImportService import, ILoggerFactory logs, CancellationToken ct) =>
+            ImportReadingAsync(http, config, import, logs, ct)).AllowAnonymous();
     }
 
     private static async Task<IResult> ImportAsync(HttpContext http, IConfiguration config, YuyunbuImportService import, ILoggerFactory logs, CancellationToken ct)
@@ -84,6 +86,35 @@ public static class ContentApi
             return Results.Ok(new
             {
                 created = r.Created, updated = r.Updated, kids = r.Kids, elementary = r.Elementary, lobby = r.Lobby, admins = r.Admins,
+                skipped = r.Skipped.Select(x => new { userName = x.UserName, reason = x.Reason }),
+            });
+        }
+        catch (UnauthorizedAccessException) { return NotReady(logs, "ContentApi:ActorUserName 가 활성 플랫폼 관리자가 아니에요."); }
+        catch (InvalidOperationException e) { return NotReady(logs, e.Message); }
+    }
+
+    /// <summary>유년부 통독 실적 반영(ADR 0169, R-404): 보낸 사람의 통독 기록을 유년부 것으로 바꿔 넣는다.</summary>
+    private static async Task<IResult> ImportReadingAsync(HttpContext http, IConfiguration config, YuyunbuReadingImportService import, ILoggerFactory logs, CancellationToken ct)
+    {
+        var key = config["ContentApi:Key"];
+        if (key is null || key.Length < MinKeyLength) return Results.NotFound();
+        if (!SameKey(key, http.Request.Headers[KeyHeader].ToString()))
+            return Fail(StatusCodes.Status401Unauthorized, "BadKey", "API 키가 맞지 않아요.");
+        ReadingImportRequest? body;
+        try { body = await http.Request.ReadFromJsonAsync<ReadingImportRequest>(ct); }
+        catch (Exception e) when (e is JsonException or InvalidOperationException or BadHttpRequestException)
+        { return Fail(StatusCodes.Status400BadRequest, "BadJson", "본문은 JSON 이어야 해요."); }
+        if (body is null) return Fail(StatusCodes.Status400BadRequest, "BadJson", "본문은 JSON 이어야 해요.");
+        var errors = YuyunbuReadingImportService.Check(body);
+        if (!errors.Ok) return Invalid(errors);
+        if (config["ContentApi:ActorUserName"] is not { Length: > 0 } actor)
+            return NotReady(logs, "ContentApi:ActorUserName 가 없어요.");
+        try
+        {
+            var r = await import.ImportAsync(actor, body.People!, ct);
+            return Results.Ok(new
+            {
+                done = r.Done.Select(x => new { userName = x.UserName, completed = x.Completed, roundNo = x.RoundNo, chapters = x.Chapters, verses = x.Verses }),
                 skipped = r.Skipped.Select(x => new { userName = x.UserName, reason = x.Reason }),
             });
         }

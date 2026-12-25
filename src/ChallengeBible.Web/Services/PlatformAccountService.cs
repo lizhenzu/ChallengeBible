@@ -261,7 +261,7 @@ public sealed partial class PlatformAccountService(ISystemDb systemDb, TimeProvi
     private static async Task MoveKeyedRowsAsync(AppDbContext ctx, string id, string name, CancellationToken ct)
     {
         var rounds = await ctx.ReadingRounds.Where(x => x.UserName == id).ToListAsync(ct);
-        ctx.ReadingRounds.AddRange(rounds.Select(x => new ReadingRound { UserName = name, RoundNo = x.RoundNo, StartedAt = x.StartedAt, CompletedAt = x.CompletedAt, ClosedAt = x.ClosedAt }));
+        ctx.ReadingRounds.AddRange(rounds.Select(x => new ReadingRound { UserName = name, RoundNo = x.RoundNo, StartedAt = x.StartedAt, CompletedAt = x.CompletedAt, ClosedAt = x.ClosedAt, ImportedFrom = x.ImportedFrom }));
         var verses = await ctx.ReadingVerses.Where(x => x.UserName == id).ToListAsync(ct);
         ctx.ReadingVerses.AddRange(verses.Select(x => new ReadingVerse { UserName = name, RoundNo = x.RoundNo, BookId = x.BookId, Chapter = x.Chapter, Verse = x.Verse, ReadAt = x.ReadAt }));
         var reads = await ctx.ReadingChapterReads.Where(x => x.UserName == id).ToListAsync(ct);
@@ -275,7 +275,8 @@ public sealed partial class PlatformAccountService(ISystemDb systemDb, TimeProvi
         var quiz = await ctx.QuizAttempts.Where(x => x.UserName == id).ToListAsync(ct);
         ctx.QuizAttempts.AddRange(quiz.Select(x => new QuizAttempt { TenantId = x.TenantId, UserName = name, MissionDate = x.MissionDate, QuestionId = x.QuestionId, AttemptNo = x.AttemptNo, AnswerText = x.AnswerText, CorrectAnswerText = x.CorrectAnswerText, IsCorrect = x.IsCorrect, AttemptedAt = x.AttemptedAt }));
         var settings = await ctx.UserSettings.Where(x => x.UserName == id).ToListAsync(ct);
-        ctx.UserSettings.AddRange(settings.Select(x => new UserSetting { UserName = name, MustChangePassword = x.MustChangePassword, PhotoPath = x.PhotoPath, LastTenantId = x.LastTenantId, ReadingTheme = x.ReadingTheme, MissionTheme = x.MissionTheme, FamilyInvitesSnoozedAt = x.FamilyInvitesSnoozedAt }));
+        ctx.UserSettings.AddRange(settings.Select(x => new UserSetting { UserName = name, MustChangePassword = x.MustChangePassword, PhotoPath = x.PhotoPath, LastTenantId = x.LastTenantId, ReadingTheme = x.ReadingTheme, MissionTheme = x.MissionTheme, FamilyInvitesSnoozedAt = x.FamilyInvitesSnoozedAt,
+            TodoSnoozedUntil = x.TodoSnoozedUntil, BirthMonth = x.BirthMonth, BirthDay = x.BirthDay, BirthdayPopupSnoozedUntil = x.BirthdayPopupSnoozedUntil, ImportedFrom = x.ImportedFrom }));
 
         ctx.ReadingVerses.RemoveRange(verses);
         ctx.CopyVerses.RemoveRange(copies);

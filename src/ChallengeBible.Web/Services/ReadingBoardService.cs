@@ -61,7 +61,7 @@ public sealed class ReadingBoardService(IAppDb db, TenantContext tenant, Infrast
     }
 
     /// <summary>
-    /// 통독 참여자 현황 화면(확정 시안 「통독 참여자 현황」 PC · 모바일, 2026-11-28): 이 부서 승인 소속원 중 **한 장이라도 읽은 사람**(어느 회차든 장 읽음 기록이 있는 사람)만.
+    /// 통독 참여자 현황 화면(확정 시안 「통독 참여자 현황」 PC · 모바일, 2026-11-28): 이 부서 승인 소속원 중 **한 장이라도 읽은 사람**(어느 회차든 장 읽음 기록이나 완독 회차가 있는 사람 — 옮겨 온 완독은 장 기록이 없을 수 있다, ADR 0169)만.
     /// 진도 = 지금 회차에서 읽은 장 수(구약 · 신약). 새 회차를 막 시작해 0장이어도 지난 기록이 있으면 보인다. 공개를 끄면 관리자 · 교사만 본다(R-159) — CanSee 가 false 면 Rows 는 비어 있다.
     /// </summary>
     public async Task<(bool CanSee, IReadOnlyList<BoardEntry> Rows, DateOnly Today)> PeopleAsync(BoardProfileService profiles, CancellationToken ct = default)
@@ -86,12 +86,13 @@ public sealed class ReadingBoardService(IAppDb db, TenantContext tenant, Infrast
         foreach (var m in members)
         {
             var all = reads[m.UserName].ToList();
-            if (all.Count == 0) continue;   // 한 장도 안 읽은 사람은 보이지 않는다
+            var ends = rounds.Where(r => r.UserName == m.UserName && r.CompletedAt != null).Select(r => Local(r.CompletedAt!.Value)).ToList();   // 옮겨 온 완독은 장 기록이 없을 수 있다(ADR 0169)
+            if (all.Count == 0 && ends.Count == 0) continue;   // 한 장도 안 읽은 사람은 보이지 않는다
             var roundNo = open.TryGetValue(m.UserName, out var o) ? o : rounds.Where(r => r.UserName == m.UserName).Select(r => r.RoundNo).DefaultIfEmpty(0).Max();
             var chapters = all.Where(r => r.RoundNo == roundNo).Select(r => (r.BookId, r.Chapter)).Distinct().ToList();
             var days = all.Select(r => Local(r.ReadAt)).ToHashSet();
             var (kind, meta) = profile[m.UserName];
-            rows.Add(new BoardEntry(m.Name, kind, meta, chapters.Count(c => c.BookId <= 39), chapters.Count(c => c.BookId >= 40), days.Max(), BoardStreak.Of(days, today), m.UserName == me, m.UserName));
+            rows.Add(new BoardEntry(m.Name, kind, meta, chapters.Count(c => c.BookId <= 39), chapters.Count(c => c.BookId >= 40), days.Concat(ends).Max(), BoardStreak.Of(days, today), m.UserName == me, m.UserName));
         }
         return (true, rows.OrderByDescending(r => r.Done).ThenBy(r => r.Name).ToList(), today);
     }

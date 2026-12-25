@@ -380,6 +380,8 @@ public sealed class ReadingRound : IPersonOwned
     public DateTime StartedAt { get; set; }
     public DateTime? CompletedAt { get; set; }
     public DateTime? ClosedAt { get; set; }
+    /// <summary>다른 사이트에서 옮겨 온 완독 회차("yuyunbu", ADR 0169). 완독 선물이 생기지 않는다. 챌린지에서 읽은 회차는 null.</summary>
+    public string? ImportedFrom { get; set; }
     public bool IsOpen => CompletedAt is null && ClosedAt is null;
 }
 
@@ -800,6 +802,7 @@ internal sealed class ReadingRoundConfig : IEntityTypeConfiguration<ReadingRound
         e.Property(x => x.StartedAt).HasColumnType("datetime2(3)");
         e.Property(x => x.CompletedAt).HasColumnType("datetime2(3)");
         e.Property(x => x.ClosedAt).HasColumnType("datetime2(3)");
+        e.Property(x => x.ImportedFrom).HasMaxLength(20).IsUnicode(false);
         e.Ignore(x => x.IsOpen);
         e.HasIndex(x => x.UserName).IsUnique().HasFilter("[CompletedAt] IS NULL AND [ClosedAt] IS NULL").HasDatabaseName("UX_DM2_ReadingRound_Open");
     }

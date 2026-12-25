@@ -10,12 +10,12 @@ public sealed record BookProgress(byte BookId, string Name, string Testament, in
 {
     public bool Done => Read >= Total;
 }
-/// <summary>회차 기록 한 줄(시안 통독-회차기록). Ended = 완독일 또는 닫은 날(진행 중이면 null).</summary>
-public sealed record RoundRow(int RoundNo, RoundState State, DateOnly Started, DateOnly? Ended, int Read)
+/// <summary>회차 기록 한 줄(시안 통독-회차기록). Ended = 완독일 또는 닫은 날(진행 중이면 null). StartKnown = false 는 완독일만 아는 옮겨 온 회차(ADR 0169).</summary>
+public sealed record RoundRow(int RoundNo, RoundState State, DateOnly Started, DateOnly? Ended, int Read, bool StartKnown = true)
 {
     public double Percent => ReadingSummary.Percent(Read, ReadingSummary.Total);
     /// <summary>완독에 걸린 날(시작일 · 완독일 포함).</summary>
-    public int? Days => State == RoundState.Completed && Ended is { } e ? e.DayNumber - Started.DayNumber + 1 : null;
+    public int? Days => State == RoundState.Completed && StartKnown && Ended is { } e ? e.DayNumber - Started.DayNumber + 1 : null;
 }
 public enum RoundState { Reading, Completed, Closed }
 public sealed record ResumePoint(byte BookId, short Chapter, short Verse, int VerseCount, int VersesRead, DateTime? ViewedUtc);
@@ -196,7 +196,9 @@ public sealed class ReadingService(IAppDb db, RequestScope scope, TenantContext 
         var counts = await ctx.ReadingChapterReads.GroupBy(c => c.RoundNo).Select(g => new { g.Key, N = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.N, ct);
         var rows = rounds.Select(r => new RoundRow(r.RoundNo,
             r.CompletedAt is not null ? RoundState.Completed : r.ClosedAt is not null ? RoundState.Closed : RoundState.Reading,
-            Local(r.StartedAt), r.CompletedAt is { } c ? Local(c) : r.ClosedAt is { } x ? Local(x) : null, counts.GetValueOrDefault(r.RoundNo))).ToList();
+            Local(r.StartedAt), r.CompletedAt is { } c ? Local(c) : r.ClosedAt is { } x ? Local(x) : null,
+            r.CompletedAt is not null ? TotalChapters : counts.GetValueOrDefault(r.RoundNo),
+            StartKnown: r.ImportedFrom is null || r.StartedAt != r.CompletedAt)).ToList();   // 완독 회차는 늘 1,189장(옮겨 온 완독은 장 기록이 없을 수 있다, ADR 0169)
         if (rows.All(r => r.State != RoundState.Reading))
             rows.Insert(0, new RoundRow((rows.Count == 0 ? 0 : rows.Max(r => r.RoundNo)) + 1, RoundState.Reading, clock.Today(tenant.Current.TimeZoneId), null, 0));
         return rows;

@@ -82,6 +82,7 @@ CREATE TABLE [dbo].[DM2_ReadingRound] (
     [StartedAt] datetime2(3) NOT NULL,
     [CompletedAt] datetime2(3) NULL,
     [ClosedAt] datetime2(3) NULL,
+    [ImportedFrom] varchar(20) NULL,
     CONSTRAINT [PK_DM2_ReadingRound] PRIMARY KEY ([UserName], [RoundNo]),
     CONSTRAINT [CK_DM2_ReadingRound_End] CHECK ([CompletedAt] IS NULL OR [ClosedAt] IS NULL),
     CONSTRAINT [CK_DM2_ReadingRound_No] CHECK ([RoundNo]>=(1))

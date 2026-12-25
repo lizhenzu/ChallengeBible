@@ -30,7 +30,7 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
         ("gifts", Records, "선물 · 선물 이력"),
         ("awards", Records, "시상 기록"),
         ("teams", Records, "가족팀 · 친구팀"),
-        ("reading", Records, "성경통독"),
+        ("reading", Records, "성경통독(유년부에서 옮겨 온 계정의 통독 실적은 계정을 남겨도 모두)"),   // ADR 0169
         ("copy", Records, "성경필사"),
         ("prayer", Records, "365축복기도 기록 · 통계(남는 관리자 것까지 모두)"),   // ADR 0106, 2026-12-17 사용자
         ("messages", Records, "쪽지 · 응원 · 알림(남는 관리자 것까지 모두)"),   // ADR 0112 · 0154, 2026-12-04 · 2026-12-17 사용자
@@ -138,7 +138,7 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
             "gifts" => await GoneGifts(ctx).CountAsync(ct),
             "awards" => await ctx.TeamAwards.CountAsync(a => GoneAwardKeys(ctx).Contains(a.AwardKey), ct) + await ctx.TeamAwardArchives.CountAsync(a => GoneAwardKeys(ctx).Contains(a.AwardKey), ct),
             "teams" => await GoneTeams(ctx).CountAsync(ct),
-            "reading" => await ctx.ReadingRounds.CountAsync(x => !names.Contains(x.UserName), ct),
+            "reading" => await ctx.ReadingRounds.CountAsync(x => !names.Contains(x.UserName) || ImportedNames(ctx).Contains(x.UserName), ct),
             "copy" => await ctx.CopyVerses.CountAsync(x => !names.Contains(x.UserName), ct),
             "prayer" => await ctx.Prayer365Logs.CountAsync(ct),   // 2026-12-17 사용자: 남는 관리자 것도 모두(통계 화면까지 비운다)
             "messages" => await ctx.Messages.CountAsync(ct),
@@ -226,11 +226,13 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
         }
         if (on.Contains("reading"))
         {
-            await DeleteAsync(ctx, ctx.ReadingVerses.Where(x => !keepNames.Contains(x.UserName)), ct);
-            await DeleteAsync(ctx, ctx.ReadingChapterReads.Where(x => !keepNames.Contains(x.UserName)), ct);
-            await DeleteAsync(ctx, ctx.ReadingChapterProgresses.Where(x => !keepNames.Contains(x.UserName)), ct);
-            await DeleteAsync(ctx, ctx.ReadingBookmarks.Where(x => !keepNames.Contains(x.UserName)), ct);
-            await DeleteAsync(ctx, ctx.ReadingRounds.Where(x => !keepNames.Contains(x.UserName)), ct);
+            // 유년부에서 옮겨 온 사람의 통독 실적은 계정을 남겨도 지운다(ADR 0169, 2026-12-25 사용자) — 다시 반영하는 시험을 되풀이할 수 있게
+            var imported = ImportedNames(ctx);
+            await DeleteAsync(ctx, ctx.ReadingVerses.Where(x => !keepNames.Contains(x.UserName) || imported.Contains(x.UserName)), ct);
+            await DeleteAsync(ctx, ctx.ReadingChapterReads.Where(x => !keepNames.Contains(x.UserName) || imported.Contains(x.UserName)), ct);
+            await DeleteAsync(ctx, ctx.ReadingChapterProgresses.Where(x => !keepNames.Contains(x.UserName) || imported.Contains(x.UserName)), ct);
+            await DeleteAsync(ctx, ctx.ReadingBookmarks.Where(x => !keepNames.Contains(x.UserName) || imported.Contains(x.UserName)), ct);
+            await DeleteAsync(ctx, ctx.ReadingRounds.Where(x => !keepNames.Contains(x.UserName) || imported.Contains(x.UserName)), ct);
         }
         if (on.Contains("copy")) await DeleteAsync(ctx, ctx.CopyVerses.Where(x => !keepNames.Contains(x.UserName)), ct);
         if (on.Contains("prayer"))

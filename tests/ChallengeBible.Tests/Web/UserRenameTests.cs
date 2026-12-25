@@ -54,7 +54,7 @@ public partial class UserRenameTests : IClassFixture<WebApplicationFactory<Progr
         raw.ReadingChapterReads.Add(new ReadingChapterRead { UserName = _kid, RoundNo = 1, BookId = 1, Chapter = 1, ReadAt = at });
         raw.ReadingChapterProgresses.Add(new ReadingChapterProgress { UserName = _kid, RoundNo = 1, BookId = 1, Chapter = 1, LastViewedVerse = 2, UpdatedAt = at });
         raw.ReadingBookmarks.Add(new ReadingBookmark { UserName = _kid, BookId = 1, Chapter = 1, Verse = 3, CreatedAt = at });
-        raw.UserSettings.Add(new UserSetting { UserName = _kid, ReadingTheme = "paper" });
+        raw.UserSettings.Add(new UserSetting { UserName = _kid, ReadingTheme = "paper", BirthMonth = 3, BirthDay = 5, ImportedFrom = YuyunbuImportService.Source });
         var team = new FamilyTeam { TenantId = _kids.Id, Name = "웃음팀", CreatorUserName = _kid };
         team.Members.Add(new FamilyMember { TenantId = _kids.Id, UserName = _kid, Relation = FamilyRelation.Student });
         raw.FamilyTeams.Add(team);
@@ -87,6 +87,7 @@ public partial class UserRenameTests : IClassFixture<WebApplicationFactory<Progr
         Assert.Equal((n, (short)2), (raw.ReadingChapterProgresses.Single().UserName, raw.ReadingChapterProgresses.Single().LastViewedVerse));
         Assert.Equal(n, raw.ReadingBookmarks.Single().UserName);
         Assert.Equal((n, "paper"), (raw.UserSettings.Single().UserName, raw.UserSettings.Single().ReadingTheme));
+        Assert.Equal(((byte?)3, (byte?)5, YuyunbuImportService.Source), (raw.UserSettings.Single().BirthMonth, raw.UserSettings.Single().BirthDay, raw.UserSettings.Single().ImportedFrom));   // 생일 · 옮겨 온 계정 표시도(ADR 0169)
         Assert.Equal(n, raw.FamilyMembers.Single().UserName);
         Assert.Equal(n, raw.FamilyTeams.Single().CreatorUserName);
         Assert.Equal((n, _other), (raw.FamilyRequests.Single().FromUserName, raw.FamilyRequests.Single().TargetUserName));

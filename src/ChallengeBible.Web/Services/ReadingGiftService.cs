@@ -42,8 +42,9 @@ public sealed class ReadingGiftService(IAppDb db, TenantContext tenant, TenantCl
         if (students.Count == 0) return;
         var names = students.Select(p => p.UserName).ToList();
         var since = now.AddDays(-(r.PickDays + 1));   // 완독 30일 안만(넉넉히 하루 더 읽고 날짜로 다시 거른다)
+        // 유년부에서 옮겨 온 완독(ImportedFrom)은 선물이 없다(ADR 0169)
         // 통독 표는 계정 범위라 전역 필터가 "본인만"이다. 이 부서 승인 학생으로 직접 거른다(ReadingBoardService 와 같다)
-        var done = await ctx.ReadingRounds.IgnoreQueryFilters().AsNoTracking().Where(x => names.Contains(x.UserName) && x.CompletedAt != null && x.CompletedAt >= since)
+        var done = await ctx.ReadingRounds.IgnoreQueryFilters().AsNoTracking().Where(x => names.Contains(x.UserName) && x.CompletedAt != null && x.CompletedAt >= since && x.ImportedFrom == null)
             .Select(x => new { x.UserName, x.RoundNo, At = x.CompletedAt!.Value }).ToListAsync(ct);
         if (done.Count == 0) return;
         var have = (await ctx.Gifts.AsNoTracking().Where(g => g.Kind == GiftKinds.Reading && names.Contains(g.UserName!)).Select(g => new { g.UserName, g.SourceKey }).ToListAsync(ct))
