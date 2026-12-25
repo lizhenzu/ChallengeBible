@@ -52,25 +52,25 @@ public sealed class QuizAiQueue
 }
 
 /// <summary>
-/// AI 퀴즈 출제(ADR 0164, R-398): 그날 말씀의 개역개정 본문으로 클로드가 문제를 한 번에 다섯 개씩 유형을 돌아가며 만들고, 관리자가 하나를 골라 그날 공용 퀴즈로 등록한다.
+/// AI 퀴즈 출제(ADR 0164, R-398): 그날 말씀의 개역개정 본문으로 클로드가 문제를 한 번에 세 개(PerCall)씩 유형을 돌아가며 만들고, 관리자가 하나를 골라 그날 공용 퀴즈로 등록한다.
 /// 플랫폼 관리자만(화면 정책 + 여기서 한 번 더).
 /// </summary>
 public sealed class QuizAiService(ISystemDb systemDb, ContentAdminService content, IQuizAiClient ai, QuizAiQueue queue, IDataProtectionProvider dp, TimeProvider time, ILogger<QuizAiService> log)
 {
     /// <summary>문제 유형. 한 번에 PerCall 개씩 차례로 쓰고, 끝까지 가면 처음으로 돌아온다.</summary>
     public static readonly string[] Types = ["인물·화자 찾기", "행동 내용 고르기", "반복어 찾기", "이유 찾기", "하나님의 성품", "하나님의 명령·부탁", "약속과 복", "낱말 뜻 알기", "빈칸 암송", "상황 적용"];
-    public const int PerCall = 5, MaxKey = 300, MaxPrompt = 8000, PsalmsId = 19;
+    public const int PerCall = 3, MaxKey = 300, MaxPrompt = 8000, PsalmsId = 19;
     public static readonly TimeSpan CallLimit = TimeSpan.FromMinutes(8), StaleAfter = TimeSpan.FromMinutes(10);
     public static readonly (string Id, string Label, string Note)[] Models =
     [
-        ("claude-opus-5-6", "Opus 5.6", "품질이 가장 좋아요 · 5문제에 약 250~500원(어림)"),
-        ("claude-sonnet-5-6", "Sonnet 5.6", "5문제에 약 150~300원(어림)"),
+        ("claude-opus-5-6", "Opus 5.6", $"품질이 가장 좋아요 · {PerCall}문제에 약 {PerCall * 50}~{PerCall * 100}원(어림)"),
+        ("claude-sonnet-5-6", "Sonnet 5.6", $"{PerCall}문제에 약 {PerCall * 30}~{PerCall * 60}원(어림)"),
     ];
     private const string Interrupted = "만드는 도중에 멈췄어요. 다시 눌러 주세요.";
 
-    public const string DefaultPrompt = """
+    public static readonly string DefaultPrompt = $$$"""
         너는 성경 교육 전문가이자 유년부 문제 출제자다.
-        아래 입력을 바탕으로 문제 후보를 한 번에 5개씩 만든다. 이번에 만들 유형 5개는 함께 보낸 글에 있다. 사용자는 모인 후보 중 1개를 골라 쓴다.
+        아래 입력을 바탕으로 문제 후보를 한 번에 {{{PerCall}}}개씩 만든다. 이번에 만들 유형 {{{PerCall}}}개는 함께 보낸 글에 있다. 사용자는 모인 후보 중 1개를 골라 쓴다.
 
         ## 입력
         - 성경 범위: {{BibleRange}}
@@ -80,11 +80,11 @@ public sealed class QuizAiService(ISystemDb systemDb, ContentAdminService conten
         - 역본: 개역개정(함께 보낸 본문)
         - 대상: 유년부(초1~3)
         - 용도: 공과 복습
-        - 한 번에 5개, 4지선다
+        - 한 번에 {{{PerCall}}}개, 4지선다
 
         ## 진행 순서
         1. 본문을 먼저 속으로 분석한다(출력하지 않는다): 장르, 흐름, 반복어, 인물과 화자, 하나님의 성품, 직접 나온 감정과 이유, 대조, 명령, 어려운 낱말, 암송 구절, 중심 교훈
-        2. 이번 유형마다 하나씩, 서로 다른 내용을 묻는 문제 5개를 만든다
+        2. 이번 유형마다 하나씩, 서로 다른 내용을 묻는 문제 {{{PerCall}}}개를 만든다
            - 인물·화자 찾기: 이름이나 호칭이 본문에 직접 나와야 한다
            - 행동 내용 고르기: 본문에 나온 행동이나 간구를 고른다. 본문에 없는 것 찾기도 된다
            - 반복어 찾기: 본문에 여러 번 나온 낱말이나 표현을 고른다
@@ -193,8 +193,8 @@ public sealed class QuizAiService(ISystemDb systemDb, ContentAdminService conten
 
     // ── 만들기 ──
     /// <summary>
-    /// 문제 다섯 개(PerCall) 만들기를 시작한다. 그냥 열면 이미 만든 문제를 그대로 쓴다(비용이 또 들지 않게).
-    /// add = 화면에 보이던 문제 수: 그 뒤에 다섯 개를 더 만든다(수가 다르면 이미 처리된 누름). again = 모두 지우고 첫 유형부터. 만드는 중이면 또 부르지 않는다.
+    /// 문제 PerCall 개 만들기를 시작한다. 그냥 열면 이미 만든 문제를 그대로 쓴다(비용이 또 들지 않게).
+    /// add = 화면에 보이던 문제 수: 그 뒤에 PerCall 개를 더 만든다(수가 다르면 이미 처리된 누름). again = 모두 지우고 첫 유형부터. 만드는 중이면 또 부르지 않는다.
     /// </summary>
     public async Task<QuizAiStart> StartAsync(string actor, DateOnly date, bool again, int? add = null, CancellationToken ct = default)
     {
@@ -277,7 +277,7 @@ public sealed class QuizAiService(ISystemDb systemDb, ContentAdminService conten
             .OrderBy(x => (Array.IndexOf(Types, x.Type) - at + Types.Length) % Types.Length).ToList();
     }
 
-    /// <summary>이번 유형 다섯 개와, 겹치지 않게 앞에서 낸 문제들.</summary>
+    /// <summary>이번 유형 PerCall 개와, 겹치지 않게 앞에서 낸 문제들.</summary>
     private static string Ask(List<QuizAiItem> items)
     {
         var at = Array.IndexOf(Types, NextType(items));

@@ -1,7 +1,7 @@
 @page "/platform/quiz-ai"
 @model ChallengeBible.Web.Pages.Platform.QuizAiModel
 @using ChallengeBible.Infrastructure.Data
-@* 확정 시안: docs/design/시안/퀴즈-AI출제-시안 화면 2 ~ 6, 문제 목록은 퀴즈-AI출제-다섯문제씩-시안. 주소(action)를 직접 쓴 폼은 확인 값이 저절로 안 붙어 asp-antiforgery 를 적는다 *@
+@* 확정 시안: docs/design/시안/퀴즈-AI출제-시안 화면 2 ~ 6, 문제 목록은 퀴즈-AI출제-다섯문제씩-시안(개수는 뒤에 3개로 바뀜). 주소(action)를 직접 쓴 폼은 확인 값이 저절로 안 붙어 asp-antiforgery 를 적는다 *@
 @{
     var v = Model.View;
     var running = v.Status == QuizAiDraft.Running;
