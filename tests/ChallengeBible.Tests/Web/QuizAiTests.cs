@@ -190,8 +190,8 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
         var html = await Html(op, Page);
         Assert.Contains("문제 3개", html); Assert.Contains("한 번에 3문제씩", html); Assert.Contains(">돌아가기</a>", html);   // 만든 문제는 지우지 않는다
         Assert.Equal(3, Regex.Count(html, "<b>배경</b>.*?<b>문제</b>.*?<b>4지선다</b>.*?<b>힌트</b>", RegexOptions.Singleline));   // 접지 않고 이 순서로
-        Assert.Contains("1번 · 인물·화자 찾기", html); Assert.Contains("3번 · 반복어 찾기", html); Assert.Contains("3문제 추가", html); Assert.Contains("다음 유형: 이유 찾기부터 3가지", html);
-        Assert.Contains("이번 유형 3개(이 순서대로 하나씩): 인물·화자 찾기, 행동 내용 고르기, 반복어 찾기\n", _ai.User); Assert.Contains("모두 3개를", _ai.System); Assert.Contains("한 번에 3개씩 만든다", _ai.System); Assert.DoesNotContain("1개만", _ai.System); Assert.DoesNotContain("앞에서 낸 문제", _ai.User);
+        Assert.Contains("1번 · 인물·화자 찾기", html); Assert.Contains("3번 · 중심 교훈 찾기", html); Assert.Contains("3문제 추가", html); Assert.Contains("다음 유형: 이유 찾기부터 3가지", html);
+        Assert.Contains("이번 유형 3개(이 순서대로 하나씩): 인물·화자 찾기, 행동 내용 고르기, 중심 교훈 찾기\n", _ai.User); Assert.Contains("모두 3개를", _ai.System); Assert.Contains("- 중심 교훈 찾기: ", _ai.System); Assert.Contains("한 번에 3개씩 만든다", _ai.System); Assert.DoesNotContain("1개만", _ai.System); Assert.DoesNotContain("앞에서 낸 문제", _ai.User);
         Assert.Matches("class=\"qai-c ok\">3\\. 다1\\s*<em>정답</em>", html);
         Assert.Equal(3, (await Keys(op)).Length);
     }
@@ -202,7 +202,7 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
         var op = await Ready(4);
         Assert.Equal([.. QuizAiService.Types, .. QuizAiService.Types[..2]], Made().Select(x => x.Type));
         Assert.Contains("- (약속과 복) AI 문제 7? 정답 3번: 다7\n", _ai.User);   // 겹치지 않게 앞 문제를 알려 준다
-        Assert.Contains("다음 유형: 반복어 찾기부터 3가지", await Html(op, Page));
+        Assert.Contains("다음 유형: 중심 교훈 찾기부터 3가지", await Html(op, Page));
         var r = await Add(op, 12); await Finished();
         Assert.EndsWith("#q13", r.Headers.Location!.ToString());
         Assert.Contains("id=\"q13\"", await Html(op, Page));   // 새로 나온 첫 문제로 간다

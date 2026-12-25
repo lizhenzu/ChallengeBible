@@ -58,7 +58,7 @@ public sealed class QuizAiQueue
 public sealed class QuizAiService(ISystemDb systemDb, ContentAdminService content, IQuizAiClient ai, QuizAiQueue queue, IDataProtectionProvider dp, TimeProvider time, ILogger<QuizAiService> log)
 {
     /// <summary>문제 유형. 한 번에 PerCall 개씩 차례로 쓰고, 끝까지 가면 처음으로 돌아온다.</summary>
-    public static readonly string[] Types = ["인물·화자 찾기", "행동 내용 고르기", "반복어 찾기", "이유 찾기", "하나님의 성품", "하나님의 명령·부탁", "약속과 복", "낱말 뜻 알기", "빈칸 암송", "상황 적용"];
+    public static readonly string[] Types = ["인물·화자 찾기", "행동 내용 고르기", "중심 교훈 찾기", "이유 찾기", "하나님의 성품", "하나님의 명령·부탁", "약속과 복", "낱말 뜻 알기", "빈칸 암송", "상황 적용"];
     public const int PerCall = 3, MaxKey = 300, MaxPrompt = 8000, PsalmsId = 19;
     public static readonly TimeSpan CallLimit = TimeSpan.FromMinutes(8), StaleAfter = TimeSpan.FromMinutes(10);
     public static readonly (string Id, string Label, string Note)[] Models =
@@ -87,7 +87,7 @@ public sealed class QuizAiService(ISystemDb systemDb, ContentAdminService conten
         2. 이번 유형마다 하나씩, 서로 다른 내용을 묻는 문제 {{{PerCall}}}개를 만든다
            - 인물·화자 찾기: 이름이나 호칭이 본문에 직접 나와야 한다
            - 행동 내용 고르기: 본문에 나온 행동이나 간구를 고른다. 본문에 없는 것 찾기도 된다
-           - 반복어 찾기: 본문에 여러 번 나온 낱말이나 표현을 고른다
+           - 중심 교훈 찾기: 본문 전체가 우리에게 가장 알려 주려는 것을 고른다. 본문 한 부분만의 내용이나 본문에 없는 교훈은 오답으로 쓴다
            - 이유 찾기: 이유가 본문에 직접 나온 경우에만 낸다
            - 하나님의 성품: 본문에서 알 수 있는 하나님의 성품을 고른다
            - 하나님의 명령·부탁: 하나님이 하라고 하시거나 하지 말라고 하신 것을 고른다. 약속과 복과 구분한다
