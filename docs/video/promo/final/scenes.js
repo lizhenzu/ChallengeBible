@@ -1117,16 +1117,32 @@ BUILDERS.c12n_mq = (tl, T) => {
     const d = add({ left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: '52px', border: '12px solid #1c2630', background: '#fff', boxSizing: 'content-box' }, '<div style="position:relative;width:100%;height:100%;border-radius:40px;overflow:hidden"><img src="stills/' + img + '.png" style="width:100%;height:100%;object-fit:cover;object-position:top">' + fx + '</div>'); d._b = { x: x, y: y + 12, w: w, h: h }; return d; };
   const rise = (e, t) => { tl.fromTo(e, { opacity: 0, y: 140 }, { opacity: 1, y: 0, duration: .9, ease: 'power3.out', immediateRender: false }, t); sfx(t, 'whoosh', .5); };
   const mark = (ph, a, b, t, tOut) => { const q = ph._b; focusA(tl, cam, { box: [q.x - 8, q.y + q.h * a, q.x + q.w + 32, q.y + q.h * b], t: t, tOut: tOut, w: 12, L: 40, g: 60, fade: .35, cap: 'butt', hr: .6, ul: 4, ulw: .001, dur: .8 }); };
+  const MX = +(new URLSearchParams(location.search).get('mx') || 0), MID = MX == 1 || MX == 3;
+  const burst = (x, y, t, n) => { if (MX != 3) return; for (let k = 0; k < (n || 26); k++) { const ang = k / (n || 26) * 6.283 + (k % 3) * .2, r = 130 + (k * 53 % 190), c = ['#ffd25a', '#ff4fa3', '#6fe0b8', '#6aa8ff', '#fff'][k % 5];
+      const d = el('div', '', { position: 'absolute', left: (x - 7) + 'px', top: (y - 7) + 'px', width: '14px', height: '14px', borderRadius: '50%', background: c, boxShadow: '0 0 18px ' + c, opacity: 0, zIndex: 40 }); cam.appendChild(d);
+      tl.fromTo(d, { opacity: 1, x: 0, y: 0, scale: 1 }, { x: Math.cos(ang) * r * 1.5, y: Math.sin(ang) * r, scale: .2, opacity: 0, duration: 1.0, ease: 'power2.out', immediateRender: false }, t); } };
+  // 빛나는 조각 하나가 한 모양에서 다른 모양으로 바뀜: [x, y, w, h, 둥글기, 배경, 테두리색]
+  const morph = (from, to, t, d, o) => { o = o || {}; const css = v => ({ left: v[0], top: v[1], width: v[2], height: v[3], borderRadius: v[4], backgroundColor: v[5], borderColor: v[6] });
+    const g = el('div', '', { position: 'absolute', border: '8px solid', boxSizing: 'border-box', opacity: 0, zIndex: 20, boxShadow: '0 0 45px ' + (o.glow || 'rgba(255,255,255,.45)') }); cam.appendChild(g);
+    tl.set(g, { opacity: 1 }, t); tl.fromTo(g, css(from), Object.assign(css(to), { duration: d, ease: o.ease || 'power3.inOut', immediateRender: false }), t);
+    tl.to(g, { opacity: 0, duration: o.out || .2 }, t + d); sfx(t, 'whoosh', .45); return g; };
   // 1) 제목: 첫 번째 도전, 성경미션
   const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '360px', textAlign: 'center', font: '800 120px ' + F, color: '#fff', letterSpacing: '-2px', lineHeight: 1.25 }, '<div style="font:700 46px ' + F + ';color:' + YL + ';letter-spacing:6px;margin-bottom:18px">첫 번째 도전</div><div>성경미션</div>'); cam.appendChild(t1);
-  soft(tl, t1.children[0], l1.s - .1, 1.0); soft(tl, t1.children[1], l1.s + .7, 1.2); off(t1, l2.s - .35);
+  soft(tl, t1.children[0], l1.s - .1, 1.0); soft(tl, t1.children[1], l1.s + .7, 1.2);
+  if (!MX) off(t1, l2.s - .35); else { const t0 = l2.s - 1.0;
+    tl.to(t1, { scaleY: .02, opacity: 0, duration: .35, ease: 'power2.in' }, t0);
+    const sp = beam(510, 440, 900); sp.style.transformOrigin = '50% 50%'; tl.set(sp, { opacity: 1 }, t0 + .3); sfx(t0 + .3, 'whoosh', .5);
+    tl.to(sp, { rotation: 90, x: 770 - 960, y: 555 - 440, scaleX: .7, duration: .65, ease: 'power3.inOut' }, t0 + .35); tl.to(sp, { opacity: 0, duration: .3 }, l2.s + .35); }
   // 2) 새벽기도회의 교재, 부모님의 큐티 책
   const a1 = txt(372, 110, 1500, 76, '새벽기도회의 교재이자'), bk = book(770, 240, 420), a2 = txt(372, 905, 1500, 60, span('#cfd8ea', '부모님의 큐티 책, ') + span(YL, '매일성경'));
   // 부모(엄마 · 아빠 한 그림) 원이 책 오른쪽 아래에 걸침(2026-12-26 사용자 선택: 부모시안2)
   const parents = (cx, cy, r) => { const d = 2 * r, w = d * 1.06, h = w * 560 / 760;
     return add({ left: (cx - r) + 'px', top: (cy - r) + 'px', width: d + 'px', height: d + 'px', zIndex: 3 }, '<div style="position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#fdfbf5;border:8px solid ' + MT + ';box-sizing:border-box;box-shadow:0 20px 50px #000a"><img src="stills/m12_parents.png" style="position:absolute;left:' + (r - 8 - w * 401 / 760) + 'px;top:' + (d - 16 - h + d * .015) + 'px;width:' + w + 'px;height:' + h + 'px;max-width:none"></div><div style="position:absolute;left:-100px;right:-100px;top:' + (d + 14) + 'px;text-align:center;font:800 44px ' + F + ';color:' + MT + '">부모</div>'); };
   const par = parents(1300, 650, 180);
-  pop(bk, l2.s - .05, .5); sfx(l2.s, 'ding', .7); soft(tl, a1, l2.s + .1, .7); tl.fromTo(par, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: .7, ease: 'back.out(1.6)', immediateRender: false }, l2.s + 2.0); sfx(l2.s + 2.0, 'pop', .7); soft(tl, a2, l2.s + 2.1, .7);
+  if (!MX) pop(bk, l2.s - .05, .5); else { tl.fromTo(bk, { opacity: 0, rotationY: -92, transformOrigin: '0% 50%', transformPerspective: 1800 }, { opacity: 1, rotationY: 0, duration: .8, ease: 'power3.out', immediateRender: false }, l2.s); burst(980, 555, l2.s + .35); }
+  sfx(l2.s, 'ding', .7); soft(tl, a1, l2.s + .1, .7); if (!MX) tl.fromTo(par, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: .7, ease: 'back.out(1.6)', immediateRender: false }, l2.s + 2.0);
+  else { tl.fromTo(par, { opacity: 0, x: -320, scale: .35, rotation: -25 }, { opacity: 1, x: 0, scale: 1, rotation: 0, duration: .85, ease: 'back.out(1.4)', immediateRender: false }, l2.s + 2.0); burst(1300, 650, l2.s + 2.4, 18);
+    tl.to(par, { x: -320, scale: .25, rotation: -25, duration: .45, ease: 'power2.in' }, l3.s - .85); } sfx(l2.s + 2.0, 'pop', .7); soft(tl, a2, l2.s + 2.1, .7);
   off([a1, a2, par], l3.s - .45);
   { const sh = el('div', '', { position: 'absolute', left: '-260px', top: '-60px', width: '200px', height: '760px', background: 'linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0))', transform: 'rotate(18deg)', opacity: 0 }); bk.appendChild(sh);   // 「매일성경」을 말할 때 책이 살짝 커지고 빛이 스침
     const tm = l2.e - 1.25; tl.to(bk, { scale: 1.06, duration: .5, yoyo: true, repeat: 1, ease: 'sine.inOut' }, tm); tl.fromTo(sh, { opacity: 1, x: 0 }, { x: 800, duration: .9, ease: 'power1.inOut', immediateRender: false }, tm); tl.set(sh, { opacity: 0 }, tm + .95); }
@@ -1134,25 +1150,51 @@ BUILDERS.c12n_mq = (tl, T) => {
   tl.to(bk, { x: 470 - 770, y: 400 - 240, scale: 300 / 420, transformOrigin: '0 0', duration: .9, ease: 'power3.inOut' }, l3.s - .4);
   const b1 = txt(360, 110, 1500, 80, '아이도 ' + span(PK, '같은 본문')), ln = beam(775, 625, 385), p1 = phone('app_word_v2', 1180, 225, 360), kid = face('유년부', 1745, 560, 105, YL, '아이');
   const ref = txt(775, 448, 385, 50, '요한복음<br>' + span(YL, '<span style="font-size:74px">3장 16절</span>'));
-  soft(tl, b1, l3.s, .7); grow(ln, l3.s + .45); pop(ref, l3.s + 1.1, .5); sfx(l3.s + 1.1, 'ding', .5); rise(p1, l3.s + .5); pop(kid, l3.s + 1.0); mark(p1, .398, .57, l3.s + 1.5, l4.s - .5);
-  off([b1, ln, p1, kid, bk, ref], l4.s - .5);
+  soft(tl, b1, l3.s, .7); grow(ln, l3.s + .45); sfx(l3.s + 1.1, 'ding', .5);
+  if (!MX) { pop(ref, l3.s + 1.1, .5); rise(p1, l3.s + .5); pop(kid, l3.s + 1.0); } else {
+    morph([770, 240, 420, 630, 14, '#eef8ff', '#7ec8ff'], [1180, 225, 384, 803, 56, '#ffffff', '#1c2630'], l3.s - .1, .85);
+    tl.fromTo(p1, { opacity: 0 }, { opacity: 1, duration: .25, immediateRender: false }, l3.s + .65); burst(1370, 620, l3.s + .65);
+    tl.fromTo(ref, { opacity: 1, clipPath: 'inset(100% 0 0 0)', y: 60 }, { clipPath: 'inset(0% 0 0 0)', y: 0, duration: .6, ease: 'power3.out', immediateRender: false }, l3.s + 1.1);
+    tl.fromTo(kid, { opacity: 0, x: -250, rotation: -200 }, { opacity: 1, x: 0, rotation: 0, duration: .9, ease: 'power3.out', immediateRender: false }, l3.s + .95); } mark(p1, .398, .57, l3.s + 1.5, l4.s - (MID ? 1.0 : .5));
+  if (!MID) off([b1, ln, p1, kid, bk, ref], l4.s - .5); else { const t0 = l4.s - .75;
+    off([b1], t0); tl.to([bk, ln, ref, kid], { x: '+=520', scale: .05, opacity: 0, duration: .45, ease: 'power3.in', stagger: .04 }, t0);
+    tl.to(p1, { x: 708 - 1180, y: 135 - 225, scale: 424 / 384, transformOrigin: '0 0', duration: .55, ease: 'power3.inOut' }, t0 + .1); sfx(t0 + .1, 'whoosh', .5);
+    tl.to(p1, { rotationY: 90, transformOrigin: '50% 50%', x: 708 - 1180 + 20, duration: .2, ease: 'power2.in' }, t0 + .65); tl.set(p1, { opacity: 0 }, t0 + .86); }
   // 4) 퀴즈
   const p2 = phone('app_quiz_v2b', 700, 135, 400), c1 = txt(1200, 420, 640, 90, '말씀의 뜻을<br>' + span(YL, '한 번 더'), 'left');
-  rise(p2, l4.s - .1); soft(tl, c1, l4.s + 1.4, .8); mark(p2, .256, .351, l4.s + .6, l5.s - .5); off([p2, c1], l5.s - .4);
+  if (!MID) { rise(p2, l4.s - .1); soft(tl, c1, l4.s + 1.4, .8); } else {
+    tl.fromTo(p2, { opacity: 1, rotationY: -90, transformPerspective: 1600 }, { rotationY: 0, duration: .35, ease: 'power2.out', immediateRender: false }, l4.s + .11); sfx(l4.s + .11, 'page'); burst(912, 570, l4.s + .2, 18);
+    tl.fromTo(c1, { opacity: 0, rotationX: -95, transformOrigin: '50% 0%', transformPerspective: 900, x: -240, scale: .5 }, { opacity: 1, rotationX: 0, x: 0, scale: 1, duration: .8, ease: 'back.out(1.5)', immediateRender: false }, l4.s + 1.4); } mark(p2, .256, .351, l4.s + .6, l5.s - (MID ? .85 : .5)); if (!MID) off([p2, c1], l5.s - .4); else { off([c1], l5.s - .55); tl.to(p2, { x: 558 - 700, y: 110, scale: 364 / 424, transformOrigin: '0 0', duration: .4, ease: 'power3.inOut' }, l5.s - .55); tl.to(p2, { opacity: 0, duration: .15 }, l5.s - .15); }
   // 5) 성품기도 · 암송
   const p3 = phone('app_prayer', 560, 245, 340), p4 = phone('app_recite_v2', 1240, 245, 340), q1 = pill(730, 125, MT, '매일 성품기도'), q2 = pill(1410, 125, YL, '한 주에 한 번 암송');
   const tR = l5.s + 1.55;
-  rise(p3, l5.s - .2); pop(q1, l5.s); mark(p3, .416, .553, l5.s + .5, l6.s - .5); rise(p4, tR); pop(q2, tR + .2); mark(p4, .33, .472, tR + .7, l6.s - .5); off([p3, p4, q1, q2], l6.s - .4);
+  if (!MID) rise(p3, l5.s - .2); else { tl.fromTo(p3, { opacity: 0, rotationY: -90, transformPerspective: 1600 }, { opacity: 1, rotationY: 0, duration: .4, ease: 'power2.out', immediateRender: false }, l5.s - .2); sfx(l5.s - .2, 'page'); burst(730, 600, l5.s, 16); }
+  if (!MID) pop(q1, l5.s); else tl.fromTo(q1, { opacity: 1, clipPath: 'inset(0 50% 0 50%)' }, { clipPath: 'inset(0 0% 0 0%)', duration: .6, ease: 'power3.out', immediateRender: false }, l5.s); mark(p3, .416, .553, l5.s + .5, l6.s - (MX ? .9 : .5)); if (!MID) { rise(p4, tR); pop(q2, tR + .2); } else { tl.fromTo(p4, { opacity: 0, x: 560 - 1240, scale: .9 }, { opacity: 1, x: 0, scale: 1, duration: .75, ease: 'power3.inOut', immediateRender: false }, tR - .1); sfx(tR - .1, 'whoosh', .5); burst(1410, 600, tR + .5, 16);
+    tl.fromTo(q2, { opacity: 1, clipPath: 'inset(0 50% 0 50%)' }, { clipPath: 'inset(0 0% 0 0%)', duration: .6, ease: 'power3.out', immediateRender: false }, tR + .45); } mark(p4, .33, .472, tR + .7, l6.s - (MX ? .9 : .5)); if (!MX) off([p3, p4, q1, q2], l6.s - .4); else { const t0 = l6.s - .7; off([q1, q2], t0);
+    tl.set([p3, p4], { opacity: 0 }, t0 + .02);
+    morph([560, 245, 364, 760, 56, '#ffffff', '#1c2630'], [580, 490, 340, 340, 170, '#fdfbf5', MT], t0, .75, { glow: MT });
+    morph([1240, 245, 364, 760, 56, '#ffffff', '#1c2630'], [1300, 490, 340, 340, 170, '#fdfbf5', YL], t0, .75, { glow: YL }); burst(750, 660, t0 + .7, 16); burst(1470, 660, t0 + .7, 16); }
   // 6) 가정에서 물어보기
   const bub = add({ left: '520px', top: '170px', width: '1180px', height: '180px' }, '<div style="height:180px;border-radius:60px;background:#fff;color:#14202e;font:900 68px/180px ' + F + ';text-align:center;white-space:nowrap">오늘 말씀에서 ' + span('#e0357f', '무엇을 느꼈니?') + '</div><div style="position:absolute;left:200px;top:178px;border:34px solid transparent;border-top:60px solid #fff"></div>');
   const m2 = parents(750, 660, 170), k2 = face('유년부', 1470, 660, 170, YL, '아이'), tQ = l6.s + 1.7;
-  pop(m2, l6.s - .1); pop(k2, l6.s + .2); gsap.set(bub, { transformOrigin: '230px 260px' }); pop(bub, tQ, .2); sfx(tQ, 'pop', .9);
+  if (!MX) { pop(m2, l6.s - .1); pop(k2, l6.s + .2); } else tl.fromTo([m2, k2], { opacity: 0 }, { opacity: 1, duration: .2, immediateRender: false }, l6.s + .02);
+  gsap.set(bub, { transformOrigin: '230px 260px' });
+  if (!MID) pop(bub, tQ, .2); else { const g = morph([750, 255, 0, 10, 5, '#ffffff', '#ff4fa3'], [750, 255, 720, 10, 5, '#ffffff', '#ff4fa3'], tQ - .85, .45, { out: .01 });
+    morph([750, 255, 720, 10, 5, '#ffffff', '#ff4fa3'], [520, 170, 1180, 180, 60, '#ffffff', '#ffffff'], tQ - .4, .42, { ease: 'back.out(1.4)', out: .15 });
+    tl.fromTo(bub, { opacity: 0 }, { opacity: 1, duration: .15, immediateRender: false }, tQ); burst(1110, 260, tQ + .1); }
+  sfx(tQ, 'pop', .9);
   tl.fromTo(k2, { y: 0 }, { y: -22, duration: .28, yoyo: true, repeat: 3, ease: 'sine.out', immediateRender: false }, tQ + 1.6);
-  off([bub, m2, k2], l7.s - .45);
+  if (!MID) off([bub, m2, k2], l7.s - .45); else { const t0 = l7.s - .7; tl.set([bub, m2, k2], { opacity: 0 }, t0 + .02);
+    morph([520, 170, 1180, 180, 60, '#ffffff', '#ffffff'], [985, 465, 220, 330, 14, '#eef8ff', '#7ec8ff'], t0, .75);
+    morph([580, 490, 340, 340, 170, '#fdfbf5', MT], [440, 588, 300, 80, 40, '#0a1016', MT], t0, .75, { glow: MT });
+    morph([1300, 490, 340, 340, 170, '#fdfbf5', YL], [1450, 588, 300, 80, 40, '#0a1016', OR], t0, .75, { glow: OR }); }
   // 7) 한 말씀으로 이어짐
   const d1 = txt(360, 140, 1500, 72, span('#cfd8ea', '교회의 새벽과 가정의 하루')), d2 = txt(360, 250, 1500, 100, span(PK, '한 말씀') + '으로 이어집니다');
   const bk2 = book(985, 465, 220), r1 = pill(590, 588, MT, '교회의 새벽'), r2 = pill(1600, 588, OR, '가정의 하루'), g1 = beam(745, 625, 240), g2 = beam(1205, 625, 240);
-  soft(tl, d1, l7.s - .1, .8); pop(r1, l7.s + .2); pop(r2, l7.s + 1.0); pop(bk2, l7.s + 1.5, .4); grow(g1, l7.s + 1.9); gsap.set(g2, { transformOrigin: '100% 50%' }); grow(g2, l7.s + 1.9); soft(tl, d2, l7.s + 2.4, .9); sfx(l7.s + 2.4, 'bell', .5);
+  if (!MID) { soft(tl, d1, l7.s - .1, .8); pop(r1, l7.s + .2); pop(r2, l7.s + 1.0); pop(bk2, l7.s + 1.5, .4); } else {
+    tl.fromTo([r1, r2, bk2], { opacity: 0 }, { opacity: 1, duration: .25, immediateRender: false }, l7.s + .02);
+    tl.fromTo(d1, { opacity: 1, clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1.0, ease: 'power2.inOut', immediateRender: false }, l7.s);
+    tl.fromTo(bk2, { scale: 1 }, { scale: 1.12, duration: .35, yoyo: true, repeat: 1, immediateRender: false }, l7.s + 2.5); burst(1095, 630, l7.s + 2.6, 32); } grow(g1, l7.s + 1.9); gsap.set(g2, { transformOrigin: '100% 50%' }); grow(g2, l7.s + 1.9); soft(tl, d2, l7.s + 2.4, .9); sfx(l7.s + 2.4, 'bell', .5);
   kwTrack(S, tl, '성경미션', [[l2.s, '매일성경'], [l3.s, '말씀'], [l4.s, '퀴즈'], [l5.s, '기도'], [tR, '암송'], [l6.s, '가정에서']], l7.s - .1);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.04, duration: T.total, ease: 'none', immediateRender: false }, 0);
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
