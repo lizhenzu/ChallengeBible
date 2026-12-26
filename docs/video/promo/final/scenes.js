@@ -1121,17 +1121,16 @@ BUILDERS.c12n_mq = (tl, T) => {
   const t1 = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '360px', textAlign: 'center', font: '800 120px ' + F, color: '#fff', letterSpacing: '-2px', lineHeight: 1.25 }, '<div style="font:700 46px ' + F + ';color:' + YL + ';letter-spacing:6px;margin-bottom:18px">첫 번째 도전</div><div>성경미션</div>'); cam.appendChild(t1);
   soft(tl, t1.children[0], l1.s - .1, 1.0); soft(tl, t1.children[1], l1.s + .7, 1.2); off(t1, l2.s - .35);
   // 2) 새벽기도회의 교재, 부모님의 큐티 책
-  const a1 = txt(372, 110, 1500, 76, '새벽기도회의 교재이자'), bk = book(1240, 240, 420), a2 = txt(372, 905, 1500, 60, span('#cfd8ea', '부모님의 큐티 책, ') + span(YL, '매일성경'));
-  // 부모(엄마 · 아빠 한 그림) 아치 + 기울인 책(2026-12-26 사용자 선택)
-  const PW = 720, PH = PW * 450 / 760, PT = 112;
-  const par = add({ left: '420px', top: (825 - PH - PT) + 'px', width: PW + 'px', height: PH + PT + 8 + 'px' }, '<div style="position:relative;width:' + PW + 'px;height:' + (PH + PT) + 'px;overflow:hidden;border-radius:360px 360px 0 0;background:linear-gradient(180deg,#dff6ee,#fdfbf5 60%)"><div style="position:absolute;left:0;right:0;top:26px;text-align:center;font:900 68px ' + F + ';color:#0e7a68">부모</div><img src="stills/m12_parents.png" style="position:absolute;left:0;top:' + PT + 'px;width:' + PW + 'px;height:' + PH + 'px"></div><div style="height:8px;margin:0 30px;border-radius:4px;background:' + MT + ';box-shadow:0 0 30px ' + MT + '"></div>');
-  gsap.set(bk, { rotation: 5 });
-  pop(bk, l2.s - .05, .5); sfx(l2.s, 'ding', .7); soft(tl, a1, l2.s + .1, .7); tl.fromTo(par, { opacity: 0, x: -160 }, { opacity: 1, x: 0, duration: .8, ease: 'power3.out', immediateRender: false }, l2.s + 2.0); sfx(l2.s + 2.0, 'pop', .7); soft(tl, a2, l2.s + 2.1, .7);
+  const a1 = txt(372, 110, 1500, 76, '새벽기도회의 교재이자'), bk = book(770, 240, 420), a2 = txt(372, 905, 1500, 60, span('#cfd8ea', '부모님의 큐티 책, ') + span(YL, '매일성경'));
+  // 부모(엄마 · 아빠 한 그림) 원이 책 오른쪽 아래에 걸침(2026-12-26 사용자 선택: 부모시안2)
+  const PR = 180, PD = 2 * PR, PW = PD * 1.06, PH = PW * 560 / 760;
+  const par = add({ left: (1300 - PR) + 'px', top: (650 - PR) + 'px', width: PD + 'px', height: PD + 'px', zIndex: 3 }, '<div style="position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#fdfbf5;border:8px solid ' + MT + ';box-sizing:border-box;box-shadow:0 20px 50px #000a"><img src="stills/m12_parents.png" style="position:absolute;left:' + (PR - 8 - PW * 401 / 760) + 'px;top:' + (PD - 16 - PH + PD * .015) + 'px;width:' + PW + 'px;height:' + PH + 'px;max-width:none"></div><div style="position:absolute;left:-100px;right:-100px;top:' + (PD + 14) + 'px;text-align:center;font:800 44px ' + F + ';color:' + MT + '">부모</div>');
+  pop(bk, l2.s - .05, .5); sfx(l2.s, 'ding', .7); soft(tl, a1, l2.s + .1, .7); tl.fromTo(par, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: .7, ease: 'back.out(1.6)', immediateRender: false }, l2.s + 2.0); sfx(l2.s + 2.0, 'pop', .7); soft(tl, a2, l2.s + 2.1, .7);
   off([a1, a2, par], l3.s - .45);
   { const sh = el('div', '', { position: 'absolute', left: '-260px', top: '-60px', width: '200px', height: '760px', background: 'linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0))', transform: 'rotate(18deg)', opacity: 0 }); bk.appendChild(sh);   // 「매일성경」을 말할 때 책이 살짝 커지고 빛이 스침
     const tm = l2.e - 1.25; tl.to(bk, { scale: 1.06, duration: .5, yoyo: true, repeat: 1, ease: 'sine.inOut' }, tm); tl.fromTo(sh, { opacity: 1, x: 0 }, { x: 800, duration: .9, ease: 'power1.inOut', immediateRender: false }, tm); tl.set(sh, { opacity: 0 }, tm + .95); }
   // 3) 아이도 같은 본문: 책이 왼쪽으로 옮겨 가고 빛 줄이 폰으로 이어짐
-  tl.to(bk, { x: 470 - 1240, y: 400 - 240, rotation: 0, scale: 300 / 420, transformOrigin: '0 0', duration: .9, ease: 'power3.inOut' }, l3.s - .4);
+  tl.to(bk, { x: 470 - 770, y: 400 - 240, scale: 300 / 420, transformOrigin: '0 0', duration: .9, ease: 'power3.inOut' }, l3.s - .4);
   const b1 = txt(360, 110, 1500, 80, '아이도 ' + span(PK, '같은 본문')), ln = beam(775, 625, 385), p1 = phone('app_word_v2', 1180, 225, 360), kid = face('유년부', 1745, 560, 105, YL, '아이');
   soft(tl, b1, l3.s, .7); grow(ln, l3.s + .45); rise(p1, l3.s + .5); pop(kid, l3.s + 1.0); mark(p1, .398, .57, l3.s + 1.5, l4.s - .5);
   off([b1, ln, p1, kid, bk], l4.s - .5);
