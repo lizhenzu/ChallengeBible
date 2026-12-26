@@ -5432,3 +5432,7 @@ body:has(main.fmt) .fmt-who label { border-radius: 5px; }
 .f .cp-fmt label { border-radius: 8px; }
 .br-sw { border-radius: 16px; }
 .f .cp-opt label { border-radius: 999px; }
+/* 폰에서 누를 때 생기는 네모 반짝임을 끄고, 둥근 흔적을 남긴다(2026-12-27 사용자) */
+.suf-ch, .c10 .sw, .ybd .tgl, .jv4 .jrole label, .fmt-who label, .pr-seg label, .f .cp-fmt label, .br-sw, .f .cp-opt label { -webkit-tap-highlight-color: transparent; }
+.suf-ch:active span, .jv4 .jrole label:active span, .fmt-who label:active span, .pr-seg label:active span, .f .cp-fmt label:active span { box-shadow: 0 0 0 2px var(--ring), 0 0 0 6px var(--ring-glow); }
+.c10 .sw:active, .ybd .tgl:active, .br-sw:active, .f .cp-opt label:active { box-shadow: 0 0 0 2px var(--ring), 0 0 0 6px var(--ring-glow); }
