@@ -2124,7 +2124,7 @@ body:has(main.w760) .top .wrap, body:has(main.w760) .admintop .wrap.hd, body:has
 .cp-fmt input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .cp-fmt span { min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: 700; color: var(--dim); }
 .cp-fmt input:checked + span { background: var(--bg); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
-.cp-fmt input:focus-visible + span { outline: 2px solid var(--accent); }
+.cp-fmt input:focus-visible + span { outline: 2px solid var(--ring-key); }
 .cp-opts { display: flex; flex-direction: column; gap: 6px; }
 .cp-opt { display: flex; align-items: center; gap: 8px; }
 .f .cp-opt label { flex: none; margin: 0; display: flex; align-items: center; justify-content: center; width: 32px; height: 44px; }
