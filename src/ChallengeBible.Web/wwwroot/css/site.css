@@ -5422,3 +5422,13 @@ body:has(.admin.qzed) .admin.qzed, body:has(.admin.qzed) .admin.qzed > .wrap { b
   .qzed .qzed-dock p { flex: 1; text-align: left; }
   .qzed .qzed-dock .btn { flex: 0 0 260px; }
 }
+
+/* 선택 칩을 감싼 label 도 칩과 같은 둥근 값(UI-1, 2026-12-26 사용자): 공통 label:focus-within 선택 표시가 네모로 보이지 않게 */
+.suf-ch, .c10 .sw, .ybd .tgl { border-radius: 999px; }
+.jv4 .jrole label { border-radius: 12px; }
+.fmt-who label { border-radius: 10px; }
+body:has(main.fmt) .fmt-who label { border-radius: 5px; }
+.pr-seg label { border-radius: 9px; }
+.f .cp-fmt label { border-radius: 8px; }
+.br-sw { border-radius: 16px; }
+.f .cp-opt label { border-radius: 999px; }
