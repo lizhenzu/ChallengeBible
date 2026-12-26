@@ -215,6 +215,15 @@ public class YuyunbuReadingImportTests : IClassFixture<WebApplicationFactory<Pro
     }
 
     [Fact]
+    public async Task R311_참여자_현황에_몇_회차와_몇_독이_보인다()
+    {
+        await Send(Kid());
+        var sp = As(_kid);
+        var (_, rows, _) = await sp.GetRequiredService<ReadingBoardService>().PeopleAsync(sp.GetRequiredService<BoardProfileService>());
+        Assert.Equal("2회차 · 1독 완료", rows.Single(r => r.Me).Round);
+    }
+
+    [Fact]
     public void R404_절_구간_풀기()
     {
         Assert.Equal([1, 2, 3, 7], YuyunbuReadingImportService.Expand("1-3,7", 10).Select(v => (int)v).ToArray());

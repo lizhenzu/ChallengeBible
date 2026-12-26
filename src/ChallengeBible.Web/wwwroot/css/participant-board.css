@@ -41,6 +41,7 @@
 .cb-nm { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 16px; font-weight: 700; }
 .cb-mine { padding: 1px 7px; border-radius: var(--rh-r-pill); background: var(--rh-green); color: var(--rh-white); font-size: 12px; font-weight: 700; }
 .cb-meta { margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--rh-dim); }
+.cb-round { display: inline-block; margin: 4px 0 2px; padding: 4px 10px; border-radius: 8px; background: #e3efe0; color: #1f4a2b; font-size: 13px; font-weight: 700; }
 .cb-rels { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .cb-rel.today { background: var(--rh-today); color: var(--rh-today-tx); }
 .cb-rel.near { background: var(--rh-todo); color: var(--rh-todo-tx); }

@@ -92,7 +92,10 @@ public sealed class ReadingBoardService(IAppDb db, TenantContext tenant, Infrast
             var chapters = all.Where(r => r.RoundNo == roundNo).Select(r => (r.BookId, r.Chapter)).Distinct().ToList();
             var days = all.Select(r => Local(r.ReadAt)).ToHashSet();
             var (kind, meta) = profile[m.UserName];
-            rows.Add(new BoardEntry(m.Name, kind, meta, chapters.Count(c => c.BookId <= 39), chapters.Count(c => c.BookId >= 40), days.Concat(ends).Max(), BoardStreak.Of(days, today), m.UserName == me, m.UserName));
+            // 이름 아래 「3회차 · 2독 완료」(R-311, 2026-12-26 사용자). 열린 회차가 없으면 회차 기록 화면처럼 다음 번호
+            var showNo = open.TryGetValue(m.UserName, out var no) ? no : roundNo + 1;
+            var label = ends.Count > 0 ? $"{showNo}회차 · {ends.Count}독 완료" : $"{showNo}회차";
+            rows.Add(new BoardEntry(m.Name, kind, meta, chapters.Count(c => c.BookId <= 39), chapters.Count(c => c.BookId >= 40), days.Concat(ends).Max(), BoardStreak.Of(days, today), m.UserName == me, m.UserName, label));
         }
         return (true, rows.OrderByDescending(r => r.Done).ThenBy(r => r.Name).ToList(), today);
     }

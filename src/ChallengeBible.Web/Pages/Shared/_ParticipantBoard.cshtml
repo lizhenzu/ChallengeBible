@@ -59,6 +59,7 @@
                 <div class="cb-who">
                     <div class="cb-top"><span class="cb-rank">@(i + 1)위</span><span class="cb-role @BoardFmt.RoleClass(p.Kind)">@p.Kind</span></div>
                     <div class="cb-nm"><span>@p.Name</span>@if (p.Me) { <span class="cb-mine">나</span> }</div>
+                    @if (p.Round is not null) { <div class="cb-round">@p.Round</div> }
                     <div class="cb-meta">@p.Meta</div>
                     @if (ch is not null && !p.Me && p.UserName is not null)
                 {
@@ -93,6 +94,7 @@
                 <div class="cb-top"><span class="cb-rank">@(i + 1)위</span><span class="cb-role @BoardFmt.RoleClass(p.Kind)">@p.Kind</span></div>
                 <span class="cb-av">@(p.Name.Length > 2 ? p.Name[^2..] : p.Name)</span>
                 <div class="cb-nm"><span>@p.Name</span>@if (p.Me) { <span class="cb-mine">나</span> }</div>
+                @if (p.Round is not null) { <div class="cb-round">@p.Round</div> }
                 <div class="cb-meta">@p.Meta</div>
                 @if (ch is not null && !p.Me && p.UserName is not null)
                 {

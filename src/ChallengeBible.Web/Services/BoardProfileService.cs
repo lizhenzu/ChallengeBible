@@ -40,8 +40,8 @@ public sealed class BoardProfileService(ClassService classes)
     }
 }
 
-/// <summary>참여자 현황 한 사람(필사 · 통독 공통). OtDone · NtDone = 구약 · 신약에서 필사 · 통독한 장 수.</summary>
-public sealed record BoardEntry(string Name, string Kind, string Meta, int OtDone, int NtDone, DateOnly LastOn, int Streak, bool Me, string? UserName = null)
+/// <summary>참여자 현황 한 사람(필사 · 통독 공통). OtDone · NtDone = 구약 · 신약에서 필사 · 통독한 장 수. Round = 이름 아래 회차 표시(통독만, 필사는 null).</summary>
+public sealed record BoardEntry(string Name, string Kind, string Meta, int OtDone, int NtDone, DateOnly LastOn, int Streak, bool Me, string? UserName = null, string? Round = null)
 {
     public int Done => OtDone + NtDone;
 }
