@@ -1123,8 +1123,9 @@ BUILDERS.c12n_mq = (tl, T) => {
   // 2) 새벽기도회의 교재, 부모님의 큐티 책
   const a1 = txt(372, 110, 1500, 76, '새벽기도회의 교재이자'), bk = book(770, 240, 420), a2 = txt(372, 905, 1500, 60, span('#cfd8ea', '부모님의 큐티 책, ') + span(YL, '매일성경'));
   // 부모(엄마 · 아빠 한 그림) 원이 책 오른쪽 아래에 걸침(2026-12-26 사용자 선택: 부모시안2)
-  const PR = 180, PD = 2 * PR, PW = PD * 1.06, PH = PW * 560 / 760;
-  const par = add({ left: (1300 - PR) + 'px', top: (650 - PR) + 'px', width: PD + 'px', height: PD + 'px', zIndex: 3 }, '<div style="position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#fdfbf5;border:8px solid ' + MT + ';box-sizing:border-box;box-shadow:0 20px 50px #000a"><img src="stills/m12_parents.png" style="position:absolute;left:' + (PR - 8 - PW * 401 / 760) + 'px;top:' + (PD - 16 - PH + PD * .015) + 'px;width:' + PW + 'px;height:' + PH + 'px;max-width:none"></div><div style="position:absolute;left:-100px;right:-100px;top:' + (PD + 14) + 'px;text-align:center;font:800 44px ' + F + ';color:' + MT + '">부모</div>');
+  const parents = (cx, cy, r) => { const d = 2 * r, w = d * 1.06, h = w * 560 / 760;
+    return add({ left: (cx - r) + 'px', top: (cy - r) + 'px', width: d + 'px', height: d + 'px', zIndex: 3 }, '<div style="position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#fdfbf5;border:8px solid ' + MT + ';box-sizing:border-box;box-shadow:0 20px 50px #000a"><img src="stills/m12_parents.png" style="position:absolute;left:' + (r - 8 - w * 401 / 760) + 'px;top:' + (d - 16 - h + d * .015) + 'px;width:' + w + 'px;height:' + h + 'px;max-width:none"></div><div style="position:absolute;left:-100px;right:-100px;top:' + (d + 14) + 'px;text-align:center;font:800 44px ' + F + ';color:' + MT + '">부모</div>'); };
+  const par = parents(1300, 650, 180);
   pop(bk, l2.s - .05, .5); sfx(l2.s, 'ding', .7); soft(tl, a1, l2.s + .1, .7); tl.fromTo(par, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: .7, ease: 'back.out(1.6)', immediateRender: false }, l2.s + 2.0); sfx(l2.s + 2.0, 'pop', .7); soft(tl, a2, l2.s + 2.1, .7);
   off([a1, a2, par], l3.s - .45);
   { const sh = el('div', '', { position: 'absolute', left: '-260px', top: '-60px', width: '200px', height: '760px', background: 'linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0))', transform: 'rotate(18deg)', opacity: 0 }); bk.appendChild(sh);   // 「매일성경」을 말할 때 책이 살짝 커지고 빛이 스침
@@ -1132,8 +1133,9 @@ BUILDERS.c12n_mq = (tl, T) => {
   // 3) 아이도 같은 본문: 책이 왼쪽으로 옮겨 가고 빛 줄이 폰으로 이어짐
   tl.to(bk, { x: 470 - 770, y: 400 - 240, scale: 300 / 420, transformOrigin: '0 0', duration: .9, ease: 'power3.inOut' }, l3.s - .4);
   const b1 = txt(360, 110, 1500, 80, '아이도 ' + span(PK, '같은 본문')), ln = beam(775, 625, 385), p1 = phone('app_word_v2', 1180, 225, 360), kid = face('유년부', 1745, 560, 105, YL, '아이');
-  soft(tl, b1, l3.s, .7); grow(ln, l3.s + .45); rise(p1, l3.s + .5); pop(kid, l3.s + 1.0); mark(p1, .398, .57, l3.s + 1.5, l4.s - .5);
-  off([b1, ln, p1, kid, bk], l4.s - .5);
+  const ref = txt(775, 448, 385, 50, '요한복음<br>' + span(YL, '<span style="font-size:74px">3장 16절</span>'));
+  soft(tl, b1, l3.s, .7); grow(ln, l3.s + .45); pop(ref, l3.s + 1.1, .5); sfx(l3.s + 1.1, 'ding', .5); rise(p1, l3.s + .5); pop(kid, l3.s + 1.0); mark(p1, .398, .57, l3.s + 1.5, l4.s - .5);
+  off([b1, ln, p1, kid, bk, ref], l4.s - .5);
   // 4) 퀴즈
   const p2 = phone('app_quiz_v2b', 700, 135, 400), c1 = txt(1200, 420, 640, 90, '말씀의 뜻을<br>' + span(YL, '한 번 더'), 'left');
   rise(p2, l4.s - .1); soft(tl, c1, l4.s + 1.4, .8); mark(p2, .256, .351, l4.s + .6, l5.s - .5); off([p2, c1], l5.s - .4);
@@ -1143,7 +1145,7 @@ BUILDERS.c12n_mq = (tl, T) => {
   rise(p3, l5.s - .2); pop(q1, l5.s); mark(p3, .416, .553, l5.s + .5, l6.s - .5); rise(p4, tR); pop(q2, tR + .2); mark(p4, .33, .472, tR + .7, l6.s - .5); off([p3, p4, q1, q2], l6.s - .4);
   // 6) 가정에서 물어보기
   const bub = add({ left: '520px', top: '170px', width: '1180px', height: '180px' }, '<div style="height:180px;border-radius:60px;background:#fff;color:#14202e;font:900 68px/180px ' + F + ';text-align:center;white-space:nowrap">오늘 말씀에서 ' + span('#e0357f', '무엇을 느꼈니?') + '</div><div style="position:absolute;left:200px;top:178px;border:34px solid transparent;border-top:60px solid #fff"></div>');
-  const m2 = face('엄마', 750, 660, 170, BL, '엄마'), k2 = face('유년부', 1470, 660, 170, YL, '아이'), tQ = l6.s + 1.7;
+  const m2 = parents(750, 660, 170), k2 = face('유년부', 1470, 660, 170, YL, '아이'), tQ = l6.s + 1.7;
   pop(m2, l6.s - .1); pop(k2, l6.s + .2); gsap.set(bub, { transformOrigin: '230px 260px' }); pop(bub, tQ, .2); sfx(tQ, 'pop', .9);
   tl.fromTo(k2, { y: 0 }, { y: -22, duration: .28, yoyo: true, repeat: 3, ease: 'sine.out', immediateRender: false }, tQ + 1.6);
   off([bub, m2, k2], l7.s - .45);
