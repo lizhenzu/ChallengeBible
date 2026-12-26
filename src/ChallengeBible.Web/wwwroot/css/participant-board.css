@@ -87,6 +87,25 @@
 .cb-gf .cb-rels { justify-content: center; }
 .cb-gf .cb-last { font-size: 12px; color: var(--rh-dim); }
 
+/* 완독 메달(R-311 시안 3): 카드 오른쪽 위. 좁은 화면은 진도율 칸을 내리고, 넓은 화면은 오른쪽을 비운다 */
+.cb-card, .cb-gc { position: relative; }
+.cb-medal { position: absolute; top: 6px; right: 10px; width: 52px; line-height: 0; }
+.cb-medal svg { width: 100%; height: auto; }
+.cb-card.cb-done .cb-rec { padding-top: 40px; }
+.cb-gc .cb-medal { right: 4px; width: 42px; }
+.cb-gc.cb-done .cb-top { justify-content: flex-start; }
+.cb-grid.cb-has-done .cb-av { margin-top: 26px; }
+/* 아주 좁은 폰: 진도율 칸이 아래로 내려가므로 구분 칩과 소속 줄이 메달을 비켜 간다 */
+@media (max-width: 353px) {
+  .cb-card.cb-done .cb-top { justify-content: flex-start; }
+  .cb-card.cb-done .cb-who { padding-right: 56px; }
+  .cb-card.cb-done .cb-rec { padding-top: 0; }
+}
+@media (min-width: 640px) {
+  .cb-card.cb-done { padding-right: 76px; }
+  .cb-card.cb-done .cb-rec { padding-top: 0; }
+}
+
 /* 아래 안내 · 버튼 */
 .cb-empty { margin-top: 16px; font-size: 13px; line-height: 1.6; color: var(--rh-dim); text-align: center; }
 .cb-foot { margin-top: 24px; font-size: 13px; line-height: 1.6; color: var(--rh-dim); text-align: center; }

@@ -23,6 +23,10 @@
     ];
     string[] roles = ["전체", "학생", "교사", "학부모"];
     int RoleN(string r) => r == "전체" ? rows.Count : rows.Count(x => x.Kind == r);
+    // 완독 메달(R-311, 2026-12-26 사용자 시안 3): 카드 오른쪽 위. 완독이 없으면 없다
+    Func<int, Microsoft.AspNetCore.Html.IHtmlContent> medal = n => new Microsoft.AspNetCore.Html.HtmlString(
+        $"<span class=\"cb-medal\" role=\"img\" aria-label=\"{n}독 완료\"><svg viewBox=\"0 0 54 62\" aria-hidden=\"true\"><path d=\"M15 40l-6 20 10-5 7 6 3-18zM39 40l6 20-10-5-7 6-3-18z\" fill=\"#b5722f\"/><circle cx=\"27\" cy=\"27\" r=\"25\" fill=\"#f4c752\"/><circle cx=\"27\" cy=\"27\" r=\"20\" fill=\"#fff6d8\"/><text x=\"27\" y=\"27\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"800\" fill=\"#6b4a06\">{n}독</text><text x=\"27\" y=\"39\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"#6b4a06\">완료</text></svg></span>");
+    var anyMedal = rows.Any(r => r.Completed > 0);
     var ch = Model.Cheer;   // 이름 옆 [응원하기](ADR 0154 R-383): 이 부서 사람만, 나는 없음, 오늘 보냈으면 「응원함 ✓」
 }
 <main class="cb" data-cb data-hint-recent="@tx.RecentHint" data-empty="@tx.Empty">
@@ -55,7 +59,8 @@
             var p = rows[i];
             var ago = BoardFmt.Ago(p.LastOn, Model.Today);
             var rel = BoardFmt.Rel(ago);
-            <li class="cb-card@(p.Me ? " me" : "")" data-i="@i" data-kind="@p.Kind" data-total="@p.Done" data-ago="@ago">
+            <li class="cb-card@(p.Me ? " me" : "")@(p.Completed > 0 ? " cb-done" : "")" data-i="@i" data-kind="@p.Kind" data-total="@p.Done" data-ago="@ago">
+                @if (p.Completed > 0) { @medal(p.Completed) }
                 <div class="cb-who">
                     <div class="cb-top"><span class="cb-rank">@(i + 1)위</span><span class="cb-role @BoardFmt.RoleClass(p.Kind)">@p.Kind</span></div>
                     <div class="cb-nm"><span>@p.Name</span>@if (p.Me) { <span class="cb-mine">나</span> }</div>
@@ -84,13 +89,14 @@
         }
     </ol>
 
-    <ul class="cb-grid" aria-label="@tx.ListLabel" data-cb-grid hidden>
+    <ul class="cb-grid@(anyMedal ? " cb-has-done" : "")" aria-label="@tx.ListLabel" data-cb-grid hidden>
         @for (var i = 0; i < rows.Count; i++)
         {
             var p = rows[i];
             var ago = BoardFmt.Ago(p.LastOn, Model.Today);
             var rel = BoardFmt.Rel(ago);
-            <li class="cb-gc@(p.Me ? " me" : "")" data-i="@i" data-kind="@p.Kind" data-total="@p.Done" data-ago="@ago">
+            <li class="cb-gc@(p.Me ? " me" : "")@(p.Completed > 0 ? " cb-done" : "")" data-i="@i" data-kind="@p.Kind" data-total="@p.Done" data-ago="@ago">
+                @if (p.Completed > 0) { @medal(p.Completed) }
                 <div class="cb-top"><span class="cb-rank">@(i + 1)위</span><span class="cb-role @BoardFmt.RoleClass(p.Kind)">@p.Kind</span></div>
                 <span class="cb-av">@(p.Name.Length > 2 ? p.Name[^2..] : p.Name)</span>
                 <div class="cb-nm"><span>@p.Name</span>@if (p.Me) { <span class="cb-mine">나</span> }</div>
