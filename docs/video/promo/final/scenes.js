@@ -1551,9 +1551,7 @@ BUILDERS.c15n = BUILDERS.c15n_mt = (tl, T) => {
           const real = el('div', '', { position: 'absolute', left: 0, top: 0, opacity: 0 }, '<div style="font:800 40px ' + F + ';color:' + P3 + ';line-height:60px">' + PL1 + '</div><div style="font:700 34px ' + F + ';color:#fff;line-height:62px;white-space:nowrap">' + PL2 + '</div>'); pr.appendChild(real);
           tl.to(real, { opacity: 1, duration: .5 }, tt + 1.7); tl.to(mine, { opacity: 0, duration: .5 }, tt + 2.0); endE += 3.2; } }
       const sub = el('div', '', { font: '800 52px ' + F, color: '#fff', marginTop: PV == '6' ? '26px' : (PV == '7' || PV == '8') ? '170px' : '60px', opacity: 0, whiteSpace: 'nowrap' }, '오늘 하루, <span style="color:' + P3 + '">한 편</span>의 기도'); panel.appendChild(sub);
-      if (!V11) { soft(tl, sub, endE + .3, .7, 12); sfx(endE + .4, 'ding', .8); }
-      else { sub.style.display = 'none';   // 기도문 핵심 두 줄을 크게(앱 화면의 실제 기도문)
-        ['말씀 안에서 날마다<br>자라게 하시고', '아이들의 길을<br>인도하여 주소서'].forEach((h, k) => { const q = el('div', '', { position: 'absolute', left: '56px', top: (210 + k * 165) + 'px', font: '800 62px ' + F, color: k ? '#ff7fb8' : '#fff', lineHeight: 1.22, whiteSpace: 'nowrap', opacity: 0 }, h); panel.appendChild(q); soft(tl, q, tp + 1.2 + k * .9, .6, 16); sfx(tp + 1.2 + k * .9, 'ding', .5); }); }
+      soft(tl, sub, endE + .3, .7, 12); sfx(endE + .4, 'ding', .8);
       const _eq = Math.min(endE + 2.6, T.total - (HY ? .9 : 1.2)); tl.to(panel, { opacity: 0, duration: .6 }, _eq); tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, _eq); window.__tSweep = Math.min(endE + 2.2, T.total - 2.3); }   // 10단계(소진 음성): 장면이 짧아져도 마무리가 끝 안에 들어오게 상한   // 12-10: 불 켜짐을 앞당겨 마무리로 바로 이어짐(빈 구간 줄임)
   }
   sfx(L('w15_03').s + .2, 'ding', .7);
