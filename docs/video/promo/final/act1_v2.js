@@ -3,6 +3,7 @@
 (() => {
   if (!/[?&]v2=1/.test(location.search)) return;
   const V4 = /[?&]v4=1/.test(location.search);
+  const KG = '#22b35e', KB = '#3b7cf0', KP = '#e8458f';   // 말씀 · 팀 · 도전 = 느낌표 세 색(2026-12-27 사용자)
   const F = 'Pretendard, sans-serif', PK = '#ff4fa3', YL = '#ffd25a', MT = '#6fe0b8', BL = '#6aa8ff', OR = '#ff9d4d', PU = '#b49cff', CR = '#fdf8ea', C4 = [PK, OR, BL, MT];
   const span = (c, t) => '<span style="color:' + c + '">' + t + '</span>';
 
@@ -169,7 +170,7 @@
   };
 
   // 8) 함께라면 → 세 가지 키워드
-  const KEY = [['말씀', YL, '#2b2410'], ['팀', MT, '#10281f'], ['도전', PK, '#2c101f']], KX = i => 960 + (i - 1) * 480;
+  const KEY = [['말씀', KG, '#0c2917'], ['팀', KB, '#0f1f3d'], ['도전', KP, '#2f0f1f']], KX = i => 960 + (i - 1) * 480;
   BUILDERS.c06b = (tl, T) => { const k = kit(tl, T), a = LN('w06b_01'), b = LN('w06b_02'), w = ['w09s_1', 'w09s_2', 'w09s_3'].map(LN);
     const svg = k.sheet(), faces = FAM.map((n, i) => k.face(n, AX(i), AY(i), i == 3 ? 150 : 100, [YL, PK, MT, '#fff', BL, OR, PU][i]));
     faces.forEach((f, i) => { if (i != 3) tl.to(f, { opacity: .15, scale: .7, duration: .5 }, a.s); });
@@ -188,10 +189,10 @@
 
   // 9) 하나의 말씀: 카드가 책으로, 교회와 가정이 같은 본문
   BUILDERS.c06w = (tl, T) => { const k = kit(tl, T), a = LN('w07a_01'), b = LN('w07a_02');
-    const card = k.box(960, 560, 360, 288, { borderRadius: '44px', background: '#2b2410', border: '8px solid ' + YL, color: '#fff', font: '900 126px/268px ' + F, textAlign: 'center' }, '말씀');
+    const card = k.box(960, 560, 360, 288, { borderRadius: '44px', background: '#0c2917', border: '8px solid ' + KG, color: '#fff', font: '900 126px/268px ' + F, textAlign: 'center' }, '말씀');
     tl.to(card, { rotationY: 90, scale: 1.3, transformPerspective: 1400, duration: .35, ease: 'power2.in' }, .15); tl.set(card, { opacity: 0 }, .52); sfx(.15, 'page');
     const bk = openBook(k, 960, 650, 620, 400); gsap.set(bk.g, { opacity: 0 }); tl.fromTo(bk.g, { opacity: 1, rotationY: -90, transformPerspective: 1600 }, { rotationY: 0, duration: .55, ease: 'back.out(1.5)', immediateRender: false }, .5); k.burst(960, 650, .7, 24, 520);
-    const h = k.txt(130, 66, span('#cfd8ea', '첫째')), h2 = k.txt(220, 150, '하나의 ' + span(YL, '말씀')); k.show(h, a.s - .1); k.show(h2, a.s + .3); sfx(a.s + .3, 'bell', .6);
+    const h = k.txt(130, 66, span('#cfd8ea', '첫째')), h2 = k.txt(220, 150, '하나의 ' + span(KG, '말씀')); k.show(h, a.s - .1); k.show(h2, a.s + .3); sfx(a.s + .3, 'bell', .6);
     for (let i = 0; i < 4; i++) { const t = 1.4 + i * 1.9; tl.fromTo(bk.leaf, { opacity: 1, rotationY: 0 }, { rotationY: -180, duration: .5, immediateRender: false }, t); tl.to(bk.leaf, { opacity: 0, duration: .1 }, t + .52); sfx(t, 'page', .5); }
     k.hide(h, b.s - .3); k.hide(h2, b.s - .3);
     const s1 = k.txt(130, 100, '아이부터 어른까지'), s2 = k.txt(260, 100, '교회와 가정이 ' + span(YL, '같은 본문')); k.show(s1, b.s); k.show(s2, b.s + 2.0); sfx(b.s + 2.0, 'ding', .7);
@@ -200,13 +201,13 @@
     tl.fromTo(church, { opacity: 0, x: -600 }, { opacity: 1, x: 0, duration: .7, ease: 'back.out(1.3)', immediateRender: true }, b.s + .4); tl.fromTo(home, { opacity: 0, x: 600 }, { opacity: 1, x: 0, duration: .7, ease: 'back.out(1.3)', immediateRender: true }, b.s + .7); sfx(b.s + .4, 'whoosh', .5); sfx(b.s + .7, 'whoosh', .5);
     const svg = k.sheet(); const l1 = k.link(svg, 500, 660, 640, 640, YL, b.s + 2.2), l2 = k.link(svg, 1420, 660, 1280, 640, YL, b.s + 2.2);
     const t0 = T.total - .85; [s1, s2].forEach(e => k.hide(e, t0)); tl.to([church, home], { x: i => i ? -660 : 660, scale: .15, opacity: 0, duration: .5, ease: 'power3.in' }, t0); tl.to([l1, l2], { opacity: 0, duration: .2 }, t0); tl.to(bk.g, { scale: .25, y: -130, opacity: 0, duration: .55, ease: 'power3.in' }, t0 + .15); sfx(t0, 'whoosh', .6);
-    const orb = k.box(960, 520, 260, 260, { borderRadius: '50%', background: 'radial-gradient(circle,#fff,#6fe0b8 55%,rgba(111,224,184,0) 72%)', opacity: 0 }); tl.fromTo(orb, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .17, immediateRender: false }, t0 + .68);
+    const orb = k.box(960, 520, 260, 260, { borderRadius: '50%', background: 'radial-gradient(circle,#fff,#3b7cf0 55%,rgba(59,124,240,0) 72%)', opacity: 0 }); tl.fromTo(orb, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .17, immediateRender: false }, t0 + .68);
   };
 
   // 10) 하나의 팀: 빛에서 얼굴이 갈라져 나와 손을 잡고 돔
   BUILDERS.c07w = (tl, T) => { const k = kit(tl, T), a = LN('w07b_01'), b = LN('w07b_02');
-    const orb = k.box(960, 520, 260, 260, { borderRadius: '50%', background: 'radial-gradient(circle,#fff,#6fe0b8 55%,rgba(111,224,184,0) 72%)' });
-    const h = k.txt(130, 66, span('#cfd8ea', '둘째')), h2 = k.txt(220, 150, '하나의 ' + span(MT, '팀')); k.show(h, .15); k.show(h2, .4); sfx(.4, 'bell', .6);
+    const orb = k.box(960, 520, 260, 260, { borderRadius: '50%', background: 'radial-gradient(circle,#fff,#3b7cf0 55%,rgba(59,124,240,0) 72%)' });
+    const h = k.txt(130, 66, span('#cfd8ea', '둘째')), h2 = k.txt(220, 150, '하나의 ' + span(KB, '팀')); k.show(h, .15); k.show(h2, .4); sfx(.4, 'bell', .6);
     const svg = k.sheet(), CY = 620, T4 = [['나', '나', '#fff'], ['엄마', '가족', PK], ['청소년', '친구', BL], ['청년', '선생님', YL]];
     const POS = [[960, CY], [960 - 520, CY], [960 + 520, CY], [960, CY + 290]];
     const fs = T4.map(([n, label, c], i) => { const [x, y] = POS[i], g = k.box(x, y, 2, 2, { overflow: 'visible' }), f = k.face(n, 1, 1, i ? 115 : 150, c, g); if (i) g.insertAdjacentHTML('beforeend', '<div style="position:absolute;left:' + (i == 3 ? 140 : -150) + 'px;top:' + (i == 3 ? -34 : 126) + 'px;width:300px;text-align:' + (i == 3 ? 'left' : 'center') + ';font:900 56px ' + F + ';color:' + c + '">' + label + '</div>'); gsap.set(g, { opacity: 0 }); return g; });
@@ -225,7 +226,7 @@
   const CARD = (k, i) => { const [n, c, bg] = KEY[i]; return k.box(KX(i), 560, 360, 280, { borderRadius: '44px', background: bg, border: '8px solid ' + c, color: '#fff', font: '900 124px/260px ' + F, textAlign: 'center', boxShadow: '0 0 60px ' + c + '66' }, n); };
   BUILDERS.c08w = (tl, T) => { const k = kit(tl, T), a = LN('w07c_01'), b = LN('w07c_02');
     const grp = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); k.cam.appendChild(grp);
-    const h = k.txt(130, 66, span('#cfd8ea', '셋째')), h2 = k.txt(220, 150, '하나의 ' + span(PK, '도전')); k.show(h, .15); k.show(h2, .4); sfx(.4, 'bell', .6);
+    const h = k.txt(130, 66, span('#cfd8ea', '셋째')), h2 = k.txt(220, 150, '하나의 ' + span(KP, '도전')); k.show(h, .15); k.show(h2, .4); sfx(.4, 'bell', .6);
     const ST = [[620, 900, '읽고', YL], [960, 780, '쓰고', MT], [1300, 660, '기도하며', PK]];
     const fs = (V4 ? ['유년부', '엄마', '초등부', '아빠'] : ['나', '엄마', '청소년', '청년']).map((n, i) => k.face(n, 270 + i * 105, 850, i ? 56 : 66, ['#fff', PK, BL, YL][i], grp));
     const stairs = ST.map(([x, y, s, c], i) => { const d = k.box(x, (y + 1080) / 2, 320, 1080 - y, { borderRadius: '30px 30px 0 0', background: 'linear-gradient(180deg,' + c + ',' + c + '22)', color: '#10161c', font: '900 74px/130px ' + F, textAlign: 'center', transformOrigin: '50% 100%' }, s, grp); grp.insertBefore(d, fs[0]); gsap.set(d, { opacity: 0 }); return d; });
@@ -265,35 +266,35 @@
   if (!V4) return;
   // 하나의 말씀: 새벽기도회 · 부모님 큐티 · 아이 성경미션이 매일성경 한 권으로
   BUILDERS.c06w = (tl, T) => { const k = kit(tl, T), a = LN('w07a_01'), b = LN('w07a_02n');
-    const card = k.box(960, 560, 360, 288, { borderRadius: '44px', background: '#2b2410', border: '8px solid ' + YL, color: '#fff', font: '900 126px/268px ' + F, textAlign: 'center' }, '말씀');
+    const card = k.box(960, 560, 360, 288, { borderRadius: '44px', background: '#0c2917', border: '8px solid ' + KG, color: '#fff', font: '900 126px/268px ' + F, textAlign: 'center' }, '말씀');
     tl.to(card, { rotationY: 90, scale: 1.3, transformPerspective: 1400, duration: .35, ease: 'power2.in' }, .15); tl.set(card, { opacity: 0 }, .52); sfx(.15, 'page');
     const svg = k.sheet();
     const bk = k.box(960, 700, 300, 450, { borderRadius: '6px 16px 16px 6px', overflow: 'hidden', boxShadow: '0 30px 70px #000c, 0 0 60px #7ec8ff55' }, '<img src="stills/m12_book.png" style="width:100%;height:100%;object-fit:cover">'); gsap.set(bk, { opacity: 0 });
     tl.fromTo(bk, { opacity: 1, rotationY: -90, transformPerspective: 1600 }, { rotationY: 0, duration: .55, ease: 'back.out(1.5)', immediateRender: false }, .5); k.burst(960, 700, .7, 24, 520);
-    const h = k.txt(130, 66, span('#cfd8ea', '첫째')), h2 = k.txt(220, 150, '하나의 ' + span(YL, '말씀')); k.show(h, a.s - .1); k.show(h2, a.s + .3); sfx(a.s + .3, 'bell', .6);
+    const h = k.txt(130, 66, span('#cfd8ea', '첫째')), h2 = k.txt(220, 150, '하나의 ' + span(KG, '말씀')); k.show(h, a.s - .1); k.show(h2, a.s + .3); sfx(a.s + .3, 'bell', .6);
     k.hide(h, b.s - .45); k.hide(h2, b.s - .45);
     tl.to(bk, { y: -400, scale: .76, duration: .6, ease: 'power3.inOut' }, b.s - .4); sfx(b.s - .4, 'whoosh', .5);
     const church = '<svg viewBox="0 0 200 200" width="100%" height="100%"><rect width="200" height="200" fill="#14213d"/><circle cx="100" cy="150" r="70" fill="#ffd25a" opacity=".85"/><path d="M50 175V112L100 76L150 112V175Z" fill="#fdfbf5"/><rect x="94" y="30" width="12" height="48" rx="3" fill="#fdfbf5"/><rect x="80" y="42" width="40" height="12" rx="3" fill="#fdfbf5"/><path d="M86 175V142Q100 126 114 142V175Z" fill="#14213d"/><rect y="173" width="200" height="27" fill="#0b1326"/></svg>';
     const img = (src, css) => '<img src="' + src + '" style="' + css + '">';
     const pic = [church, img('stills/m12_parents.png', 'position:absolute;width:106%;left:-6%;bottom:-4%;max-width:none'), img('assets/유년부.png', 'width:100%;height:100%;object-fit:cover')];
-    const X = [380, 960, 1540], C = [BL, MT, PK], L = [['새벽기도회', '말씀'], ['부모님', '큐티'], ['아이', '성경미션']], at = [b.s + .1, b.s + 1.7, b.s + 3.0];
+    const X = [380, 960, 1540], C = [KG, YL, PK], L = [['새벽기도회', '말씀'], ['부모님', '큐티'], ['아이', '성경미션']], at = [b.s + .1, b.s + 1.7, b.s + 3.0];
     const nodes = [], lines = [];
     X.forEach((x, i) => { const g = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: x + 'px 700px' }); k.cam.appendChild(g);
       k.box(x, 690, 300, 300, { borderRadius: '50%', overflow: 'hidden', background: CR, border: '9px solid ' + C[i], boxShadow: '0 20px 50px #000a, 0 0 50px ' + C[i] + '66' }, pic[i], g);
       const lb = k.txt(862, 62, L[i][0] + ' ' + span(C[i], L[i][1]), x, 540); gsap.set(lb, { opacity: 1 }); g.appendChild(lb); gsap.set(g, { opacity: 0 });
       lines.push(k.link(svg, 960, 450, x, 540, C[i], at[i] - .15, .35));
       tl.fromTo(g, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.8)', immediateRender: false }, at[i]); sfx(at[i], 'pop', .8); k.burst(x, 690, at[i] + .1, 12, 230); nodes.push(g); });
-    const s = k.txt(955, 74, span(YL, '매일성경 한 권') + '으로 이어집니다'); k.show(s, b.s + 4.4); sfx(b.s + 4.4, 'bell', .7);
+    const s = k.txt(955, 74, span(KG, '매일성경 한 권') + '으로 이어집니다'); k.show(s, b.s + 4.4); sfx(b.s + 4.4, 'bell', .7);
     tl.to(bk, { scale: .88, duration: .3, yoyo: true, repeat: 1, ease: 'sine.inOut' }, b.s + 4.4); k.burst(960, 300, b.s + 4.5, 26, 560);
     lines.forEach(l => tl.to(l, { attr: { 'stroke-width': 16 }, duration: .3, yoyo: true, repeat: 1 }, b.s + 4.4));
     const t0 = T.total - .85; k.hide(s, t0); lines.forEach(l => tl.to(l, { opacity: 0, duration: .15 }, t0));
     nodes.forEach((g, i) => tl.to(g, { x: 960 - X[i], y: -180, scale: .05, opacity: 0, duration: .5, ease: 'power3.in' }, t0 + .05)); tl.to(bk, { y: -180, scale: .1, opacity: 0, duration: .5, ease: 'power3.in' }, t0 + .15); sfx(t0, 'whoosh', .6);
-    const orb = k.box(960, 520, 260, 260, { borderRadius: '50%', background: 'radial-gradient(circle,#fff,#6fe0b8 55%,rgba(111,224,184,0) 72%)', opacity: 0 }); tl.fromTo(orb, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .17, immediateRender: false }, t0 + .65);
+    const orb = k.box(960, 520, 260, 260, { borderRadius: '50%', background: 'radial-gradient(circle,#fff,#3b7cf0 55%,rgba(59,124,240,0) 72%)', opacity: 0 }); tl.fromTo(orb, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .17, immediateRender: false }, t0 + .65);
   };
   // 하나의 팀: 가족팀 · 친구팀
   BUILDERS.c07w = (tl, T) => { const k = kit(tl, T), a = LN('w07b_01'), b = LN('w07b_02n');
-    const orb = k.box(960, 520, 260, 260, { borderRadius: '50%', background: 'radial-gradient(circle,#fff,#6fe0b8 55%,rgba(111,224,184,0) 72%)' });
-    const h = k.txt(130, 66, span('#cfd8ea', '둘째')), h2 = k.txt(220, 150, '하나의 ' + span(MT, '팀')); k.show(h, .15); k.show(h2, .4); sfx(.4, 'bell', .6);
+    const orb = k.box(960, 520, 260, 260, { borderRadius: '50%', background: 'radial-gradient(circle,#fff,#3b7cf0 55%,rgba(59,124,240,0) 72%)' });
+    const h = k.txt(130, 66, span('#cfd8ea', '둘째')), h2 = k.txt(220, 150, '하나의 ' + span(KB, '팀')); k.show(h, .15); k.show(h2, .4); sfx(.4, 'bell', .6);
     k.hide(h, b.s - .35); k.hide(h2, b.s - .35);
     const svg = k.sheet(), P = [[0, -130], [-145, 90], [145, 90]];
     const TEAM = [{ x: 530, col: PK, name: '가족팀', m: [['유년부', '#fff'], ['엄마', PK], ['아빠', YL]], at: b.s }, { x: 1390, col: BL, name: '친구팀', m: [['친구', BL], ['초등부', PU]], P: [[-130, 0], [130, 0]], at: b.s + 2.25 }];
