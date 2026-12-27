@@ -179,7 +179,7 @@
     const lines = []; for (let i = 0; i < 6; i++) lines.push(k.link(svg, AX(i), AY(i), AX(i + 1), AY(i + 1), PK, tj + .3 + i * .09, .3)); k.show(h2, tj + .2); sfx(tj + .9, 'bell', .6);
     const t1 = b.s - .35; k.hide(h, t1); k.hide(h2, t1); lines.forEach(l => tl.to(l, { opacity: 0, duration: .25 }, t1));
     faces.forEach((f, i) => { const g = i < 2 ? 0 : i < 5 ? 1 : 2; tl.to(f, { x: KX(g) - AX(i), y: 640 - AY(i), scale: .35, duration: .65, ease: 'power3.inOut' }, t1); tl.to(f, { opacity: 0, duration: .2 }, t1 + .55); }); sfx(t1, 'whoosh', .7);
-    const orbs = KEY.map(([n, c], i) => { const o = k.box(KX(i), 640, 200, 200, { borderRadius: '50%', background: c, boxShadow: '0 0 80px ' + c }); gsap.set(o, { opacity: 0 }); tl.fromTo(o, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(2)', immediateRender: false }, t1 + .5); tl.to(o, { y: -36, duration: .4, yoyo: true, repeat: 5, ease: 'sine.inOut' }, t1 + .95 + i * .13); return o; });
+    const orbs = KEY.map(([n, c], i) => { const o = k.box(KX(i), 640, 200, 200, { borderRadius: '50%', background: c, border: '8px solid rgba(255,255,255,.9)' }); gsap.set(o, { opacity: 0 }); tl.fromTo(o, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(2)', immediateRender: false }, t1 + .5); tl.to(o, { y: -36, duration: .4, yoyo: true, repeat: 5, ease: 'sine.inOut' }, t1 + .95 + i * .13); return o; });
     const q = k.txt(200, 130, span(YL, '세 가지') + ' 키워드'); k.show(q, b.s);
     KEY.forEach(([n, c, bg], i) => { const t = w[i].s - .08, card = k.box(KX(i), 620, 400, 320, { borderRadius: '48px', background: bg, border: '8px solid ' + c, color: '#fff', font: '900 140px/300px ' + F, textAlign: 'center', boxShadow: '0 0 60px ' + c + '66' }, n); gsap.set(card, { opacity: 0 });
       tl.to(orbs[i], { opacity: 0, scale: 1.8, duration: .2 }, t); tl.fromTo(card, { opacity: 0, scale: .4, rotationY: 90, transformPerspective: 1200 }, { opacity: 1, scale: 1, rotationY: 0, duration: .4, ease: 'back.out(2)', immediateRender: false }, t); k.burst(KX(i), 620, t + .1, 14, 280); sfx(t, 'stamp', .7);
@@ -201,12 +201,12 @@
     tl.fromTo(church, { opacity: 0, x: -600 }, { opacity: 1, x: 0, duration: .7, ease: 'back.out(1.3)', immediateRender: true }, b.s + .4); tl.fromTo(home, { opacity: 0, x: 600 }, { opacity: 1, x: 0, duration: .7, ease: 'back.out(1.3)', immediateRender: true }, b.s + .7); sfx(b.s + .4, 'whoosh', .5); sfx(b.s + .7, 'whoosh', .5);
     const svg = k.sheet(); const l1 = k.link(svg, 500, 660, 640, 640, YL, b.s + 2.2), l2 = k.link(svg, 1420, 660, 1280, 640, YL, b.s + 2.2);
     const t0 = T.total - .85; [s1, s2].forEach(e => k.hide(e, t0)); tl.to([church, home], { x: i => i ? -660 : 660, scale: .15, opacity: 0, duration: .5, ease: 'power3.in' }, t0); tl.to([l1, l2], { opacity: 0, duration: .2 }, t0); tl.to(bk.g, { scale: .25, y: -130, opacity: 0, duration: .55, ease: 'power3.in' }, t0 + .15); sfx(t0, 'whoosh', .6);
-    const orb = k.box(960, 520, 260, 260, { borderRadius: '50%', background: 'radial-gradient(circle,#fff,#3b7cf0 55%,rgba(59,124,240,0) 72%)', opacity: 0 }); tl.fromTo(orb, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .17, immediateRender: false }, t0 + .68);
+    const orb = k.box(960, 560, 260, 260, { borderRadius: '50%', background: KB, border: '8px solid rgba(255,255,255,.9)', boxSizing: 'border-box', opacity: 0 }); tl.fromTo(orb, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .17, immediateRender: false }, t0 + .68);
   };
 
   // 10) 하나의 팀: 빛에서 얼굴이 갈라져 나와 손을 잡고 돔
   BUILDERS.c07w = (tl, T) => { const k = kit(tl, T), a = LN('w07b_01'), b = LN('w07b_02');
-    const orb = k.box(960, 520, 260, 260, { borderRadius: '50%', background: 'radial-gradient(circle,#fff,#3b7cf0 55%,rgba(59,124,240,0) 72%)' });
+    const orb = k.box(960, 560, 260, 260, { borderRadius: '50%', background: KB, border: '8px solid rgba(255,255,255,.9)', boxSizing: 'border-box' });
     const h = k.txt(130, 66, span('#cfd8ea', '둘째')), h2 = k.txt(220, 150, '하나의 ' + span(KB, '팀')); k.show(h, .15); k.show(h2, .4); sfx(.4, 'bell', .6);
     const svg = k.sheet(), CY = 620, T4 = [['나', '나', '#fff'], ['엄마', '가족', PK], ['청소년', '친구', BL], ['청년', '선생님', YL]];
     const POS = [[960, CY], [960 - 520, CY], [960 + 520, CY], [960, CY + 290]];
@@ -289,11 +289,11 @@
     lines.forEach(l => tl.to(l, { attr: { 'stroke-width': 16 }, duration: .3, yoyo: true, repeat: 1 }, b.s + 4.4));
     const t0 = T.total - .85; k.hide(s, t0); lines.forEach(l => tl.to(l, { opacity: 0, duration: .15 }, t0));
     nodes.forEach((g, i) => tl.to(g, { x: 960 - X[i], y: -180, scale: .05, opacity: 0, duration: .5, ease: 'power3.in' }, t0 + .05)); tl.to(bk, { y: -180, scale: .1, opacity: 0, duration: .5, ease: 'power3.in' }, t0 + .15); sfx(t0, 'whoosh', .6);
-    const orb = k.box(960, 520, 260, 260, { borderRadius: '50%', background: 'radial-gradient(circle,#fff,#3b7cf0 55%,rgba(59,124,240,0) 72%)', opacity: 0 }); tl.fromTo(orb, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .17, immediateRender: false }, t0 + .65);
+    const orb = k.box(960, 560, 260, 260, { borderRadius: '50%', background: KB, border: '8px solid rgba(255,255,255,.9)', boxSizing: 'border-box', opacity: 0 }); tl.fromTo(orb, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .17, immediateRender: false }, t0 + .65);
   };
   // 하나의 팀: 가족팀 · 친구팀
   BUILDERS.c07w = (tl, T) => { const k = kit(tl, T), a = LN('w07b_01'), b = LN('w07b_02n');
-    const orb = k.box(960, 520, 260, 260, { borderRadius: '50%', background: 'radial-gradient(circle,#fff,#3b7cf0 55%,rgba(59,124,240,0) 72%)' });
+    const orb = k.box(960, 560, 260, 260, { borderRadius: '50%', background: KB, border: '8px solid rgba(255,255,255,.9)', boxSizing: 'border-box' });
     const h = k.txt(130, 66, span('#cfd8ea', '둘째')), h2 = k.txt(220, 150, '하나의 ' + span(KB, '팀')); k.show(h, .15); k.show(h2, .4); sfx(.4, 'bell', .6);
     k.hide(h, b.s - .35); k.hide(h2, b.s - .35);
     const svg = k.sheet(), P = [[0, -130], [-145, 90], [145, 90]];
