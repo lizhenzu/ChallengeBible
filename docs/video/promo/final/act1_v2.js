@@ -10,7 +10,7 @@
     const cam = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '960px 540px' }); S.appendChild(cam);
     const glow = el('div', '', { position: 'absolute', left: '210px', top: '-210px', width: '1500px', height: '1500px', borderRadius: '50%', background: 'radial-gradient(circle,rgba(120,150,255,.10),rgba(120,150,255,0) 65%)' }); cam.appendChild(glow);
     tl.fromTo(cam, { scale: 1 }, { scale: 1.035, duration: T.total, ease: 'none', immediateRender: false }, 0);
-    if (tags !== false) { const b = brandTag(S, '성경말씀', 'L', 50), c = churchTag(S); gsap.set([b, c], { opacity: 1 }); }
+    let marks = []; if (tags !== false) { const b = brandTag(S, '성경말씀', 'L', 50), c = churchTag(S); gsap.set([b, c], { opacity: 1 }); marks = [b, c]; }
     const box = (x, y, w, h, css, html, par) => { const d = el('div', '', Object.assign({ position: 'absolute', left: (x - w / 2) + 'px', top: (y - h / 2) + 'px', width: w + 'px', height: h + 'px', boxSizing: 'border-box' }, css || {}), html || ''); (par || cam).appendChild(d); return d; };
     const txt = (y, fs, html, x, w) => { const d = el('div', '', { position: 'absolute', left: ((x || 960) - (w || 1800) / 2) + 'px', width: (w || 1800) + 'px', top: y + 'px', textAlign: 'center', font: '900 ' + fs + 'px ' + F, color: '#fff', lineHeight: 1.28, letterSpacing: '-2px', opacity: 0 }, html); cam.appendChild(d); return d; };
     const show = (e, t, d) => tl.fromTo(e, { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: d || .55, ease: 'power3.out', immediateRender: false }, t);
@@ -23,7 +23,7 @@
     const vec = (tag, attr, par) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.keys(attr).forEach(k => e.setAttribute(k, attr[k])); par.appendChild(e); return e; };
     const sheet = () => { const s = vec('svg', { width: 1920, height: 1080 }, cam); Object.assign(s.style, { position: 'absolute', left: 0, top: 0, pointerEvents: 'none' }); return s; };
     const link = (svg, x1, y1, x2, y2, col, t, d) => { const len = Math.hypot(x2 - x1, y2 - y1), l = vec('line', { x1: x1, y1: y1, x2: x2, y2: y2, stroke: col, 'stroke-width': 9, 'stroke-linecap': 'round', opacity: 0 }, svg); l.style.strokeDasharray = len; tl.set(l, { attr: { opacity: 1 } }, t); tl.fromTo(l, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: d || .5, ease: 'power2.out', immediateRender: false }, t); return l; };
-    return { S, cam, box, txt, show, hide, pop, face, burst, sheet, link, vec };
+    return { S, marks, cam, box, txt, show, hide, pop, face, burst, sheet, link, vec };
   }
   // 펼친 책(두 쪽). 쪽 넘김용 낱장을 함께 돌려줌
   function openBook(k, x, y, w, h) {
@@ -54,7 +54,14 @@
 
   // 1) 인사: 점이 얼굴이 되고, 아홉 사람이 뛰어 들어와 함께 섬 → 모두 모여 책
   BUILDERS.c01_greet = (tl, T) => { const k = kit(tl, T), a = LN('g01'), b = LN('w01_02');
-    const me = k.face('나', 960, 430, 230, PK); tl.fromTo(me, { scale: .12, opacity: 1 }, { scale: 1, duration: .8, ease: 'back.out(1.6)', immediateRender: true }, 0); k.burst(960, 430, .5, 20, 360); sfx(.1, 'pop', .9);
+    const me = k.face('나', 960, 430, 230, PK);
+    if (/[?&]v3=1/.test(location.search)) {   // v3: v1 인트로 끝의 빛 점(500,540)이 그대로 날아와 얼굴이 됨
+      const dot = txDot($('#stage'), 500, 540); gsap.set(dot, { opacity: 1, scale: 1 });
+      tl.to(dot, { x: 460, y: -110, duration: .75, ease: 'power2.inOut' }, 0); tl.to(dot, { opacity: 0, duration: .2, ease: 'power1.out' }, .3);
+      tl.fromTo(k.marks, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: true }, 0);
+      tl.fromTo(me, { x: -460, y: 110, scale: .1, opacity: 0 }, { x: -276, y: 66, scale: .25, opacity: 1, duration: .3, ease: 'power1.in', immediateRender: true }, 0);
+      tl.to(me, { x: 0, y: 0, scale: 1, duration: .65, ease: 'back.out(1.4)' }, .3); k.burst(960, 430, .8, 20, 360); sfx(.05, 'whoosh', .5); sfx(.8, 'pop', .9);
+    } else { tl.fromTo(me, { scale: .12, opacity: 1 }, { scale: 1, duration: .8, ease: 'back.out(1.6)', immediateRender: true }, 0); k.burst(960, 430, .5, 20, 360); sfx(.1, 'pop', .9); }
     tl.fromTo(me, { rotation: 0 }, { rotation: 6, duration: .25, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, a.s + .3);
     const h = k.txt(700, 110, '안녕하세요'), h2 = k.txt(850, 56, span(MT, '잠실새내교회 성도 여러분')); k.show(h, a.s - .1); k.show(h2, a.s + 1.2);
     k.hide(h, b.s - .5); k.hide(h2, b.s - .5);
