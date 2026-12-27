@@ -227,7 +227,7 @@
     const grp = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px' }); k.cam.appendChild(grp);
     const h = k.txt(130, 66, span('#cfd8ea', '셋째')), h2 = k.txt(220, 150, '하나의 ' + span(PK, '도전')); k.show(h, .15); k.show(h2, .4); sfx(.4, 'bell', .6);
     const ST = [[620, 900, '읽고', YL], [960, 780, '쓰고', MT], [1300, 660, '기도하며', PK]];
-    const fs = (V4 ? ['유년부', '엄마', '친구', '아빠'] : ['나', '엄마', '청소년', '청년']).map((n, i) => k.face(n, 270 + i * 105, 850, i ? 56 : 66, ['#fff', PK, BL, YL][i], grp));
+    const fs = (V4 ? ['유년부', '엄마', '초등부', '아빠'] : ['나', '엄마', '청소년', '청년']).map((n, i) => k.face(n, 270 + i * 105, 850, i ? 56 : 66, ['#fff', PK, BL, YL][i], grp));
     const stairs = ST.map(([x, y, s, c], i) => { const d = k.box(x, (y + 1080) / 2, 320, 1080 - y, { borderRadius: '30px 30px 0 0', background: 'linear-gradient(180deg,' + c + ',' + c + '22)', color: '#10161c', font: '900 74px/130px ' + F, textAlign: 'center', transformOrigin: '50% 100%' }, s, grp); grp.insertBefore(d, fs[0]); gsap.set(d, { opacity: 0 }); return d; });
     k.hide(h, b.s - .25); k.hide(h2, b.s - .25);
     ST.forEach(([x, y, s, c], i) => { const t = b.s - .1 + i * 1.15, t2 = a.s + .9 + i * .25; tl.fromTo(stairs[i], { opacity: .28, scaleY: 0 }, { scaleY: 1, duration: .45, ease: 'back.out(1.4)', immediateRender: false }, t2); tl.to(stairs[i], { opacity: 1, duration: .2 }, t); tl.fromTo(stairs[i], { scaleY: 1.14 }, { scaleY: 1, duration: .5, ease: 'back.out(3)', immediateRender: false }, t); sfx(t, 'pop', .8);
@@ -296,20 +296,20 @@
     const h = k.txt(130, 66, span('#cfd8ea', '둘째')), h2 = k.txt(220, 150, '하나의 ' + span(MT, '팀')); k.show(h, .15); k.show(h2, .4); sfx(.4, 'bell', .6);
     k.hide(h, b.s - .35); k.hide(h2, b.s - .35);
     const svg = k.sheet(), P = [[0, -130], [-145, 90], [145, 90]];
-    const TEAM = [{ x: 530, col: PK, name: '가족팀', m: [['유년부', '#fff'], ['엄마', PK], ['아빠', YL]], at: b.s }, { x: 1390, col: BL, name: '친구팀', m: [['친구', BL], ['초등부', MT], ['청소년', PU]], at: b.s + 2.25 }];
+    const TEAM = [{ x: 530, col: PK, name: '가족팀', m: [['유년부', '#fff'], ['엄마', PK], ['아빠', YL]], at: b.s }, { x: 1390, col: BL, name: '친구팀', m: [['친구', BL], ['초등부', PU]], P: [[-130, 0], [130, 0]], at: b.s + 2.25 }];
     const all = [], extra = [];
     tl.to(orb, { x: 530 - 960, y: 120, scale: .2, opacity: 0, duration: .45, ease: 'power3.in' }, b.s - .35); sfx(b.s - .35, 'whoosh', .5);
     TEAM.forEach(tm => { const ring = k.box(tm.x, 640, 600, 600, { borderRadius: '50%', border: '8px solid ' + tm.col, background: tm.col + '14', boxShadow: '0 0 60px ' + tm.col + '55' }); gsap.set(ring, { opacity: 0 });
       tl.fromTo(ring, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.6)', immediateRender: false }, tm.at); k.burst(tm.x, 640, tm.at + .15, 18, 380); extra.push(ring);
-      P.forEach(([dx, dy], i) => { const [ex, ey] = P[(i + 1) % 3]; extra.push(k.link(svg, tm.x + dx, 640 + dy, tm.x + ex, 640 + ey, tm.col, tm.at + .55 + i * .1, .3)); });
-      tm.m.forEach(([n, c], i) => { const x = tm.x + P[i][0], y = 640 + P[i][1], f = k.face(n, x, y, 105, c); gsap.set(f, { opacity: 0 }); tl.fromTo(f, { opacity: 0, x: tm.x - x, y: 640 - y, scale: .2 }, { opacity: 1, x: 0, y: 0, scale: 1, duration: .55, ease: 'back.out(1.6)', immediateRender: false }, tm.at + .15 + i * .2); sfx(tm.at + .15 + i * .2, 'pop', .7); all.push({ f, n, x, y }); });
+      const Q = tm.P || P; Q.forEach(([dx, dy], i) => { if (Q.length == 2 && i) return; const [ex, ey] = Q[(i + 1) % Q.length]; extra.push(k.link(svg, tm.x + dx, 640 + dy, tm.x + ex, 640 + ey, tm.col, tm.at + .55 + i * .1, .3)); });
+      tm.m.forEach(([n, c], i) => { const x = tm.x + Q[i][0], y = 640 + Q[i][1], f = k.face(n, x, y, 105, c); gsap.set(f, { opacity: 0 }); tl.fromTo(f, { opacity: 0, x: tm.x - x, y: 640 - y, scale: .2 }, { opacity: 1, x: 0, y: 0, scale: 1, duration: .55, ease: 'back.out(1.6)', immediateRender: false }, tm.at + .15 + i * .2); sfx(tm.at + .15 + i * .2, 'pop', .7); all.push({ f, n, x, y }); });
       const lb = k.txt(948, 80, span(tm.col, tm.name), tm.x, 500); k.show(lb, tm.at + (tm.x < 960 ? 1.5 : .9)); sfx(tm.at + (tm.x < 960 ? 1.5 : .9), 'ding', .7); extra.push(lb); });
     all.forEach(o => svg.parentNode.insertBefore(svg, all[0].f));
     const s1 = k.txt(160, 100, '부모님과 자녀는 ' + span(PK, '가족팀')), s2 = k.txt(160, 100, '친구끼리는 ' + span(BL, '친구팀')), s3 = k.txt(150, 120, '서로에게 ' + span(YL, '힘') + '이 됩니다');
     k.show(s1, b.s); k.hide(s1, b.s + 2.05, .2); k.show(s2, b.s + 2.3); k.hide(s2, b.s + 3.9, .2); k.show(s3, b.s + 4.15); sfx(b.s + 4.15, 'bell', .7);
     all.forEach((o, i) => tl.to(o.f, { y: -30, duration: .25, yoyo: true, repeat: 3, ease: 'sine.out' }, b.s + 4.2 + (i % 3) * .1)); k.burst(960, 640, b.s + 4.3, 30, 780);
     const t0 = T.total - .8; k.hide(s3, t0); extra.forEach(e => tl.to(e, { opacity: 0, duration: .25 }, t0));
-    const GO = ['유년부', '엄마', '친구', '아빠'];   // 다음 장면(도전)의 왼쪽 아래 네 얼굴 자리로
+    const GO = ['유년부', '엄마', '초등부', '아빠'];   // 다음 장면(도전)의 왼쪽 아래 네 얼굴 자리로
     all.forEach(o => { const i = GO.indexOf(o.n); if (i < 0) { tl.to(o.f, { opacity: 0, scale: .3, duration: .35 }, t0); return; } tl.to(o.f, { x: 270 + i * 105 - o.x, y: 850 - o.y, scale: (i ? 56 : 66) / 105, duration: .6, ease: 'power3.inOut' }, t0 + .1); }); sfx(t0, 'whoosh', .6);
   };
 })();
