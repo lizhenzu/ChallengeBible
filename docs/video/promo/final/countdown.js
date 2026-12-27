@@ -11,14 +11,14 @@
     const end = (t) => { const dot = box(CX, CY, 44, 44, { borderRadius: '50%', background: '#fff', boxShadow: '0 0 30px #fff', opacity: 0 }); tl.fromTo(dot, { opacity: 0, scale: 6 }, { opacity: 1, scale: 1, duration: .28, ease: 'power3.in', immediateRender: false }, t); };
     return { S, box, burst, end };
   }
-  const digit = (k, x, y, fs, col, n, par) => k.box(x, y, 600, fs * 1.2, { textAlign: 'center', font: '900 ' + fs + 'px/' + fs * 1.2 + 'px ' + F, color: col, opacity: 0 }, n + '<span style="font-size:' + fs * .3 + 'px;color:#fff;margin-left:8px">초</span>', par);
+  const digit = (k, x, y, fs, col, n, par, bare) => k.box(x, y, 600, fs * 1.2, { textAlign: 'center', font: '900 ' + fs + 'px/' + fs * 1.2 + 'px ' + F, color: col, opacity: 0 }, n + (bare ? '' : '<span style="font-size:' + fs * .3 + 'px;color:#fff;margin-left:8px">초</span>'), par);
 
   // 시안 1: 색 고리가 1초마다 한 바퀴 줄어듦
   BUILDERS.cd_a = (tl) => { const k = base(tl);
     N.forEach((n, i) => { const c = C[i], s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', 700); s.setAttribute('height', 700); Object.assign(s.style, { position: 'absolute', left: (CX - 350) + 'px', top: (540 - 350) + 'px', opacity: 0 }); k.S.appendChild(s);
       const R = 300, L = 2 * Math.PI * R; s.innerHTML = '<circle cx="350" cy="350" r="' + R + '" fill="none" stroke="#1d2532" stroke-width="30"/><circle class="p" cx="350" cy="350" r="' + R + '" fill="none" stroke="' + c + '" stroke-width="30" stroke-linecap="round" transform="rotate(-90 350 350)" stroke-dasharray="' + L + '"/>';
       tl.set(s, { opacity: 1 }, i); tl.fromTo(s.querySelector('.p'), { strokeDashoffset: 0 }, { strokeDashoffset: L, duration: .92, ease: 'none', immediateRender: false }, i);
-      const d = digit(k, CX, 540, 320, c, n); tl.fromTo(d, { opacity: 0, scale: 1.7 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(2)', immediateRender: false }, i); tl.to(d, { opacity: 0, scale: .6, duration: .12 }, i < 4 ? i + .86 : 4.48);
+      const d = digit(k, CX, 540, 380, c, n, null, true); tl.fromTo(d, { opacity: 0, scale: 1.7 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(2)', immediateRender: false }, i); tl.to(d, { opacity: 0, scale: .6, duration: .12 }, i < 4 ? i + .86 : 4.48);
       k.burst(CX, 540, i + .02, c, 18, 480);
       if (i < 4) tl.set(s, { opacity: 0 }, i + 1); else { tl.to(s, { scale: 0, y: CY - 540, opacity: 0, duration: .3, ease: 'power3.in' }, 4.6); } });
     k.end(4.62);
