@@ -259,6 +259,9 @@ SCENES = [
     ('c01_greet', ['g01', 'w01_02'], 1.0, 2.0, {'g01': .8}),
     ('c4_end', ['v4_1', 'v4_2', 'v4_3'], 1.2, 3.0, {'v4_1': .7, 'v4_2': 1.0}),
 ]
+if os.environ.get('V4'):   # 1막 v4(2026-12-27): 하나의 말씀 = 매일성경, 하나의 팀 = 가족팀 · 친구팀
+    TEXT.update({r['file'][:-4]: r['text'] for r in csv.DictReader(open(os.path.join(HERE, '..', 'tts', 'promo_lines_act1_v4.csv'), encoding='utf-8-sig'))})
+    SCENES = [(x[0], [{'w07a_02': 'w07a_02n', 'w07b_02': 'w07b_02n'}.get(i, i) for i in x[1]]) + x[2:] for x in SCENES]
 SCENES = [x for x in SCENES if all(os.path.exists(f'{TTS}/{i}.mp3') for i in x[1])]
 os.makedirs(OUT, exist_ok=True)
 def rd(p):
