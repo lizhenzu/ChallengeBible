@@ -5216,10 +5216,10 @@ function build(tl, T) {
           const { cap, tp } = window.__C15, pill4 = i => ch[3 + 2 * i], T0 = tV, rr = (() => { let z = 7; return () => (z = (z * 16807) % 2147483647) / 2147483647; })();
           const fade = els => tl2.to(els, { opacity: 0, duration: .5 }, T2.total - .5);
           if (PV == '4') {   // 4: 네 카드가 동시에 접혀 네 색 줄이 되고, 줄이 이어져 하나의 빛 줄이 된 뒤 글자가 펼쳐짐(밑줄로 남음)
-            wr.forEach((w, i) => { tl2.to(pill4(i), { backgroundColor: C[i], borderColor: C[i], boxShadow: '0 0 30px ' + C[i], duration: .35 }, T0); tl2.to(w, { scaleY: .03, duration: .5, ease: 'power2.in' }, T0); tl2.to(w, { x: 960 + (i - 1.5) * 340 - CXf(i), duration: .75, ease: 'power3.inOut' }, T0 + .55); }); sfx(T0, 'whoosh', .6);
-            const gl = el('div', '', { position: 'absolute', left: '240px', top: '480px', width: '160px', height: '40px', background: 'linear-gradient(90deg,rgba(255,255,255,0),#fff,rgba(255,255,255,0))', filter: 'blur(6px)', opacity: 0, zIndex: 9 }); g.appendChild(gl);
-            tl2.fromTo(gl, { opacity: 1, x: 0 }, { x: 1300, duration: .7, ease: 'power1.inOut', immediateRender: false }, T0 + 1.45); tl2.to(gl, { opacity: 0, duration: .1 }, T0 + 2.1); sfx(T0 + 1.45, 'tick', 1.4);
-            tl2.fromTo(cap, { opacity: 0, scaleY: .04, scaleX: 1.08 }, { opacity: 1, scaleY: 1, scaleX: 1, duration: .6, ease: 'power3.out', immediateRender: false }, tp); sfx(tp, 'bell', .5);
+            wr.forEach((w, i) => { tl2.to(pill4(i), { backgroundColor: C[i], borderColor: C[i], boxShadow: '0 0 30px ' + C[i], duration: .35 }, T0); tl2.to(w, { scaleY: .03, duration: .5, ease: 'power2.in' }, T0); tl2.to(w, { x: 1140 + (i - 1.5) * 285 - CXf(i), scaleX: 285 / 340, duration: .75, ease: 'power3.inOut' }, T0 + .55); }); sfx(T0, 'whoosh', .6);
+            const gl = el('div', '', { position: 'absolute', left: '490px', top: '480px', width: '160px', height: '40px', background: 'linear-gradient(90deg,rgba(255,255,255,0),#fff,rgba(255,255,255,0))', filter: 'blur(6px)', opacity: 0, zIndex: 9 }); g.appendChild(gl);
+            tl2.fromTo(gl, { opacity: 1, x: 0 }, { x: 1140, duration: .7, ease: 'power1.inOut', immediateRender: false }, T0 + 1.45); tl2.to(gl, { opacity: 0, duration: .1 }, T0 + 2.1); sfx(T0 + 1.45, 'tick', 1.4);
+            gsap.set(cap, { x: 180 }); tl2.fromTo(cap, { opacity: 0, scaleY: .04, scaleX: 1.08 }, { opacity: 1, scaleY: 1, scaleX: 1, duration: .6, ease: 'power3.out', immediateRender: false }, tp); sfx(tp, 'bell', .5);
             wr.forEach(w => tl2.to(w, { y: 215, duration: .6, ease: 'power3.out' }, tp));
             fade(wr); }
           if (PV == '5') {   // 5: 네 카드가 붙어 하나의 네 색 판이 되고, 판이 옆으로 돌아 사라지며 뒷면에서 글자가 돌아 나옴
