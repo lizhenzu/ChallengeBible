@@ -85,7 +85,7 @@ public static class ContentApi
             var r = await import.ImportAsync(actor, body.Accounts!, ct);
             return Results.Ok(new
             {
-                created = r.Created, updated = r.Updated, kids = r.Kids, elementary = r.Elementary, lobby = r.Lobby, admins = r.Admins,
+                created = r.Created, updated = r.Updated, existing = r.Existing, kids = r.Kids, elementary = r.Elementary, lobby = r.Lobby, admins = r.Admins,
                 skipped = r.Skipped.Select(x => new { userName = x.UserName, reason = x.Reason }),
             });
         }

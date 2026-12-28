@@ -17,10 +17,12 @@ public sealed record ImportRequest(List<ImportAccount?>? Accounts);
 
 public sealed record ImportSkip(string UserName, string Reason);
 
-public sealed record ImportResult(int Created, int Updated, int Kids, int Elementary, int Lobby, int Admins, IReadOnlyList<ImportSkip> Skipped);
+/// <summary>Updated = 이미 있는 계정 중 빈 전화번호를 채운 수, Existing = 이미 있어서 그대로 둔 수.</summary>
+public sealed record ImportResult(int Created, int Updated, int Existing, int Kids, int Elementary, int Lobby, int Admins, IReadOnlyList<ImportSkip> Skipped);
 
 /// <summary>
 /// 유년부 사이트의 [챌린지 방으로 이관]이 계정을 몇십 명씩 보낸다(ADR 0156, R-394). 몇 번을 보내도 같은 결과가 된다.
+/// - **이미 있는 아이디는 건드리지 않는다**(2026-12-28 사용자). 전화번호가 비어 있으면 그것만 채운다.
 /// - 짝은 아이디(UserName)로만 찾는다. 이메일이 같아도 아이디가 다르면 다른 사람이다(형제가 부모 이메일을 같이 쓴다).
 /// - 처음부터 있던 관리자(Admin · SuperAdmin, 이관 표시 없음)는 절대 바꾸지 않고 건너뛴다(R-315).
 /// - 옮긴 계정에는 UserSetting.ImportedFrom = "yuyunbu" 를 남긴다. 완전 초기화는 이 계정을 관리자여도 지운다(2026-12-18 사용자).
@@ -71,6 +73,18 @@ public sealed class YuyunbuImportService(ISystemDb systemDb, TimeProvider time)
         return adminCodes.Contains(code) ? code : UserRole.AdminCode;
     }
 
+    /// <summary>계정 전화가 비어 있을 때만 채우고, 그 사람의 빈 명부 줄 전화도 함께 채운다.</summary>
+    private static async Task<bool> FillPhoneAsync(AppDbContext ctx, AppUser user, string? phone, CancellationToken ct)
+    {
+        if (phone is null || !string.IsNullOrWhiteSpace(user.PhoneNumber)) return false;
+        user.PhoneNumber = phone;
+        user.ConcurrencyStamp = Guid.NewGuid().ToString();
+        foreach (var row in await ctx.People.Where(p => p.UserId == user.Id).ToListAsync(ct))
+            if (string.IsNullOrWhiteSpace(row.Phone1)) row.Phone1 = phone;
+        await ctx.SaveChangesAsync(ct);
+        return true;
+    }
+
     private static (byte? M, byte? D) Birth(int? m, int? d) =>
         m is >= 1 and <= 12 && d is >= 1 && d <= DateTime.DaysInMonth(2000, m.Value) ? ((byte)m.Value, (byte)d.Value) : (null, null);
 
@@ -102,7 +116,7 @@ public sealed class YuyunbuImportService(ISystemDb systemDb, TimeProvider time)
         var adminCodes = await DeptAdminRuleService.CodesAsync(ctx, ct);
         var basic = await ctx.IdentityRoleRows.AsNoTracking().Where(r => r.Name == IdentityRoles.Basic).Select(r => r.Id).FirstOrDefaultAsync(ct);
         var now = time.GetUtcNow().UtcDateTime;
-        int created = 0, updated = 0, kids = 0, elem = 0, lobby = 0, admins = 0;
+        int created = 0, updated = 0, existing = 0, kids = 0, elem = 0, lobby = 0, admins = 0;
         var skipped = new List<ImportSkip>();
 
         await using var tx = ctx.Database.IsRelational() ? await ctx.Database.BeginTransactionAsync(ct) : null;
@@ -114,39 +128,28 @@ public sealed class YuyunbuImportService(ISystemDb systemDb, TimeProvider time)
 
             var normalized = AppUser.Normalize(userName);
             var user = await ctx.Users.SingleOrDefaultAsync(u => u.NormalizedUserName == normalized, ct);
-            var setting = await ctx.UserSettings.SingleOrDefaultAsync(s => s.UserName == userName, ct);
-            if (user is not null && setting?.ImportedFrom is null && await DeptMembership.IsAdminAccountAsync(ctx, user.Id, ct))
+            if (user is not null)
             {
-                skipped.Add(new(userName, "처음부터 있던 관리자 계정이라 바꾸지 않았어요."));
+                // 이미 있는 계정은 아무것도 바꾸지 않는다(2026-12-28 사용자). 전화번호가 비어 있을 때만 채운다.
+                var mine = await ctx.UserSettings.AnyAsync(s => s.UserName == userName && s.ImportedFrom != null, ct);
+                if (!mine && await DeptMembership.IsAdminAccountAsync(ctx, user.Id, ct))
+                    skipped.Add(new(userName, "처음부터 있던 관리자 계정이라 바꾸지 않았어요."));
+                else if (await FillPhoneAsync(ctx, user, Phone(a.Phone), ct)) updated++;
+                else existing++;
                 continue;
             }
 
             var email = Cut(a.Email, 256);
-            var isNew = user is null;
-            if (user is null)
+            var id = Cut(a.Id, 450);
+            if (id is null || await ctx.Users.AnyAsync(u => u.Id == id, ct)) id = Guid.NewGuid().ToString();
+            user = new AppUser
             {
-                var id = Cut(a.Id, 450);
-                if (id is null || await ctx.Users.AnyAsync(u => u.Id == id, ct)) id = Guid.NewGuid().ToString();
-                user = new AppUser
-                {
-                    Id = id, UserName = userName, NormalizedUserName = normalized, LockoutEnabled = true,
-                    InsertDT = a.InsertDT is { } d && d.Year > 1900 ? DateTime.SpecifyKind(d, DateTimeKind.Utc) : now,
-                };
-                ctx.Users.Add(user);
-                if (basic is not null) ctx.UserRoles.Add(new AppUserRole { UserId = user.Id, RoleId = basic });
-                created++;
-            }
-            else
-            {
-                updated++;
-                // 이미 옮긴 계정을 다시 보내면 관리자 권한을 먼저 뗀다 — 소속을 넣은 뒤 부서 관리자 규칙이 지금 역할대로 다시 준다
-                if (setting?.ImportedFrom is not null)
-                {
-                    var adminRole = await ctx.IdentityRoleRows.AsNoTracking().Where(r => r.Name == IdentityRoles.Admin).Select(r => r.Id).FirstOrDefaultAsync(ct);
-                    ctx.UserRoles.RemoveRange(await ctx.UserRoles.Where(r => r.UserId == user.Id && r.RoleId == adminRole).ToListAsync(ct));
-                    ctx.MemberTags.RemoveRange(await ctx.MemberTags.Where(t => t.UserId == user.Id && t.Tag == DeptAdminRuleService.AutoTag).ToListAsync(ct));
-                }
-            }
+                Id = id, UserName = userName, NormalizedUserName = normalized, LockoutEnabled = true,
+                InsertDT = a.InsertDT is { } d && d.Year > 1900 ? DateTime.SpecifyKind(d, DateTimeKind.Utc) : now,
+            };
+            ctx.Users.Add(user);
+            if (basic is not null) ctx.UserRoles.Add(new AppUserRole { UserId = user.Id, RoleId = basic });
+            created++;
             user.Email = email;
             user.NormalizedEmail = email is null ? null : AppUser.Normalize(email);
             user.EmailConfirmed = a.EmailConfirmed;
@@ -158,6 +161,7 @@ public sealed class YuyunbuImportService(ISystemDb systemDb, TimeProvider time)
             user.PhoneNumber = Phone(a.Phone);
 
             var (bm, bd) = Birth(a.BirthMonth, a.BirthDay);
+            var setting = await ctx.UserSettings.SingleOrDefaultAsync(s => s.UserName == userName, ct);
             if (setting is null) ctx.UserSettings.Add(setting = new UserSetting { UserName = userName });
             setting.ImportedFrom = Source;
             setting.MustChangePassword = false;
@@ -170,18 +174,9 @@ public sealed class YuyunbuImportService(ISystemDb systemDb, TimeProvider time)
             var (err, _) = await DeptMembership.PlaceAsync(ctx, user, tid, role, now, ct, actor: actor);
             if (err != MoveError.None)
             {
-                if (isNew) created--; else updated--;   // 소속을 못 넣은 사람은 건너뛴 사람으로만 센다
+                created--;   // 소속을 못 넣은 사람은 건너뛴 사람으로만 센다
                 skipped.Add(new(userName, err == MoveError.TeamLocked ? "시상 기록이 있는 팀에 있어 소속을 옮기지 못했어요." : DeptMembership.AdminNotStudentMessage));
                 continue;
-            }
-            // 다시 보낼 때도 명부 줄의 전화 · 생일을 예전 값으로 맞춘다(처음에는 PlaceAsync 가 계정 값으로 만든다)
-            var row = await ctx.People.SingleOrDefaultAsync(p => p.TenantId == tid && p.UserId == user.Id, ct);
-            if (row is not null)
-            {
-                row.Name = Cut(user.DisplayName, 50) ?? row.Name;
-                row.Phone1 = user.PhoneNumber;
-                (row.BirthMonth, row.BirthDay) = (bm, bd);
-                await ctx.SaveChangesAsync(ct);
             }
             if (a.Dept == Kids) kids++; else if (a.Dept == Elementary) elem++; else lobby++;
             if (a.Dept == Kids && adminCodes.Contains(role)) admins++;
@@ -190,10 +185,10 @@ public sealed class YuyunbuImportService(ISystemDb systemDb, TimeProvider time)
         ctx.AuditLogs.Add(new AuditLog
         {
             OccurredUtc = now, ActorUserName = actor, Action = AuditAction,
-            Detail = $"new={created};update={updated};kids={kids};elementary={elem};lobby={lobby};admins={admins};skip={skipped.Count}",
+            Detail = $"new={created};phone={updated};existing={existing};kids={kids};elementary={elem};lobby={lobby};admins={admins};skip={skipped.Count}",
         });
         await ctx.SaveChangesAsync(ct);
         if (tx is not null) await tx.CommitAsync(ct);
-        return new(created, updated, kids, elem, lobby, admins, skipped);
+        return new(created, updated, existing, kids, elem, lobby, admins, skipped);
     }
 }
