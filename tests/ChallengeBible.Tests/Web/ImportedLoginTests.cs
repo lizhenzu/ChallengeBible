@@ -18,7 +18,7 @@ public partial class ImportedLoginTests : IClassFixture<WebApplicationFactory<Pr
 
     public ImportedLoginTests(WebApplicationFactory<Program> app)
     {
-        _app = app.WithWebHostBuilder(b => b.ConfigureServices(s =>
+        _app = app.WithWebHostBuilder(b => b.UseSetting("TestTools:Enabled", "true").ConfigureServices(s =>
         {
             s.AddScoped<IAppDb>(sp => new InMemoryDb(_db, sp.GetRequiredService<RequestScope>()));
             s.AddSingleton<ISystemDb>(new InMemorySystemDb(_db));

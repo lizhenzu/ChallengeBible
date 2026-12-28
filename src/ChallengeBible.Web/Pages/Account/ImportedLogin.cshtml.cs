@@ -13,20 +13,16 @@ public sealed record ImportedPerson(string UserName, string Name, string? Dept, 
 /// <summary>
 /// `/account/imported-login` 이관 명단 로그인(임시, 2026-12-18 사용자 「그 사람으로 들어가 시험해 보려고」, ADR 0156).
 /// 유년부에서 옮겨 온 계정(UserSetting.ImportedFrom)을 모두 보여 주고, 누르면 비밀번호 없이 그 사람으로 들어간다.
-/// 플랫폼 관리자로 로그인해 있으면 가장으로 들어가 [복귀]로 돌아온다(R-366). 누구나 열 수 있다 — 아직 실사용자가 없어서(사용자 판단).
-/// 정식 운영 전에 <see cref="Open"/> 을 false 로 바꾸거나 지운다.
+/// 플랫폼 관리자로 로그인해 있으면 가장으로 들어가 [복귀]로 돌아온다(R-366). 2026-12-28 사용자 「운영 모드」: 닫음 — 개발 환경에서 시험 도구를 켰을 때만 열린다(R-405).
 /// </summary>
-public class ImportedLoginModel(ISystemDb systemDb, AccountService accounts, UserSwitchService switcher) : PageModel, ITitled
+public class ImportedLoginModel(ISystemDb systemDb, AccountService accounts, UserSwitchService switcher, TestToolsService tools) : PageModel, ITitled
 {
-    /// <summary>임시로 엶. 정식 운영 전에 false. 로그인 화면 버튼은 2026-12-28 에 지워 주소로만 들어온다.</summary>
-    public const bool Open = true;
-
     public string Title => "로그인(테스트)";
     public IReadOnlyList<ImportedPerson> People { get; private set; } = [];
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
-        if (!Open) return NotFound();
+        if (!tools.Enabled) return NotFound();
         await using var ctx = systemDb.Create("imported-login");
         var rows = await (from s in ctx.UserSettings.AsNoTracking()
                           join u in ctx.Users.AsNoTracking() on s.UserName equals u.UserName
@@ -47,7 +43,7 @@ public class ImportedLoginModel(ISystemDb systemDb, AccountService accounts, Use
 
     public async Task<IActionResult> OnPostAsync(string? userName, CancellationToken ct)
     {
-        if (!Open || string.IsNullOrWhiteSpace(userName)) return NotFound();
+        if (!tools.Enabled || string.IsNullOrWhiteSpace(userName)) return NotFound();
         AppUser? target;
         await using (var ctx = systemDb.Create("imported-login"))
         {

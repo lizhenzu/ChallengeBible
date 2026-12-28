@@ -9,7 +9,7 @@ namespace ChallengeBible.Web.Pages.Account;
 /// `/account/student-login/{dept}` 부서 대표 학생 로그인(R-367): 비밀번호만. 어느 아이인지는 누를 때 고른다(아이디 · 이름은 화면 · HTML 에 쓰지 않음).
 /// 버튼이 없는 부서는 404. 틀린 횟수는 관리자 로그인과 함께 센다.
 /// </summary>
-public class StudentLoginModel(AccountService accounts, AdminLoginLimiter limiter, DeptStudentLoginService students) : PageModel, ITitled
+public class StudentLoginModel(AccountService accounts, AdminLoginLimiter limiter, DeptStudentLoginService students, TestToolsService tools) : PageModel, ITitled
 {
     public string Title => Dept is null ? "학생 로그인" : Dept.Short + " 학생 로그인";
 
@@ -21,12 +21,14 @@ public class StudentLoginModel(AccountService accounts, AdminLoginLimiter limite
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
+        if (!tools.Enabled) return NotFound();   // 가짜 학생 계정이라 운영에서는 닫음(R-405)
         Dept = (await students.FindAsync(Slug, ct))?.Dept;
         return Dept is null ? NotFound() : Page();
     }
 
     public async Task<IActionResult> OnPostAsync(CancellationToken ct)
     {
+        if (!tools.Enabled) return NotFound();
         var pick = await students.FindAsync(Slug, ct);
         if (pick is null) return NotFound();
         Dept = pick.Dept;
