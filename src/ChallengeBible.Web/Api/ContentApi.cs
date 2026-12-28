@@ -93,7 +93,7 @@ public static class ContentApi
         catch (InvalidOperationException e) { return NotReady(logs, e.Message); }
     }
 
-    /// <summary>유년부 통독 실적 반영(ADR 0169, R-404): 보낸 사람의 통독 기록을 유년부 것으로 바꿔 넣는다.</summary>
+    /// <summary>유년부 통독 실적 반영(ADR 0169, R-404): 보낸 사람의 통독 기록을 유년부 것과 합친다.</summary>
     private static async Task<IResult> ImportReadingAsync(HttpContext http, IConfiguration config, YuyunbuReadingImportService import, ILoggerFactory logs, CancellationToken ct)
     {
         var key = config["ContentApi:Key"];
