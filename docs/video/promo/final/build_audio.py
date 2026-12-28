@@ -269,6 +269,9 @@ FILE = {}
 if os.environ.get('A3V6'):   # 3막 v6(2026-12-28): 가족팀 먼저 말하는 새 음성 세 줄
     FILE = {'w18u_02': 'w18u_02n', 'w18t_04': 'w18t_04n', 'w18t_03': 'w18t_03n'}
     TEXT.update({'w18u_02': '하나의 팀은 두 가지가 있어요. 가족팀과 친구팀이에요.', 'w18t_04': '먼저 가족팀이에요. 가족팀은 부서가 달라도 괜찮아요.', 'w18t_03': '다음은 친구팀이에요. 같은 부서 친구와 짝이 되어, 둘이서 하나의 팀을 만들어요.'})
+if os.environ.get('A3V9'):   # 3막 v9(2026-12-28): 가족팀 대사에서 「도」를 뺀 새 음성 두 줄
+    FILE.update({'w18t_04': 'w18w_04', 'w18t_05n': 'w18w_05'})
+    TEXT.update({'w18t_04': '먼저 가족팀이에요. 가족팀은 부서가 서로 달라요.', 'w18t_05n': '예를 들어, 장년부 엄마와 유년부 아이가 한 가족팀이 돼요.'})
 SCENES = [x for x in SCENES if all(os.path.exists(f'{TTS}/{i}.mp3') for i in x[1])]
 os.makedirs(OUT, exist_ok=True)
 def rd(p):
