@@ -303,4 +303,29 @@
     const ring = k.ring(960, RY2, 330, KP), r2 = k.ring(960, RY2, 330, KP); gsap.set([ring, r2], { opacity: 0 }); tl.to([ring, r2], { opacity: 1, duration: .1 }, t0 + .24);
     tl.to(r2, { x: RL - 960, scale: RR0 / 330, duration: .36, ease: 'power3.inOut' }, t0 + .28); tl.to(ring, { x: RR - 960, scale: RR0 / 330, borderColor: TB, backgroundColor: TB + '1c', duration: .36, ease: 'power3.inOut' }, t0 + .28); sfx(t0, 'whoosh', .6);
   };
+
+  // v4(2026-12-28 사용자 「친구팀 장면도 사각형 틀로」): 가족팀과 같은 틀, 파랑. &v4=1
+  if (!/[?&]v4=1/.test(location.search)) return;
+  BUILDERS.c18k_3 = (tl, T) => { const k = kit(tl, T), a = LN('w18t_03'), BC = '#3b7cf0';
+    const old = k.ring(960, RY2, 330, TB);
+    const card = k.box(960, 650, 1780, 640, { borderRadius: '56px', background: 'linear-gradient(#17284a,#0f182c)', border: '8px solid ' + BC, boxShadow: '0 20px 60px rgba(0,0,0,.5)', zIndex: 1 });
+    const line = k.box(960, 600, 600, 10, { borderRadius: '5px', background: BC, zIndex: 2 });
+    const plate = k.box(960, 600, 380, 210, { borderRadius: '44px', background: BC, color: '#fff', font: '900 76px/210px ' + F, textAlign: 'center', zIndex: 12 }, '친구팀');
+    const A = k.face('친구', 440, 600, 220, BC), B = k.face('청년', 1480, 600, 220, BC);
+    const pl = [440, 1480].map(x => { const p = k.pill(x, 895, 340, '청년부 친구', '#2d5fc0'); p.style.height = '84px'; p.style.lineHeight = '84px'; p.style.fontSize = '46px'; p.style.borderRadius = '42px'; return p; });
+    // 앞 장면의 두 얼굴(800 · 1120, 반지름 140)이 양쪽 자리로 벌어지고 원이 사각 틀로 바뀜
+    tl.fromTo(A, { x: 360, y: 10, scale: 140 / 220 }, { x: 0, y: 0, scale: 1, duration: .7, ease: 'back.out(1.3)', immediateRender: true }, .15); tl.fromTo(B, { x: -360, y: 10, scale: 140 / 220 }, { x: 0, y: 0, scale: 1, duration: .7, ease: 'back.out(1.3)', immediateRender: true }, .15); sfx(.15, 'whoosh', .6);
+    tl.to(old, { opacity: 0, duration: .3 }, .15);
+    tl.fromTo(card, { opacity: 0, scale: .97 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.3)', immediateRender: true }, .4);
+    gsap.set(line, { opacity: 0 }); tl.fromTo(line, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .45, ease: 'power2.out', immediateRender: false }, .75);
+    k.pop(plate, 1.0, .2); sfx(1.05, 'bell', .7); k.burst(960, 600, 1.05, 22, 420);
+    pl.forEach((p, i) => { const t = a.s + 2.0 + i * .4; k.pop(p, t); sfx(t, 'ding', .6); k.hop(i ? B : A, 0, t, 22); });
+    k.line(80, 110, '먼저 ' + span(TB, '친구팀'), a.s - .1, a.s + 1.7);
+    k.line(130, 100, span(YL, '같은 부서') + ' 친구와 짝', a.s + 1.9, a.s + 3.6);
+    k.line(130, 110, '둘이서 ' + span(YL, '하나의 팀'), a.s + 3.8, T.total - .6);
+    [a.s + 3.8, a.s + 4.6].forEach(t => { k.hop(A, 0, t, 22); k.hop(B, 0, t + .15, 22); tl.to(plate, { scale: 1.1, duration: .25, yoyo: true, repeat: 1 }, t); });
+    // 다음 장면(가족팀)은 분홍 원에서 시작
+    const t0 = T.total - .6; [...pl, plate, line, card].forEach(e => tl.to(e, { opacity: 0, duration: .22 }, t0)); tl.to(A, { x: -760, duration: .4, ease: 'power3.in' }, t0); tl.to(B, { x: 760, duration: .4, ease: 'power3.in' }, t0);
+    const nx = k.ring(960, RY2, 330, KP); gsap.set(nx, { opacity: 0 }); tl.fromTo(nx, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .34, ease: 'back.out(1.4)', immediateRender: false }, t0 + .24); sfx(t0, 'whoosh', .6);
+  };
 })();
