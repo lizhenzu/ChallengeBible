@@ -167,20 +167,51 @@ public class YuyunbuImportTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task R394_다시_보내도_같다_역할이_바뀌면_관리자도_따라간다()
+    public async Task R394_이미_있는_계정은_아무것도_바꾸지_않는다()
     {
         await Send(Batch());
         var again = Batch().ToList();
-        again[3] = A("oldadmin", "kids", "T1002");   // 이제 관리자 아님
+        again[0] = A("kid1", "lobby", phone: "01099998888", bm: 7, bd: 7);
+        again[3] = A("oldadmin", "kids", "T1002");
         var r = await Send([.. again]);
         Assert.Equal(0, r.GetProperty("created").GetInt32());
-        Assert.Equal(7, r.GetProperty("updated").GetInt32());
+        Assert.Equal(0, r.GetProperty("updated").GetInt32());
+        Assert.Equal(7, r.GetProperty("existing").GetInt32());
+        Assert.Equal(0, r.GetProperty("skipped").GetArrayLength());
         using var raw = InMemoryDb.Raw(_db);
         Assert.Equal(9, raw.Users.Count());
-        Assert.Equal(1, raw.DeptRoles.Count(d => d.UserId == "old-kid1"));
-        Assert.Equal(1, raw.People.Count(p => p.UserId == "old-kid1"));
-        Assert.Equal(("jamsil-kids", "T1002"), Where("oldadmin"));
-        Assert.False(IsAdmin("oldadmin"));
+        Assert.Equal("010-1234-5678", raw.Users.Single(u => u.UserName == "kid1").PhoneNumber);
+        Assert.Equal(("jamsil-kids", "T1001"), Where("kid1"));
+        Assert.True(IsAdmin("oldadmin"));
+    }
+
+    [Fact]
+    public async Task R394_이미_있는_계정의_빈_전화번호는_채운다()
+    {
+        await Send(A("kid1", "kids", "T1001", phone: null));
+        var r = await Send(A("kid1", "lobby", phone: "01099998888", bm: 7, bd: 7));
+        Assert.Equal(1, r.GetProperty("updated").GetInt32());
+        Assert.Equal(0, r.GetProperty("existing").GetInt32());
+        using var raw = InMemoryDb.Raw(_db);
+        var kid = raw.Users.Single(u => u.UserName == "kid1");
+        Assert.Equal("010-9999-8888", kid.PhoneNumber);
+        var row = raw.People.Single(p => p.UserId == kid.Id);
+        Assert.Equal(("010-9999-8888", (byte?)3), (row.Phone1, row.BirthMonth));
+        Assert.Equal(("jamsil-kids", "T1001"), Where("kid1"));
+    }
+
+    [Fact]
+    public async Task R394_직접_가입한_계정은_빈_전화만_채우고_이관_표시도_소속도_그대로다()
+    {
+        var me = InMemoryDb.SeedAccount(_db, "self@example.com", "직접가입");
+        var r = await Send(A(me.UserName!, "kids", "T1005", admin: true));
+        Assert.Equal(1, r.GetProperty("updated").GetInt32());
+        using var raw = InMemoryDb.Raw(_db);
+        var u = raw.Users.Single(x => x.Id == me.Id);
+        Assert.Equal(("010-1234-5678", me.PasswordHash), (u.PhoneNumber, u.PasswordHash));
+        Assert.Null(raw.UserSettings.SingleOrDefault(s => s.UserName == me.UserName)?.ImportedFrom);
+        Assert.False(raw.DeptRoles.Any(d => d.UserId == me.Id));
+        Assert.False(IsAdmin(me.UserName!));
     }
 
     [Fact]
@@ -196,6 +227,7 @@ public class YuyunbuImportTests : IClassFixture<WebApplicationFactory<Program>>
         using var raw2 = InMemoryDb.Raw(_db);
         Assert.Equal(before, raw2.Users.Single(u => u.UserName == "jamsil-kids-admin").PasswordHash);
         Assert.Null(raw2.UserSettings.SingleOrDefault(s => s.UserName == "jamsil-kids-admin")?.ImportedFrom);
+        Assert.Null(raw2.Users.Single(u => u.UserName == "jamsil-kids-admin").PhoneNumber);
         Assert.Equal(("jamsil-kids", "T1002"), Where("jamsil-kids-admin"));
     }
 
