@@ -271,4 +271,36 @@
     final.forEach((f, i) => { const base = i == 0 ? [960, CY] : pos[i - 1]; k.hop(f, RING[i][1] - base[1], t1 + 1.7 + (i % 6) * .12, 26); });
     tl.to(k.cam, { opacity: 0, duration: .6 }, T.total - .6);
   };
+
+  // v3(2026-12-28 사용자 확정 시안 3): 사각 틀 안에 원 아바타 둘, 선으로 잇고 가운데 「가족팀」 명판. 하트 없음. &v3=1
+  if (!/[?&]v3=1/.test(location.search)) return;
+  const famSet = k => {
+    const card = k.box(960, 650, 1780, 640, { borderRadius: '56px', background: 'linear-gradient(#2e1a35,#171021)', border: '8px solid ' + KP, boxShadow: '0 20px 60px rgba(0,0,0,.5)', zIndex: 1 });
+    const line = k.box(960, 600, 600, 10, { borderRadius: '5px', background: KP, zIndex: 2 });
+    const plate = k.box(960, 600, 380, 210, { borderRadius: '44px', background: '#e8458f', color: '#fff', font: '900 76px/210px ' + F, textAlign: 'center', zIndex: 12 }, '가족팀');
+    const mom = k.face('엄마', 440, 600, 220, KP), kid = k.face('유년부', 1480, 600, 220, KP);
+    const p1 = k.pill(440, 895, 340, '장년부 엄마', '#c4367c'), p2 = k.pill(1480, 895, 340, '유년부 아이', '#c4367c'); [p1, p2].forEach(p => { p.style.height = '84px'; p.style.lineHeight = '84px'; p.style.fontSize = '46px'; p.style.borderRadius = '42px'; });
+    return { card, line, plate, mom, kid, p1, p2 };
+  };
+  BUILDERS.c18k_5 = (tl, T) => { const k = kit(tl, T), a = LN('w18t_05n'), m = famSet(k);
+    tl.fromTo(m.mom, { x: 40, y: 40, scale: 125 / 220 }, { x: 0, y: 0, scale: 1, duration: .7, ease: 'back.out(1.4)', immediateRender: true }, .1); tl.fromTo(m.kid, { x: -40, y: 40, scale: 125 / 220 }, { x: 0, y: 0, scale: 1, duration: .7, ease: 'back.out(1.4)', immediateRender: true }, .1); sfx(.1, 'whoosh', .5);
+    k.line(130, 100, '예를 들어', a.s - .1, a.s + 2.9);
+    k.pop(m.p1, a.s + 1.1); sfx(a.s + 1.1, 'ding', .6); k.hop(m.mom, 0, a.s + 1.1, 40);
+    k.pop(m.p2, a.s + 2.1); sfx(a.s + 2.1, 'ding', .6); k.hop(m.kid, 0, a.s + 2.1, 40);
+    gsap.set([m.card, m.line, m.plate], { opacity: 0 });
+    tl.fromTo(m.card, { opacity: 0, scale: .97 }, { opacity: 1, scale: 1, duration: .55, ease: 'back.out(1.3)', immediateRender: false }, a.s + 3.0); sfx(a.s + 3.0, 'whoosh', .6);
+    tl.fromTo(m.line, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .45, ease: 'power2.out', immediateRender: false }, a.s + 3.25);
+    k.pop(m.plate, a.s + 3.45, .2); sfx(a.s + 3.55, 'bell', .8); k.burst(960, 600, a.s + 3.55, 24, 420);
+    k.line(130, 110, '한 ' + span(KP, '가족팀') + '이 될 수 있어요', a.s + 3.2, T.total - .3);
+    k.hop(m.mom, 0, a.s + 4.4, 30); k.hop(m.kid, 0, a.s + 4.6, 30); tl.to(m.plate, { scale: 1.08, duration: .25, yoyo: true, repeat: 1 }, a.s + 5.2);
+  };
+  BUILDERS.c18k_6 = (tl, T) => { const k = kit(tl, T), a = LN('w18v_06'), m = famSet(k);
+    const b1 = k.bubble(960, 420, 420, '오늘도 힘내요', PK, '#fff'), b2 = k.bubble(960, 785, 320, '같이 가요', TB, '#fff', 'r'); k.pop(b1, a.s + 1.6, .2); k.pop(b2, a.s + 2.3, .2); sfx(a.s + 1.6, 'pop'); sfx(a.s + 2.3, 'pop');
+    for (let t = .4, n = 0; t < T.total - 1.2; t += .5, n++) k.hop(n % 2 ? m.kid : m.mom, 0, t, 30, .46);
+    [a.s + 3.3, a.s + 4.1].forEach(t => tl.to(m.plate, { scale: 1.1, duration: .25, yoyo: true, repeat: 1 }, t));
+    k.line(130, 100, '서로 ' + span(TB, '지켜보며'), a.s - .6, a.s + 1.5); k.line(130, 100, span(PK, '격려하고'), a.s + 1.7, a.s + 3.0); k.line(130, 120, '함께 ' + span(YL, '걸어가요'), a.s + 3.2, T.total - .65); sfx(a.s + 3.2, 'bell', .7);
+    const t0 = T.total - .65; [b1, b2, m.p1, m.p2, m.plate, m.line, m.card, m.mom, m.kid].forEach(e => tl.to(e, { opacity: 0, duration: .25 }, t0));
+    const ring = k.ring(960, RY2, 330, KP), r2 = k.ring(960, RY2, 330, KP); gsap.set([ring, r2], { opacity: 0 }); tl.to([ring, r2], { opacity: 1, duration: .1 }, t0 + .24);
+    tl.to(r2, { x: RL - 960, scale: RR0 / 330, duration: .36, ease: 'power3.inOut' }, t0 + .28); tl.to(ring, { x: RR - 960, scale: RR0 / 330, borderColor: TB, backgroundColor: TB + '1c', duration: .36, ease: 'power3.inOut' }, t0 + .28); sfx(t0, 'whoosh', .6);
+  };
 })();
