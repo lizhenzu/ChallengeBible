@@ -262,6 +262,9 @@ SCENES = [
 if os.environ.get('V4'):   # 1막 v4(2026-12-27): 하나의 말씀 = 매일성경, 하나의 팀 = 가족팀 · 친구팀
     TEXT.update({r['file'][:-4]: r['text'] for r in csv.DictReader(open(os.path.join(HERE, '..', 'tts', 'promo_lines_act1_v4.csv'), encoding='utf-8-sig'))})
     SCENES = [(x[0], [{'w07a_02': 'w07a_02n', 'w07b_02': 'w07b_02n'}.get(i, i) for i in x[1]]) + x[2:] for x in SCENES]
+if os.environ.get('A3V3'):   # 3막 v3(2026-12-28): 예시를 「장년부 엄마와 유년부 아이」로
+    TEXT['w18t_05n'] = '예를 들어, 장년부 엄마와 유년부 아이도 한 가족팀이 될 수 있어요.'
+    SCENES = [(x[0], ['w18t_05n' if i == 'w18t_05' else i for i in x[1]]) + x[2:] if x[0] == 'c18k_5' else x for x in SCENES]
 SCENES = [x for x in SCENES if all(os.path.exists(f'{TTS}/{i}.mp3') for i in x[1])]
 os.makedirs(OUT, exist_ok=True)
 def rd(p):
