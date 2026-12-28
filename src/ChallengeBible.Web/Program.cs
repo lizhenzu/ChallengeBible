@@ -126,7 +126,7 @@ builder.Services.AddRateLimiter(o =>
         ctx.Connection.RemoteIpAddress?.ToString() ?? "none",
         _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
-builder.Services.AddScoped<TestToolsService>();   // 임시 시험 도구(ADR 0095), 설정 TestTools:Enabled
+builder.Services.AddScoped<TestToolsService>();   // 임시 시험 도구(ADR 0095), 개발 환경에서만(R-405)
 builder.Services.AddScoped<DeptAdminRuleService>();   // 부서 관리자 규칙(역할 · 업무 → 부서 관리자)
 // 해설 표(dbo.eBibleSummary)는 읽기만 한다(ADR 0056): 읽기 전용 계정(BibleNote)이 있으면 그것으로 접속한다.
 var bibleNoteConnection = builder.Configuration.GetConnectionString("BibleNote") ?? connectionString;
@@ -180,8 +180,8 @@ builder.Services.AddRazorPages(o =>
     o.Conventions.AllowAnonymousToPage("/Index");
     o.Conventions.AllowAnonymousToPage("/Account/Login");
     o.Conventions.AllowAnonymousToPage("/Account/AdminLogin");
-    o.Conventions.AllowAnonymousToPage("/Account/TestLogin");   // 테스트 로그인(2026-12-04, 시험 기간 임시) — 시나리오 버튼은 TestTools:Enabled · 가짜 계정만
-    o.Conventions.AllowAnonymousToPage("/Account/ImportedLogin");   // 이관 명단 로그인(2026-12-18, 임시 — ImportedLoginModel.Open)
+    o.Conventions.AllowAnonymousToPage("/Account/TestLogin");   // 테스트 로그인(2026-12-04, 시험 기간 임시) — 운영에서는 404(R-405)
+    o.Conventions.AllowAnonymousToPage("/Account/ImportedLogin");   // 이관 명단 로그인(2026-12-18, 운영에서는 404 — R-405)
     o.Conventions.AllowAnonymousToPage("/TestTools/Login");   // 옛 상황별 로그인 주소 → 테스트 로그인으로
     o.Conventions.AllowAnonymousToPage("/Account/DeptLogin");   // 부서 관리자 로그인(R-364)
     o.Conventions.AllowAnonymousToPage("/Account/StudentLogin");   // 부서 대표 학생 로그인(R-367)

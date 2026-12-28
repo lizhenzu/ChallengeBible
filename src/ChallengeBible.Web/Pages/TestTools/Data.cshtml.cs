@@ -7,7 +7,7 @@ namespace ChallengeBible.Web.Pages.TestTools;
 
 /// <summary>
 /// `/test-tools/data` 가짜 데이터 넣기(ADR 0095 · 0102): 플랫폼 관리자만, 확인 글자 FAKE. 지우기는 완전 초기화(/platform/reset).
-/// 설정 `TestTools:Enabled` 가 꺼져 있거나 플랫폼 관리자가 아니면 없는 화면처럼 404.
+/// 개발 환경이 아니거나 설정 `TestTools:Enabled` 가 꺼져 있거나 플랫폼 관리자가 아니면 없는 화면처럼 404.
 /// </summary>
 public class DataModel(TestToolsService tools) : PageModel, ITitled
 {

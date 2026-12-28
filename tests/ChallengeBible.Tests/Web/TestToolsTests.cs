@@ -4,6 +4,8 @@ using ChallengeBible.Infrastructure.Data;
 using ChallengeBible.Infrastructure.Tenancy;
 using ChallengeBible.Tests.Support;
 using ChallengeBible.Web.Services;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -52,7 +54,7 @@ public partial class TestToolsTests : IClassFixture<WebApplicationFactory<Progra
 
     private static async Task<HttpResponseMessage> Post(HttpClient c, string url, Dictionary<string, string> form)
     {
-        var tok = TokenRx().Match(await c.GetStringAsync("/account/test-login")).Groups[1].Value;
+        var tok = TokenRx().Match(await (await c.GetAsync("/account/test-login")).Content.ReadAsStringAsync()).Groups[1].Value;
         if (tok == "") tok = TokenRx().Match(await c.GetStringAsync("/account/login")).Groups[1].Value;   // 시나리오 버튼이 없을 때
         form["__RequestVerificationToken"] = tok;
         return await c.PostAsync(url, new FormUrlEncodedContent(form));
@@ -88,14 +90,43 @@ public partial class TestToolsTests : IClassFixture<WebApplicationFactory<Progra
         var app = App(enabled: false);
         var c = Client(app);
         await Login(c, "superadmin");
-        foreach (var url in new[] { "/test-tools", "/test-tools/data" })
+        foreach (var url in new[] { "/test-tools", "/test-tools/data", "/account/test-login", "/account/imported-login", "/account/student-login/yb" })
             Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync(url)).StatusCode);
-        Assert.DoesNotContain("tl-btn", await c.GetStringAsync("/account/test-login"));
         Assert.Equal(HttpStatusCode.NotFound, (await Post(c, "/account/test-login", new() { ["id"] = id.ToString() })).StatusCode);
         await c.GetAsync("/platform");   // 로그인 직후 한 번은 오늘 할 일로 갈 수 있다(R-309)
         var menu = await c.GetStringAsync("/platform");
         Assert.DoesNotContain("/test-tools", menu);
         Assert.DoesNotContain("/account/test-login", menu);
+    }
+
+    [Theory]
+    [InlineData("Production")]
+    [InlineData("Staging")]
+    public async Task R405_운영_환경에서는_설정이_켜져_있어도_시험용_문이_모두_닫힌다(string env)
+    {
+        var t = InMemoryDb.SeedTenant(_db, "yb", "YB0001");
+        Seed("superadmin", "boss@example.com", platformAdmin: true);
+        Seed("yb-s01", "yb-s01" + TestToolsService.EmailDomain, tenantId: t.Id, roleCode: UserRole.StudentCode);
+        Seed("moved", "moved@example.com", tenantId: t.Id);
+        using (var raw = InMemoryDb.Raw(_db)) { raw.UserSettings.Add(new UserSetting { UserName = "moved", ImportedFrom = YuyunbuImportService.Source }); raw.SaveChanges(); }
+        var id = Scenario(t.Id, 1, "yb-s01");
+        var app = App(enabled: true).WithWebHostBuilder(b => b.UseSetting("environment", env)
+            .ConfigureServices(s => s.AddDataProtection().UseEphemeralDataProtectionProvider()));   // 운영은 쿠키 키를 DB 에 둔다 — 시험은 메모리로
+        var c = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
+        foreach (var url in new[] { "/test-tools", "/test-tools/data", "/account/test-login", "/account/imported-login", "/account/student-login/yb" })
+            Assert.NotEqual(HttpStatusCode.OK, (await c.GetAsync(url)).StatusCode);
+        foreach (var (url, form) in new (string, Dictionary<string, string>)[] {
+            ("/account/test-login", new() { ["id"] = id.ToString() }), ("/account/imported-login", new() { ["userName"] = "moved" }), ("/account/student-login/yb", new() { ["Password"] = "1234" }) })
+            Assert.Equal(HttpStatusCode.NotFound, (await Post(c, url, form)).StatusCode);
+
+        await Login(c, "superadmin");                       // 진짜 로그인은 그대로
+        await c.GetAsync("/platform");
+        var menu = await c.GetStringAsync("/platform");
+        Assert.Contains("/platform/reset", menu);
+        Assert.DoesNotContain("/test-tools", menu);
+        Assert.DoesNotContain("/account/test-login", menu);
+        foreach (var url in new[] { "/test-tools", "/test-tools/data", "/account/test-login", "/account/imported-login" })
+            Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync(url)).StatusCode);
     }
 
     [Fact]

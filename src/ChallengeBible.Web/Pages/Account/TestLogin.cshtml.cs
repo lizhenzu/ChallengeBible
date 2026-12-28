@@ -18,21 +18,23 @@ public class TestLoginModel(TestToolsService tools, AccountService accounts, Use
 
     [BindProperty(SupportsGet = true, Name = "t")] public int? TenantId { get; set; }
 
-    public bool ScenariosOn => tools.Enabled;
     public IReadOnlyList<ScenarioDept> Depts { get; private set; } = [];
     public ScenarioDept? Dept { get; private set; }
     /// <summary>플랫폼 관리자(또는 가장 중)면 관리자 계정 줄도 비밀번호 없이 가장으로 들어간다.</summary>
     public bool CanSwitch { get; private set; }
 
-    public async Task OnGetAsync(CancellationToken ct)
+    public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
+        if (!tools.Enabled) return NotFound();   // 운영에서는 없는 화면(R-405)
         Depts = await tools.ScenariosAsync(ct);
         CanSwitch = await SwitcherAsync(ct) is not null;
         Dept = Depts.FirstOrDefault(d => d.TenantId == TenantId) ?? Depts.FirstOrDefault();
+        return Page();
     }
 
     public async Task<IActionResult> OnPostAsync(int id, CancellationToken ct)
     {
+        if (!tools.Enabled) return NotFound();
         var admin = await SwitcherAsync(ct);
         var account = await tools.ScenarioAccountAsync(id, admin is not null, ct);
         if (account is null) return NotFound();

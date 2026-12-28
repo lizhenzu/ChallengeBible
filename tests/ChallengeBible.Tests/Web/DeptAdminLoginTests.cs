@@ -17,7 +17,7 @@ public partial class DeptAdminLoginTests : IClassFixture<WebApplicationFactory<P
 
     public DeptAdminLoginTests(WebApplicationFactory<Program> factory)
     {
-        _app = factory.WithWebHostBuilder(b => b.ConfigureServices(s =>
+        _app = factory.WithWebHostBuilder(b => b.UseSetting("TestTools:Enabled", "true").ConfigureServices(s =>
         {
             s.AddScoped<IAppDb>(sp => new InMemoryDb(_db, sp.GetRequiredService<RequestScope>()));
             s.AddSingleton<ISystemDb>(new InMemorySystemDb(_db));

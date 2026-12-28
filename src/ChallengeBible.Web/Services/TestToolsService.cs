@@ -19,19 +19,23 @@ public sealed record ScenarioButton(int Id, int No, string Title, string? Who, s
 public sealed record ScenarioDept(int TenantId, string Name, string Topic, IReadOnlyList<ScenarioButton> Items);
 
 /// <summary>
-/// 임시 시험 도구(ADR 0095, 2026-11-14 사용자 요청 — 선물 시스템 시험용). 설정 `TestTools:Enabled` 가 true 일 때만 열린다(끄면 화면이 없는 것처럼 404).
+/// 임시 시험 도구(ADR 0095, 2026-11-14 사용자 요청 — 선물 시스템 시험용). 개발 환경에서 설정 `TestTools:Enabled` 가 true 일 때만 열린다(끄면 화면이 없는 것처럼 404).
 /// 가짜 데이터 넣기(/test-tools/data)는 플랫폼 관리자만(시스템 연결, 시작마다 DB 로 다시 확인) — SQL 은 tools/sql/gen-fake-seed.py 가 만든 TestTools/fake-create.sql.
 /// 지우기는 완전 초기화(ADR 0102)가 한다.
 /// 테스트 로그인(/account/test-login, 2026-12-04)은 시나리오 표(app.TestScenario)를 읽어 버튼을 그리고, 가짜 계정(이메일 @fake-seed.test)으로만 비밀번호 없이 들어간다.
 /// </summary>
-public sealed class TestToolsService(ISystemDb systemDb, IConfiguration config, TimeProvider time)
+public sealed class TestToolsService(ISystemDb systemDb, IConfiguration config, IWebHostEnvironment env, TimeProvider time)
 {
     public const string EmailDomain = "@fake-seed.test";
     public const string Password = "1234";
     public const string ConfirmWord = "FAKE";
     public const string CreateAction = "FakeDataCreate";
 
-    public bool Enabled => config.GetValue<bool>("TestTools:Enabled");
+    /// <summary>
+    /// 시험용 문(가짜 데이터 넣기 · 테스트 로그인 · 대표 학생 로그인 · 이관 명단 로그인)을 모두 여닫는다.
+    /// 2026-12-28 사용자 「이제부터는 운영 모드」: 개발 환경에서만 열린다 — 서버 설정에 TestTools:Enabled 가 켜져 있어도 운영계 · 검증계에서는 늘 닫힘(R-405).
+    /// </summary>
+    public bool Enabled => env.IsDevelopment() && config.GetValue<bool>("TestTools:Enabled");
 
     public static bool IsFakeEmail(string? email) => email is not null && email.EndsWith(EmailDomain, StringComparison.OrdinalIgnoreCase);
 
