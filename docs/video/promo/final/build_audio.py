@@ -265,6 +265,10 @@ if os.environ.get('V4'):   # 1막 v4(2026-12-27): 하나의 말씀 = 매일성�
 if os.environ.get('A3V3'):   # 3막 v3(2026-12-28): 예시를 「장년부 엄마와 유년부 아이」로
     TEXT['w18t_05n'] = '예를 들어, 장년부 엄마와 유년부 아이도 한 가족팀이 될 수 있어요.'
     SCENES = [(x[0], ['w18t_05n' if i == 'w18t_05' else i for i in x[1]]) + x[2:] if x[0] == 'c18k_5' else x for x in SCENES]
+FILE = {}
+if os.environ.get('A3V6'):   # 3막 v6(2026-12-28): 가족팀 먼저 말하는 새 음성 세 줄
+    FILE = {'w18u_02': 'w18u_02n', 'w18t_04': 'w18t_04n', 'w18t_03': 'w18t_03n'}
+    TEXT.update({'w18u_02': '하나의 팀은 두 가지가 있어요. 가족팀과 친구팀이에요.', 'w18t_04': '먼저 가족팀이에요. 가족팀은 부서가 달라도 괜찮아요.', 'w18t_03': '다음은 친구팀이에요. 같은 부서 친구와 짝이 되어, 둘이서 하나의 팀을 만들어요.'})
 SCENES = [x for x in SCENES if all(os.path.exists(f'{TTS}/{i}.mp3') for i in x[1])]
 os.makedirs(OUT, exist_ok=True)
 def rd(p):
@@ -274,9 +278,9 @@ tim = {}
 for name, ids, lead, tail, gaps in SCENES:
     pcm = sil(lead); pos = lead; lines = []
     for k, i in enumerate(ids):
-        sp = SPEED.get(name, 1.0); wv = f'{OUT}/_{i}.wav' if sp == 1.0 else f'{OUT}/_{i}_x{sp}.wav'
+        sp = SPEED.get(name, 1.0); src = FILE.get(i, i); wv = f'{OUT}/_{src}.wav' if sp == 1.0 else f'{OUT}/_{src}_x{sp}.wav'
         if not os.path.exists(wv):
-            subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', f'{TTS}/{i}.mp3', '-af', f'atempo={sp}', '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', wv])
+            subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', f'{TTS}/{src}.mp3', '-af', f'atempo={sp}', '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', wv])
         d = rd(wv); dur = len(d) / (44100 * 4)
         lines.append(dict(id=i, text=TEXT[i], s=round(pos, 3), e=round(pos + dur, 3))); pcm += d; pos += dur
         g = gaps.get(i, GAP if k < len(ids) - 1 else 0); pcm += sil(g); pos += g
