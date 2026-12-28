@@ -328,4 +328,24 @@
     const t0 = T.total - .6; [...pl, plate, line, card].forEach(e => tl.to(e, { opacity: 0, duration: .22 }, t0)); tl.to(A, { x: -760, duration: .4, ease: 'power3.in' }, t0); tl.to(B, { x: 760, duration: .4, ease: 'power3.in' }, t0);
     const nx = k.ring(960, RY2, 330, KP); gsap.set(nx, { opacity: 0 }); tl.fromTo(nx, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .34, ease: 'back.out(1.4)', immediateRender: false }, t0 + .24); sfx(t0, 'whoosh', .6);
   };
+
+  // v5(2026-12-28 사용자 확정 시안 1): 사각 틀, 여백 넓게, 가족팀이 먼저(왼쪽). &v5=1
+  if (!/[?&]v5=1/.test(location.search)) return;
+  BUILDERS.c18k_2 = (tl, T) => { const k = kit(tl, T), a = LN('w18u_02'), BC = '#3b7cf0';
+    // 앞 장면의 두 원은 바로 옅어지고 그 자리에 사각 틀이 펼쳐짐
+    const rb = k.ring(RL, RY2, RR0, TB), rp = k.ring(RR, RY2, RR0, KP); tl.to([rb, rp], { opacity: 0, duration: .3 }, .1); sfx(.1, 'whoosh', .6);
+    const card = (x, w, col, g, t) => { const c = k.box(x, 680, w, 560, { borderRadius: '56px', background: 'linear-gradient(' + g + ')', border: '8px solid ' + col, boxShadow: '0 20px 60px rgba(0,0,0,.5)', zIndex: 4 }); gsap.set(c, { opacity: 0 }); tl.fromTo(c, { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(1.3)', immediateRender: false }, t); return c; };
+    const plate = (x, col, text, t) => { const p = k.pill(x, 399, 380, text, col); p.style.height = '84px'; p.style.lineHeight = '84px'; p.style.fontSize = '46px'; p.style.borderRadius = '42px'; k.pop(p, t); return p; };
+    const fam = card(595, 1090, KP, '#2e1a35,#171021', .2), fn = plate(595, KP, '가족팀', .35); sfx(.35, 'ding', .7);
+    const F = [['엄마', 267], ['아빠', 595], ['유년부', 923]].map(([n, x], i) => { const f = k.face(n, x, 690, 125, KP); k.pop(f, .45 + i * .15); sfx(.45 + i * .15, 'pop', .6); return f; });
+    const fr = card(1535, 670, BC, '#17284a,#0f182c', 1.2), rn = plate(1535, BC, '친구팀', 1.4); sfx(1.4, 'ding', .7);
+    const G = [['친구', 1385], ['청년', 1685]].map(([n, x], i) => { const f = k.face(n, x, 690, 125, BC); k.pop(f, 1.5 + i * .15); sfx(1.5 + i * .15, 'pop', .6); return f; });
+    k.line(110, 120, '하나의 ' + span(TB, '팀') + '은 두 가지', a.s - .1, T.total - .7);
+    // 이름을 부를 때 다시 한 번
+    F.forEach((f, i) => k.hop(f, 0, a.s + 2.7 + i * .12, 34)); G.forEach((f, i) => k.hop(f, 0, a.s + 3.3 + i * .12, 34)); tl.to(fn, { scale: 1.12, duration: .22, yoyo: true, repeat: 1 }, a.s + 2.7); tl.to(rn, { scale: 1.12, duration: .22, yoyo: true, repeat: 1 }, a.s + 3.3);
+    // 다음 장면(친구팀): 두 친구가 가운데 파란 원으로
+    const t0 = T.total - .7; [fn, rn, fam, fr].forEach(e => tl.to(e, { opacity: 0, duration: .25 }, t0)); F.forEach(f => tl.to(f, { x: -1000, duration: .45, ease: 'power3.in' }, t0));
+    G.forEach((f, i) => tl.to(f, { x: (i ? 1120 : 800) - (i ? 1685 : 1385), y: 610 - 690, scale: 140 / 125, duration: .55, ease: 'power3.inOut' }, t0 + .1));
+    const nx = k.ring(960, RY2, 330, TB); gsap.set(nx, { opacity: 0 }); tl.fromTo(nx, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .4, ease: 'power3.out', immediateRender: false }, t0 + .25); sfx(t0, 'whoosh', .6);
+  };
 })();
