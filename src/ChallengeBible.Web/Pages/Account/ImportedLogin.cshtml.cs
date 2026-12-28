@@ -18,7 +18,7 @@ public sealed record ImportedPerson(string UserName, string Name, string? Dept, 
 /// </summary>
 public class ImportedLoginModel(ISystemDb systemDb, AccountService accounts, UserSwitchService switcher) : PageModel, ITitled
 {
-    /// <summary>임시로 엶. 정식 운영 전에 false(로그인 화면 버튼도 숨는다).</summary>
+    /// <summary>임시로 엶. 정식 운영 전에 false. 로그인 화면 버튼은 2026-12-28 에 지워 주소로만 들어온다.</summary>
     public const bool Open = true;
 
     public string Title => "로그인(테스트)";

@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace ChallengeBible.Tests.Web;
 
-/// <summary>이관 명단 로그인(임시, ADR 0156): 로그인 화면 [로그인(테스트)] → 옮겨 온 사람 목록 → 누르면 비밀번호 없이 그 사람으로.</summary>
+/// <summary>이관 명단 로그인(임시, ADR 0156): 주소로 연 옮겨 온 사람 목록에서 누르면 비밀번호 없이 그 사람으로.</summary>
 public partial class ImportedLoginTests : IClassFixture<WebApplicationFactory<Program>>
 {
     private readonly WebApplicationFactory<Program> _app;
@@ -55,10 +55,9 @@ public partial class ImportedLoginTests : IClassFixture<WebApplicationFactory<Pr
     }
 
     [Fact]
-    public async Task 로그인_화면에_로그인_테스트_버튼이_있고_옮겨_온_사람만_보인다()
+    public async Task 이관_명단에는_옮겨_온_사람만_보인다()
     {
         var c = Client();
-        Assert.Contains("href=\"/account/imported-login\"", await c.GetStringAsync("/account/login"));
         var html = await c.GetStringAsync("/account/imported-login");
         Assert.Contains("김철수", html);
         Assert.Contains("value=\"kimkid\"", html);

@@ -41,8 +41,9 @@ public class LandingTests : IClassFixture<WebApplicationFactory<Program>>
         var forgot = html.IndexOf("class=\"suf-forgot\" href=\"/account/recover\"", StringComparison.Ordinal);
         Assert.True(forgot > html.IndexOf("id=\"pw\"", StringComparison.Ordinal) && forgot < login, "비밀번호를 잊었어요는 비밀번호 칸 아래, 로그인 버튼 위");
         Assert.True(html.IndexOf("href=\"/account/admin-login\"", StringComparison.Ordinal) > join, "관리자 로그인은 맨 아래");
-        // 2026-12-17 사용자: 예전 테스트 로그인 버튼 삭제. 2026-12-18 사용자: 「로그인(테스트)」는 이관 명단 로그인으로 다시(임시, ImportedLoginModel.Open)
-        Assert.Equal(ChallengeBible.Web.Pages.Account.ImportedLoginModel.Open, html.Contains("href=\"/account/imported-login\">로그인(테스트)</a>"));
+        // 테스트 로그인 버튼은 모두 삭제(2026-12-17 · 2026-12-28 사용자) — 두 페이지는 주소로만 들어간다
+        Assert.DoesNotContain("로그인(테스트)", html);
+        Assert.DoesNotContain("/account/imported-login", html);
         Assert.DoesNotContain("/account/test-login", html);
         Assert.Contains("돌아가기</a>", html);
         Assert.Contains("성경말씀에<br>오신 걸 환영해요</h1>", html);   // 제목은 플랫폼 이름(성경미션 아님, 2026-12-15)
