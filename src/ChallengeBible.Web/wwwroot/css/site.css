@@ -5165,7 +5165,7 @@ main.page.suf > .wrap { gap: 0; padding-block: 4px 26px; min-height: calc(100vh 
 .suf-pw { position: relative; } .suf-pw .in { padding-right: 56px; }
 .suf-eye { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); padding: 0; border: 0; background: none; font-size: 11px; font-weight: 700; color: #0F9D76; }
 .suf-bar { height: 5px; border-radius: 3px; background: #E3EEE9; margin-top: 10px; overflow: hidden; } .suf-bar i { display: block; height: 100%; width: 0; background: #0F9D76; border-radius: 3px; transition: width .2s; }
-.suf .su-more { display: block; border: 0; border-top: 1px solid #EFF4F1; border-radius: 0; margin: 22px 0 0; padding: 18px 0 0; }
+.suf .su-more { display: block; border: 1px solid #DCEFE6; border-radius: 22px; background: #fff; margin: 22px 0 0; padding: 16px 16px 18px; }   /* 선택 항목은 카드로 구분(2026-12-29 시안 1) */
 .suf .su-more legend { float: left; width: 100%; padding: 0; margin: 0 0 2px; font-size: 10.5px; color: #8A9A93; }
 .suf .su-more legend b { font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #0B7F60; background: #EAF8F2; border-radius: 6px; padding: 4px 9px; margin-right: 8px; }
 .suf .su-more .f:first-of-type { clear: both; padding-top: 16px; } .suf .su-more .f:first-of-type > label { margin-top: 0; } .suf .bd-two { gap: 8px; }
