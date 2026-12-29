@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<!-- v7 맨 앞 5초 카운트다운 시안(2026-12-29). ?v=A(4색 링) · B(접히는 가로선) · C(클로버가 한 잎씩) -->
+<style>
+@font-face{font-family:Pre;src:url(lib/PretendardVariable.woff2) format('woff2');font-weight:100 900}
+*{margin:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#05080c}
+body{font-family:Pre,sans-serif;color:#F1F5F9;position:relative}
+#W{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,#0a0d12,#05080c 60%,#020406);overflow:hidden}
+.grain{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px);background-size:22px 22px}
+#line{position:absolute;left:260px;top:537px;width:1400px;height:6px;border-radius:3px;opacity:0;z-index:50;background:linear-gradient(90deg,transparent,#3B82F6,#F59E0B,#8B5CF6,#14B8A6,#EC4899,transparent);box-shadow:0 0 40px rgba(255,255,255,.5)}
+.n{position:absolute;left:0;width:1920px;text-align:center;font-weight:900;line-height:1;opacity:0}
+.br{position:absolute;left:48px;top:30px;font:900 38px Pre;letter-spacing:-.03em;color:#fff}
+.br i{font-style:normal}
+.sub{position:absolute;left:0;width:1920px;text-align:center;font:700 40px Pre;color:#94A3B8}
+</style></head><body>
+<div id="W"><div class="grain"></div></div><div id="line"></div>
+<div class="br">도전<i style="color:#10B981">!</i><i style="color:#3B82F6">!</i><i style="color:#EC4899">!</i>성경말씀</div>
+<script src="lib/gsap.min.js"></script>
+<script>
+const V = new URLSearchParams(location.search).get('v') || 'A', W = document.getElementById('W');
+const master = gsap.timeline({ paused: true }); window.master = master; window.TOTAL = 5;
+window.SFX = []; const sfx = (t, type, vol = 1) => SFX.push({ t, type, vol });
+const $ = h => { const d = document.createElement('div'); d.innerHTML = h.trim(); const e = d.firstChild; W.appendChild(e); return e; };
+const C = ['#10B981', '#3B82F6', '#8B5CF6', '#F59E0B', '#EC4899'], NS = [5, 4, 3, 2, 1], END = 4.65;
+const pop = (e, t, o = {}) => master.fromTo(e, { opacity: 0, scale: o.s ?? 1.5 }, { opacity: 1, scale: 1, duration: .28, ease: 'back.out(1.8)', immediateRender: false }, t);
+const out = (e, t) => master.to(e, { opacity: 0, scale: .8, duration: .14, ease: 'power1.in' }, t);
+const endLine = () => { master.fromTo('#line', { opacity: 0, scaleX: .4 }, { opacity: 1, scaleX: 1, duration: .2, immediateRender: false }, END + .1); sfx(END, 'whoosh', .6); };
+const sub = y => { const s = $(`<div class=sub style="top:${y}px">곧 시작해요</div>`); master.to(s, { opacity: 0, duration: .25 }, END); return s; };
+if (V === 'A') {   // 4색 링이 한 칸씩 찬다
+  const R = 280, L = 2 * Math.PI * R, seg = L / 5;
+  const g = $(`<div style="position:absolute;left:640px;top:220px;width:640px;height:640px"><svg width="640" height="640" viewBox="0 0 640 640" style="transform:rotate(-90deg);overflow:visible"><circle cx="320" cy="320" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="22"/>${C.map((c, i) => `<circle class=a cx="320" cy="320" r="${R}" fill="none" stroke="${c}" stroke-width="22" stroke-linecap="round" stroke-dasharray="0 ${L}" transform="rotate(${i * 72} 320 320)" style="filter:drop-shadow(0 0 14px ${c})"/>`).join('')}</svg></div>`);
+  g.querySelectorAll('.a').forEach((a, i) => { gsap.set(a, { opacity: 0 }); master.set(a, { opacity: 1 }, i); master.fromTo(a, { attr: { 'stroke-dasharray': `0.1 ${L}` } }, { attr: { 'stroke-dasharray': `${seg - 30} ${L}` }, duration: .7, ease: 'power2.out', immediateRender: false }, i); });
+  NS.forEach((n, i) => { const e = $(`<div class=n style="top:370px;font-size:340px">${n}</div>`); pop(e, i); out(e, i === 4 ? END - .05 : i + .86); sfx(i, 'pop', .8); });
+  const s = sub(940);
+  master.to(g, { scaleY: .01, opacity: 0, duration: .3, ease: 'power2.in' }, END); sfx(4, 'ding', .5); endLine();
+} else if (V === 'B') {   // 숫자가 빛 줄에서 펼쳐지고 접힌다
+  NS.forEach((n, i) => { const c = C[i];
+    const e = $(`<div class=n style="top:300px;font-size:480px;color:${c};text-shadow:0 0 80px ${c}88">${n}</div>`);
+    const ln = $(`<div style="position:absolute;left:560px;top:537px;width:800px;height:6px;border-radius:3px;background:${c};box-shadow:0 0 36px ${c};opacity:0"></div>`);
+    master.fromTo(ln, { opacity: 1, scaleX: .2 }, { opacity: 1, scaleX: 1, duration: .12, immediateRender: false }, i);
+    master.to(ln, { opacity: 0, duration: .08 }, i + .14);
+    master.fromTo(e, { opacity: 1, scaleY: .02 }, { opacity: 1, scaleY: 1, duration: .32, ease: 'back.out(1.6)', immediateRender: false }, i + .12);
+    const x = i === 4 ? END - .14 : i + .8; master.to(e, { scaleY: .02, duration: .18, ease: 'power2.in' }, x); master.to(e, { opacity: 0, duration: .02 }, x + .18);
+    sfx(i, 'pop', .8); });
+  const dots = $(`<div style="position:absolute;left:0;width:1920px;top:850px;display:flex;justify-content:center;gap:40px">${C.map(c => `<i style="width:30px;height:30px;border-radius:50%;border:4px solid ${c};display:block"></i>`).join('')}</div>`);
+  [...dots.children].forEach((d, i) => master.to(d, { backgroundColor: C[i], boxShadow: `0 0 24px ${C[i]}`, duration: .2 }, i + .1));
+  sub(940); master.to(dots, { opacity: 0, duration: .25 }, END); sfx(4, 'ding', .5); endLine();
+} else {   // 클로버가 한 잎씩 자란다
+  const P = 'M20 38C6 28 0 20 0 12C0 5 5 0 11 0C15 0 18 2 20 6C22 2 25 0 29 0C35 0 40 5 40 12C40 20 34 28 20 38Z', cols = ['#FF2E93', '#10D45A', '#2E7BFF', '#FF7A00'], pos = [['47 47', -45], ['53 47', 45], ['53 53', 135], ['47 53', -135]];
+  const cv = $(`<div style="position:absolute;left:710px;top:90px;width:500px;height:500px"><svg viewBox="0 0 100 100" width="500" height="500" style="overflow:visible">${pos.map(([t, r], i) => `<g class=lf data-o="${t}"><g transform="translate(${t}) rotate(${r}) scale(.95) translate(-20 -38)"><path d="${P}" fill="${cols[i]}"/></g></g>`).join('')}<path class=stem d="M61 92Q50 74 49.5 50" fill="none" stroke="#18b85a" stroke-width="4.8" stroke-linecap="round"/></svg></div>`);
+  cv.querySelectorAll('.lf').forEach((g, i) => { gsap.set(g, { opacity: 0 }); master.fromTo(g, { scale: 0, opacity: 0, svgOrigin: g.dataset.o }, { scale: 1, opacity: 1, svgOrigin: g.dataset.o, duration: .5, ease: 'back.out(2.2)', immediateRender: false }, i); });
+  const st = cv.querySelector('.stem'); gsap.set(st, { opacity: 0 }); master.fromTo(st, { opacity: 0 }, { opacity: 1, duration: .3, immediateRender: false }, 4);
+  master.fromTo(cv, { scale: 1 }, { scale: 1.12, duration: .25, yoyo: true, repeat: 1, immediateRender: false }, 4.1);
+  NS.forEach((n, i) => { const e = $(`<div class=n style="top:640px;font-size:250px">${n}</div>`); pop(e, i); out(e, i === 4 ? END - .05 : i + .86); sfx(i, 'pop', .8); });
+  sub(950); master.to(cv, { scaleY: .01, opacity: 0, transformOrigin: '50% 90%', y: 0, duration: .3, ease: 'power2.in' }, END); sfx(4, 'ding', .6); endLine();
+}
+master.set({}, {}, 5);
+document.fonts.load('900 100px Pre', '곧 시작해요 5').then(() => document.fonts.ready).then(() => { window.READY = true; });
+</script></body></html>
