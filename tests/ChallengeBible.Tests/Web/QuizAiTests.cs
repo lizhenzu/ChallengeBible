@@ -159,7 +159,7 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal((Key, "claude-sonnet-5-6"), (_ai.Key, _ai.Model));
         Assert.StartsWith("내 지시문", _ai.System);
 
-        await SaveKey(op, "", "claude-opus-5-6", QuizAiService.DefaultPrompt.Replace("\n", "\r\n"));   // 기본과 같으면 기본으로
+        await SaveKey(op, "", "claude-opus-5-6", QuizAiService.DefaultPrompt.ReplaceLineEndings("\r\n"));   // 기본과 같으면 기본으로
         using (var raw = InMemoryDb.Raw(_db)) Assert.Null(raw.QuizAiSettings.Single().PromptText);
     }
 

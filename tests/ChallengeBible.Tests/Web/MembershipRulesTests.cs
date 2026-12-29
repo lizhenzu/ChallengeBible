@@ -433,7 +433,7 @@ public class MembershipRulesTests
 
     // ── 로그인 ──
 
-    private AccountService Accounts() => new(new InMemoryDb(_db, new RequestScope()), _time);
+    private AccountService Accounts() => new(new InMemoryDb(_db, new RequestScope()), _time, TestEnv.Dev);
 
     [Fact]
     public async Task 가입_아이디는_이메일_앞부분이고_겹치면_가입할_수_없다()

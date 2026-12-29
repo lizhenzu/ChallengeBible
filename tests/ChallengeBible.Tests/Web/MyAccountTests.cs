@@ -27,7 +27,7 @@ public partial class MyAccountTests : IClassFixture<WebApplicationFactory<Progra
         _elem = InMemoryDb.SeedTenant(_db, "jamsil-elem", "JSELEM");
     }
 
-    private AccountService Accounts() => new(new InMemoryDb(_db, new RequestScope()), TimeProvider.System);
+    private AccountService Accounts() => new(new InMemoryDb(_db, new RequestScope()), TimeProvider.System, TestEnv.Dev);
 
     private string Account(string email, string name, string password = "1234", bool mustChange = false)
     {

@@ -130,6 +130,43 @@ public partial class TestToolsTests : IClassFixture<WebApplicationFactory<Progra
     }
 
     [Fact]
+    public async Task R406_운영에서는_가짜_회원만_못_들어가고_부서_관리자와_실제_회원은_그대로다()
+    {
+        var t = InMemoryDb.SeedTenant(_db, "yb", "YB0001");
+        Seed("superadmin", "boss@example.com", platformAdmin: true);
+        var fake = Seed("yb-t01", "yb-t01" + TestToolsService.EmailDomain, tenantId: t.Id);
+        Seed("yb-admin", "yb-admin" + TestToolsService.EmailDomain, tenantId: t.Id, roleCode: UserRole.AdminCode);   // 처음부터 있던 부서 관리자도 같은 이메일을 쓴다
+        var boss = Seed("boss2", "boss2" + TestToolsService.EmailDomain, tenantId: t.Id);                            // 아이디 모양이 달라도 관리자 역할이면
+        using (var raw = InMemoryDb.Raw(_db)) { InMemoryDb.AddRole(_db, boss.Id, IdentityRoles.Admin); raw.SaveChanges(); }
+        Seed("real", "real@example.com", tenantId: t.Id);
+
+        HttpClient Open(string env) => App(enabled: false).WithWebHostBuilder(b => b.UseSetting("environment", env)
+            .ConfigureServices(s => s.AddDataProtection().UseEphemeralDataProtectionProvider()))
+            .CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
+        async Task<HttpResponseMessage> TryLogin(HttpClient c, string id) => await Post(c, "/account/login", new() { ["Email"] = id, ["Password"] = "1234" });
+
+        foreach (var id in new[] { "yb-t01", "yb-t01" + TestToolsService.EmailDomain })
+        {
+            var r = await TryLogin(Open("Production"), id);
+            Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+            Assert.Contains("비밀번호가 맞지 않아요", await r.Content.ReadAsStringAsync());
+        }
+        foreach (var id in new[] { "yb-admin", "boss2", "real", "superadmin" })
+        {
+            var c = Open("Production");
+            Assert.Equal(HttpStatusCode.Redirect, (await TryLogin(c, id)).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/account")).StatusCode);   // 들어간 뒤에도 끊기지 않는다
+        }
+        Assert.Equal(HttpStatusCode.Redirect, (await TryLogin(Open("Development"), "yb-t01")).StatusCode);
+
+        // 이미 들어가 있던 로그인은 끊고, 플랫폼 관리자의 가장은 된다
+        using var scope = App(enabled: false).WithWebHostBuilder(b => b.UseSetting("environment", "Production")).Services.CreateScope();
+        var gate = scope.ServiceProvider.GetRequiredService<ChallengeBible.Web.Auth.UserNameGate>();
+        Assert.False(await gate.IsCurrentAsync("yb-t01", fake.Id, false, default));
+        Assert.True(await gate.IsCurrentAsync("yb-t01", fake.Id, true, default));
+    }
+
+    [Fact]
     public async Task 플랫폼_관리자는_넣기와_테스트_로그인을_따로_보고_메뉴에도_둘_다_있다()
     {
         var t = InMemoryDb.SeedTenant(_db, "yb", "YB0001");

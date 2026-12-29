@@ -11,7 +11,7 @@ public class AccountAndJoinServiceTests
     private readonly string _db = InMemoryDb.NewName();
     private static readonly TimeProvider Time = TimeProvider.System;
 
-    private AccountService Accounts(RequestScope? scope = null) => new(new InMemoryDb(_db, scope ?? new RequestScope()), Time);
+    private AccountService Accounts(RequestScope? scope = null) => new(new InMemoryDb(_db, scope ?? new RequestScope()), Time, TestEnv.Dev);
     private (JoinService Join, RequestScope Scope) Join()
     {
         var scope = new RequestScope();
