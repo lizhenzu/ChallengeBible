@@ -5,6 +5,8 @@ using ChallengeBible.Infrastructure.Tenancy;
 using ChallengeBible.Tests.Support;
 using ChallengeBible.Web.Services;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -72,6 +74,35 @@ public partial class ResetTests : IClassFixture<WebApplicationFactory<Program>>
             ["__RequestVerificationToken"] = TokenRx().Match(await c.GetStringAsync("/account/login")).Groups[1].Value, ["Email"] = email, ["Password"] = "1234",
         }));
         return c;
+    }
+
+    [Fact]
+    public async Task R407_운영에서는_완전_초기화가_잠겨_화면에서도_직접_보내도_아무것도_지우지_않는다()
+    {
+        var live = _app.WithWebHostBuilder(b => b.UseSetting("environment", "Production")
+            .ConfigureServices(s => s.AddDataProtection().UseEphemeralDataProtectionProvider()));
+        var op = live.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
+        await op.PostAsync("/account/login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = TokenRx().Match(await op.GetStringAsync("/account/login")).Groups[1].Value, ["Email"] = "operator@example.com", ["Password"] = "1234",
+        }));
+        (int, int, int, int) Count() { using var raw = InMemoryDb.Raw(_db); return (raw.Users.Count(), raw.People.Count(), raw.MissionActivities.Count(), raw.FamilyTeams.Count()); }
+        var before = Count();
+
+        var page = await op.GetStringAsync("/platform/reset");
+        Assert.Contains("지금은 잠겨 있어요", page);
+        Assert.DoesNotContain("name=\"pick\"", page);
+        Assert.DoesNotContain("name=\"confirm\"", page);
+        Assert.Contains("회원 내보내기", page);                              // 받아 두기는 그대로
+        if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is { Length: > 0 }) await ScreenDump.Write(page, "reset-locked");
+        Assert.Contains("완전 초기화(잠김)", page);                          // 메뉴
+
+        var res = await Reset(op, ResetService.ConfirmWord, ResetService.AllKeys);   // 화면을 거치지 않고 보내도
+        Assert.Contains(ResetService.LockedMessage, await res.Content.ReadAsStringAsync());
+        using (var scope = live.Services.CreateScope())
+            await Assert.ThrowsAsync<InvalidOperationException>(() => scope.ServiceProvider.GetRequiredService<ResetService>().ResetAsync("superadmin", ResetService.AllKeys));
+        Assert.Equal(before, Count());
+        using (var raw = InMemoryDb.Raw(_db)) Assert.Empty(raw.AuditLogs.Where(a => a.Action == ResetService.Action));
     }
 
     private static async Task<HttpResponseMessage> Reset(HttpClient c, string confirm, IEnumerable<string>? pick = null)

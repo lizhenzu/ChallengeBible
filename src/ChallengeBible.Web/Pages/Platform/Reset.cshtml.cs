@@ -12,6 +12,8 @@ public class ResetModel(ResetService reset, MemberExportService export) : PageMo
 {
     public string Title => "완전 초기화";
     public ResetStatus? Status { get; private set; }
+    /// <summary>운영에서는 잠김(R-407): 지우는 칸 · 버튼 대신 안내만 보인다.</summary>
+    public bool Locked => reset.Locked;
     /// <summary>다시 그릴 때 체크 상태(null = 처음 · 모두 체크).</summary>
     public HashSet<string>? Picked { get; private set; }
     public string? Result { get; private set; }
@@ -45,7 +47,8 @@ public class ResetModel(ResetService reset, MemberExportService export) : PageMo
     public async Task<IActionResult> OnPostAsync(string[]? pick, string? confirm, CancellationToken ct)
     {
         Picked = [.. pick ?? []];
-        if (!string.Equals(confirm?.Trim(), ResetService.ConfirmWord, StringComparison.Ordinal))
+        if (reset.Locked) Error = ResetService.LockedMessage;
+        else if (!string.Equals(confirm?.Trim(), ResetService.ConfirmWord, StringComparison.Ordinal))
             Error = $"확인 칸에 {ResetService.ConfirmWord} 를 써야 초기화해요.";
         else if (ResetService.Effective(Picked).Count == 0)
             Error = "지울 것을 하나 이상 체크해 주세요.";

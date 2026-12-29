@@ -329,7 +329,7 @@ public class YuyunbuReadingImportTests : IClassFixture<WebApplicationFactory<Pro
     {
         await Send(Kid());
         using (var raw = InMemoryDb.Raw(_db)) { raw.ReadingRounds.Add(new ReadingRound { UserName = _direct, RoundNo = 1, StartedAt = D(12, 1) }); raw.SaveChanges(); }
-        var reset = new ResetService(new InMemorySystemDb(_db), _time);
+        var reset = new ResetService(new InMemorySystemDb(_db), _time, TestEnv.Dev);
         Assert.Equal("reading=2", await reset.ResetAsync(_op, ["reading"]));
         using (var raw = InMemoryDb.Raw(_db))
         {

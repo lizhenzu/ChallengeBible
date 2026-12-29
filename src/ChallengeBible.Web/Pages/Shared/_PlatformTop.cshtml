@@ -1,4 +1,5 @@
 @inject ChallengeBible.Web.Services.TestToolsService TestTools
+@inject ChallengeBible.Web.Services.ResetService Reset
 @inject ChallengeBible.Web.Services.PhotoService Photos
 @inject ChallengeBible.Web.Services.LeaveService Leaves
 @using ChallengeBible.Web.Auth
@@ -19,7 +20,7 @@
         ("선물 · 계정", false, [("/platform/gifts", "공통 상품", "gift", "o"), ("/platform/accounts", "계정 찾기", "search", "s")]),
     };
     // 완전 초기화(ADR 0102) = 예전 새해 초기화 + 관리자만 남기기 + 가짜 데이터 지우기
-    (string, string, string, string)[] tools = [("/platform/ops", "운영 점검", "pulse", "s"), ("/platform/reset", "완전 초기화", "reset", "r"), ("/platform/sql", "SQL 실행", "sql", "r")];
+    (string, string, string, string)[] tools = [("/platform/ops", "운영 점검", "pulse", "s"), ("/platform/reset", Reset.Locked ? "완전 초기화(잠김)" : "완전 초기화", "reset", "r"), ("/platform/sql", "SQL 실행", "sql", "r")];
     // 임시 시험 도구(ADR 0095 · 0102): TestToolsService.Enabled(개발 환경) 일 때만 메뉴에 보인다. 목적별 두 화면
     if (TestTools.Enabled) tools = [.. tools, ("/test-tools/data", "가짜 데이터 넣기(임시)", "flask", "o"), ("/account/test-login", "테스트 로그인(임시)", "login", "o")];
     groups.Add(("도구 — 되돌릴 수 없는 일이 있어요", true, tools));

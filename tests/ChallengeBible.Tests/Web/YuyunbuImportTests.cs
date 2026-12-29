@@ -235,7 +235,7 @@ public class YuyunbuImportTests : IClassFixture<WebApplicationFactory<Program>>
     public async Task R394_완전_초기화는_옮겨_온_계정을_관리자여도_지우고_처음부터_있던_관리자만_남긴다()
     {
         await Send(Batch());
-        var reset = new ResetService(new InMemorySystemDb(_db), _time);
+        var reset = new ResetService(new InMemorySystemDb(_db), _time, TestEnv.Dev);
 
         // 기본 체크(회원 · 옮겨 온 계정 꺼짐): 옮겨 온 계정은 남는다
         await reset.ResetAsync(_op, ResetService.AllKeys.Where(k => !ResetService.OffByDefault(k)));
