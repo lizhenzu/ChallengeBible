@@ -28,7 +28,7 @@
         <div class="f">
             <label for="pw">비밀번호</label>
             <div class="suf-pw"><input class="in" id="pw" asp-for="Password" type="password" autocomplete="new-password" placeholder="@(AccountService.MinPassword)자 이상" aria-invalid="@(E("Password") is null ? "false" : "true")" /><button type="button" class="suf-eye" aria-controls="pw" aria-pressed="false">보기</button></div>
-            <div class="suf-bar" aria-hidden="true"><i id="pwbar"></i></div>
+            <div class="suf-bar" aria-hidden="true" hidden><i id="pwbar"></i></div>
             <p class="hint @(E("Password") is null ? "" : "bad")">@(E("Password") ?? $"{AccountService.MinPassword}자 이상으로 정해 주세요.")</p>
         </div>
         <div class="f">
@@ -64,11 +64,13 @@
   eye.addEventListener('click', function () { var show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; eye.textContent = show ? '숨기기' : '보기'; eye.setAttribute('aria-pressed', show); });
   function strength(v) { var n = 0; if (v.length >= 1) n++; if (v.length >= 8) n++; if (/[a-z]/i.test(v) && /\d/.test(v)) n++; if (/[^a-z0-9]/i.test(v) || v.length >= 12) n++; return v ? n * 25 : 0; }
   function sync() {
+    bar.parentNode.hidden = !pw.value;
     bar.style.width = strength(pw.value) + '%';
     if (!pw2.value) { if (!hint.classList.contains('bad')) hint.textContent = ''; hint.classList.remove('good'); return; }
     var same = pw.value === pw2.value; hint.classList.remove('bad'); hint.classList.toggle('good', same); hint.textContent = same ? '두 비밀번호가 같아요.' : '비밀번호가 서로 달라요.';
     if (!same) hint.classList.add('bad');
   }
   pw.addEventListener('input', sync); pw2.addEventListener('input', sync);
+  sync();
 })();
 </script>
