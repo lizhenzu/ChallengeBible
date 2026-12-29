@@ -1221,7 +1221,7 @@ BUILDERS.c12n_t = (tl, T) => c12n(tl, T, 't');
 BUILDERS.c13n = BUILDERS.c13n_mt = (tl, T) => {
   window.KWM = true;
   const S = $('#stage'), cam = cineBase(S), L = id => LN(id), F = 'Pretendard, sans-serif';
-  const l1 = L('w13_01'), l2 = L('w13n_02'), l3 = L('w13n_03'), l4 = L('w13_07');
+  const l1 = L('w13_01'), l2 = L('w13n_02'), l3 = L('w13n_03'), NO4 = !window.TIM[window.SCENE].lines.some(x => x.id == 'w13_07'), l4 = NO4 ? { s: T.total - .2, e: T.total } : L('w13_07');   // 2026-12-29 w13_07 을 뺀 음성
   const blogo = brandTag(S, '성경말씀', 'L', 50); tl.to(blogo, { opacity: 1, duration: .8 }, l1.s - .2);
   const ct = churchTag(S); tl.to(ct, { opacity: 1, duration: .8 }, l1.s + .3);
   const lp = pool(cam, 960, 540, 640); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 2.4, ease: 'sine.inOut' }, 0); sfx(0, 'swell');
@@ -1284,7 +1284,7 @@ BUILDERS.c13n = BUILDERS.c13n_mt = (tl, T) => {
   sfx(l2.s + .9, 'ding', .7);
   tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, l4.s - .5);
   const fin = el('div', '', { position: 'absolute', left: 0, width: '1920px', top: '400px', textAlign: 'center', font: '800 92px ' + F, color: '#fff', lineHeight: 1.3, letterSpacing: '-2px' }, '<div>읽은 만큼 쌓이고,</div><div>멈춘 곳에서 ' + pkT('이어집니다') + '.</div>'); cam.appendChild(fin);
-  soft(tl, fin.children[0], l4.s - .1, 1.1); soft(tl, fin.children[1], l4.s + (HY ? .8 : 1.1), HY ? 1.0 : 1.2); sfx(l4.s + (HY ? .9 : 1.2), 'bell', .7);
+  if (NO4) fin.style.display = 'none'; soft(tl, fin.children[0], l4.s - .1, 1.1); soft(tl, fin.children[1], l4.s + (HY ? .8 : 1.1), HY ? 1.0 : 1.2); sfx(l4.s + (HY ? .9 : 1.2), 'bell', .7);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.04, duration: T.total, ease: 'none', immediateRender: false }, 0);
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
@@ -5173,7 +5173,7 @@ function build(tl, T) {
           if (TKV == '2' && i != K) pl.style.opacity = 0;
           if (TKV == '3') { pl.style.opacity = 0; if (i == K) gsap.set(cr, { scale: 1.5 }); } } }
       const MTV = new URLSearchParams(location.search).get('mt');
-      if (MTV && window.SCENE == 'c13n_mt') { const ch = [...g.children], cr = i => ch[2 + 2 * i], pl = i => ch[3 + 2 * i], tE = LN('w13_07').e - .9;
+      if (MTV && window.SCENE == 'c13n_mt') { const ch = [...g.children], cr = i => ch[2 + 2 * i], pl = i => ch[3 + 2 * i], tE = window.TIM.c13n_mt.lines.some(x => x.id == 'w13_07') ? LN('w13_07').e - .9 : LN('w13n_03').e - .3;
         const sw = (t, i, on) => { tl2.to(pl(i), Object.assign({ backgroundColor: on ? C[i] : 'rgba(0,0,0,0)', color: on ? '#10161c' : 'rgba(255,255,255,.75)', borderColor: on ? C[i] : C[i] + '99', boxShadow: on ? '0 0 26px ' + C[i] + '88' : '0 0 0px #0000', duration: .4 }, TKV == '2' ? { opacity: on ? 1 : 0 } : {}), t); tl2.to(cr(i), Object.assign({ backgroundColor: on || i < 2 ? C[i] : '#2a3340', boxShadow: on ? '0 0 26px ' + C[i] : '0 0 0px #0000', duration: .4 }, TKV == '3' ? { scale: on ? 1.5 : 1 } : {}), t); };
         const tr = el('div', '', { position: 'absolute', left: (X - 5) + 'px', top: (Y0 + DY) + 'px', width: '10px', height: DY + 'px', borderRadius: '5px', background: 'linear-gradient(180deg,' + C[1] + ',' + C[2] + ')', transformOrigin: '50% 0', opacity: 0 }), cm = el('div', '', { position: 'absolute', left: (X - 13) + 'px', top: (Y0 + DY - 13) + 'px', width: '26px', height: '26px', borderRadius: '50%', background: '#fff', boxShadow: '0 0 40px 14px ' + C[2], opacity: 0, zIndex: 5 }); g.appendChild(tr); g.appendChild(cm);
         const dur = MTV == '1' ? 1.8 : 1.0; sfx(tE, MTV == '1' ? 'swell' : 'whoosh', .5);
