@@ -22,6 +22,7 @@ for act in (1, 2, 3, 4):
             i, t = l['id'], l['text']
             longer = [x for x in FULL.get(i, ()) if x.startswith(t + ',')]
             if longer: t = max(longer, key=len); print('전체 문장 사용', i, t)
+            if i == 'w13_07': continue   # 2026-12-29 사용자: 앞 문장과 겹쳐 뺌
             n += 1; ws.append([n, REAL.get(i, i) + '.mp3', t, scene])
     for k, w in zip('ABCD', (6, 16, 80, 12)): ws.column_dimensions[k].width = w
     line = Side(style='thin', color='BBBBBB')
