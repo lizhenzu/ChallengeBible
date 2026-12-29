@@ -9,7 +9,31 @@
     bool On(string key) => Model.Picked is null ? !ResetService.OffByDefault(key) : Model.Picked.Contains(key);   // 직접 가입한 회원 지우기는 기본 꺼짐
 }
 <partial name="_PlatformTop" />
-<main class="admin gut w760"><form method="post" class="wrap rs" data-reset>
+<main class="admin gut w760">
+@if (Model.Locked)
+{
+    <div class="wrap rs" data-reset-locked>
+        <h1>완전 초기화</h1>
+        <section class="rs-locked" aria-label="잠김 안내">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            <div><b>지금은 잠겨 있어요</b><p>실제 회원의 계정과 기록을 지키려고 운영 중에는 초기화할 수 없어요.</p></div>
+        </section>
+        @if (Model.Error is { } le) { <p class="err" role="alert">@le</p> }
+        @if (s.History.Count > 0)
+        {
+            <h2 class="rs-h">초기화 기록</h2>
+            <ul class="rs-log">
+                @foreach (var h in s.History)
+                {
+                    <li><span class="num">@Local(h.AtUtc)</span> · <span>@h.Actor</span> · <span class="num">@ResetService.Describe(h.Detail)</span></li>
+                }
+            </ul>
+        }
+    </div>
+}
+else
+{
+<form method="post" class="wrap rs" data-reset>
     <h1>완전 초기화</h1>
     <p class="lead">체크한 것을 모든 부서에서 지워요. 체크를 빼면 남겨요. 관리자(플랫폼 · 부서)는 언제나 남아요. 직접 가입한 회원은 <b>"직접 가입한 회원 계정"</b>을 체크할 때만 지워요. 유년부에서 옮겨 온 계정은 관리자여도 <b>"유년부에서 옮겨 온 계정"</b>(또는 "직접 가입한 회원 계정")을 체크하면 지워요 — 그 전에 아래 <a href="#rs-export">회원 내보내기</a>로 받아 두세요. <b>되돌릴 수 없어요.</b></p>
     @if (Model.Result is { } r) { <p class="ok-box" role="status">초기화했어요 · @ResetService.Describe(r)건을 지웠어요.</p> }
@@ -56,9 +80,10 @@
         </ul>
     }
 </form>
+}
 <div class="wrap rs mx" id="rs-export">
     <h2 class="rs-h">회원 내보내기 <small>복원용 SQL</small></h2>
-    <p class="lead">초기화 전에 남기고 싶은 회원을 체크해 SQL 로 받아 두세요. 나중에 그 SQL 을 실행하면 계정 · 소속 · 명부 · 반 배정이 돌아와요(미션 · 출석 · 선물 기록은 안 돌아와요). 관리자는 목록에 없어요 — 언제나 남아요.</p>
+    <p class="lead">@(Model.Locked ? "따로 받아 둘 회원을" : "초기화 전에 남기고 싶은 회원을") 체크해 SQL 로 받아 두세요. 나중에 그 SQL 을 실행하면 계정 · 소속 · 명부 · 반 배정이 돌아와요(미션 · 출석 · 선물 기록은 안 돌아와요). 관리자는 목록에 없어요 — 언제나 남아요.</p>
     @if (Model.Export is { } x)
     {
         <section class="mx-done" aria-live="polite">
@@ -66,7 +91,7 @@
             <p>@string.Join(" · ", x.Names) (@(x.Names.Count)명) · INSERT @(x.Inserts)줄</p>
             <textarea class="mx-sql" readonly rows="8" data-mx-sql spellcheck="false">@x.Sql</textarea>
             <div class="mx-btns"><button type="button" class="btn p" data-mx-save data-name="@($"member-restore-{DateTime.UtcNow.AddHours(9):yyyyMMdd-HHmm}.sql")">파일로 받기 (.sql)</button><button type="button" class="btn" data-mx-copy>복사</button></div>
-            <p class="mx-warn"><b>꼭 지켜 주세요</b> · 이 파일에는 비밀번호 해시 · 연락처가 들어 있어요. Git · 메신저에 올리지 마세요. 파일을 받아 열어 본 뒤에 초기화하세요.</p>
+            <p class="mx-warn"><b>꼭 지켜 주세요</b> · 이 파일에는 비밀번호 해시 · 연락처가 들어 있어요. Git · 메신저에 올리지 마세요. @(Model.Locked ? "" : "파일을 받아 열어 본 뒤에 초기화하세요.")</p>
         </section>
     }
     @if (Model.ExportError is { } xe) { <p class="err" role="alert">@xe</p> }

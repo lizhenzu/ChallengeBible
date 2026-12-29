@@ -4374,6 +4374,10 @@ main.admin > .wrap.rs { max-width: 760px; }
 .rs-h { margin: 6px 0 0; font-size: 15px; }
 .rs-log { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
 .rs-log li { padding: 10px 2px; border-bottom: 1px solid var(--rule); font-size: 13.5px; color: var(--dim); overflow-wrap: anywhere; }
+.rs-locked { display: flex; gap: 14px; align-items: center; padding: 18px 16px; border: 1px solid var(--rule); border-radius: 16px; background: var(--soft); }
+.rs-locked svg { flex: none; color: var(--accent); }
+.rs-locked b { font-size: 16.5px; }
+.rs-locked p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--dim); word-break: keep-all; }
 @media (max-width: 560px) { .rs-list { grid-template-columns: minmax(0, 1fr); } }
 /* 가짜 데이터 넣기(ADR 0102) */
 .tt-list { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.7; }

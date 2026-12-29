@@ -16,8 +16,12 @@ public sealed record ResetStatus(IReadOnlyList<ResetItem> Items, IReadOnlyList<(
 /// 사람(계정 또는 명부)을 지우면 그 사람의 기록이 남을 수 없으므로 기록은 체크와 상관없이 모두 지운다.
 /// 계정만 지우고 명부를 남기면 명부 줄의 계정 연결만 끊는다.
 /// </summary>
-public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
+public sealed class ResetService(ISystemDb systemDb, TimeProvider time, IWebHostEnvironment env)
 {
+    /// <summary>운영에서는 잠근다(R-407, 2026-12-29 사용자). 화면만이 아니라 지우는 곳에서도 막는다 — 열려면 코드를 고쳐 게시한다.</summary>
+    public bool Locked => !env.IsDevelopment();
+    public const string LockedMessage = "운영 중에는 완전 초기화가 잠겨 있어요.";
+
     public const string Action = "FullReset";
     public const string ConfirmWord = "RESET";
     public const string Zone = "Asia/Seoul";
@@ -181,6 +185,7 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time)
     /// <summary>고른 것을 지우고, 지운 건수를 "키=수;…" 로 돌려준다(초기화 기록에 남김). 아무것도 안 골랐으면 null.</summary>
     public async Task<string?> ResetAsync(string actor, IEnumerable<string>? picked, CancellationToken ct = default)
     {
+        if (Locked) throw new InvalidOperationException(LockedMessage);
         var on = Effective(picked);
         if (on.Count == 0) return null;
         _members = on.Contains("members");
