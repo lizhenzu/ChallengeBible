@@ -152,7 +152,7 @@ public partial class ContentPageTests : IClassFixture<WebApplicationFactory<Prog
         Seed(W(5));
         await Run(op, "/platform/content/word?month=2027-01&date=2027-01-31", """
             eq('list hidden', shown(q('.cp-rows')), false);
-            eq('head shown', shown(q('.cp-tabs')), true);
+            eq('head shown', shown(q('.cp-title')), true);   // 위 탭은 ADR 0165 로 없앴다
             eq('strip shown', shown(q('.cp-strip')), true);
             eq('strip picked', q('.cp-strip a.on').getAttribute('href'), '/platform/content/word?month=2027-01&date=2027-01-31');
             eq('edit shown', shown(q('.cp-edit')), true);

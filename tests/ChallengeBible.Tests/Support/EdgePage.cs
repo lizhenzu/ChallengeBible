@@ -12,9 +12,11 @@ namespace ChallengeBible.Tests.Support;
 /// </summary>
 internal static class EdgePage
 {
-    private const string EdgePath = @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe";
+    /// <summary>Windows 는 Edge, 리눅스(게시 서버의 시험 · 클라우드)는 Chrome. 둘은 같은 엔진이다.</summary>
+    private static readonly string? BrowserPath = new[] { @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", "/opt/pw-browsers/chromium", "/usr/bin/google-chrome" }
+        .FirstOrDefault(File.Exists);
 
-    public static bool Available => File.Exists(EdgePath);
+    public static bool Available => BrowserPath is not null;
 
     public static string WebRoot()
     {
@@ -83,9 +85,9 @@ internal static class EdgePage
         });
 
         var dir = Directory.CreateTempSubdirectory("edgepage");
-        var psi = new ProcessStartInfo(EdgePath) { UseShellExecute = false };
+        var psi = new ProcessStartInfo(BrowserPath!) { UseShellExecute = false };
         foreach (var a in new[] { "--headless=new", "--disable-gpu", "--no-first-run", "--window-size=500,1400",
-            "--user-data-dir=" + dir.FullName, $"http://127.0.0.1:{port}/" })
+            "--user-data-dir=" + dir.FullName, "--no-sandbox", $"http://127.0.0.1:{port}/" })
             psi.ArgumentList.Add(a);
         using var edge = Process.Start(psi)!;
         try
@@ -96,7 +98,7 @@ internal static class EdgePage
         finally
         {
             try { edge.Kill(entireProcessTree: true); } catch (InvalidOperationException) { /* 이미 끝남 */ }
-            StopEdgeUsing(dir.Name);
+            if (OperatingSystem.IsWindows()) StopEdgeUsing(dir.Name);
             listener.Stop();
             await server;
             // Edge 가 일부 창을 늦게 닫으면 임시 폴더가 남을 수 있다. 시험 결과와는 상관없다.

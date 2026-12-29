@@ -1,6 +1,6 @@
 # 휴대폰에서도 게시: GitHub 앱 > Actions > "Publish to SmarterASP" > Run workflow.
 # 버튼을 누를 때만 실행(실DB SQL 을 먼저 돌려야 하는 변경이 있어서 자동 게시는 하지 않는다).
-# 테스트 → 게시(dotnet publish) → Web Deploy 로 SmarterASP 에 올림. 서버의 appsettings.Production.json 은 건드리지 않는다.
+# 테스트(리눅스 서버 4대가 나눠서, 하나라도 실패하면 게시 안 함) → 게시(dotnet publish) → Web Deploy 로 SmarterASP 에 올림. 서버의 appsettings.Production.json 은 건드리지 않는다.
 # 접속 정보는 저장소 Settings > Secrets and variables > Actions 의 Secret(기존 사이트 WEBDEPLOY_URL · _SITE · _USER · _PASSWORD, 새 사이트 WEBDEPLOY2_URL · _SITE · _USER · _PASSWORD).
 # 실행할 때 「게시할 사이트」를 고른다: prod(운영계, 기존 사이트, 기본) · stage(검증계, 새 사이트) · both(prod → stage 순서).
 name: Publish to SmarterASP
@@ -35,7 +35,39 @@ permissions:
   contents: read
 
 jobs:
+  # 윈도우 서버 한 대에서 한꺼번에 돌리면 느려서(38분) 시간 초과로 실패했다. 네 갈래로 나눠 리눅스에서 돌린다(2026-12-29).
+  test:
+    if: ${{ !inputs.skip_tests }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          # 시험에 필요 없는 큰 영상은 받지 않는다
+          sparse-checkout: |
+            /*
+            !/docs/video/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build tests/ChallengeBible.Tests -c Release --nologo -v q
+
+      - name: Test
+        run: bash tools/ci-test-shard.sh ${{ matrix.shard }} 4
+
   publish:
+    needs: test
+    # 시험을 켰으면 모두 통과했을 때만, 건너뛰기를 골랐으면 바로 게시한다
+    if: ${{ !cancelled() && (needs.test.result == 'success' || (inputs.skip_tests && needs.test.result == 'skipped')) }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -45,10 +77,6 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
-
-      - name: Test
-        if: ${{ !inputs.skip_tests }}
-        run: dotnet test tests/ChallengeBible.Tests -c Release
 
       - name: Publish
         run: dotnet publish src/ChallengeBible.Web/ChallengeBible.Web.csproj -c Release -o out --no-self-contained

@@ -98,7 +98,7 @@ public static class CurrentUser
                 var name = http.User.UserName();
                 var id = http.User.UserId();
                 if (name is null || id is null
-                    || !await http.RequestServices.GetRequiredService<UserNameGate>().IsCurrentAsync(name, id, http.RequestAborted))
+                    || !await http.RequestServices.GetRequiredService<UserNameGate>().IsCurrentAsync(name, id, http.User.ImpersonatorId() is not null, http.RequestAborted))
                 {
                     await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
                     if (http.Request.Path.StartsWithSegments("/api")) http.Response.StatusCode = StatusCodes.Status401Unauthorized;

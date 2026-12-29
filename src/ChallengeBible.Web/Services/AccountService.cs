@@ -23,7 +23,7 @@ public sealed record AfterLogin(int ApprovedCount, string? OnlyTenantSlug);
 /// 가입 · 로그인. 받는 정보는 이름(또는 별명) · 이메일 · 비밀번호뿐이다(R-137, ADR 0050).
 /// 계정은 플랫폼 표라 영역과 상관없이 다룬다.
 /// </summary>
-public sealed partial class AccountService(IAppDb db, TimeProvider time)
+public sealed partial class AccountService(IAppDb db, TimeProvider time, IWebHostEnvironment env)
 {
     private static readonly PasswordHasher<AppUser> Hasher = new();
 
@@ -127,6 +127,7 @@ public sealed partial class AccountService(IAppDb db, TimeProvider time)
 
         var verdict = Hasher.VerifyHashedPassword(account, account.PasswordHash, password);
         if (verdict == PasswordVerificationResult.Failed) return new(null, false, wrong);
+        if (!env.IsDevelopment() && await IsFakeMemberAsync(ctx, account, ct)) return new(null, false, wrong);   // 비밀번호가 모두 같은 시험용 계정(R-406)
         if (verdict == PasswordVerificationResult.SuccessRehashNeeded)
         {
             account.PasswordHash = Hasher.HashPassword(account, password);
@@ -135,6 +136,14 @@ public sealed partial class AccountService(IAppDb db, TimeProvider time)
         var must = await ctx.UserSettings.AsNoTracking().Where(s => s.UserName == account.UserName).Select(s => s.MustChangePassword).FirstOrDefaultAsync(ct);
         return new(account, must, null);
     }
+
+    /// <summary>
+    /// 시험용 가짜 회원인가(R-406): 이메일이 @fake-seed.test 이고 관리자가 아닌 계정.
+    /// 처음부터 있던 부서 관리자({부서}-admin)도 같은 이메일을 쓰므로 관리자 역할 · 아이디면 반드시 뺀다(R-315).
+    /// </summary>
+    public static async Task<bool> IsFakeMemberAsync(AppDbContext ctx, AppUser a, CancellationToken ct) =>
+        TestToolsService.IsFakeEmail(a.Email) && !(a.UserName ?? "").EndsWith("-admin", StringComparison.OrdinalIgnoreCase)
+        && !await DeptMembership.IsAdminAccountAsync(ctx, a.Id, ct);
 
     /// <summary>쿠키에 넣을 값.</summary>
     public async Task<ChallengeBible.Web.Auth.SignedInUser> ToSignedInAsync(AppUser a, CancellationToken ct = default)
