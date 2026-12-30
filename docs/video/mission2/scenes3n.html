@@ -86,7 +86,8 @@ function phone(x, y, key) {
   const p = $(`<div class=phone style="left:${x}px;top:${y}px"><div class=scr><div class=notch></div></div></div>`), scr = p.querySelector('.scr');
   const layers = {}; let cur = null;
   const mk = k => { const l = document.createElement('div'); l.className = 'layer'; l.innerHTML = A2.S[k](); scr.insertBefore(l, scr.querySelector('.notch')); gsap.set(l, { opacity: 0 }); layers[k] = l; return l; };
-  const show = (t, k, d = .12) => { const l = layers[k] || mk(k); if (cur) master.to(layers[cur], { opacity: 0, duration: d }, t); master.to(l, { opacity: 1, duration: d }, t); cur = k; };
+  const show = (t, k, d = .12) => { const l = layers[k] || mk(k);
+    (window.RINGS || []).filter(r => r.t < t && r.t + .55 > t - .05).forEach(r => master.to(r.d, { opacity: 0, duration: .12 }, Math.max(r.t + .15, t - .12)));   // 누른 동그라미는 화면이 바뀌기 전에 지운다 if (cur) master.to(layers[cur], { opacity: 0, duration: d }, t); master.to(l, { opacity: 1, duration: d }, t); cur = k; };
   return { el: p, scr, mk, show, layers };
 }
 const rectOf = el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
@@ -117,7 +118,7 @@ const PX = 1310, PY = 80, PHB = PY + 14 + 887 - 10;
 function tapR(t, el, dx = 0) { const r = rectOf(el), x = (r[0] + r[2]) / 2 + dx, y = (r[1] + r[3]) / 2;
   const d = document.createElement('div'); d.style.cssText = `position:absolute;left:${x - 32}px;top:${y - 32}px;width:64px;height:64px;border-radius:50%;border:5px solid #ff4fa3;background:rgba(255,79,163,.22);opacity:0`; HL.appendChild(d);
   master.fromTo(d, { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: .25, ease: 'power2.out', immediateRender: false }, t - .3);
-  master.to(d, { scale: .75, duration: .12, yoyo: true, repeat: 1 }, t); master.to(d, { opacity: 0, duration: .25 }, t + .3);
+  master.to(d, { scale: .75, duration: .12, yoyo: true, repeat: 1 }, t); (window.RINGS = window.RINGS || []).push({ d, t }); master.to(d, { opacity: 0, duration: .25 }, t + .3);
   master.to(el, { scale: .95, duration: .12, yoyo: true, repeat: 1 }, t); sfx(t, 'tap', .9); }
 function typeIn(el, text, t, dur, dots) { const o = { k: 0 };
   master.to(o, { k: 1, duration: dur, ease: 'none', onUpdate() { const n = Math.round(o.k * text.length);

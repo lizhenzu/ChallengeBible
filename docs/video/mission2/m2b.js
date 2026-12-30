@@ -73,7 +73,7 @@
     head(A.s - .05, '말씀 카드를 눌러요');
     PH.spot(A.s + .2, hrP.rc('c0'), .45); set(A.s + .2, tagH('말씀 카드'));
     tapAt(PH, A.s + .95, hrP.rc('c0')); master.to(hrP.q('c0'), { scale: .95, duration: .12, yoyo: true, repeat: 1 }, A.s + 1.25);
-    PH.off(A.s + 1.55); PH.swap(A.s + 1.55, '07-말씀_pre', 0, .4); sfx(A.s + 1.55, 'whoosh', .5);
+    PH.off(A.s + 1.3, .2); PH.swap(A.s + 1.55, '07-말씀_pre', 0, .4); sfx(A.s + 1.55, 'whoosh', .5);
     head(A2_.s - .05, '오늘 이야기를 읽어요');
     PH.spot(A2_.s + .1, R1('07-말씀', '이야기'), .45); set(A2_.s + .1, tagH('오늘 이야기'));
     head(A3.s - .05, '성경 본문도 읽어요');

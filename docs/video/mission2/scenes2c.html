@@ -155,13 +155,15 @@ function phone(x, y, img, scroll) {
     sfx(t, 'tick', .8);
   };
   const off = t => { master.to(sp, { opacity: 0, duration: .25 }, t); if (curF) { master.to(curF, { opacity: 0, duration: .5 }, t); master.set(curF, { opacity: 0 }, t + .55); } vis = false; };
-  const swap = (t, name, sc = 0, d = .3) => { if (window.A2MAP && A2MAP[name]) return swapHTML(t, A2.html(A2MAP[name]), d); const im = document.createElement('img'); im.src = `shots/${name}_full.png`; im.style.top = -sc + 'px'; lay(t, im, d); cur.H = false; cur.scroll = sc; cur.img = im; };
-  const swapHTML = (t, html, d = .3) => { const w = document.createElement('div'); w.style.cssText = 'position:absolute;inset:0'; w.innerHTML = html; lay(t, w, Math.min(d, .12)); cur.H = true; cur.img = null; return w; };
+  const swap = (t, name, sc = 0, d = .3) => { clearTaps(t); if (window.A2MAP && A2MAP[name]) return swapHTML(t, A2.html(A2MAP[name]), d); const im = document.createElement('img'); im.src = `shots/${name}_full.png`; im.style.top = -sc + 'px'; lay(t, im, d); cur.H = false; cur.scroll = sc; cur.img = im; };
+  const swapHTML = (t, html, d = .3) => { clearTaps(t); const w = document.createElement('div'); w.style.cssText = 'position:absolute;inset:0'; w.innerHTML = html; lay(t, w, Math.min(d, .12)); cur.H = true; cur.img = null; return w; };
   const scrollTo = (t, sc, d = .8) => { master.to(cur.img, { top: -sc, duration: d, ease: 'power2.inOut' }, t); cur.scroll = sc; };
   const pulse = (t, n = 3) => { if (curF) { const f = curF; master.to(f, { opacity: .5, duration: .45, yoyo: true, repeat: n * 2 - 1, ease: 'sine.inOut' }, t); master.set(f, { opacity: 1 }, t + n * .9 + .02); } };
   return { el: p, spot, off, o, pt, swap, swapHTML, scrollTo, pulse };
 }
-function tap(x, y, t) { const d = $(`<div class=tap style="left:${x - 32}px;top:${y - 32}px;opacity:0"></div>`); master.fromTo(d, { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: .25, ease: 'power2.out' }, t); master.to(d, { scale: .75, duration: .12, yoyo: true, repeat: 1 }, t + .3); master.to(d, { opacity: 0, duration: .25 }, t + .85); sfx(t + .3, 'tap', .8); return d; }
+function tap(x, y, t) { const d = $(`<div class=tap style="left:${x - 32}px;top:${y - 32}px;opacity:0"></div>`); master.fromTo(d, { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: .25, ease: 'power2.out' }, t); master.to(d, { scale: .75, duration: .12, yoyo: true, repeat: 1 }, t + .3); master.to(d, { opacity: 0, duration: .25 }, t + .85); sfx(t + .3, 'tap', .8); (window.TAPS = window.TAPS || []).push({ d, t }); return d; }
+// 누른 동그라미는 화면이 바뀌기 전에 지운다(2026-12-30 v8)
+const clearTaps = t => (window.TAPS || []).filter(r => r.t < t && r.t + 1.1 > t - .05).forEach(r => master.to(r.d, { opacity: 0, duration: .15 }, Math.max(r.t + .38, t - .15)));
 (async () => {
   await Promise.all(['500', '600', '700', '800', '900'].map(w => document.fonts.load(w + ' 20px Pre'))); await document.fonts.ready;
   if (window.BXRUN) BXRUN();     // 글꼴을 다 불러온 뒤 가리킬 곳의 좌표를 다시 잰다
