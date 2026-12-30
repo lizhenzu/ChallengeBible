@@ -1544,7 +1544,35 @@ BUILDERS.c15n = BUILDERS.c15n_mt = (tl, T) => {
       const t0 = tp + (HY ? 1.8 : 2.2), ST = (each, from) => ({ each, grid: [5, 73], from }); let endE = t0 + 4;
       if (PV == '4') { tl.fromTo(ring, { opacity: 0, scale: 2.6 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', immediateRender: false }, t0 - .2); sfx(t0 - .1, 'stamp', .6); sfx(t0, 'swell', .5);
         tl.to(dots, { backgroundColor: '#fff', scale: 1.8, duration: .25, stagger: ST(.05, 4) }, t0); tl.to(dots, { backgroundColor: P3, scale: 1, duration: .5, stagger: ST(.05, 4) }, t0 + .25); endE = t0 + 4.3; }
-      if (RN) { tl.fromTo(dots, { y: -170, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'bounce.out', stagger: { each: .008, from: 'random' }, immediateRender: false }, t0); for (let k = 0; k < 18; k++) sfx(t0 + .4 + k * .17, 'tick', 1.2 + (k % 3) * .3); endE = t0 + (HY ? 4.2 : 4.7);
+      const DV = +(new URLSearchParams(location.search).get('dv') || 0);   // v8 시안: 점 하나가 기도문 한 편. 1 점이 펼쳐짐 · 2 기도문이 접혀 점 · 3 폰에서 날아와 점
+      if (DV) {
+        gsap.set(dots, { opacity: 0 }); if (DV == 1) gsap.set(dots, { backgroundColor: P3 }); else gsap.set(dots, { backgroundColor: P3 });
+        const bar = w => '<div style="height:16px;width:' + w + '%;border-radius:8px;background:#d9cfc4;margin-top:20px"></div>';
+        const full = d => '<div style="font:800 28px ' + F + ';color:' + P3 + ';letter-spacing:2px">' + d + ' 기도문</div><div style="font:800 42px ' + F + ';color:#1c2630;margin-top:10px">말씀을 사랑하게 하소서</div><div style="font:600 30px ' + F + ';color:#47525e;margin-top:14px;line-height:1.5">사랑의 하나님,<br>오늘도 우리 아이들을 지켜 주셔서 감사합니다.</div>';
+        const blank = d => '<div style="font:800 28px ' + F + ';color:' + P3 + ';letter-spacing:2px">' + d + ' 기도문</div>' + bar(72) + bar(90) + bar(84) + bar(52);
+        const card = (host, html) => { const c = el('div', '', { position: 'absolute', overflow: 'hidden', background: '#fffdf7', opacity: 0, zIndex: 40, boxShadow: '0 20px 50px rgba(0,0,0,.45)' }); const in_ = el('div', '', { position: 'absolute', left: '40px', top: '30px', width: '620px' }, html); c.appendChild(in_); host.appendChild(c); c._in = in_; return c; };
+        const dotBox = (x, y) => ({ left: x, top: y, width: cw, height: cw, borderRadius: 4 }), big = (x, y) => ({ left: x, top: y, width: 700, height: 250, borderRadius: 28 });
+        const lit = (i, t) => tl.fromTo(dots[i], { opacity: 0, scale: 3.2 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)', immediateRender: false }, t);
+        const rain = (list, t, sp) => tl.fromTo(list, { y: -170, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'bounce.out', stagger: { each: sp, from: 'random' }, immediateRender: false }, t);
+        const open = (c, from, to, t, d) => { tl.fromTo(c, Object.assign({ opacity: 1 }, from), Object.assign({ opacity: 1, duration: d, ease: 'power3.inOut', immediateRender: false }, to), t); tl.fromTo(c._in, { opacity: 0 }, { opacity: 1, duration: d * .4, immediateRender: false }, t + d * .65); };
+        const close = (c, from, to, t, d) => { tl.to(c._in, { opacity: 0, duration: d * .3 }, t); tl.fromTo(c, from, Object.assign({ duration: d, ease: 'power3.inOut', immediateRender: false }, to), t); tl.set(c, { opacity: 0 }, t + d); };
+        const ringAt = (t) => tl.fromTo(ring, { opacity: 0, scale: 2.6 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)', immediateRender: false }, t);
+        if (DV == 1) { rain(dots, 11.2, .002); ringAt(13.0); const c = card(grid, full('1월 5일')), at = dotBox(tx, ty), to = big(44, 96);
+          tl.to(dots.filter((_, i) => i != 4), { opacity: .3, duration: .5 }, 13.3); open(c, at, to, 13.4, .9); close(c, to, at, 16.0, .7); tl.to(dots, { opacity: 1, duration: .5 }, 16.4); }
+        if (DV == 2) { [0, 1, 2, 3].forEach(i => lit(i, 11.3)); const seq = [[4, 11.3, .5, 1.3], [5, 13.6, .35, .35], [6, 14.45, .25, .12], [7, 14.95, .2, .05], [8, 15.3, .18, .03]];
+          seq.forEach(([k, t, d, hold], n) => { const c = card(grid, n ? blank('1월 ' + (k + 1) + '일') : full('1월 5일')), [x, y] = pos[k], at = dotBox(x, y), to = big(44, 96);
+            open(c, dotBox(372, 210), to, t, d); close(c, to, at, t + d + hold, d + .15); lit(k, t + d + hold + d + .1); });
+          ringAt(13.45); tl.to(ring, { opacity: 0, duration: .3 }, 14.2); rain(dots.slice(9), 15.8, .0012); }
+        if (DV == 3) { const gx = cx - pw / 2 + 4 + grid.offsetLeft, gy = cy - phh / 2 + 4 + grid.offsetTop, from = { left: 440, top: 340, width: 350, height: 230, borderRadius: 16 };
+          const hl = el('div', '', { position: 'absolute', left: '436px', top: '336px', width: '358px', height: '238px', border: '6px solid ' + P3, borderRadius: '18px', opacity: 0, zIndex: 39 }); cam.appendChild(hl);
+          tl.fromTo(hl, { opacity: 0, scale: 1.15 }, { opacity: 1, scale: 1, duration: .4, immediateRender: false }, 11.0); tl.to(hl, { opacity: 0, duration: .3 }, 15.0);
+          [0, 1, 2, 3].forEach(i => lit(i, 11.2));
+          [[4, 11.4, .8, 1.2], [5, 14.0, .4, .15], [6, 14.7, .3, .1]].forEach(([k, t, d, hold], n) => { const c = card(cam, n ? blank('1월 ' + (k + 1) + '일') : full('1월 5일')), [x, y] = pos[k], mid = { left: 640, top: 395, width: 700, height: 250, borderRadius: 28 };
+            open(c, from, mid, t, d); close(c, mid, dotBox(gx + x, gy + y), t + d + hold, d + .1); lit(k, t + d + hold + d + .08); });
+          ringAt(13.45); tl.to(ring, { opacity: 0, duration: .3 }, 14.2); rain(dots.slice(7), 15.4, .0014); }
+        endE = T.total - 3.8;
+      }
+      if (RN && !DV) { tl.fromTo(dots, { y: -170, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'bounce.out', stagger: { each: .008, from: 'random' }, immediateRender: false }, t0); for (let k = 0; k < 18; k++) sfx(t0 + .4 + k * .17, 'tick', 1.2 + (k % 3) * .3); endE = t0 + (HY ? 4.2 : 4.7);
         tl.fromTo(ring, { opacity: 0, scale: 2.6 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', immediateRender: false }, t0 + (HY ? 3.8 : 4.0)); sfx(t0 + (HY ? 3.9 : 4.1), 'stamp', .6); }
       if (PV == '6') { const mn = el('div', '', { position: 'absolute', left: 0, top: '84px', width: GW + 'px', height: '30px' }); grid.appendChild(mn); for (let m = 0; m < 12; m++) { const l2 = el('div', '', { position: 'absolute', left: (m * 65) + 'px', width: '53px', textAlign: 'center', font: '700 20px ' + F, color: '#cfe3f5', opacity: 0 }, (m + 1) + '월'); mn.appendChild(l2); soft(tl, l2, t0 + m * .55, .4, 6); }
         tl.fromTo(ring, { opacity: 0, scale: 2.6 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', immediateRender: false }, t0 - .2); sfx(t0 - .1, 'stamp', .6);
@@ -1564,7 +1592,7 @@ BUILDERS.c15n = BUILDERS.c15n_mt = (tl, T) => {
           sfx(tt, 'whoosh', .6); sfx(tt + 1.4, 'ding', .6);
           const real = el('div', '', { position: 'absolute', left: 0, top: 0, opacity: 0 }, '<div style="font:800 40px ' + F + ';color:' + P3 + ';line-height:60px">' + PL1 + '</div><div style="font:700 34px ' + F + ';color:#fff;line-height:62px;white-space:nowrap">' + PL2 + '</div>'); pr.appendChild(real);
           tl.to(real, { opacity: 1, duration: .5 }, tt + 1.7); tl.to(mine, { opacity: 0, duration: .5 }, tt + 2.0); endE += 3.2; } }
-      const sub = el('div', '', { font: '800 52px ' + F, color: '#fff', marginTop: PV == '6' ? '26px' : (PV == '7' || PV == '8') ? '170px' : '60px', opacity: 0, whiteSpace: 'nowrap' }, '오늘 하루, <span style="color:' + P3 + '">한 편</span>의 기도'); panel.appendChild(sub);
+      const sub = el('div', '', { font: '800 52px ' + F, color: '#fff', marginTop: PV == '6' ? '26px' : (PV == '7' || PV == '8') ? '170px' : '60px', opacity: 0, whiteSpace: 'nowrap' }, (DV ? '점 하나가, <span style="color:' + P3 + '">하루의 기도문</span> 한 편' : '오늘 하루, <span style="color:' + P3 + '">한 편</span>의 기도')); if (DV) Object.assign(sub.style, { marginTop: '250px', fontSize: '48px' }); panel.appendChild(sub);
       soft(tl, sub, endE + .3, .7, 12); sfx(endE + .4, 'ding', .8);
       const _eq = Math.min(endE + 2.6, T.total - (HY ? .9 : 1.2)); tl.to(panel, { opacity: 0, duration: .6 }, _eq); tl.to(ph, { opacity: 0, scale: .92, duration: .9, ease: 'power2.in' }, _eq); window.__tSweep = Math.min(endE + 2.2, T.total - 2.3); }   // 10단계(소진 음성): 장면이 짧아져도 마무리가 끝 안에 들어오게 상한   // 12-10: 불 켜짐을 앞당겨 마무리로 바로 이어짐(빈 구간 줄임)
   }
