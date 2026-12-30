@@ -1,0 +1,19 @@
+@page "/platform/logins"
+@model ChallengeBible.Web.Pages.Platform.LoginsModel
+@using ChallengeBible.Web.Services
+@* 최근 접속(ADR 0175, R-410): 부서 칩 · 최신순 목록 *@
+<partial name="_PlatformTop" />
+<main class="admin gut w760"><div class="wrap tdv">
+    <h1>최근 접속</h1>
+    <p class="tdv-sum">사람마다 마지막으로 들어온 때 하나만 남아요. 한국 시간이에요.</p>
+    @if (Model.Data is { DeptChips.Count: > 0 } d)
+    {
+        <div class="tdv-chips">
+            <a href="/platform/logins" aria-current="@(Model.T is null ? "true" : "false")">모든 부서 @d.Total</a>
+            @foreach (var c in d.DeptChips) { <a href="/platform/logins?t=@c.Id" aria-current="@(Model.T == c.Id ? "true" : "false")">@c.Name @c.Count</a> }
+        </div>
+    }
+    <partial name="_LoginRows" model="Model.Data" />
+    @if (Model.Data?.Rows.Count >= LastLoginService.MaxRows) { <p class="ph-muted small">최근 @(LastLoginService.MaxRows)명까지 보여요.</p> }
+    <p class="ph-muted small">이름을 누르면 계정 찾기로 가요.</p>
+</div></main>

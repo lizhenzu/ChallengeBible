@@ -1,0 +1,24 @@
+@model ChallengeBible.Web.Services.LastLogins?
+@using ChallengeBible.Web.Pages.Platform
+@* 최근 접속 표(ADR 0175): 플랫폼 홈 · /platform/logins 가 같이 쓴다 *@
+@{
+    var ko = new System.Globalization.CultureInfo("ko-KR");
+    var no = 0;
+    string When(DateTime at)
+    {
+        var day = DateOnly.FromDateTime(at);
+        var label = day == Model!.Today ? "오늘" : day == Model.Today.AddDays(-1) ? "어제" : at.ToString(day.Year == Model.Today.Year ? "M'/'d(ddd)" : "yy'/'M'/'d", ko);
+        return $"{label} {at:HH:mm}";
+    }
+}
+@if (Model is null) { <p class="ph-muted">접속 기록을 읽지 못했어요. 처음이면 운영 점검에서 마이그레이션을 적용해 주세요.</p> }
+else if (Model.Rows.Count == 0) { <p class="ph-muted">아직 접속 기록이 없어요.</p> }
+else
+{
+    <table class="ll-t">
+        <thead><tr><th class="no">번호</th><th>접속</th><th>부서</th><th>이름</th><th>구분</th></tr></thead>
+        <tbody>
+        @foreach (var r in Model.Rows) { no++; <tr><td class="no num">@no</td><td class="at num">@When(r.AtLocal)</td><td class="kp">@r.Depts</td><td class="nm1"><a href="@TodayModel.Acc(r.UserName)">@r.Name</a></td><td class="kp">@r.Role</td></tr> }
+        </tbody>
+    </table>
+}

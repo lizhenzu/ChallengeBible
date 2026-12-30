@@ -510,6 +510,7 @@ public partial class ScreenDump(WebApplicationFactory<Program> factory) : IClass
         await op.GetAsync("/platform");   // 로그인 직후 한 번은 오늘 할 일로 갈 수 있다(R-309)
         await Save(op, "/platform", "13a-플랫폼홈");
         await Save(op, "/platform/today?k=mission", "13a2-플랫폼-오늘현황");   // R-334(2026-11-18 확정 시안)
+        await Save(op, "/platform/logins", "13a3-플랫폼-최근접속");   // R-410
         await Save(op, "/platform/tenants", "13-플랫폼부서");
         foreach (var (u, n) in new[] { ("/platform/todo", "13e-플랫폼-할일"), ("/platform/admin-rule", "13f-플랫폼-관리자규칙"), ("/platform/reset", "13g-플랫폼-완전초기화"),
                      ("/platform/quiz-ai-prompt", "13h-플랫폼-AI프롬프트"), ("/platform/roster-upload", "13i-플랫폼-명단올리기") })

@@ -17,7 +17,7 @@
                            ("/platform/quiz-ai-prompt", "AI 프롬프트", "ai", "v"), ("/platform/voice", "음성 만들기", "ai", "v"), ("/platform/bible", "성경 데이터", "bible", "b"),
                            ("/platform/prayer365", "365축복기도문", "pray", "p"), ("/platform/prayer365-stats", "365축복기도 통계", "chart", "p"),
                            ("/platform/rules", "기본 규칙", "rules", "s")]),
-        ("선물 · 계정", false, [("/platform/gifts", "공통 상품", "gift", "o"), ("/platform/accounts", "계정 찾기", "search", "s")]),
+        ("선물 · 계정", false, [("/platform/gifts", "공통 상품", "gift", "o"), ("/platform/accounts", "계정 찾기", "search", "s"), ("/platform/logins", "최근 접속", "login", "s")]),
     };
     // 완전 초기화(ADR 0102) = 예전 새해 초기화 + 관리자만 남기기 + 가짜 데이터 지우기
     (string, string, string, string)[] tools = [("/platform/ops", "운영 점검", "pulse", "s"), ("/platform/reset", Reset.Locked ? "완전 초기화(잠김)" : "완전 초기화", "reset", "r"), ("/platform/sql", "SQL 실행", "sql", "r")];
