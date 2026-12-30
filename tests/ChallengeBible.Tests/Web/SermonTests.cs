@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace ChallengeBible.Tests.Web;
 
-/// <summary>오늘의 5분설교(ADR 0175, R-410). 오늘 = 2027-01-05(화, 서울).</summary>
+/// <summary>오늘의 5분설교(ADR 0176, R-411). 오늘 = 2027-01-05(화, 서울).</summary>
 public partial class SermonTests : IClassFixture<WebApplicationFactory<Program>>
 {
     private readonly WebApplicationFactory<Program> _app;
@@ -60,7 +60,7 @@ public partial class SermonTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task R410_관리자가_올린_오늘까지의_설교가_두_홈에_보이고_미래_글은_숨긴다()
+    public async Task R411_관리자가_올린_오늘까지의_설교가_두_홈에_보이고_미래_글은_숨긴다()
     {
         var guest = Client();
         Assert.DoesNotContain("dh-sermon", await guest.GetStringAsync("/"));
@@ -83,7 +83,7 @@ public partial class SermonTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task R410_플랫폼_관리자가_아니면_입력_화면을_열_수_없다()
+    public async Task R411_플랫폼_관리자가_아니면_입력_화면을_열_수_없다()
     {
         Assert.NotEqual(System.Net.HttpStatusCode.OK, (await Client().GetAsync("/platform/sermon")).StatusCode);
         Assert.NotEqual(System.Net.HttpStatusCode.OK, (await (await Login("plain")).GetAsync("/platform/sermon")).StatusCode);
@@ -92,10 +92,64 @@ public partial class SermonTests : IClassFixture<WebApplicationFactory<Program>>
     [Theory]
     [InlineData("엡 4:11-14, 히 10:24-25, 골 3:16, 살전 5:11", 4)]
     [InlineData("", 0)]
-    public void R410_참고_성경을_읽는다(string refs, int count) => Assert.Equal(count, SermonService.ParseRefs(refs)!.Count);
+    public void R411_참고_성경을_읽는다(string refs, int count) => Assert.Equal(count, SermonService.ParseRefs(refs)!.Count);
 
     [Theory]
     [InlineData("없는책 1:1")]
     [InlineData("엡 4장")]
-    public void R410_읽지_못하는_구절은_거절한다(string refs) => Assert.Null(SermonService.ParseRefs(refs));
+    public void R411_읽지_못하는_구절은_거절한다(string refs) => Assert.Null(SermonService.ParseRefs(refs));
+
+    private const string Pasted = """
+        사람들은 반드시 복음을 들어야 합니다
+
+        “그 때에 너희는 그리스도 밖에 있었고”(엡 2:12)
+
+        주 예수님께서는 온 세상의 죄를 위해 값을 치르셨습니다.
+
+        고백
+        사랑하는 하늘 아버지, 감사드립니다. 아멘!
+
+        참고 성경
+        롬 1:16-17, 고후 5:18-20, 고전 9:16-17
+
+        https://www.youtube.com/watch?v=gPOtjlAJKKs
+        """;
+
+    [Fact]
+    public void R411_통째로_붙여_넣은_글을_나눈다()
+    {
+        var d = SermonService.Split(Pasted.ReplaceLineEndings("\r\n"));
+        Assert.Equal("사람들은 반드시 복음을 들어야 합니다", d.Title);
+        Assert.StartsWith("“그 때에", d.Body);
+        Assert.EndsWith("치르셨습니다.", d.Body);
+        Assert.Equal("사랑하는 하늘 아버지, 감사드립니다. 아멘!", d.Prayer);
+        Assert.Equal("고백", d.PrayerLabel);
+        Assert.Equal("롬 1:16-17, 고후 5:18-20, 고전 9:16-17", d.VerseRefs);
+        Assert.Equal(3, SermonService.ParseRefs(d.VerseRefs)!.Count);
+        Assert.Equal("https://www.youtube.com/watch?v=gPOtjlAJKKs", d.Youtube);
+    }
+
+    [Fact]
+    public async Task R411_한_번에_넣기_화면에서_나누고_저장하면_고백으로_보인다()
+    {
+        var op = await Login("operator");
+        async Task<HttpResponseMessage> Post(string handler, Dictionary<string, string> form)
+        {
+            form["__RequestVerificationToken"] = TokenRx().Match(await op.GetStringAsync("/platform/sermon/paste")).Groups[1].Value;
+            return await op.PostAsync("/platform/sermon/paste?handler=" + handler, new FormUrlEncodedContent(form));
+        }
+        var preview = await (await Post("Split", new() { ["text"] = Pasted })).Content.ReadAsStringAsync();
+        Assert.Contains("value=\"롬 1:16-17, 고후 5:18-20, 고전 9:16-17\"", preview);
+        var d = SermonService.Split(Pasted);
+        var saved = await Post("Save", new()
+        {
+            ["Form.Date"] = "2027-01-05", ["Form.Title"] = d.Title, ["Form.Body"] = d.Body, ["Form.Prayer"] = d.Prayer,
+            ["Form.PrayerLabel"] = "고백", ["Form.VerseRefs"] = d.VerseRefs, ["Form.Youtube"] = d.Youtube,
+        });
+        Assert.Equal(System.Net.HttpStatusCode.Redirect, saved.StatusCode);
+        var view = await Client().GetStringAsync("/sermon");
+        Assert.Contains("<h2>고백</h2>", view);
+        Assert.Contains("gPOtjlAJKKs", view);
+        Assert.Contains("영상 · 말씀 · 고백", await Client().GetStringAsync("/"));
+    }
 }

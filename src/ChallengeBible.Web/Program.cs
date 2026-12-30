@@ -106,7 +106,7 @@ builder.Services.AddScoped<YuyunbuImportService>();   // 유년부 계정 이관
 builder.Services.AddScoped<YuyunbuReadingImportService>();   // 유년부 통독 실적 반영 API(ADR 0169)
 builder.Services.AddScoped<MemberExportService>();   // 회원 내보내기(복원용 SQL, 2026-11-21)
 builder.Services.AddScoped<Prayer365Service>();   // 자녀를 위한 365축복기도(ADR 0106)
-builder.Services.AddScoped<SermonService>();   // 오늘의 5분설교(ADR 0175)
+builder.Services.AddScoped<SermonService>();   // 오늘의 5분설교(ADR 0176)
 builder.Services.AddScoped<SqlConsoleService>();   // 플랫폼 SQL 실행(ADR 0107)
 builder.Services.AddScoped<MessageService>();   // 쪽지(ADR 0112)
 builder.Services.AddScoped<GiftCostService>();   // 선물 총비용 · 엑셀(ADR 0094 G-2 · 정한 것 13)
@@ -191,7 +191,7 @@ builder.Services.AddRazorPages(o =>
         o.Conventions.AllowAnonymousToPage("/Account/" + rp);   // 비밀번호 찾기(ADR 0158, R-395): 로그인 전
     o.Conventions.AllowAnonymousToPage("/Error");
     o.Conventions.AllowAnonymousToPage("/Install");
-    o.Conventions.AllowAnonymousToPage("/SermonView/Index");   // 오늘의 5분설교(ADR 0175): 누구나
+    o.Conventions.AllowAnonymousToPage("/SermonView/Index");   // 오늘의 5분설교(ADR 0176): 누구나
     o.Conventions.AllowAnonymousToPage("/GuestFeedback");   // 로그인 전 개선 · 불편 접수(R-393)
     o.Conventions.AllowAnonymousToPage("/Bulletin/Index");   // 부서 주보 보기(ADR 0117): 누구나
     o.Conventions.AllowAnonymousToPage("/Welcome/Index");   // 부서 소개 화면(ADR 0140): 누구나 — 손님도 들어올 때 먼저 본다

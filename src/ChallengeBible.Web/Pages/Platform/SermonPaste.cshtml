@@ -1,0 +1,36 @@
+@page "/platform/sermon/paste"
+@model ChallengeBible.Web.Pages.Platform.SermonPasteModel
+@* 5분설교 한 번에 넣기(ADR 0176): 1) 통째로 붙여 넣고 「나누기」 2) 나뉜 칸을 확인 · 고치고 「저장」 *@
+<link rel="stylesheet" href="~/css/prayer365.css" asp-append-version="true" />
+<partial name="_PlatformTop" />
+<main class="admin gut p3e"><div class="wrap">
+    <div class="pe-h1">5분설교 한 번에 넣기</div>
+    <p><a class="pe-nb" href="/platform/sermon">5분설교로</a></p>
+    @if (Model.Error is { } e) { <p class="err" role="alert">@e</p> }
+    @if (Model.Form is not { } f)
+    {
+        <form method="post" action="/platform/sermon/paste?handler=Split" class="pe-fm">
+            @Html.AntiForgeryToken()
+            <div>
+                <label class="pe-l" for="sText">설교 글 통째로</label>
+                <textarea class="pe-in" id="sText" name="text" required style="min-height:420px"></textarea>
+                <div class="pe-hint">첫 줄 = 제목. 「고백」(또는 「기도」) 한 줄 아래 = 고백, 「참고 성경」 한 줄 아래 = 참고 성경. 유튜브 주소는 어디에 있어도 따로 담아요.</div>
+            </div>
+            <div class="pe-acts"><span></span><button class="pe-nb pri" type="submit">나누기</button></div>
+        </form>
+    }
+    else
+    {
+        <form method="post" action="/platform/sermon/paste?handler=Save" class="pe-fm">
+            @Html.AntiForgeryToken()
+            <div><label class="pe-l" for="sDate">날짜</label><input class="pe-in" id="sDate" type="date" name="Form.Date" value="@f.Date?.ToString("yyyy-MM-dd")" required /></div>
+            <div><label class="pe-l" for="sTitle">설교 제목</label><input class="pe-in" id="sTitle" name="Form.Title" value="@f.Title" maxlength="200" required /></div>
+            <div><label class="pe-l" for="sYt">유튜브 주소</label><input class="pe-in" id="sYt" name="Form.Youtube" value="@f.Youtube" /></div>
+            <div><label class="pe-l" for="sBody">설교</label><textarea class="pe-in" id="sBody" name="Form.Body" required>@f.Body</textarea></div>
+            <div><label class="pe-l" for="sPray">기도 · 고백</label><textarea class="pe-in tv" id="sPray" name="Form.Prayer">@f.Prayer</textarea></div>
+            <label class="pe-chk"><input type="checkbox" name="Form.PrayerLabel" value="고백" checked="@(f.PrayerLabel == "고백")" /> 화면에 「고백」으로 보이기</label>
+            <div><label class="pe-l" for="sRefs">참고 성경</label><input class="pe-in" id="sRefs" name="Form.VerseRefs" value="@f.VerseRefs" maxlength="300" /></div>
+            <div class="pe-acts"><a class="pe-nb" href="/platform/sermon/paste">다시 붙여 넣기</a><button class="pe-nb pri" type="submit">저장</button></div>
+        </form>
+    }
+</div></main>

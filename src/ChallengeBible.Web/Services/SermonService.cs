@@ -8,8 +8,11 @@ namespace ChallengeBible.Web.Services;
 /// <summary>참고 성경 한 곳과 그 본문(개역개정).</summary>
 public sealed record SermonPassage(string Label, IReadOnlyList<VerseLine> Lines);
 
+/// <summary>통째로 붙여 넣은 글을 나눈 것.</summary>
+public sealed record SermonDraft(string Title, string Body, string Prayer, string? PrayerLabel, string VerseRefs, string Youtube);
+
 /// <summary>
-/// 오늘의 5분설교(ADR 0175, R-410). 공용 글이라 읽기는 누구나, 쓰기는 플랫폼 관리자(시스템 연결).
+/// 오늘의 5분설교(ADR 0176, R-411). 공용 글이라 읽기는 누구나, 쓰기는 플랫폼 관리자(시스템 연결).
 /// "오늘의" 글 = 그 화면의 오늘 이하에서 가장 늦은 날짜(미래 날짜로 미리 올린 글은 그날까지 보이지 않는다).
 /// </summary>
 public sealed partial class SermonService(IAppDb db, ISystemDb systemDb, BibleTextService bible, TimeProvider time, ILogger<SermonService> log)
@@ -56,7 +59,7 @@ public sealed partial class SermonService(IAppDb db, ISystemDb systemDb, BibleTe
 
     /// <summary>넣거나 고친다. 잘못이 있으면 안내 글, 잘 되면 null.</summary>
     public async Task<string?> SaveAsync(string actor, int id, DateOnly date, string? title, string? body, string? prayer, string? verseRefs,
-        string? youtube, int? endMin, int? endSec, CancellationToken ct = default)
+        string? youtube, int? endMin, int? endSec, string? prayerLabel = null, CancellationToken ct = default)
     {
         if (date == default) return "날짜를 골라 주세요.";
         if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(body)) return "제목과 설교를 써 주세요.";
@@ -74,6 +77,7 @@ public sealed partial class SermonService(IAppDb db, ISystemDb systemDb, BibleTe
         if (id != 0 && row is null) return "고칠 설교를 찾지 못했어요.";
         if (row is null) { row = new Sermon { Title = "", Body = "" }; ctx.Sermons.Add(row); }
         (row.SermonDate, row.Title, row.Body, row.Prayer, row.VerseRefs) = (date, title.Trim(), body.Trim(), Blank(prayer), Blank(verseRefs));
+        row.PrayerLabel = prayerLabel?.Trim() == "고백" ? "고백" : null;
         (row.YoutubeVideoId, row.EndSec) = (video, video is null || end == 0 ? null : end);
         (row.UpdatedUtc, row.UpdatedBy) = (time.GetUtcNow().UtcDateTime, actor);
         await ctx.SaveChangesAsync(ct);
@@ -87,6 +91,42 @@ public sealed partial class SermonService(IAppDb db, ISystemDb systemDb, BibleTe
         ctx.Sermons.Remove(row);
         await ctx.SaveChangesAsync(ct);
     }
+
+    /// <summary>
+    /// 첫 줄 = 제목, 「고백」(또는 「기도」) 줄 아래 = 기도, 「참고 성경」 줄 아래 = 참고 성경, 나머지 = 설교.
+    /// 유튜브 주소는 어디에 있든 따로 빼고, 주소만 있던 줄은 지운다.
+    /// </summary>
+    public static SermonDraft Split(string? text)
+    {
+        var youtube = "";
+        var title = "";
+        string? label = null;
+        List<string> body = [], prayer = [], refs = [];
+        var into = body;
+        foreach (var raw in (text ?? "").ReplaceLineEndings("\n").Split('\n'))
+        {
+            var line = raw.Trim();
+            if (LinkRx().Match(line) is { Success: true } link && VideoId(link.Value) is not null)
+            {
+                if (youtube == "") youtube = link.Value;
+                line = line.Remove(link.Index, link.Length).Trim();
+                if (line is "" or "영상" or "영상:" or "유튜브" or "유튜브:") continue;
+            }
+            if (PrayerHeadRx().Match(line) is { Success: true } p) { label = p.Groups[1].Value == "고백" ? "고백" : null; into = prayer; continue; }
+            if (RefHeadRx().Match(line) is { Success: true } r) { into = refs; line = r.Groups[1].Value.Trim(); if (line == "") continue; }
+            if (title == "" && into == body) { title = line; continue; }
+            into.Add(line);
+        }
+        static string Join(List<string> lines) => string.Join("\n", lines).Trim();
+        return new(title, Join(body), Join(prayer), label, string.Join(", ", refs.Where(x => x != "").Select(x => x.TrimEnd(',', ' '))), youtube);
+    }
+
+    [GeneratedRegex(@"https?://[A-Za-z0-9_\-./?=&%#]+")]
+    private static partial Regex LinkRx();
+    [GeneratedRegex(@"^\[?(고백|기도)\]?\s*:?$")]
+    private static partial Regex PrayerHeadRx();
+    [GeneratedRegex(@"^\[?참고\s*성경\]?(?:\s*:(.*))?$")]
+    private static partial Regex RefHeadRx();
 
     private static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 

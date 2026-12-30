@@ -3696,6 +3696,10 @@ namespace ChallengeBible.Infrastructure.Migrations
                     b.Property<string>("Prayer")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("PrayerLabel")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.Property<DateOnly>("SermonDate")
                         .HasColumnType("date");
 

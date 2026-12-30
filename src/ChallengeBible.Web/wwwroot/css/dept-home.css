@@ -288,7 +288,7 @@ html[data-install="installed"] .dh .dh-inst { display: none; }
   .dh .dh-go { width: 30px; height: 30px; }
 }
 
-/* ── 12. 오늘의 5분설교 카드(ADR 0175, 확정 시안 1) ─────────── */
+/* ── 12. 오늘의 5분설교 카드(ADR 0176, 확정 시안 1) ─────────── */
 .dh .dh-sermon { display: block; margin-top: 28px; padding: 18px; border: 1px solid #e3e0f0; border-radius: 14px; background: var(--paper); box-shadow: 0 2px 12px rgba(0,0,0,.06); }
 .dh .dh-sermon:focus-visible { outline: 2px solid var(--ring, #2d6ae0); }
 .dh .dh-sermon .sm-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

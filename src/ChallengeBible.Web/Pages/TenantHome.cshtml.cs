@@ -72,7 +72,7 @@ public class TenantHomeModel(TenantContext tenant, FamilyTeamService teams, Fami
         return Redirect($"/{tenant.Current.Slug}");
     }
 
-    /// <summary>오늘의 5분설교 카드(ADR 0175). 없으면 null.</summary>
+    /// <summary>오늘의 5분설교 카드(ADR 0176). 없으면 null.</summary>
     public Sermon? Sermon { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)

@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace ChallengeBible.Web.Pages.Platform;
 
-/// <summary>`/platform/sermon` 5분설교 넣기 · 고치기 · 지우기(ADR 0175): 플랫폼 관리자만.</summary>
+/// <summary>`/platform/sermon` 5분설교 넣기 · 고치기 · 지우기(ADR 0176): 플랫폼 관리자만.</summary>
 [Authorize(Policy = CurrentUser.PlatformAdminPolicy)]
 public class SermonModel(SermonService sermons, TimeProvider time) : PageModel, ITitled
 {
@@ -22,6 +22,7 @@ public class SermonModel(SermonService sermons, TimeProvider time) : PageModel, 
         public int? EndSec { get; set; }
         public string? Body { get; set; }
         public string? Prayer { get; set; }
+        public string? PrayerLabel { get; set; }
         public string? VerseRefs { get; set; }
     }
     public Input Form { get; private set; } = new();
@@ -36,7 +37,7 @@ public class SermonModel(SermonService sermons, TimeProvider time) : PageModel, 
             Form = new Input
             {
                 Id = s.Id, Date = s.SermonDate, Title = s.Title, Youtube = s.YoutubeVideoId, EndMin = s.EndSec / 60, EndSec = s.EndSec % 60,
-                Body = s.Body, Prayer = s.Prayer, VerseRefs = s.VerseRefs,
+                Body = s.Body, Prayer = s.Prayer, PrayerLabel = s.PrayerLabel, VerseRefs = s.VerseRefs,
             };
         else Form.Date = TenantClock.ToTenantDate(time.GetUtcNow(), PlatformHomeService.PlatformTimeZone);
         List = await sermons.AllAsync(me, ct);
@@ -45,7 +46,7 @@ public class SermonModel(SermonService sermons, TimeProvider time) : PageModel, 
     public async Task<IActionResult> OnPostSaveAsync([Bind(Prefix = "Form")] Input form, CancellationToken ct)
     {
         var me = User.UserName()!;
-        Error = await sermons.SaveAsync(me, form.Id, form.Date ?? default, form.Title, form.Body, form.Prayer, form.VerseRefs, form.Youtube, form.EndMin, form.EndSec, ct);
+        Error = await sermons.SaveAsync(me, form.Id, form.Date ?? default, form.Title, form.Body, form.Prayer, form.VerseRefs, form.Youtube, form.EndMin, form.EndSec, form.PrayerLabel, ct);
         if (Error is null) { Msg = "저장했어요."; return Redirect("/platform/sermon"); }
         Form = form;   // 쓴 글은 그대로 둔다
         List = await sermons.AllAsync(me, ct);

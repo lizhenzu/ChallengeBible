@@ -1,6 +1,6 @@
 @page "/sermon"
 @model ChallengeBible.Web.Pages.SermonView.IndexModel
-@* 오늘의 5분설교 보기(ADR 0175): 영상(구간 반복) · 말씀 · 기도 · 참고 성경. 누구나. *@
+@* 오늘의 5분설교 보기(ADR 0176): 영상(구간 반복) · 말씀 · 기도 · 참고 성경. 누구나. *@
 @{
     var s = Model.Item;
     var ko = new System.Globalization.CultureInfo("ko-KR");
@@ -39,7 +39,7 @@
             }
             @if (s.Prayer is { } pray)
             {
-                <div class="sv-pray"><h2>기도</h2><p>@pray</p></div>
+                <div class="sv-pray"><h2>@(s.PrayerLabel ?? "기도")</h2><p>@pray</p></div>
             }
             @if (Model.Passages.Count > 0)
             {
