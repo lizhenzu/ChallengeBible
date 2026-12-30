@@ -1,0 +1,120 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>교사전용 직사각형 메뉴 시안</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>/* 행정업무 메인(2026-11-27 사용자 새 퍼블리시본으로 완전 교체 — 모든 규칙을 .office 아래로 가둠). 글꼴 Pretendard
+   「부제 ~ 첫 카드」 사이는 시안의 반(2026-11-27 사용자): 폰 28→14px, PC 40→20px */
+body:has(.office) { background: #fafafa; }
+.office {
+  --ink: #1d1d1f; --ink-2: #56565c; --ink-3: #8e8e94; --bg: #fafafa; --hover: #ececef;
+  --today: #1f9d55;  --today-s: #e8f6ee;
+  --birth: #7b57d6;  --birth-s: #f0ebfc;
+  --attend: #2f6fe4; --attend-s: #eaf1fd;
+  --bulletin: #c78a00; --bulletin-s: #fcf4de;
+  --record: #ea6a1c; --record-s: #fdf0e6;
+  --find: #dc3f8a;   --find-s: #fcebf3;
+  --roster: #0d8f8a; --roster-s: #e3f5f4;
+  --pad: 20px; --gap: 8px; --radius: 3px; --bar: 4px;
+  --shadow: 0 1px 2px rgba(20, 20, 30, .055);
+  --shadow-up: 0 7px 20px rgba(20, 20, 30, .10);
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, system-ui, 'Malgun Gothic', sans-serif;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+.office, .office * { box-sizing: border-box; }
+.office a { color: inherit; text-decoration: none; }
+.office h1, .office p { margin: 0; }
+.office .of-wrap { margin: 0 auto; padding: 0 var(--pad); }
+
+.office .of-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; }
+.office .of-back { display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 10px 0 4px; margin-left: -6px; border-radius: var(--radius); font-size: 14px; font-weight: 700; transition: background .15s; }
+.office .of-back:hover { background: var(--hover); }
+.office .of-back svg { flex: none; }
+.office .of-top-right { display: flex; align-items: center; gap: 10px; }
+.office .of-date { font-size: 12.5px; font-weight: 700; color: var(--ink-2); text-align: right; line-height: 1.3; white-space: nowrap; }
+.office .of-date small { display: block; font-size: 11px; font-weight: 600; color: var(--ink-3); }
+.office .of-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 800; flex: none; }
+
+.office .of-cap { display: inline-flex; align-items: center; gap: 7px; margin-top: 22px; font-size: 12px; font-weight: 800; color: var(--today); }
+.office .of-cap i { width: 7px; height: 7px; border-radius: 50%; background: var(--today); box-shadow: 0 0 0 3px rgba(31, 157, 85, .14); flex: none; }
+.office .of-head h1 { margin-top: 10px; font-size: 29px; font-weight: 900; letter-spacing: -0.05em; line-height: 1.1; }
+.office .of-sub { font-size: 12.5px; color: var(--ink-2); margin-top: 8px; }
+.office .of-sub b { color: var(--ink); font-weight: 800; }
+
+.office .of-main { padding-top: 9px; padding-bottom: 28px; }
+.office .of-list { margin-top: 5px; display: grid; gap: var(--gap); }
+.office .of-row { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 13px; width: 100%; padding: 13px 13px 13px 18px; text-align: left; background: var(--s); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; transition: box-shadow .18s, transform .18s; }
+.office .of-row::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--bar); background: var(--c); }
+.office .of-row:hover { box-shadow: var(--shadow-up); transform: translateY(-1px); }
+.office .of-row:hover .of-go { background: var(--c); color: #fff; }
+.office .of-row:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.office .of-name { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; font-size: 16px; font-weight: 900; letter-spacing: -0.035em; }
+.office .of-no { font-size: 11.5px; font-weight: 900; color: var(--c); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.office .of-badge { font-size: 10px; font-weight: 900; color: #fff; background: var(--c); border-radius: var(--radius); padding: 2px 6px; letter-spacing: 0; white-space: nowrap; }
+.office .of-go { width: 33px; height: 33px; border-radius: var(--radius); background: var(--s); color: var(--c); display: grid; place-items: center; transition: background .18s, color .18s; }
+
+.office .of-brand { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 20px; padding: 19px 16px 17px; background: #fff; border: 1px solid #ececef; border-radius: var(--radius); box-shadow: var(--shadow); transition: box-shadow .18s, transform .18s, border-color .18s; }
+.office .of-brand:hover { box-shadow: var(--shadow-up); transform: translateY(-1px); border-color: #dcdce0; }
+.office .of-brand:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.office .of-brand b { font-size: 15.5px; font-weight: 900; letter-spacing: -0.04em; }
+.office .of-brand b i { font-style: normal; }
+.office .of-brand span { font-size: 11px; color: var(--ink-3); margin-top: 3px; transition: color .18s; }
+.office .of-brand:hover span { color: var(--ink-2); }
+
+
+
+.office .of-deny { padding: 96px 20px 48px; text-align: center; }
+.office .of-deny h1 { font-size: 24px; font-weight: 900; letter-spacing: -.04em; }
+.office .of-deny p { margin-top: 10px; font-size: 14px; color: var(--ink-2); }
+.office .of-deny-btn { display: flex; align-items: center; justify-content: center; min-height: 48px; margin: 28px auto 0; max-width: 320px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 800; }
+.office .of-deny-sub { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 6px auto 0; font-size: 14px; font-weight: 700; color: var(--ink-2); }
+
+.pc {
+  .office { --pad: 40px; --gap: 9px; }
+  .office .of-wrap { max-width: 760px; }
+  .office .of-top { padding-top: 22px; }
+  .office .of-cap { margin-top: 28px; }
+  .office .of-head h1 { margin-top: 12px; font-size: 40px; }
+  .office .of-sub { font-size: 14px; margin-top: 10px; }
+  .office .of-main { padding-top: 13px; padding-bottom: 44px; }
+  .office .of-list { margin-top: 7px; }
+  .office .of-row { gap: 18px; padding: 16px 18px 16px 22px; }
+  .office .of-name { font-size: 18px; }
+  .office .of-no { font-size: 12.5px; }
+  .office .of-go { width: 38px; height: 38px; }
+  .office .of-brand { margin-top: 26px; padding: 22px 20px 20px; }
+  .office .of-brand b { font-size: 17px; }
+  .office .of-brand span { font-size: 12px; }
+}
+body{margin:0;background:#dfe1e6;font-family:Pretendard,sans-serif;color:#1d1d1f;letter-spacing:-.02em}
+.sheet{padding:40px;width:max-content}.sheet>h2{font-size:34px;font-weight:900;margin:0 0 6px}.sheet>p{font-size:19px;margin:0 0 28px;color:#44444a}
+.sheet>p u{text-decoration:none;color:#b02a6a;font-weight:800}
+.g{display:grid;grid-template-columns:390px 390px;gap:36px 40px;align-items:start}
+.c h3{font-size:24px;font-weight:900;margin:0 0 3px}.c>p{font-size:16px;margin:0 0 12px;color:#44444a}
+.scr{width:390px;border-radius:18px;overflow:hidden;background:#fafafa;box-shadow:0 6px 24px rgba(0,0,0,.14)}.scr .office{min-height:0}
+.scr.pc{width:900px}
+.tiles{display:grid;gap:10px;margin-top:8px;grid-template-columns:1fr 1fr}
+.chg{outline:2px dashed #ff4fa3;outline-offset:6px;border-radius:4px}
+.t{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-width:0;border-radius:10px;box-shadow:var(--shadow)}
+.tn i{font-style:normal;font-weight:900;font-size:12px;display:block;font-variant-numeric:tabular-nums}
+.tn b{font-weight:900;letter-spacing:-.04em;white-space:nowrap}
+.tb{position:absolute;top:12px;right:12px;font-size:12px;font-weight:900;border-radius:6px;padding:3px 8px}
+.ti{display:grid;place-items:center}
+.A .t{height:122px;padding:13px 14px;background:var(--s)}
+.A .ti{width:42px;height:42px;border-radius:10px;background:#fff;color:var(--c)}
+.A .tn i{color:var(--d)}.A .tn b{font-size:17px}.A .tb{background:var(--d);color:#fff}
+.A .t:last-child:nth-child(odd){grid-column:1/-1;height:84px}
+.A .t:last-child:nth-child(odd){flex-direction:row;justify-content:flex-start;align-items:center;gap:14px}
+.A .t{height:92px;padding:14px 15px}.A .tn{display:flex;flex-direction:column;justify-content:space-between;height:100%}
+.A .tn i{font-size:15px;line-height:1.2}.A .tn b{font-size:18px;line-height:1.25}
+.A .t:last-child:nth-child(odd){height:92px;flex-direction:column;align-items:stretch;gap:0}
+.B .t{height:112px;padding:13px 14px;background:var(--d);color:#fff}
+.B .ti{justify-content:start;height:34px}.B .ti svg{width:30px;height:30px}
+.B .tn b{font-size:17px}.B .tb{background:#fff;color:var(--d)}
+.C{grid-template-columns:repeat(3,1fr)}
+.C .t{height:108px;padding:14px 4px 13px;background:#fff;border:1px solid #e7e7ea;align-items:center;text-align:center}
+.C .ti{width:46px;height:46px;border-radius:10px;background:var(--s);color:var(--c)}
+.C .tn i{display:none}.C .tn b{font-size:14.5px}.C .tb{top:-8px;right:8px;padding:2px 6px;background:var(--d);color:#fff}
+.C .t:first-child .tb{top:8px}.C .t:first-child{grid-column:span 2;background:var(--s);border-color:transparent}.C .t:first-child .tn b{font-size:17px}
+.pc .A{grid-template-columns:repeat(4,1fr)}.pc .A .t{height:104px}.pc .A.n7 .t:last-child{grid-column:span 2;height:104px}.pc .A.n6{grid-template-columns:repeat(3,1fr)}
+</style><body><div class="sheet" id="s1"><h2>교사전용 화면 · A안 (그림 없음)</h2><p><u>분홍 점선</u> 안쪽만 바뀝니다. 메뉴 순서 · 이름 · 색은 지금 그대로</p><div class="g"><div class="c"><h3>지금</h3><p>가로 줄 8개</p><div class="scr"><div class="office"><header class="of-head"><div class="of-wrap"><div class="of-top"><a class="of-back" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5"/><path d="M6 9v10a1 1 0 0 0 1 1h3.5v-5.5h3V20H17a1 1 0 0 0 1-1V9"/></svg> 부서홈</a><div class="of-top-right"><time class="of-date">12월 30일 <small>수요일</small></time><a class="of-avatar" href="#">김</a></div></div><p class="of-cap"><i></i>교사 · 관리자 화면</p><h1>교사전용</h1><p class="of-sub">잠실새내교회 주일학교 · <b>유년부</b> 담당</p></div></header><main class="of-main"><div class="of-wrap"><nav class="of-list"><a class="of-row" href="#" style="--c:#1f9d55;--s:#e8f6ee"><span class="of-name"><span class="of-no">01</span>오늘 할 일<span class="of-badge">3건</span></span><span class="of-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a class="of-row" href="#" style="--c:#7b57d6;--s:#f0ebfc"><span class="of-name"><span class="of-no">02</span>생일자 보기</span><span class="of-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a class="of-row" href="#" style="--c:#7a9a14;--s:#f2f7dc"><span class="of-name"><span class="of-no">03</span>선물 처리(구매)</span><span class="of-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a class="of-row" href="#" style="--c:#2f6fe4;--s:#eaf1fd"><span class="of-name"><span class="of-no">04</span>출석 관리</span><span class="of-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a class="of-row" href="#" style="--c:#c78a00;--s:#fcf4de"><span class="of-name"><span class="of-no">05</span>주보 관리</span><span class="of-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a class="of-row" href="#" style="--c:#ea6a1c;--s:#fdf0e6"><span class="of-name"><span class="of-no">06</span>교적부</span><span class="of-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a class="of-row" href="#" style="--c:#dc3f8a;--s:#fcebf3"><span class="of-name"><span class="of-no">07</span>인명 검색</span><span class="of-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a class="of-row" href="#" style="--c:#0d8f8a;--s:#e3f5f4"><span class="of-name"><span class="of-no">08</span>명부 관리<span class="of-badge">승인 2</span></span><span class="of-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></nav><a class="of-brand" href="#"><b>도전<i style="color:#22b35e">!</i><i style="color:#3b7cf0">!</i><i style="color:#f07a22">!</i> 성경말씀</b><span>「4가지 도전」 홈으로 이동</span></a></div></main></div></div></div><div class="c"><h3>A안 · 부서 관리자</h3><p>메뉴 8개 · 번호와 이름만</p><div class="scr"><div class="office"><header class="of-head"><div class="of-wrap"><div class="of-top"><a class="of-back" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5"/><path d="M6 9v10a1 1 0 0 0 1 1h3.5v-5.5h3V20H17a1 1 0 0 0 1-1V9"/></svg> 부서홈</a><div class="of-top-right"><time class="of-date">12월 30일 <small>수요일</small></time><a class="of-avatar" href="#">김</a></div></div><p class="of-cap"><i></i>교사 · 관리자 화면</p><h1>교사전용</h1><p class="of-sub">잠실새내교회 주일학교 · <b>유년부</b> 담당</p></div></header><main class="of-main"><div class="of-wrap"><nav class="tiles A chg n8"><a class="t" href="#" style="--c:#1f9d55;--s:#e8f6ee;--d:#167a41"><span class="tb">3건</span><span class="tn"><i>01</i><b>오늘 할 일</b></span></a><a class="t" href="#" style="--c:#7b57d6;--s:#f0ebfc;--d:#6440bf"><span class="tn"><i>02</i><b>생일자 보기</b></span></a><a class="t" href="#" style="--c:#7a9a14;--s:#f2f7dc;--d:#566e08"><span class="tn"><i>03</i><b>선물 처리(구매)</b></span></a><a class="t" href="#" style="--c:#2f6fe4;--s:#eaf1fd;--d:#1f55c0"><span class="tn"><i>04</i><b>출석 관리</b></span></a><a class="t" href="#" style="--c:#c78a00;--s:#fcf4de;--d:#8a5f00"><span class="tn"><i>05</i><b>주보 관리</b></span></a><a class="t" href="#" style="--c:#ea6a1c;--s:#fdf0e6;--d:#b04a0a"><span class="tn"><i>06</i><b>교적부</b></span></a><a class="t" href="#" style="--c:#dc3f8a;--s:#fcebf3;--d:#b02a6a"><span class="tn"><i>07</i><b>인명 검색</b></span></a><a class="t" href="#" style="--c:#0d8f8a;--s:#e3f5f4;--d:#0a6f6b"><span class="tb">승인 2</span><span class="tn"><i>08</i><b>명부 관리</b></span></a></nav><a class="of-brand" href="#"><b>도전<i style="color:#22b35e">!</i><i style="color:#3b7cf0">!</i><i style="color:#f07a22">!</i> 성경말씀</b><span>「4가지 도전」 홈으로 이동</span></a></div></main></div></div></div><div class="c"><h3>A안 · 교사</h3><p>메뉴 7개(선물 처리 없음) · 마지막 칸을 넓게</p><div class="scr"><div class="office"><header class="of-head"><div class="of-wrap"><div class="of-top"><a class="of-back" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5"/><path d="M6 9v10a1 1 0 0 0 1 1h3.5v-5.5h3V20H17a1 1 0 0 0 1-1V9"/></svg> 부서홈</a><div class="of-top-right"><time class="of-date">12월 30일 <small>수요일</small></time><a class="of-avatar" href="#">김</a></div></div><p class="of-cap"><i></i>교사 · 관리자 화면</p><h1>교사전용</h1><p class="of-sub">잠실새내교회 주일학교 · <b>유년부</b> 담당</p></div></header><main class="of-main"><div class="of-wrap"><nav class="tiles A chg n7"><a class="t" href="#" style="--c:#1f9d55;--s:#e8f6ee;--d:#167a41"><span class="tb">3건</span><span class="tn"><i>01</i><b>오늘 할 일</b></span></a><a class="t" href="#" style="--c:#7b57d6;--s:#f0ebfc;--d:#6440bf"><span class="tn"><i>02</i><b>생일자 보기</b></span></a><a class="t" href="#" style="--c:#2f6fe4;--s:#eaf1fd;--d:#1f55c0"><span class="tn"><i>03</i><b>출석 관리</b></span></a><a class="t" href="#" style="--c:#c78a00;--s:#fcf4de;--d:#8a5f00"><span class="tn"><i>04</i><b>주보 관리</b></span></a><a class="t" href="#" style="--c:#ea6a1c;--s:#fdf0e6;--d:#b04a0a"><span class="tn"><i>05</i><b>교적부</b></span></a><a class="t" href="#" style="--c:#dc3f8a;--s:#fcebf3;--d:#b02a6a"><span class="tn"><i>06</i><b>인명 검색</b></span></a><a class="t" href="#" style="--c:#0d8f8a;--s:#e3f5f4;--d:#0a6f6b"><span class="tn"><i>07</i><b>명부 관리</b></span></a></nav><a class="of-brand" href="#"><b>도전<i style="color:#22b35e">!</i><i style="color:#3b7cf0">!</i><i style="color:#f07a22">!</i> 성경말씀</b><span>「4가지 도전」 홈으로 이동</span></a></div></main></div></div></div></div></div><div class="sheet" id="s2"><h2>A안 (그림 없음) · 컴퓨터</h2><p>사람마다 메뉴 수가 달라도 빈칸이 남지 않게 맞춤</p><div class="c"><h3>부서 관리자</h3><p>메뉴 8개 · 4칸씩 두 줄</p><div class="scr pc"><div class="office"><header class="of-head"><div class="of-wrap"><div class="of-top"><a class="of-back" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5"/><path d="M6 9v10a1 1 0 0 0 1 1h3.5v-5.5h3V20H17a1 1 0 0 0 1-1V9"/></svg> 부서홈</a><div class="of-top-right"><time class="of-date">12월 30일 <small>수요일</small></time><a class="of-avatar" href="#">김</a></div></div><p class="of-cap"><i></i>교사 · 관리자 화면</p><h1>교사전용</h1><p class="of-sub">잠실새내교회 주일학교 · <b>유년부</b> 담당</p></div></header><main class="of-main"><div class="of-wrap"><nav class="tiles A chg n8"><a class="t" href="#" style="--c:#1f9d55;--s:#e8f6ee;--d:#167a41"><span class="tb">3건</span><span class="tn"><i>01</i><b>오늘 할 일</b></span></a><a class="t" href="#" style="--c:#7b57d6;--s:#f0ebfc;--d:#6440bf"><span class="tn"><i>02</i><b>생일자 보기</b></span></a><a class="t" href="#" style="--c:#7a9a14;--s:#f2f7dc;--d:#566e08"><span class="tn"><i>03</i><b>선물 처리(구매)</b></span></a><a class="t" href="#" style="--c:#2f6fe4;--s:#eaf1fd;--d:#1f55c0"><span class="tn"><i>04</i><b>출석 관리</b></span></a><a class="t" href="#" style="--c:#c78a00;--s:#fcf4de;--d:#8a5f00"><span class="tn"><i>05</i><b>주보 관리</b></span></a><a class="t" href="#" style="--c:#ea6a1c;--s:#fdf0e6;--d:#b04a0a"><span class="tn"><i>06</i><b>교적부</b></span></a><a class="t" href="#" style="--c:#dc3f8a;--s:#fcebf3;--d:#b02a6a"><span class="tn"><i>07</i><b>인명 검색</b></span></a><a class="t" href="#" style="--c:#0d8f8a;--s:#e3f5f4;--d:#0a6f6b"><span class="tb">승인 2</span><span class="tn"><i>08</i><b>명부 관리</b></span></a></nav><a class="of-brand" href="#"><b>도전<i style="color:#22b35e">!</i><i style="color:#3b7cf0">!</i><i style="color:#f07a22">!</i> 성경말씀</b><span>「4가지 도전」 홈으로 이동</span></a></div></main></div></div></div><div style="height:36px"></div><div class="c"><h3>교사</h3><p>메뉴 7개 · 마지막 칸을 넓게</p><div class="scr pc"><div class="office"><header class="of-head"><div class="of-wrap"><div class="of-top"><a class="of-back" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5"/><path d="M6 9v10a1 1 0 0 0 1 1h3.5v-5.5h3V20H17a1 1 0 0 0 1-1V9"/></svg> 부서홈</a><div class="of-top-right"><time class="of-date">12월 30일 <small>수요일</small></time><a class="of-avatar" href="#">김</a></div></div><p class="of-cap"><i></i>교사 · 관리자 화면</p><h1>교사전용</h1><p class="of-sub">잠실새내교회 주일학교 · <b>유년부</b> 담당</p></div></header><main class="of-main"><div class="of-wrap"><nav class="tiles A chg n7"><a class="t" href="#" style="--c:#1f9d55;--s:#e8f6ee;--d:#167a41"><span class="tb">3건</span><span class="tn"><i>01</i><b>오늘 할 일</b></span></a><a class="t" href="#" style="--c:#7b57d6;--s:#f0ebfc;--d:#6440bf"><span class="tn"><i>02</i><b>생일자 보기</b></span></a><a class="t" href="#" style="--c:#2f6fe4;--s:#eaf1fd;--d:#1f55c0"><span class="tn"><i>03</i><b>출석 관리</b></span></a><a class="t" href="#" style="--c:#c78a00;--s:#fcf4de;--d:#8a5f00"><span class="tn"><i>04</i><b>주보 관리</b></span></a><a class="t" href="#" style="--c:#ea6a1c;--s:#fdf0e6;--d:#b04a0a"><span class="tn"><i>05</i><b>교적부</b></span></a><a class="t" href="#" style="--c:#dc3f8a;--s:#fcebf3;--d:#b02a6a"><span class="tn"><i>06</i><b>인명 검색</b></span></a><a class="t" href="#" style="--c:#0d8f8a;--s:#e3f5f4;--d:#0a6f6b"><span class="tn"><i>07</i><b>명부 관리</b></span></a></nav><a class="of-brand" href="#"><b>도전<i style="color:#22b35e">!</i><i style="color:#3b7cf0">!</i><i style="color:#f07a22">!</i> 성경말씀</b><span>「4가지 도전」 홈으로 이동</span></a></div></main></div></div></div></div></body></html>

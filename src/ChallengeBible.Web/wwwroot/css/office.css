@@ -3,14 +3,8 @@
 body:has(.office) { background: #fafafa; }
 .office {
   --ink: #1d1d1f; --ink-2: #56565c; --ink-3: #8e8e94; --bg: #fafafa; --hover: #ececef;
-  --today: #1f9d55;  --today-s: #e8f6ee;
-  --birth: #7b57d6;  --birth-s: #f0ebfc;
-  --attend: #2f6fe4; --attend-s: #eaf1fd;
-  --bulletin: #c78a00; --bulletin-s: #fcf4de;
-  --record: #ea6a1c; --record-s: #fdf0e6;
-  --find: #dc3f8a;   --find-s: #fcebf3;
-  --roster: #0d8f8a; --roster-s: #e3f5f4;
-  --pad: 20px; --gap: 8px; --radius: 3px; --bar: 4px;
+  --today: #1f9d55;
+  --pad: 20px; --radius: 3px;
   --shadow: 0 1px 2px rgba(20, 20, 30, .055);
   --shadow-up: 0 7px 20px rgba(20, 20, 30, .10);
   min-height: 100vh;
@@ -42,38 +36,37 @@ body:has(.office) { background: #fafafa; }
 .office .of-sub b { color: var(--ink); font-weight: 800; }
 
 .office .of-main { padding-top: 9px; padding-bottom: 28px; }
-.office .of-list { margin-top: 5px; display: grid; gap: var(--gap); }
-.office .of-row { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 13px; width: 100%; padding: 13px 13px 13px 18px; text-align: left; background: var(--s); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; transition: box-shadow .18s, transform .18s; }
-.office .of-row::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--bar); background: var(--c); }
-.office .of-row:hover { box-shadow: var(--shadow-up); transform: translateY(-1px); }
-.office .of-row:hover .of-go { background: var(--c); color: #fff; }
-.office .of-row:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.office .of-name { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; font-size: 16px; font-weight: 900; letter-spacing: -0.035em; }
-.office .of-no { font-size: 11.5px; font-weight: 900; color: var(--c); letter-spacing: 0; font-variant-numeric: tabular-nums; }
-.office .of-badge { font-size: 10px; font-weight: 900; color: #fff; background: var(--c); border-radius: var(--radius); padding: 2px 6px; letter-spacing: 0; white-space: nowrap; }
-.office .of-go { width: 33px; height: 33px; border-radius: var(--radius); background: var(--s); color: var(--c); display: grid; place-items: center; transition: background .18s, color .18s; }
+/* 메뉴 = 직사각형 칸(ADR 0173). 폰 2칸씩, 컴퓨터 4칸씩. 개수가 안 맞으면 마지막 칸을 넓히거나 3칸씩 놓아 빈칸을 없앤다 */
+.office .of-list { margin-top: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.office .of-tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; min-height: 92px; padding: 14px 15px; background: var(--s); border-radius: 10px; box-shadow: var(--shadow); transition: box-shadow .18s, transform .18s; }
+.office .of-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.office .of-tile:hover { box-shadow: var(--shadow-up); transform: translateY(-1px); }
+.office .of-tile:focus-visible, .office .of-brand:focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--ring); }
+.office .of-no { font-size: 15px; font-weight: 900; line-height: 1.2; color: var(--d); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.office .of-name { font-size: 18px; font-weight: 900; line-height: 1.25; letter-spacing: -0.04em; }
+.office .of-badge { position: absolute; top: 12px; right: 12px; font-size: 12px; font-weight: 900; color: #fff; background: var(--d); border-radius: 6px; padding: 3px 8px; letter-spacing: 0; white-space: nowrap; }
 
 .office .of-brand { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 20px; padding: 19px 16px 17px; background: #fff; border: 1px solid #ececef; border-radius: var(--radius); box-shadow: var(--shadow); transition: box-shadow .18s, transform .18s, border-color .18s; }
 .office .of-brand:hover { box-shadow: var(--shadow-up); transform: translateY(-1px); border-color: #dcdce0; }
-.office .of-brand:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .office .of-brand b { font-size: 15.5px; font-weight: 900; letter-spacing: -0.04em; }
 .office .of-brand b i { font-style: normal; }
 .office .of-brand span { font-size: 11px; color: var(--ink-3); margin-top: 3px; transition: color .18s; }
 .office .of-brand:hover span { color: var(--ink-2); }
 
 @media (min-width: 720px) {
-  .office { --pad: 40px; --gap: 9px; }
+  .office { --pad: 40px; }
   .office .of-wrap { max-width: 760px; }
   .office .of-top { padding-top: 22px; }
   .office .of-cap { margin-top: 28px; }
   .office .of-head h1 { margin-top: 12px; font-size: 40px; }
   .office .of-sub { font-size: 14px; margin-top: 10px; }
   .office .of-main { padding-top: 13px; padding-bottom: 44px; }
-  .office .of-list { margin-top: 7px; }
-  .office .of-row { gap: 18px; padding: 16px 18px 16px 22px; }
-  .office .of-name { font-size: 18px; }
-  .office .of-no { font-size: 12.5px; }
-  .office .of-go { width: 38px; height: 38px; }
+  .office .of-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .office .of-list.n3, .office .of-list.n5, .office .of-list.n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .office .of-list.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .office .of-list.n3 .of-tile:last-child { grid-column: auto; }
+  .office .of-list.n5 .of-tile:last-child, .office .of-list.n7 .of-tile:last-child { grid-column: span 2; }
+  .office .of-tile { min-height: 104px; }
   .office .of-brand { margin-top: 26px; padding: 22px 20px 20px; }
   .office .of-brand b { font-size: 17px; }
   .office .of-brand span { font-size: 12px; }
