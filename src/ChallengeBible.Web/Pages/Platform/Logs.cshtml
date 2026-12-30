@@ -1,0 +1,13 @@
+@page "/platform/logs"
+@model ChallengeBible.Web.Pages.Platform.LogsModel
+@using ChallengeBible.Web.Services
+@* 관리 기록(2026-12-30 사용자): 플랫폼 홈의 카드를 새 화면으로. ☰ 「관리 기록」 *@
+<partial name="_PlatformTop" />
+<main class="admin gut w760"><div class="wrap tdv">
+    <h1>관리 기록</h1>
+    <p class="tdv-sum">모든 부서의 기록을 최신순으로 @(PlatformHomeService.LogRows)건까지 보여요. 한국 시간이에요.</p>
+    <ul class="ph-log">
+        @if (Model.Rows.Count == 0) { <li class="ph-muted">아직 기록이 없어요.</li> }
+        @foreach (var l in Model.Rows) { <li><time class="num">@Model.When(l.OccurredUtc)</time><span>@l.Actor@(l.Tenant is null ? "" : $"({l.Tenant})") · @l.Text</span></li> }
+    </ul>
+</div></main>

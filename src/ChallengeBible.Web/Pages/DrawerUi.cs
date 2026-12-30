@@ -103,7 +103,7 @@ public static class DrawerUi
         var b = badge is null ? "" : $"<em class=\"tdr2-k\">{WebUtility.HtmlEncode(badge)}</em>";
         return new HtmlString(
             $"<a class=\"tdr2-r\" href=\"{WebUtility.HtmlEncode(href)}\"{(current ? " aria-current=\"page\"" : "")}{(attr is null ? "" : " " + attr)}>"
-            + $"<i class=\"tdr2-i\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">{Icons[icon]}</svg></i>"
+            + $"<i class=\"tdr2-i\" aria-hidden=\"true\">{(icon.Length == 0 ? "" : $"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">{Icons[icon]}</svg>")}</i>"
             + $"<span>{WebUtility.HtmlEncode(title)}</span>{b}</a>");
     }
 

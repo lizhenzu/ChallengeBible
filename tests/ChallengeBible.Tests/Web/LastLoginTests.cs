@@ -60,6 +60,20 @@ public partial class LastLoginTests : IClassFixture<WebApplicationFactory<Progra
     private List<DateTime> Of(string userName) { using var raw = InMemoryDb.Raw(_db); return raw.UserLastLogins.Where(x => x.UserName == userName).Select(x => x.LastLoginUtc).ToList(); }
 
     [Fact]
+    public async Task 관리_기록은_홈_카드가_아니라_별도_화면()
+    {
+        var op = await Login("operator");
+        await op.GetAsync("/platform");   // 로그인 직후 한 번은 할 일 화면으로 갈 수 있다
+        var home = System.Net.WebUtility.HtmlDecode(await op.GetStringAsync("/platform"));
+        Assert.DoesNotContain("최근 관리 기록", home);
+        Assert.DoesNotContain("id=\"hLog\"", home);
+        Assert.Contains("href=\"/platform/logs\"", home);   // ☰ 메뉴
+        Assert.Contains("<h1>관리 기록</h1>", System.Net.WebUtility.HtmlDecode(await op.GetStringAsync("/platform/logs")));
+        var kid = await Login("cheolsu");
+        Assert.NotEqual(System.Net.HttpStatusCode.OK, (await kid.GetAsync("/platform/logs")).StatusCode);
+    }
+
+    [Fact]
     public async Task 다시_로그인하면_한_줄을_덮어쓴다()
     {
         await Login("cheolsu");

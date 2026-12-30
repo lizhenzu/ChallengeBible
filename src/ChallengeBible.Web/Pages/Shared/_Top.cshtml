@@ -47,7 +47,7 @@
     <span class="pb-l">
         @if (homeL)
         {
-            <a class="par ph" href="@firstHref"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>@homeLbl</a><span class="sep" aria-hidden="true">›</span>
+            <a class="par ph" href="@firstHref">@if (homeLbl != "홈으로") { <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg> }@homeLbl</a><span class="sep" aria-hidden="true">›</span>
             @if (!string.IsNullOrEmpty(title)) { <b class="cur">@title</b> }
         }
         else if (b2)
@@ -90,7 +90,7 @@
         else if (me is not null)
         {
             @if (deptBtn) { <a class="hb hb-dept" href="/@Ten.Current.Slug/welcome">부서홈</a> }
-            <a class="hb" href="@btnHref"><svg width="@(rh ? 18 : 16)" height="@(rh ? 18 : 16)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="@(rh ? "M3 10.5 12 3l9 7.5" : "M3 11 12 3l9 8")"/><path d="@(rh ? "M5 9.5V21h14V9.5" : "M5 10v10h14V10")"/></svg>@btnLabel</a>
+            <a class="hb" href="@btnHref">@if (btnLabel != "홈으로") { <svg width="@(rh ? 18 : 16)" height="@(rh ? 18 : 16)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="@(rh ? "M3 10.5 12 3l9 7.5" : "M3 11 12 3l9 8")"/><path d="@(rh ? "M5 9.5V21h14V9.5" : "M5 10v10h14V10")"/></svg> }@btnLabel</a>
             @* 가장 중(R-366): ☰ 메뉴가 없는 화면은 여기 [복귀] *@
             @if (imp && !member) { <form method="post" action="/account/impersonate/stop" class="imp-top">@Html.AntiForgeryToken()<button type="submit" class="pb-imp">복귀</button></form> }
         }

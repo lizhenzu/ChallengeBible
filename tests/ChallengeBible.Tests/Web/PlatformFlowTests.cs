@@ -67,7 +67,7 @@ public partial class PlatformFlowTests : IClassFixture<WebApplicationFactory<Pro
         Assert.Contains(kids.Name, home);
         Assert.Contains("관리자가 없는 부서", home);
         Assert.Contains("곧 비는 공용 콘텐츠", home);                                    // 공용 콘텐츠가 하나도 없다
-        Assert.Contains("아직 기록이 없어요", home);
+        Assert.DoesNotContain("최근 관리 기록", home);                                 // /platform/logs 로 옮김(ADR 0181)
     }
 
     [Fact]

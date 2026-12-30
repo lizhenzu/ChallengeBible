@@ -83,7 +83,7 @@ public class PlatformHomeTests
     [Fact]
     public async Task 최근_관리_기록은_모든_부서에서_부서_이름과_함께()
     {
-        var l = Assert.Single((await Service().GetAsync(_op)).Log);
+        var l = Assert.Single(await Service().LogsAsync(_op));
         Assert.Equal(("이은혜", _kids.Name, "2027 시즌 시작일 1월 1일 → 1월 3일"), (l.Actor, l.Tenant, l.Text));
     }
 

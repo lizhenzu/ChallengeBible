@@ -12,7 +12,7 @@ public sealed record PlatformTodo(string Kind, int Count, string Title, string T
 public sealed record PlatformLog(DateTime OccurredUtc, string Actor, string? Tenant, string Text);
 public sealed record PlatformHome(DateTime NowLocal, int ActiveTenants, int SuspendedTenants, int Accounts, int NewAccounts,
     int TodayParticipants, int MissionTenants, int TodayReaders, int TodayChapters,
-    IReadOnlyList<PlatformTodo> Todos, IReadOnlyList<PlatformTenantToday> Tenants, IReadOnlyList<PlatformLog> Log);
+    IReadOnlyList<PlatformTodo> Todos, IReadOnlyList<PlatformTenantToday> Tenants);
 
 /// <summary>
 /// 플랫폼 홈(확정 시안: 플랫폼-홈). 여러 부서를 함께 보므로 시스템 연결로만 읽고, 시작마다 플랫폼 관리자인지 DB 로 다시 확인한다(물리 설계 3-3).
@@ -106,17 +106,25 @@ public sealed class PlatformHomeService(ISystemDb systemDb, TenantClock clock)
             todos.Add(new("c", old.Count,$"{OldRequestDays}일 넘게 기다리는 참여 신청", string.Join(" · ", names.Take(2)) + (names.Count > 2 ? $" 외 {names.Count - 2}곳" : ""), "/platform/tenants"));
         }
 
-        // 최근 관리 기록(지금은 진급 승인 · 이름 · 색 · 시즌 시작일만 남는다)
+        return new(nowLocal, active.Count, tenants.Count - active.Count, accounts, newAccounts,
+            todayBy.Values.Sum(), active.Count, readers.Count, reads.Count, todos, rows);
+    }
+
+    /// <summary>관리 기록 화면(2026-12-30 사용자, 홈 카드에서 옮김): 모든 부서, 최신순.</summary>
+    public const int LogRows = 100;
+    public async Task<IReadOnlyList<PlatformLog>> LogsAsync(string actor, CancellationToken ct = default)
+    {
+        await using var ctx = systemDb.Create(actor);
+        if (!await AccountService.IsActivePlatformAdminAsync(ctx, actor, ct))
+            throw new UnauthorizedAccessException("플랫폼 관리자만 볼 수 있어요.");
+        var tenants = await ctx.Tenants.AsNoTracking().Select(t => new { t.Id, t.Name }).ToListAsync(ct);
         var logs = await (from l in ctx.AuditLogs
                           join a in ctx.Users on l.ActorUserName equals a.UserName
                           orderby l.OccurredUtc descending, l.Id descending
-                          select new { l.OccurredUtc, DisplayName = AppUser.FullName(a.LastName, a.FirstName), a.Id, l.TenantId, l.Action, l.Detail }).Take(8).ToListAsync(ct);
+                          select new { l.OccurredUtc, DisplayName = AppUser.FullName(a.LastName, a.FirstName), a.Id, l.TenantId, l.Action, l.Detail }).Take(LogRows).ToListAsync(ct);
         var supers = (await (from ur in ctx.UserRoles join r in ctx.IdentityRoleRows on ur.RoleId equals r.Id where r.Name == IdentityRoles.SuperAdmin select ur.UserId).ToListAsync(ct)).ToHashSet();
-        var log = logs.Select(l => new PlatformLog(l.OccurredUtc, supers.Contains(l.Id) ? $"{l.DisplayName}(운영자)" : l.DisplayName,
+        return logs.Select(l => new PlatformLog(l.OccurredUtc, supers.Contains(l.Id) ? $"{l.DisplayName}(운영자)" : l.DisplayName,
             tenants.FirstOrDefault(t => t.Id == l.TenantId)?.Name, LogText(l.Action, l.Detail))).ToList();
-
-        return new(nowLocal, active.Count, tenants.Count - active.Count, accounts, newAccounts,
-            todayBy.Values.Sum(), active.Count, readers.Count, reads.Count, todos, rows, log);
     }
 
     public static string LogText(string action, string? detail) => action switch

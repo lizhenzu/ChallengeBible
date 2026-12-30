@@ -1,5 +1,5 @@
 @model ChallengeBible.Web.Pages.Messages.MsgHeadVm
-@* 쪽지 화면 공용 헤더(2026-12-01 통일 시안): 청록 머리띠 「[쪽지함 아이콘] 쪽지함 › 지금 화면 …… [집 아이콘] 홈으로」. 모든 쪽지 화면이 이 부품 하나를 쓴다.
+@* 쪽지 화면 공용 헤더(2026-12-01 통일 시안): 청록 머리띠 「[쪽지함 아이콘] 쪽지함 › 지금 화면 …… 홈으로」. 모든 쪽지 화면이 이 부품 하나를 쓴다.
    1:1 대화는 머리띠 아래에 상대 띠(첫 글자 · 이름 + 역할 칩 · 「1:1 대화」)를 같이 고정한다. 머리띠는 스크롤해도 위에 붙어 있다(고정). *@
 @{
     var peer = Model.Peer;
@@ -13,7 +13,7 @@
         @if (peer is null) { <h1 class="mt-cur" aria-current="page">@Model.Crumb</h1> }
         else { <span class="mt-cur" aria-current="page">@Model.Crumb</span> }
     </nav>
-    <a class="mt-bh-r" href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg><span>홈으로</span></a>
+    <a class="mt-bh-r" href="/"><span>홈으로</span></a>
 </div></header>
 @if (peer is not null)
 {

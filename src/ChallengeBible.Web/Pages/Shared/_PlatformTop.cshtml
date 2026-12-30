@@ -9,7 +9,7 @@
     // 항목: (주소, 이름, 아이콘, 색) — 확정 시안 플랫폼관리메뉴(2026-11-18): 그룹 · 색 아이콘. 한 줄 설명은 뺐다(2026-12-22 사용자). 항목 · 순서는 그대로
     var groups = new List<(string Title, bool Danger, (string Href, string Label, string Icon, string Tone)[] Items)>
     {
-        ("한눈에", false, [("/platform", "플랫폼 홈", "home", "s"), ("/platform/todo", "오늘 할 일", "todo", "g"), ("/platform/depttodostatus", "오늘 할 일(부서)", "todo", "g"), ("/platform/leaves", "탈퇴 신청", "user", "r"), ("/messages", "쪽지", "msg", "v")]),
+        ("한눈에", false, [("/platform", "플랫폼 홈", "home", "s"), ("/platform/todo", "오늘 할 일", "todo", "g"), ("/platform/depttodostatus", "오늘 할 일(부서)", "todo", "g"), ("/platform/leaves", "탈퇴 신청", "user", "r"), ("/messages", "쪽지", "msg", "v"), ("/platform/logs", "관리 기록", "clock", "s")]),
         ("부서", false, [("/platform/tenants", "부서", "dept", "b"), ("/platform/roster-upload", "명단 올리기", "upload", "b"),
                          ("/platform/admin-rule", "부서 관리자 규칙", "key", "s"), ("/platform/todorules", "할 일 공통 규칙", "key", "s"), ("/platform/families", "온가족", "family", "p")]),
         ("콘텐츠", false, [("/platform/input-status", "입력 현황", "chart", "g"), ("/platform/content/word/check", "말씀 입력", "word", "g"), ("/platform/content/quiz/check", "퀴즈 출제", "quiz", "g"),
@@ -63,7 +63,7 @@
             </button>
         </div>
         <nav class="tdr2-nav" aria-label="플랫폼 메뉴">
-            @DrawerUi.Line("/", "home", "홈으로", false)
+            @DrawerUi.Line("/", "", "홈으로", false)
             @foreach (var g in groups)
             {
                 <h2 class="tdr2-g@(g.Danger ? " danger" : "")">@g.Title</h2>
