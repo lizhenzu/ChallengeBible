@@ -1396,6 +1396,48 @@ namespace ChallengeBible.Infrastructure.Migrations
                     b.ToTable("CodeData", "dbo");
                 });
 
+            modelBuilder.Entity("ChallengeBible.Infrastructure.Data.CommonPrayer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(10)");
+
+                    b.Property<int>("Seq")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("VerseRef")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("VerseText")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Kind", "Seq")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_CommonPrayer_Kind_Seq");
+
+                    b.ToTable("CommonPrayer", "app");
+                });
+
             modelBuilder.Entity("ChallengeBible.Infrastructure.Data.CopyVerse", b =>
                 {
                     b.Property<string>("UserName")

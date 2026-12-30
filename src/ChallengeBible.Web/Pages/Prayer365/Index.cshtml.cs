@@ -11,7 +11,7 @@ namespace ChallengeBible.Web.Pages.Prayer365;
 /// `/{slug}/prayer365` 자녀를 위한 365축복기도(ADR 0106, 확정 시안 365축복기도 ①): 오늘 기도문만(날짜 이동 없음).
 /// 로그인한 승인 소속이면 역할 · 임시 부서와 상관없이 본다(R-316, ADR 0159). 손님은 로그인 창으로. [오늘 기도 했어요]는 하루 한 번(R-317).
 /// </summary>
-public class IndexModel(Prayer365Service prayers, TenantContext tenant) : PageModel, ITitled
+public class IndexModel(Prayer365Service prayers, TenantContext tenant, CommonPrayerService common) : PageModel, ITitled
 {
     public string Title => "자녀를 위한 365축복기도";
     public string Slug => tenant.Current.Slug;
@@ -26,6 +26,8 @@ public class IndexModel(Prayer365Service prayers, TenantContext tenant) : PageMo
     public IReadOnlyList<string> PeopleShown { get; private set; } = [];
     public int PeopleMore => Math.Max(0, People - PeopleShown.Count);
     public Prayer365Stats Stats { get; private set; } = null!;
+    /// <summary>맨 아래 「함께 드리는 기도」 카드(글이 있는 갈래만).</summary>
+    public IReadOnlyList<PrayerKind> Others { get; private set; } = [];
     [TempData] public string? Msg { get; set; }
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
@@ -37,6 +39,7 @@ public class IndexModel(Prayer365Service prayers, TenantContext tenant) : PageMo
         if (!tenant.IsAdmin && !User.IsPlatformAdmin()) await prayers.AddViewAsync(MonthDay, ct);   // 관리자가 연 것은 세지 않는다
         Together = await prayers.TogetherTodayAsync(ct);
         Stats = await prayers.MyStatsAsync(ct);
+        Others = await common.AvailableAsync(ct);
         if (!tenant.IsLobby)
         {
             var me = User.UserName();

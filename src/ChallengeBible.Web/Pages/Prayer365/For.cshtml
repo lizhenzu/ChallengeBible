@@ -1,0 +1,31 @@
+@page "/{slug}/prayer365/for/{kind}"
+@model ChallengeBible.Web.Pages.Prayer365.ForModel
+@* 함께 드리는 기도 한 편(ADR 0177): 오늘 차례의 기도문. 365축복기도와 같은 글 모양. 「**○○(이)**」 자리는 강조 *@
+@{
+    var it = Model.Item;
+    string[] wk = ["일", "월", "화", "수", "목", "금", "토"];
+    var body = it.Body.Replace("\r\n", "\n").Trim();
+    var amen = body.EndsWith("아멘.") || body.EndsWith("아멘");
+    if (amen) body = body[..body.LastIndexOf("아멘")].TrimEnd();
+    var lines = body.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
+}
+<link rel="stylesheet" href="~/css/prayer365.css" asp-append-version="true" />
+@{ ViewData["PbTitle"] = Model.Kind.Name; ViewData["PbPlain"] = true; }
+<partial name="_Top" view-data="ViewData" />
+<main class="p365" data-p365>
+    <div class="p365-hd"><div><div class="p365-kk">@(Model.Today.Month)월 @(Model.Today.Day)일 @(wk[(int)Model.Today.DayOfWeek])요일</div><h1>@it.Title</h1></div></div>
+    @if (!string.IsNullOrWhiteSpace(it.VerseText) || !string.IsNullOrWhiteSpace(it.VerseRef))
+    {
+        <blockquote class="p365-vs">@if (!string.IsNullOrWhiteSpace(it.VerseText)) { <span style="white-space: pre-line">@it.VerseText.Trim()</span> }@if (!string.IsNullOrWhiteSpace(it.VerseRef)) { <cite>@it.VerseRef</cite> }</blockquote>
+    }
+    <div class="p365-fzrow"><span>글자 크기</span><div class="p365-fz" role="group" aria-label="글자 크기"><button type="button" data-fs="-1" aria-label="글자 작게">작게</button><button type="button" data-fs="0" class="pct" aria-label="처음 크기로">100%</button><button type="button" data-fs="1" aria-label="글자 크게">크게</button></div></div>
+    <div class="p365-body">
+        @foreach (var line in lines)
+        {
+            <p class="@(line.EndsWith(',') && line.Length <= 30 ? "call" : "")">@ChallengeBible.Web.Pages.Prayer365.ForModel.Marked(line)</p>
+        }
+    </div>
+    @if (amen) { <div class="p365-amen">아멘.</div> }
+    <a class="p365-back" href="/@Model.Slug/prayer365">365축복기도로</a>
+</main>
+<script src="~/js/font-size.js" asp-append-version="true"></script>

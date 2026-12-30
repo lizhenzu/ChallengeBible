@@ -93,7 +93,7 @@ public partial class Prayer365Tests : IClassFixture<WebApplicationFactory<Progra
         {
             var c = await Login(who);
             var page = await c.GetStringAsync("/kids/prayer365");
-            Assert.Contains("PRAYER 365", page);
+            Assert.Contains("자녀를 위한 365축복기도", page);
             Assert.Contains("(샘플)", page);                       // 진짜를 넣기 전에는 샘플(ADR 0106 정한 것 3)
             Assert.Contains("1월 5일 화요일", page);
             Assert.Contains("한치호 지음", page);

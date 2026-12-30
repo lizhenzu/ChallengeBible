@@ -16,25 +16,25 @@
     var first = new DateOnly(s.Today.Year, s.Today.Month, 1);
 }
 <link rel="stylesheet" href="~/css/prayer365.css" asp-append-version="true" />
-@{ ViewData["PbTitle"] = "365축복기도"; ViewData["PbPlain"] = true; }   @* ☰ · 뒤로 없이 제목 + 오른쪽 「홈으로」(2026-11-25 사용자) *@
+@{ ViewData["PbTitle"] = "자녀를 위한 365축복기도"; ViewData["PbPlain"] = true; }   @* ☰ · 뒤로 없이 제목 + 오른쪽 「홈으로」(2026-11-25 사용자) *@
 <partial name="_Top" view-data="ViewData" />   @* 머리줄 표준(기준표 6판): ☰ + 상위 › 현재 + 오른쪽 이동 버튼 *@
 <main class="p365" data-p365>
     @if (Model.Msg is { } m) { <p class="p365-msg" role="status">@m</p> }
     <div class="p365-hd">
-        <div><div class="p365-kk">PRAYER 365 · @Prayer365Service.Label(Model.MonthDay) @(wk[(int)Model.Today.DayOfWeek])요일</div><h1>@it.Title</h1><div class="p365-sub">자녀를 위한 축복 기도</div></div>
+        <div><div class="p365-kk">@Prayer365Service.Label(Model.MonthDay) @(wk[(int)Model.Today.DayOfWeek])요일</div><h1>@it.Title</h1></div>
     </div>
     @if (!string.IsNullOrWhiteSpace(it.VerseText) || !string.IsNullOrWhiteSpace(it.VerseRef))
     {
         <blockquote class="p365-vs">@if (!string.IsNullOrWhiteSpace(it.VerseText)) { <text>“@it.VerseText”</text> }@if (!string.IsNullOrWhiteSpace(it.VerseRef)) { <cite>@it.VerseRef</cite> }</blockquote>
     }
-    <div class="p365-fzrow"><span>글자 크기</span><div class="p365-fz" role="group" aria-label="글자 크기"><button type="button" data-fs="-1" aria-label="글자 작게">가-</button><button type="button" data-fs="0" class="pct" aria-label="처음 크기로">100%</button><button type="button" data-fs="1" aria-label="글자 크게">가+</button></div></div>
+    <div class="p365-fzrow"><span>글자 크기</span><div class="p365-fz" role="group" aria-label="글자 크기"><button type="button" data-fs="-1" aria-label="글자 작게">작게</button><button type="button" data-fs="0" class="pct" aria-label="처음 크기로">100%</button><button type="button" data-fs="1" aria-label="글자 크게">크게</button></div></div>
     <div class="p365-body" data-p365-body>
         @foreach (var p in paras) { <p class="@(p.Call ? "call" : "")">@p.Text</p> }
     </div>
     @if (amen) { <div class="p365-amen">아멘.</div> }
 
     <form method="post" asp-page-handler="Pray" asp-route-slug="@Model.Slug" class="p365-pray">
-        @if (s.PrayedToday) { <button type="button" class="done" disabled>✓ 오늘 기도했어요</button> }
+        @if (s.PrayedToday) { <button type="button" class="done" disabled>오늘 기도했어요</button> }
         else { <button type="submit">오늘 기도 했어요</button> }
         @if (!Model.IsLobbyDept) {
         <div class="p365-tog">@if (Model.Together > 0) { <text>우리 부서 <b>@Model.Together</b>명이 오늘 함께 기도했어요</text> } else { <text>오늘 우리 부서에서 처음으로 기도해 보세요</text> }</div>
@@ -49,7 +49,7 @@
                 @if (Model.PeopleMore > 0) { <i>+@Model.PeopleMore</i> }
             </span>
             <span class="tx"><b>@(Model.People > 0 ? $"함께 기도한 사람 {Model.People}명" : "함께 기도한 사람 보기")</b><small>응원 한마디를 보내 보세요</small></span>
-            <span class="go">응원하기 ›</span>
+            <span class="go">응원하기</span>
         </a>
     }
 
@@ -87,8 +87,20 @@
         }
     </section>
 
-    <div class="p365-src p365-src-d"><b>한 해의 @(idx)번째 날</b><br />출처 · @Prayer365Service.Author 지음 · 「@Prayer365Service.BookTitle」 · @Prayer365Service.Publisher</div>
-    @* 휴대폰(560px 이하) 확정 시안 365출처-세줄(2026-12-21 사용자 시안 1): 「356번째 날」은 위 한 해 막대와 겹쳐 뺀다 *@
-    <div class="p365-src p365-src-m"><span class="k">출처</span><span class="t">「@Prayer365Service.BookTitle」</span><span class="m">@Prayer365Service.Author 지음 · @Prayer365Service.Publisher</span></div>
+    @* 함께 드리는 기도(ADR 0177, 2026-12-30 시안 2 개선): 글이 있는 갈래만 카드로 *@
+    @if (Model.Others.Count > 0)
+    {
+        <section class="p365-for" aria-labelledby="forH">
+            <h2 id="forH">함께 드리는 기도</h2>
+            <div class="g">
+                @foreach (var k in Model.Others)
+                {
+                    <a class="c @k.Key" href="/@Model.Slug/prayer365/for/@k.Key"><b>@k.Name</b><small>@k.Sub@if (k.Sub2.Length > 0) { <br /><text>@k.Sub2</text> }</small><span>기도하기</span></a>
+                }
+            </div>
+        </section>
+    }
+
+    <div class="p365-src"><b>「@Prayer365Service.BookTitle」</b><span>출처 · @Prayer365Service.Author 지음</span><span>@Prayer365Service.Publisher.Replace("도서출판 ", "도서출판 · ")</span></div>
 </main>
 <script src="~/js/font-size.js" asp-append-version="true"></script>

@@ -1,0 +1,25 @@
+using ChallengeBible.Web.Pages.Prayer365;
+using ChallengeBible.Web.Services;
+
+namespace ChallengeBible.Tests.Web;
+
+public class CommonPrayerTests
+{
+    [Fact]
+    public void R412_기도문은_날마다_차례대로_돌아간다()
+    {
+        var baseDate = new DateOnly(2026, 8, 27);
+        Assert.Equal(0, CommonPrayerService.Index(baseDate, baseDate, 3));
+        Assert.Equal(1, CommonPrayerService.Index(baseDate.AddDays(1), baseDate, 3));
+        Assert.Equal(0, CommonPrayerService.Index(baseDate.AddDays(3), baseDate, 3));
+        Assert.Equal(2, CommonPrayerService.Index(baseDate.AddDays(-1), baseDate, 3));
+    }
+
+    [Fact]
+    public void R412_이름_자리만_강조하고_글은_인코딩한다()
+    {
+        var html = ForModel.Marked("**○○(이)**를 <b>").ToString()!;
+        Assert.Contains("<em class=\"nm\">○○(이)</em>", html);
+        Assert.Contains("&lt;b&gt;", html);
+    }
+}

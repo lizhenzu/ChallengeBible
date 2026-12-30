@@ -46,16 +46,20 @@
 .p365-ps .p3cal .on { background: var(--p-acc); color: #fff; font-weight: 800; } .p365-ps .p3cal .miss { background: var(--p-warnbg); color: var(--p-warn); } .p365-ps .p3cal .today { box-shadow: inset 0 0 0 2px var(--p-tx); }
 .p365-ps .p3mo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; margin-top: 8px; font-size: 12.5px; color: var(--p-dim2); }
 .p365-ps .p3mo div { height: 6px; border-radius: 99px; background: #fff; overflow: hidden; } .p365-ps .p3mo div i { display: block; height: 100%; background: var(--p-acc); } .p365-ps .p3mo em { font-style: normal; }
-.p365-src-m { display: none; }
-@media (max-width: 560px) {
-  .p365-src-d { display: none; }
-  .p365-src-m { display: block; margin-top: 26px; }
-  .p365-src-m span { display: block; }
-  .p365-src-m .k { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #9CA3AF; }
-  .p365-src-m .t { margin-top: 4px; font-size: 13px; font-weight: 700; color: #374151; }
-  .p365-src-m .m { margin-top: 3px; }
-}
-.p365-src { margin-top: 18px; font-size: 12px; color: var(--p-dim); text-align: center; line-height: 1.7; word-break: keep-all; }
+.p365-src { margin-top: 30px; font-size: 12px; color: var(--p-dim); text-align: center; line-height: 1.7; word-break: keep-all; }
+.p365-src b { display: block; margin-bottom: 4px; font-size: 13px; color: #374151; } .p365-src span { display: block; }
+/* 함께 드리는 기도(ADR 0177) — 휴대폰 두 칸, 넓은 화면 네 칸 */
+.p365-for { margin-top: 26px; } .p365-for h2 { margin: 0 0 10px; font-size: 14px; font-weight: 800; color: var(--p-tx); }
+.p365-for .g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 640px) { .p365-for .g { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.p365-for .c { display: flex; flex-direction: column; border-radius: 14px; padding: 16px 11px 12px; text-decoration: none; word-break: keep-all; background: var(--bg); }
+.p365-for .c b { font-size: 15px; font-weight: 800; letter-spacing: -.3px; line-height: 1.4; color: var(--c); }
+.p365-for .c small { margin: 6px 0 14px; font-size: 12.5px; line-height: 1.5; color: #4b5563; }
+.p365-for .c span { margin-top: auto; align-self: flex-start; padding: 6px 12px; border-radius: 999px; background: #fff; color: var(--c); font-size: 12px; font-weight: 800; }
+.p365-for .wife { --c: #c9356a; --bg: #fdeef4; } .p365-for .husband { --c: #1f55c0; --bg: #eaf2fe; } .p365-for .healing { --c: #11693a; --bg: #eaf7ef; } .p365-for .exam { --c: #6227c4; --bg: #f3eefe; }
+.p365-for .c:focus-visible, .p365-back:focus-visible { outline: 2px solid var(--ring, #c7dbfa); outline-offset: 2px; }
+.p365-body .nm { font-style: normal; font-weight: 800; color: #8a5a10; background: linear-gradient(180deg, transparent 62%, #FBE3B8 62%); }
+.p365-back { display: block; margin-top: 26px; padding: 13px; border-radius: 12px; background: #eaf2fe; color: #1f55c0; font-size: 14px; font-weight: 800; text-align: center; text-decoration: none; }
 
 /* 부서 홈 365축복기도 카드 — 유년부 홈 "오늘의 기도"(_Banner_TodayPrayer) 와 같은 모양(2026-11-17 사용자 A안) */
 .hm .hj-card.tpCard { padding: 18px; font-family: "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif; color: #374151; text-align: left; }
