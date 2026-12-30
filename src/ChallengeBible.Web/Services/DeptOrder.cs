@@ -14,6 +14,9 @@ public static class DeptOrder
         return Ages.Length;
     }
 
+    /// <summary>부서홈의 교사전용 줄은 청년부까지만(2026-12-30 사용자): 장년부 · 중년부 · 실버부는 숨긴다. 부서 종류가 없는 이름은 그대로 보인다.</summary>
+    public static bool ShowsOfficeTile(string? name) => Key(name) is var k && (k <= Array.IndexOf(Ages, "청년부") || k == Ages.Length);
+
     /// <summary>플랫폼 › 부서 카드 순서(2026-11-16 사용자 "연령별, 고등부 맨 나중"): 부서 종류가 없는 이름(처음 오신 분 등)을 먼저, 그다음 영아부 → … → 고등부 → 청년부 → 장년부.</summary>
     public static int AgeLastKey(string? name) { var k = Key(name); return k == Ages.Length ? -1 : k; }
 }

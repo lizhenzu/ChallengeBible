@@ -40,4 +40,12 @@ public class DeptOrderTests
         Assert.Equal(new[] { 9, 10, 11 }, new[] { "장년부", "중년부", "실버부" }.Select(n => ChallengeBible.Infrastructure.Data.TenantOrder.FromName("잠실새내교회 " + n)).ToArray());   // 부서 순서 번호
         Assert.Equal(ChallengeBible.Infrastructure.Data.TenantOrder.Unknown, ChallengeBible.Infrastructure.Data.TenantOrder.FromName("처음 오신 분"));
     }
+
+    [Fact]
+    public void 부서홈_교사전용은_청년부까지만_보인다()   // 2026-12-30 사용자
+    {
+        foreach (var n in new[] { "영아부", "유년부", "고등부", "청년부" }) Assert.True(DeptOrder.ShowsOfficeTile("잠실새내교회 " + n), n);
+        Assert.True(DeptOrder.ShowsOfficeTile("처음 오신 분"));
+        foreach (var n in new[] { "장년부", "중년부", "실버부" }) Assert.False(DeptOrder.ShowsOfficeTile("잠실새내교회 " + n), n);
+    }
 }
