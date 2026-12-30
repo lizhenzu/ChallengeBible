@@ -1,5 +1,5 @@
 # 사용: python3 audio2n.py <프레임 폴더(voices.json · sfx.json)> <출력 wav> <총 길이(초)>  — 영상 2 개편판 소리
-import voicefx, json, sys, subprocess, numpy as np, wave, pathlib
+import os, voicefx, json, sys, subprocess, numpy as np, wave, pathlib
 F = pathlib.Path(sys.argv[1]); out = sys.argv[2]; D = float(sys.argv[3])
 HERE = pathlib.Path(__file__).parent; R = HERE.parent.parent.parent
 sfx = json.load(open(F / 'sfx.json')); voices = json.load(open(F / 'voices.json'))
@@ -36,7 +36,7 @@ ev = [dict(e, type=MAP.get(e['type'], e['type'])) for e in sfx]
 ev = [e for e in ev if not (e['type'] == 'tok' and any(d['type'] == 'ding' and abs(d['t'] - e['t']) < .41 for d in ev))]   # 딩이 나는 곳은 똑을 뺀다(홍보와 같은 규칙)
 for e in ev: put(make(e['type']), e['t'], e['vol'])
 for n, v in enumerate(voices):
-    f = R / v['file']; w = f'/tmp/_v2n_{n}.wav'
+    f = R / v['file']; w = f'/tmp/_v2n_{os.getpid()}_{n}.wav'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(f), *voicefx.args(), '-ar', str(SR), '-ac', '1', w], check=True)
     with wave.open(w) as wf: a = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768
     put(a, v['start'], 1.0)

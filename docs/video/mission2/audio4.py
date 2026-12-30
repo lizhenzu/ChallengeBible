@@ -38,7 +38,7 @@ ev = [e for e in ev if not (e['type'] == 'tok' and any(d['type'] == 'ding' and a
 for e in ev: put(make(e['type']), e['t'], e['vol'])
 tmp = []
 for L in TL[str(S)]['lines']:
-    f = R / L['file']; w = f'/tmp/_v_{S}_{L["k"]}.wav'
+    f = R / L['file']; w = f'/tmp/_v_{os.getpid()}_{S}_{L["k"]}.wav'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(f), *voicefx.args(), '-ar', str(SR), '-ac', '1', w], check=True)
     with wave.open(w) as wf: a = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768
     put(a, L['s'], 1.0)
