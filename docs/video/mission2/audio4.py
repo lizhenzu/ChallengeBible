@@ -1,6 +1,6 @@
 # 사용: python3 audio1.py <장번호> <sfx.json> <출력 wav>
 # 음성(tl_video2.json 시점) + 효과음(합성)을 섞어 장면 wav 를 만든다. 음성보다 효과음을 작게.
-import json, sys, subprocess, numpy as np, wave, pathlib, os
+import voicefx, json, sys, subprocess, numpy as np, wave, pathlib, os
 S = int(sys.argv[1]); sfx = json.load(open(sys.argv[2])); out = sys.argv[3]
 HERE = pathlib.Path(__file__).parent; R = HERE.parent.parent.parent
 TL = json.load(open((pathlib.Path(os.environ['TLDIR']) if os.environ.get('TLDIR') else HERE) / 'tl4.json'))
@@ -39,7 +39,7 @@ for e in ev: put(make(e['type']), e['t'], e['vol'])
 tmp = []
 for L in TL[str(S)]['lines']:
     f = R / L['file']; w = f'/tmp/_v_{S}_{L["k"]}.wav'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(f), '-ar', str(SR), '-ac', '1', w], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(f), *voicefx.args(), '-ar', str(SR), '-ac', '1', w], check=True)
     with wave.open(w) as wf: a = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768
     put(a, L['s'], 1.0)
 mix = np.clip(mix, -1, 1)

@@ -59,7 +59,7 @@ const TL1 = {
     "file": "docs/video/mission2/tts_seoyeon/1/v1b_04_3.mp3"
    }
   ],
-  "D": 13.63
+  "D": 14.43
  },
  "5": {
   "lines": [

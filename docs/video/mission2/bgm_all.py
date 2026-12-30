@@ -17,7 +17,7 @@ exec(code)
 src, dst, pieces = argv[1], argv[2], argv[3:7]
 
 OVER = 2.0                       # 곡이 겹치는 시간(초)
-DELAY1, SKIP1, FIN1 = 9.1, 3.0, 1.5
+DELAY1, SKIP1, FIN1 = 14.1, 3.0, 1.5   # v7: 카운트다운 5초만큼 늦춤
 D = dur(src)
 starts = [0.0]
 for p in pieces[:-1]:
@@ -34,6 +34,15 @@ def stereo(path):
 
 voice = pcm_mono(src)[:N]
 voice = np.pad(voice, (0, N - voice.size))
+# 기준 소리(목소리를 올리기 전 크기): 조각마다 <조각>.ref.wav 를 그 조각 길이에 맞춰 잇는다
+ref = np.zeros(N, dtype=np.float32)
+for p_, a_, b_ in zip(pieces, starts, ends):
+    x = pcm_mono(p_[:-4] + '.ref.wav')
+    i0 = int(a_ * SR); n_ = min(len(x), int(b_ * SR) - i0, N - i0)
+    ref[i0:i0 + n_] = x[:n_]
+REF = f'{TMP}/ref_all.wav'
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'pcm_s16le', REF],
+               input=ref.tobytes(), check=True)
 music = np.zeros((N, 2), dtype=np.float32)
 for i, (a, b) in enumerate(zip(starts, ends)):
     t0 = DELAY1 if i == 0 else a - OVER / 2
@@ -48,7 +57,7 @@ for i, (a, b) in enumerate(zip(starts, ends)):
     song = np.tile(song, (n // len(song) + 1, 1))[:n].copy()
 
     wav = f'{TMP}/seg{i}.wav'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{a:.3f}', '-t', f'{b - a:.3f}', '-i', src, '-vn',
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{a:.3f}', '-t', f'{b - a:.3f}', '-i', REF, '-vn',
                     '-c:a', 'pcm_s16le', wav], check=True)
     gain = 10 ** ((median_rms(wav) - REL - median_rms(os.path.join(BGM, SONG[i + 1]))) / 20)
 
@@ -60,13 +69,17 @@ for i, (a, b) in enumerate(zip(starts, ends)):
     music[i0:i1] += song * (env * gain)[:, None]
     print(f'곡 {i + 1}: {t0:.1f}s ~ {t1:.1f}s')
 
-duck, thresh, floor = voice_gain_curve(src, D)
-mix = music * duck[:N, None] + voice[:, None]
+duck, thresh, floor = voice_gain_curve(REF, D)
+bed = music * duck[:N, None]
+mix = bed + voice[:, None]
 raw = f'{TMP}/all_mix.wav'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-',
                 '-c:a', 'pcm_f32le', raw], input=mix.astype(np.float32).tobytes(), check=True)
 LIMIT_DB -= 0.7   # AAC 인코딩에서 정점이 약 0.6dB 넘친다
-gain2 = min(0.0, LIMIT_DB - float(integrated(raw)['input_tp']))
+raw_ref = f'{TMP}/all_ref.wav'
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-',
+                '-c:a', 'pcm_f32le', raw_ref], input=(bed + ref[:, None]).astype(np.float32).tobytes(), check=True)
+gain2 = min(0.0, LIMIT_DB - float(integrated(raw_ref)['input_tp']))   # 음악 · 효과음이 예전 크기 그대로이게
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-i', raw, '-map', '0:v:0', '-map', '1:a:0',
                 '-af', f'volume={gain2:.2f}dB,alimiter=limit={10 ** (LIMIT_DB / 20):.4f}:level=false',
                 '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', str(SR), '-ac', '2',

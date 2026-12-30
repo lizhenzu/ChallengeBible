@@ -173,7 +173,8 @@ function s1() {
   breathe(c1, '#EC4899', L2.s + .7, L2.s + 2.2); breathe(c2, '#3B82F6', L2.s + 2.8, Math.min(D - .7, L3.e + .3));
   sfx(L2.s + .55, 'pop', .4, 1.3); sfx(L3.s + .25, 'pop', .4, 1.4); sfx(L2.s + 2.3, 'whoosh', .35, 1.2);
   // 친구팀 두 명, 가족팀 여러 명
-  master.to(c1.querySelector('.sb'), { opacity: 1, duration: .5 }, L2.s + .5); master.to(c2.querySelector('.sb'), { opacity: 1, duration: .5 }, L3.s + .2);
+  master.to(c1.querySelector('.sb'), { opacity: 1, duration: .5 }, L2.s + .5); master.fromTo(c2.querySelector('.sb'), { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(2)', immediateRender: false }, L2.s + 2.35);
+  master.to(c2.querySelectorAll('.sb span'), { scale: 1.35, duration: .28, stagger: .12, yoyo: true, repeat: 1, ease: 'sine.inOut' }, L3.s + .25);
   unfold(); fold(D - .55);
 }
 function s2() {

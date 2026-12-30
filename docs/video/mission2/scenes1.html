@@ -185,9 +185,17 @@ function s4() {
   reveal(a, L2.s + .1, { y: 24, d: .5 }); master.to(a, { opacity: 0, y: -12, duration: .25 }, L3.s - .3); reveal(b, L3.s + .05, { y: 24, d: .5 });
   focus(L2.s + .6, rc(ph, 'andr', '#ib'), 8); tapR(L2.s + 1.7, ph.layers.andr.querySelector('#ib')); unfocus(L3.s - .3);
   ph.show(L3.s - .1, 'ios', .12);
-  focus(L3.s + .4, rectOf(ph.layers.ios.querySelector('#ibar span')), 8); tapR(L3.s + 1.5, ph.layers.ios.querySelector('#ibar span'));
-  focus(L3.s + 2.7, rectOf(byText(ph.layers.ios, '홈 화면에 추가', 'span')), 8); tapR(L3.s + 3.7, byText(ph.layers.ios, '홈 화면에 추가', 'span'));
-  unfocus(D - 1.9); enter(); unfold(); fold(D - .55);
+  // 아이폰: 번호를 위에서 아래로 1 → 2 → 3 동그라미. 1번(공유)을 말할 때 아래 「여기를 눌러요」를 가리킨다(2026-12-30 v7)
+  const ems = [...ph.layers.ios.querySelectorAll('.stp em')];
+  const ring = (t, el) => { const r = rectOf(el), x = (r[0] + r[2]) / 2, y = (r[1] + r[3]) / 2, d = document.createElement('div');
+    d.style.cssText = `position:absolute;left:${x - 30}px;top:${y - 30}px;width:60px;height:60px;border-radius:50%;border:5px solid #ff4fa3;background:rgba(255,79,163,.14);opacity:0`; HL.appendChild(d);
+    master.fromTo(d, { opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(2)', immediateRender: false }, t);
+    master.to(d, { opacity: 0, duration: .25 }, D - .85); sfx(t, 'tap', .9); };
+  ring(L3.s + .2, ems[0]);
+  focus(L3.s + 1.0, rectOf(ph.layers.ios.querySelector('#ibar span')), 8); tapR(L3.s + 1.8, ph.layers.ios.querySelector('#ibar span')); unfocus(L3.s + 2.55);
+  ring(L3.s + 2.6, ems[1]);
+  ring(L3.e + .25, ems[2]);
+  enter(); unfold(); fold(D - .55);
 }
 function s5() {
   const { ph, enter } = stepScene(2, '회원가입', 'signup'), L2 = LN(2);
@@ -196,6 +204,9 @@ function s5() {
   inp.forEach((el, i) => { const t = L2.s + .2 + i * .65; focus(t, flds[i], 3);
     const u = el.querySelector('u'), v = document.createElement('span'); v.textContent = el.firstChild.textContent; el.firstChild.remove(); el.insertBefore(v, u);
     master.call(() => { el.classList.add('v'); v.textContent = ''; }, null, t + .1); typeIn(v, vals[i], t + .12, .45, i > 1); });
+  const pwb = ph.layers.signup.querySelector('#pwb'), pwt = L2.s + .2 + 2 * .65 + .12;   // 실제 앱: 막대는 비밀번호를 입력할 때만 보인다
+  master.fromTo(pwb, { opacity: 0 }, { opacity: 1, duration: .15, immediateRender: false }, pwt);
+  master.fromTo(pwb.firstChild, { width: '0%' }, { width: '50%', duration: .45, immediateRender: false }, pwt);
   focus(L2.s + 3.0, rectOf(byText(ph.layers.signup, '가입하기')), 8); tapR(L2.s + 3.75, byText(ph.layers.signup, '가입하기'));
   unfocus(D - 1.9); enter(); unfold(); fold(D - .55);
 }

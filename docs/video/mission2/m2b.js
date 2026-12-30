@@ -133,7 +133,7 @@
     const b0 = R1('09-기도', '버튼', 0), b1 = R1('09-기도', '버튼', 1);
     head(b.s - .05, '두 버튼 중에서');
     PH.spot(b.s + .3, b0, .4, true); set(b.s + .3, tagH('나를 위해'));
-    PH.spot(b.s + 1.7, b1, .45, true); set(b.s + 1.7, tagH('가족 · 친구를 위해'));
+    PH.spot(b.s + 2.0, b1, .45, true); set(b.s + 2.0, tagH('가족 · 친구를 위해'));
     head(c.s - .05, '누구를 위해 기도했어요?');
     PH.spot(c.s + .9, b0, .4);
     PH.off(c.e + .1);

@@ -226,12 +226,12 @@ window.TL2N={
    {
     "k": 2,
     "s": 3.05,
-    "d": 3.683,
+    "d": 5.6,
     "file": "docs/video/mission2/tts_seoyeon/2/m12_2.mp3"
    },
    {
     "k": 3,
-    "s": 7.073,
+    "s": 8.99,
     "d": 2.482,
     "file": "docs/video/mission2/tts_seoyeon/2/m12_3.mp3"
    }

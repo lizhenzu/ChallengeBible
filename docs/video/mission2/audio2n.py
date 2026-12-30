@@ -1,5 +1,5 @@
 # 사용: python3 audio2n.py <프레임 폴더(voices.json · sfx.json)> <출력 wav> <총 길이(초)>  — 영상 2 개편판 소리
-import json, sys, subprocess, numpy as np, wave, pathlib
+import voicefx, json, sys, subprocess, numpy as np, wave, pathlib
 F = pathlib.Path(sys.argv[1]); out = sys.argv[2]; D = float(sys.argv[3])
 HERE = pathlib.Path(__file__).parent; R = HERE.parent.parent.parent
 sfx = json.load(open(F / 'sfx.json')); voices = json.load(open(F / 'voices.json'))
@@ -37,10 +37,11 @@ ev = [e for e in ev if not (e['type'] == 'tok' and any(d['type'] == 'ding' and a
 for e in ev: put(make(e['type']), e['t'], e['vol'])
 for n, v in enumerate(voices):
     f = R / v['file']; w = f'/tmp/_v2n_{n}.wav'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(f), '-ar', str(SR), '-ac', '1', w], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(f), *voicefx.args(), '-ar', str(SR), '-ac', '1', w], check=True)
     with wave.open(w) as wf: a = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768
     put(a, v['start'], 1.0)
 pk = float(np.abs(mix).max())
-if pk > .97: mix = mix * (.97 / pk)
+if voicefx.args(): mix = np.clip(mix, -.97, .97)   # 목소리를 올린 판은 효과음이 같이 줄지 않게 넘치는 곳만 자른다
+elif pk > .97: mix = mix * (.97 / pk)
 with wave.open(out, 'wb') as wf: wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(SR); wf.writeframes((mix * 32767).astype(np.int16).tobytes())
 print(out, D, 'peak', round(pk, 3))
