@@ -82,7 +82,7 @@ subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-
                 '-c:a', 'pcm_f32le', raw_ref], input=(bed + ref[:, None]).astype(np.float32).tobytes(), check=True)
 gain2 = min(0.0, LIMIT_DB - float(integrated(raw_ref)['input_tp']))   # 음악 · 효과음이 예전 크기 그대로이게
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-i', raw, '-map', '0:v:0', '-map', '1:a:0',
-                '-af', f'volume={gain2:.2f}dB,alimiter=limit={10 ** (LIMIT_DB / 20):.4f}:level=false',
+                '-af', f'volume={gain2:.2f}dB,alimiter=limit={10 ** ((LIMIT_DB - 1.0) / 20):.4f}:level=false',
                 '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', str(SR), '-ac', '2',
                 '-movflags', '+faststart', '-t', f'{D:.3f}', dst], check=True)
 o = integrated(dst)
