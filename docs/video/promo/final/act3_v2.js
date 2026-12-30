@@ -49,7 +49,7 @@
     const a = L('act_3n'), w1 = L('w16_01'), w2 = L('w16_02'), m1 = L('w17_01'), m2 = L('w17_02'), m3 = L('w17_03t'), m4 = L('w17_04'), m5 = L('w17_05');
     const svg = k.sheet(), RY = 800;
     const L8 = /[?&]l80=1/.test(location.search), road = k.box(960, RY + 118, L8 ? 2440 : 1920, 14, { borderRadius: '7px', background: '#2a3446', zIndex: 1 }); tl.fromTo(road, { scaleX: 0 }, { scaleX: 1, duration: .8, ease: 'power2.out', immediateRender: true }, 0);
-    const EQ = /[?&]e7=1/.test(location.search), WX = EQ ? [421, 683, 960, 1237, 1499] : [420, 700, 960, 1220, 1500];   // v7: 틈 같게
+    const EQ = /[?&]e7=1/.test(location.search), WX = EQ ? [421, 678.5, 960, 1241.5, 1499] : [420, 700, 960, 1220, 1500];   // v7: 틈 같게
     const walk = [['청소년', WX[0], BL], ['엄마', WX[1], PK], ['나', WX[2], YL], ['할머니', WX[3], PU], [V10 ? '아빠' : '친구', WX[4], MT]];
     const fs = walk.map(([n, x, c], i) => { const f = k.face(n, x, V8 ? FOOT - (i == 2 ? 120 : 96) : RY, i == 2 ? 120 : 96, c); tl.fromTo(f, { x: -1700, rotation: -360 }, { x: 0, rotation: 0, duration: 1.0, ease: 'power2.out', immediateRender: true }, .1 + (4 - i) * .14); sfx(.3 + (4 - i) * .14, 'tick', 1.2); return f; });
     for (let t = 1.6, n = 0; t < w1.s - .5; t += .42, n++) fs.forEach((f, i) => { if ((i + n) % 2 == 0) k.hop(f, 0, t, 34, .4); });
@@ -270,7 +270,7 @@
       const l = k.link(svg, 960, CY, x, y, col, !g || !LM ? t - .15 : LM == 1 ? t : LM == 2 ? t + .5 : t - .55, !g || !LM ? .3 : LM == 2 ? .35 : .55, 7);
       if (g && LM == 1) { l.style.strokeDasharray = 'none'; me.style.zIndex = 30; tl.fromTo(l, { attr: { x2: 960, y2: CY } }, { attr: { x2: x, y2: y }, duration: 1.15, ease: 'power2.inOut', immediateRender: false }, t); }   // 시안 1: 천천히, 새 얼굴은 가운데 얼굴 뒤에서
       tl.to(l, { opacity: 0, duration: .5 }, b.s + .2);
-      if (LM == 1) { me.style.zIndex = 30; f.style.zIndex = g ? 20 : 25; }
+      if (LM == 1) { me.style.zIndex = 30; f.style.zIndex = g == 2 ? 20 : g ? 22 : 25; }
       if (g && LM == 3) tl.fromTo(f, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)', immediateRender: false }, t); else if (g) tl.fromTo(f, { opacity: 1, x: 960 - x, y: CY - y, scale: .2 }, { x: 0, y: 0, scale: 1, duration: /[?&]ln=1/.test(location.search) ? 1.15 : .55, ease: /[?&]ln=1/.test(location.search) ? 'power2.inOut' : 'back.out(1.5)', immediateRender: false }, t); else { k.hop(f, 0, .3 + i * .12, 45); k.hop(f, 0, t, 60); } sfx(t, 'pop', .5); return f; });
     k.line(110, 80, '한 사람에게 간 ' + span(YL, '응원') + '이', a.s - .1, b.s - .25);
     const who = [['가족에게,', PK, at[0]], ['친구에게,', TB, at[1]], ['우리 모임 전체로', MT, at[2]]];

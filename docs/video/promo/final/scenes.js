@@ -1154,7 +1154,7 @@ BUILDERS.c12n_mq = (tl, T) => {
   soft(tl, b1, l3.s, .7); grow(ln, l3.s + .45); sfx(l3.s + 1.1, 'ding', .5);
   if (/[?&]mv=1/.test(location.search)) {   // v7 시안 1 확정
     bk.style.zIndex = 6; p1.style.zIndex = 5;
-    tl.fromTo(p1, { opacity: 0, x: 980 - 1372, y: 450 - 626, scale: .78, transformOrigin: '50% 50%' }, { opacity: 1, x: 0, y: 0, scale: 1, duration: 1.0, ease: 'power3.inOut', immediateRender: false }, l3.s - .3); sfx(l3.s - .3, 'whoosh', .45);
+    tl.fromTo(p1, { opacity: 0, x: 980 - 1372, y: 505 - 626, scale: .65, transformOrigin: '50% 50%' }, { opacity: 1, x: 0, y: 0, scale: 1, duration: 1.0, ease: 'power3.inOut', immediateRender: false }, l3.s - .3); sfx(l3.s - .3, 'whoosh', .45);
     tl.fromTo(ref, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .5, ease: 'power3.out', immediateRender: false }, l3.s + .9); pop(kid, l3.s + 1.0);
   } else if (!MX) { pop(ref, l3.s + 1.1, .5); rise(p1, l3.s + .5); pop(kid, l3.s + 1.0); } else {
     morph([770, 240, 420, 630, 14, '#eef8ff', '#7ec8ff'], [1180, 225, 384, 803, 56, '#ffffff', '#1c2630'], l3.s - .1, .85);
