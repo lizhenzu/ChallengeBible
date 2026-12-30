@@ -8,7 +8,7 @@
 .tn-crumb .sep { margin: 0 5px; color: var(--mut); }
 .tn-crumb b { color: var(--ink); font-weight: 700; }
 .tdn .tn-home { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-cap); font-weight: 600; color: var(--mut); }
-.tdn .tn-dept { position: relative; flex: none; padding-right: 9px; }   /* 「부서홈 | 홈으로」(R-409) */
+.tdn .tn-dept { position: relative; flex: none; min-width: 48px; justify-content: flex-end; padding-right: 9px; }   /* 「부서홈 | 홈으로」(R-409) */
 .tdn .tn-dept::after { content: ""; position: absolute; right: 0; top: 16px; width: 1px; height: 12px; background: var(--line); }
 
 .tn-snooze { margin-top: 8px; }

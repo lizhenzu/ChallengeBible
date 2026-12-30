@@ -74,6 +74,16 @@ public partial class OfficeTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
+    public async Task 학생이_여는_생일자_보기에는_부서홈_버튼이_없다()
+    {
+        var r = await (await Login("kid")).GetAsync("/kids/birthdays");
+        var html = await r.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        Assert.DoesNotContain("hb-dept", html);                       // R-409: 교사 · 관리자에게만
+        Assert.Contains("<a class=\"hb\" href=\"/\">", html);
+    }
+
+    [Fact]
     public async Task 선물_설정과_출석_하위_화면에는_부서홈_버튼을_더하지_않는다()
     {
         var c = await Login("admin");
