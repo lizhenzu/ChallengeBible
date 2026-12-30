@@ -278,7 +278,8 @@
     const ORDER = WHO.map(n => ALL.findIndex(x => x[0] == n)), XX = i => 225 + i * 210, rest = [...Array(ALL.length).keys()].filter(i => !ORDER.includes(i)).concat([-1]);
     ORDER.forEach((j, i) => tl.to(fs[j], { x: XX(i) - pos[j][0], y: 700 - pos[j][1], duration: .8, ease: 'power2.inOut' }, b.s + i * .09));
     rest.forEach((j, i) => { const f = j < 0 ? me : fs[j], p = j < 0 ? [960, CY] : pos[j]; tl.to(f, { x: (D7 ? 640 : 480) + i * 320 - p[0], y: 440 - p[1], scale: j < 0 ? .7 : 1, duration: .8, ease: 'power2.inOut' }, b.s + i * .06); });
-    if (/[?&]few=1/.test(location.search)) { edges.forEach(e => e.style.visibility = 'hidden'); rest.forEach(j => tl.to(j < 0 ? me : fs[j], { opacity: 0, duration: .35 }, b.s)); }   // v7: 혼잡 줄이기(윗줄과 초록 선 없앰)
+    const FEW = +(new URLSearchParams(location.search).get('few') || 0);   // v7 시안: 혼잡 줄이기. 1 윗줄과 초록 선 없앰, 3 아래 길 선만 남김
+    if (FEW) { edges.forEach((e, i) => { if (FEW == 1 || i == 0) e.style.visibility = 'hidden'; }); rest.forEach(j => tl.to(j < 0 ? me : fs[j], { opacity: 0, duration: .35 }, b.s)); }
     k.line(130, 100, '함께 걷는 길은, ' + span(MT, '넓어집니다'), b.s, c.s - .25); sfx(b.s, 'whoosh', .6);
     // 영아부부터 장년부까지: 차례로 켜짐
     const me4 = [me].concat(rest.filter(j => j >= 0).map(j => fs[j]));
@@ -286,7 +287,7 @@
     k.line(130, 100, '영아부부터 ' + span(YL, '장년부까지'), c.s, c.e + .2); k.line(250, 76, span('#cfd8ea', '누구나 함께할 수 있어요'), c.s + 2.0, c.e + .2);
     [2.3, 3.2].forEach(dt => ORDER.forEach((j, i) => k.hop(fs[j], 700 - pos[j][1], c.s + dt + i * .07, 36, .4)));
     // 마지막: 제목 둘레에 모두
-    const t1 = c.e + .35; lbs.forEach(p => tl.to(p, { opacity: 0, duration: .25 }, t1));
+    const t1 = c.e + .35; lbs.forEach(p => tl.to(p, { opacity: 0, duration: .25 }, t1)); if (FEW) rest.forEach(j => tl.to(j < 0 ? me : fs[j], { opacity: 1, duration: .35 }, t1 + .2));
     const final = [me, ...fs]; const RING = final.map((_, i) => { const top = i < 6; const n = 6; return [185 + (i % n) * 310 + (D7 && !top ? 155 : 0), top ? (V7 ? 242 : 210) : 895]; });
     final.forEach((f, i) => { const base = i == 0 ? [960, CY] : pos[i - 1]; tl.to(f, { x: RING[i][0] - base[0], y: RING[i][1] - base[1], scale: i == 0 ? .65 : 1, duration: .8, ease: 'power3.inOut' }, t1 + (i % 6) * .04); }); tl.to(edges, { opacity: 0, duration: .3 }, t1); sfx(t1, 'whoosh', .6);
     const title = k.txt(400, 180, span(PK, '함께') + ' 걷는 길'), sub = k.txt(660, 70, '도전' + span(KG, '!') + span(TB, '!') + span(KP, '!') + '성경말씀'); k.show(title, t1 + .5); k.show(sub, t1 + 1.0); sfx(t1 + .5, 'bell', .9); k.burst(960, 540, t1 + .8, 34, 800);
