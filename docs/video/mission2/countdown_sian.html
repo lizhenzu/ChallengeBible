@@ -32,9 +32,12 @@ if (V === 'A') {   // 4색 링이 한 칸씩 찬다
   const R = 280, L = 2 * Math.PI * R, seg = L / 5;
   const g = $(`<div style="position:absolute;left:640px;top:220px;width:640px;height:640px"><svg width="640" height="640" viewBox="0 0 640 640" style="transform:rotate(-90deg);overflow:visible"><circle cx="320" cy="320" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="22"/>${C.map((c, i) => `<circle class=a cx="320" cy="320" r="${R}" fill="none" stroke="${c}" stroke-width="22" stroke-linecap="round" stroke-dasharray="0 ${L}" transform="rotate(${i * 72} 320 320)" style="filter:drop-shadow(0 0 14px ${c})"/>`).join('')}</svg></div>`);
   g.querySelectorAll('.a').forEach((a, i) => { gsap.set(a, { opacity: 0 }); master.set(a, { opacity: 1 }, i); master.fromTo(a, { attr: { 'stroke-dasharray': `0.1 ${L}` } }, { attr: { 'stroke-dasharray': `${seg - 30} ${L}` }, duration: .7, ease: 'power2.out', immediateRender: false }, i); });
-  NS.forEach((n, i) => { const e = $(`<div class=n style="top:370px;font-size:340px">${n}</div>`); pop(e, i); out(e, i === 4 ? END - .05 : i + .86); sfx(i, 'pop', .8); });
-  const s = sub(940);
-  master.to(g, { scaleY: .01, opacity: 0, duration: .3, ease: 'power2.in' }, END); sfx(4, 'ding', .5); endLine();
+  NS.forEach((n, i) => { const e = $(`<div class=n style="top:370px;font-size:340px">${n}</div>`); pop(e, i); out(e, i === 4 ? 4.36 : i + .86); sfx(i, 'pop', .8); });
+  const s = $(`<div class=sub style="top:940px">곧 시작해요</div>`); master.to(s, { opacity: 0, duration: .2 }, 4.38);
+  master.to(g, { scaleY: .012, duration: .24, ease: 'power2.in' }, 4.5); master.set(g, { opacity: 0 }, 4.745); sfx(4, 'ding', .5); sfx(4.5, 'whoosh', .6);
+  // 납작해진 링(폭 580px)과 같은 길이의 빛 줄이 이어받아 펼쳐졌다가 점으로 모인다
+  master.fromTo('#line', { opacity: 1, scaleX: .42 }, { opacity: 1, scaleX: 1, duration: .14, ease: 'power2.out', immediateRender: false }, 4.74);
+  master.to('#line', { opacity: 0, scaleX: .02, duration: .12, ease: 'power2.in' }, 4.88);
 } else if (V === 'B') {   // 숫자가 빛 줄에서 펼쳐지고 접힌다
   NS.forEach((n, i) => { const c = C[i];
     const e = $(`<div class=n style="top:300px;font-size:480px;color:${c};text-shadow:0 0 80px ${c}88">${n}</div>`);

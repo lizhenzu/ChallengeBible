@@ -102,7 +102,7 @@ if (V === 'A' || V === 'C') {
     t = .3;
   } else {
     // 1) 클로버 등장(잎이 차례로 피어남)
-    clv.leaves.forEach((g, i) => master.fromTo(g, { opacity: 0, scale: .85, svgOrigin: g.dataset.o }, { opacity: 1, scale: 1, svgOrigin: g.dataset.o, duration: .7, ease: 'sine.out', immediateRender: false }, .3 + i * .15));
+    clv.leaves.forEach((g, i) => master.fromTo(g, { opacity: 0, scale: .85, svgOrigin: g.dataset.o }, { opacity: 1, scale: 1, svgOrigin: g.dataset.o, duration: .6, ease: 'sine.out', immediateRender: false }, .04 + i * .15));
     master.fromTo(clv.stem, { opacity: 0 }, { opacity: 1, duration: .6, immediateRender: false }, .8);
     clv.leaves.forEach(g => gsap.set(g, { opacity: 0 })); gsap.set(clv.stem, { opacity: 0 });
     sfx(.3, 'whoosh', .5); sfx(1.0, 'ding', .6);

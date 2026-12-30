@@ -164,21 +164,28 @@ function s1() {
   const dot = (c, n) => `<span style="width:56px;height:56px;border-radius:50%;background:${c};color:#fff;display:inline-grid;place-items:center;font:800 28px Pre">${n}</span>`;
   const c1 = card('가족팀', `${dot('#10B981', '김')}${dot('#EC4899', '엄')}${dot('#3B82F6', '아')}${dot('#F59E0B', '할')}`, '#EC4899', 330), c2 = card('친구팀', `${dot('#3B82F6', '김')}${dot('#14B8A6', '이')}`, '#3B82F6', 1070);
   reveal(c1, L1.s + .2, { y: 60, sc: .9, e: 'back.out(1.6)' }); reveal(c2, L1.s + .6, { y: 60, sc: .9, e: 'back.out(1.6)' }); sfx(L1.s + .3, 'pop', .6); sfx(L1.s + .7, 'pop', .6, 1.2);
-  // 말에 맞춤(v10): 「가족팀이나」 가족팀 → 「친구팀」 친구팀도 켜짐 → 「친구팀은」 가족팀이 흐려짐 → 「두 명」 얼굴 2개
-  master.to(c2, { opacity: .35, duration: .3 }, L2.s + .2); master.to(c1, { scale: 1.05, duration: .4 }, L2.s + .5);
-  master.to(c2, { opacity: 1, scale: 1.05, duration: .4 }, L2.s + 1.4);
-  master.to(c1, { opacity: .35, scale: 1, duration: .4 }, L3.s + .2);
+  // 말에 맞춤(v11 시안 B): 원이 하나씩 → 「한 곳에만」 번갈아 켜짐 → 「두 명」 2명
+  const dim = (c, t) => master.to(c, { opacity: .35, scale: 1, duration: .35 }, t), lit = (c, t, k = 1.05) => master.to(c, { opacity: 1, scale: k, duration: .4 }, t);
+  const nameUp = (c, t) => { const tx = document.createElement('span'); tx.textContent = c.firstChild.textContent; c.firstChild.replaceWith(tx); gsap.set(tx, { y: 39 }); master.to(tx, { y: 0, duration: .35, ease: 'power2.inOut' }, t); };
+  const sb1 = c1.querySelector('.sb'), sb2 = c2.querySelector('.sb'), f1 = sb1.querySelectorAll('span'), f2 = sb2.querySelectorAll('span');
+  nameUp(c1, L2.s + .45); nameUp(c2, L2.s + 1.35);
+  const T1 = L2.s + .55, T2 = L2.s + 1.45, T3 = L2.s + 2.5, T4 = L3.s + .15, T5 = L3.s + 1.1;
+  // 원이 하나씩 들어오고, 「한 곳에만」은 번갈아 켜짐
+  gsap.set([sb1, sb2], { opacity: 1 }); gsap.set([...f1, ...f2], { opacity: 0, y: -50, scale: .4 });
+  dim(c2, L2.s + .2); lit(c1, T1); master.to(f1, { opacity: 1, y: 0, scale: 1, duration: .35, stagger: .14, ease: 'back.out(2)' }, T1);
+  lit(c2, T2); dim(c1, T2); master.to(f2, { opacity: 1, y: 0, scale: 1, duration: .35, stagger: .2, ease: 'back.out(2)' }, T2 + .1);
+  lit(c1, T3); dim(c2, T3); lit(c2, T3 + .65); dim(c1, T3 + .65);
+  lit(c2, T4, 1.1);
+  const tg = document.createElement('div'); tg.textContent = '2명'; tg.style.cssText = 'position:absolute;left:1070px;width:520px;top:700px;text-align:center;font:900 76px Pre;color:#60A5FA;opacity:0'; c2.parentNode.appendChild(tg);
+  master.to(f2, { scale: 1.4, margin: '0 12px', duration: .3, stagger: .15, ease: 'back.out(2)' }, T5); master.fromTo(tg, { opacity: 0, y: -30 }, { opacity: 1, y: 30, duration: .4, immediateRender: false }, T5 + .1);
+  master.to(tg, { opacity: 0, duration: .3 }, D - .6);
   // 결정 8(2026-12-12): 켜진 카드 둘레에 은은한 빛 맥박(크기 변화 없음 · 퍼지는 원 없음) — 정지로 보이는 구간을 움직임으로 채운다
   const breathe = (el, c, t0, t1) => { const n = Math.floor((t1 - t0) / 1.0); if (n < 1) return;
     const orig = el.style.boxShadow || '0 0 0 0 rgba(0,0,0,0)';   // 카드 원래 빛으로 시작하고 원래 빛으로 돌아온다(맥박 앞뒤로 빛이 튀지 않게)
     master.fromTo(el, { boxShadow: orig }, { boxShadow: `0 0 56px 6px ${c}aa`, duration: .5, yoyo: true, repeat: n * 2 - 1, ease: 'sine.inOut', immediateRender: false }, t0);
     master.set(el, { boxShadow: orig }, t0 + n * 1.0 + .02); };
-  breathe(c1, '#EC4899', L2.s + 2.0, L3.s); breathe(c2, '#3B82F6', L3.s + .6, Math.min(D - .7, L3.e + .9));
-  sfx(L2.s + .55, 'pop', .4, 1.3); sfx(L2.s + 1.45, 'pop', .4, 1.4); sfx(L3.s + .2, 'whoosh', .35, 1.2); sfx(L3.s + 1.1, 'pop', .45, 1.2);
-  [[c1, L2.s + .55], [c2, L3.s + 1.0]].forEach(([c, t]) => { const tx = document.createElement('span'); tx.textContent = c.firstChild.textContent; c.firstChild.replaceWith(tx); gsap.set(tx, { y: 39 }); master.to(tx, { y: 0, duration: .4, ease: 'power2.inOut' }, t); });
-  // 친구팀 두 명, 가족팀 여러 명
-  master.to(c1.querySelector('.sb'), { opacity: 1, duration: .5 }, L2.s + .65); master.fromTo(c2.querySelector('.sb'), { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(2)', immediateRender: false }, L3.s + 1.1);
-  master.to(c2.querySelectorAll('.sb span'), { scale: 1.35, duration: .28, stagger: .12, yoyo: true, repeat: 1, ease: 'sine.inOut' }, L3.s + 1.65);
+  breathe(c2, '#3B82F6', L3.s + .6, Math.min(D - .7, L3.e + .9));
+  sfx(T1, 'pop', .4, 1.3); sfx(T2, 'pop', .4, 1.4); sfx(T3, 'pop', .3, 1.2); sfx(T4, 'whoosh', .35, 1.2); sfx(T5, 'pop', .45, 1.2);
   unfold(); fold(D - .55);
 }
 function s2() {
