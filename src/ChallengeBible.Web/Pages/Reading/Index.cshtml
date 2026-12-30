@@ -38,7 +38,9 @@
     // 읽다 만 장이면 그 장의 진행을, 아니면 마지막으로 다 읽은 장을 알려 준다
     string resumeSub = r.VersesRead == 0 && d.LastRead is { } lr
         ? $"{DayWord(lr.Day)} {(lr.BookId == r.BookId ? "" : ReadingPageBase.BookName(lr.BookId) + " ")}{lr.Chapter}{Unit(lr.BookId)}까지 읽었어요"
-        : $"{r.Verse}절부터 · {r.VerseCount}절 중 {r.VersesRead}절 읽음";
+        : r.VersesRead > 0 && r.LastVerse < r.VerseCount
+            ? $"{r.Chapter}{Unit(r.BookId)} {r.LastVerse}절까지 읽었어요"
+            : $"{r.VerseCount}절 중 {r.VersesRead}절 읽음";
 
     // 최근 4주: 일요일 시작 4줄, 오늘 뒤는 빈 칸
     var gridStart = d.Today.AddDays(-(int)d.Today.DayOfWeek - 21);
@@ -108,7 +110,7 @@
         <div class="rh-rk"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>@(fresh ? "읽기 시작" : "이어 읽기")</div>
         <div class="rh-rm">
             <div>
-                <div class="rh-rt">@ReadingPageBase.BookName(r.BookId) @(r.Chapter)@Unit(r.BookId)</div>
+                <div class="rh-rt">@ReadingPageBase.BookName(r.BookId) @(r.Chapter)@Unit(r.BookId)@(fresh ? "" : $" {r.Verse}절")</div>
                 <div class="rh-rs">@resumeSub</div>
             </div>
             <span class="rh-go"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2F5A3A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"></path></svg></span>

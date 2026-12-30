@@ -197,9 +197,13 @@ public class ReadingServiceTests
         Assert.False(await As(_me).SavePositionAsync(1, 24, 9));         // 없는 절
 
         _time.Now = _time.Now.AddMinutes(1);
-        await As(_me).SetVersesAsync(1, 24, 1, 1, true);                 // 한 절이라도 읽으면 그 장의 보던 곳
+        await As(_me).SetVersesAsync(1, 24, 1, 1, true);                 // 1절까지 읽으면 2절
         var s3 = await As(_me).SummaryAsync();
-        Assert.Equal(((byte)1, (short)24, (short)3, 1), (s3.Resume.BookId, s3.Resume.Chapter, s3.Resume.Verse, s3.Resume.VersesRead));
+        Assert.Equal(((byte)1, (short)24, (short)2, (short)1), (s3.Resume.BookId, s3.Resume.Chapter, s3.Resume.Verse, s3.Resume.LastVerse));
+
+        _time.Now = _time.Now.AddMinutes(1);
+        await As(_me).SetVersesAsync(1, 24, 3, 3, true);                 // 끝 절까지 읽었는데 2절이 빠짐 → 2절
+        Assert.Equal((short)2, (await As(_me).SummaryAsync()).Resume.Verse);
     }
 
     [Fact]
