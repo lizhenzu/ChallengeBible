@@ -48,7 +48,7 @@
     master.fromTo(r.ring, { scale: 1 }, { scale: 1.14, duration: .2, yoyo: true, repeat: 1, immediateRender: false }, t + 1.1); sfx(t + 1.1, 'ding', .5, 1.1);
     const pl = $(`<div style="position:absolute;left:${fx - 50}px;top:${fy - 80}px;height:56px;padding:0 22px;border-radius:28px;background:${C[row]};color:#0a0d12;font:900 34px/56px Pre;white-space:nowrap;opacity:0;z-index:41">+1점</div>`);
     gsap.set(pl, { left: STX + 130, top: r.cy - 28 });   // 제목을 가리지 않게 점수 링 옆에서 뜬다(v9)
-    master.fromTo(pl, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .3, ease: 'back.out(2)', immediateRender: false }, t + 1.1);
+    master.fromTo(pl, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .3, ease: 'back.out(2)', immediateRender: false }, t);
     master.to(pl, { opacity: 0, duration: .4 }, t + 2.0);
   }
   // ───────── 글 · 폰 도우미 ─────────

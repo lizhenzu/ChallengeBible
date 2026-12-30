@@ -50,15 +50,20 @@ function missions(t0, hd) {
   master.to(hl, { opacity: 0, duration: .5, ease: 'sine.inOut' }, t0 + 1.9);
   sfx(t0, 'whoosh', .7);
   const P = { a: 0, r: 0 };   // 원 위치(각도 · 반지름) 보간용
-  const dots = MC.map((c, k) => { const d = el({ width: '44px', height: '44px', background: c, boxShadow: glow(c), zIndex: 5 }, '', 'dot'); gsap.set(d, { x: CX - 22, y: LY - 22, scale: .3 }); return d; });
-  const lbs = MN.map((w, k) => { const l = el({ zIndex: 5 }, w, 'lb'); gsap.set(l, { x: CX + XS[k], y: LY - 96 }); return l; });
+  const dots = MC.map((c, k) => { const d = el({ width: '92px', height: '92px', background: c, zIndex: 5, boxSizing: 'border-box', border: '5px solid #fff', margin: '-24px 0 0 -24px' }, '', 'dot'); gsap.set(d, { x: CX - 22, y: LY - 22, scale: .3 });
+    const s = document.createElement('span'); s.className = 'in'; s.textContent = MN[k]; s.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;font:900 30px Pre;color:#fff;opacity:0;white-space:nowrap'; d.appendChild(s); return d; });
+  const lbs = MN.map((w, k) => { const l = el({ zIndex: 8 }, w, 'lb'); gsap.set(l, { x: CX + XS[k], y: LY - 126 }); return l; });
   dots.forEach((d, k) => {
     master.to(d, { opacity: 1, scale: 1, duration: .5, ease: 'sine.out' }, t0);
     master.to(d, { x: CX + XS[k] - 22, duration: Math.abs(XS[k]) > 300 ? 1.15 : .95, ease: 'sine.inOut' }, t0);
     master.to(d, { y: LY - 32, duration: .45, ease: 'sine.inOut' }, t0 + .7 + k * .1); master.to(d, { y: LY - 22, duration: .45, ease: 'sine.inOut' }, t0 + 1.15 + k * .1);
     const l = lbs[k];
     master.fromTo(l, { opacity: 0 }, { opacity: 1, duration: .5, ease: 'sine.out', immediateRender: false }, t0 + .8 + k * .1);
-    master.to(l, { opacity: 0, y: LY - 106, duration: .4, ease: 'sine.inOut' }, t0 + 2.0);
+    // 이름이 살짝 늘어지며 점 안으로 녹아 들어가고, 점이 한 번 부풀며 받는다(2026-12-30 v10)
+    const h = l.offsetHeight, s = d.querySelector('.in');
+    master.to(l, { keyframes: [{ y: LY - 70, scaleX: .9, scaleY: 1.2, filter: 'blur(1px)', duration: .32, ease: 'sine.in' }, { y: LY - h / 2, scaleX: .65, scaleY: .65, filter: 'blur(0px)', duration: .3, ease: 'sine.out' }] }, t0 + 1.6);
+    master.to(l, { opacity: 0, duration: .14 }, t0 + 2.12); master.to(s, { opacity: 1, duration: .14 }, t0 + 2.1);
+    master.to(d, { scale: 1.16, duration: .14, yoyo: true, repeat: 1, ease: 'sine.inOut' }, t0 + 2.12);
   });
   if (hd) master.to(hd, { opacity: 0, scale: .5, duration: .5, ease: 'sine.inOut' }, t0 + 1.9);
   // 원으로: 수평 자리(각도 180 · 180 · 0 · 0 쪽)에서 원 위 자리(말씀 위, 퀴즈 오른쪽, 기도 아래, 암송 왼쪽)로 옮겨 가며 한 바퀴
