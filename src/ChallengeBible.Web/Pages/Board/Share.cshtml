@@ -3,22 +3,15 @@
 @using ChallengeBible.Infrastructure.Data
 @{
     var slug = Model.Tenant.Current.Slug;
-    ViewData["OgTitle"] = Model.PostTitle;
-    ViewData["OgDescription"] = $"{Model.Tenant.Current.Name} · {BoardKind.Name(Model.Kind)}";
+    ViewData["OgTitle"] = Model.Post.Title;
+    ViewData["OgDescription"] = $"{Model.Tenant.Current.Name} · {BoardKind.Name(Model.Post.Kind)}";
     ViewData["OgImage"] = Model.Image;
 }
 <link rel="stylesheet" href="~/css/board.css" asp-append-version="true" />
 <main class="gut w760 bbs bbs-share"><div class="wrap">
     <img class="bbs-og" src="@Model.Image" alt="" />
-    <p class="bbs-meta">@Model.Tenant.Current.Name · @BoardKind.Name(Model.Kind)</p>
-    <h1 class="bbs-title">@Model.PostTitle</h1>
-    @if (Model.LoggedIn)
-    {
-        <p>이 부서의 승인된 회원만 글을 볼 수 있어요.</p>
-        <a class="bbs-save" href="/">홈으로</a>
-    }
-    else
-    {
-        <a class="bbs-save" href="/account/login?returnUrl=@Uri.EscapeDataString(ViewContext.HttpContext.Request.Path.Value!)">로그인하고 글 보기</a>
-    }
+    <p class="bbs-meta">@Model.Tenant.Current.Name · @BoardKind.Name(Model.Post.Kind)</p>
+    <h1 class="bbs-title">@Model.Post.Title</h1>
+    <a class="bbs-save" href="@Model.PostUrl" data-go>글 보기</a>
 </div></main>
+<script>location.replace(document.querySelector('[data-go]').href);</script>

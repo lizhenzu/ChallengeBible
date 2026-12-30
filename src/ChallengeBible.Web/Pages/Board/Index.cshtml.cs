@@ -7,8 +7,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace ChallengeBible.Web.Pages.Board;
 
-/// <summary>`/{slug}/notice` 공지사항 · `/{slug}/board` 게시판 목록(ADR 0179): 고정 글이 위, 20개씩, 제목 · 내용 검색. 승인 회원만.</summary>
-public class IndexModel(BoardService board, TenantContext tenant, TimeProvider time) : BoardPageBase, ITitled
+/// <summary>`/{slug}/notice` 공지사항 · `/{slug}/board` 게시판 목록(ADR 0179): 고정 글이 위, 20개씩, 제목 · 내용 검색. 누구나 본다(ADR 0180).</summary>
+public class IndexModel(BoardService board, TenantContext tenant, TimeProvider time) : BoardPageBase, ITitled, IPublicTenantPage
 {
     public string Title => BoardKind.Name(Kind);
     public TenantContext Tenant => tenant;
@@ -29,6 +29,7 @@ public class IndexModel(BoardService board, TenantContext tenant, TimeProvider t
     public async Task<IActionResult> OnGetAsync(int p, CancellationToken ct)
     {
         if (tenant.IsLobby) return NotFound();
+        NoIndex();
         List = await board.ListAsync(Kind, Q, p, ct);
         return Page();
     }

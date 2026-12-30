@@ -8,8 +8,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace ChallengeBible.Web.Pages.Board;
 
-/// <summary>`/{slug}/notice/{id}` · `/{slug}/board/{id}` 글(ADR 0179): 내용 · 첨부 · 댓글 · 주소 복사. 승인 회원만.</summary>
-public partial class ViewModel(BoardService board, TenantContext tenant, TimeProvider time) : BoardPageBase, ITitled
+/// <summary>`/{slug}/notice/{id}` · `/{slug}/board/{id}` 글(ADR 0179): 내용 · 첨부 · 댓글 · 주소 복사. 누구나 보고(ADR 0180) 쓰기는 승인 회원만.</summary>
+public partial class ViewModel(BoardService board, TenantContext tenant, TimeProvider time) : BoardPageBase, ITitled, IPublicTenantPage
 {
     public string Title => Item?.Post.Title ?? BoardKind.Name(Kind);
     public TenantContext Tenant => tenant;
@@ -33,9 +33,22 @@ public partial class ViewModel(BoardService board, TenantContext tenant, TimePro
     {
         if (tenant.IsLobby) return NotFound();
         if (await board.GetAsync(Kind, Id, ct) is null) return NotFound();
-        if (User.ImpersonatorId() is null) await board.ViewedAsync(Id, Me, ct);   // 가장 중에는 그 사람이 읽은 것이 아니다
+        NoIndex();
+        await CountAsync(ct);
         Item = (await board.GetAsync(Kind, Id, ct))!;
         return Item is null ? NotFound() : Page();
+    }
+
+    /// <summary>조회수(R-415): 로그인한 사람은 계정, 아니면 쿠키로 하루 한 번. 가장 로그인과 미리보기 수집기는 세지 않는다.</summary>
+    private async Task CountAsync(CancellationToken ct)
+    {
+        if (User.ImpersonatorId() is not null) return;   // 가장 중에는 그 사람이 읽은 것이 아니다
+        if (Me.Length > 0) { await board.ViewedAsync(Id, Me, ct); return; }
+        if (BoardService.IsRobot(Request)) return;
+        var (name, today) = ($"bbs{Id}", board.Today.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture));
+        if (Request.Cookies[name] == today) return;
+        Response.Cookies.Append(name, today, new CookieOptions { Path = Here, HttpOnly = true, Secure = Request.IsHttps, SameSite = SameSiteMode.Lax, MaxAge = TimeSpan.FromDays(1) });
+        await board.GuestViewedAsync(Id, ct);
     }
 
     public async Task<IActionResult> OnPostCommentAsync(int? parent, string? body, CancellationToken ct)

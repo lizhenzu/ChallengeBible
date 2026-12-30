@@ -38,7 +38,7 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time, IWebHost
         ("copy", Records, "성경필사"),
         ("prayer", Records, "365축복기도 기록 · 통계(남는 관리자 것까지 모두)"),   // ADR 0106, 2026-12-17 사용자
         ("messages", Records, "쪽지 · 응원 · 알림(남는 관리자 것까지 모두)"),   // ADR 0112 · 0154, 2026-12-04 · 2026-12-17 사용자
-        ("board", Records, "공지사항 · 게시판 글 · 댓글(남는 관리자 것까지 모두)"),   // ADR 0179
+        ("board", Records, "공지사항 · 자유게시판 글 · 댓글(남는 관리자 것까지 모두)"),   // ADR 0179
         ("requests", Records, "진급 · 참여 신청"),
         ("logs", Records, "검색 기록 · 감사 로그"),
         ("accounts", People, "가짜 계정(@fake-seed.test)"),
@@ -321,7 +321,7 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time, IWebHost
     {
         var label = p[0] switch
         {
-            "missions" => "미션", "attend" => "출석", "gifts" => "선물", "awards" => "시상", "teams" => "팀", "reading" => "통독", "copy" => "필사", "prayer" => "365축복기도", "messages" => "쪽지", "board" => "공지 · 게시판",
+            "missions" => "미션", "attend" => "출석", "gifts" => "선물", "awards" => "시상", "teams" => "팀", "reading" => "통독", "copy" => "필사", "prayer" => "365축복기도", "messages" => "쪽지", "board" => "공지 · 자유게시판",
             "requests" => "신청", "logs" => "로그", "audits" => "감사 로그", "accounts" => "계정", "members" => "회원", "people" or "roster" => "명부", _ => p[0],
         };
         return label + " " + (int.TryParse(p[1], out var n) ? n.ToString("N0") : p[1]);

@@ -206,7 +206,7 @@ builder.Services.AddRazorPages(o =>
     o.Conventions.AllowAnonymousToPage("/About/Index");   // 부서 소개 보기(ADR 0143): 누구나
     o.Conventions.AllowAnonymousToPage("/Bulletin/File");
     o.Conventions.AllowAnonymousToPage("/Praise/Index");   // 부서 찬양(ADR 0178): 누구나
-    o.Conventions.AllowAnonymousToPage("/Board/Share");   // 카톡 전달 주소(ADR 0179): 제목 · 대표 이미지만
+    foreach (var bp in new[] { "Index", "View", "File", "Share" }) o.Conventions.AllowAnonymousToPage("/Board/" + bp);   // 공지사항 · 자유게시판 보기(ADR 0180): 누구나
     o.Conventions.AllowAnonymousToPage("/Board/ShareImage");
     o.Conventions.AllowAnonymousToPage("/Album/Index");   // 사진첩(ADR 0118): 앨범 공개 범위가 "누구나"면 손님도
     o.Conventions.AllowAnonymousToPage("/Album/View");

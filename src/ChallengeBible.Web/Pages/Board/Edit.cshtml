@@ -13,6 +13,7 @@
 <main class="gut w760 bbs"><div class="wrap">
     <h1>@Model.Title</h1>
     <p class="err" role="alert" data-bbs-err hidden="@(Model.Error is null)">@Model.Error</p>
+    <p class="bbs-pub">올린 글과 첨부, 이름, 댓글은 로그인하지 않은 사람도 볼 수 있어요. 연락처나 아이 얼굴이 나온 자료는 피해 주세요.</p>
     <form method="post" enctype="multipart/form-data" class="bbs-form" data-bbs-form data-root="@root" data-max="@BoardService.MaxFiles" data-bytes="@BoardService.MaxBytes">
         <label class="bbs-f">제목<input class="in" name="title" maxlength="@BoardService.TitleMax" value="@Model.TitleText" placeholder="제목" required /></label>
         <label class="bbs-f">내용<textarea class="in" name="body" maxlength="@BoardService.BodyMax" rows="9" placeholder="내용" required>@Model.Body</textarea></label>
@@ -35,7 +36,6 @@
             }
             <label class="bbs-pick"><input type="file" name="og" accept="image/jpeg,image/png" data-bbs-og />이미지 고르기 (비우면 기본 이미지)</label>
             <img class="bbs-og" data-bbs-ogview alt="고른 대표 이미지" hidden />
-            <small class="bbs-warn">대표 이미지와 제목은 로그인 없이 보입니다. 아이 얼굴이 나온 사진은 피해 주세요.</small>
         </div>
         @if (Model.CanManage)
         {

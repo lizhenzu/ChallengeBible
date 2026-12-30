@@ -15,7 +15,7 @@ public sealed record BoardInput(string? Title, string? Body, bool Pinned, bool A
 
 /// <summary>
 /// 부서 공지사항 · 게시판(ADR 0179, R-414 ~ R-416). 한 기능을 종류(<see cref="BoardKind"/>)로 나눠 쓴다.
-/// 읽기 · 댓글은 그 부서 승인 회원. 공지는 교사 · 관리자가, 게시판은 승인 회원이 쓴다. 표는 RLS + 전역 필터,
+/// 읽기는 누구나(ADR 0180), 댓글은 그 부서 승인 회원. 공지는 교사 · 관리자가, 자유게시판은 승인 회원이 쓴다. 표는 RLS + 전역 필터,
 /// 파일은 부서 폴더(설정 Boards:Dir, 없으면 App_Data/boards)/{TenantId}/ 에 GUID 이름으로 두고 이 서비스로만 연다.
 /// </summary>
 public sealed class BoardService(IAppDb db, TenantContext tenant, TimeProvider time, IConfiguration config, IWebHostEnvironment env, BoardLimiter limiter)
@@ -31,13 +31,19 @@ public sealed class BoardService(IAppDb db, TenantContext tenant, TimeProvider t
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
     // ── 권한(R-414) ──
-    public bool CanRead => tenant.IsApproved && !tenant.IsLobby;
-    public bool CanWrite(string kind) => CanRead && (kind == BoardKind.Board || (kind == BoardKind.Notice && tenant.IsStaff));
+    /// <summary>읽기는 누구나(로그인 안 한 사람 · 다른 부서도, 2026-12-30 사용자 · ADR 0180). 임시 부서에는 없다.</summary>
+    public bool CanRead => !tenant.IsLobby;
+    /// <summary>글 · 댓글 쓰기는 그 부서 승인 회원만.</summary>
+    public bool CanJoin => tenant.IsApproved && !tenant.IsLobby;
+    public bool CanWrite(string kind) => CanJoin && (kind == BoardKind.Board || (kind == BoardKind.Notice && tenant.IsStaff));
     /// <summary>고정 · 댓글 막기: 공지는 교사 · 관리자, 게시판은 관리자.</summary>
-    public bool CanManage(string kind) => CanRead && ((kind == BoardKind.Notice && tenant.IsStaff) || (kind == BoardKind.Board && tenant.IsAdmin));
-    public bool CanEdit(BoardPost p, string me) => CanRead && (p.Kind == BoardKind.Notice ? tenant.IsStaff : p.AuthorUserName == me);
-    public bool CanDelete(BoardPost p, string me) => CanEdit(p, me) || (CanRead && tenant.IsAdmin);
-    public bool CanDeleteComment(string? author, string me) => CanRead && (author == me || tenant.IsAdmin);
+    public bool CanManage(string kind) => CanJoin && ((kind == BoardKind.Notice && tenant.IsStaff) || (kind == BoardKind.Board && tenant.IsAdmin));
+    public bool CanEdit(BoardPost p, string me) => CanJoin && (p.Kind == BoardKind.Notice ? tenant.IsStaff : p.AuthorUserName == me);
+    public bool CanDelete(BoardPost p, string me) => CanEdit(p, me) || (CanJoin && tenant.IsAdmin);
+    public bool CanDeleteComment(string? author, string me) => CanJoin && (author == me || tenant.IsAdmin);
+
+    /// <summary>검색 로봇 · 카톡 미리보기 수집기인가: 조회수를 세지 않고, 부서홈의 글 제목도 보내지 않는다(ADR 0180).</summary>
+    public static bool IsRobot(HttpRequest r) => new[] { "scrap", "bot", "yeti", "crawl", "spider", "slurp", "facebookexternalhit" }.Any(x => r.Headers.UserAgent.ToString().Contains(x, StringComparison.OrdinalIgnoreCase));
 
     // ── 읽기 ──
     public async Task<BoardList> ListAsync(string kind, string? q, int page, CancellationToken ct = default)
@@ -54,7 +60,7 @@ public sealed class BoardService(IAppDb db, TenantContext tenant, TimeProvider t
         return new(pinned, rows, page, pages, total);
     }
 
-    /// <summary>부서홈 칸: 종류마다 마지막 글의 제목 · 조회수(R-414). 읽을 수 없는 사람에게는 비어 있다.</summary>
+    /// <summary>부서홈 칸: 종류마다 마지막 글의 제목 · 조회수(R-414).</summary>
     public async Task<IReadOnlyDictionary<string, (string Title, int Views)>> LatestAsync(CancellationToken ct = default)
     {
         var d = new Dictionary<string, (string, int)>();
@@ -115,7 +121,7 @@ public sealed class BoardService(IAppDb db, TenantContext tenant, TimeProvider t
     /// <summary>조회수: 같은 사람은 하루(부서 날짜) 한 번만(R-415).</summary>
     public async Task ViewedAsync(int postId, string me, CancellationToken ct = default)
     {
-        var today = TenantClock.ToTenantDate(time.GetUtcNow(), tenant.Current.TimeZoneId);
+        var today = Today;
         await using var ctx = db.Create();
         if (!ctx.Database.IsRelational())   // 시험용 메모리 DB
         {
@@ -134,6 +140,17 @@ public sealed class BoardService(IAppDb db, TenantContext tenant, TimeProvider t
             catch (DbUpdateException) { return; }   // 동시에 두 번 열었다 — 다른 쪽이 셌다
         }
         await ctx.BoardPosts.Where(p => p.Id == postId).ExecuteUpdateAsync(s => s.SetProperty(p => p.ViewCount, p => p.ViewCount + 1), ct);
+    }
+
+    public DateOnly Today => TenantClock.ToTenantDate(time.GetUtcNow(), tenant.Current.TimeZoneId);
+
+    /// <summary>로그인 안 한 사람의 조회 1(하루 한 번은 화면이 쿠키로 거른다, R-415).</summary>
+    public async Task GuestViewedAsync(int postId, CancellationToken ct = default)
+    {
+        await using var ctx = db.Create();
+        if (ctx.Database.IsRelational()) { await ctx.BoardPosts.Where(p => p.Id == postId).ExecuteUpdateAsync(s => s.SetProperty(p => p.ViewCount, p => p.ViewCount + 1), ct); return; }
+        (await ctx.BoardPosts.SingleAsync(p => p.Id == postId, ct)).ViewCount++;
+        await ctx.SaveChangesAsync(ct);
     }
 
     // ── 쓰기 ──
@@ -233,7 +250,7 @@ public sealed class BoardService(IAppDb db, TenantContext tenant, TimeProvider t
     // ── 댓글 ──
     public async Task<string?> CommentAsync(string kind, int id, string me, int? parentId, string? body, CancellationToken ct = default)
     {
-        if (!CanRead) return NotAllowed;
+        if (!CanJoin) return NotAllowed;
         var text = Text(body);
         if (text.Length is 0 or > CommentMax) return $"댓글을 {CommentMax:N0}자 안으로 넣어 주세요.";
         await using var ctx = db.Create();
@@ -268,12 +285,15 @@ public sealed class BoardService(IAppDb db, TenantContext tenant, TimeProvider t
         return File.Exists(path) ? (path, f) : null;
     }
 
-    /// <summary>전달 주소의 글(로그인 없이 부른다 — 화면은 제목 · 대표 이미지만 쓴다, R-416).</summary>
+    /// <summary>전달 주소의 글(카톡 미리보기용, R-416).</summary>
     public async Task<BoardPost?> SharedAsync(string key, CancellationToken ct = default)
     {
         await using var ctx = db.Create();
         return await ctx.BoardPosts.AsNoTracking().SingleOrDefaultAsync(p => p.ShareKey == key && p.DeletedUtc == null, ct);
     }
+
+    /// <summary>카톡 미리보기 그림 주소: 고른 대표 이미지, 없으면 종류별 기본 그림.</summary>
+    public static string OgUrl(BoardPost p, string slug) => p.OgStoredName is { } og ? $"/{slug}/s/{p.ShareKey}/image?v={og[..8]}" : $"/images/og-{p.Kind}.png?v=2";
 
     public string? OgPath(BoardPost p) => p.OgStoredName is { } n && Path.Combine(Dir, n) is var path && File.Exists(path) ? path : null;
 

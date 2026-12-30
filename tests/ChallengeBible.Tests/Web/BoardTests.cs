@@ -89,7 +89,7 @@ public partial class BoardTests : IClassFixture<WebApplicationFactory<Program>>,
     private static async Task<string> Html(HttpClient c, string url) => WebUtility.HtmlDecode(await c.GetStringAsync(url));
 
     [Fact]
-    public async Task R_414_공지는_교사가_게시판은_회원이_쓰고_다른_부서와_손님은_못_본다()
+    public async Task R_414_공지는_교사가_게시판은_회원이_쓰고_보기는_누구나()
     {
         var teacher = await Member("t1", _kids.Id, Roles.Teacher);
         var student = await Member("s1", _kids.Id, Roles.Participant);
@@ -110,8 +110,33 @@ public partial class BoardTests : IClassFixture<WebApplicationFactory<Program>>,
         Assert.Contains("글쓰기", await Html(student, "/jamsil-kids/board"));
         Assert.Equal(HttpStatusCode.NotFound, (await student.GetAsync($"/jamsil-kids/board/{notice.Id}")).StatusCode);
 
-        Assert.Contains("/account/login", (await Guest().GetAsync($"/jamsil-kids/notice/{notice.Id}")).Headers.Location!.ToString());
-        Assert.Contains("/account/onboard", (await other.GetAsync($"/jamsil-kids/notice/{notice.Id}")).Headers.Location!.ToString());
+        // 로그인 안 한 사람 · 다른 부서도 보지만(ADR 0180) 쓰지는 못한다 — 다른 부서의 관리자라도
+        var url = $"/jamsil-kids/notice/{notice.Id}";
+        await Send(student, url + "?handler=Comment", new() { ["body"] = "보이는 댓글" });
+        int comment;
+        using (var raw = InMemoryDb.Raw(_db)) comment = raw.BoardComments.Single().Id;
+        foreach (var c in new[] { Guest(), other })
+        {
+            var r = await c.GetAsync(url);
+            var html = WebUtility.HtmlDecode(await r.Content.ReadAsStringAsync());
+            foreach (var seen in new[] { "겨울 성경학교 내용", "김t1", "보이는 댓글" }) Assert.Contains(seen, html);
+            foreach (var no in new[] { "handler=Comment", "handler=Delete", "handler=Manage", "/edit" }) Assert.DoesNotContain(no, html);
+            Assert.Contains("noindex", r.Headers.GetValues("X-Robots-Tag").Single());
+            foreach (var kind in new[] { "notice", "board" }) Assert.DoesNotContain("글쓰기", await Html(c, "/jamsil-kids/" + kind));
+            Assert.Equal(HttpStatusCode.Redirect, (await c.GetAsync("/jamsil-kids/board/edit")).StatusCode);
+            await Send(c, "/jamsil-kids/board/edit", Text("바깥 글"));
+            await Send(c, url + "?handler=Comment", new() { ["body"] = "바깥 댓글" });
+            await Send(c, url + "?handler=DeleteComment", new() { ["comment"] = comment.ToString() });
+            await Send(c, url + "?handler=Manage", new() { ["pinned"] = "false" });
+            await Send(c, url + "?handler=Delete", []);
+        }
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            Assert.Equal(2, raw.BoardPosts.Count());
+            Assert.Null(raw.BoardComments.Single().DeletedUtc);
+        }
+        Assert.Equal((true, null), (Post("겨울 성경학교").Pinned, Post("겨울 성경학교").DeletedUtc));
+        Assert.Contains("로그인하고 댓글 쓰기", await Html(Guest(), url));
         Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync($"/jamsil-infant/notice/{notice.Id}")).StatusCode);
     }
 
@@ -194,21 +219,29 @@ public partial class BoardTests : IClassFixture<WebApplicationFactory<Program>>,
         foreach (var c in new[] { s, s, teacher }) await c.GetAsync($"/jamsil-kids/notice/{p.Id}");
         Assert.Equal(2, Post("마지막 공지").ViewCount);
         await Guest().GetAsync($"/jamsil-kids/s/{p.ShareKey}");   // 카톡 미리보기는 세지 않는다
+        var bot = Guest();
+        bot.DefaultRequestHeaders.UserAgent.ParseAdd("kakaotalk-scrap/1.0");
+        await bot.GetAsync($"/jamsil-kids/notice/{p.Id}");
         Assert.Equal(2, Post("마지막 공지").ViewCount);
+        var g = Guest();
+        for (var i = 0; i < 2; i++) await g.GetAsync($"/jamsil-kids/notice/{p.Id}");   // 로그인 안 한 사람도 하루 한 번
+        Assert.Equal(3, Post("마지막 공지").ViewCount);
 
         using (var raw = InMemoryDb.Raw(_db)) { raw.Tenants.Single(t => t.Id == _kids.Id).MissionBookEnabled = true; raw.SaveChanges(); }
         var home = await Html(s, "/jamsil-kids/welcome");
-        Assert.Contains("<span>마지막 공지</span><em>조회 2</em>", home);
+        Assert.Contains("<span>마지막 공지</span><em>조회 3</em>", home);
+        Assert.Contains("자유게시판", home);
         Assert.Contains("data-id=\"board\" href=\"/jamsil-kids/board\"", home);
         Assert.Equal(["notice", "board", "mission", "bulletin", "word", "family", "praise", "album", "about"], Regex.Matches(home, "data-id=\"([a-z]+)\"").Select(m => m.Groups[1].Value));   // 2026-12-30 사용자 순서
         Assert.Contains(">주보</span>", home);
+        Assert.DoesNotContain("마지막 공지", await Html(bot, "/jamsil-kids/welcome"));   // 검색 로봇에게는 글 제목을 빼고
         var guest = await Html(Guest(), "/jamsil-kids/welcome");
-        Assert.DoesNotContain("마지막 공지", guest);
-        Assert.Contains("data-id=\"notice\" href=\"/account/login?returnUrl=%2Fjamsil-kids%2Fnotice\"", guest);
+        Assert.Contains("<span>마지막 공지</span><em>조회 3</em>", guest);
+        Assert.Contains("data-id=\"notice\" href=\"/jamsil-kids/notice\"", guest);
     }
 
     [Fact]
-    public async Task R_416_첨부는_허용한_파일만_회원에게만_열린다()
+    public async Task R_416_첨부는_허용한_파일만_올리고_누구나_연다()
     {
         var s = await Member("s7", _kids.Id, Roles.Participant);
         var other = await Member("o7", _infant.Id, Roles.Teacher);
@@ -232,10 +265,10 @@ public partial class BoardTests : IClassFixture<WebApplicationFactory<Program>>,
         Assert.Null(pdf.Content.Headers.ContentDisposition);
         Assert.Equal("attachment", (await s.GetAsync($"/jamsil-kids/board/file/{files[0].Id}?dl=1")).Content.Headers.ContentDisposition!.DispositionType);
         Assert.Equal("attachment", (await s.GetAsync($"/jamsil-kids/board/file/{files[2].Id}")).Content.Headers.ContentDisposition!.DispositionType);
-        Assert.Equal(HttpStatusCode.Redirect, (await Guest().GetAsync($"/jamsil-kids/board/file/{files[0].Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Guest().GetAsync($"/jamsil-kids/board/file/{files[0].Id}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync($"/jamsil-infant/board/file/{files[0].Id}")).StatusCode);
         await Send(s, $"/jamsil-kids/board/{id}?handler=Delete", []);
-        Assert.Equal(HttpStatusCode.NotFound, (await s.GetAsync($"/jamsil-kids/board/file/{files[0].Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Guest().GetAsync($"/jamsil-kids/board/file/{files[0].Id}")).StatusCode);
     }
 
     [Fact]
@@ -252,7 +285,7 @@ public partial class BoardTests : IClassFixture<WebApplicationFactory<Program>>,
     }
 
     [Fact]
-    public async Task R_416_전달_주소는_손님에게_제목과_대표_이미지만_회원은_글로()
+    public async Task R_416_전달_주소는_미리보기에_제목과_대표_이미지만_누르면_글로()
     {
         var teacher = await Member("t8", _kids.Id, Roles.Teacher);
         await Send(teacher, "/jamsil-kids/notice/edit", new() { ["title"] = "전달 공지", ["body"] = "비밀 내용", ["allow"] = "true" }, ("files", "비밀파일.pdf", Pdf));
@@ -264,8 +297,10 @@ public partial class BoardTests : IClassFixture<WebApplicationFactory<Program>>,
         Assert.Contains("noindex", r.Headers.GetValues("X-Robots-Tag").Single());
         Assert.Contains("property=\"og:title\" content=\"전달 공지\"", html);
         Assert.Contains("/images/og-notice.png", html);
+        Assert.Contains($"href=\"/jamsil-kids/notice/{p.Id}\" data-go", html);
         foreach (var hidden in new[] { "비밀 내용", "비밀파일", "김t8" }) Assert.DoesNotContain(hidden, html);
         Assert.Equal($"/jamsil-kids/notice/{p.Id}", (await teacher.GetAsync(url)).Headers.Location!.OriginalString);
+        Assert.Contains("property=\"og:title\" content=\"전달 공지\"", await Html(Guest(), $"/jamsil-kids/notice/{p.Id}"));   // 글 주소를 그대로 붙여도 나온다
         Assert.Equal(HttpStatusCode.NotFound, (await Guest().GetAsync($"/jamsil-infant/s/{p.ShareKey}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await Guest().GetAsync(url + "/image")).StatusCode);
 

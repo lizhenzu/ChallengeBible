@@ -66,7 +66,7 @@
 .bbs-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .bbs-pick:focus-within { outline: 2px solid var(--ring, #c7dbfa); outline-offset: 2px; }
 .bbs-og { display: block; width: 100%; margin-top: 8px; aspect-ratio: 1200 / 630; object-fit: cover; border-radius: 12px; }
-.bbs-f > small.bbs-warn { color: #b3332e; }
+.bbs-pub { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: #fdeeee; color: #b3332e; font-size: 13px; line-height: 1.6; }
 .bbs-chk { display: flex; align-items: center; gap: 9px; min-height: 44px; font-size: 14px; font-weight: 400; color: var(--fg); }
 .bbs-form > .bbs-chk:first-of-type, .bbs-form > .bbs-f + .bbs-chk { margin-top: 10px; }
 .bbs-chk input, .bbs-rm input { width: 20px; height: 20px; margin: 0; accent-color: #1f6fd6; }

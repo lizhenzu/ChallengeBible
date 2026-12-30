@@ -13,6 +13,9 @@ public abstract class BoardPageBase : PageModel
 {
     [FromRoute(Name = "kind")] public string Kind { get; set; } = "";
 
+    /// <summary>누구나 볼 수 있지만 검색 사이트에는 싣지 않는다(아이 이름 · 사진, ADR 0180).</summary>
+    protected void NoIndex() => Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
+
     public override void OnPageHandlerExecuting(PageHandlerExecutingContext context)
     {
         if (Kind is not (BoardKind.Notice or BoardKind.Board)) context.Result = NotFound();

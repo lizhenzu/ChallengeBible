@@ -7,6 +7,8 @@
     var post = Model.Item.Post; var me = Model.Me;
     ViewData["PbHomeL"] = true; ViewData["PbHomeHref"] = root; ViewData["PbHomeLabel"] = BoardKind.Name(Model.Kind); ViewData["PbTitle"] = "글";
     ViewData["PbAction"] = new[] { "홈으로", "/" };
+    ViewData["OgTitle"] = post.Title; ViewData["OgDescription"] = $"{Model.Tenant.Current.Name} · {BoardKind.Name(Model.Kind)}"; ViewData["OgImage"] = BoardService.OgUrl(post, slug);
+    var join = Model.Board.CanJoin;
     var manage = Model.Board.CanManage(Model.Kind);
     var photos = Model.Item.Files.Where(f => f.ContentType.StartsWith("image/")).ToList();
 }
@@ -56,7 +58,7 @@
                         <b>@(c.Author ?? "탈퇴한 회원")</b><small>@Model.Day(c.CreatedUtc)</small>
                         <p>@c.Body</p>
                         <div class="bbs-cact">
-                            @if (c.ParentId is null && post.AllowComments)
+                            @if (c.ParentId is null && post.AllowComments && join)
                             {
                                 <details><summary>답글</summary>
                                     <form method="post" class="bbs-cform" asp-page-handler="Comment" asp-route-slug="@slug" asp-route-kind="@Model.Kind" asp-route-id="@post.Id">
@@ -73,12 +75,15 @@
                 </li>
             }
         </ul>
-        @if (post.AllowComments)
+        @if (post.AllowComments && join)
         {
             <form method="post" class="bbs-cform" asp-page-handler="Comment" asp-route-slug="@slug" asp-route-kind="@Model.Kind" asp-route-id="@post.Id">
                 <textarea class="in" name="body" rows="2" maxlength="@BoardService.CommentMax" required placeholder="댓글을 입력하세요" aria-label="댓글">@Model.Draft</textarea><button type="submit">등록</button>
             </form>
+            <p class="bbs-gone">이름과 댓글은 누구나 볼 수 있어요</p>
         }
+        else if (post.AllowComments && Model.Me.Length == 0) { <a class="bbs-back" href="/account/login?returnUrl=@Uri.EscapeDataString($"{root}/{post.Id}")">로그인하고 댓글 쓰기</a> }
+        else if (post.AllowComments) { <p class="bbs-gone">이 부서의 승인된 회원만 댓글을 쓸 수 있어요</p> }
         else { <p class="bbs-gone">댓글을 받지 않는 글이에요</p> }
     </section>
     <a class="bbs-back" href="@root">목록으로</a>

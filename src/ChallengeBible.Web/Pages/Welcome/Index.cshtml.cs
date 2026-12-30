@@ -27,7 +27,7 @@ public class IndexModel(IntroService intro, WorshipService worship, BulletinServ
     public bool AboutReady { get; private set; }
     /// <summary>「찬양」 칸(ADR 0178): 곡이 있거나, 첫 곡을 넣을 수 있는 관리자이면 누를 수 있다.</summary>
     public bool PraiseReady { get; private set; }
-    /// <summary>「공지사항」 · 「게시판」 칸 아래 작은 글씨: 마지막 글 제목 · 조회수(ADR 0179). 승인 회원에게만.</summary>
+    /// <summary>「공지사항」 · 「자유게시판」 칸 아래 작은 글씨: 마지막 글 제목 · 조회수(ADR 0179 · 0180). 누구에게나.</summary>
     public IReadOnlyDictionary<string, (string Title, int Views)> LatestPosts { get; private set; } = new Dictionary<string, (string, int)>();
     /// <summary>「부모님과 함께하는 미션북」 칸 보이기(부서 스위치, 처음엔 유년부만).</summary>
     public bool MissionBookOn => tenant.Current.MissionBookEnabled;
@@ -49,7 +49,7 @@ public class IndexModel(IntroService intro, WorshipService worship, BulletinServ
         AlbumReady = (await albums.ListAsync(new AlbumViewer(User.UserName(), User.IsPlatformAdmin()), ct: ct)).Any(a => a.Photos > 0);
         AboutReady = !string.IsNullOrWhiteSpace(Item.Body);
         PraiseReady = await praise.AnyAsync(ct) || (User.UserName() is not null && tenant.IsAdmin);
-        LatestPosts = await board.LatestAsync(ct);
+        if (!BoardService.IsRobot(Request)) LatestPosts = await board.LatestAsync(ct);   // 부서홈은 검색에 실리므로 로봇에게는 글 제목을 빼고 보낸다
         if (tenant.IsApproved && !tenant.IsLobby) GiftBoard = await gifts.TargetBoardAsync(3, ct);
         return Page();
     }

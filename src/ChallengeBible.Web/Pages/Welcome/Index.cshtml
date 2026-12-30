@@ -77,12 +77,11 @@
     <nav class="wl-grid" aria-label="오늘의 안내">
         @* 칸 목록(ADR 0142): 준비가 안 된 칸은 흐리게 + 「준비중」, 누를 수 없다. 미션북은 부서 스위치가 켜진 부서(처음엔 유년부)에만 있다. 번호는 보이는 칸 순서대로 *@
         @{
-            // 순서(2026-12-30 사용자): 공지사항 · 게시판 · 도전!!!성경말씀 · 주보 · 이번 주 말씀 · 미션북 · 찬양 · 앨범 · 소개
-            string Need(string p) => Model.Member ? $"/{slug}/{p}" : "/account/login?returnUrl=" + Uri.EscapeDataString($"/{slug}/{p}");
+            // 순서(2026-12-30 사용자): 공지사항 · 자유게시판 · 도전!!!성경말씀 · 주보 · 이번 주 말씀 · 미션북 · 찬양 · 앨범 · 소개
             var tiles = new List<(string Id, string Label, string? Href, bool Ready, bool Locked, bool NoLabel)>
             {
-                ("notice", "공지사항", Need("notice"), true, !Model.Tenant.IsApproved, false),   // ADR 0179: 승인 회원만 — 로그인 전에는 자물쇠
-                ("board", "게시판", Need("board"), true, !Model.Tenant.IsApproved, false),
+                ("notice", "공지사항", $"/{slug}/notice", true, false, false),   // ADR 0180: 보기는 누구나
+                ("board", "자유게시판", $"/{slug}/board", true, false, false),
                 ("mission", "도전!!!성경말씀", missionHref, true, !Model.Member, false),
                 ("bulletin", "주보", $"/{slug}/bulletin", Model.BulletinReady, false, false),
                 ("word", "이번 주 말씀", $"/{slug}/weekly-word", Model.WordReady, false, false),

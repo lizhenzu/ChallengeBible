@@ -7,7 +7,7 @@ namespace ChallengeBible.Infrastructure.Data;
 public static class BoardKind
 {
     public const string Notice = "notice", Board = "board";
-    public static string Name(string kind) => kind == Notice ? "공지사항" : "게시판";
+    public static string Name(string kind) => kind == Notice ? "공지사항" : "자유게시판";   // 이름 2026-12-30 사용자(ADR 0180), 주소는 그대로 board
 }
 
 /// <summary>공지사항 · 게시판 글(ADR 0179). 부서마다 따로(RLS + 전역 필터). 지우면 DeletedUtc 만 적는다.</summary>
