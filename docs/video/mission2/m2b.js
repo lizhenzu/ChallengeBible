@@ -124,9 +124,6 @@
     head(a.s - .05, '기도문을 읽어요');
     PH.spot(a.s + .1, R1('09-기도', '기도문'), .5); set(a.s + .1, tagH('오늘의 기도문'));
     head(b.s - .05, '마음을 모아요');
-    const gw = $(`<div style="position:absolute;left:700px;top:520px;width:440px;height:440px;border-radius:50%;background:radial-gradient(circle,${CUR()}66,${CUR()}00 68%);opacity:0;z-index:11"></div>`);
-    master.fromTo(gw, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .8, ease: 'sine.inOut', immediateRender: false }, b.s + .1);
-    master.to(gw, { scale: 1.12, duration: .9, yoyo: true, repeat: 1, ease: 'sine.inOut' }, b.s + .9); master.to(gw, { opacity: 0, duration: .4 }, b.e + .1);
     set(b.s + .1, tagH('마음 모으기'));
     PH.off(b.e + .15);
     b = L('2-8', 2); c = L('2-8', 3);

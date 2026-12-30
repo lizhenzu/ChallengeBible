@@ -172,11 +172,20 @@
     // 앞 장면 「준비 끝」의 세 걸음 점이 모여 제목이 된다
     const ln0 = $(`<div style="position:absolute;left:260px;top:537px;width:1400px;height:6px;border-radius:3px;z-index:8;background:linear-gradient(90deg,transparent,#3B82F6,#F59E0B,#8B5CF6,#14B8A6,#EC4899,transparent);box-shadow:0 0 40px rgba(255,255,255,.5)"></div>`);   // 앞 장면 끝의 빛 줄에서 이어진다
     master.fromTo(ln0, { opacity: 1, scaleX: 1 }, { opacity: 0, scaleX: .55, duration: .45, ease: 'power2.in', immediateRender: false }, 0);
-    ['#3B82F6', '#F59E0B', '#8B5CF6', '#14B8A6'].forEach((col, i) => { const x0 = 525 + i * 270; const d = $(`<i style="position:absolute;left:${x0}px;top:510px;width:60px;height:60px;border-radius:50%;background:${col};box-shadow:0 0 34px ${col};opacity:0;z-index:7"></i>`);
-      master.fromTo(d, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .25, immediateRender: false }, .2 + i * .06);
-      master.to(d, { x: 930 - x0, y: -35, scale: 2.2, opacity: 0, duration: .55, ease: 'power3.in' }, .55 + i * .06); });
-    master.from('#l2', { y: 70, opacity: 0, duration: .5, ease: 'back.out(1.6)' }, T0_ + .4);
-    sfx(T0_ + .5, 'pop', .8); sfx(T0_ - .1, 'whoosh', .6);
+    // 네 미션 동그라미(0:11 과 같은 모양)가 납작해지며 빛 줄이 되고, 그 줄에서 제목이 펼쳐진다(2026-12-30 v12 C2)
+    ['말씀', '퀴즈', '기도', '암송'].forEach((wd, i) => { const x0 = 525 + i * 270;
+      const d = $(`<i style="position:absolute;left:${x0 - 16}px;top:494px;width:92px;height:92px;box-sizing:border-box;border:5px solid #fff;border-radius:50%;background:${['#10B981', '#3B82F6', '#EC4899', '#F59E0B'][i]};display:grid;place-items:center;font:900 30px Pre;font-style:normal;color:#fff;opacity:0;z-index:7;white-space:nowrap"><span>${wd}</span></i>`);
+      master.fromTo(d, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .28, ease: 'back.out(1.8)', immediateRender: false }, .12 + i * .07);
+      master.to(d, { scaleX: 1.25, scaleY: .8, duration: .2, ease: 'sine.inOut' }, 1.15);
+      master.to(d.firstChild, { opacity: 0, duration: .15 }, 1.35);
+      master.to(d, { x: (720 + i * 160) - (555 + i * 270), scaleX: 2.6, scaleY: .06, borderWidth: 0, duration: .45, ease: 'power1.inOut' }, 1.3);
+      master.to(d, { opacity: 0, duration: .08 }, 1.72); });
+    const ln = $('<div style="position:absolute;left:560px;top:537px;width:800px;height:6px;border-radius:3px;z-index:8;opacity:0;background:linear-gradient(90deg,transparent,#10B981,#3B82F6,#EC4899,#F59E0B,transparent);box-shadow:0 0 40px rgba(255,255,255,.55)"></div>');
+    master.fromTo(ln, { opacity: 0, scaleX: .7 }, { opacity: 1, scaleX: 1.2, duration: .14, immediateRender: false }, 1.66);
+    master.to(ln, { y: -75, scaleX: 1, duration: .25, ease: 'sine.inOut' }, 1.85);
+    master.to(ln, { opacity: 0, duration: .2 }, 2.18);
+    master.fromTo('#l2', { scaleY: .02, opacity: 0 }, { scaleY: 1, opacity: 1, duration: .42, ease: 'back.out(1.8)' }, 2.1);
+    sfx(T0_ - .1, 'whoosh', .6); sfx(1.3, 'whoosh', .4, 1.2); sfx(2.15, 'pop', .8);
     master.to(logo, { scale: 1.04, duration: .35, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 1.9);
     const sub = $(`<div class=dim style="position:absolute;left:0;width:1920px;top:520px;text-align:center;font:600 44px Pre;color:#94A3B8;opacity:0;z-index:6"><b style="font-weight:900;color:#fff">도전<i style="font-style:normal;color:#10B981">!</i><i style="font-style:normal;color:#3B82F6">!</i><i style="font-style:normal;color:#EC4899">!</i>성경말씀</b>의 첫 번째 도전</div>`);
     master.fromTo(sub, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power2.out' }, 2.8);
