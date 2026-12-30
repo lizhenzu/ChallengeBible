@@ -49,7 +49,8 @@
     const a = L('act_3n'), w1 = L('w16_01'), w2 = L('w16_02'), m1 = L('w17_01'), m2 = L('w17_02'), m3 = L('w17_03t'), m4 = L('w17_04'), m5 = L('w17_05');
     const svg = k.sheet(), RY = 800;
     const L8 = /[?&]l80=1/.test(location.search), road = k.box(960, RY + 118, L8 ? 2440 : 1920, 14, { borderRadius: '7px', background: '#2a3446', zIndex: 1 }); tl.fromTo(road, { scaleX: 0 }, { scaleX: 1, duration: .8, ease: 'power2.out', immediateRender: true }, 0);
-    const walk = [['청소년', 420, BL], ['엄마', 700, PK], ['나', 960, YL], ['할머니', 1220, PU], [V10 ? '아빠' : '친구', 1500, MT]];
+    const EQ = /[?&]e7=1/.test(location.search), WX = EQ ? [421, 678.5, 960, 1241.5, 1499] : [420, 700, 960, 1220, 1500];   // v7: 틈 같게
+    const walk = [['청소년', WX[0], BL], ['엄마', WX[1], PK], ['나', WX[2], YL], ['할머니', WX[3], PU], [V10 ? '아빠' : '친구', WX[4], MT]];
     const fs = walk.map(([n, x, c], i) => { const f = k.face(n, x, V8 ? FOOT - (i == 2 ? 120 : 96) : RY, i == 2 ? 120 : 96, c); tl.fromTo(f, { x: -1700, rotation: -360 }, { x: 0, rotation: 0, duration: 1.0, ease: 'power2.out', immediateRender: true }, .1 + (4 - i) * .14); sfx(.3 + (4 - i) * .14, 'tick', 1.2); return f; });
     for (let t = 1.6, n = 0; t < w1.s - .5; t += .42, n++) fs.forEach((f, i) => { if ((i + n) % 2 == 0) k.hop(f, 0, t, 34, .4); });
     k.line(250, 170, span(PK, '함께') + ' 걷는 길', a.s, w1.s - .3); sfx(a.s, 'bell', .6);
@@ -96,7 +97,8 @@
     // 다시 한 걸음
     tl.set(fs[2], { opacity: 1 }, m5.s); tl.set(sl, { opacity: 0 }, m5.s); tl.set(gap, { y: 220, rotation: 38 }, m5.s); tl.to(gap, { y: 0, rotation: 0, opacity: 1, backgroundColor: KG, duration: .5, ease: 'back.out(2)' }, m5.s + .9); sfx(m5.s + .9, 'ding', .8); k.hop(fs[2], 0, m5.s + .2, 90, .6);
     k.line(170, 110, '멈춰도 ' + span(MT, '괜찮아요'), m5.s, T.total - 1.0); k.line(310, 150, '다시 ' + span(YL, '한 걸음'), m5.s + 1.6, T.total - 1.0);
-    tl.to([fs[2], mom], { x: i => i ? 400 : 260, duration: .7, ease: 'power1.inOut' }, m5.s + 1.6); k.hop(fs[2], 0, m5.s + 1.6, 100, .7);
+    if (/[?&]st=1/.test(location.search)) [1, 2, 3].forEach(n => { const t = m5.s + 1.45 + (n - 1) * .55; tl.to([fs[2], mom], { x: i => (i ? 400 : 260) * n / 3, duration: .42, ease: 'power1.inOut' }, t); k.hop(fs[2], 0, t, 70, .42); k.hop(mom, 0, t + .05, 40, .38); sfx(t + .4, 'tick', 1.2); });
+    else { tl.to([fs[2], mom], { x: i => i ? 400 : 260, duration: .7, ease: 'power1.inOut' }, m5.s + 1.6); k.hop(fs[2], 0, m5.s + 1.6, 100, .7); }
     const t0 = T.total - .85; segs.forEach(e => tl.to(e, { opacity: 0, duration: .25 }, t0));
     tl.to(fs[2], { x: 0, y: 560 - (V8 ? FOOT - 120 : RY), scale: .4, opacity: 0, duration: .55, ease: 'power3.in' }, t0); tl.to(mom, { x: 540, y: 560 - (V8 ? FOOT - 100 : RY), scale: .4, opacity: 0, duration: .55, ease: 'power3.in' }, t0); sfx(t0, 'whoosh', .6);
     const orb = k.box(960, 560, 260, 260, orbCss); if (/[?&]v6=1/.test(location.search)) orb.style.borderRadius = '48px'; k.pop(orb, t0 + .45, .2, .35);
@@ -257,13 +259,19 @@
   BUILDERS.c22_final = (tl, T) => { const k = kit(tl, T), a = LN('w27_02'), b = LN('w27_03'), c = LN('w28_01');
     const CY = 620, me = k.face('나', 960, CY, 130, YL);
     const ALL = [['엄마', 0, PK], ['아빠', 0, PK], ['할머니', 0, PK], ['친구', 1, TB], ['청년', 1, TB], ['청소년', 1, TB], ['초등부', 2, YL], ['유년부', 2, MT], ['유치부', 2, OR], ['유아부', 2, PU], ['영아부', 2, PK]];
+    const D7 = /[?&]d7=1/.test(location.search); if (D7) ALL.splice(ALL.findIndex(x => x[0] == '친구'), 1);   // v7: 친구 그림은 청소년과 같아서 뺌
     const pos = []; [0, 1, 2].forEach(g => { const list = ALL.filter(x => x[1] == g); list.forEach((x, i) => { if (g < 2) { const q = (g ? -.5 : 2.6) + i * .5; pos.push([960 + Math.cos(q) * 330, CY + Math.sin(q) * 270]); } else pos.push([250 + i * 355, 925]); }); });
     [0, 1].forEach(g => { pos[g * 3] = [g ? 1300 : 620, CY - 160]; pos[g * 3 + 1] = [g ? 1470 : 450, CY + 30]; pos[g * 3 + 2] = [g ? 1300 : 620, CY + 180]; });
-    [0, 1, 2, 3, 4].forEach(i => { pos[6 + i] = i < 2 ? [190 + i * 40, i ? 920 : 380] : i < 3 ? [960, 930] : [1730 + (i - 3) * -40, i == 3 ? 380 : 920]; });
+    if (D7) { pos[3] = [1340, CY - 90]; pos[4] = [1340, CY + 110]; pos.splice(5, 1); }
+    [0, 1, 2, 3, 4].forEach(i => { pos[(D7 ? 5 : 6) + i] = i < 2 ? [190 + i * 40, i ? 920 : 380] : i < 3 ? [960, 930] : [1730 + (i - 3) * -40, i == 3 ? 380 : 920]; });
     const wave = (t, r, col) => { if (V7) { sfx(t, 'swell', .35); return; } const w = k.box(960, CY, 2 * r, 2 * r, { borderRadius: '50%', border: '10px solid ' + col, opacity: 0, zIndex: 3 }); tl.fromTo(w, { opacity: 1, scale: .2 }, { opacity: 0, scale: 1.1, duration: 1.0, ease: 'power2.out', immediateRender: false }, t); sfx(t, 'swell', .35); };
     const svg = k.sheet(); const at = [a.s + 1.4, a.s + 2.6, a.s + 3.8]; wave(a.s + .2, 260, YL); wave(at[0], 420, PK); wave(at[1], 620, TB); wave(at[2], 960, MT);
-    const fs = ALL.map(([n, g, col], i) => { const [x, y] = pos[i], f = k.face(n, x, y, g < 2 ? 88 : 82, col); gsap.set(f, { opacity: g ? 0 : 1 }); const t = at[g] + (i % 5) * .1; const l = k.link(svg, 960, CY, x, y, col, t - .15, .3, 7); tl.to(l, { opacity: 0, duration: .5 }, b.s + .2);
-      if (g) tl.fromTo(f, { opacity: 1, x: 960 - x, y: CY - y, scale: .2 }, { x: 0, y: 0, scale: 1, duration: .55, ease: 'back.out(1.5)', immediateRender: false }, t); else { k.hop(f, 0, .3 + i * .12, 45); k.hop(f, 0, t, 60); } sfx(t, 'pop', .5); return f; });
+    const fs = ALL.map(([n, g, col], i) => { const [x, y] = pos[i], f = k.face(n, x, y, g < 2 ? 88 : 82, col); gsap.set(f, { opacity: g ? 0 : 1 }); const t = at[g] + (i % 5) * .1; const LM = +(new URLSearchParams(location.search).get('ln') || 0);   // v7 시안: 1 선이 얼굴을 따라감, 2 얼굴 먼저, 3 선 먼저 천천히
+      const l = k.link(svg, 960, CY, x, y, col, !g || !LM ? t - .15 : LM == 1 ? t : LM == 2 ? t + .5 : t - .55, !g || !LM ? .3 : LM == 2 ? .35 : .55, 7);
+      if (g && LM == 1) { l.style.strokeDasharray = 'none'; me.style.zIndex = 30; tl.fromTo(l, { attr: { x2: 960, y2: CY } }, { attr: { x2: x, y2: y }, duration: 1.15, ease: 'power2.inOut', immediateRender: false }, t); }   // 시안 1: 천천히, 새 얼굴은 가운데 얼굴 뒤에서
+      tl.to(l, { opacity: 0, duration: .5 }, b.s + .2);
+      if (LM == 1) { me.style.zIndex = 30; f.style.zIndex = g == 2 ? 20 : g ? 22 : 25; }
+      if (g && LM == 3) tl.fromTo(f, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)', immediateRender: false }, t); else if (g) tl.fromTo(f, { opacity: 1, x: 960 - x, y: CY - y, scale: .2 }, { x: 0, y: 0, scale: 1, duration: /[?&]ln=1/.test(location.search) ? 1.15 : .55, ease: /[?&]ln=1/.test(location.search) ? 'power2.inOut' : 'back.out(1.5)', immediateRender: false }, t); else { k.hop(f, 0, .3 + i * .12, 45); k.hop(f, 0, t, 60); } sfx(t, 'pop', .5); return f; });
     k.line(110, 80, '한 사람에게 간 ' + span(YL, '응원') + '이', a.s - .1, b.s - .25);
     const who = [['가족에게,', PK, at[0]], ['친구에게,', TB, at[1]], ['우리 모임 전체로', MT, at[2]]];
     who.forEach(([s, col, t], i) => k.line(210, 120, span(col, s), t, i < 2 ? who[i + 1][2] - .35 : b.s - .25));
@@ -272,7 +280,9 @@
     const NAMES = ['영아부', '유아부', '유치부', '유년부', '초등부', '청소년', '청년', '장년부'], WHO = ['영아부', '유아부', '유치부', '유년부', '초등부', '청소년', '청년', '아빠'];
     const ORDER = WHO.map(n => ALL.findIndex(x => x[0] == n)), XX = i => 225 + i * 210, rest = [...Array(ALL.length).keys()].filter(i => !ORDER.includes(i)).concat([-1]);
     ORDER.forEach((j, i) => tl.to(fs[j], { x: XX(i) - pos[j][0], y: 700 - pos[j][1], duration: .8, ease: 'power2.inOut' }, b.s + i * .09));
-    rest.forEach((j, i) => { const f = j < 0 ? me : fs[j], p = j < 0 ? [960, CY] : pos[j]; tl.to(f, { x: 480 + i * 320 - p[0], y: 440 - p[1], scale: j < 0 ? .7 : 1, duration: .8, ease: 'power2.inOut' }, b.s + i * .06); });
+    rest.forEach((j, i) => { const f = j < 0 ? me : fs[j], p = j < 0 ? [960, CY] : pos[j]; tl.to(f, { x: (D7 ? 640 : 480) + i * 320 - p[0], y: 440 - p[1], scale: j < 0 ? .7 : 1, duration: .8, ease: 'power2.inOut' }, b.s + i * .06); });
+    const FEW = +(new URLSearchParams(location.search).get('few') || 0);   // v7 시안: 혼잡 줄이기. 1 윗줄과 초록 선 없앰, 3 아래 길 선만 남김
+    if (FEW) { edges.forEach((e, i) => { if (FEW == 1 || i == 0) e.style.visibility = 'hidden'; }); rest.forEach(j => tl.to(j < 0 ? me : fs[j], { opacity: 0, duration: .35 }, b.s)); }
     k.line(130, 100, '함께 걷는 길은, ' + span(MT, '넓어집니다'), b.s, c.s - .25); sfx(b.s, 'whoosh', .6);
     // 영아부부터 장년부까지: 차례로 켜짐
     const me4 = [me].concat(rest.filter(j => j >= 0).map(j => fs[j]));
@@ -280,8 +290,8 @@
     k.line(130, 100, '영아부부터 ' + span(YL, '장년부까지'), c.s, c.e + .2); k.line(250, 76, span('#cfd8ea', '누구나 함께할 수 있어요'), c.s + 2.0, c.e + .2);
     [2.3, 3.2].forEach(dt => ORDER.forEach((j, i) => k.hop(fs[j], 700 - pos[j][1], c.s + dt + i * .07, 36, .4)));
     // 마지막: 제목 둘레에 모두
-    const t1 = c.e + .35; lbs.forEach(p => tl.to(p, { opacity: 0, duration: .25 }, t1));
-    const final = [me, ...fs]; const RING = final.map((_, i) => { const top = i < 6; const n = 6; return [185 + (i % n) * 310, top ? (V7 ? 242 : 210) : 895]; });
+    const t1 = c.e + .35; lbs.forEach(p => tl.to(p, { opacity: 0, duration: .25 }, t1)); if (FEW) rest.forEach(j => tl.to(j < 0 ? me : fs[j], { opacity: 1, duration: .35 }, t1 + .2));
+    const final = [me, ...fs]; const RING = final.map((_, i) => { const top = i < 6; const n = 6; return [185 + (i % n) * 310 + (D7 && !top ? 155 : 0), top ? (V7 ? 242 : 210) : 895]; });
     final.forEach((f, i) => { const base = i == 0 ? [960, CY] : pos[i - 1]; tl.to(f, { x: RING[i][0] - base[0], y: RING[i][1] - base[1], scale: i == 0 ? .65 : 1, duration: .8, ease: 'power3.inOut' }, t1 + (i % 6) * .04); }); tl.to(edges, { opacity: 0, duration: .3 }, t1); sfx(t1, 'whoosh', .6);
     const title = k.txt(400, 180, span(PK, '함께') + ' 걷는 길'), sub = k.txt(660, 70, '도전' + span(KG, '!') + span(TB, '!') + span(KP, '!') + '성경말씀'); k.show(title, t1 + .5); k.show(sub, t1 + 1.0); sfx(t1 + .5, 'bell', .9); k.burst(960, 540, t1 + .8, 34, 800);
     final.forEach((f, i) => { const base = i == 0 ? [960, CY] : pos[i - 1]; k.hop(f, RING[i][1] - base[1], t1 + 1.7 + (i % 6) * .12, 26); });
@@ -295,7 +305,7 @@
     const line = k.box(960, 600, V7 ? 680 : 600, 10, { borderRadius: '5px', background: KP, zIndex: 2 });
     const plate = k.box(960, 600, 380, 210, { borderRadius: '44px', background: '#e8458f', color: '#fff', font: '900 76px/210px ' + F, textAlign: 'center', zIndex: 12 }, '가족팀');
     const R = V7 ? 190 : 220, mom = k.face('엄마', 440, 600, R, KP), kid = k.face('유년부', 1480, 600, R, KP);
-    const p1 = k.pill(440, V7 ? 868 : 895, 340, '장년부 엄마', '#c4367c'), p2 = k.pill(1480, V7 ? 868 : 895, 340, '유년부 아이', '#c4367c'); [p1, p2].forEach(p => { p.style.height = '84px'; p.style.lineHeight = '84px'; p.style.fontSize = '46px'; p.style.borderRadius = '42px'; });
+    const p1 = k.pill(440, V7 ? 868 : 895, 340, '장년부 엄마', '#c4367c'), p2 = k.pill(1480, V7 ? 868 : 895, 340, '유년부 자녀', '#c4367c'); [p1, p2].forEach(p => { p.style.height = '84px'; p.style.lineHeight = '84px'; p.style.fontSize = '46px'; p.style.borderRadius = '42px'; });
     return { card, line, plate, mom, kid, p1, p2 };
   };
   BUILDERS.c18k_5 = (tl, T) => { const k = kit(tl, T), a = LN('w18t_05n'), m = famSet(k), D = V9 ? .6 : 0;
