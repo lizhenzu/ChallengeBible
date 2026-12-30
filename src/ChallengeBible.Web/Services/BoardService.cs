@@ -43,7 +43,7 @@ public sealed class BoardService(IAppDb db, TenantContext tenant, TimeProvider t
     public bool CanDeleteComment(string? author, string me) => CanJoin && (author == me || tenant.IsAdmin);
 
     /// <summary>검색 로봇 · 카톡 미리보기 수집기인가: 조회수를 세지 않고, 부서홈의 글 제목도 보내지 않는다(ADR 0180).</summary>
-    public static bool IsRobot(HttpRequest r) => new[] { "scrap", "bot", "yeti", "crawl", "spider", "slurp", "facebookexternalhit" }.Any(x => r.Headers.UserAgent.ToString().Contains(x, StringComparison.OrdinalIgnoreCase));
+    public static bool IsRobot(HttpRequest r) => new[] { "scrap", "bot", "yeti", "crawl", "spider", "slurp", "facebookexternalhit", "daum/", "daumoa" }.Any(x => r.Headers.UserAgent.ToString().Contains(x, StringComparison.OrdinalIgnoreCase));
 
     // ── 읽기 ──
     public async Task<BoardList> ListAsync(string kind, string? q, int page, CancellationToken ct = default)
