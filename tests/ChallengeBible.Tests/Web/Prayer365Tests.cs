@@ -113,7 +113,7 @@ public partial class Prayer365Tests : IClassFixture<WebApplicationFactory<Progra
     {
         var c = await Login("teacher");
         Assert.Equal(HttpStatusCode.Redirect, (await Pray(c, "kids")).StatusCode);
-        Assert.Contains("✓ 오늘 기도했어요", await c.GetStringAsync("/kids/prayer365"));
+        Assert.Contains(">오늘 기도했어요</button>", await c.GetStringAsync("/kids/prayer365"));
         await Pray(c, "kids");
         await Pray(c, "elem");   // 같은 날 다른 부서
         using var raw = InMemoryDb.Raw(_db);
