@@ -179,16 +179,41 @@ public class ReadingServiceTests
     }
 
     [Fact]
-    public async Task R161_이어_읽기는_보던_곳_없으면_마지막으로_끝낸_장의_다음_장()
+    public async Task R161_이어_읽기는_읽은_기록이_기준이고_열어_보기만_한_장은_따라가지_않는다()
     {
+        Assert.True(await As(_me).SavePositionAsync(40, 12, 1));         // 읽은 기록이 없으면 보던 곳
+        var s0 = await As(_me).SummaryAsync();
+        Assert.Equal(((byte)40, (short)12), (s0.Resume.BookId, s0.Resume.Chapter));
+
+        _time.Now = _time.Now.AddMinutes(1);
         await As(_me).CompleteChapterAsync(1, 50);                       // 창세기 끝 → 출애굽기 1장
         var s1 = await As(_me).SummaryAsync();
         Assert.Equal(((byte)2, (short)1), (s1.Resume.BookId, s1.Resume.Chapter));
-        Assert.True(await As(_me).SavePositionAsync(1, 24, 3));          // 보던 위치는 읽음과 무관
+
+        _time.Now = _time.Now.AddMinutes(1);
+        Assert.True(await As(_me).SavePositionAsync(1, 24, 3));          // 열어 보기만 — 따라가지 않는다
         var s2 = await As(_me).SummaryAsync();
-        Assert.Equal(((byte)1, (short)24, (short)3), (s2.Resume.BookId, s2.Resume.Chapter, s2.Resume.Verse));
-        Assert.Empty(InMemoryDb.Raw(_db).ReadingVerses.Where(v => v.Chapter == 24));
+        Assert.Equal(((byte)2, (short)1), (s2.Resume.BookId, s2.Resume.Chapter));
         Assert.False(await As(_me).SavePositionAsync(1, 24, 9));         // 없는 절
+
+        _time.Now = _time.Now.AddMinutes(1);
+        await As(_me).SetVersesAsync(1, 24, 1, 1, true);                 // 한 절이라도 읽으면 그 장의 보던 곳
+        var s3 = await As(_me).SummaryAsync();
+        Assert.Equal(((byte)1, (short)24, (short)3, 1), (s3.Resume.BookId, s3.Resume.Chapter, s3.Resume.Verse, s3.Resume.VersesRead));
+    }
+
+    [Fact]
+    public async Task R161_장_완료_없이_절만_다_읽은_장은_다음_장으로_간다()
+    {
+        await As(_me).SummaryAsync();                                    // 1회차 열기
+        var scope = new RequestScope();
+        scope.SetTenant(_kids.Id);
+        scope.SetUser(_me, "id-" + _me);
+        await new BibleMarkService(new InMemoryDb(_db, scope), scope, _time).ReadRangeAsync(new BibleRef(1, 24, 1, 24, 3), default);   // 말씀 미션 본문
+        Assert.Empty(InMemoryDb.Raw(_db).ReadingChapterReads);
+        var s = await As(_me).SummaryAsync();
+        Assert.Equal(((byte)1, (short)25), (s.Resume.BookId, s.Resume.Chapter));
+        Assert.Equal(((byte)1, (short)24), (s.LastRead!.BookId, s.LastRead.Chapter));
     }
 
     [Fact]

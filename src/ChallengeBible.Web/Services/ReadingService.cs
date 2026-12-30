@@ -265,12 +265,41 @@ public sealed class ReadingService(IAppDb db, RequestScope scope, TenantContext 
         var books = BibleBooks.All().Select(b => new BookProgress(b.Id, b.Name, b.Testament, inRound.Count(c => c.BookId == b.Id), b.ChapterCount)).ToList();
         var done = inRound.Select(c => (c.BookId, c.Chapter)).ToHashSet();
 
-        // 이어 읽기(R-161): 이 회차에서 마지막으로 보던 곳, 없으면 마지막으로 끝낸 장의 다음 장, 그것도 없으면 창세기 1장
-        var pos = await ctx.ReadingChapterProgresses.Where(p => p.RoundNo == round.RoundNo).OrderByDescending(p => p.UpdatedAt).FirstOrDefaultAsync(ct);
-        (byte Book, short Chapter, short Verse, DateTime? At) at = pos is not null
-            ? (pos.BookId, pos.Chapter, pos.LastViewedVerse, pos.UpdatedAt)
-            : inRound.OrderByDescending(c => c.ReadAt).Select(c => NextChapter(c.BookId, c.Chapter)).Select(n => (n.Book, n.Chapter, (short)1, (DateTime?)null)).FirstOrDefault();
-        if (at.Book == 0) at = (1, 1, 1, null);
+        // 이어 읽기(R-161): 이 회차의 읽은 기록이 기준 — 열어 보기만 한 장은 따라가지 않는다
+        var lastChapter = inRound.OrderByDescending(c => c.ReadAt).ThenByDescending(c => c.BookId).ThenByDescending(c => c.Chapter).FirstOrDefault();
+        var lastVerse = await ctx.ReadingVerses.Where(v => v.RoundNo == round.RoundNo)
+            .OrderByDescending(v => v.ReadAt).ThenByDescending(v => v.BookId).ThenByDescending(v => v.Chapter).FirstOrDefaultAsync(ct);
+        (byte Book, short Chapter)? readAt = lastVerse is not null && (lastChapter is null || lastVerse.ReadAt > lastChapter.ReadAt)
+            ? (lastVerse.BookId, lastVerse.Chapter)
+            : lastChapter is null ? null : (lastChapter.BookId, lastChapter.Chapter);
+
+        (byte Book, short Chapter, short Verse, DateTime? At) at;
+        LastReadPoint? fullByVerses = null;   // 장 완료 없이 절만 다 읽은 장(말씀 미션 등)
+        if (readAt is { } here)
+        {
+            // 다 읽은 장이면 그다음 아직 안 읽은 장
+            // 절만 다 읽은 장(장 완료 행 없음, 말씀 미션 등)도 다 읽은 장으로 본다
+            for (var i = 0; i < TotalChapters; i++)
+            {
+                if (!done.Contains(here))
+                {
+                    var total = await VerseCountAsync(ctx, here.Book, here.Chapter, ct);
+                    var have = await ctx.ReadingVerses.CountAsync(v => v.RoundNo == round.RoundNo && v.BookId == here.Book && v.Chapter == here.Chapter, ct);
+                    if (total == 0 || have < total) break;
+                    if (lastVerse is not null && lastVerse.BookId == here.Book && lastVerse.Chapter == here.Chapter)
+                        fullByVerses = new LastReadPoint(here.Book, here.Chapter, Local(lastVerse.ReadAt));
+                }
+                here = NextChapter(here.Book, here.Chapter);
+            }
+            var pos = await ctx.ReadingChapterProgresses.SingleOrDefaultAsync(p => p.RoundNo == round.RoundNo && p.BookId == here.Book && p.Chapter == here.Chapter, ct);
+            at = (here.Book, here.Chapter, pos?.LastViewedVerse ?? 1, pos?.UpdatedAt);
+        }
+        else
+        {
+            // 읽은 기록이 아직 없으면 마지막으로 열어 본 곳, 그것도 없으면 창세기 1장
+            var pos = await ctx.ReadingChapterProgresses.Where(p => p.RoundNo == round.RoundNo).OrderByDescending(p => p.UpdatedAt).FirstOrDefaultAsync(ct);
+            at = pos is null ? (1, 1, 1, null) : (pos.BookId, pos.Chapter, pos.LastViewedVerse, pos.UpdatedAt);
+        }
         var count = await VerseCountAsync(ctx, at.Book, at.Chapter, ct);
         var versesRead = await ctx.ReadingVerses.CountAsync(v => v.RoundNo == round.RoundNo && v.BookId == at.Book && v.Chapter == at.Chapter, ct);
         var resume = new ResumePoint(at.Book, at.Chapter, at.Verse, count, versesRead, at.At);
@@ -281,8 +310,7 @@ public sealed class ReadingService(IAppDb db, RequestScope scope, TenantContext 
             .Where(x => x.Chapter > 0).Take(6).Select(x => (x.Book, x.Chapter)).ToList();
         if (next.Count == 0) next.Add((1, 1));
 
-        var lastRow = inRound.OrderByDescending(c => c.ReadAt).ThenByDescending(c => c.BookId).ThenByDescending(c => c.Chapter).FirstOrDefault();
-        var last = lastRow is null ? null : new LastReadPoint(lastRow.BookId, lastRow.Chapter, Local(lastRow.ReadAt));
+        var last = fullByVerses ?? (lastChapter is null ? null : new LastReadPoint(lastChapter.BookId, lastChapter.Chapter, Local(lastChapter.ReadAt)));
         return new(round.RoundNo, completedRounds, inRound.Count, inRound.Count(c => c.BookId <= 39), inRound.Count(c => c.BookId >= 40),
             dayCounts.GetValueOrDefault(today), streak, dayCounts.Count, today, resume, next, books, daily,
             ReadingSummary.Ranges(inRound.Select(c => (c.BookId, c.Chapter))), last);

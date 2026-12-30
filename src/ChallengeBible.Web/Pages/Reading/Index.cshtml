@@ -34,8 +34,9 @@
     var r = d.Resume;
     var book = d.Books.First(b => b.BookId == r.BookId);
     var bookPct = book.Total == 0 ? 0 : book.Read * 100 / book.Total;
-    var fresh = d.ReadChapters == 0 && r.VersesRead == 0;
-    string resumeSub = d.LastRead is { } lr
+    var fresh = d.ReadChapters == 0 && r.VersesRead == 0 && d.LastRead is null;
+    // 읽다 만 장이면 그 장의 진행을, 아니면 마지막으로 다 읽은 장을 알려 준다
+    string resumeSub = r.VersesRead == 0 && d.LastRead is { } lr
         ? $"{DayWord(lr.Day)} {(lr.BookId == r.BookId ? "" : ReadingPageBase.BookName(lr.BookId) + " ")}{lr.Chapter}{Unit(lr.BookId)}까지 읽었어요"
         : $"{r.Verse}절부터 · {r.VerseCount}절 중 {r.VersesRead}절 읽음";
 
