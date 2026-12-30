@@ -37,6 +37,7 @@ voice = np.pad(voice, (0, N - voice.size))
 # 기준 소리(목소리를 올리기 전 크기): 조각마다 <조각>.ref.wav 를 그 조각 길이에 맞춰 잇는다
 ref = np.zeros(N, dtype=np.float32)
 for p_, a_, b_ in zip(pieces, starts, ends):
+    assert os.path.exists(p_[:-4] + '.ref.wav'), '기준 소리 없음: ' + p_[:-4] + '.ref.wav'
     x = pcm_mono(p_[:-4] + '.ref.wav')
     i0 = int(a_ * SR); n_ = min(len(x), int(b_ * SR) - i0, N - i0)
     ref[i0:i0 + n_] = x[:n_]

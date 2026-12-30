@@ -25,7 +25,7 @@ const $ = h => { const d = document.createElement('div'); d.innerHTML = h.trim()
 const C = ['#10B981', '#3B82F6', '#8B5CF6', '#F59E0B', '#EC4899'], NS = [5, 4, 3, 2, 1], END = 4.65;
 const pop = (e, t, o = {}) => master.fromTo(e, { opacity: 0, scale: o.s ?? 1.5 }, { opacity: 1, scale: 1, duration: .28, ease: 'back.out(1.8)', immediateRender: false }, t);
 const out = (e, t) => master.to(e, { opacity: 0, scale: .8, duration: .14, ease: 'power1.in' }, t);
-const endLine = () => { master.fromTo('#line', { opacity: 0, scaleX: .4 }, { opacity: 1, scaleX: 1, duration: .2, immediateRender: false }, END + .1); sfx(END, 'whoosh', .6); };
+const endLine = () => { master.fromTo('#line', { opacity: 0, scaleX: .4 }, { opacity: 1, scaleX: 1, duration: .16, immediateRender: false }, END + .02); master.to('#line', { opacity: 0, scaleX: .02, duration: .14, ease: 'power2.in' }, END + .19); sfx(END, 'whoosh', .6); };
 const sub = y => { const s = $(`<div class=sub style="top:${y}px">곧 시작해요</div>`); master.to(s, { opacity: 0, duration: .25 }, END); return s; };
 if (V === 'A') {   // 4색 링이 한 칸씩 찬다
   const R = 280, L = 2 * Math.PI * R, seg = L / 5;
