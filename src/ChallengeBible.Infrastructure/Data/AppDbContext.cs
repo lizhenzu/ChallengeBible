@@ -25,6 +25,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, int? tenantId)
     public DbSet<AppUserRole> UserRoles => Set<AppUserRole>();
     public DbSet<UserSetting> UserSettings => Set<UserSetting>();
     public DbSet<UserLastLogin> UserLastLogins => Set<UserLastLogin>();   // 마지막 접속(ADR 0176)
+    public DbSet<VisitCount> VisitCounts => Set<VisitCount>();   // 방문 수(ADR 0182)
     public DbSet<SignupApplication> SignupApplications => Set<SignupApplication>();
     public DbSet<DeptRoleUserAssoc> DeptRoles => Set<DeptRoleUserAssoc>();
     public DbSet<CodeData> CodeData => Set<CodeData>();

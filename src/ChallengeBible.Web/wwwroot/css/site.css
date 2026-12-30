@@ -5454,3 +5454,37 @@ body:has(main.fmt) .fmt-who label { border-radius: 5px; }
 .suf-ch, .c10 .sw, .ybd .tgl, .jv4 .jrole label, .fmt-who label, .pr-seg label, .f .cp-fmt label, .br-sw, .f .cp-opt label { -webkit-tap-highlight-color: transparent; }
 .suf-ch:active span, .jv4 .jrole label:active span, .fmt-who label:active span, .pr-seg label:active span, .f .cp-fmt label:active span { box-shadow: 0 0 0 2px var(--ring), 0 0 0 6px var(--ring-glow); }
 .c10 .sw:active, .ybd .tgl:active, .br-sw:active, .f .cp-opt label:active { box-shadow: 0 0 0 2px var(--ring), 0 0 0 6px var(--ring-glow); }
+
+/* 방문 통계(ADR 0182) — 색 두 가지는 색각 검사를 통과한 조합(파랑 로그인 · 주황 비로그인) */
+.vs { --vs-in: #2a78d6; --vs-out: #eb6834; word-break: keep-all; }
+.vs h1 { margin: 0; }
+.vs-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.vs-kpis > div, .vs-card { border: 1px solid var(--rule); border-radius: 14px; padding: 12px; min-width: 0; }
+.vs-kpis > div { display: flex; flex-direction: column; }
+.vs-kpis small, .vs-kpis span { font-size: 12px; color: var(--dim); }
+.vs-kpis b { font-size: 28px; }
+.vs-card h2 { margin: 0 0 8px; font-size: 15px; }
+.vs-card p { margin: 6px 0 0; }
+.vs svg text { font-size: 10px; fill: var(--dim); }
+.vs svg text.pk { fill: var(--fg); font-weight: 700; }
+.vs svg line { stroke: var(--rule); }
+.vs svg rect.vs-i { fill: var(--vs-in); }
+.vs svg rect.vs-o { fill: var(--vs-out); }
+.vs-lg { display: flex; gap: 14px; font-size: 12px; }
+.vs-lg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+.vs-lg i.vs-i { background: var(--vs-in); }
+.vs-lg i.vs-o { background: var(--vs-out); }
+.vs-h { display: grid; grid-template-columns: 86px minmax(0, 1fr) 44px; align-items: center; gap: 8px; font-size: 12.5px; padding: 3px 0; }
+.vs-h em { height: 12px; }
+.vs-h i { display: block; height: 100%; background: var(--vs-in); border-radius: 0 4px 4px 0; }
+.vs-h b { text-align: right; }
+.vs-hr { display: flex; align-items: flex-end; gap: 2px; height: 60px; border-bottom: 1px solid var(--rule); }
+.vs-hr i { flex: 1; background: var(--vs-in); border-radius: 3px 3px 0 0; }
+.vs-ax { display: flex; gap: 2px; height: 16px; font-size: 10px; color: var(--dim); }
+.vs-ax span { flex: 1; display: flex; justify-content: center; white-space: nowrap; min-width: 0; }
+.vs-ax span:first-child { justify-content: flex-start; }
+.vs-ax span:last-child { justify-content: flex-end; }
+.vs-t { width: 100%; border-collapse: collapse; font-size: 13px; }
+.vs-t th, .vs-t td { padding: 8px 4px; border-bottom: 1px solid var(--rule); text-align: right; }
+.vs-t th:first-child, .vs-t td:first-child { text-align: left; }
+.vs-t th { font-size: 12px; color: var(--dim); }

@@ -64,6 +64,7 @@ builder.Services.AddScoped<ContentCalendarService>();
 builder.Services.AddScoped<PlatformHomeService>();
 builder.Services.AddScoped<PlatformTodayService>();   // 오늘 현황(플랫폼 홈 숫자 → 목록)
 builder.Services.AddScoped<LastLoginService>();   // 마지막 접속(ADR 0176)
+builder.Services.AddScoped<VisitService>();   // 방문 통계(ADR 0182)
 builder.Services.AddScoped<PlatformAccountService>();
 builder.Services.AddScoped<RuleService>();
 builder.Services.AddScoped<PlatformRuleService>();
@@ -249,6 +250,7 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseRequestScope();
 app.UsePasswordChangeGate();
+app.UseVisitCount();   // 방문 수(ADR 0182) — 로그인 확인 뒤, 화면이 정해진 다음에 센다
 app.UseAuthorization();
 
 app.MapStaticAssets();

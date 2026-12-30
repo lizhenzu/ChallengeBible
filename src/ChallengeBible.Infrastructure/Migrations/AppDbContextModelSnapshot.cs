@@ -4567,6 +4567,29 @@ namespace ChallengeBible.Infrastructure.Migrations
                     b.ToTable("UserSetting", "app");
                 });
 
+            modelBuilder.Entity("ChallengeBible.Infrastructure.Data.VisitCount", b =>
+                {
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Scope")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("Hour")
+                        .HasColumnType("tinyint");
+
+                    b.Property<bool>("LoggedIn")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Visits")
+                        .HasColumnType("int");
+
+                    b.HasKey("Day", "Scope", "Hour", "LoggedIn")
+                        .HasName("PK_VisitCount");
+
+                    b.ToTable("VisitCount", "app");
+                });
+
             modelBuilder.Entity("ChallengeBible.Infrastructure.Data.VoiceCatalog", b =>
                 {
                     b.Property<int>("VoiceKey")

@@ -135,6 +135,22 @@ public sealed class UserLastLogin
     public DateTime LastLoginUtc { get; set; }
 }
 
+/// <summary>
+/// 방문 수(ADR 0182, R-417): 사람 · 기기를 남기지 않고 날짜(한국 시간) · 시간 · 로그인 여부별 숫자만 쌓는다.
+/// 부서 업무 데이터가 아니라 플랫폼 통계라 TenantId 칸 대신 Scope 를 쓴다: 0 = 사이트 전체, -1 = 부서 밖 화면(홈 · 기타), 그 밖 = 부서 번호.
+/// </summary>
+public sealed class VisitCount
+{
+    public const int Site = 0;
+    public const int Outside = -1;
+
+    public DateOnly Day { get; set; }
+    public int Scope { get; set; }
+    public byte Hour { get; set; }
+    public bool LoggedIn { get; set; }
+    public int Visits { get; set; }
+}
+
 // B. 가입 신청 · 역할 -----------------------------------------------------------
 
 public static class SignupStatus
@@ -552,6 +568,16 @@ internal sealed class AppUserTokenConfig : IEntityTypeConfiguration<AppUserToken
         e.Property(x => x.LoginProvider).HasMaxLength(450);
         e.Property(x => x.Name).HasMaxLength(450);
         e.HasOne<AppUser>().WithMany().HasForeignKey(x => x.UserId).HasConstraintName("FK_UserTokens_User_UserId");
+    }
+}
+
+internal sealed class VisitCountConfig : IEntityTypeConfiguration<VisitCount>
+{
+    public void Configure(EntityTypeBuilder<VisitCount> e)
+    {
+        e.ToTable("VisitCount");
+        e.HasKey(x => new { x.Day, x.Scope, x.Hour, x.LoggedIn }).HasName("PK_VisitCount");
+        e.Property(x => x.Scope).ValueGeneratedNever();
     }
 }
 
