@@ -3720,6 +3720,9 @@ namespace ChallengeBible.Infrastructure.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<int>("Views")
+                        .HasColumnType("int");
+
                     b.Property<string>("YoutubeVideoId")
                         .HasMaxLength(20)
                         .IsUnicode(false)
