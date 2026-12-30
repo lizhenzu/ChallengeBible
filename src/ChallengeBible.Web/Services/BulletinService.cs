@@ -18,6 +18,8 @@ public sealed record BulletinView(Bulletin Item, IReadOnlyList<BulletinFile> Fil
 public sealed class BulletinService(IAppDb db, TenantContext tenant, TimeProvider time, IConfiguration config, IWebHostEnvironment env)
 {
     public const string LogAction = "Bulletin";
+    /// <summary>부서홈 「이번 주 주보」 칸: 가장 최근 주보 날짜에서 이 일수가 지나면 준비중(R-375, 2026-12-30 사용자 7일 → 30일).</summary>
+    public const int StaleDays = 30;
     public const int MaxFiles = 10;
     public const long MaxBytes = 10 * 1024 * 1024;
 

@@ -377,7 +377,7 @@ public partial class IntroTests : IClassFixture<WebApplicationFactory<Program>>,
         Assert.DoesNotContain("지난 말씀", view);
     }
 
-    [Fact]   // R-375 · R-377 — 주보는 최근 7일 안에 있어야 켜지고, 소개 글이 있으면 소개 칸이 켜져 소개 화면에 글만 나온다
+    [Fact]   // R-375 · R-377 — 주보는 최근 30일 안에 있어야 켜지고, 소개 글이 있으면 소개 칸이 켜져 소개 화면에 글만 나온다
     public async Task R375_주보와_소개의_준비중_규칙과_소개_화면()
     {
         var guest = NewClient();
@@ -396,5 +396,19 @@ public partial class IntroTests : IClassFixture<WebApplicationFactory<Program>>,
         var about = await guest.GetStringAsync("/jamsil-infant/about");
         Assert.Contains("초등부 소개 글이에요.", about);
         Assert.DoesNotContain("예배", about);                                                // 예배 안내는 이 화면에 없다
+    }
+
+    [Theory]   // R-375 — 주보는 날짜에서 30일이 지나면 준비중(오늘 1/5 기준: 29일 전은 켜짐, 30일 전은 꺼짐)
+    [InlineData(29, true)]
+    [InlineData(30, false)]
+    public async Task R375_주보는_30일이_지나면_준비중이다(int daysAgo, bool ready)
+    {
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            raw.Bulletins.Add(new Bulletin { TenantId = _infant.Id, Date = new DateOnly(2027, 1, 5).AddDays(-daysAgo), Title = "주보" });
+            raw.SaveChanges();
+        }
+        var welcome = await NewClient().GetStringAsync("/jamsil-infant/welcome");
+        Assert.Equal(ready, welcome.Contains("href=\"/jamsil-infant/bulletin\""));
     }
 }

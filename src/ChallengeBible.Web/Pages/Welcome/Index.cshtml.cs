@@ -40,7 +40,7 @@ public class IndexModel(IntroService intro, WorshipService worship, BulletinServ
         Item = await intro.GetAsync(ct: ct) ?? new TenantIntro { TenantId = tenant.Current.Id, Title = tenant.Current.Name };   // 모든 부서에 있다(ADR 0142) — 글이 없으면 부서 이름
         Worship = await worship.ListAsync(ct: ct);
         LatestBulletin = await bulletins.LatestDateAsync(ct);
-        BulletinReady = LatestBulletin is { } lb && Today.DayNumber - lb.DayNumber < WeeklyWordService.StaleDays;
+        BulletinReady = LatestBulletin is { } lb && Today.DayNumber - lb.DayNumber < BulletinService.StaleDays;
         WordReady = !WeeklyWordService.IsStale((await words.LatestAsync(ct))?.SundayDate, Today);
         AlbumReady = (await albums.ListAsync(new AlbumViewer(User.UserName(), User.IsPlatformAdmin()), ct: ct)).Any(a => a.Photos > 0);
         AboutReady = !string.IsNullOrWhiteSpace(Item.Body);
