@@ -266,9 +266,9 @@
     const svg = k.sheet(); const at = [a.s + 1.4, a.s + 2.6, a.s + 3.8]; wave(a.s + .2, 260, YL); wave(at[0], 420, PK); wave(at[1], 620, TB); wave(at[2], 960, MT);
     const fs = ALL.map(([n, g, col], i) => { const [x, y] = pos[i], f = k.face(n, x, y, g < 2 ? 88 : 82, col); gsap.set(f, { opacity: g ? 0 : 1 }); const t = at[g] + (i % 5) * .1; const LM = +(new URLSearchParams(location.search).get('ln') || 0);   // v7 시안: 1 선이 얼굴을 따라감, 2 얼굴 먼저, 3 선 먼저 천천히
       const l = k.link(svg, 960, CY, x, y, col, !g || !LM ? t - .15 : LM == 1 ? t : LM == 2 ? t + .5 : t - .55, !g || !LM ? .3 : LM == 2 ? .35 : .55, 7);
-      if (g && LM == 1) { l.style.strokeDasharray = 'none'; tl.fromTo(l, { attr: { x2: 960, y2: CY } }, { attr: { x2: x, y2: y }, duration: .55, ease: 'back.out(1.5)', immediateRender: false }, t); }
+      if (g && LM == 1) { l.style.strokeDasharray = 'none'; me.style.zIndex = 30; tl.fromTo(l, { attr: { x2: 960, y2: CY } }, { attr: { x2: x, y2: y }, duration: 1.15, ease: 'power2.inOut', immediateRender: false }, t); }   // 시안 1: 천천히, 새 얼굴은 가운데 얼굴 뒤에서
       tl.to(l, { opacity: 0, duration: .5 }, b.s + .2);
-      if (g && LM == 3) tl.fromTo(f, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)', immediateRender: false }, t); else if (g) tl.fromTo(f, { opacity: 1, x: 960 - x, y: CY - y, scale: .2 }, { x: 0, y: 0, scale: 1, duration: .55, ease: 'back.out(1.5)', immediateRender: false }, t); else { k.hop(f, 0, .3 + i * .12, 45); k.hop(f, 0, t, 60); } sfx(t, 'pop', .5); return f; });
+      if (g && LM == 3) tl.fromTo(f, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)', immediateRender: false }, t); else if (g) tl.fromTo(f, { opacity: 1, x: 960 - x, y: CY - y, scale: .2 }, { x: 0, y: 0, scale: 1, duration: /[?&]ln=1/.test(location.search) ? 1.15 : .55, ease: /[?&]ln=1/.test(location.search) ? 'power2.inOut' : 'back.out(1.5)', immediateRender: false }, t); else { k.hop(f, 0, .3 + i * .12, 45); k.hop(f, 0, t, 60); } sfx(t, 'pop', .5); return f; });
     k.line(110, 80, '한 사람에게 간 ' + span(YL, '응원') + '이', a.s - .1, b.s - .25);
     const who = [['가족에게,', PK, at[0]], ['친구에게,', TB, at[1]], ['우리 모임 전체로', MT, at[2]]];
     who.forEach(([s, col, t], i) => k.line(210, 120, span(col, s), t, i < 2 ? who[i + 1][2] - .35 : b.s - .25));
