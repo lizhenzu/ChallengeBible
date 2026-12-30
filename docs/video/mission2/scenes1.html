@@ -156,7 +156,7 @@ function s1() {
   unfold(); fold(D - .55);
 }
 function s2() {
-  const r = rail(510, 430, -1, 0, 1.5);
+  const r = rail(510, 565, -1, 0, 1.5);
   const L1 = LN(1), cue = [.35, 1.4, 2.55, 3.6];       // 접속하기 · 바로가기 설치 · 회원가입 · 부서 참여 · 도전 시작
   const ns = r.querySelectorAll('.rn');
   ns.forEach((n, i) => { const c = n.querySelector('.c'), l = n.querySelector('.l'), b = n.querySelector('.bar');
@@ -166,7 +166,7 @@ function s2() {
     if (i < 3) master.to(b, { scaleX: 1, duration: .55, ease: 'power2.out' }, L1.s + cue[i] + .25);
     master.set(n, { className: 'rn on' }, L1.s + cue[i]); if (i < 3) master.set(n, { className: 'rn' }, L1.s + cue[i + 1]);
     sfx(L1.s + cue[i] + .05, 'pop', .5, 1 + i * .08); });
-  const t = $(`<div style="position:absolute;left:0;width:1920px;top:210px;text-align:center;font:900 100px Pre;opacity:0">진행 순서</div>`);
+  const t = $(`<div style="position:absolute;left:0;width:1920px;top:345px;text-align:center;font:900 100px Pre;opacity:0">진행 순서</div>`);
   master.fromTo(t, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out' }, .5);
   unfold(); fold(D - .55);
 }
@@ -218,15 +218,15 @@ function s6() {
   const L = ph.layers.onboard, chips = [...L.querySelectorAll('.cp')].map(rectOf);
   const dp = [...L.querySelectorAll('#dp .cp')], rl = [...L.querySelectorAll('#rl .cp')], a = dp.find(e => e.textContent === '유년부'), b = rl.find(e => e.textContent === '학생'), nx = byText(L, '다음');
   a.classList.remove('on'); b.classList.remove('on');
-  focus(L2.s + .1, union(dp.map(rectOf)), 6); tapR(L2.s + .8, a); master.call(() => a.classList.add('on'), null, L2.s + .85);
-  focus(L2.s + 1.15, union(rl.map(rectOf)), 6); tapR(L2.s + 1.8, b); master.call(() => b.classList.add('on'), null, L2.s + 1.85);
+  focus(L2.s + .1, union(dp.map(rectOf)), 9); tapR(L2.s + .8, a); master.call(() => a.classList.add('on'), null, L2.s + .85);
+  focus(L2.s + 1.15, union(rl.map(rectOf)), 9); tapR(L2.s + 1.8, b); master.call(() => b.classList.add('on'), null, L2.s + 1.85);
   focus(L2.s + 2.2, rectOf(nx), 8); tapR(L2.s + 2.9, nx);
   unfocus(D - 1.2); enter(); unfold(); fold(D - .55);
 }
 function s7() {
   const L1 = LN(1);
-  const r = rail(510, 430, -1, 0, 1.5);
-  const t = $(`<div style="position:absolute;left:0;width:1920px;top:210px;text-align:center;font:900 110px Pre;opacity:0">준비 끝</div>`);
+  const r = rail(510, 565, -1, 0, 1.5);
+  const t = $(`<div style="position:absolute;left:0;width:1920px;top:345px;text-align:center;font:900 110px Pre;opacity:0">준비 끝</div>`);
   reveal(t, L1.s + .1, { y: 36 });
   r.querySelectorAll('.rn').forEach((n, i) => { const c = n.querySelector('.c'), b = n.querySelector('.bar');
     c.innerHTML = CHK(SCOL[i]); gsap.set(c, { opacity: 0 }); gsap.set(n.querySelector('.l'), { opacity: 1, color: '#E2E8F0' });

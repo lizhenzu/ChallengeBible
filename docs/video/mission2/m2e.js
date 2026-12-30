@@ -21,7 +21,7 @@
       const y = RYs + i * SPs;
       const ring = $(`<div style="position:absolute;left:${RXs}px;top:${y}px;width:84px;height:84px;opacity:0;z-index:12"><svg width="84" height="84" viewBox="0 0 84 84" style="position:absolute;left:0;top:0;transform:rotate(-90deg)"><circle cx="42" cy="42" r="${RR}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="6"/><circle class=arc cx="42" cy="42" r="${RR}" fill="none" stroke="${C[i]}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${RL}" stroke-dashoffset="${RL}"/></svg><div class=rn style="position:absolute;inset:0;display:grid;place-items:center;font:800 36px Pre;color:rgba(255,255,255,.45)">${i + 1}</div></div>`);
       const nm = $(`<div style="position:absolute;left:${NMX}px;top:${y}px;height:84px;line-height:84px;font:800 54px Pre;color:rgba(255,255,255,.4);opacity:0;z-index:12">${NMS[i]}</div>`);
-      const st = $(`<div style="position:absolute;left:${STX}px;top:${y}px;height:84px;line-height:84px;font:800 34px Pre;color:${C[i]};opacity:0;z-index:12"></div>`);
+      const st = $(`<div style="position:absolute;left:${STX}px;top:${y + 7}px;height:84px;line-height:84px;font:800 34px Pre;color:${C[i]};opacity:0;z-index:12"></div>`);
       rows.push({ ring, nm, st, arc: ring.querySelector('.arc'), rn: ring.querySelector('.rn'), cx: RXs + 42, cy: y + 42 });
     }
   }

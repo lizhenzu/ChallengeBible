@@ -129,10 +129,10 @@ const CHIPS = [['시작 준비', '#3B82F6'], ['4가지 미션', '#10B981'], ['�
 const chipEl = (t, c, x, y, fs, w) => $(`<div style="position:absolute;left:${x - w / 2}px;top:${y}px;width:${w}px;height:${fs * 2.3}px;border-radius:${fs}px;border:5px solid ${c};background:${c}24;display:flex;align-items:center;justify-content:center;font:900 ${fs}px Pre;color:#fff;opacity:0">${t}</div>`);
 function s2() {
   const L1 = LN(1), cx = [450, 960, 1470], tw = [.0, .78, 1.9];   // 「준비하고 · 미션을 · 팀과」가 들릴 때 하나씩
-  const chips = CHIPS.map(([t, c], i) => { const e = chipEl(t, c, cx[i], 330, 54, 340); master.fromTo(e, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5, ease: 'power2.out', immediateRender: false }, L1.s + tw[i] + .1); sfx(L1.s + tw[i] + .15, 'pop', .5, 1 + i * .12); return e; });
+  const chips = CHIPS.map(([t, c], i) => { const e = chipEl(t, c, cx[i], 475, 54, 340); master.fromTo(e, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5, ease: 'power2.out', immediateRender: false }, L1.s + tw[i] + .1); sfx(L1.s + tw[i] + .15, 'pop', .5, 1 + i * .12); return e; });
   const T2 = L1.s + 4.1;   // 「오늘, 첫 미션부터」
   master.to(chips, { opacity: 0, y: -30, duration: .4, ease: 'power2.in' }, T2 - .35);
-  const big = $(`<div style="position:absolute;left:0;width:1920px;top:380px;text-align:center;font:900 120px Pre;letter-spacing:-.03em;color:#fff;opacity:0;white-space:nowrap">오늘, <span style="color:#ff4fa3">첫 미션</span>부터</div>`);
+  const big = $(`<div style="position:absolute;left:0;width:1920px;top:460px;text-align:center;font:900 120px Pre;letter-spacing:-.03em;color:#fff;opacity:0;white-space:nowrap">오늘, <span style="color:#ff4fa3">첫 미션</span>부터</div>`);
   master.fromTo(big, { opacity: 0, scaleY: .03 }, { opacity: 1, scaleY: 1, duration: .6, ease: 'expo.out', immediateRender: false }, T2); sfx(T2, 'pop', .8);
   unfold(); fold(D - .55);
 }

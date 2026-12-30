@@ -26,7 +26,7 @@
       const y = RYs + i * SPs;
       const ring = $(`<div style="position:absolute;left:${RXs}px;top:${y}px;width:84px;height:84px;z-index:12"><svg width="84" height="84" viewBox="0 0 84 84" style="position:absolute;left:0;top:0;transform:rotate(-90deg)"><circle cx="42" cy="42" r="${RR}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="6"/><circle class=arc cx="42" cy="42" r="${RR}" fill="none" stroke="${C[i]}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${RL}" stroke-dashoffset="${RL}"/></svg><div class=rn style="position:absolute;inset:0;display:grid;place-items:center;font:800 36px Pre;color:rgba(255,255,255,.45)">${i + 1}</div></div>`);
       const nm = $(`<div style="position:absolute;left:${NMX}px;top:${y}px;height:84px;line-height:84px;font:800 54px Pre;color:rgba(255,255,255,.4);z-index:12">${NMS[i]}</div>`);
-      const st = $(`<div style="position:absolute;left:${STX}px;top:${y}px;height:84px;line-height:84px;font:700 26px Pre;color:${C[i]};opacity:0;z-index:12">진행 중</div>`);
+      const st = $(`<div style="position:absolute;left:${STX}px;top:${y + 9}px;height:84px;line-height:84px;font:700 26px Pre;color:${C[i]};opacity:0;z-index:12">진행 중</div>`);
       rows.push({ ring, nm, st, arc: ring.querySelector('.arc'), rn: ring.querySelector('.rn'), cx: RXs + 42, cy: y + 42 });
     }
     const r = rows[0]; gsap.set(r.arc, { strokeDashoffset: RL * .65 }); gsap.set([r.nm, r.rn], { color: '#fff' }); gsap.set(r.ring, { filter: `drop-shadow(0 0 12px ${C[0]}aa)` }); gsap.set(r.st, { opacity: 1 });
@@ -47,8 +47,8 @@
     master.to(el, { opacity: 0, duration: .12 }, t + 1.1); sfx(t + .05, 'pop', .6, 1.2);
     master.fromTo(r.ring, { scale: 1 }, { scale: 1.14, duration: .2, yoyo: true, repeat: 1, immediateRender: false }, t + 1.1); sfx(t + 1.1, 'ding', .5, 1.1);
     const pl = $(`<div style="position:absolute;left:${fx - 50}px;top:${fy - 80}px;height:56px;padding:0 22px;border-radius:28px;background:${C[row]};color:#0a0d12;font:900 34px/56px Pre;white-space:nowrap;opacity:0;z-index:41">+1점</div>`);
-    master.fromTo(pl, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .3, ease: 'back.out(2)', immediateRender: false }, t);
-    master.to(pl, { left: STX + 130, top: r.cy - 28, duration: .8, ease: 'power2.inOut' }, t + .3);
+    gsap.set(pl, { left: STX + 130, top: r.cy - 28 });   // 제목을 가리지 않게 점수 링 옆에서 뜬다(v9)
+    master.fromTo(pl, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .3, ease: 'back.out(2)', immediateRender: false }, t + 1.1);
     master.to(pl, { opacity: 0, duration: .4 }, t + 2.0);
   }
   // ───────── 글 · 폰 도우미 ─────────
@@ -174,7 +174,7 @@
     head(c.s - .05, '<span style="font-size:52px">이미 암송한 주에는 그대로</span>');
     const again = R1('10b-암송-완료', '암송'); PH.spot(c.s + .3, again, .5); tapAt(PH, c.s + 1.1, again); set(c.s + 1.6, tagH('점수는 그대로'));
     const days = ['월', '화', '수', '목', '금', '토', '일'];
-    const cal = $(`<div style="position:absolute;left:620px;top:560px;display:flex;gap:8px;opacity:0;z-index:12">${days.map((d, k) => `<div class=glass style="width:80px;height:112px;border-radius:22px;text-align:center;padding-top:14px"><div class=dim style="font:700 24px Pre">${d}</div></div>`).join('')}</div>`);
+    const cal = $(`<div style="position:absolute;left:620px;top:560px;display:flex;gap:8px;opacity:0;z-index:12">${days.map((d, k) => `<div class=glass style="width:80px;height:112px;border-radius:22px;display:grid;place-items:center"><div class=dim style="font:700 24px Pre">${d}</div></div>`).join('')}</div>`);
     master.fromTo(cal, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .5, immediateRender: false }, b.s + .1); sfx(b.s + .2, 'pop', .6);
     const cells = cal.children, hit = cells[1];
     master.to([...cells].filter((x, k) => k !== 1), { opacity: .6, duration: .3 }, b.s + 1.2);

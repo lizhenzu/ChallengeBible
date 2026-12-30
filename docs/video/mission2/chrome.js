@@ -7,7 +7,7 @@
   mk('left:48px;top:30px;font-weight:900;font-size:38px;letter-spacing:-.03em;color:#fff', '도전' + bang + '성경말씀', 'CH_brand');
   // 2026-12-30 v8: 오른쪽 아래에는 「잠실새내교회」만. 가운데에 교회 이름이 있는 마지막 화면(scenes4 s=2)에는 두지 않는다
   if (!(/scenes4\.html/.test(location.pathname) && /[?&]s=2(&|$)/.test(location.search)))
-    mk('right:64px;bottom:32px;font-weight:600;font-size:22px;letter-spacing:1px;color:rgba(255,255,255,.5)', '잠실새내교회', 'CH_church');
+    mk('right:29px;bottom:28px;font-weight:600;font-size:22px;letter-spacing:1px;color:rgba(255,255,255,.5)', '잠실새내교회', 'CH_church');
   let k = mk('right:60px;top:38px;font-weight:700;font-size:30px;color:#94A3B8', kw0, 'CH_kw');
   const kwCss = 'right:60px;top:38px;font-weight:700;font-size:30px;color:#94A3B8';
   // 키워드는 큰 맥이 바뀔 때만 바뀐다. 2026-12-12 검수 결정: 사라졌다 나타나지 않고, 앞 글자는 위로 밀려 나가며 새 글자가 같은 자리에서 올라온다(항상 글자가 보임).

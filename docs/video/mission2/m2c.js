@@ -40,7 +40,7 @@
       const y = RYs + i * SPs;
       const ring = $(`<div style="position:absolute;left:${RXs}px;top:${y}px;width:84px;height:84px;opacity:0;z-index:12"><svg width="84" height="84" viewBox="0 0 84 84" style="position:absolute;left:0;top:0;transform:rotate(-90deg)"><circle cx="42" cy="42" r="${RR}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="6"/><circle class=arc cx="42" cy="42" r="${RR}" fill="none" stroke="${C[i]}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${RL}" stroke-dashoffset="${RL}"/></svg><div class=rn style="position:absolute;inset:0;display:grid;place-items:center;font:800 36px Pre;color:rgba(255,255,255,.45)">${i + 1}</div></div>`);
       const nm = $(`<div style="position:absolute;left:${NMX}px;top:${y}px;height:84px;line-height:84px;font:800 54px Pre;color:rgba(255,255,255,.4);opacity:0;z-index:12">${NMS[i]}</div>`);
-      const st = $(`<div style="position:absolute;left:${STX}px;top:${y}px;height:84px;line-height:84px;font:700 26px Pre;color:${C[i]};opacity:0;z-index:12"></div>`);
+      const st = $(`<div style="position:absolute;left:${STX}px;top:${y + 7}px;height:84px;line-height:84px;font:700 26px Pre;color:${C[i]};opacity:0;z-index:12"></div>`);
       rows.push({ ring, nm, st, arc: ring.querySelector('.arc'), rn: ring.querySelector('.rn'), wrap: [ring, nm, st], y });
     }
     // 가는 연결 선
@@ -174,12 +174,14 @@
     master.fromTo(ln0, { opacity: 1, scaleX: 1 }, { opacity: 0, scaleX: .55, duration: .45, ease: 'power2.in', immediateRender: false }, 0);
     ['#3B82F6', '#F59E0B', '#8B5CF6', '#14B8A6'].forEach((col, i) => { const x0 = 525 + i * 270; const d = $(`<i style="position:absolute;left:${x0}px;top:510px;width:60px;height:60px;border-radius:50%;background:${col};box-shadow:0 0 34px ${col};opacity:0;z-index:7"></i>`);
       master.fromTo(d, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .25, immediateRender: false }, .2 + i * .06);
-      master.to(d, { x: 930 - x0, y: -125, scale: 2.2, opacity: 0, duration: .55, ease: 'power3.in' }, .55 + i * .06); });
+      master.to(d, { x: 930 - x0, y: -35, scale: 2.2, opacity: 0, duration: .55, ease: 'power3.in' }, .55 + i * .06); });
     master.from('#l2', { y: 70, opacity: 0, duration: .5, ease: 'back.out(1.6)' }, T0_ + .4);
     sfx(T0_ + .5, 'pop', .8); sfx(T0_ - .1, 'whoosh', .6);
     master.to(logo, { scale: 1.04, duration: .35, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 1.9);
     const sub = $(`<div class=dim style="position:absolute;left:0;width:1920px;top:520px;text-align:center;font:600 44px Pre;color:#94A3B8;opacity:0;z-index:6"><b style="font-weight:900;color:#fff">도전<i style="font-style:normal;color:#10B981">!</i><i style="font-style:normal;color:#3B82F6">!</i><i style="font-style:normal;color:#EC4899">!</i>성경말씀</b>의 첫 번째 도전</div>`);
     master.fromTo(sub, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power2.out' }, 2.8);
+    // 동그라미가 나오기 전에는 제목을 화면 가운데에 둔다(v9)
+    gsap.set([logo, sub], { marginTop: 90 }); master.to([logo, sub], { marginTop: 0, duration: .55, ease: 'power2.inOut' }, AB['c-toc'][2].s - 1.95);
     const chips = [['w', 360], ['q', 760], ['p', 1160], ['r', 1560]].map(([k, cx], i) => {
       const t = $(`<div style="position:absolute;left:${cx - 150}px;top:650px;width:300px;opacity:0;text-align:center;z-index:6">
         <div style="width:96px;height:96px;margin:0 auto;border-radius:50%;border:6px solid ${C[i]};box-shadow:0 0 28px ${C[i]}55;display:grid;place-items:center;font:800 52px Pre;color:#fff">${i + 1}</div>
@@ -210,7 +212,7 @@
     master.fromTo(PI.el, { x: 1500, filter: 'blur(10px)' }, { x: 0, filter: 'blur(0px)', duration: 1.0, ease: 'power3.out', immediateRender: false }, I1.s - .7); sfx(I1.s - .7, 'whoosh', .5);
     PI.spot(I1.s + 2.4, m1, .45);
     const pp = PI.pt(m1); tap(pp[0] + 90, pp[1], I1.s + 3.3);
-    PI.off(I2.s - .2); const hw = PI.swapHTML(I2.s - .15, A2.html('homeTop', [0, 0, 0, 0]), .4); sfx(I2.s - .15, 'whoosh', .5);
+    PI.off(I2.s - .4, .2); const hw = PI.swapHTML(I2.s - .15, A2.html('homeTop', [0, 0, 0, 0]), .4); sfx(I2.s - .15, 'whoosh', .5);
     // 미션홈은 맨 위에서 열리고, 「오늘의 미션」 카드까지 내려간다(실제 앱과 같게)
     const sc = hw.querySelector('#sc'); master.to(sc, { top: 58 - +sc.dataset.sc, duration: 1.1, ease: 'power2.inOut' }, I2.s + .75); sfx(I2.s + .8, 'whoosh', .25, 1.2);
     master.to(PI.el, { x: 1500, filter: 'blur(10px)', duration: .7, ease: 'power3.in' }, I2.e + .2); sfx(I2.e + .25, 'whoosh', .3);
