@@ -10,7 +10,16 @@ for i in range(7):
              im.crop((0, 2394, W, 2404)).transpose(Image.FLIP_TOP_BOTTOM), im.crop((0, 2380, W, 2381)).resize((W, 85))]
     out = Image.new('RGB', (W, H)); y = 0
     for p in parts: out.paste(p, (0, y)); y += p.height
+    # 버튼 아래 모서리는 같은 버튼의 윗모서리를 뒤집어 붙여 이음 자국이 없게
+    top = next(r for r in range(2270, 2340) if out.getpixel((300, r)) != out.getpixel((300, 2270)))
+    cap = out.crop((0, top - 1, W, top + 35)).transpose(Image.FLIP_TOP_BOTTOM)
+    bot = 2446
+    ImageDraw.Draw(out)
+    fill = out.crop((0, 2500, W, 2501))
+    out.paste(cap, (0, bot - 35))
+    out.paste(fill.resize((W, H - bot - 1)), (0, bot + 1))
     assert y == H; out.save('app_cw_s%d_an.png' % i)
+    if i == 0: print('button', top, bot)
 
 # 2) 끝 문구: 첫 점이 조각 경계에서 잘려 있던 것을 온전히. 각 점은 뒤 문구와 함께 나온다
 full = Image.open('poster/tag.png').convert('RGBA')

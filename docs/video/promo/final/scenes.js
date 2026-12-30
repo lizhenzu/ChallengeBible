@@ -1356,15 +1356,15 @@ BUILDERS.c14_copy = (tl, T) => {
   tl.to(t1, { opacity: 0, y: -30, duration: .8 }, l2.s - .5);
   const PX = 765, PY = 110, ph = el('div', '', { position: 'absolute', left: PX + 'px', top: PY + 'px', width: '390px', height: '845px', borderRadius: AN ? '30px' : '56px', background: '#11171a', padding: '14px', boxSizing: 'border-box', boxShadow: '0 50px 90px rgba(0,0,0,.45)', opacity: 0 }); cam.appendChild(ph);
   const scr = el('div', '', { position: 'relative', width: '100%', height: '100%', borderRadius: AN ? '18px' : '44px', overflow: 'hidden', background: '#f7f3ea' }); ph.appendChild(scr);
-  const SH = {}; ['cw_s0', 'cw_s1', 'cw_s2', 'cw_s3', 'cw_s4', 'cw_s5', 'cw_s6', 'copy_books'].forEach((n, i) => { const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', opacity: i ? 0 : 1 }); im.src = 'stills/app_' + n + (AN && n.startsWith('cw_') ? '_an' : '') + '.png'; scr.appendChild(im); SH[n] = im; });
+  const SH = {}; ['cw_s0', 'cw_s1', 'cw_s2', 'cw_s3', 'cw_s4', 'cw_s5', 'cw_s6', 'copy_books'].forEach((n, i) => { const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', opacity: i ? 0 : 1 }); im.src = 'stills/app_' + n + '.png'; scr.appendChild(im); SH[n] = im; });
   tl.fromTo(ph, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: 1.6, ease: 'power3.out', immediateRender: false }, l2.s - .4); sfx(l2.s - .4, 'whoosh', .6);
   let cur = 'cw_s0';
   const go = (n, t, soft2) => { if (n === cur) return; if (soft2) { swapShot(tl, SH[cur], SH[n], t); sfx(t, 'page'); } else { tl.set(SH[n], { opacity: 1 }, t); tl.set(SH[cur], { opacity: 0 }, t + .02); sfx(t, 'tick', 1.5); } cur = n; };
   const X = u => PX + 14 - 7.75 + u * .968, Y = v => PY + 14 + v * .968, BX = (u0, v0, u1, v1) => [X(u0) - 8, Y(v0) - 8, X(u1) + 8, Y(v1) + 8];
   // [음성, 번호, 이름, 화면 순서[[화면, 문장 시작 뒤 초]], 짚을 곳, 오른쪽 글]
-  const ST = [['w14_02', '01', '따라 쓰기', [['cw_s1', 1.0], ['cw_s2', 2.4]], [30, AN ? 568 : 600, 360, AN ? 694 : 726], '한 글자씩<br>' + pkT('말씀을 따라'), { ul: 1 }],
-    ['w14_03', '02', '빨간 글자', [['cw_s3', .2], ['cw_s4', 2.6]], [30, AN ? 420 : 452, 360, AN ? 530 : 562], '틀린 글자는<br>' + pkT('빨갛게 알려 줘요'), { ul: 3 }],
-    ['w14_04', '03', '다음 절', [['cw_s5', .1], ['cw_s6', 1.9]], [28, AN ? 360 : 392, 362, AN ? 402 : 434], '다 맞게 쓰면<br>' + pkT('저절로 다음 절')],
+  const ST = [['w14_02', '01', '따라 쓰기', [['cw_s1', 1.0], ['cw_s2', 2.4]], [30, 600, 360, 726], '한 글자씩<br>' + pkT('말씀을 따라'), { ul: 1 }],
+    ['w14_03', '02', '빨간 글자', [['cw_s3', .2], ['cw_s4', 2.6]], [30, 452, 360, 562], '틀린 글자는<br>' + pkT('빨갛게 알려 줘요'), { ul: 3 }],
+    ['w14_04', '03', '다음 절', [['cw_s5', .1], ['cw_s6', 1.9]], [28, 392, 362, 434], '다 맞게 쓰면<br>' + pkT('저절로 다음 절')],
     ['w14_05', '04', '기록', [['copy_books', -.35]], [28, 528, 362, 738], '필사한 장이<br>' + pkT('차곡차곡'), { ul: 1 }]];
   ST.forEach(([id, no, name, seq, box, txt, fo], i) => {
     if (V3) { const it = indexTag(S, '성경필사', no, name); tl.to(it, { opacity: 1, duration: .5 }, L(id).s - .3); tl.to(it, { opacity: 0, duration: .4 }, (ST[i + 1] ? L(ST[i + 1][0]).s - .8 : l6.s - .5)); }
@@ -1398,14 +1398,14 @@ BUILDERS.c14n = BUILDERS.c14n_mt = (tl, T) => {
   tl.to(t1, { opacity: 0, y: -30, duration: .8 }, l2.s - .5);
   const PX = PV ? 945 : 765, PY = 110, ph = el('div', '', { position: 'absolute', left: PX + 'px', top: PY + 'px', width: '390px', height: '845px', borderRadius: AN ? '30px' : '56px', background: '#11171a', padding: '14px', boxSizing: 'border-box', boxShadow: '0 50px 90px rgba(0,0,0,.45)', opacity: 0 }); cam.appendChild(ph);
   const scr = el('div', '', { position: 'relative', width: '100%', height: '100%', borderRadius: AN ? '18px' : '44px', overflow: 'hidden', background: '#f7f3ea' }); ph.appendChild(scr);
-  const SH = {}; ['cw_s0', 'cw_s1', 'cw_s2', 'cw_s3', 'cw_s4', 'cw_s5', 'cw_s6', 'copy_books'].forEach((n, i) => { const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', opacity: i ? 0 : 1 }); im.src = 'stills/app_' + n + (V11 && n != 'copy_books' ? '_ns' : '') + '.png'; scr.appendChild(im); SH[n] = im; });
+  const SH = {}; ['cw_s0', 'cw_s1', 'cw_s2', 'cw_s3', 'cw_s4', 'cw_s5', 'cw_s6', 'copy_books'].forEach((n, i) => { const im = el('img', '', { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', opacity: i ? 0 : 1 }); im.src = 'stills/app_' + n + (AN && n.startsWith('cw_') ? '_an' : V11 && n != 'copy_books' ? '_ns' : '') + '.png'; scr.appendChild(im); SH[n] = im; });
   tl.fromTo(ph, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: 1.6, ease: 'power3.out', immediateRender: false }, l2.s - .4); sfx(l2.s - .4, 'whoosh', .6);
   let cur = 'cw_s0';
   const go = (n, t, soft2) => { if (n === cur) return; if (soft2) { swapShot(tl, SH[cur], SH[n], t); sfx(t, 'page'); } else { tl.set(SH[n], { opacity: 1 }, t); tl.set(SH[cur], { opacity: 0 }, t + .02); sfx(t, 'tick', 1.5); } cur = n; };
   const X = u => PX + 14 - 7.75 + u * .968, Y = v => PY + 14 + v * .968, BX = (u0, v0, u1, v1) => [X(u0) - 8, Y(v0) - 8, X(u1) + 8, Y(v1) + 8];
   // [음성, 번호, 이름, 화면 순서[[화면, 문장 시작 뒤 초]], 짚을 곳, 오른쪽 글]
-  const ST = [['w14_02', '01', '따라 쓰기', [['cw_s1', 1.0], ['cw_s2', 2.4]], [30, 600, 360, 726], '한 글자씩<br>' + pkT('말씀을 따라'), { ul: 1 }],
-    ['w14_03', '02', '빨간 글자', [['cw_s3', .2], ['cw_s4', 2.6]], [30, 452, 360, 562], '틀린 글자는<br>' + pkT('빨갛게 알려 줘요'), { ul: 3 }]];
+  const ST = [['w14_02', '01', '따라 쓰기', [['cw_s1', 1.0], ['cw_s2', 2.4]], [30, AN ? 568 : 600, 360, AN ? 694 : 726], '한 글자씩<br>' + pkT('말씀을 따라'), { ul: 1 }],
+    ['w14_03', '02', '빨간 글자', [['cw_s3', .2], ['cw_s4', 2.6]], [30, AN ? 420 : 452, 360, AN ? 530 : 562], '틀린 글자는<br>' + pkT('빨갛게 알려 줘요'), { ul: 3 }]];
   ST.forEach(([id, no, name, seq, box, txt, fo], i) => {
     if (V3) { const it = indexTag(S, '성경필사', no, name); tl.to(it, { opacity: 1, duration: .5 }, L(id).s - .3); tl.to(it, { opacity: 0, duration: .4 }, (ST[i + 1] ? L(ST[i + 1][0]).s - .8 : l6.s - .5)); }
     const l = L(id), next = ST[i + 1], endT = next ? L(next[0]).s - .8 : l6.s - .5;
