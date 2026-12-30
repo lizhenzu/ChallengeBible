@@ -38,6 +38,10 @@
     // 행정업무 화면(오늘 할 일 · 출석 · 교적부 · 인명 검색 · 생일자) 은 부서 공통 ☰ 대신 행정업무 ☰(2026-11-25 사용자)
     var rh = ViewData["PbClass"] as string == "rhtop";   // 성경통독 메인(확정 시안 2026-11-28): ☰ · 홈 아이콘 모양이 시안 값
     var officeMenu = page is "/Todo/Index" or "/ClassBook/Index" or "/ClassBook/Class" or "/People/Index" or "/Birthdays/Index" or "/Attendance/Index" or "/Attendance/More" or "/Attendance/ClassCheck";
+    // 교사전용(/office)에서 들어가는 화면은 오른쪽 버튼 왼쪽에 「부서홈」을 하나 더 둔다(R-409, ADR 0174). 오늘 할 일은 자체 머리줄, 주보는 원래 「부서홈」이 있다.
+    // 선물 설정 4화면(_AdminTop, PbOwnDrawer)은 교사전용 화면이 아니라 뺀다
+    var deptBtn = member && ChallengeBible.Web.Pages.Office.IndexModel.CanUse(Ten)
+        && (page is "/Attendance/Index" or "/Birthdays/Index" or "/ClassBook/Index" or "/People/Index" or "/Admin/Members" || (page == "/Admin/Gifts" && ViewData["PbOwnDrawer"] as bool? != true));
 }
 <header class="top gut pb@(ViewData["PbClass"] is string pbc ? " " + pbc : "")"><div class="wrap pbw">
     <span class="pb-l">
@@ -85,6 +89,7 @@
         }
         else if (me is not null)
         {
+            @if (deptBtn) { <a class="hb hb-dept" href="/@Ten.Current.Slug/welcome">부서홈</a> }
             <a class="hb" href="@btnHref"><svg width="@(rh ? 18 : 16)" height="@(rh ? 18 : 16)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="@(rh ? "M3 10.5 12 3l9 7.5" : "M3 11 12 3l9 8")"/><path d="@(rh ? "M5 9.5V21h14V9.5" : "M5 10v10h14V10")"/></svg>@btnLabel</a>
             @* 가장 중(R-366): ☰ 메뉴가 없는 화면은 여기 [복귀] *@
             @if (imp && !member) { <form method="post" action="/account/impersonate/stop" class="imp-top">@Html.AntiForgeryToken()<button type="submit" class="pb-imp">복귀</button></form> }

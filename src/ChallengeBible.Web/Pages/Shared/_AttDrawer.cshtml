@@ -41,6 +41,7 @@
             }
             <h2 class="tdr2-g">다른 곳</h2>
             @DrawerUi.Line("/", "home", "홈으로", false)
+            @DrawerUi.Line($"/{s}/welcome", "dept", "부서홈", false)
         </nav>
         @Html.AntiForgeryToken()   @* 로그아웃 줄을 뺀 뒤에도 화면 스크립트가 쓰는 요청 확인 값은 여기서 계속 낸다 *@
         <div class="tdr2-prof">@DrawerUi.Me(User.DisplayName(), mePhoto, meSub)</div>
