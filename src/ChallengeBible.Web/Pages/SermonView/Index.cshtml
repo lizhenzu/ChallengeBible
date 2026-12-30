@@ -5,6 +5,13 @@
     var s = Model.Item;
     var ko = new System.Globalization.CultureInfo("ko-KR");
 }
+@if (Model.Item is { } og)
+{
+    // 카카오톡 미리보기(유년부 「오늘의 5분 말씀」과 같은 모양)
+    ViewData["OgTitle"] = $"오늘의 5분 말씀 · {og.SermonDate.ToString("M월 d일 dddd", new System.Globalization.CultureInfo("ko-KR"))}";
+    ViewData["OgDescription"] = $"{og.Title} · 잠실새내교회";
+    ViewData["OgImage"] = "/images/og-sermon.png";
+}
 <link rel="stylesheet" href="~/css/sermon.css" asp-append-version="true" />
 <main class="sv">
     <div class="sv-bar">

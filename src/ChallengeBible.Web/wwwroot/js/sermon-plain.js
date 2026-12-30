@@ -2,6 +2,11 @@
 (() => {
     const btn = document.querySelector('[data-copy]'); if (!btn) return;
     const src = document.getElementById('svSrc'), msg = document.getElementById('svMsg');
+    // 손으로 골라 복사해도 같은 글이 나가게(유년부와 같게)
+    document.addEventListener('copy', (e) => {
+        if (!e.clipboardData || document.activeElement === src) return;
+        e.preventDefault(); e.clipboardData.setData('text/plain', src.value);
+    });
     btn.addEventListener('click', async () => {
         let ok = false;
         try { await navigator.clipboard.writeText(src.value); ok = true; }

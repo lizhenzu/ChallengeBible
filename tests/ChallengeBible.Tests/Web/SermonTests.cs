@@ -185,7 +185,18 @@ public partial class SermonTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("조회 2", await guest.GetStringAsync("/"));
         var plain = await guest.GetStringAsync("/sermon/plain");
         Assert.Contains("data-copy", plain);
-        Assert.Contains("https://youtu.be/abcdefghijk", plain);
+        Assert.DoesNotContain("youtu", plain);
+        Assert.Contains("images/og-sermon.png", plain);
+        Assert.Contains("images/og-sermon.png", await guest.GetStringAsync("/sermon"));
         Assert.DoesNotContain("<iframe", plain);
+    }
+
+    [Fact]
+    public void R410_복사_글은_유년부_평문과_같은_꼴이다()
+    {
+        var sermon = new Sermon { SermonDate = new DateOnly(2026, 12, 30), Title = "제목", Body = "첫 문단\n\n둘째 문단", Prayer = "아멘", PrayerLabel = "고백" };
+        var passages = new[] { new SermonPassage("로마서 1장 16절", [new VerseLine(1, 16, new Dictionary<string, string> { ["KRV"] = "본문" })]) };
+        Assert.Equal("\U0001F4C5 2026년 12월 30일 수요일\n\n제목\n\n\U0001F4D6오늘의 말씀\n첫 문단\n\n둘째 문단\n\n\U0001F64F고백\n아멘\n\n\U0001F4DD 참고 성경\n\n로마서 1장 16절\n16절\n본문\n\nhttps://x/sermon?id=1",
+            SermonService.CopyText(sermon, passages, "https://x/sermon?id=1"));
     }
 }

@@ -1,4 +1,3 @@
-using System.Text;
 using ChallengeBible.Domain.Time;
 using ChallengeBible.Web.Auth;
 using ChallengeBible.Web.Services;
@@ -19,21 +18,7 @@ public class PlainModel(SermonService sermons, TenantClock clock) : PageModel, I
         Item = await sermons.ShowAsync(id, clock.Today("Asia/Seoul"), User.IsPlatformAdmin(), ct);
         if (Item is not { } s) return;
         Passages = await sermons.PassagesAsync(s.VerseRefs, ct);
-        var t = new StringBuilder();
-        t.Append("오늘의 5분설교\n").Append(s.SermonDate.ToString("yyyy년 M월 d일 dddd", new System.Globalization.CultureInfo("ko-KR"))).Append('\n');
-        t.Append(s.Title).Append("\n\n").Append(s.Body.ReplaceLineEndings("\n"));
-        if (s.Prayer is { } p) t.Append("\n\n").Append(s.PrayerLabel ?? "기도").Append('\n').Append(p.ReplaceLineEndings("\n"));
-        if (Passages.Count > 0)
-        {
-            t.Append("\n\n참고 성경");
-            foreach (var passage in Passages)
-            {
-                t.Append('\n').Append(passage.Label);
-                foreach (var l in passage.Lines) t.Append('\n').Append(l.Verse).Append(' ').Append(l.Texts.Values.First());
-            }
-        }
-        if (s.YoutubeVideoId is { } v) t.Append("\n\nhttps://youtu.be/").Append(v);
-        t.Append($"\n\n{Request.Scheme}://{Request.Host}/sermon?id={s.Id}");
-        CopyText = t.ToString();
+        // d= 날짜: 카카오톡이 같은 주소의 옛 미리보기를 기억해 두지 않게 한다
+        CopyText = SermonService.CopyText(s, Passages, $"{Request.Scheme}://{Request.Host}/sermon?id={s.Id}&d={s.SermonDate:yyyyMMdd}");
     }
 }
