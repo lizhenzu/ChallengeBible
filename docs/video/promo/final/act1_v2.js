@@ -162,7 +162,7 @@
   };
 
   // 7) 괜찮아요: 쓰러진 칸이 가족 얼굴로 뒤집힘
-  const AX = i => DX(i), AY = i => 690 - Math.sin(i / 6 * Math.PI) * 130, FAM = ['청소년', '엄마', '유년부', '나', '청년', '아빠', '할머니'];
+  const EQ = /[?&]e7=1/.test(location.search), AX = i => !EQ ? DX(i) : 960 + Math.sign(i - 3) * (i == 3 ? 0 : 268 + (Math.abs(i - 3) - 1) * 220), AY = i => 690 - Math.sin(i / 6 * Math.PI) * 130, FAM = ['청소년', '엄마', '유년부', '나', '청년', '아빠', '할머니'];
   BUILDERS.c05e = (tl, T) => { const k = kit(tl, T), a = LN('w05_02');
     k.cam.style.top = DN + 'px';
     const me = k.face('나', 960, 290, 145, YL);
@@ -284,7 +284,7 @@
     const church = '<svg viewBox="0 0 200 200" width="100%" height="100%"><rect width="200" height="200" fill="#14213d"/><circle cx="100" cy="150" r="70" fill="#ffd25a" opacity=".85"/><path d="M50 175V112L100 76L150 112V175Z" fill="#fdfbf5"/><rect x="94" y="30" width="12" height="48" rx="3" fill="#fdfbf5"/><rect x="80" y="42" width="40" height="12" rx="3" fill="#fdfbf5"/><path d="M86 175V142Q100 126 114 142V175Z" fill="#14213d"/><rect y="173" width="200" height="27" fill="#0b1326"/></svg>';
     const img = (src, css) => '<img src="' + src + '" style="' + css + '">';
     const pic = [church, img('stills/m12_parents.png', 'position:absolute;width:106%;left:-6%;bottom:-4%;max-width:none'), img('assets/유년부.png', 'width:100%;height:100%;object-fit:cover')];
-    const X = [380, 960, 1540], C = [KG, YL, PK], L = [['새벽기도회', '말씀'], ['부모님', '큐티'], ['아이', '성경미션']], at = [b.s + .1, b.s + 1.7, b.s + 3.0];
+    const X = [380, 960, 1540], C = [KG, YL, PK], L = [['새벽기도회', '말씀'], ['부모님', '큐티'], ['자녀', '성경미션']], at = [b.s + .1, b.s + 1.7, b.s + 3.0];
     const nodes = [], lines = [];
     X.forEach((x, i) => { const g = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: x + 'px 700px' }); k.cam.appendChild(g);
       k.box(x, 690, 300, 300, { borderRadius: '50%', overflow: 'hidden', background: CR, border: '9px solid ' + C[i], boxShadow: '0 20px 50px #000a, 0 0 50px ' + C[i] + '66' }, pic[i], g);
