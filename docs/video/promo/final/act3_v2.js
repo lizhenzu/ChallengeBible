@@ -278,6 +278,7 @@
     const ORDER = WHO.map(n => ALL.findIndex(x => x[0] == n)), XX = i => 225 + i * 210, rest = [...Array(ALL.length).keys()].filter(i => !ORDER.includes(i)).concat([-1]);
     ORDER.forEach((j, i) => tl.to(fs[j], { x: XX(i) - pos[j][0], y: 700 - pos[j][1], duration: .8, ease: 'power2.inOut' }, b.s + i * .09));
     rest.forEach((j, i) => { const f = j < 0 ? me : fs[j], p = j < 0 ? [960, CY] : pos[j]; tl.to(f, { x: (D7 ? 640 : 480) + i * 320 - p[0], y: 440 - p[1], scale: j < 0 ? .7 : 1, duration: .8, ease: 'power2.inOut' }, b.s + i * .06); });
+    if (/[?&]few=1/.test(location.search)) { edges.forEach(e => e.style.visibility = 'hidden'); rest.forEach(j => tl.to(j < 0 ? me : fs[j], { opacity: 0, duration: .35 }, b.s)); }   // v7: 혼잡 줄이기(윗줄과 초록 선 없앰)
     k.line(130, 100, '함께 걷는 길은, ' + span(MT, '넓어집니다'), b.s, c.s - .25); sfx(b.s, 'whoosh', .6);
     // 영아부부터 장년부까지: 차례로 켜짐
     const me4 = [me].concat(rest.filter(j => j >= 0).map(j => fs[j]));
