@@ -57,7 +57,10 @@ public sealed partial class SermonService(IAppDb db, ISystemDb systemDb, BibleTe
     {
         var list = new List<SermonPassage>();
         foreach (var r in ParseRefs(refs) ?? [])
-            list.Add(new(r.Label, await bible.RangeAsync(r, [BibleTranslation.Krv], ct)));
+        {
+            var label = r.StartChapter == r.EndChapter && r.StartVerse == r.EndVerse ? $"{r.Book} {r.StartChapter}장 {r.StartVerse}절" : r.Label;
+            list.Add(new(label, await bible.RangeAsync(r, [BibleTranslation.Krv], ct)));
+        }
         return list;
     }
 
@@ -155,6 +158,55 @@ public sealed partial class SermonService(IAppDb db, ISystemDb systemDb, BibleTe
     private static partial Regex PrayerHeadRx();
     [GeneratedRegex(@"^\[?참고\s*성경\]?(?:\s*:(.*))?$")]
     private static partial Regex RefHeadRx();
+
+    /// <summary>
+    /// 카카오톡에 붙일 글 — 유년부 「오늘의 5분 말씀」 평문의 복사 글과 같은 꼴(2026-12-30 사용자).
+    /// 그림 글자는 사용자 요청으로 이 복사 글에만 쓴다(화면에는 쓰지 않는다). 링크는 하나만 — 카카오톡이 그 링크의 대표 이미지를 보여 준다.
+    /// </summary>
+    public static string CopyText(Sermon s, IReadOnlyList<SermonPassage> passages, string link)
+    {
+        var t = new System.Text.StringBuilder();
+        void Line(string x = "") => t.Append(x).Append('\n');
+        Line("\U0001F4C5 " + DateLabel(s.SermonDate));
+        Line();
+        Line(s.Title.Trim());
+        Line();
+        Line("\U0001F4D6오늘의 말씀");
+        Line(string.Join("\n\n", s.Body.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)));
+        if (s.Prayer?.Trim() is { Length: > 0 } pray)
+        {
+            Line();
+            Line("\U0001F64F" + (s.PrayerLabel ?? "기도"));
+            Line(pray.ReplaceLineEndings("\n"));
+        }
+        if (passages.Count > 0)
+        {
+            Line();
+            Line("\U0001F4DD 참고 성경");
+            Line();
+            foreach (var p in passages)
+            {
+                Line(p.Label);
+                foreach (var v in p.Lines)
+                {
+                    Line($"{v.Verse}절");
+                    Line(v.Texts.Values.First().Trim());
+                    Line();
+                }
+            }
+        }
+        Line(link);
+        // 유년부 normalizeCopyText 와 같은 정리: 줄 끝 빈칸을 없애고 빈 줄은 두 줄까지
+        var text = TrailingRx().Replace(t.ToString().ReplaceLineEndings("\n"), "\n");
+        return ManyLinesRx().Replace(text, "\n\n\n").Trim();
+    }
+
+    [GeneratedRegex(@"[ \t]+\n")]
+    private static partial Regex TrailingRx();
+    [GeneratedRegex(@"\n{4,}")]
+    private static partial Regex ManyLinesRx();
+
+    public static string DateLabel(DateOnly d) => d.ToString("yyyy년 M월 d일 dddd", new System.Globalization.CultureInfo("ko-KR"));
 
     private static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 

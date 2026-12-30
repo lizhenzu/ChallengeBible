@@ -17,7 +17,10 @@ public class IndexModel(SermonService sermons, TenantClock clock) : PageModel, I
         var today = clock.Today("Asia/Seoul");
         var admin = User.IsPlatformAdmin();
         Item = await sermons.ShowAsync(id, today, admin, ct);
-        if (Item is not null && !admin) await sermons.HitAsync(Item, ct);
+        // 카카오톡 등의 미리보기 수집기는 조회수에 넣지 않는다
+        var ua = Request.Headers.UserAgent.ToString();
+        var preview = ua.Contains("scrap", StringComparison.OrdinalIgnoreCase) || ua.Contains("bot", StringComparison.OrdinalIgnoreCase) || ua.Contains("facebookexternalhit", StringComparison.OrdinalIgnoreCase);
+        if (Item is not null && !admin && !preview) await sermons.HitAsync(Item, ct);
         if (Item is not null) Passages = await sermons.PassagesAsync(Item.VerseRefs, ct);
     }
 }
