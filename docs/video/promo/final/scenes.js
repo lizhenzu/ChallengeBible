@@ -2527,6 +2527,7 @@ BUILDERS.c18d_a = (tl, T) => c18d(tl, T, 'a'); BUILDERS.c18d_b = (tl, T) => c18d
 
 // 18번 장면 ① ③ ④ ⑤ ⑥ (사용자가 「다 · 접힌 빛이 펼쳐짐」 확정, 2026-12-08): 빛 줄 → 유리 카드 펼침 · 빛 테두리 얼굴 원 · 광택 이름표
 function c18k(tl, T, k) {
+  const V10c = /[?&]v10=1/.test(location.search);   // v5: 1막과 같은 팀 색(팀·친구팀 파랑, 가족팀 분홍)
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', PKc = CB.pk, MT = '#34d399', YL = '#ffd25a', BL = '#6aa8ff', OR = '#fb923c', PU = '#c084fc';
   const IDS = { 1: 'w18u_01', 2: 'w18u_02', 3: 'w18t_03', 4: 'w18t_04', 5: 'w18t_05', 6: 'w18v_06' }, l = LN(IDS[k]), at = f => l.s + f * (l.e - l.s);
   const bl = brandTag(S, '성경말씀', 'L', 50), ct = churchTag(S); if (k == 2) gsap.set([bl, ct], { opacity: 1 }); else tl.to([bl, ct], { opacity: 1, duration: .8 }, .1);
@@ -2548,31 +2549,31 @@ function c18k(tl, T, k) {
     tl.set(c, { opacity: 1, scaleY: .02, x: 0 }, t + .5); tl.to(c, { scaleY: 1, duration: .8, ease: 'expo.out' }, t + .5); tl.to(b, { opacity: 0, duration: .45 }, t + .55); };
   const foldText = (tx, t) => { const r = document.createRange(); r.selectNodeContents(tx); const w = Math.max(300, r.getBoundingClientRect().width), bx = tx.getBoundingClientRect(); const cy = bx.top + bx.height * .55; unfold(tx, bx.left + bx.width / 2, cy, w, t); };
   if (k == 1) {
-    gbg(PKc); const tx = TXT('<span style="color:' + PKc + '">하나의</span> 팀', 960, 300, 210, '#fff'); const xs = [720, 880, 1040, 1200], nm = ['엄마', '나', '청소년', '할머니'], dc = [BL, YL, PKc, PU];
+    gbg(PKc); const tx = TXT(V10c ? '하나의 <span style="color:' + BL + '">팀</span>' : '<span style="color:' + PKc + '">하나의</span> 팀', 960, 300, 210, '#fff'); const xs = [720, 880, 1040, 1200], nm = ['엄마', '나', '청소년', '할머니'], dc = [BL, YL, PKc, PU];
     foldText(tx, l.s - .6); const ob = nm.map((n, i) => ORB(n, xs[i], 760, 72, dc[i])); ob.forEach((d, i) => orb(d, at(.6) + i * .1)); sfx(at(.6), 'tick', 1.6);
     ob.forEach(d => tl.to(d, { opacity: 0, scale: .3, duration: .4, ease: 'power2.in' }, l.e + .15));
     const r = document.createRange(); r.selectNodeContents(tx); const bx = tx.getBoundingClientRect(), w = Math.max(300, r.getBoundingClientRect().width), cy = bx.top + bx.height * .55;
     const fb = BAR(bx.left + bx.width / 2 - w / 2, cy, w); tl.to(tx, { scaleY: .03, duration: .5, ease: 'power3.in' }, l.e + .55); tl.set(fb, { opacity: 1 }, l.e + .95); tl.to(tx, { opacity: 0, duration: .01 }, l.e + .95); window.__c18w = w; window.__c18y = cy;
   } else if (k == 2) {
-    gbg(MT); const cL = GLASS(230, 250, 640, 580), cR = GLASS(1050, 250, 640, 580), nL = TXT('친구팀', 550, 300, 84, PKc, 560), nR = TXT('가족팀', 1370, 300, 84, MT, 560);
+    gbg(MT); const cL = GLASS(230, 250, 640, 580), cR = GLASS(1050, 250, 640, 580), nL = TXT('친구팀', 550, 300, 84, V10c ? BL : PKc, 560), nR = TXT('가족팀', 1370, 300, 84, V10c ? PKc : MT, 560);
     const fl = [ORB('청년', 460, 590, 80, OR), ORB('친구', 640, 590, 80, OR)], fr = [ORB('엄마', 1180, 590, 70, BL), ORB('유년부', 1370, 590, 70, YL), ORB('아빠', 1560, 590, 70, OR)];
-    const m = TXT('<span style="color:' + PKc + '">하나의</span> 팀', 960, 300, 210, '#fff'); const r = document.createRange(); r.selectNodeContents(m); const bx = m.getBoundingClientRect(), w0 = Math.max(300, r.getBoundingClientRect().width), cy0 = bx.top + bx.height * .55; m.remove();
+    const m = TXT(V10c ? '하나의 <span style="color:' + BL + '">팀</span>' : '<span style="color:' + PKc + '">하나의</span> 팀', 960, 300, 210, '#fff'); const r = document.createRange(); r.selectNodeContents(m); const bx = m.getBoundingClientRect(), w0 = Math.max(300, r.getBoundingClientRect().width), cy0 = bx.top + bx.height * .55; m.remove();
     const split = (c, cx, w, dx, t) => { const b = BAR(cx - w / 2, 540, w); gsap.set(b, { opacity: 1, x: dx, y: cy0 - 540, scaleX: w0 / w }); tl.to(b, { x: 0, y: 0, scaleX: 1, duration: .7, ease: 'expo.out' }, t); c.style.transformOrigin = '50% 50%'; tl.set(c, { opacity: 1, scaleY: .02, x: 0 }, t + .7); tl.to(c, { scaleY: 1, duration: .8, ease: 'expo.out' }, t + .7); tl.to(b, { opacity: 0, duration: .45 }, t + .75); sfx(t, 'whoosh', .5); };
     split(cL, 550, 640, 410, l.s - .2); split(cR, 1370, 640, -410, l.s - .2);
     rise(nL, at(.66), 14); fl.forEach((d, i) => orb(d, at(.62) + i * .12)); sfx(at(.66), 'ding', .6); rise(nR, at(SJ ? .76 : .86), 14); fr.forEach((d, i) => orb(d, at(SJ ? .72 : .82) + i * .1)); sfx(at(SJ ? .76 : .86), 'ding', .6);
   } else if (k == 3) {
-    gbg(PKc); const card = GLASS(560, 230, 800, 620), lab = TXT('친구팀', 960, 262, 88, PKc, 700), a = ORB('청년', 760, 520, 100, OR), bb = ORB('친구', 1160, 520, 100, OR), pa = PILL('청년부', 760, 650, OR), pb = PILL('청년부', 1160, 650, OR);
+    gbg(PKc); const card = GLASS(560, 230, 800, 620), lab = TXT('친구팀', 960, 262, 88, V10c ? BL : PKc, 700), a = ORB('청년', 760, 520, 100, OR), bb = ORB('친구', 1160, 520, 100, OR), pa = PILL('청년부', 760, 650, OR), pb = PILL('청년부', 1160, 650, OR);
     const bd = hid(el('div', '', { position: 'absolute', left: '780px', top: '740px', width: '360px', textAlign: 'center', padding: '8px 0', borderRadius: '34px', background: 'linear-gradient(' + MT + ',' + MT + 'cc)', color: '#06261c', font: '800 42px ' + F, boxShadow: '0 10px 24px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.5)' }, '같은 부서')); g.appendChild(bd);
     unfold(card, 960, 540, 800, l.s - .6); rise(lab, l.s + .3); orb(a, at(.22)); orb(bb, at(.3)); sfx(at(.22), 'tick', 1.6); rise(pa, at(.46), 12); rise(pb, at(.5), 12);
-    tl.fromTo(bd, { opacity: 0, scale: 2.2, rotation: -10 }, { opacity: 1, scale: 1, rotation: 0, duration: .45, ease: 'power3.in', immediateRender: false }, at(.56)); sfx(at(.56) + .4, 'stamp', .8); LINE(860, 1060, 520, PKc, at(.7)); sfx(at(.7), 'ding', .6);
+    tl.fromTo(bd, { opacity: 0, scale: 2.2, rotation: -10 }, { opacity: 1, scale: 1, rotation: 0, duration: .45, ease: 'power3.in', immediateRender: false }, at(.56)); sfx(at(.56) + .4, 'stamp', .8); LINE(860, 1060, 520, V10c ? BL : PKc, at(.7)); sfx(at(.7), 'ding', .6);
   } else if (k == 4) {
-    gbg(MT); const card = GLASS(240, 230, 1440, 620), lab = TXT('가족팀', 960, 262, 88, MT, 700); const xs = [500, 790, 1130, 1420], nm = ['엄마', '유년부', '청년', '할머니'], dc = [BL, YL, OR, PU], dn = ['영아부', '유년부', '청년부', '장년부'];
+    gbg(MT); const card = GLASS(240, 230, 1440, 620), lab = TXT('가족팀', 960, 262, 88, V10c ? PKc : MT, 700); const xs = [500, 790, 1130, 1420], nm = ['엄마', '유년부', '청년', '할머니'], dc = [BL, YL, OR, PU], dn = ['영아부', '유년부', '청년부', '장년부'];
     const orbs = nm.map((n, i) => ORB(n, xs[i], 530, 95, dc[i])), pills = dn.map((t, i) => PILL(t, xs[i], 665, dc[i]));
     unfold(card, 960, 540, 1440, l.s - .6); rise(lab, l.s + .3); orbs.forEach((d, i) => orb(d, at(.22) + i * .1)); sfx(at(.22), 'tick', 1.6); pills.forEach((d, i) => rise(d, at(.5) + i * .12, 12)); sfx(at(.5), 'ding', .6);
   } else if (k == 5) {
     gbg(MT); const a = ORB('엄마', 640, 500, 140, BL), b = ORB('유년부', 1280, 500, 140, YL), pa = PILL('영아부 교사', 640, 670, BL), pb = PILL('유년부 아이', 1280, 670, YL);
-    const ring = hid(g.appendChild(el('div', '', { position: 'absolute', left: '300px', top: '270px', width: '1320px', height: '540px', borderRadius: '70px', border: '4px solid ' + MT + 'cc', background: MT + '10', boxShadow: '0 0 40px ' + MT + '44' })));
-    orb(a, at(.26)); rise(pa, at(.32), 12); orb(b, at(.52)); rise(pb, at(.58), 12); sfx(at(.26), 'tick', 1.6); sfx(at(.52), 'tick', 1.6); LINE(790, 1130, 500, MT, at(.7)); tl.fromTo(ring, { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .9, ease: 'expo.out', immediateRender: false }, at(.76)); sfx(at(.78), 'ding', .7);   // 12-10: 두 사람 사이 ♥ 없앰(선만)
+    const ring = hid(g.appendChild(el('div', '', { position: 'absolute', left: '300px', top: '270px', width: '1320px', height: '540px', borderRadius: '70px', border: '4px solid ' + (V10c ? PKc : MT) + 'cc', background: (V10c ? PKc : MT) + '10', boxShadow: '0 0 40px ' + (V10c ? PKc : MT) + '44' })));
+    orb(a, at(.26)); rise(pa, at(.32), 12); orb(b, at(.52)); rise(pb, at(.58), 12); sfx(at(.26), 'tick', 1.6); sfx(at(.52), 'tick', 1.6); LINE(790, 1130, 500, V10c ? PKc : MT, at(.7)); tl.fromTo(ring, { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .9, ease: 'expo.out', immediateRender: false }, at(.76)); sfx(at(.78), 'ding', .7);   // 12-10: 두 사람 사이 ♥ 없앰(선만)
   } else {
     gbg(MT); const grpc = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: '50% 50%' }); g.appendChild(grpc);
     const card = GLASS(540, 230, 840, 620), lab = TXT('하나의 팀', 960, 262, 80, '#fff', 800); const P = [[760, 500], [1160, 500], [760, 730], [1160, 730]], nm = ['엄마', '유년부', '청년', '할머니'], dc = [BL, YL, OR, PU];
@@ -5255,7 +5256,7 @@ function build(tl, T) {
         Object.assign(ch[1].style, { background: '#2a3340', boxShadow: '0 0 0px #0000' }); Object.assign(ch[2].style, { background: 'rgba(0,0,0,0)', color: 'rgba(255,255,255,.75)', border: '3px solid ' + c0 + '99', boxShadow: '0 0 0px #0000' });
         tl2.to(ch[1], { backgroundColor: c0, boxShadow: '0 0 26px ' + c0, duration: .4 }, tl0); tl2.to(ch[2], { backgroundColor: c0, color: '#10161c', borderColor: c0, boxShadow: '0 0 26px ' + c0 + '88', duration: .4 }, tl0); }
       const MGV = new URLSearchParams(location.search).get('mg');
-      if (MGV && /^c12n_m[gq]$/.test(window.SCENE)) { const ch = [...g.children], cr = i => ch[1 + 2 * i], pl = i => ch[2 + 2 * i], tE = window.SCENE == 'c12n_mq' ? LN('m12n_07').e + .5 : LN('w12n_06').s + (MGV == '2' ? 3.0 : 5.0);
+      if (MGV && /^c12n_m[gq]$/.test(window.SCENE)) { const ch = [...g.children], cr = i => ch[1 + 2 * i], pl = i => ch[2 + 2 * i], tE = window.SCENE == 'c12n_mq' ? (/[?&]sc=1/.test(location.search) ? LN('w12n_06').e + .2 : LN('m12n_07').e + .5) : LN('w12n_06').s + (MGV == '2' ? 3.0 : 5.0);
         const sw = (t, i, on) => { tl2.to(pl(i), { backgroundColor: on ? C[i] : 'rgba(0,0,0,0)', color: on ? '#10161c' : 'rgba(255,255,255,.75)', borderColor: on ? C[i] : C[i] + '99', boxShadow: on ? '0 0 26px ' + C[i] + '88' : '0 0 0px #0000', duration: .4 }, t); tl2.to(cr(i), { backgroundColor: on || i == 0 ? C[i] : '#2a3340', boxShadow: on ? '0 0 26px ' + C[i] : '0 0 0px #0000', duration: .4 }, t); };
         const cm = el('div', '', { position: 'absolute', left: (X - 13) + 'px', top: (Y0 - 13) + 'px', width: '26px', height: '26px', borderRadius: '50%', background: '#fff', boxShadow: '0 0 40px 14px ' + C[1], opacity: 0, zIndex: 5 }), tr = el('div', '', { position: 'absolute', left: (X - 5) + 'px', top: Y0 + 'px', width: '10px', height: DY + 'px', borderRadius: '5px', background: 'linear-gradient(180deg,' + C[0] + ',' + C[1] + ')', transformOrigin: '50% 0', opacity: 0 }); g.appendChild(tr); g.appendChild(cm); if (window.SCENE == 'c12n_mq') [cr(0), cr(1)].forEach(e => { e.style.zIndex = '6'; });   // 내려가는 선이 원 안 숫자를 덮지 않게
        
