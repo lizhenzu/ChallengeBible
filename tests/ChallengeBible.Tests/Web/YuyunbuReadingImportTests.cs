@@ -131,7 +131,7 @@ public class YuyunbuReadingImportTests : IClassFixture<WebApplicationFactory<Pro
         var reading = As(_kid).GetRequiredService<ReadingService>();
         var sum = await reading.SummaryAsync();
         Assert.Equal((2, 1, 1), (sum.RoundNo, sum.CompletedRounds, sum.ReadChapters));
-        Assert.Equal(((byte)1, (short)2, (short)2), (sum.Resume.BookId, sum.Resume.Chapter, sum.Resume.Verse));
+        Assert.Equal(((byte)1, (short)2, (short)3), (sum.Resume.BookId, sum.Resume.Chapter, sum.Resume.Verse));   // 읽은 절의 다음 절(R-161)
         var first = (await reading.RoundsAsync()).Single(x => x.RoundNo == 1);
         Assert.NotNull(first.Days);
         Assert.Equal((RoundState.Completed, 1189), (first.State, first.Read));   // 장 기록이 없어도 완독은 1,189장

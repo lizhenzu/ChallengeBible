@@ -18,7 +18,7 @@ public sealed record RoundRow(int RoundNo, RoundState State, DateOnly Started, D
     public int? Days => State == RoundState.Completed && StartKnown && Ended is { } e ? e.DayNumber - Started.DayNumber + 1 : null;
 }
 public enum RoundState { Reading, Completed, Closed }
-public sealed record ResumePoint(byte BookId, short Chapter, short Verse, int VerseCount, int VersesRead, DateTime? ViewedUtc);
+public sealed record ResumePoint(byte BookId, short Chapter, short Verse, int VerseCount, int VersesRead, DateTime? ViewedUtc, short LastVerse = 0);
 /// <summary>이 회차에서 가장 마지막에 끝낸 장과 그날(부서 시간대). 이어 읽기 카드의 "어제 11장까지 읽었어요".</summary>
 public sealed record LastReadPoint(byte BookId, short Chapter, DateOnly Day);
 public sealed record ReadingSummary(
@@ -291,8 +291,13 @@ public sealed class ReadingService(IAppDb db, RequestScope scope, TenantContext 
                 }
                 here = NextChapter(here.Book, here.Chapter);
             }
-            var pos = await ctx.ReadingChapterProgresses.SingleOrDefaultAsync(p => p.RoundNo == round.RoundNo && p.BookId == here.Book && p.Chapter == here.Chapter, ct);
-            at = (here.Book, here.Chapter, pos?.LastViewedVerse ?? 1, pos?.UpdatedAt);
+            // 절: 마지막으로 읽은 절(가장 뒤)의 다음. 끝 절까지 읽었는데 빠진 절이 있으면 빠진 첫 절
+            var have2 = (await ctx.ReadingVerses.Where(v => v.RoundNo == round.RoundNo && v.BookId == here.Book && v.Chapter == here.Chapter).Select(v => v.Verse).ToListAsync(ct)).ToHashSet();
+            var verseTotal = await VerseCountAsync(ctx, here.Book, here.Chapter, ct);
+            var verse = (short)(have2.Count == 0 ? 1 : have2.Max() + 1);
+            if (verse > verseTotal) verse = 1;
+            while (have2.Contains(verse) && verse < verseTotal) verse++;
+            at = (here.Book, here.Chapter, verse, null);
         }
         else
         {
@@ -301,8 +306,8 @@ public sealed class ReadingService(IAppDb db, RequestScope scope, TenantContext 
             at = pos is null ? (1, 1, 1, null) : (pos.BookId, pos.Chapter, pos.LastViewedVerse, pos.UpdatedAt);
         }
         var count = await VerseCountAsync(ctx, at.Book, at.Chapter, ct);
-        var versesRead = await ctx.ReadingVerses.CountAsync(v => v.RoundNo == round.RoundNo && v.BookId == at.Book && v.Chapter == at.Chapter, ct);
-        var resume = new ResumePoint(at.Book, at.Chapter, at.Verse, count, versesRead, at.At);
+        var readNos = await ctx.ReadingVerses.Where(v => v.RoundNo == round.RoundNo && v.BookId == at.Book && v.Chapter == at.Chapter).Select(v => v.Verse).ToListAsync(ct);
+        var resume = new ResumePoint(at.Book, at.Chapter, at.Verse, count, readNos.Count, at.At, readNos.Count == 0 ? (short)0 : readNos.Max());
 
         // 다음에 읽을 곳: 읽는 중인 책마다 아직 안 읽은 첫 장(최근에 읽은 책 순)
         var next = inRound.GroupBy(c => c.BookId).OrderByDescending(g => g.Max(c => c.ReadAt))
