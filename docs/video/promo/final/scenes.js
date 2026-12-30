@@ -1404,7 +1404,7 @@ BUILDERS.c14n = BUILDERS.c14n_mt = (tl, T) => {
   const go = (n, t, soft2) => { if (n === cur) return; if (soft2) { swapShot(tl, SH[cur], SH[n], t); sfx(t, 'page'); } else { tl.set(SH[n], { opacity: 1 }, t); tl.set(SH[cur], { opacity: 0 }, t + .02); sfx(t, 'tick', 1.5); } cur = n; };
   const X = u => PX + 14 - 7.75 + u * .968, Y = v => PY + 14 + v * .968, BX = (u0, v0, u1, v1) => [X(u0) - 8, Y(v0) - 8, X(u1) + 8, Y(v1) + 8];
   // [음성, 번호, 이름, 화면 순서[[화면, 문장 시작 뒤 초]], 짚을 곳, 오른쪽 글]
-  const ST = [['w14_02', '01', '따라 쓰기', [['cw_s1', 1.0], ['cw_s2', 2.4]], [30, AN ? 568 : 600, 360, AN ? 694 : 726], '한 글자씩<br>' + pkT('말씀을 따라'), { ul: 1 }],
+  const ST = [['w14_02', '01', '따라 쓰기', [['cw_s1', 1.0], ['cw_s2', 2.4]], [30, AN ? 578 : 600, 360, AN ? 694 : 726], '한 글자씩<br>' + pkT('말씀을 따라'), { ul: 1 }],
     ['w14_03', '02', '빨간 글자', [['cw_s3', .2], ['cw_s4', 2.6]], [30, AN ? 420 : 452, 360, AN ? 530 : 562], '틀린 글자는<br>' + pkT('빨갛게 알려 줘요'), { ul: 3 }]];
   ST.forEach(([id, no, name, seq, box, txt, fo], i) => {
     if (V3) { const it = indexTag(S, '성경필사', no, name); tl.to(it, { opacity: 1, duration: .5 }, L(id).s - .3); tl.to(it, { opacity: 0, duration: .4 }, (ST[i + 1] ? L(ST[i + 1][0]).s - .8 : l6.s - .5)); }
