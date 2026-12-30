@@ -48,7 +48,7 @@
   BUILDERS.c1617 = (tl, T) => { const k = kit(tl, T), L = id => LN(id);
     const a = L('act_3n'), w1 = L('w16_01'), w2 = L('w16_02'), m1 = L('w17_01'), m2 = L('w17_02'), m3 = L('w17_03t'), m4 = L('w17_04'), m5 = L('w17_05');
     const svg = k.sheet(), RY = 800;
-    const road = k.box(960, RY + 118, 1920, 14, { borderRadius: '7px', background: '#2a3446', zIndex: 1 }); tl.fromTo(road, { scaleX: 0 }, { scaleX: 1, duration: .8, ease: 'power2.out', immediateRender: true }, 0);
+    const L8 = /[?&]l80=1/.test(location.search), road = k.box(960, RY + 118, L8 ? 2440 : 1920, 14, { borderRadius: '7px', background: '#2a3446', zIndex: 1 }); tl.fromTo(road, { scaleX: 0 }, { scaleX: 1, duration: .8, ease: 'power2.out', immediateRender: true }, 0);
     const walk = [['청소년', 420, BL], ['엄마', 700, PK], ['나', 960, YL], ['할머니', 1220, PU], [V10 ? '아빠' : '친구', 1500, MT]];
     const fs = walk.map(([n, x, c], i) => { const f = k.face(n, x, V8 ? FOOT - (i == 2 ? 120 : 96) : RY, i == 2 ? 120 : 96, c); tl.fromTo(f, { x: -1700, rotation: -360 }, { x: 0, rotation: 0, duration: 1.0, ease: 'power2.out', immediateRender: true }, .1 + (4 - i) * .14); sfx(.3 + (4 - i) * .14, 'tick', 1.2); return f; });
     for (let t = 1.6, n = 0; t < w1.s - .5; t += .42, n++) fs.forEach((f, i) => { if ((i + n) % 2 == 0) k.hop(f, 0, t, 34, .4); });
@@ -81,6 +81,7 @@
     if (V7) tl.to(cards, { opacity: 0, duration: .2 }, m2.s - .3); cards.forEach((e, i) => tl.to(e, { y: -700, rotation: (i - 1) * 40, duration: .45, ease: 'power3.in' }, m2.s - .35 + i * .05)); sfx(m2.s - .35, 'whoosh', .6);
     tl.to(road, { opacity: 0, duration: .15 }, m2.s - .1);
     const segs = [...Array(8)].map((_, i) => { const e = k.box(120 + i * 240, RY + 118, 220, 14, { borderRadius: '7px', background: '#8290a8', zIndex: 1 }); gsap.set(e, { opacity: 0 }); tl.set(e, { opacity: 1 }, m2.s - .1); return e; });
+    if (L8) [-1, 8].forEach(i => { const e = k.box(120 + i * 240, RY + 118, 220, 14, { borderRadius: '7px', background: '#8290a8', zIndex: 1 }); gsap.set(e, { opacity: 0 }); tl.set(e, { opacity: 1 }, m2.s - .1); segs.push(e); });   // 80% 배치: 길이 화면 끝까지
     const gap = segs[5]; tl.to(gap, { y: 220, rotation: 38, opacity: 0, duration: .7, ease: 'power2.in' }, m2.s + .9); sfx(m2.s + 1.0, 'stamp', 1); tl.to(k.cam, { x: 16, duration: .05, yoyo: true, repeat: 7 }, m2.s + 1.55);
     k.line(190, 100, '하루만 건너뛰어도,', m2.s, m3.s - .2); const br = k.line(330, 140, '길이 ' + span(PK, '끊긴 것') + ' 같아요', m2.s + .9, m3.s - .2);
     const lab = k.pill(1320, V8 ? 975 : V7 ? 955 : RY + 205, 300, '하루 멈춤', PK); k.pop(lab, m2.s + 1.5); k.hide(lab, m4.s - .3);
