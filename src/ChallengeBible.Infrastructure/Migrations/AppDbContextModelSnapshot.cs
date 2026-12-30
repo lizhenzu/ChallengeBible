@@ -4211,6 +4211,24 @@ namespace ChallengeBible.Infrastructure.Migrations
                     b.ToTable("TodoRule", "app");
                 });
 
+            modelBuilder.Entity("ChallengeBible.Infrastructure.Data.UserLastLogin", b =>
+                {
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime>("LastLoginUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.HasKey("UserName")
+                        .HasName("PK_UserLastLogin");
+
+                    b.HasIndex("LastLoginUtc")
+                        .HasDatabaseName("IX_UserLastLogin_LastLogin");
+
+                    b.ToTable("UserLastLogin", "app");
+                });
+
             modelBuilder.Entity("ChallengeBible.Infrastructure.Data.UserSetting", b =>
                 {
                     b.Property<string>("UserName")

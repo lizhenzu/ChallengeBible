@@ -212,6 +212,7 @@ public sealed class LeaveService(ISystemDb systemDb, PhotoService photos, Messag
         await DeleteAsync(ctx, ctx.DeptRoles.Where(x => x.UserId == uid), ct);
         await DeleteAsync(ctx, ctx.SignupApplications.IgnoreQueryFilters().Where(x => x.UserId == uid), ct);
         await DeleteAsync(ctx, ctx.UserSettings.Where(x => x.UserName == un), ct);
+        await DeleteAsync(ctx, ctx.UserLastLogins.Where(x => x.UserName == un), ct);
         await DeleteAsync(ctx, ctx.LeaveRequests.IgnoreQueryFilters().Where(x => x.UserId == uid), ct);
         if (ctx.Database.IsRelational())
             foreach (var t in new[] { "UserTokens", "UserLogins", "UserClaims" })

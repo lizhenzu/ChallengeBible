@@ -296,6 +296,7 @@ public sealed class ResetService(ISystemDb systemDb, TimeProvider time, IWebHost
             var goneIds = await ctx.Users.Where(u => !keep.Contains(u.Id)).Select(u => u.Id).ToListAsync(ct);   // 설정을 지우면 옮겨 온 계정을 못 알아보므로 먼저 받아 둔다
             await DeleteAsync(ctx, ctx.UserRoles.Where(r => goneIds.Contains(r.UserId)), ct);
             await DeleteAsync(ctx, ctx.UserSettings.Where(s => goneNames.Contains(s.UserName)), ct);
+            await DeleteAsync(ctx, ctx.UserLastLogins.Where(s => goneNames.Contains(s.UserName)), ct);
             await DeleteAsync(ctx, ctx.Users.Where(u => goneIds.Contains(u.Id)), ct);
         }
 
