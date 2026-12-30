@@ -153,6 +153,18 @@ public partial class SermonTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("영상 · 말씀 · 고백", await Client().GetStringAsync("/"));
     }
 
+    [Theory]
+    [InlineData("작성일자2026-12-30")]
+    [InlineData("작성일자: 2026.12.30")]
+    [InlineData("2026년 12월 30일 (수)")]
+    public void R410_맨_앞_날짜_줄을_날짜로_읽는다(string line)
+    {
+        var d = SermonService.Split(line + "\n\n제목\n본문");
+        Assert.Equal(new DateOnly(2026, 12, 30), d.Date);
+        Assert.Equal("제목", d.Title);
+        Assert.Equal("본문", d.Body);
+    }
+
     [Fact]
     public void R410_둘째_유튜브_주소는_글에_남긴다()
     {

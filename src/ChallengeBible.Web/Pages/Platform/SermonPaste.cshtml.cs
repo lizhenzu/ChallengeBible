@@ -23,7 +23,7 @@ public class SermonPasteModel(SermonService sermons, TimeProvider time) : PageMo
         var d = SermonService.Split(text);
         Form = new SermonModel.Input
         {
-            Date = TenantClock.ToTenantDate(time.GetUtcNow(), PlatformHomeService.PlatformTimeZone),
+            Date = d.Date ?? TenantClock.ToTenantDate(time.GetUtcNow(), PlatformHomeService.PlatformTimeZone),
             Title = d.Title, Body = d.Body, Prayer = d.Prayer, PrayerLabel = d.PrayerLabel, VerseRefs = d.VerseRefs, Youtube = d.Youtube,
         };
     }

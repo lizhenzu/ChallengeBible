@@ -9,7 +9,7 @@ namespace ChallengeBible.Web.Services;
 public sealed record SermonPassage(string Label, IReadOnlyList<VerseLine> Lines);
 
 /// <summary>통째로 붙여 넣은 글을 나눈 것.</summary>
-public sealed record SermonDraft(string Title, string Body, string Prayer, string? PrayerLabel, string VerseRefs, string Youtube);
+public sealed record SermonDraft(string Title, string Body, string Prayer, string? PrayerLabel, string VerseRefs, string Youtube, DateOnly? Date);
 
 /// <summary>
 /// 오늘의 5분설교(ADR 0175, R-410). 공용 글이라 읽기는 누구나, 쓰기는 플랫폼 관리자(시스템 연결).
@@ -93,7 +93,7 @@ public sealed partial class SermonService(IAppDb db, ISystemDb systemDb, BibleTe
     }
 
     /// <summary>
-    /// 첫 줄 = 제목, 「고백」(또는 「기도」) 줄 아래 = 기도, 「참고 성경」 줄 아래 = 참고 성경, 나머지 = 설교.
+    /// 맨 앞 날짜 줄("작성일자2026-12-30") = 날짜, 그다음 첫 줄 = 제목, 「고백」(또는 「기도」) 줄 아래 = 기도, 「참고 성경」 줄 아래 = 참고 성경, 나머지 = 설교.
     /// 유튜브 주소는 어디에 있든 따로 빼고, 주소만 있던 줄은 지운다.
     /// </summary>
     public static SermonDraft Split(string? text)
@@ -101,6 +101,7 @@ public sealed partial class SermonService(IAppDb db, ISystemDb systemDb, BibleTe
         var youtube = "";
         var title = "";
         string? label = null;
+        DateOnly? date = null;
         List<string> body = [], prayer = [], refs = [];
         var into = body;
         foreach (var raw in (text ?? "").ReplaceLineEndings("\n").Split('\n'))
@@ -115,15 +116,24 @@ public sealed partial class SermonService(IAppDb db, ISystemDb systemDb, BibleTe
             }
             if (PrayerHeadRx().Match(line) is { Success: true } p) { label = p.Groups[1].Value == "고백" ? "고백" : null; into = prayer; continue; }
             if (RefHeadRx().Match(line) is { Success: true } r) { into = refs; line = r.Groups[1].Value.Trim(); if (line == "") continue; }
-            if (title == "" && into == body) { title = line; continue; }
+            if (title == "" && into == body)
+            {
+                if (date is null && DateLineRx().Match(line) is { Success: true } d
+                    && DateOnly.TryParse($"{d.Groups[1].Value}-{d.Groups[2].Value}-{d.Groups[3].Value}", System.Globalization.CultureInfo.InvariantCulture, out var day))
+                { date = day; continue; }
+                title = line;
+                continue;
+            }
             into.Add(line);
         }
         static string Join(List<string> lines) => string.Join("\n", lines).Trim();
-        return new(title, Join(body), Join(prayer), label, string.Join(", ", refs.Where(x => x != "").Select(x => x.TrimEnd(',', ' '))), youtube);
+        return new(title, Join(body), Join(prayer), label, string.Join(", ", refs.Where(x => x != "").Select(x => x.TrimEnd(',', ' '))), youtube, date);
     }
 
     [GeneratedRegex(@"https?://[A-Za-z0-9_\-./?=&%#]+")]
     private static partial Regex LinkRx();
+    [GeneratedRegex(@"^(?:작성\s*일자|작성일|날짜|일자)?\s*:?\s*(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?\.?\s*(?:\(?[월화수목금토일](?:요일)?\)?)?$")]
+    private static partial Regex DateLineRx();
     [GeneratedRegex(@"^\[?(고백|기도)\]?\s*:?$")]
     private static partial Regex PrayerHeadRx();
     [GeneratedRegex(@"^\[?참고\s*성경\]?(?:\s*:(.*))?$")]
