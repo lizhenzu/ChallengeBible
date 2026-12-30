@@ -1,0 +1,69 @@
+@page "/sermon"
+@model ChallengeBible.Web.Pages.SermonView.IndexModel
+@* 오늘의 5분설교 보기(ADR 0175): 영상(구간 반복) · 말씀 · 기도 · 참고 성경. 누구나. *@
+@{
+    var s = Model.Item;
+    var ko = new System.Globalization.CultureInfo("ko-KR");
+}
+@if (Model.Item is { } og)
+{
+    // 카카오톡 미리보기(유년부 「오늘의 5분 말씀」과 같은 모양)
+    ViewData["OgTitle"] = $"오늘의 5분 말씀 · {og.SermonDate.ToString("M월 d일 dddd", new System.Globalization.CultureInfo("ko-KR"))}";
+    ViewData["OgDescription"] = $"{og.Title} · 잠실새내교회";
+    ViewData["OgImage"] = "/images/og-sermon.png";
+}
+<link rel="stylesheet" href="~/css/sermon.css" asp-append-version="true" />
+<main class="sv">
+    <div class="sv-bar">
+        <a href="/">홈으로</a>
+        <span class="sv-fz" role="group" aria-label="글자 크기">
+            <button type="button" data-fz="-1" aria-label="글자 작게">작게</button>
+            <button type="button" data-fz="1" aria-label="글자 크게">크게</button>
+        </span>
+    </div>
+    @if (s is null)
+    {
+        <h1>오늘의 5분설교</h1>
+        <p class="sv-empty">아직 올라온 설교가 없어요.</p>
+    }
+    else
+    {
+        <p class="sv-k">오늘의 5분설교 <time datetime="@s.SermonDate.ToString("yyyy-MM-dd")">@s.SermonDate.ToString("yyyy년 M월 d일 dddd", ko)</time> <span class="sv-views">조회 @s.Views.ToString("N0")</span></p>
+        <h1>@s.Title</h1>
+        @if (s.YoutubeVideoId is { } v)
+        {
+            <div class="sv-video">
+                <div id="svPlayer" data-video="@v" data-end="@(s.EndSec ?? 0)">
+                    <iframe src="https://www.youtube.com/embed/@v?rel=0&amp;playsinline=1@(s.EndSec is { } end ? $"&end={end}" : "")&amp;enablejsapi=1" title="설교 영상" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+        }
+        <div class="sv-body">
+            <h2>오늘의 말씀</h2>
+            @foreach (var line in s.Body.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                <p>@line</p>
+            }
+            @if (s.Prayer is { } pray)
+            {
+                <div class="sv-pray"><h2>@(s.PrayerLabel ?? "기도")</h2><p>@pray</p></div>
+            }
+            @if (Model.Passages.Count > 0)
+            {
+                <h2>참고 성경</h2>
+                foreach (var passage in Model.Passages)
+                {
+                    <div class="sv-ref">
+                        <h3>@passage.Label</h3>
+                        @foreach (var l in passage.Lines)
+                        {
+                            <p class="sv-v"><span>@l.Verse</span>@l.Texts.Values.First()</p>
+                        }
+                    </div>
+                }
+            }
+            <a class="sv-btn" href="/sermon/plain?id=@s.Id">평문 보기</a>
+        </div>
+    }
+</main>
+<script src="~/js/sermon.js" asp-append-version="true" defer></script>

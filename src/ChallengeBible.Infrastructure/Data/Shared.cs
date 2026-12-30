@@ -125,6 +125,16 @@ public sealed class UserSetting
     public string? ImportedFrom { get; set; }
 }
 
+/// <summary>
+/// 마지막 접속(ADR 0176, R-411): 계정마다 한 줄만 두고 새 접속 때 덮어쓴다(이력은 쌓지 않음).
+/// UserSetting 에 칸을 더하지 않고 표를 따로 둔 까닭: 게시 뒤 마이그레이션 전에도 로그인 · 설정 읽기가 멈추지 않게.
+/// </summary>
+public sealed class UserLastLogin
+{
+    public required string UserName { get; set; }
+    public DateTime LastLoginUtc { get; set; }
+}
+
 // B. 가입 신청 · 역할 -----------------------------------------------------------
 
 public static class SignupStatus
@@ -542,6 +552,18 @@ internal sealed class AppUserTokenConfig : IEntityTypeConfiguration<AppUserToken
         e.Property(x => x.LoginProvider).HasMaxLength(450);
         e.Property(x => x.Name).HasMaxLength(450);
         e.HasOne<AppUser>().WithMany().HasForeignKey(x => x.UserId).HasConstraintName("FK_UserTokens_User_UserId");
+    }
+}
+
+internal sealed class UserLastLoginConfig : IEntityTypeConfiguration<UserLastLogin>
+{
+    public void Configure(EntityTypeBuilder<UserLastLogin> e)
+    {
+        e.ToTable("UserLastLogin");
+        e.HasKey(x => x.UserName).HasName("PK_UserLastLogin");
+        e.Property(x => x.UserName).HasMaxLength(256);
+        e.Property(x => x.LastLoginUtc).HasColumnType("datetime2(0)");
+        e.HasIndex(x => x.LastLoginUtc).HasDatabaseName("IX_UserLastLogin_LastLogin");
     }
 }
 

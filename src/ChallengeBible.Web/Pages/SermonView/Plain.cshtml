@@ -1,0 +1,53 @@
+@page "/sermon/plain"
+@model ChallengeBible.Web.Pages.SermonView.PlainModel
+@* 오늘의 5분설교 평문 보기(ADR 0175): 영상 없이 글만 · 「전체 복사」로 카카오톡에 붙인다. 누구나. *@
+@if (Model.Item is { } og)
+{
+    // 카카오톡 미리보기(유년부 「오늘의 5분 말씀」과 같은 모양)
+    ViewData["OgTitle"] = $"오늘의 5분 말씀 · {og.SermonDate.ToString("M월 d일 dddd", new System.Globalization.CultureInfo("ko-KR"))}";
+    ViewData["OgDescription"] = $"{og.Title} · 잠실새내교회";
+    ViewData["OgImage"] = "/images/og-sermon.png";
+}
+<link rel="stylesheet" href="~/css/sermon.css" asp-append-version="true" />
+<main class="sv">
+    <div class="sv-bar">
+        <a href="/">홈으로</a>
+        @if (Model.Item is { } i) { <a href="/sermon?id=@i.Id">설교 화면으로</a> }
+    </div>
+    @if (Model.Item is not { } s)
+    {
+        <p class="sv-empty">아직 올라온 설교가 없어요.</p>
+    }
+    else
+    {
+        <div class="sv-tip"><span id="svMsg" role="status">카카오톡에 붙일 글이에요. 글만 복사돼요.</span><button type="button" class="sv-btn" data-copy>전체 복사</button></div>
+        <p class="sv-date">@s.SermonDate.ToString("yyyy년 M월 d일 dddd", new System.Globalization.CultureInfo("ko-KR"))</p>
+        <h1>@s.Title</h1>
+        <div class="sv-body">
+            <h2>오늘의 말씀</h2>
+            @foreach (var line in s.Body.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                <p>@line</p>
+            }
+            @if (s.Prayer is { } pray)
+            {
+                <h2>@(s.PrayerLabel ?? "기도")</h2>
+                <p style="white-space: pre-line">@pray</p>
+            }
+            @if (Model.Passages.Count > 0)
+            {
+                <h2>참고 성경</h2>
+                foreach (var passage in Model.Passages)
+                {
+                    <h3>@passage.Label</h3>
+                    foreach (var l in passage.Lines)
+                    {
+                        <p class="sv-v"><span>@l.Verse</span>@l.Texts.Values.First()</p>
+                    }
+                }
+            }
+        </div>
+        <textarea id="svSrc" class="sv-src" readonly tabindex="-1" aria-hidden="true">@Model.CopyText</textarea>
+    }
+</main>
+<script src="~/js/sermon-plain.js" asp-append-version="true" defer></script>

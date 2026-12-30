@@ -277,7 +277,10 @@ public sealed partial class PlatformAccountService(ISystemDb systemDb, TimeProvi
         var settings = await ctx.UserSettings.Where(x => x.UserName == id).ToListAsync(ct);
         ctx.UserSettings.AddRange(settings.Select(x => new UserSetting { UserName = name, MustChangePassword = x.MustChangePassword, PhotoPath = x.PhotoPath, LastTenantId = x.LastTenantId, ReadingTheme = x.ReadingTheme, MissionTheme = x.MissionTheme, FamilyInvitesSnoozedAt = x.FamilyInvitesSnoozedAt,
             TodoSnoozedUntil = x.TodoSnoozedUntil, BirthMonth = x.BirthMonth, BirthDay = x.BirthDay, BirthdayPopupSnoozedUntil = x.BirthdayPopupSnoozedUntil, ImportedFrom = x.ImportedFrom }));
+        var seen = await ctx.UserLastLogins.Where(x => x.UserName == id).ToListAsync(ct);   // 마지막 접속(ADR 0176)
+        ctx.UserLastLogins.AddRange(seen.Select(x => new UserLastLogin { UserName = name, LastLoginUtc = x.LastLoginUtc }));
 
+        ctx.UserLastLogins.RemoveRange(seen);
         ctx.ReadingVerses.RemoveRange(verses);
         ctx.CopyVerses.RemoveRange(copies);
         ctx.ReadingChapterReads.RemoveRange(reads);

@@ -1,0 +1,49 @@
+@page "/platform/sermon"
+@model ChallengeBible.Web.Pages.Platform.SermonModel
+@* 5분설교 입력(ADR 0175): 위 = 넣기 · 고치기 틀, 아래 = 올린 목록(최근 100편). *@
+@{
+    var f = Model.Form;
+}
+<link rel="stylesheet" href="~/css/prayer365.css" asp-append-version="true" />
+<partial name="_PlatformTop" />
+<main class="admin gut p3e"><div class="wrap">
+    <div class="pe-h1">@(f.Id == 0 ? "5분설교 새로 올리기" : "5분설교 고치기")</div>
+    @if (Model.Msg is { } msg) { <div class="pe-toast" role="status">@msg</div> }
+    @if (Model.Error is { } e) { <p class="err" role="alert">@e</p> }
+    <p><a class="pe-nb" href="/platform/sermon/paste">한 번에 넣기</a></p>
+    <form method="post" action="/platform/sermon?handler=Save" class="pe-fm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Form.Id" value="@f.Id" />
+        <div class="pe-row2">
+            <div><label class="pe-l" for="sDate">날짜</label><input class="pe-in" id="sDate" type="date" name="Form.Date" value="@f.Date?.ToString("yyyy-MM-dd")" required /></div>
+            <div><label class="pe-l" for="sTitle">설교 제목</label><input class="pe-in" id="sTitle" name="Form.Title" value="@f.Title" maxlength="200" required /></div>
+        </div>
+        <div><label class="pe-l" for="sYt">유튜브 주소 또는 영상 번호</label><input class="pe-in" id="sYt" name="Form.Youtube" value="@f.Youtube" /></div>
+        <div class="pe-row2">
+            <div><label class="pe-l" for="sMin">반복 끝 · 분</label><input class="pe-in" id="sMin" type="number" min="0" max="600" name="Form.EndMin" value="@f.EndMin" /></div>
+            <div><label class="pe-l" for="sSec">반복 끝 · 초</label><input class="pe-in" id="sSec" type="number" min="0" max="59" name="Form.EndSec" value="@f.EndSec" /></div>
+        </div>
+        <div><label class="pe-l" for="sBody">설교</label><textarea class="pe-in" id="sBody" name="Form.Body" required>@f.Body</textarea><div class="pe-hint">줄바꿈마다 한 문단으로 보여요.</div></div>
+        <div><label class="pe-l" for="sPray">기도 · 고백</label><textarea class="pe-in tv" id="sPray" name="Form.Prayer">@f.Prayer</textarea></div>
+        <label class="pe-chk"><input type="checkbox" name="Form.PrayerLabel" value="고백" checked="@(f.PrayerLabel == "고백")" /> 화면에 「고백」으로 보이기</label>
+        <div><label class="pe-l" for="sRefs">참고 성경</label><input class="pe-in" id="sRefs" name="Form.VerseRefs" value="@f.VerseRefs" maxlength="300" placeholder="엡 4:11-14, 히 10:24-25" /></div>
+        <div class="pe-acts">
+            <span class="pe-grp">@if (f.Id != 0) { <a class="pe-nb" href="/platform/sermon">새로 올리기</a> <a class="pe-nb" href="/sermon?id=@f.Id">화면에서 보기</a> }</span>
+            <button class="pe-nb pri" type="submit">저장</button>
+        </div>
+    </form>
+
+    <div class="pe-kk" style="margin-top:28px">올린 설교</div>
+    @if (Model.List.Count == 0) { <p>아직 없어요.</p> }
+    @foreach (var s in Model.List)
+    {
+        <div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #e7e7ea">
+            <span style="flex:none;font-size:12px;color:#6e6e75">@s.SermonDate.ToString("yyyy.MM.dd")</span>
+            <a style="flex:1;min-width:0;font-weight:700" href="/platform/sermon?id=@s.Id">@s.Title</a>
+            <form method="post" action="/platform/sermon?handler=Delete" onsubmit="return confirm('이 설교를 지울까요?')">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@s.Id" /><button class="pe-nb" type="submit">지우기</button>
+            </form>
+        </div>
+    }
+</div></main>

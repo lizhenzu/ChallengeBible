@@ -137,7 +137,7 @@ main.p3e { --pe-tx:#111827; --pe-dim:#9CA3AF; --pe-dim2:#6B7280; --pe-rule:#EEF0
 .pe-row2 { display: grid; grid-template-columns: 150px 1fr; gap: 10px; } @media (max-width: 560px) { .pe-row2 { grid-template-columns: 1fr; gap: 14px; } }
 .pe-l { display: block; font-size: 12px; font-weight: 400; color: var(--pe-dim2); margin-bottom: 4px; }
 .pe-in { width: 100%; font: inherit; font-size: 14px; padding: 12px 13px; border: 0; border-radius: 12px; background: var(--pe-mark); color: var(--pe-tx); }
-.pe-in:focus { outline: none; background: #fff; box-shadow: inset 0 0 0 2px var(--pe-acc); }
+.pe-in:focus { outline: none; background: #fff; box-shadow: inset 0 0 0 2px var(--ring, #c7dbfa); }
 .pe-in[readonly] { color: var(--pe-dim2); }
 textarea.pe-in { min-height: 320px; line-height: 1.85; resize: vertical; } textarea.pe-in.tv { min-height: 76px; }
 .pe-hint { margin-top: 5px; font-size: 11.5px; color: var(--pe-dim); line-height: 1.7; }

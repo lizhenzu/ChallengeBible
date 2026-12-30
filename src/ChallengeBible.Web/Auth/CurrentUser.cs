@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using ChallengeBible.Infrastructure.Data;
 using ChallengeBible.Infrastructure.Tenancy;
+using ChallengeBible.Web.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
@@ -35,7 +36,7 @@ public static class CurrentUser
     public static string? ImpersonatorId(this ClaimsPrincipal user) => user.FindFirstValue(ImpersonatorClaim);
 
     /// <summary>impersonator 가 있으면 가장 로그인: 그 계정 그대로 + 가장한 관리자 Id. 임시 비밀번호 표시는 넣지 않는다(남의 비밀번호를 바꾸게 하지 않음).</summary>
-    public static Task SignInAsync(HttpContext http, SignedInUser account, string? impersonator = null)
+    public static async Task SignInAsync(HttpContext http, SignedInUser account, string? impersonator = null)
     {
         var claims = new List<Claim>
         {
@@ -46,7 +47,8 @@ public static class CurrentUser
         if (account.IsPlatformAdmin) claims.Add(new(PlatformAdminClaim, "1"));
         if (impersonator is { } imp) claims.Add(new(ImpersonatorClaim, imp));
         if (account.MustChangePassword) claims.Add(new(MustChangePasswordClaim, "1"));
-        return SignInAsync(http, claims);
+        await SignInAsync(http, claims);
+        if (impersonator is null) await http.RequestServices.GetRequiredService<LastLoginService>().LoggedInAsync(account.UserName);   // 마지막 접속(R-411). 가장은 본인이 들어온 것이 아니라 남기지 않는다
     }
 
     private static Task SignInAsync(HttpContext http, IEnumerable<Claim> claims) =>
@@ -106,6 +108,7 @@ public static class CurrentUser
                     return;
                 }
                 http.RequestServices.GetRequiredService<RequestScope>().SetUser(name, id);
+                if (http.User.ImpersonatorId() is null) await http.RequestServices.GetRequiredService<LastLoginService>().SeenAsync(name);   // 로그인이 30일 유지되므로 그날 처음 연 때도 남긴다(R-411)
             }
             AuditContext.Impersonator = http.User.ImpersonatorId();   // 가장 중 감사 로그에 함께 적힌다(0067)
             await next();

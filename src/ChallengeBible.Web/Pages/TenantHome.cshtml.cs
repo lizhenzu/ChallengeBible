@@ -14,7 +14,8 @@ namespace ChallengeBible.Web.Pages;
 /// </summary>
 public class TenantHomeModel(TenantContext tenant, FamilyTeamService teams, FamilyJoinService familyJoin, HomeService home, AccountService accounts,
     PhotoService photos, TodoService todo, Prayer365Service prayer365, MessageService msgs,
-    BirthdayGiftService birthdays, GiftOrderService gifts, IntroService intro) : PageModel, ITitled
+    BirthdayGiftService birthdays, GiftOrderService gifts, IntroService intro,
+    SermonService sermons, ChallengeBible.Domain.Time.TenantClock clock) : PageModel, ITitled
 {
     /// <summary>로그인이 남기는 표식. 새 쪽지 팝업을 로그인 직후 한 번 띄우는 데 쓴다(ADR 0112).</summary>
     public const string MsgBandKey = "msg-band";
@@ -71,11 +72,15 @@ public class TenantHomeModel(TenantContext tenant, FamilyTeamService teams, Fami
         return Redirect($"/{tenant.Current.Slug}");
     }
 
+    /// <summary>오늘의 5분설교 카드(ADR 0175). 없으면 null.</summary>
+    public Sermon? Sermon { get; private set; }
+
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         if (TodayScreen && !tenant.IsLobby) return Redirect($"/{tenant.Current.Slug}");
         // 메인화면(웰컴)으로 자동으로 보내지 않는다(2026-11-26 사용자). 메인화면이 켜진 부서는 맨 아래 「메인화면으로」 버튼이 있다.
         MainOn = !tenant.IsLobby && !TodayScreen;   // ADR 0142: 메인화면은 모든 부서에 있다
+        Sermon = await sermons.CardAsync(clock.Today(tenant.Current.TimeZoneId), ct);
         if (User.UserId() is null)
         {
             if (tenant.IsLobby || TodayScreen) return Redirect("/account/login?returnUrl=" + Uri.EscapeDataString(Request.Path + Request.QueryString));

@@ -16,7 +16,7 @@ namespace ChallengeBible.Web.Pages;
 public class IndexModel(AccountService accounts, TenantClock clock, LandingService landing,
     TenantResolver tenants, TenantContext tenant,
     HomeService home, ChallengeCardService cards,
-    GiftOrderService gifts) : PageModel, ITitled
+    GiftOrderService gifts, SermonService sermons) : PageModel, ITitled
 {
     public string Title => "";
     /// <summary>맨 아래 © 연도: 부서가 없는 화면이라 한국 시간 기준 올해(하드코딩 안 함).</summary>
@@ -36,11 +36,15 @@ public class IndexModel(AccountService accounts, TenantClock clock, LandingServi
     /// <summary>선물 대상자와 상태 카드(2026-11-23 사용자 확정 C안 · ADR 0134). 부서 하나뿐인 사람만.</summary>
     public GiftTargetBoard? GiftBoard { get; private set; }
 
+    /// <summary>오늘의 5분설교 카드(ADR 0175). 없으면 null.</summary>
+    public ChallengeBible.Infrastructure.Data.Sermon? Sermon { get; private set; }
+
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         // 앱은 언제나 `/` 로 열린다. 메인화면(웰컴)으로 자동으로 보내지 않는다(2026-11-26 사용자: 메인화면은 첫 방문자에게 전체 주소로 알려 주고, 홈 맨 아래 버튼으로만 간다).
         // 공용 자료는 부서 영역 없는 상태에서 먼저 읽는다(부서를 정하면 공용 콘텐츠가 가려진다).
         Data = await landing.GetAsync(ct);
+        Sermon = await sermons.CardAsync(clock.Today("Asia/Seoul"), ct);
         if (User.UserName() is { } id)
         {
             var go = await accounts.WhereToGoAsync(id, ct);
