@@ -187,7 +187,10 @@ public partial class SermonTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("data-copy", plain);
         Assert.DoesNotContain("youtu", plain);
         Assert.Contains("images/og-sermon.png", plain);
-        Assert.Contains("images/og-sermon.png", await guest.GetStringAsync("/sermon"));
+        var view = await guest.GetStringAsync("/sermon");
+        Assert.Contains("images/og-sermon.png", view);
+        Assert.Contains("data-fs=\"0\"", view);   // 365축복기도와 같은 글자 크기 단추
+        Assert.Contains("font-size", view);
         Assert.DoesNotContain("<iframe", plain);
     }
 
