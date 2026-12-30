@@ -272,6 +272,8 @@ if os.environ.get('A3V6'):   # 3막 v6(2026-12-28): 가족팀 먼저 말하는 �
 if os.environ.get('A3V9'):   # 3막 v9(2026-12-28): 가족팀 대사에서 「도」를 뺀 새 음성 두 줄
     FILE.update({'w18t_04': 'w18w_04', 'w18t_05n': 'w18w_05'})
     TEXT.update({'w18t_04': '먼저 가족팀이에요. 가족팀은 부서가 서로 달라요.', 'w18t_05n': '예를 들어, 장년부 엄마와 유년부 아이가 한 가족팀이 돼요.'})
+if os.environ.get('SC5'):   # V5(2026-12-30): 성경미션 끝에 U1 의 점수 막대 두 줄
+    SCENES = [(x[0], x[1] + ['w12n_05', 'w12n_06'], x[2], x[3], {**x[4], 'm12n_07': 1.0, 'w12n_05': 3.6}) if x[0] == 'c12n_mq' else x for x in SCENES]
 SCENES = [x for x in SCENES if all(os.path.exists(f'{TTS}/{i}.mp3') for i in x[1])]
 os.makedirs(OUT, exist_ok=True)
 def rd(p):
