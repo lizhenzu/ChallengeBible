@@ -912,7 +912,7 @@ function indexTag(S, name, no, step) {
   const d = el('div', '', { position: 'absolute', top: '64px', right: '64px', font: '700 26px Pretendard, sans-serif', color: 'rgba(255,255,255,.70)', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, name + (no ? ' <span style="opacity:.5;margin:0 6px">·</span> <span style="color:#ff4fa3">' + no + '</span> ' + step : '')); if (window.KWM) d.style.display = 'none'; S.appendChild(d); return d;
 }
 // 오른쪽 아래 교회 이름(작고 조용하게): 검은 띠 바로 위, 22px, 흰색 50%
-function churchTag(S) { const d = el('div', '', { position: 'absolute', right: '64px', bottom: '48px', font: '600 22px Pretendard, sans-serif', color: 'rgba(255,255,255,.5)', letterSpacing: '1px', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, '잠실새내교회'); S.appendChild(d); return d; }
+function churchTag(S) { const d = el('div', '', { position: 'absolute', right: '24px', bottom: '48px', font: '600 22px Pretendard, sans-serif', color: 'rgba(255,255,255,.5)', letterSpacing: '1px', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, '잠실새내교회'); S.appendChild(d); return d; }
 // ===== 2차 시네마틱(색감 B · 깊은 밤의 빛) 공통 =====
 window.SFX = [];   // 효과음 [{t, k}] — sfx.py 가 읽어 음성에 섞는다
 const sfx = (t, k, v) => window.SFX.push({ t: +t.toFixed(3), k, v: v || 1 });
@@ -1196,7 +1196,17 @@ BUILDERS.c12n_mq = (tl, T) => {
     tl.fromTo([r1, r2, bk2], { opacity: 0 }, { opacity: 1, duration: .25, immediateRender: false }, l7.s + .02);
     tl.fromTo(d1, { opacity: 1, clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1.0, ease: 'power2.inOut', immediateRender: false }, l7.s);
     tl.fromTo(bk2, { scale: 1 }, { scale: 1.12, duration: .35, yoyo: true, repeat: 1, immediateRender: false }, l7.s + 2.5); burst(1095, 630, l7.s + 2.6, 32); } grow(g1, l7.s + 1.9); gsap.set(g2, { transformOrigin: '100% 50%' }); grow(g2, l7.s + 1.9); soft(tl, d2, l7.s + 2.4, .9); sfx(l7.s + 2.4, 'bell', .5);
-  kwTrack(S, tl, '성경미션', [[l2.s, '매일성경'], [l3.s, '말씀'], [l4.s, '퀴즈'], [l5.s, '기도'], [tR, '암송'], [l6.s, '가정에서']], l7.s - .1);
+  const SC = new URLSearchParams(location.search).get('sc');
+  if (SC) {   // V5: 매일성경 책이 네 칸으로 갈라져 점수 계단이 됨(U1 의 점수 막대를 이어 붙임)
+    const s1 = LN('w12n_05'), t0 = s1.s - .6, CC = ['#EC4899', '#22C55E', '#F97316', '#3B82F6'], SX = [645, 855, 1065, 1275], HK = [70, 140, 210, 280];
+    tl.to([d1, d2, r1, r2, g1, g2], { opacity: 0, y: -24, duration: .45, ease: 'power2.in' }, t0);
+    tl.to(bk2, { opacity: 0, duration: .25 }, t0 + .2); sfx(t0 + .2, 'whoosh', .5);
+    SX.forEach((x, i) => { const g = el('div', '', { position: 'absolute', border: '5px solid ' + CC[i], borderRadius: '14px 14px 0 0', boxSizing: 'border-box', opacity: 0, zIndex: 2, boxShadow: '0 0 24px ' + CC[i] + '66' }); cam.appendChild(g);
+      tl.fromTo(g, { left: 985 + i * 55, top: 465, width: 55, height: 330, opacity: 1 }, { left: x - 85, top: 800 - HK[i], width: 170, height: HK[i], opacity: .55, duration: .8, ease: 'power3.inOut', immediateRender: false }, t0 + .2);
+      tl.to(g, { opacity: 0, duration: .3 }, s1.s + 1.1 + i * .85); });
+    c12x(tl, T, 'k', { S, cam });
+  }
+  kwTrack(S, tl, '성경미션', [[l2.s, '매일성경'], [l3.s, '말씀'], [l4.s, '퀴즈'], [l5.s, '기도'], [tR, '암송'], [l6.s, '가정에서']].concat(SC ? [[LN('w12n_05').s, '점수']] : []), SC ? T.total - 1.0 : l7.s - .1);
   tl.fromTo(cam, { scale: 1 }, { scale: 1.04, duration: T.total, ease: 'none', immediateRender: false }, 0);
   tl.to(S, { opacity: 0, duration: 1.0 }, T.total - 1.0);
 };
@@ -5658,7 +5668,7 @@ const KW3_DATA = [['c1617', [['w16_01', '혼자와 함께'], ['w17_01', '멈추�
     ['c18k_1', [['w18u_01', '하나의 팀']]], ['c18k_2', [['w18u_02', '하나의 팀']]], ['c18k_3', [['w18t_03', '친구팀']]], ['c18k_4', [['w18t_04', '가족팀']]],
     ['c18k_5', [['w18t_05', '가족팀 예시']]], ['c18k_6', [['w18v_06', '팀 안에서']]],
     ['c19k_1', [['w19_01', '친구팀']]], ['c19k_2', [['w19_02', '친구팀']]], ['c19k_3', [['w19_03', '친구팀']]], ['c19k_4', [['w19_04', '팀 고르기']]],
-    ['c20_curve', [['w23_01', '응원 한마디'], ['w24_01n', '응원 도착'], ['w24_02', '다시 움직여요'], ['w24_03m', '다시 한 걸음']]],
+    ['c20_curve', [['w23_01', '응원 한마디'], ['w24_01n', /[?&]v10=1/.test(location.search) ? '응원 문자' : '응원 도착'], ['w24_02', '다시 움직여요'], ['w24_03m', '다시 한 걸음']]],
     ['c21x_c', [['w25_01', '함께 깨어나요'], ['w26_01n', '답장'], ['w26_02', '주고받기'], ['w26_03', '힘을 얻어요']]],
     ['c22_final', [['w27_02', '번져 가요'], ['w27_03', '넓어지는 길'], ['w28_01', '누구나 함께']]]];
 // 4막 오른쪽 위 키워드(12-13 사용자 「네」): 「함께 시작해요 · 지금 하는 일」 — 3막과 같은 방식. 렌더는 「렌더해」 때.
@@ -6475,7 +6485,7 @@ BUILDERS.c00_h = (tl, T) => {
   // 4) 클로버 아래 제목: 접히는 가로선에서 펼침(기본 이음)
   const TT = 7.6, ln = txLine(S, 960, 674, 900); gsap.set(ln, { opacity: 0 });
   tl.fromTo(ln, { opacity: 0, scaleX: .3 }, { opacity: 1, scaleX: 1, duration: .5, ease: 'sine.out', immediateRender: false }, TT - .55); txUnfold(tl, title, TT); tl.to(ln, { opacity: 0, scaleX: 1.06, duration: .3, ease: 'sine.out' }, TT + .05); sfx(TT, 'whoosh', .7);
-  const nm = el('div', '', { position: 'absolute', left: 0, width: '1830px', top: '948px', textAlign: 'right', font: '700 44px ' + F, color: 'rgba(255,255,255,.85)', letterSpacing: '3px', opacity: 0 }, '잠실새내교회'); cam.appendChild(nm);
+  const nm = el('div', '', { position: 'absolute', left: 0, width: '1896px', top: '948px', textAlign: 'right', font: '700 44px ' + F, color: 'rgba(255,255,255,.85)', letterSpacing: '3px', opacity: 0 }, '잠실새내교회'); cam.appendChild(nm);
   tl.fromTo(nm, { opacity: 0 }, { opacity: 1, duration: 1.4, ease: 'sine.inOut', immediateRender: false }, TT + .1);
   // 5) 부드러운 끝(1.7초): 글자 스르르 → 클로버가 천천히 작아짐 → 그 자리에서 빛 점이 이어 나와 첫 인사 얼굴 자리(500,540)로 흘러감
   const t0 = T.total - 1.7, dot = txDot(S, CX, CY);

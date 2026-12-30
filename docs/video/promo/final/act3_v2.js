@@ -10,6 +10,8 @@
   const V8 = /[?&]v8=1/.test(location.search), FOOT = 890;
   // v9(2026-12-28): 하나의 팀 시안 10, 친구팀 시안 13, 가족팀 대사에서 「도」 뺌. &v9=1
   const V9 = /[?&]v9=1/.test(location.search);
+  // v10(2026-12-30 V5 작업 목록): 함께 걷는 길 오른쪽 청소년을 아빠로, 응원 문자는 들어가서 확인. &v10=1
+  const V10 = /[?&]v10=1/.test(location.search);
   const Y7 = { c1617: { 230: 120, 160: 120, 190: 120, 330: 260, 280: 240, 170: 120, 310: 260 }, c18k_1: { 55: 100, 125: 172 }, c18k_2: { 110: 120 }, c18k_3: { 80: 120, 130: 120 }, c18k_4: { 80: 120 }, c18k_5: { 130: 120 }, c18k_6: { 130: 120 }, c20_curve: { 110: 140, 160: 120, 290: 250 } };
   const span = (c, t) => '<span style="color:' + c + '">' + t + '</span>';
 
@@ -47,7 +49,7 @@
     const a = L('act_3n'), w1 = L('w16_01'), w2 = L('w16_02'), m1 = L('w17_01'), m2 = L('w17_02'), m3 = L('w17_03t'), m4 = L('w17_04'), m5 = L('w17_05');
     const svg = k.sheet(), RY = 800;
     const road = k.box(960, RY + 118, 1920, 14, { borderRadius: '7px', background: '#2a3446', zIndex: 1 }); tl.fromTo(road, { scaleX: 0 }, { scaleX: 1, duration: .8, ease: 'power2.out', immediateRender: true }, 0);
-    const walk = [['청소년', 420, BL], ['엄마', 700, PK], ['나', 960, YL], ['할머니', 1220, PU], ['친구', 1500, MT]];
+    const walk = [['청소년', 420, BL], ['엄마', 700, PK], ['나', 960, YL], ['할머니', 1220, PU], [V10 ? '아빠' : '친구', 1500, MT]];
     const fs = walk.map(([n, x, c], i) => { const f = k.face(n, x, V8 ? FOOT - (i == 2 ? 120 : 96) : RY, i == 2 ? 120 : 96, c); tl.fromTo(f, { x: -1700, rotation: -360 }, { x: 0, rotation: 0, duration: 1.0, ease: 'power2.out', immediateRender: true }, .1 + (4 - i) * .14); sfx(.3 + (4 - i) * .14, 'tick', 1.2); return f; });
     for (let t = 1.6, n = 0; t < w1.s - .5; t += .42, n++) fs.forEach((f, i) => { if ((i + n) % 2 == 0) k.hop(f, 0, t, 34, .4); });
     k.line(250, 170, span(PK, '함께') + ' 걷는 길', a.s, w1.s - .3); sfx(a.s, 'bell', .6);
@@ -196,14 +198,19 @@
     pool.slice(0, 5).forEach(f => tl.to(f, { opacity: 0, duration: .15 }, b.s - .5)); tl.to(pool[5], { x: 960 - 1420, y: 560 - 440, scale: 150 / 130, duration: .5, ease: 'power3.inOut' }, b.s - .45); tl.to(me, { x: -760, opacity: 0, duration: .4, ease: 'power3.in' }, b.s - .5); tl.set(pool[5], { opacity: 0 }, b.s + .05); [th, d1, d2].forEach(x => tl.to(x, { opacity: 0, scale: .3, duration: .25 }, b.s - .3)); tl.set(sl, { opacity: 1 }, b.s + .05); tl.to(sl, { y: 30, rotation: -10, duration: .9, yoyo: true, repeat: 3, ease: 'sine.inOut' }, b.s + .1);
     k.line(120, 80, '그 사람도, 누군가의 ' + span(YL, '한마디') + '를', b.s, c.s - .3); k.line(230, 100, '기다리고 있을지 몰라요', b.s + 1.4, c.s - .3);
     const dots = [0, 1, 2].map(i => { const x = k.box(1190 + i * 80, 560, 50, 50, { borderRadius: '50%', background: '#8290a8' }); k.pop(x, b.s + .9 + i * .25); tl.to(x, { y: -34, duration: .3, yoyo: true, repeat: 5 }, b.s + 1.3 + i * .2); return x; });
-    // 폰이 울림
+    // 폰이 울림 (v10: 울리지 않고, 「나」가 들어가서 문자를 확인)
     dots.forEach(x => tl.to(x, { opacity: 0, duration: .2 }, c.s - .35)); tl.to(sl, { x: -560, y: 100, scale: .8, rotation: 0, duration: .55, ease: 'power3.inOut', overwrite: 'auto' }, c.s - .35);
     const ph = phoneBody(k, 1120, V7 ? 665 : 640, 560, V7 ? 710 : 740); gsap.set(ph, { opacity: 0 }); tl.fromTo(ph, { opacity: 1, y: 800 }, { y: 0, duration: .55, ease: 'back.out(1.3)', immediateRender: false }, c.s - .2); sfx(c.s - .2, 'whoosh', .6);
-    tl.to(ph, { rotation: 4, duration: .05, yoyo: true, repeat: 17 }, c.s + .5); sfx(c.s + .5, 'bell', 1); sfx(c.s + .9, 'bell', .8);
-    const waves = V7 ? [] : [0, 1, 2].map(i => { const w = k.box(1120, 640, 640, 640, { borderRadius: '50%', border: '8px solid ' + PK, opacity: 0, zIndex: 4 }); tl.fromTo(w, { opacity: .9, scale: .7 }, { opacity: 0, scale: 1.55, duration: .9, immediateRender: false }, c.s + .5 + i * .4); return w; });
+    if (!V10) { tl.to(ph, { rotation: 4, duration: .05, yoyo: true, repeat: 17 }, c.s + .5); sfx(c.s + .5, 'bell', 1); sfx(c.s + .9, 'bell', .8); }
+    else {   // 눈을 뜬 「나」가 편지 그림을 눌러 연다
+      const up = k.face('나', 960, 560, 150, YL); gsap.set(up, { x: -560, y: 100, scale: .8, opacity: 0 }); tl.to(up, { opacity: 1, duration: .25 }, c.s); tl.set(sl, { opacity: 0 }, c.s + .26); tl.to(up, { opacity: 0, duration: .2 }, d.s + .2);
+      const mail = k.box(1120, 640, 260, 190, { borderRadius: '28px', background: PK, zIndex: 20 }, '<svg viewBox="0 0 40 40" width="260" height="190"><rect x="5" y="8" width="30" height="24" rx="4" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M6 11l14 12 14-12" fill="none" stroke="#fff" stroke-width="2.4"/></svg>'); k.pop(mail, c.s + .25, .5);
+      const tip = k.box(1180, 700, 90, 90, { borderRadius: '50%', background: 'rgba(255,255,255,.75)', zIndex: 26, opacity: 0 }); tl.fromTo(tip, { opacity: 0, scale: 1.4, y: 60 }, { opacity: 1, scale: 1, y: 0, duration: .35, immediateRender: false }, c.s + .55); tl.to(tip, { scale: .55, duration: .12, yoyo: true, repeat: 1 }, c.s + .9); sfx(c.s + .95, 'tick', 1.6);
+      tl.to([mail, tip], { opacity: 0, duration: .2 }, c.s + 1.1); }
+    const waves = V7 || V10 ? [] : [0, 1, 2].map(i => { const w = k.box(1120, 640, 640, 640, { borderRadius: '50%', border: '8px solid ' + PK, opacity: 0, zIndex: 4 }); tl.fromTo(w, { opacity: .9, scale: .7 }, { opacity: 0, scale: 1.55, duration: .9, immediateRender: false }, c.s + .5 + i * .4); return w; });
     const av = k.face('엄마', 1120, V7 ? 455 : 430, 80, PK), msg = k.bubble(1120, V7 ? 645 : 620, 470, '오늘도 같이 읽어요', PK, '#fff'), msg2 = k.bubble(1120, V7 ? 775 : 750, 300, '기다릴게', '#fff', '#15202e'); msg.style.fontSize = '40px';
-    k.pop(av, c.s + 1.0); k.pop(msg, c.s + 1.4, .2); k.pop(msg2, c.s + 2.1, .2); sfx(c.s + 1.4, 'pop'); sfx(c.s + 2.1, 'pop');
-    k.line(110, 100, '폰이 울리고 ' + span(PK, '응원') + '이 도착합니다', c.s, d.s - .25);
+    k.pop(av, c.s + (V10 ? 1.2 : 1.0)); k.pop(msg, c.s + 1.4, .2); k.pop(msg2, c.s + 2.1, .2); sfx(c.s + 1.4, 'pop'); sfx(c.s + 2.1, 'pop');
+    k.line(110, 100, V10 ? span(PK, '응원 문자') : '폰이 울리고 ' + span(PK, '응원') + '이 도착합니다', c.s, d.s - .25);
     // 눈이 번쩍
     const wow = k.face('나_번쩍', 960, 560, 150, YL); gsap.set(wow, { opacity: 0 });
     [av, msg, msg2].forEach(x => tl.to(x, { opacity: 0, duration: .25 }, d.s - .3)); tl.to(ph, { y: 900, duration: .45, ease: 'power3.in' }, d.s - .3); tl.set(wow, { opacity: 1 }, d.s + .2); tl.set(sl, { opacity: 0 }, d.s + .2); tl.fromTo(wow, { x: -560, y: 100, scale: .8 }, { x: 0, y: 0, scale: 1.4, duration: .55, ease: 'back.out(2)', immediateRender: false }, d.s + .2); k.burst(960, 560, d.s + .55, 30, 600); tl.to(wow, { scale: 1.52, duration: .28, yoyo: true, repeat: 5 }, d.s + .85); sfx(d.s + .4, 'bell', 1);
