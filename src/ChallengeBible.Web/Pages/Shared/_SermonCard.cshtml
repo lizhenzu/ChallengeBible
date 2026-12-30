@@ -7,6 +7,6 @@
     <a class="dh-sermon" href="/sermon?id=@s.Id">
         <span class="sm-row"><span class="sm-k">오늘의 5분설교</span><time class="sm-d" datetime="@s.SermonDate.ToString("yyyy-MM-dd")">@s.SermonDate.ToString("M월 d일 dddd", ko)</time></span>
         <b class="sm-t">@s.Title</b>
-        <span class="sm-row"><span class="sm-d">@string.Join(" · ", new[] { video ? "영상" : null, "말씀", s.Prayer is null ? null : s.PrayerLabel ?? "기도" }.Where(x => x is not null))</span><span class="sm-pill">@(video ? "말씀 듣기" : "말씀 읽기")</span></span>
+        <span class="sm-row"><span class="sm-d">@string.Join(" · ", new[] { video ? "영상" : null, "말씀", s.Prayer is null ? null : s.PrayerLabel ?? "기도" }.Where(x => x is not null).Append($"조회 {s.Views:N0}"))</span><span class="sm-pill">@(video ? "말씀 듣기" : "말씀 읽기")</span></span>
     </a>
 }

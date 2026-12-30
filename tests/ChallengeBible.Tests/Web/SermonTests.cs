@@ -172,4 +172,20 @@ public partial class SermonTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal("https://youtu.be/abcdefghijk", d.Youtube);
         Assert.Contains("https://youtu.be/ABCDEFGHIJK", d.Body);
     }
+
+    [Fact]
+    public async Task R410_조회수는_누구나_보고_관리자는_세지_않으며_평문을_복사할_수_있다()
+    {
+        var op = await Login("operator");
+        await Save(op, "2027-01-05", "조회 설교");
+        await op.GetStringAsync("/sermon");
+        var guest = Client();
+        Assert.Contains("조회 1<", await guest.GetStringAsync("/sermon"));
+        Assert.Contains("조회 2<", await guest.GetStringAsync("/sermon"));
+        Assert.Contains("조회 2", await guest.GetStringAsync("/"));
+        var plain = await guest.GetStringAsync("/sermon/plain");
+        Assert.Contains("data-copy", plain);
+        Assert.Contains("https://youtu.be/abcdefghijk", plain);
+        Assert.DoesNotContain("<iframe", plain);
+    }
 }

@@ -15,12 +15,9 @@ public class IndexModel(SermonService sermons, TenantClock clock) : PageModel, I
     public async Task OnGetAsync(int? id, CancellationToken ct)
     {
         var today = clock.Today("Asia/Seoul");
-        if (id is { } n)
-        {
-            var found = await sermons.ByIdAsync(n, ct);
-            if (found is not null && (found.SermonDate <= today || User.IsPlatformAdmin())) Item = found;
-        }
-        Item ??= await sermons.LatestAsync(today, ct);
+        var admin = User.IsPlatformAdmin();
+        Item = await sermons.ShowAsync(id, today, admin, ct);
+        if (Item is not null && !admin) await sermons.HitAsync(Item, ct);
         if (Item is not null) Passages = await sermons.PassagesAsync(Item.VerseRefs, ct);
     }
 }

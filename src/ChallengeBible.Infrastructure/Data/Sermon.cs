@@ -21,6 +21,8 @@ public sealed class Sermon
     public string? YoutubeVideoId { get; set; }
     /// <summary>0초부터 이 시각까지 반복. 없으면 끝까지.</summary>
     public int? EndSec { get; set; }
+    /// <summary>보기 화면을 연 횟수(누구에게나 보임). 플랫폼 관리자가 연 것은 세지 않는다.</summary>
+    public int Views { get; set; }
     public DateTime UpdatedUtc { get; set; }
     public string? UpdatedBy { get; set; }
 }

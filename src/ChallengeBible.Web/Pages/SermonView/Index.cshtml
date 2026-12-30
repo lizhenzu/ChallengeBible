@@ -21,7 +21,7 @@
     }
     else
     {
-        <p class="sv-k">오늘의 5분설교 <time datetime="@s.SermonDate.ToString("yyyy-MM-dd")">@s.SermonDate.ToString("yyyy년 M월 d일 dddd", ko)</time></p>
+        <p class="sv-k">오늘의 5분설교 <time datetime="@s.SermonDate.ToString("yyyy-MM-dd")">@s.SermonDate.ToString("yyyy년 M월 d일 dddd", ko)</time> <span class="sv-views">조회 @s.Views.ToString("N0")</span></p>
         <h1>@s.Title</h1>
         @if (s.YoutubeVideoId is { } v)
         {
@@ -55,6 +55,7 @@
                     </div>
                 }
             }
+            <a class="sv-btn" href="/sermon/plain?id=@s.Id">평문 보기</a>
         </div>
     }
 </main>

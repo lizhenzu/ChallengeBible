@@ -192,7 +192,8 @@ builder.Services.AddRazorPages(o =>
         o.Conventions.AllowAnonymousToPage("/Account/" + rp);   // 비밀번호 찾기(ADR 0158, R-395): 로그인 전
     o.Conventions.AllowAnonymousToPage("/Error");
     o.Conventions.AllowAnonymousToPage("/Install");
-    o.Conventions.AllowAnonymousToPage("/SermonView/Index");   // 오늘의 5분설교(ADR 0175): 누구나
+    o.Conventions.AllowAnonymousToPage("/SermonView/Index");
+    o.Conventions.AllowAnonymousToPage("/SermonView/Plain");   // 오늘의 5분설교(ADR 0175): 누구나
     o.Conventions.AllowAnonymousToPage("/GuestFeedback");   // 로그인 전 개선 · 불편 접수(R-393)
     o.Conventions.AllowAnonymousToPage("/Bulletin/Index");   // 부서 주보 보기(ADR 0117): 누구나
     o.Conventions.AllowAnonymousToPage("/Welcome/Index");   // 부서 소개 화면(ADR 0140): 누구나 — 손님도 들어올 때 먼저 본다

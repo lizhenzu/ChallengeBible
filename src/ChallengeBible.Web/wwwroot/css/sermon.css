@@ -20,3 +20,9 @@
 .sv-body .sv-v { display: flex; gap: 10px; margin-bottom: 4px; font-size: calc(14px * var(--fz)); color: #56565c; }
 .sv-v span { flex: none; width: 20px; text-align: right; font-size: 12px; font-weight: 700; color: #7c3aed; }
 .sv-empty { color: #6e6e75; }
+.sv-views { margin-left: 8px; font-size: 12px; font-weight: 500; color: #6e6e75; }
+.sv .sv-btn { display: block; width: 100%; margin-top: 24px; padding: 13px; border: 0; border-radius: 12px; background: #f3eefe; color: #7c3aed; font: inherit; font-size: 14px; font-weight: 800; text-align: center; text-decoration: none; cursor: pointer; }
+.sv-tip { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: #f5f6f9; font-size: 12.5px; }
+.sv .sv-tip .sv-btn { flex: none; width: auto; margin: 0; min-height: 44px; padding: 9px 14px; background: #2F80ED; color: #fff; }
+.sv-src { position: absolute; left: -9999px; width: 1px; height: 1px; }
+.sv-date { margin: 0; font-size: 12px; color: #6e6e75; }

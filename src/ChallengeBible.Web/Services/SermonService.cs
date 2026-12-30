@@ -36,6 +36,23 @@ public sealed partial class SermonService(IAppDb db, ISystemDb systemDb, BibleTe
         return await ctx.Sermons.AsNoTracking().SingleOrDefaultAsync(s => s.Id == id, ct);
     }
 
+    /// <summary>보기 · 평문 화면의 글: id 의 글(미래 글은 관리자만), 없으면 오늘까지의 가장 늦은 글.</summary>
+    public async Task<Sermon?> ShowAsync(int? id, DateOnly today, bool admin, CancellationToken ct = default)
+    {
+        if (id is { } n && await ByIdAsync(n, ct) is { } found && (found.SermonDate <= today || admin)) return found;
+        return await LatestAsync(today, ct);
+    }
+
+    /// <summary>조회수 +1.</summary>
+    public async Task HitAsync(Sermon item, CancellationToken ct = default)
+    {
+        await using var ctx = db.Create();
+        var q = ctx.Sermons.Where(s => s.Id == item.Id);
+        if (ctx.Database.IsRelational()) await q.ExecuteUpdateAsync(u => u.SetProperty(s => s.Views, s => s.Views + 1), ct);
+        else { (await q.SingleAsync(ct)).Views++; await ctx.SaveChangesAsync(ct); }   // 시험용 메모리 DB
+        item.Views++;
+    }
+
     public async Task<IReadOnlyList<SermonPassage>> PassagesAsync(string? refs, CancellationToken ct = default)
     {
         var list = new List<SermonPassage>();
