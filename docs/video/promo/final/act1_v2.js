@@ -162,7 +162,7 @@
   };
 
   // 7) 괜찮아요: 쓰러진 칸이 가족 얼굴로 뒤집힘
-  const AX = i => DX(i), AY = i => 690 - Math.sin(i / 6 * Math.PI) * 130, FAM = ['청소년', '엄마', '유년부', '나', '청년', '아빠', '할머니'];
+  const EQ = /[?&]e7=1/.test(location.search), AX = i => !EQ ? DX(i) : 960 + Math.sign(i - 3) * (i == 3 ? 0 : 268 + (Math.abs(i - 3) - 1) * 220), AY = i => 690 - Math.sin(i / 6 * Math.PI) * 130, FAM = ['청소년', '엄마', '유년부', '나', '청년', '아빠', '할머니'];
   BUILDERS.c05e = (tl, T) => { const k = kit(tl, T), a = LN('w05_02');
     k.cam.style.top = DN + 'px';
     const me = k.face('나', 960, 290, 145, YL);
@@ -262,8 +262,8 @@
       tl.to(e, { x: x - KX(i), y: -55, scaleX: .1, scaleY: .42, rotation: 0, color: 'rgba(0,0,0,0)', backgroundColor: COL[i], borderColor: COL[i], duration: .5, ease: 'power3.in' }, t1 + i * .12); tl.set(e, { opacity: 0 }, t1 + .5 + i * .12);
       tl.set(bar, { opacity: 1 }, t1 + .5 + i * .12); tl.fromTo(dot, { opacity: 1, y: -700 }, { y: 0, duration: .35, ease: 'bounce.out', immediateRender: false }, t1 + .5 + i * .12); sfx(t1 + .5 + i * .12, 'stamp', .8); });
     tl.fromTo([head, tail], { opacity: 0, x: i => i ? 260 : -260 }, { opacity: 1, x: 0, duration: .5, ease: 'power3.out', immediateRender: false }, b.s + .25); k.burst(960, 520, b.s + .4, 34, 800); sfx(b.s + .4, 'bell', .8);
-    const P = PEOPLE.concat(['아빠', '나', '친구']);
-    P.forEach((n, i) => { const top = i < 6, x = 230 + (i % 6) * 292, y = top ? 250 : 800, f = k.face(n, x, y, 82, [YL, MT, BL, PK, OR, PU][i % 6]); gsap.set(f, { opacity: 0 });
+    const D7 = /[?&]d7=1/.test(location.search), P = PEOPLE.concat(D7 ? ['아빠', '나'] : ['아빠', '나', '친구']);   // v7: 친구 그림은 청소년과 같아서 뺌
+    P.forEach((n, i) => { const top = i < 6, x = 230 + (i % 6) * 292 + (D7 && !top ? 146 : 0), y = top ? 250 : 800, f = k.face(n, x, y, 82, [YL, MT, BL, PK, OR, PU][i % 6]); gsap.set(f, { opacity: 0 });
       const t = c.s - .3 + (i % 6) * .08 + (top ? 0 : .12); tl.fromTo(f, { opacity: 0, x: 0, y: top ? -70 : 70, scale: .3 }, { opacity: 1, x: 0, y: 0, scale: 1, duration: .6, ease: 'back.out(1.4)', immediateRender: false }, t); sfx(t, 'tick', 1.1); tl.to(f, { y: -20, duration: .35, yoyo: true, repeat: 3, ease: 'sine.inOut' }, c.s + 1.0 + (i % 6) * .1); });
     const p = k.txt(910, 62, '하루에 하나씩, ' + span(PK, '함께 도전')); k.show(p, c.s + .4); sfx(c.s + .4, 'ding', .8);
     tl.to(k.cam, { opacity: 0, duration: .6 }, T.total - .6);
@@ -284,7 +284,7 @@
     const church = '<svg viewBox="0 0 200 200" width="100%" height="100%"><rect width="200" height="200" fill="#14213d"/><circle cx="100" cy="150" r="70" fill="#ffd25a" opacity=".85"/><path d="M50 175V112L100 76L150 112V175Z" fill="#fdfbf5"/><rect x="94" y="30" width="12" height="48" rx="3" fill="#fdfbf5"/><rect x="80" y="42" width="40" height="12" rx="3" fill="#fdfbf5"/><path d="M86 175V142Q100 126 114 142V175Z" fill="#14213d"/><rect y="173" width="200" height="27" fill="#0b1326"/></svg>';
     const img = (src, css) => '<img src="' + src + '" style="' + css + '">';
     const pic = [church, img('stills/m12_parents.png', 'position:absolute;width:106%;left:-6%;bottom:-4%;max-width:none'), img('assets/유년부.png', 'width:100%;height:100%;object-fit:cover')];
-    const X = [380, 960, 1540], C = [KG, YL, PK], L = [['새벽기도회', '말씀'], ['부모님', '큐티'], ['아이', '성경미션']], at = [b.s + .1, b.s + 1.7, b.s + 3.0];
+    const X = [380, 960, 1540], C = [KG, YL, PK], L = [['새벽기도회', '말씀'], ['부모님', '큐티'], ['자녀', '성경미션']], at = [b.s + .1, b.s + 1.7, b.s + 3.0];
     const nodes = [], lines = [];
     X.forEach((x, i) => { const g = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: x + 'px 700px' }); k.cam.appendChild(g);
       k.box(x, 690, 300, 300, { borderRadius: '50%', overflow: 'hidden', background: CR, border: '9px solid ' + C[i], boxShadow: '0 20px 50px #000a, 0 0 50px ' + C[i] + '66' }, pic[i], g);
