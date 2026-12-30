@@ -10,7 +10,7 @@ public sealed record LastLoginRow(string UserName, string Name, string Depts, st
 public sealed record LastLogins(DateOnly Today, int Total, IReadOnlyList<(int Id, string Name, int Count)> DeptChips, IReadOnlyList<LastLoginRow> Rows);
 
 /// <summary>
-/// 마지막 접속(ADR 0175, R-410): 로그인할 때와, 로그인이 유지된 채 그날(한국 시간) 처음 연 때 시각을 덮어쓴다. 계정마다 한 줄이라 쌓이지 않는다.
+/// 마지막 접속(ADR 0176, R-411): 로그인할 때와, 로그인이 유지된 채 그날(한국 시간) 처음 연 때 시각을 덮어쓴다. 계정마다 한 줄이라 쌓이지 않는다.
 /// 남기기에 실패해도(예: 마이그레이션 전) 로그인 · 화면은 그대로 된다. 보기는 플랫폼 관리자만.
 /// </summary>
 public sealed class LastLoginService(ISystemDb systemDb, TenantClock clock, IMemoryCache cache, ILogger<LastLoginService> log)

@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace ChallengeBible.Tests.Web;
 
-/// <summary>마지막 접속(R-410, ADR 0175): 계정마다 한 줄 덮어쓰기 · 그날 첫 접속 · 가장은 빼기 · 최신순 목록.</summary>
+/// <summary>마지막 접속(R-411, ADR 0176): 계정마다 한 줄 덮어쓰기 · 그날 첫 접속 · 가장은 빼기 · 최신순 목록.</summary>
 public partial class LastLoginTests : IClassFixture<WebApplicationFactory<Program>>
 {
     private readonly WebApplicationFactory<Program> _app;

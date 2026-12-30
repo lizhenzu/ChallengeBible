@@ -1135,7 +1135,7 @@ main.admin > .wrap.ph { display: grid; gap: 16px; grid-template-columns: minmax(
 .ph-tbl .bar i { display: block; height: 100%; background: var(--accent); }
 .ph-tbl .bar em { font-style: normal; min-width: 38px; text-align: right; font-size: 13px; }
 .ph-muted { margin: 0; color: var(--dim); }
-/* 최근 접속(ADR 0175): 플랫폼 홈에서는 100명을 상자 안에서 넘겨 본다. 폰에서도 네 칸이 한 화면에 든다 */
+/* 최근 접속(ADR 0176): 플랫폼 홈에서는 100명을 상자 안에서 넘겨 본다. 폰에서도 네 칸이 한 화면에 든다 */
 .ll-box { max-height: 420px; overflow-y: auto; }
 .ll-box:focus-visible { outline: 2px solid var(--ring-key); outline-offset: 2px; }
 .ll-box .ll-t th { position: sticky; top: 0; background: var(--bg); box-shadow: 0 1px 0 var(--fg); }
