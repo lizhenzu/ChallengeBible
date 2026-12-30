@@ -86,6 +86,7 @@
             };
             if (Model.MissionBookOn) tiles.Add(("family", "부모님과 함께하는 미션북", null, false, false, true));
             tiles.Add(("about", $"{dept} 소개", $"/{slug}/about", Model.AboutReady, false, false));
+            tiles.Add(("praise", "찬양", $"/{slug}/praise", Model.PraiseReady, false, false));   // ADR 0178: 확정 시안 A(맨 끝 칸)
         }
         @for (var ti = 0; ti < tiles.Count; ti++)
         {

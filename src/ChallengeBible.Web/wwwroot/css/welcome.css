@@ -182,6 +182,7 @@ body:has(.wl) { background: #F1F1F3; }
 .wl .wl-tile:nth-child(4) { animation-delay: calc(var(--stagger) * 4); }
 .wl .wl-tile:nth-child(5) { animation-delay: calc(var(--stagger) * 5); }
 .wl .wl-tile:nth-child(6) { animation-delay: calc(var(--stagger) * 6); }
+.wl .wl-tile:nth-child(7) { animation-delay: calc(var(--stagger) * 7); }
 .wl .wl-tile__row { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); }
 .wl .wl-tile__num { font-size: var(--fs-num); font-weight: 800; letter-spacing: -.05em; line-height: 1; color: var(--c); font-variant-numeric: tabular-nums; }
 .wl .wl-tile__go {
@@ -200,6 +201,8 @@ body:has(.wl) { background: #F1F1F3; }
 .wl .wl-tile--4 { --c: var(--color-card-4); --cbg: #FBE9F1; }
 .wl .wl-tile--5 { --c: var(--color-card-5); --cbg: #EFEAF9; }
 .wl .wl-tile--6 { --c: var(--color-card-6); --cbg: #E3F3F5; }
+.wl .wl-tile--7 { --c: var(--color-card-6); --cbg: #E3F3F5; }
+.wl .wl-tile[data-id="praise"] { --c: #2F6FE0; --cbg: #EAF2FE; }
 .wl .wl-tile--t { --c: var(--color-admin-ink); --cbg: var(--color-admin-bg); }
 .wl .wl-tile-wide {
   grid-column: 1 / -1;

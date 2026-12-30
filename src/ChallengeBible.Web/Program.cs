@@ -53,6 +53,7 @@ builder.Services.AddScoped<WorshipService>();   // 예배 안내(ADR 0116)
 builder.Services.AddScoped<WeeklyWordService>();   // 부서가 직접 입력하는 이번 주 말씀(ADR 0143)
 builder.Services.AddScoped<IntroService>();   // 부서 소개 화면(ADR 0140)
 builder.Services.AddScoped<BulletinService>();   // 부서 주보(ADR 0117)
+builder.Services.AddScoped<PraiseService>();   // 부서 찬양(ADR 0178)
 builder.Services.AddScoped<AlbumService>();   // 부서 사진첩(ADR 0118)
 builder.Services.AddScoped<SeasonService>();
 builder.Services.AddScoped<MilestoneService>();
@@ -202,6 +203,7 @@ builder.Services.AddRazorPages(o =>
     o.Conventions.AllowAnonymousToPage("/WeeklyWord/Index");   // 이번 주 말씀 보기(ADR 0143): 누구나
     o.Conventions.AllowAnonymousToPage("/About/Index");   // 부서 소개 보기(ADR 0143): 누구나
     o.Conventions.AllowAnonymousToPage("/Bulletin/File");
+    o.Conventions.AllowAnonymousToPage("/Praise/Index");   // 부서 찬양(ADR 0178): 누구나
     o.Conventions.AllowAnonymousToPage("/Album/Index");   // 사진첩(ADR 0118): 앨범 공개 범위가 "누구나"면 손님도
     o.Conventions.AllowAnonymousToPage("/Album/View");
     o.Conventions.AllowAnonymousToPage("/Album/Photo");

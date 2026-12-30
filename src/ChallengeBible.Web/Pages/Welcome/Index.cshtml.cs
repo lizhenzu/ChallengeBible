@@ -13,7 +13,7 @@ namespace ChallengeBible.Web.Pages.Welcome;
 /// 2026-11-27(ADR 0142): 임시 부서 말고 **모든 부서**에 있다(글이 없으면 부서 이름). 누구나(손님 포함) 본다.
 /// (2026-11-26 사용자: 이제 자동으로 보내지 않는다 — 첫 방문자에게 전체 주소로 알려 주고, 홈 맨 아래 버튼으로 온다) 예전에는 부서 홈이 들어올 때 이쪽으로 먼저 보냈다(계정이 「1주일 후」 · 「다시 보지 않기」를 고르지 않았고, 이번 방문에서 「가기」를 누르지 않았다면).
 /// </summary>
-public class IndexModel(IntroService intro, WorshipService worship, BulletinService bulletins, GiftOrderService gifts, WeeklyWordService words, AlbumService albums, TenantContext tenant, TimeProvider time) : PageModel, ITitled, IPublicTenantPage
+public class IndexModel(IntroService intro, WorshipService worship, BulletinService bulletins, GiftOrderService gifts, WeeklyWordService words, AlbumService albums, PraiseService praise, TenantContext tenant, TimeProvider time) : PageModel, ITitled, IPublicTenantPage
 {
     public string Title => "부서홈";
     public TenantContext Tenant => tenant;
@@ -25,6 +25,8 @@ public class IndexModel(IntroService intro, WorshipService worship, BulletinServ
     public bool WordReady { get; private set; }
     public bool AlbumReady { get; private set; }
     public bool AboutReady { get; private set; }
+    /// <summary>「찬양」 칸(ADR 0178): 곡이 있거나, 첫 곡을 넣을 수 있는 관리자이면 누를 수 있다.</summary>
+    public bool PraiseReady { get; private set; }
     /// <summary>「부모님과 함께하는 미션북」 칸 보이기(부서 스위치, 처음엔 유년부만).</summary>
     public bool MissionBookOn => tenant.Current.MissionBookEnabled;
     /// <summary>한 줄 선물 알림(2026-11-26 사용자: 첫 화면 · 부서 홈에서 웰컴 하단으로 옮김). 이 부서 승인 회원에게만, 대상자가 있을 때.</summary>
@@ -44,6 +46,7 @@ public class IndexModel(IntroService intro, WorshipService worship, BulletinServ
         WordReady = !WeeklyWordService.IsStale((await words.LatestAsync(ct))?.SundayDate, Today);
         AlbumReady = (await albums.ListAsync(new AlbumViewer(User.UserName(), User.IsPlatformAdmin()), ct: ct)).Any(a => a.Photos > 0);
         AboutReady = !string.IsNullOrWhiteSpace(Item.Body);
+        PraiseReady = await praise.AnyAsync(ct) || (User.UserName() is not null && tenant.IsAdmin);
         if (tenant.IsApproved && !tenant.IsLobby) GiftBoard = await gifts.TargetBoardAsync(3, ct);
         return Page();
     }

@@ -1,0 +1,49 @@
+@page "/{slug}/praise"
+@model ChallengeBible.Web.Pages.Praise.IndexModel
+@using ChallengeBible.Infrastructure.Data
+@{
+    var slug = Model.Tenant.Current.Slug;
+    ViewData["PbHomeL"] = true; ViewData["PbHomeHref"] = $"/{slug}/welcome"; ViewData["PbHomeLabel"] = "부서홈"; ViewData["PbTitle"] = "찬양";
+    ViewData["PbAction"] = new[] { "홈으로", "/" };
+}
+@* 부서 찬양(ADR 0178, 확정 시안 2): 종류 4개, 곡을 누르면 그 자리에서 펼쳐 재생 *@
+<partial name="_Top" />
+<link rel="stylesheet" href="~/css/praise.css" asp-append-version="true" />
+<main class="gut w760 song"><div class="wrap">
+    <h1>@Model.KindName <small>@(Model.Items.Count)곡</small></h1>
+    <nav class="song-chips" aria-label="찬양 종류">
+        @foreach (var k in PraiseKind.All)
+        {
+            <a class="@(k.Key == Model.Kind ? "on" : "")" aria-current="@(k.Key == Model.Kind ? "page" : null)" href="/@slug/praise?k=@k.Key">@k.Name</a>
+        }
+    </nav>
+    @if (Model.Msg is { } m) { <p class="song-msg" role="status">@m</p> }
+    @if (Model.CanManage) { <a class="song-add" href="/@slug/praise/edit?k=@Model.Kind">찬양곡 추가</a> }
+    @if (Model.Items.Count == 0) { <p class="song-empty">아직 등록된 곡이 없어요</p> }
+    <ol class="song-list">
+        @for (var i = 0; i < Model.Items.Count; i++)
+        {
+            var s = Model.Items[i];
+            <li data-video="@s.VideoId">
+                <div class="song-row">
+                    <a class="song-play" href="https://www.youtube.com/watch?v=@s.VideoId" target="_blank" rel="noopener" aria-expanded="false">
+                        <span class="song-th"><img src="https://i.ytimg.com/vi/@s.VideoId/mqdefault.jpg" alt="" loading="lazy" /></span>
+                        <span class="song-tx"><small class="song-n">@(i + 1)</small><b>@s.Title</b>@if (s.Singer is { } sg) { <small>@sg</small> }</span>
+                    </a>
+                    @if (Model.CanManage)
+                    {
+                        <div class="song-ed">
+                            <a href="/@slug/praise/edit/@s.Id">수정</a>
+                            <form method="post" asp-page-handler="Delete" asp-route-slug="@slug" data-confirm="「@s.Title」 곡을 지울까요?">
+                                <input type="hidden" name="id" value="@s.Id" /><input type="hidden" name="k" value="@Model.Kind" />
+                                <button type="submit">삭제</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+                <div class="song-open" hidden><div class="song-player"></div><button type="button" class="song-close">접기</button></div>
+            </li>
+        }
+    </ol>
+</div></main>
+<script src="~/js/praise.js" asp-append-version="true"></script>
