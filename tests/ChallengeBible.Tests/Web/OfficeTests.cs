@@ -56,6 +56,31 @@ public partial class OfficeTests : IClassFixture<WebApplicationFactory<Program>>
         if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is not null) await ScreenDump.Write(html, name);
     }
 
+    [Theory]   // R-409(ADR 0174): 교사전용에서 들어가는 화면은 머리줄에 「부서홈」과 원래 버튼이 같이 있다(주보는 원래 왼쪽에 「부서홈」)
+    [InlineData("admin", "todo,birthdays,admin/gifts,attendance,classbook,people,admin/members")]
+    [InlineData("teacher", "todo,birthdays,attendance,classbook,people,admin/members")]
+    public async Task 교사전용_화면은_모두_부서홈_버튼이_있다(string login, string pages)
+    {
+        var c = await Login(login);
+        foreach (var p in pages.Split(','))
+        {
+            var html = await c.GetStringAsync("/kids/" + p);
+            Assert.Single(Regex.Matches(html, "<a class=\"(hb hb-dept|tn-home tn-dept)\" href=\"/kids/welcome\">부서홈</a>"));
+            Assert.Matches("<a class=\"(hb|tn-home)\" href=\"(/|/kids/admin)\">", html);   // 원래 버튼(홈으로 · 관리홈)은 그대로
+            if (p != "admin/members") Assert.Contains("href=\"/kids/welcome\"", html[html.IndexOf("id=\"pnav\"", StringComparison.Ordinal)..]);   // ☰ 메뉴에도
+            await Dump(html, $"부서홈-{login}-{p.Replace('/', '-')}");
+        }
+        Assert.Contains("/kids/welcome", await c.GetStringAsync("/kids/bulletin"));
+    }
+
+    [Fact]
+    public async Task 선물_설정과_출석_하위_화면에는_부서홈_버튼을_더하지_않는다()
+    {
+        var c = await Login("admin");
+        Assert.DoesNotContain("hb-dept", await c.GetStringAsync("/kids/admin/gifts/common"));
+        Assert.DoesNotContain("hb-dept", await c.GetStringAsync("/kids/attendance/newcomers"));
+    }
+
     [Fact]
     public async Task 학생은_행정업무를_못_연다()
     {

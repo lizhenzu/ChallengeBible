@@ -49,6 +49,7 @@
 
             <h2 class="tdr2-g">바로가기</h2>
             @DrawerUi.Line($"/{s}", "word", "도전!!! 성경말씀", false)
+            @DrawerUi.Line($"/{s}/welcome", "dept", "부서홈", false)
             @if (t.IsAdmin) { @DrawerUi.Line($"/{s}/admin", "gear", "부서 관리", Cur($"/{s}/admin"), badge: DrawerUi.Admin) }
         </nav>
 
