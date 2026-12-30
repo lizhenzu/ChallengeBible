@@ -185,7 +185,8 @@ function s2() {
   const { ph, enter, bye } = stepScene(0, '팀 고르기', 'find'), L1 = LN(1), L2 = LN(2), L = ph.layers.find;
   friendTab(L, L2.s + .9, L2.s + 1.9);
   // 미션홈에서 시작해 아래 「팀보기」를 누르면 팀 찾기가 열린다(v10)
-  ph.mk('homeTop'); ph.layers.homeTop.style.opacity = 1; ph.layers.find.style.opacity = 0; gsap.set(ph.layers.find, { opacity: 0 });
+  ph.mk('homeTop'); ph.layers.homeTop.style.opacity = 1;
+  { const H = ph.layers.homeTop.querySelector('.hm2'); H.insertAdjacentHTML('afterbegin', A2.ST); H.querySelector('.ab').style.top = '44px'; H.querySelector('.ab').style.background = '#fff'; H.querySelector('#sc').style.top = '102px'; }   // 다른 폰 화면과 같은 상태줄 ph.layers.find.style.opacity = 0; gsap.set(ph.layers.find, { opacity: 0 });
   const tb = byText(ph.layers.homeTop.querySelector('.nvh'), '팀보기'); focus(L1.s + 1.1, rectOf(tb), 4); tapR(L1.s + 2.4, tb);
   master.to(ph.layers.homeTop, { opacity: 0, duration: .15 }, L1.s + 2.62); master.to(L, { opacity: 1, duration: .15 }, L1.s + 2.62);
   focus(L2.s + .1, q1(L, '.seg2'), 6);
