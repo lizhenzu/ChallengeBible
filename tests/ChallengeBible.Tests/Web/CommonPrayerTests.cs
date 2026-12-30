@@ -22,4 +22,11 @@ public class CommonPrayerTests
         Assert.Contains("<em class=\"nm\">○○(이)</em>", html);
         Assert.Contains("&lt;b&gt;", html);
     }
+
+    [Fact]
+    public void R412_숨긴_갈래는_주소로도_열리지_않는다()
+    {
+        Assert.Null(CommonPrayerService.Find("exam"));   // 수험생 기도는 임시로 숨김(2026-12-30)
+        Assert.NotNull(CommonPrayerService.Find("healing"));
+    }
 }

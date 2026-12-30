@@ -51,7 +51,8 @@
 /* 함께 드리는 기도(ADR 0177) — 휴대폰 두 칸, 넓은 화면 네 칸 */
 .p365-for { margin-top: 26px; } .p365-for h2 { margin: 0 0 10px; font-size: 14px; font-weight: 800; color: var(--p-tx); }
 .p365-for .g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-@media (min-width: 640px) { .p365-for .g { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.p365-for .g > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 640px) { .p365-for .g { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .p365-for .g > :last-child:nth-child(odd) { grid-column: auto; } }
 .p365-for .c { display: flex; flex-direction: column; border-radius: 14px; padding: 16px 11px 12px; text-decoration: none; word-break: keep-all; background: var(--bg); }
 .p365-for .c b { font-size: 15px; font-weight: 800; letter-spacing: -.3px; line-height: 1.4; color: var(--c); }
 .p365-for .c small { margin: 6px 0 14px; font-size: 12.5px; line-height: 1.5; color: #4b5563; }
