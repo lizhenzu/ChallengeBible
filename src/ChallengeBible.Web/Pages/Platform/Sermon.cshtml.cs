@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace ChallengeBible.Web.Pages.Platform;
 
-/// <summary>`/platform/sermon` 5분설교 넣기 · 고치기 · 지우기(ADR 0176): 플랫폼 관리자만.</summary>
+/// <summary>`/platform/sermon` 5분설교 넣기 · 고치기 · 지우기(ADR 0175): 플랫폼 관리자만.</summary>
 [Authorize(Policy = CurrentUser.PlatformAdminPolicy)]
 public class SermonModel(SermonService sermons, TimeProvider time) : PageModel, ITitled
 {

@@ -12,7 +12,7 @@ public sealed record SermonPassage(string Label, IReadOnlyList<VerseLine> Lines)
 public sealed record SermonDraft(string Title, string Body, string Prayer, string? PrayerLabel, string VerseRefs, string Youtube);
 
 /// <summary>
-/// 오늘의 5분설교(ADR 0176, R-411). 공용 글이라 읽기는 누구나, 쓰기는 플랫폼 관리자(시스템 연결).
+/// 오늘의 5분설교(ADR 0175, R-410). 공용 글이라 읽기는 누구나, 쓰기는 플랫폼 관리자(시스템 연결).
 /// "오늘의" 글 = 그 화면의 오늘 이하에서 가장 늦은 날짜(미래 날짜로 미리 올린 글은 그날까지 보이지 않는다).
 /// </summary>
 public sealed partial class SermonService(IAppDb db, ISystemDb systemDb, BibleTextService bible, TimeProvider time, ILogger<SermonService> log)

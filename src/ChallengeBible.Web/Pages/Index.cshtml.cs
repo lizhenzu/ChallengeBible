@@ -36,7 +36,7 @@ public class IndexModel(AccountService accounts, TenantClock clock, LandingServi
     /// <summary>선물 대상자와 상태 카드(2026-11-23 사용자 확정 C안 · ADR 0134). 부서 하나뿐인 사람만.</summary>
     public GiftTargetBoard? GiftBoard { get; private set; }
 
-    /// <summary>오늘의 5분설교 카드(ADR 0176). 없으면 null.</summary>
+    /// <summary>오늘의 5분설교 카드(ADR 0175). 없으면 null.</summary>
     public ChallengeBible.Infrastructure.Data.Sermon? Sermon { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)

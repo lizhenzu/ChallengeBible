@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace ChallengeBible.Infrastructure.Data;
 
 /// <summary>
-/// 오늘의 5분설교(ADR 0176): 날짜마다 한 편. 플랫폼 공용(TenantId 없음, <see cref="Prayer365"/> 처럼) — 플랫폼 관리자만 시스템 연결로 고친다.
+/// 오늘의 5분설교(ADR 0175): 날짜마다 한 편. 플랫폼 공용(TenantId 없음, <see cref="Prayer365"/> 처럼) — 플랫폼 관리자만 시스템 연결로 고친다.
 /// </summary>
 public sealed class Sermon
 {
