@@ -84,8 +84,8 @@ public sealed class PlatformHomeService(ISystemDb systemDb, TenantClock clock)
             var inDays = d.DayNumber - today.DayNumber;
             var href = label switch
             {
-                "말씀" => $"/platform/content/word?month={d:yyyy-MM}&date={d:yyyy-MM-dd}",
-                "퀴즈" => $"/platform/content/quiz?month={d:yyyy-MM}&date={d:yyyy-MM-dd}",
+                "말씀" => $"/platform/content/word/check?month={d:yyyy-MM}&date={d:yyyy-MM-dd}",
+                "퀴즈" => $"/platform/content/quiz/check?month={d:yyyy-MM}&date={d:yyyy-MM-dd}",
                 "기도" => $"/platform/content/prayer?no={d.Day}",
                 _ => $"/platform/content/recite?no={Week.Of(d, Rules.WeekStart).NumberInYear}",
             };

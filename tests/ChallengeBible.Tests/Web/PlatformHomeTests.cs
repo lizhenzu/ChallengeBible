@@ -74,7 +74,7 @@ public class PlatformHomeTests
         var empty = h.Todos.Single(t => t.Title == "곧 비는 공용 콘텐츠");
         Assert.Equal(14 * 4 - 1, empty.Count);                             // 말씀 한 건만 보인다
         Assert.StartsWith("1월 5일(화) 퀴즈", empty.Text);
-        Assert.Equal("/platform/content/quiz?month=2027-01&date=2027-01-05", empty.Href);
+        Assert.Equal("/platform/content/quiz/check?month=2027-01&date=2027-01-05", empty.Href);
         Assert.Contains("퀴즈 1건(1/5~)", h.Todos.Single(t => t.Title == "공개 전 공용 초안").Text);
         Assert.Equal("jamsil-elem 부서", h.Todos.Single(t => t.Title == "관리자가 없는 부서").Text);   // 정지한 부서는 빼고
         Assert.Equal(1, h.Todos.Single(t => t.Title.Contains("기다리는 참여 신청")).Count);
