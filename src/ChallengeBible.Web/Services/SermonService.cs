@@ -106,9 +106,10 @@ public sealed partial class SermonService(IAppDb db, ISystemDb systemDb, BibleTe
         foreach (var raw in (text ?? "").ReplaceLineEndings("\n").Split('\n'))
         {
             var line = raw.Trim();
-            if (LinkRx().Match(line) is { Success: true } link && VideoId(link.Value) is not null)
+            // 첫 유튜브 주소만 영상 칸으로. 더 있는 주소는 글에 그대로 둔다
+            if (youtube == "" && LinkRx().Match(line) is { Success: true } link && VideoId(link.Value) is not null)
             {
-                if (youtube == "") youtube = link.Value;
+                youtube = link.Value;
                 line = line.Remove(link.Index, link.Length).Trim();
                 if (line is "" or "영상" or "영상:" or "유튜브" or "유튜브:") continue;
             }

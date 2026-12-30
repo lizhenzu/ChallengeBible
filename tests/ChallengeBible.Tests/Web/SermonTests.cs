@@ -152,4 +152,12 @@ public partial class SermonTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("gPOtjlAJKKs", view);
         Assert.Contains("영상 · 말씀 · 고백", await Client().GetStringAsync("/"));
     }
+
+    [Fact]
+    public void R411_둘째_유튜브_주소는_글에_남긴다()
+    {
+        var d = SermonService.Split("제목\n참고 https://youtu.be/abcdefghijk\n더 보기 https://youtu.be/ABCDEFGHIJK");
+        Assert.Equal("https://youtu.be/abcdefghijk", d.Youtube);
+        Assert.Contains("https://youtu.be/ABCDEFGHIJK", d.Body);
+    }
 }
