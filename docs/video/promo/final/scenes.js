@@ -2560,7 +2560,7 @@ function c18k(tl, T, k) {
     const m = TXT(V10c ? '하나의 <span style="color:' + BL + '">팀</span>' : '<span style="color:' + PKc + '">하나의</span> 팀', 960, 300, 210, '#fff'); const r = document.createRange(); r.selectNodeContents(m); const bx = m.getBoundingClientRect(), w0 = Math.max(300, r.getBoundingClientRect().width), cy0 = bx.top + bx.height * .55; m.remove();
     const split = (c, cx, w, dx, t) => { const b = BAR(cx - w / 2, 540, w); gsap.set(b, { opacity: 1, x: dx, y: cy0 - 540, scaleX: w0 / w }); tl.to(b, { x: 0, y: 0, scaleX: 1, duration: .7, ease: 'expo.out' }, t); c.style.transformOrigin = '50% 50%'; tl.set(c, { opacity: 1, scaleY: .02, x: 0 }, t + .7); tl.to(c, { scaleY: 1, duration: .8, ease: 'expo.out' }, t + .7); tl.to(b, { opacity: 0, duration: .45 }, t + .75); sfx(t, 'whoosh', .5); };
     split(cL, 550, 640, 410, l.s - .2); split(cR, 1370, 640, -410, l.s - .2);
-    rise(nL, at(.66), 14); fl.forEach((d, i) => orb(d, at(.62) + i * .12)); sfx(at(.66), 'ding', .6); rise(nR, at(SJ ? .76 : .86), 14); fr.forEach((d, i) => orb(d, at(SJ ? .72 : .82) + i * .1)); sfx(at(SJ ? .76 : .86), 'ding', .6);
+    rise(nL, at(V10c ? .2 : .66), 14); fl.forEach((d, i) => orb(d, at(V10c ? .18 : .62) + i * .12)); sfx(at(V10c ? .2 : .66), 'ding', .6); rise(nR, at(V10c ? .36 : SJ ? .76 : .86), 14); fr.forEach((d, i) => orb(d, at(V10c ? .34 : SJ ? .72 : .82) + i * .1)); sfx(at(V10c ? .36 : SJ ? .76 : .86), 'ding', .6);
   } else if (k == 3) {
     gbg(PKc); const card = GLASS(560, 230, 800, 620), lab = TXT('친구팀', 960, 262, 88, V10c ? BL : PKc, 700), a = ORB('청년', 760, 520, 100, OR), bb = ORB('친구', 1160, 520, 100, OR), pa = PILL('청년부', 760, 650, OR), pb = PILL('청년부', 1160, 650, OR);
     const bd = hid(el('div', '', { position: 'absolute', left: '780px', top: '740px', width: '360px', textAlign: 'center', padding: '8px 0', borderRadius: '34px', background: 'linear-gradient(' + MT + ',' + MT + 'cc)', color: '#06261c', font: '800 42px ' + F, boxShadow: '0 10px 24px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.5)' }, '같은 부서')); g.appendChild(bd);
@@ -2662,7 +2662,7 @@ function c19k(tl, T, k) {
     flight(e, [[360, -190, -8, .45], [640, 10, 0, .45]], at(.4)); tl.to(e, { scale: .3, opacity: 0, duration: .3 }, at(.4) + .95); sfx(at(.74), 'ding', .7);
   } else if (k == 4) {
     gbg(YL); const q = BUB('?', 900, 420, 110), m1 = BUB('오늘도 한 장, 같이 읽어요', 480, 330, 50), m2 = BUB('당신이 자랑스러워요', 880, 560, 50), ck = TXT('✓', 1560, 330, 190, MT, 300);
-    pop(q, l.s + .1); tl.to(q, { rotation: 8, duration: .12, yoyo: true, repeat: 5, ease: 'sine.inOut' }, at(.08)); tl.to(q, { scale: .3, opacity: 0, duration: .3, ease: 'power2.in' }, at(.26)); pop(m1, at(.30)); sfx(at(.30), 'pop', .7); pop(m2, at(.46)); sfx(at(.46), 'pop', .7); pop(ck, at(.58)); sfx(at(.58), 'ding', .7);   // 10단계(소진): 마지막 문구 유지 0.9 → 1.6초
+    if (!/[?&]v10=1/.test(location.search)) pop(q, l.s + .1); tl.to(q, { rotation: 8, duration: .12, yoyo: true, repeat: 5, ease: 'sine.inOut' }, at(.08)); tl.to(q, { scale: .3, opacity: 0, duration: .3, ease: 'power2.in' }, at(.26)); pop(m1, at(.30)); sfx(at(.30), 'pop', .7); pop(m2, at(.46)); sfx(at(.46), 'pop', .7); pop(ck, at(.58)); sfx(at(.58), 'ding', .7);   // 10단계(소진): 마지막 문구 유지 0.9 → 1.6초
   } else {
     gbg(PKc); const m1 = BUB('오늘도 한 장, 같이 읽어요', 480, 330, 50), m2 = BUB('당신이 자랑스러워요', 880, 560, 50);
     const road = hid(g.appendChild(el('div', '', { position: 'absolute', left: '400px', top: '534px', width: '1120px', height: '12px', borderRadius: '6px', background: 'linear-gradient(90deg,' + YL + ',' + PKc + ',' + MT + ')', boxShadow: '0 0 40px #fff9', transformOrigin: '0 50%' })));
@@ -6498,3 +6498,6 @@ BUILDERS.c00_h = (tl, T) => {
 
 // 9단계(2026-12-14 사용자 확정): 1막 첫 화면 = c00_h(흰 점 → 수평 4점 + 미션 · 통독 · 필사 · 365 → 모래 → 클로버 → 제목, 11.6초, 효과음은 sfx_opening.py DH)
 BUILDERS.c00_intro = BUILDERS.c00_h;
+
+// v5: U1 에서 가져온 장면도 앞뒤와 같게, 오른쪽 위 작은 단계 제목을 숨김. &v10=1
+if (/[?&]v10=1/.test(location.search) && /^(c0[234]q|c18k_\d|c19k_4)$/.test(window.SCENE)) { const st = document.createElement('style'); st.textContent = '#stage div[style*="top: 64px"][style*="right: 6"]{display:none!important}'; document.head.appendChild(st); }

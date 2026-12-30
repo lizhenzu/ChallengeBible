@@ -203,7 +203,7 @@
     const ph = phoneBody(k, 1120, V7 ? 665 : 640, 560, V7 ? 710 : 740); gsap.set(ph, { opacity: 0 }); tl.fromTo(ph, { opacity: 1, y: 800 }, { y: 0, duration: .55, ease: 'back.out(1.3)', immediateRender: false }, c.s - .2); sfx(c.s - .2, 'whoosh', .6);
     if (!V10) { tl.to(ph, { rotation: 4, duration: .05, yoyo: true, repeat: 17 }, c.s + .5); sfx(c.s + .5, 'bell', 1); sfx(c.s + .9, 'bell', .8); }
     else {   // 눈을 뜬 「나」가 편지 그림을 눌러 연다
-      const up = k.face('나', 960, 560, 150, YL); gsap.set(up, { x: -560, y: 100, scale: .8, opacity: 0 }); tl.to(up, { opacity: 1, duration: .25 }, c.s); tl.set(sl, { opacity: 0 }, c.s + .26); tl.to(up, { opacity: 0, duration: .2 }, d.s + .2);
+      const up = k.face('나', 960, 560, 150, YL); gsap.set(up, { x: -560, y: 100, scale: .8, opacity: 0 }); tl.to(up, { opacity: 1, duration: .25 }, c.s); tl.set(sl, { opacity: 0 }, c.s + .26); tl.set(up, { opacity: 0 }, d.s + .2);
       const mail = k.box(1120, 640, 260, 190, { borderRadius: '28px', background: PK, zIndex: 20 }, '<svg viewBox="0 0 40 40" width="260" height="190"><rect x="5" y="8" width="30" height="24" rx="4" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M6 11l14 12 14-12" fill="none" stroke="#fff" stroke-width="2.4"/></svg>'); k.pop(mail, c.s + .25, .5);
       const tip = k.box(1180, 700, 90, 90, { borderRadius: '50%', background: 'rgba(255,255,255,.75)', zIndex: 26, opacity: 0 }); tl.fromTo(tip, { opacity: 0, scale: 1.4, y: 60 }, { opacity: 1, scale: 1, y: 0, duration: .35, immediateRender: false }, c.s + .55); tl.to(tip, { scale: .55, duration: .12, yoyo: true, repeat: 1 }, c.s + .9); sfx(c.s + .95, 'tick', 1.6);
       tl.to([mail, tip], { opacity: 0, duration: .2 }, c.s + 1.1); }
