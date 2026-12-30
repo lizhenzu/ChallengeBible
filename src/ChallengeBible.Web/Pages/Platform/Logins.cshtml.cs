@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace ChallengeBible.Web.Pages.Platform;
 
-/// <summary>`/platform/logins?t=` 최근 접속(ADR 0175, R-410). 플랫폼 관리자만.</summary>
+/// <summary>`/platform/logins?t=` 최근 접속(ADR 0176, R-411). 플랫폼 관리자만.</summary>
 [Authorize(Policy = CurrentUser.PlatformAdminPolicy)]
 public class LoginsModel(LastLoginService logins) : PageModel, ITitled
 {

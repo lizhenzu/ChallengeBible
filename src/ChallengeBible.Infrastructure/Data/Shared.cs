@@ -126,7 +126,7 @@ public sealed class UserSetting
 }
 
 /// <summary>
-/// 마지막 접속(ADR 0175, R-410): 계정마다 한 줄만 두고 새 접속 때 덮어쓴다(이력은 쌓지 않음).
+/// 마지막 접속(ADR 0176, R-411): 계정마다 한 줄만 두고 새 접속 때 덮어쓴다(이력은 쌓지 않음).
 /// UserSetting 에 칸을 더하지 않고 표를 따로 둔 까닭: 게시 뒤 마이그레이션 전에도 로그인 · 설정 읽기가 멈추지 않게.
 /// </summary>
 public sealed class UserLastLogin

@@ -48,7 +48,7 @@ public static class CurrentUser
         if (impersonator is { } imp) claims.Add(new(ImpersonatorClaim, imp));
         if (account.MustChangePassword) claims.Add(new(MustChangePasswordClaim, "1"));
         await SignInAsync(http, claims);
-        if (impersonator is null) await http.RequestServices.GetRequiredService<LastLoginService>().LoggedInAsync(account.UserName);   // 마지막 접속(R-410). 가장은 본인이 들어온 것이 아니라 남기지 않는다
+        if (impersonator is null) await http.RequestServices.GetRequiredService<LastLoginService>().LoggedInAsync(account.UserName);   // 마지막 접속(R-411). 가장은 본인이 들어온 것이 아니라 남기지 않는다
     }
 
     private static Task SignInAsync(HttpContext http, IEnumerable<Claim> claims) =>
@@ -108,7 +108,7 @@ public static class CurrentUser
                     return;
                 }
                 http.RequestServices.GetRequiredService<RequestScope>().SetUser(name, id);
-                if (http.User.ImpersonatorId() is null) await http.RequestServices.GetRequiredService<LastLoginService>().SeenAsync(name);   // 로그인이 30일 유지되므로 그날 처음 연 때도 남긴다(R-410)
+                if (http.User.ImpersonatorId() is null) await http.RequestServices.GetRequiredService<LastLoginService>().SeenAsync(name);   // 로그인이 30일 유지되므로 그날 처음 연 때도 남긴다(R-411)
             }
             AuditContext.Impersonator = http.User.ImpersonatorId();   // 가장 중 감사 로그에 함께 적힌다(0067)
             await next();

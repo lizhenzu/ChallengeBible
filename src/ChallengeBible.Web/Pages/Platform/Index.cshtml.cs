@@ -15,7 +15,7 @@ public class IndexModel(PlatformHomeService home, PlatformTodoService todo, Mess
     public IReadOnlyList<MsgRow> NewList { get; private set; } = [];
     public string Title => "플랫폼 홈";
     public PlatformHome Data { get; private set; } = null!;
-    /// <summary>최근 접속 100명(R-410). 표가 아직 없으면 null.</summary>
+    /// <summary>최근 접속 100명(R-411). 표가 아직 없으면 null.</summary>
     public LastLogins? Logins { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
