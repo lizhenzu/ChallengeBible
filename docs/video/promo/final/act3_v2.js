@@ -257,9 +257,11 @@
   BUILDERS.c22_final = (tl, T) => { const k = kit(tl, T), a = LN('w27_02'), b = LN('w27_03'), c = LN('w28_01');
     const CY = 620, me = k.face('나', 960, CY, 130, YL);
     const ALL = [['엄마', 0, PK], ['아빠', 0, PK], ['할머니', 0, PK], ['친구', 1, TB], ['청년', 1, TB], ['청소년', 1, TB], ['초등부', 2, YL], ['유년부', 2, MT], ['유치부', 2, OR], ['유아부', 2, PU], ['영아부', 2, PK]];
+    const D7 = /[?&]d7=1/.test(location.search); if (D7) ALL.splice(ALL.findIndex(x => x[0] == '친구'), 1);   // v7: 친구 그림은 청소년과 같아서 뺌
     const pos = []; [0, 1, 2].forEach(g => { const list = ALL.filter(x => x[1] == g); list.forEach((x, i) => { if (g < 2) { const q = (g ? -.5 : 2.6) + i * .5; pos.push([960 + Math.cos(q) * 330, CY + Math.sin(q) * 270]); } else pos.push([250 + i * 355, 925]); }); });
     [0, 1].forEach(g => { pos[g * 3] = [g ? 1300 : 620, CY - 160]; pos[g * 3 + 1] = [g ? 1470 : 450, CY + 30]; pos[g * 3 + 2] = [g ? 1300 : 620, CY + 180]; });
-    [0, 1, 2, 3, 4].forEach(i => { pos[6 + i] = i < 2 ? [190 + i * 40, i ? 920 : 380] : i < 3 ? [960, 930] : [1730 + (i - 3) * -40, i == 3 ? 380 : 920]; });
+    if (D7) { pos[3] = [1340, CY - 90]; pos[4] = [1340, CY + 110]; pos.splice(5, 1); }
+    [0, 1, 2, 3, 4].forEach(i => { pos[(D7 ? 5 : 6) + i] = i < 2 ? [190 + i * 40, i ? 920 : 380] : i < 3 ? [960, 930] : [1730 + (i - 3) * -40, i == 3 ? 380 : 920]; });
     const wave = (t, r, col) => { if (V7) { sfx(t, 'swell', .35); return; } const w = k.box(960, CY, 2 * r, 2 * r, { borderRadius: '50%', border: '10px solid ' + col, opacity: 0, zIndex: 3 }); tl.fromTo(w, { opacity: 1, scale: .2 }, { opacity: 0, scale: 1.1, duration: 1.0, ease: 'power2.out', immediateRender: false }, t); sfx(t, 'swell', .35); };
     const svg = k.sheet(); const at = [a.s + 1.4, a.s + 2.6, a.s + 3.8]; wave(a.s + .2, 260, YL); wave(at[0], 420, PK); wave(at[1], 620, TB); wave(at[2], 960, MT);
     const fs = ALL.map(([n, g, col], i) => { const [x, y] = pos[i], f = k.face(n, x, y, g < 2 ? 88 : 82, col); gsap.set(f, { opacity: g ? 0 : 1 }); const t = at[g] + (i % 5) * .1; const l = k.link(svg, 960, CY, x, y, col, t - .15, .3, 7); tl.to(l, { opacity: 0, duration: .5 }, b.s + .2);
@@ -272,7 +274,7 @@
     const NAMES = ['영아부', '유아부', '유치부', '유년부', '초등부', '청소년', '청년', '장년부'], WHO = ['영아부', '유아부', '유치부', '유년부', '초등부', '청소년', '청년', '아빠'];
     const ORDER = WHO.map(n => ALL.findIndex(x => x[0] == n)), XX = i => 225 + i * 210, rest = [...Array(ALL.length).keys()].filter(i => !ORDER.includes(i)).concat([-1]);
     ORDER.forEach((j, i) => tl.to(fs[j], { x: XX(i) - pos[j][0], y: 700 - pos[j][1], duration: .8, ease: 'power2.inOut' }, b.s + i * .09));
-    rest.forEach((j, i) => { const f = j < 0 ? me : fs[j], p = j < 0 ? [960, CY] : pos[j]; tl.to(f, { x: 480 + i * 320 - p[0], y: 440 - p[1], scale: j < 0 ? .7 : 1, duration: .8, ease: 'power2.inOut' }, b.s + i * .06); });
+    rest.forEach((j, i) => { const f = j < 0 ? me : fs[j], p = j < 0 ? [960, CY] : pos[j]; tl.to(f, { x: (D7 ? 640 : 480) + i * 320 - p[0], y: 440 - p[1], scale: j < 0 ? .7 : 1, duration: .8, ease: 'power2.inOut' }, b.s + i * .06); });
     k.line(130, 100, '함께 걷는 길은, ' + span(MT, '넓어집니다'), b.s, c.s - .25); sfx(b.s, 'whoosh', .6);
     // 영아부부터 장년부까지: 차례로 켜짐
     const me4 = [me].concat(rest.filter(j => j >= 0).map(j => fs[j]));
@@ -281,7 +283,7 @@
     [2.3, 3.2].forEach(dt => ORDER.forEach((j, i) => k.hop(fs[j], 700 - pos[j][1], c.s + dt + i * .07, 36, .4)));
     // 마지막: 제목 둘레에 모두
     const t1 = c.e + .35; lbs.forEach(p => tl.to(p, { opacity: 0, duration: .25 }, t1));
-    const final = [me, ...fs]; const RING = final.map((_, i) => { const top = i < 6; const n = 6; return [185 + (i % n) * 310, top ? (V7 ? 242 : 210) : 895]; });
+    const final = [me, ...fs]; const RING = final.map((_, i) => { const top = i < 6; const n = 6; return [185 + (i % n) * 310 + (D7 && !top ? 155 : 0), top ? (V7 ? 242 : 210) : 895]; });
     final.forEach((f, i) => { const base = i == 0 ? [960, CY] : pos[i - 1]; tl.to(f, { x: RING[i][0] - base[0], y: RING[i][1] - base[1], scale: i == 0 ? .65 : 1, duration: .8, ease: 'power3.inOut' }, t1 + (i % 6) * .04); }); tl.to(edges, { opacity: 0, duration: .3 }, t1); sfx(t1, 'whoosh', .6);
     const title = k.txt(400, 180, span(PK, '함께') + ' 걷는 길'), sub = k.txt(660, 70, '도전' + span(KG, '!') + span(TB, '!') + span(KP, '!') + '성경말씀'); k.show(title, t1 + .5); k.show(sub, t1 + 1.0); sfx(t1 + .5, 'bell', .9); k.burst(960, 540, t1 + .8, 34, 800);
     final.forEach((f, i) => { const base = i == 0 ? [960, CY] : pos[i - 1]; k.hop(f, RING[i][1] - base[1], t1 + 1.7 + (i % 6) * .12, 26); });

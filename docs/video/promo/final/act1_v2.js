@@ -262,8 +262,8 @@
       tl.to(e, { x: x - KX(i), y: -55, scaleX: .1, scaleY: .42, rotation: 0, color: 'rgba(0,0,0,0)', backgroundColor: COL[i], borderColor: COL[i], duration: .5, ease: 'power3.in' }, t1 + i * .12); tl.set(e, { opacity: 0 }, t1 + .5 + i * .12);
       tl.set(bar, { opacity: 1 }, t1 + .5 + i * .12); tl.fromTo(dot, { opacity: 1, y: -700 }, { y: 0, duration: .35, ease: 'bounce.out', immediateRender: false }, t1 + .5 + i * .12); sfx(t1 + .5 + i * .12, 'stamp', .8); });
     tl.fromTo([head, tail], { opacity: 0, x: i => i ? 260 : -260 }, { opacity: 1, x: 0, duration: .5, ease: 'power3.out', immediateRender: false }, b.s + .25); k.burst(960, 520, b.s + .4, 34, 800); sfx(b.s + .4, 'bell', .8);
-    const P = PEOPLE.concat(['아빠', '나', '친구']);
-    P.forEach((n, i) => { const top = i < 6, x = 230 + (i % 6) * 292, y = top ? 250 : 800, f = k.face(n, x, y, 82, [YL, MT, BL, PK, OR, PU][i % 6]); gsap.set(f, { opacity: 0 });
+    const D7 = /[?&]d7=1/.test(location.search), P = PEOPLE.concat(D7 ? ['아빠', '나'] : ['아빠', '나', '친구']);   // v7: 친구 그림은 청소년과 같아서 뺌
+    P.forEach((n, i) => { const top = i < 6, x = 230 + (i % 6) * 292 + (D7 && !top ? 146 : 0), y = top ? 250 : 800, f = k.face(n, x, y, 82, [YL, MT, BL, PK, OR, PU][i % 6]); gsap.set(f, { opacity: 0 });
       const t = c.s - .3 + (i % 6) * .08 + (top ? 0 : .12); tl.fromTo(f, { opacity: 0, x: 0, y: top ? -70 : 70, scale: .3 }, { opacity: 1, x: 0, y: 0, scale: 1, duration: .6, ease: 'back.out(1.4)', immediateRender: false }, t); sfx(t, 'tick', 1.1); tl.to(f, { y: -20, duration: .35, yoyo: true, repeat: 3, ease: 'sine.inOut' }, c.s + 1.0 + (i % 6) * .1); });
     const p = k.txt(910, 62, '하루에 하나씩, ' + span(PK, '함께 도전')); k.show(p, c.s + .4); sfx(c.s + .4, 'ding', .8);
     tl.to(k.cam, { opacity: 0, duration: .6 }, T.total - .6);
