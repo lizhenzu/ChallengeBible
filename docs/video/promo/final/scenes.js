@@ -912,7 +912,7 @@ function indexTag(S, name, no, step) {
   const d = el('div', '', { position: 'absolute', top: '64px', right: '64px', font: '700 26px Pretendard, sans-serif', color: 'rgba(255,255,255,.70)', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, name + (no ? ' <span style="opacity:.5;margin:0 6px">·</span> <span style="color:#ff4fa3">' + no + '</span> ' + step : '')); if (window.KWM) d.style.display = 'none'; S.appendChild(d); return d;
 }
 // 오른쪽 아래 교회 이름(작고 조용하게): 검은 띠 바로 위, 22px, 흰색 50%
-function churchTag(S) { const d = el('div', '', { position: 'absolute', right: '24px', bottom: '48px', font: '600 22px Pretendard, sans-serif', color: 'rgba(255,255,255,.5)', letterSpacing: '1px', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, '잠실새내교회'); S.appendChild(d); return d; }
+function churchTag(S) { const d = el('div', '', { position: 'absolute', right: '24px', bottom: /[?&]l80=1/.test(location.search) ? '26px' : '48px', font: '600 22px Pretendard, sans-serif', color: 'rgba(255,255,255,.5)', letterSpacing: '1px', whiteSpace: 'nowrap', zIndex: 80, opacity: 0 }, '잠실새내교회'); S.appendChild(d); return d; }
 // ===== 2차 시네마틱(색감 B · 깊은 밤의 빛) 공통 =====
 window.SFX = [];   // 효과음 [{t, k}] — sfx.py 가 읽어 음성에 섞는다
 const sfx = (t, k, v) => window.SFX.push({ t: +t.toFixed(3), k, v: v || 1 });
@@ -6500,4 +6500,4 @@ BUILDERS.c00_h = (tl, T) => {
 BUILDERS.c00_intro = BUILDERS.c00_h;
 
 // v5: U1 에서 가져온 장면도 앞뒤와 같게, 오른쪽 위 작은 단계 제목을 숨김. &v10=1
-if (/[?&]v10=1/.test(location.search) && /^(c0[234]q|c18k_\d|c19k_4)$/.test(window.SCENE)) { const st = document.createElement('style'); st.textContent = '#stage div[style*="top: 64px"][style*="right: 6"]{display:none!important}'; document.head.appendChild(st); }
+if (/[?&]v10=1/.test(location.search) && /^(c0[234]q|c18k_\d|c19k_4)$/.test(window.SCENE)) { const st = document.createElement('style'); st.textContent = '#stage div[style*="top: 64px"][style*="right: 6"], #ov div[style*="top: 64px"][style*="right: 6"]{display:none!important}'; document.head.appendChild(st); }
