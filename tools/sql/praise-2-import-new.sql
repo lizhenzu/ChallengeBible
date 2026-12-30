@@ -3,7 +3,7 @@
   먼저 챌린지를 게시하고 플랫폼 > 운영 점검에서 APPLY 를 해야 한다(표 app.PraiseSong).
   쓰는 법: 이 파일을 SSMS 에서 열고, 아래 "여기에 붙여 넣기" 자리에 1단계 결과(INSERT #S ... 줄)를 모두 붙인 뒤
   아무것도 고르지 않은 채 F5 로 파일 전체를 실행한다.
-  - 유년부(jamsil-kids)에만 들어간다. CCM 은 「기타」.
+  - 유년부(jamsil-kids)에만 들어간다. CCM 과 옛 「etc」 는 「기타」.
   - 다시 실행해도 같은 곡(종류 · 제목 · 영상)은 두 번 들어가지 않는다.
 */
 SET NOCOUNT ON;
@@ -27,7 +27,7 @@ IF NOT EXISTS (SELECT 1 FROM #S) THROW 50002, N'붙여 넣은 줄이 없습니�
 
 IF OBJECT_ID('tempdb..#T') IS NOT NULL DROP TABLE #T;
 SELECT OldId,
-    CASE LOWER(LTRIM(RTRIM(Kind))) WHEN N'conti' THEN 'conti' WHEN N'blessing' THEN 'blessing' WHEN N'hymn' THEN 'hymn' WHEN N'ccm' THEN 'etc' END AS Kind,
+    CASE LOWER(LTRIM(RTRIM(Kind))) WHEN N'conti' THEN 'conti' WHEN N'blessing' THEN 'blessing' WHEN N'hymn' THEN 'hymn' WHEN N'ccm' THEN 'etc' WHEN N'etc' THEN 'etc' END AS Kind,
     LEFT(LTRIM(RTRIM(Title)), 200) AS Title,
     NULLIF(LEFT(LTRIM(RTRIM(Singer)), 100), N'') AS Singer,
     -- 주소 전체가 들어 있으면 영상 번호(11자)만 꺼낸다
@@ -40,7 +40,7 @@ SELECT OldId,
 INTO #T
 FROM (SELECT *, LTRIM(RTRIM(REPLACE(Url, NCHAR(9), N''))) AS u FROM #S) s;
 
-UPDATE #T SET VideoId = NULL WHERE LEN(VideoId) <> 11 OR VideoId LIKE N'%[^A-Za-z0-9_-]%' COLLATE Latin1_General_BIN;
+UPDATE #T SET VideoId = NULL WHERE LEN(VideoId) <> 11 OR REPLACE(REPLACE(VideoId, N'-', N''), N'_', N'') LIKE N'%[^A-Za-z0-9]%' COLLATE Latin1_General_BIN;
 
 INSERT app.PraiseSong (TenantId, Kind, Title, Singer, VideoId, UpdatedUtc, UpdatedByUserName)
 SELECT @tenant, t.Kind, t.Title, t.Singer, t.VideoId, SYSUTCDATETIME(), N'import'
