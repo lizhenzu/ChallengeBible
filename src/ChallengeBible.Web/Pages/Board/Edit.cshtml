@@ -1,0 +1,49 @@
+@page "/{slug}/{kind:regex(^(notice|board)$)}/edit/{id:int?}"
+@model ChallengeBible.Web.Pages.Board.EditModel
+@using ChallengeBible.Infrastructure.Data
+@using ChallengeBible.Web.Services
+@{
+    var slug = Model.Tenant.Current.Slug; var root = $"/{slug}/{Model.Kind}";
+    ViewData["PbHomeL"] = true; ViewData["PbHomeHref"] = root; ViewData["PbHomeLabel"] = BoardKind.Name(Model.Kind);
+    ViewData["PbAction"] = new[] { "홈으로", "/" };
+    var have = Model.Item?.Files ?? [];
+}
+<partial name="_Top" />
+<link rel="stylesheet" href="~/css/board.css" asp-append-version="true" />
+<main class="gut w760 bbs"><div class="wrap">
+    <h1>@Model.Title</h1>
+    <p class="err" role="alert" data-bbs-err hidden="@(Model.Error is null)">@Model.Error</p>
+    <form method="post" enctype="multipart/form-data" class="bbs-form" data-bbs-form data-root="@root" data-max="@BoardService.MaxFiles" data-bytes="@BoardService.MaxBytes">
+        <label class="bbs-f">제목<input class="in" name="title" maxlength="@BoardService.TitleMax" value="@Model.TitleText" placeholder="제목" required /></label>
+        <label class="bbs-f">내용<textarea class="in" name="body" maxlength="@BoardService.BodyMax" rows="9" placeholder="내용" required>@Model.Body</textarea></label>
+        <div class="bbs-f">첨부파일
+            @if (have.Count > 0)
+            {
+                <ul class="bbs-files">
+                    @foreach (var f in have) { <li><span>@f.FileName</span><label class="bbs-rm"><input type="checkbox" name="remove" value="@f.Id" data-bbs-rm />빼기</label></li> }
+                </ul>
+            }
+            <label class="bbs-pick"><input type="file" name="files" multiple accept="@BoardFiles.Accept" data-bbs-pick />파일 고르기 (최대 @(BoardService.MaxFiles)개, 파일마다 10MB)</label>
+            <ul class="bbs-files" data-bbs-list hidden></ul>
+            <small>사진(JPG, PNG), PDF, 한글, 워드, 엑셀, 파워포인트, TXT</small>
+        </div>
+        <div class="bbs-f">대표 이미지 (카톡 미리보기)
+            @if (Model.Item?.Post.OgStoredName is { } og)
+            {
+                <img class="bbs-og" src="/@slug/s/@Model.Item.Post.ShareKey/image?v=@og[..8]" alt="지금 대표 이미지" />
+                <label class="bbs-chk"><input type="checkbox" name="ogClear" value="true" />기본 이미지로 바꾸기</label>
+            }
+            <label class="bbs-pick"><input type="file" name="og" accept="image/jpeg,image/png" data-bbs-og />이미지 고르기 (비우면 기본 이미지)</label>
+            <img class="bbs-og" data-bbs-ogview alt="고른 대표 이미지" hidden />
+            <small class="bbs-warn">대표 이미지와 제목은 로그인 없이 보입니다. 아이 얼굴이 나온 사진은 피해 주세요.</small>
+        </div>
+        @if (Model.CanManage)
+        {
+            <label class="bbs-chk"><input type="checkbox" name="allow" value="true" checked="@Model.AllowComments" />댓글 받기</label>
+            <label class="bbs-chk"><input type="checkbox" name="pinned" value="true" checked="@Model.Pinned" />맨 위에 고정</label>
+        }
+        <button type="submit" class="bbs-save">@(Model.Id is null ? "등록" : "저장")</button>
+        <a class="bbs-back" href="@(Model.Id is int i ? $"{root}/{i}" : root)">취소</a>
+    </form>
+</div></main>
+<script src="~/js/board.js" asp-append-version="true" defer></script>

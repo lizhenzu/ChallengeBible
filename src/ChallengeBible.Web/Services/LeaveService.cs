@@ -197,6 +197,11 @@ public sealed class LeaveService(ISystemDb systemDb, PhotoService photos, Messag
         { if (a.CreatedByUserName == un) a.CreatedByUserName = null; if (a.UpdatedByUserName == un) a.UpdatedByUserName = null; }
         foreach (var b in await ctx.Bulletins.IgnoreQueryFilters().Where(b => b.CreatedByUserName == un || b.UpdatedByUserName == un).ToListAsync(ct))
         { if (b.CreatedByUserName == un) b.CreatedByUserName = null; if (b.UpdatedByUserName == un) b.UpdatedByUserName = null; }
+        // 공지사항 · 게시판(ADR 0179): 글 · 댓글은 「탈퇴한 회원」으로 남기고, 읽은 기록은 지운다
+        foreach (var b in await ctx.BoardPosts.IgnoreQueryFilters().Where(b => b.AuthorUserName == un || b.UpdatedByUserName == un || b.DeletedByUserName == un).ToListAsync(ct))
+        { if (b.AuthorUserName == un) b.AuthorUserName = null; if (b.UpdatedByUserName == un) b.UpdatedByUserName = null; if (b.DeletedByUserName == un) b.DeletedByUserName = null; }
+        foreach (var c in await ctx.BoardComments.IgnoreQueryFilters().Where(c => c.AuthorUserName == un).ToListAsync(ct)) c.AuthorUserName = null;
+        await DeleteAsync(ctx, ctx.BoardViews.IgnoreQueryFilters().Where(v => v.UserName == un), ct);
         // 명부: 줄은 남기고 계정 연결 · 연락처 · 생일을 비우고 탈퇴한 날
         foreach (var p in people)
         {

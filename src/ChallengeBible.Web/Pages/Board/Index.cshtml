@@ -1,0 +1,44 @@
+@page "/{slug}/{kind:regex(^(notice|board)$)}"
+@model ChallengeBible.Web.Pages.Board.IndexModel
+@using ChallengeBible.Web.Services
+@{
+    var slug = Model.Tenant.Current.Slug; var root = $"/{slug}/{Model.Kind}";
+    ViewData["PbHomeL"] = true; ViewData["PbHomeHref"] = $"/{slug}/welcome"; ViewData["PbHomeLabel"] = "부서홈";
+    ViewData["PbAction"] = new[] { "홈으로", "/" };
+    var list = Model.List;
+    string PageHref(int n) => $"{root}?p={n}" + (string.IsNullOrWhiteSpace(Model.Q) ? "" : "&q=" + Uri.EscapeDataString(Model.Q));
+    var from = Math.Max(1, Math.Min(list.Page - 2, list.Pages - 4)); var to = Math.Min(list.Pages, from + 4);
+}
+@functions {
+    private async Task Row(BoardRow r, string root)
+    {
+        <li><a class="bbs-row" href="@root/@r.Id">
+            @if (r.Pinned) { <span class="bbs-pin">고정</span> }
+            <b>@r.Title@if (Model.IsNew(r)) { <em class="bbs-new">새 글</em> }</b>
+            <small>@(r.Author ?? "탈퇴한 회원") · @Model.Day(r.CreatedUtc) · 조회 @r.Views.ToString("N0")@(r.Comments > 0 ? $" · 댓글 {r.Comments}" : "")@(r.Files > 0 ? $" · 첨부 {r.Files}" : "")</small>
+        </a></li>
+        await Task.CompletedTask;
+    }
+}
+<partial name="_Top" />
+<link rel="stylesheet" href="~/css/board.css" asp-append-version="true" />
+<main class="gut w760 bbs"><div class="wrap">
+    <div class="bbs-hd"><h1>@Model.Title</h1>@if (Model.CanWrite) { <a class="bbs-write" href="@root/edit">글쓰기</a> }</div>
+    @if (Model.Msg is { } m) { <p class="bbs-msg" role="status">@m</p> }
+    <form method="get" action="@root" class="bbs-search" role="search">
+        <input class="in sm" type="search" name="q" value="@Model.Q" maxlength="50" placeholder="제목 · 내용 검색" aria-label="제목 · 내용 검색" /><button type="submit">검색</button>
+    </form>
+    @if (list.Pinned.Count + list.Items.Count == 0) { <p class="bbs-empty">@(string.IsNullOrWhiteSpace(Model.Q) ? "아직 올라온 글이 없어요" : "찾는 글이 없어요")</p> }
+    <ul class="bbs-list">
+        @foreach (var r in list.Pinned) { await Row(r, root); }
+        @foreach (var r in list.Items) { await Row(r, root); }
+    </ul>
+    @if (list.Pages > 1)
+    {
+        <nav class="bbs-pg" aria-label="쪽">
+            @if (list.Page > 1) { <a href="@PageHref(list.Page - 1)">이전</a> }
+            @for (var n = from; n <= to; n++) { <a href="@PageHref(n)" class="@(n == list.Page ? "on" : "")" aria-current="@(n == list.Page ? "page" : null)">@n</a> }
+            @if (list.Page < list.Pages) { <a href="@PageHref(list.Page + 1)">다음</a> }
+        </nav>
+    }
+</div></main>

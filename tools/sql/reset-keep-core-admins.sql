@@ -94,6 +94,12 @@ DELETE FROM dbo.DM2_ReadingBookmark WHERE UserName IN (SELECT UserName FROM #Del
 DELETE FROM dbo.DM2_ReadingRound WHERE UserName IN (SELECT UserName FROM #Del);
 DELETE FROM app.CopyVerse WHERE UserName IN (SELECT UserName FROM #Del);
 DELETE FROM app.Prayer365Log WHERE UserName IN (SELECT UserName FROM #Del);
+-- 공지사항 · 게시판(ADR 0179): 글 · 댓글은 「탈퇴한 회원」으로 남기고 읽은 기록만 지운다
+UPDATE app.BoardPost SET AuthorUserName = NULL WHERE AuthorUserName IN (SELECT UserName FROM #Del);
+UPDATE app.BoardPost SET UpdatedByUserName = NULL WHERE UpdatedByUserName IN (SELECT UserName FROM #Del);
+UPDATE app.BoardPost SET DeletedByUserName = NULL WHERE DeletedByUserName IN (SELECT UserName FROM #Del);
+UPDATE app.BoardComment SET AuthorUserName = NULL WHERE AuthorUserName IN (SELECT UserName FROM #Del);
+DELETE FROM app.BoardView WHERE UserName IN (SELECT UserName FROM #Del);
 DELETE FROM app.PromotionRequest WHERE UserName IN (SELECT UserName FROM #Del);
 DELETE FROM app.LeaveRequest WHERE UserId IN (SELECT UserId FROM #Del) OR UserName IN (SELECT UserName FROM #Del);
 DELETE FROM app.TenantIntroSeen WHERE UserName IN (SELECT UserName FROM #Del);

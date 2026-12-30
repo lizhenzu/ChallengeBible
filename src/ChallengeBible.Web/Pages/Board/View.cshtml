@@ -1,0 +1,86 @@
+@page "/{slug}/{kind:regex(^(notice|board)$)}/{id:int}"
+@model ChallengeBible.Web.Pages.Board.ViewModel
+@using ChallengeBible.Infrastructure.Data
+@using ChallengeBible.Web.Services
+@{
+    var slug = Model.Tenant.Current.Slug; var root = $"/{slug}/{Model.Kind}";
+    var post = Model.Item.Post; var me = Model.Me;
+    ViewData["PbHomeL"] = true; ViewData["PbHomeHref"] = root; ViewData["PbHomeLabel"] = BoardKind.Name(Model.Kind); ViewData["PbTitle"] = "글";
+    ViewData["PbAction"] = new[] { "홈으로", "/" };
+    var manage = Model.Board.CanManage(Model.Kind);
+    var photos = Model.Item.Files.Where(f => f.ContentType.StartsWith("image/")).ToList();
+}
+@functions {
+    private static string Size(long n) => n >= 1024 * 1024 ? $"{n / 1024.0 / 1024:0.0}MB" : $"{Math.Max(1, n / 1024)}KB";
+}
+<partial name="_Top" />
+<link rel="stylesheet" href="~/css/board.css" asp-append-version="true" />
+<main class="gut w760 bbs"><div class="wrap">
+    @if (post.Pinned) { <span class="bbs-pin">고정</span> }
+    <h1 class="bbs-title">@post.Title</h1>
+    <p class="bbs-meta">@(Model.Item.Author ?? "탈퇴한 회원") · @Model.Day(post.CreatedUtc) · 조회 @post.ViewCount.ToString("N0")</p>
+    <div class="bbs-acts">
+        <button type="button" class="bbs-copy" data-bbs-copy="@Model.ShareUrl">주소 복사</button>
+        <span class="bbs-ed">
+            @if (manage)
+            {
+                <form method="post" asp-page-handler="Manage" asp-route-slug="@slug" asp-route-kind="@Model.Kind" asp-route-id="@post.Id"><input type="hidden" name="pinned" value="@(post.Pinned ? "false" : "true")" /><button type="submit">@(post.Pinned ? "고정 풀기" : "고정")</button></form>
+                <form method="post" asp-page-handler="Manage" asp-route-slug="@slug" asp-route-kind="@Model.Kind" asp-route-id="@post.Id"><input type="hidden" name="allow" value="@(post.AllowComments ? "false" : "true")" /><button type="submit">@(post.AllowComments ? "댓글 막기" : "댓글 받기")</button></form>
+            }
+            @if (Model.Board.CanEdit(post, me)) { <a href="@root/edit/@post.Id">수정</a> }
+            @if (Model.Board.CanDelete(post, me)) { <form method="post" asp-page-handler="Delete" asp-route-slug="@slug" asp-route-kind="@Model.Kind" asp-route-id="@post.Id" data-confirm="이 글을 지울까요?"><button type="submit" class="del">삭제</button></form> }
+        </span>
+    </div>
+    <p class="bbs-msg" role="status" data-bbs-msg>@Model.Msg</p>
+    <div class="bbs-body">@foreach (var (text, url) in ChallengeBible.Web.Pages.Board.ViewModel.Parts(post.Body)) {if (url) {<a href="@text" target="_blank" rel="noopener noreferrer nofollow">@text</a>} else {@text}}</div>
+    @foreach (var f in photos) { <a class="bbs-photo" href="@root/file/@f.Id" target="_blank" rel="noopener"><img src="@root/file/@f.Id" alt="@f.FileName" loading="lazy" /></a> }
+    @if (Model.Item.Files.Count > 0)
+    {
+        <ul class="bbs-files" aria-label="첨부파일">
+            @foreach (var f in Model.Item.Files)
+            {
+                var view = f.ContentType == "application/pdf";
+                <li><span>@f.FileName<small>@Size(f.Size)</small></span><span class="bbs-open">@if (view) { <a href="@root/file/@f.Id" target="_blank" rel="noopener">보기</a> }<a href="@root/file/@f.Id?dl=1">받기</a></span></li>
+            }
+        </ul>
+    }
+    <section id="comments">
+        <h2>댓글 @Model.Item.CommentCount</h2>
+        <ul class="bbs-cs">
+            @foreach (var c in Model.Item.Comments)
+            {
+                <li class="@(c.ParentId is null ? "" : "re")">
+                    @if (c.Body is null) { <p class="bbs-gone">삭제된 댓글이에요</p> }
+                    else
+                    {
+                        <b>@(c.Author ?? "탈퇴한 회원")</b><small>@Model.Day(c.CreatedUtc)</small>
+                        <p>@c.Body</p>
+                        <div class="bbs-cact">
+                            @if (c.ParentId is null && post.AllowComments)
+                            {
+                                <details><summary>답글</summary>
+                                    <form method="post" class="bbs-cform" asp-page-handler="Comment" asp-route-slug="@slug" asp-route-kind="@Model.Kind" asp-route-id="@post.Id">
+                                        <input type="hidden" name="parent" value="@c.Id" /><textarea class="in" name="body" rows="2" maxlength="@BoardService.CommentMax" required placeholder="답글을 입력하세요" aria-label="답글"></textarea><button type="submit">등록</button>
+                                    </form>
+                                </details>
+                            }
+                            @if (Model.Board.CanDeleteComment(c.AuthorUserName, me))
+                            {
+                                <form method="post" asp-page-handler="DeleteComment" asp-route-slug="@slug" asp-route-kind="@Model.Kind" asp-route-id="@post.Id" data-confirm="이 댓글을 지울까요?"><input type="hidden" name="comment" value="@c.Id" /><button type="submit" class="bbs-cdel">삭제</button></form>
+                            }
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+        @if (post.AllowComments)
+        {
+            <form method="post" class="bbs-cform" asp-page-handler="Comment" asp-route-slug="@slug" asp-route-kind="@Model.Kind" asp-route-id="@post.Id">
+                <textarea class="in" name="body" rows="2" maxlength="@BoardService.CommentMax" required placeholder="댓글을 입력하세요" aria-label="댓글">@Model.Draft</textarea><button type="submit">등록</button>
+            </form>
+        }
+        else { <p class="bbs-gone">댓글을 받지 않는 글이에요</p> }
+    </section>
+    <a class="bbs-back" href="@root">목록으로</a>
+</div></main>
+<script src="~/js/board.js" asp-append-version="true" defer></script>

@@ -77,23 +77,27 @@
     <nav class="wl-grid" aria-label="오늘의 안내">
         @* 칸 목록(ADR 0142): 준비가 안 된 칸은 흐리게 + 「준비중」, 누를 수 없다. 미션북은 부서 스위치가 켜진 부서(처음엔 유년부)에만 있다. 번호는 보이는 칸 순서대로 *@
         @{
+            // 순서(2026-12-30 사용자): 공지사항 · 게시판 · 도전!!!성경말씀 · 주보 · 이번 주 말씀 · 미션북 · 찬양 · 앨범 · 소개
+            string Need(string p) => Model.Member ? $"/{slug}/{p}" : "/account/login?returnUrl=" + Uri.EscapeDataString($"/{slug}/{p}");
             var tiles = new List<(string Id, string Label, string? Href, bool Ready, bool Locked, bool NoLabel)>
             {
-                ("bulletin", "이번 주 주보", $"/{slug}/bulletin", Model.BulletinReady, false, false),
-                ("word", "이번 주 말씀", $"/{slug}/weekly-word", Model.WordReady, false, false),
-                ("album", $"{dept} 앨범", $"/{slug}/album", Model.AlbumReady, false, false),
+                ("notice", "공지사항", Need("notice"), true, !Model.Tenant.IsApproved, false),   // ADR 0179: 승인 회원만 — 로그인 전에는 자물쇠
+                ("board", "게시판", Need("board"), true, !Model.Tenant.IsApproved, false),
                 ("mission", "도전!!!성경말씀", missionHref, true, !Model.Member, false),
+                ("bulletin", "주보", $"/{slug}/bulletin", Model.BulletinReady, false, false),
+                ("word", "이번 주 말씀", $"/{slug}/weekly-word", Model.WordReady, false, false),
             };
             if (Model.MissionBookOn) tiles.Add(("family", "부모님과 함께하는 미션북", null, false, false, true));
+            tiles.Add(("praise", "찬양", $"/{slug}/praise", Model.PraiseReady, false, false));   // ADR 0178
+            tiles.Add(("album", $"{dept} 앨범", $"/{slug}/album", Model.AlbumReady, false, false));
             tiles.Add(("about", $"{dept} 소개", $"/{slug}/about", Model.AboutReady, false, false));
-            tiles.Add(("praise", "찬양", $"/{slug}/praise", Model.PraiseReady, false, false));   // ADR 0178: 확정 시안 A(맨 끝 칸)
         }
         @for (var ti = 0; ti < tiles.Count; ti++)
         {
-            var t = tiles[ti]; var n = (ti + 1).ToString("00"); var cls = $"wl-tile wl-tile--{ti + 1}";
+            var t = tiles[ti]; var n = (ti + 1).ToString("00"); const string cls = "wl-tile";
             if (t.Ready && t.Href is not null)
             {
-                <a class="@cls@(t.Locked ? " wl-is-locked" : "")" data-id="@t.Id" href="@t.Href"@(t.Locked ? Html.Raw(" aria-label=\"" + System.Net.WebUtility.HtmlEncode(t.Label) + " (로그인 필요)\"") : Html.Raw(""))><span class="wl-tile__row"><span class="wl-tile__num">@n</span><span class="wl-tile__go">@Html.Raw(t.Locked ? LOCK : ARROW)</span></span><span class="wl-tile__label">@t.Label</span></a>
+                <a class="@cls@(t.Locked ? " wl-is-locked" : "")" data-id="@t.Id" href="@t.Href"@(t.Locked ? Html.Raw(" aria-label=\"" + System.Net.WebUtility.HtmlEncode(t.Label) + " (로그인 필요)\"") : Html.Raw(""))><span class="wl-tile__row"><span class="wl-tile__num">@n</span><span class="wl-tile__go">@Html.Raw(t.Locked ? LOCK : ARROW)</span></span><span class="wl-tile__label">@t.Label</span>@if (Model.LatestPosts.TryGetValue(t.Id, out var last)) { <span class="wl-last"><span>@last.Title</span><em>조회 @last.Views.ToString("N0")</em></span> }</a>
             }
             else
             {
