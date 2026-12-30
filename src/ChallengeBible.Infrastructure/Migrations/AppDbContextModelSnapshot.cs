@@ -3678,6 +3678,58 @@ namespace ChallengeBible.Infrastructure.Migrations
                     b.ToTable("SearchLog", "app");
                 });
 
+            modelBuilder.Entity("ChallengeBible.Infrastructure.Data.Sermon", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("EndSec")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Prayer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly>("SermonDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime>("UpdatedUtc")
+                        .HasPrecision(3)
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("VerseRefs")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("YoutubeVideoId")
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SermonDate")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_Sermon_Date");
+
+                    b.ToTable("Sermon", "app");
+                });
+
             modelBuilder.Entity("ChallengeBible.Infrastructure.Data.SignupApplication", b =>
                 {
                     b.Property<int>("TenantId")

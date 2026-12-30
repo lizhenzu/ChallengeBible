@@ -1,0 +1,120 @@
+using System.Text.RegularExpressions;
+using ChallengeBible.Infrastructure.Data;
+using ChallengeBible.Infrastructure.Tenancy;
+using Microsoft.EntityFrameworkCore;
+
+namespace ChallengeBible.Web.Services;
+
+/// <summary>참고 성경 한 곳과 그 본문(개역개정).</summary>
+public sealed record SermonPassage(string Label, IReadOnlyList<VerseLine> Lines);
+
+/// <summary>
+/// 오늘의 5분설교(ADR 0175, R-410). 공용 글이라 읽기는 누구나, 쓰기는 플랫폼 관리자(시스템 연결).
+/// "오늘의" 글 = 그 화면의 오늘 이하에서 가장 늦은 날짜(미래 날짜로 미리 올린 글은 그날까지 보이지 않는다).
+/// </summary>
+public sealed partial class SermonService(IAppDb db, ISystemDb systemDb, BibleTextService bible, TimeProvider time, ILogger<SermonService> log)
+{
+    /// <summary>홈 카드용: 표가 아직 없거나(마이그레이션 전) 읽지 못해도 홈은 열려야 하므로 null.</summary>
+    public async Task<Sermon?> CardAsync(DateOnly today, CancellationToken ct = default)
+    {
+        try { return await LatestAsync(today, ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { log.LogWarning(ex, "5분설교 카드를 읽지 못했어요"); return null; }
+    }
+
+    public async Task<Sermon?> LatestAsync(DateOnly today, CancellationToken ct = default)
+    {
+        await using var ctx = db.Create();
+        return await ctx.Sermons.AsNoTracking().Where(s => s.SermonDate <= today).OrderByDescending(s => s.SermonDate).FirstOrDefaultAsync(ct);
+    }
+
+    public async Task<Sermon?> ByIdAsync(int id, CancellationToken ct = default)
+    {
+        await using var ctx = db.Create();
+        return await ctx.Sermons.AsNoTracking().SingleOrDefaultAsync(s => s.Id == id, ct);
+    }
+
+    public async Task<IReadOnlyList<SermonPassage>> PassagesAsync(string? refs, CancellationToken ct = default)
+    {
+        var list = new List<SermonPassage>();
+        foreach (var r in ParseRefs(refs) ?? [])
+            list.Add(new(r.Label, await bible.RangeAsync(r, [BibleTranslation.Krv], ct)));
+        return list;
+    }
+
+    // ── 플랫폼 관리자 ──
+    public async Task<IReadOnlyList<Sermon>> AllAsync(string actor, CancellationToken ct = default)
+    {
+        await using var ctx = systemDb.Create(actor);
+        return await ctx.Sermons.AsNoTracking().OrderByDescending(s => s.SermonDate).Take(100).ToListAsync(ct);
+    }
+
+    public async Task<Sermon?> FindAsync(string actor, int id, CancellationToken ct = default)
+    {
+        await using var ctx = systemDb.Create(actor);
+        return await ctx.Sermons.AsNoTracking().SingleOrDefaultAsync(s => s.Id == id, ct);
+    }
+
+    /// <summary>넣거나 고친다. 잘못이 있으면 안내 글, 잘 되면 null.</summary>
+    public async Task<string?> SaveAsync(string actor, int id, DateOnly date, string? title, string? body, string? prayer, string? verseRefs,
+        string? youtube, int? endMin, int? endSec, CancellationToken ct = default)
+    {
+        if (date == default) return "날짜를 골라 주세요.";
+        if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(body)) return "제목과 설교를 써 주세요.";
+        if (title.Trim().Length > 200) return "제목은 200자까지 쓸 수 있어요.";
+        if (verseRefs?.Trim().Length > 300) return "성경은 300자까지 쓸 수 있어요.";
+        if (ParseRefs(verseRefs) is null) return "성경 구절은 「엡 4:11-14, 히 10:24」처럼 써 주세요.";
+        string? video = null;
+        if (!string.IsNullOrWhiteSpace(youtube) && (video = VideoId(youtube.Trim())) is null) return "유튜브 주소나 영상 번호(11자)를 넣어 주세요.";
+        if (endMin is < 0 or > 600 || endSec is < 0 or > 59) return "반복 끝 시간을 확인해 주세요.";
+        var end = (endMin ?? 0) * 60 + (endSec ?? 0);
+
+        await using var ctx = systemDb.Create(actor);
+        if (await ctx.Sermons.AnyAsync(s => s.SermonDate == date && s.Id != id, ct)) return "그 날짜에는 이미 설교가 있어요.";
+        var row = id == 0 ? null : await ctx.Sermons.SingleOrDefaultAsync(s => s.Id == id, ct);
+        if (id != 0 && row is null) return "고칠 설교를 찾지 못했어요.";
+        if (row is null) { row = new Sermon { Title = "", Body = "" }; ctx.Sermons.Add(row); }
+        (row.SermonDate, row.Title, row.Body, row.Prayer, row.VerseRefs) = (date, title.Trim(), body.Trim(), Blank(prayer), Blank(verseRefs));
+        (row.YoutubeVideoId, row.EndSec) = (video, video is null || end == 0 ? null : end);
+        (row.UpdatedUtc, row.UpdatedBy) = (time.GetUtcNow().UtcDateTime, actor);
+        await ctx.SaveChangesAsync(ct);
+        return null;
+    }
+
+    public async Task DeleteAsync(string actor, int id, CancellationToken ct = default)
+    {
+        await using var ctx = systemDb.Create(actor);
+        if (await ctx.Sermons.SingleOrDefaultAsync(s => s.Id == id, ct) is not { } row) return;
+        ctx.Sermons.Remove(row);
+        await ctx.SaveChangesAsync(ct);
+    }
+
+    private static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+
+    public static string? VideoId(string s) => IdRx().IsMatch(s) ? s : UrlRx().Match(s) is { Success: true } m ? m.Groups[1].Value : null;
+
+    /// <summary>"엡 4:11-14, 히 10:24" → 구절 범위 목록. 비어 있으면 빈 목록, 하나라도 읽지 못하면 null.</summary>
+    public static IReadOnlyList<BibleRef>? ParseRefs(string? refs)
+    {
+        var list = new List<BibleRef>();
+        foreach (var part in (refs ?? "").Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var m = RefRx().Match(part);
+            if (!m.Success) return null;
+            var book = BibleBooks.All().FirstOrDefault(b => b.ShortName == m.Groups[1].Value || b.Name == m.Groups[1].Value);
+            if (book is null || !short.TryParse(m.Groups[2].Value, out var ch) || !short.TryParse(m.Groups[3].Value, out var from) || ch > book.ChapterCount) return null;
+            var to = from;
+            if (m.Groups[4].Success && !short.TryParse(m.Groups[4].Value, out to)) return null;
+            var r = new BibleRef(book.Id, ch, from, ch, to);
+            if (!r.IsValid) return null;
+            list.Add(r);
+        }
+        return list;
+    }
+
+    [GeneratedRegex(@"^([가-힣]+)\s*(\d{1,3}):(\d{1,3})(?:\s*[-~]\s*(\d{1,3}))?절?$")]
+    private static partial Regex RefRx();
+    [GeneratedRegex(@"^[A-Za-z0-9_-]{11}$")]
+    private static partial Regex IdRx();
+    [GeneratedRegex(@"^https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})(?:[?&#/].*)?$")]
+    private static partial Regex UrlRx();
+}

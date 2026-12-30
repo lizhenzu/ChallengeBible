@@ -52,6 +52,7 @@
     <main class="dh-main">
         @{ var blkIn = new ChallengeBible.Web.Pages.ChallengeBlock("/account/login", true, true, null, "/account/login", "/account/login", "/account/login", "/account/login"); }
         <partial name="_ChallengeBlock" model="blkIn" />
+        <partial name="_SermonCard" model="Model.Sermon" />
         @{ (string? Welcome, string Feedback) footIn = ("/account/login", "/feedback"); }
         @* 불편사항 접수는 로그인 없이(R-393) *@
         <partial name="_PageFoot" model="footIn" />
@@ -147,6 +148,7 @@ else
         (string? Welcome, string Feedback) footMe = (LinkTo("welcome"), LinkTo("feedback"));
     }
     <partial name="_ChallengeBlock" model="blkMe" />
+    <partial name="_SermonCard" model="Model.Sermon" />
     <partial name="_PageFoot" model="footMe" />
 </main>
 </div>
