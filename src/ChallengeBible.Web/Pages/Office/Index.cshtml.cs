@@ -8,8 +8,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace ChallengeBible.Web.Pages.Office;
 
-/// <summary>행정업무 화면 한 줄. Badge 가 있으면 이름 옆 딱지.</summary>
-public sealed record OfficeItem(string No, string Href, string Label, string Desc, string Color, string Soft, string Icon, string? Badge);
+/// <summary>교사전용 메뉴 한 칸(ADR 0173). Deep = 번호 · 딱지 색(옅은 바탕 Soft 위 대비 4.5 이상), Badge 가 있으면 오른쪽 위 딱지.</summary>
+public sealed record OfficeItem(string No, string Href, string Label, string Deep, string Soft, string? Badge);
 
 /// <summary>
 /// `/{slug}/office` 행정업무 메인(2026-11-25 사용자 시안 「행정업무 HTML」): 도전!!! 성경말씀과 따로, 교사 · 관리자가 쓰는 일
@@ -43,19 +43,19 @@ public class IndexModel(TenantContext tenant, TodoService todo, MemberAdminServi
         var pending = tenant.IsAdmin ? (await members.CountsAsync(ct)).GetValueOrDefault(MembershipStatus.Requested) : 0;
         var teacher = UserRole.KindOf(tenant.RoleCode) == UserRoleKind.Teacher;
 
-        var list = new List<(string Href, string Label, string Desc, string C, string S, string I, string? Badge)>();
+        var list = new List<(string Href, string Label, string Deep, string Soft, string? Badge)>();
 
         // 순서(2026-12-02 사용자): 오늘 할 일 · 생일자 보기 · 선물 처리(구매, 부서 관리자만) · 출석 관리 · 주보 관리 · 교적부 · 인명 검색 · 명부 관리
-        if (HasTodo) list.Add(($"/{s}/todo", "오늘 할 일", "", "#1f9d55", "#e8f6ee", "", TodoCount > 0 ? $"{TodoCount}건" : null));
-        list.Add(($"/{s}/birthdays", "생일자 보기", "", "#7b57d6", "#f0ebfc", "", null));
-        if (tenant.IsAdmin) list.Add(($"/{s}/admin/gifts", "선물 처리(구매)", "", "#7a9a14", "#f2f7dc", "", null));
-        if (tenant.IsStaff) list.Add(($"/{s}/attendance", "출석 관리", "", "#2f6fe4", "#eaf1fd", "", null));
-        if (tenant.IsStaff) list.Add(($"/{s}/bulletin", "주보 관리", "", "#c78a00", "#fcf4de", "", null));
-        if (ClassBook.IndexModel.CanUse(tenant)) list.Add(($"/{s}/classbook", "교적부", "", "#ea6a1c", "#fdf0e6", "", null));
-        if (People.IndexModel.CanUse(tenant)) list.Add(($"/{s}/people", "인명 검색", "", "#dc3f8a", "#fcebf3", "", null));
-        if (tenant.IsAdmin || teacher) list.Add(($"/{s}/admin/members", "명부 관리", "", "#0d8f8a", "#e3f5f4", "", pending > 0 ? $"승인 {pending}" : null));
+        if (HasTodo) list.Add(($"/{s}/todo", "오늘 할 일", "#167a41", "#e8f6ee", TodoCount > 0 ? $"{TodoCount}건" : null));
+        list.Add(($"/{s}/birthdays", "생일자 보기", "#6440bf", "#f0ebfc", null));
+        if (tenant.IsAdmin) list.Add(($"/{s}/admin/gifts", "선물 처리(구매)", "#566e08", "#f2f7dc", null));
+        if (tenant.IsStaff) list.Add(($"/{s}/attendance", "출석 관리", "#1f55c0", "#eaf1fd", null));
+        if (tenant.IsStaff) list.Add(($"/{s}/bulletin", "주보 관리", "#8a5f00", "#fcf4de", null));
+        if (ClassBook.IndexModel.CanUse(tenant)) list.Add(($"/{s}/classbook", "교적부", "#b04a0a", "#fdf0e6", null));
+        if (People.IndexModel.CanUse(tenant)) list.Add(($"/{s}/people", "인명 검색", "#b02a6a", "#fcebf3", null));
+        if (tenant.IsAdmin || teacher) list.Add(($"/{s}/admin/members", "명부 관리", "#0a6f6b", "#e3f5f4", pending > 0 ? $"승인 {pending}" : null));
 
-        Items = list.Select((x, i) => new OfficeItem($"{i + 1:00}", x.Href, x.Label, x.Desc, x.C, x.S, x.I, x.Badge)).ToList();
+        Items = list.Select((x, i) => new OfficeItem($"{i + 1:00}", x.Href, x.Label, x.Deep, x.Soft, x.Badge)).ToList();
         return Page();
     }
 }

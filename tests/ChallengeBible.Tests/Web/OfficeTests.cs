@@ -47,6 +47,15 @@ public partial class OfficeTests : IClassFixture<WebApplicationFactory<Program>>
         return c;
     }
 
+    [GeneratedRegex("<nav class=\"of-list.*?</nav>", RegexOptions.Singleline)]
+    private static partial Regex MenuRx();
+
+    /// <summary>화면 확인용: CB_SCREENS_DIR 이 있을 때만 HTML 로 저장한다.</summary>
+    private static async Task Dump(string html, string name)
+    {
+        if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is not null) await ScreenDump.Write(html, name);
+    }
+
     [Fact]
     public async Task 학생은_행정업무를_못_연다()
     {
@@ -62,7 +71,7 @@ public partial class OfficeTests : IClassFixture<WebApplicationFactory<Program>>
         var html = await (await Login("admin")).GetStringAsync("/kids/office");
         Assert.Contains("<h1>교사전용</h1>", html);
         foreach (var (no, label) in new[] { ("01", "오늘 할 일"), ("02", "생일자 보기"), ("03", "선물 처리(구매)"), ("04", "출석 관리"), ("05", "주보 관리"), ("06", "교적부"), ("07", "인명 검색"), ("08", "명부 관리") })   // 용어 2026-12-02: 생일자 보기 · 선물 처리(구매)
-            Assert.Contains($"<span class=\"of-no\">{no}</span>{label}", html);
+            Assert.Contains($"<span class=\"of-no\">{no}</span><b class=\"of-name\">{label}</b>", html);
         Assert.Contains("href=\"/kids/admin/gifts\"", html);
         Assert.Contains("href=\"/kids/bulletin\"", html);
         Assert.Contains("href=\"/kids/todo\"", html);
@@ -70,6 +79,11 @@ public partial class OfficeTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("class=\"of-brand\" href=\"/kids\"", html);   // 맨 아래 「도전!!! 성경말씀」(부서 홈)
         Assert.Contains("<a class=\"of-back\" href=\"/kids/welcome\">", html);   // 맨 위 「메인화면」
         Assert.Contains("1월 5일", html);
+        // R-408(ADR 0173): 직사각형 칸 8개 · 칸 안에 그림 없음
+        Assert.Contains("class=\"of-list n8\"", html);
+        Assert.Equal(8, Regex.Matches(html, "class=\"of-tile\"").Count);
+        Assert.DoesNotContain("<svg", MenuRx().Match(html).Value);
+        await Dump(html, "교사전용-관리자");
     }
 
     [Fact]
@@ -80,5 +94,7 @@ public partial class OfficeTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("<span class=\"of-no\">01</span>", html);
         Assert.DoesNotContain("<span class=\"of-no\">08</span>", html);   // 번호는 보이는 일만 센다(최대 일곱)
         Assert.Contains("href=\"/kids/birthdays\"", html);
+        Assert.Contains($"class=\"of-list n{Regex.Matches(html, "class=\"of-tile\"").Count}\"", html);   // R-408: 개수에 맞춰 칸을 놓는다
+        await Dump(html, "교사전용-교사");
     }
 }
