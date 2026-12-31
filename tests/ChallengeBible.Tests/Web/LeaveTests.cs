@@ -50,6 +50,7 @@ public partial class LeaveTests : IClassFixture<WebApplicationFactory<Program>>
         raw.MissionActivities.Add(new MissionActivity { TenantId = _kids.Id, UserName = kid.UserName!, MissionItem = "word" });
         raw.Messages.Add(new Message { Kind = MessageKinds.Direct, SenderUserName = kid.UserName, RecipientUserName = _u["friend"].UserName, Body = "안녕", SentUtc = FixedTime.SeoulMorning().GetUtcNow().UtcDateTime });
         raw.Messages.Add(new Message { Kind = MessageKinds.Direct, SenderUserName = _u["friend"].UserName, RecipientUserName = _u["kadmin"].UserName, Body = "남는 쪽지", SentUtc = FixedTime.SeoulMorning().GetUtcNow().UtcDateTime });
+        raw.AlbumVideos.Add(new AlbumVideo { TenantId = _kids.Id, Title = "발표회", VideoId = "abcdefghijk", CreatedByUserName = kid.UserName, UpdatedByUserName = kid.UserName });
         raw.Albums.Add(new Album { TenantId = _kids.Id, Title = "여름성경학교", CreatedUtc = DateTime.UtcNow, UpdatedUtc = DateTime.UtcNow });
         raw.SaveChanges();
         raw.Photos.Add(new Photo { TenantId = _kids.Id, AlbumId = raw.Albums.Single().Id, FileName = "a.jpg", StoredName = "a.jpg", ThumbName = "t_a.jpg", ContentType = "image/jpeg", Hash = "h", UploadedByUserName = kid.UserName, UploadedUtc = DateTime.UtcNow });
@@ -166,6 +167,8 @@ public partial class LeaveTests : IClassFixture<WebApplicationFactory<Program>>
             Assert.NotNull(row.LeftOn);
             var photo = raw.Photos.Single();   // 올린 사진은 남고 올린 사람만 비운다
             Assert.Null(photo.UploadedByUserName);
+            var video = raw.AlbumVideos.Single();   // R-420: 동영상도 남고 넣은 사람만 비운다
+            Assert.Equal((null, null), (video.CreatedByUserName, video.UpdatedByUserName));
             Assert.Contains(raw.Users, u => u.Id == _u["kadmin"].Id);   // 관리자는 그대로
         }
         Assert.NotEqual(HttpStatusCode.InternalServerError, (await kid.GetAsync("/")).StatusCode);   // 지운 계정의 남은 로그인으로 와도 오류 없음

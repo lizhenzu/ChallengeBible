@@ -1,0 +1,22 @@
+@page "/{slug}/video/edit/{id:int?}"
+@model ChallengeBible.Web.Pages.Album.VideoEditModel
+@{
+    var back = $"/{Model.Tenant.Current.Slug}/video";
+    ViewData["PbHomeL"] = true; ViewData["PbText"] = true; ViewData["PbHomeHref"] = back; ViewData["PbHomeLabel"] = "동영상";
+    ViewData["PbAction"] = new[] { "홈으로", "/" };
+}
+<partial name="_Top" />
+<link rel="stylesheet" href="~/css/praise.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/media.css" asp-append-version="true" />
+<main class="gut w760 song vdo"><div class="wrap">
+    <h1>@Model.Title</h1>
+    @if (Model.Error is { } e) { <p class="err" role="alert">@e</p> }
+    <form method="post" class="song-form">
+        <label class="song-f">유튜브 주소<input class="in" name="youtube" maxlength="300" value="@Model.Youtube" placeholder="https://youtu.be/..." required inputmode="url" /></label>
+        <p class="song-hint">유튜브에서 「공유」로 복사한 주소를 붙여 넣으세요</p>
+        <label class="song-f">제목<input class="in" name="title" maxlength="100" value="@Model.TitleText" placeholder="예: 성탄절 발표회" required /></label>
+        <p class="song-note">우리 부서 사람만 볼 수 있어요</p>
+        <button type="submit" class="song-save">저장</button>
+        <a class="song-cancel" href="@back">취소</a>
+    </form>
+</div></main>

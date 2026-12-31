@@ -65,7 +65,7 @@
     $('[data-al-ok]').textContent = ok; $('[data-al-wait]').textContent = wait; $('[data-al-bad]').textContent = bad;
     const now = queue.find(q => q.s === 'now');
     $('[data-al-now]').textContent = now ? `지금: ${now.f.name}` : (wait === 0 ? `끝났어요 · 성공 ${ok}장${bad ? ` · 실패 ${bad}장` : ''}` : (stopped ? '멈췄어요' : ''));
-    $('[data-al-list]').innerHTML = queue.map(q => `<li class="${q.s}"><span>${esc(q.f.name)}${q.err ? `<small>${esc(q.err)}</small>` : ''}</span><em>${q.s === 'ok' ? '✓ 완료' : q.s === 'bad' ? '실패' : q.s === 'now' ? `올리는 중 ${q.p || 0}%` : '대기'}</em></li>`).join('');
+    $('[data-al-list]').innerHTML = queue.map(q => `<li class="${q.s}"><span>${esc(q.f.name)}${q.err ? `<small>${esc(q.err)}</small>` : ''}</span><em>${q.s === 'ok' ? '완료' : q.s === 'bad' ? '실패' : q.s === 'now' ? `올리는 중 ${q.p || 0}%` : '대기'}</em></li>`).join('');
     const running = queue.some(q => q.s === 'now' || q.s === 'wait') && !stopped;
     $('[data-al-cancel]').hidden = !running;
     $('[data-al-retry]').hidden = running || bad === 0;

@@ -118,7 +118,7 @@ public partial class AlbumTests : IClassFixture<WebApplicationFactory<Program>>,
         Assert.Equal(HttpStatusCode.NotFound, (await guest.GetAsync($"/jamsil-kids/album/photo/{PhotoId("a.png")}")).StatusCode);
         var home = await teacher.GetStringAsync("/jamsil-kids");
         Assert.DoesNotContain("hj-card hal", home);   // 2026-11-20 사용자: 부서 홈에는 사진첩 카드 없음
-        Assert.Contains("/jamsil-kids/album\"", home);   // ☰ 메뉴 "사진첩"으로 들어간다
+        Assert.Contains("/jamsil-kids/media\"", home);   // ☰ 메뉴 「앨범·동영상」으로 들어간다
     }
 
     [Fact]

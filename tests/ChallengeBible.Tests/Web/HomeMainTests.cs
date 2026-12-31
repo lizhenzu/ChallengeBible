@@ -391,7 +391,7 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
     public async Task R396_홈으로는_어디서나_전체_홈으로_가고_옛_이름은_없다()
     {
         var (c, _) = await Member("cheolsu", Roles.Participant);
-        foreach (var path in new[] { "", "/word-mission", "/reading", "/reading/participants", "/copy", "/album", "/feedback", "/prayer365" })
+        foreach (var path in new[] { "", "/word-mission", "/reading", "/reading/participants", "/copy", "/album", "/media", "/feedback", "/prayer365" })
         {
             var html = await c.GetStringAsync("/jamsil-kids" + path);
             var links = System.Text.RegularExpressions.Regex.Matches(html, @"<a\b[^>]*href=""([^""]*)""[^>]*>((?:(?!</a>)[\s\S])*)</a>")

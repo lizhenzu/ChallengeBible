@@ -56,6 +56,7 @@ builder.Services.AddScoped<BulletinService>();   // 부서 주보(ADR 0117)
 builder.Services.AddScoped<BoardService>();   // 공지사항 · 게시판(ADR 0179)
 builder.Services.AddSingleton<BoardLimiter>();
 builder.Services.AddScoped<PraiseService>();   // 부서 찬양(ADR 0178)
+builder.Services.AddScoped<AlbumVideoService>();   // 부서 동영상(ADR 0185)
 builder.Services.AddScoped<AlbumService>();   // 부서 사진첩(ADR 0118)
 builder.Services.AddScoped<SeasonService>();
 builder.Services.AddScoped<MilestoneService>();
@@ -210,6 +211,7 @@ builder.Services.AddRazorPages(o =>
     foreach (var bp in new[] { "Index", "View", "File", "Share" }) o.Conventions.AllowAnonymousToPage("/Board/" + bp);   // 공지사항 · 자유게시판 보기(ADR 0180): 누구나
     o.Conventions.AllowAnonymousToPage("/Board/ShareImage");
     o.Conventions.AllowAnonymousToPage("/Album/Index");   // 사진첩(ADR 0118): 앨범 공개 범위가 "누구나"면 손님도
+    o.Conventions.AllowAnonymousToPage("/Album/Media");   // 앨범·동영상 버튼 화면(ADR 0185). 동영상 목록은 로그인한 우리 부서 사람만
     o.Conventions.AllowAnonymousToPage("/Album/View");
     o.Conventions.AllowAnonymousToPage("/Album/Photo");
     o.Conventions.AllowAnonymousToPage("/TenantHome");   // 부서 홈 둘러보기(R-336): 로그인 안 하면 개인 정보 없는 화면   // 앱 설치 안내(0115): 로그인 전 첫 방문에도

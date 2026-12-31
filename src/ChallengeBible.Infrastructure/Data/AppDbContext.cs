@@ -38,6 +38,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, int? tenantId)
     public DbSet<Bulletin> Bulletins => Set<Bulletin>();   // 부서 주보(ADR 0117)
     public DbSet<LeaveRequest> LeaveRequests => Set<LeaveRequest>();   // 탈퇴 신청(ADR 0119)
     public DbSet<BulletinFile> BulletinFiles => Set<BulletinFile>();
+    public DbSet<AlbumVideo> AlbumVideos => Set<AlbumVideo>();   // 부서 동영상(ADR 0185)
     public DbSet<Album> Albums => Set<Album>();   // 부서 사진첩(ADR 0118)
     public DbSet<Photo> Photos => Set<Photo>();
     public DbSet<SchoolClass> Classes => Set<SchoolClass>();
