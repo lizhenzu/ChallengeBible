@@ -147,10 +147,10 @@ function s3() {
   gsap.set(cd.querySelector('.stem'), { opacity: 0 }); master.fromTo(cd.querySelector('.stem'), { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, L1.s + .8);
   const c1 = $(`<div style="position:absolute;left:0;width:1920px;top:432px;text-align:center;opacity:0;font:700 44px Pre;color:#cfe3f5">대한예수교장로회</div>`);
   const c2 = $(`<div style="position:absolute;left:0;width:1920px;top:492px;text-align:center;opacity:0;font:900 140px Pre;color:#fff;text-shadow:0 0 36px rgba(255,255,255,.25)">잠실새내교회</div>`);
-  const c3 = $(`<div style="position:absolute;left:0;width:1920px;top:836px;text-align:center;opacity:0;font:800 72px Pre;color:#fff">감사합니다</div>`);
+  const c3 = $(`<div style="position:absolute;left:0;width:1920px;top:836px;text-align:center;opacity:0;font:800 72px Pre;color:#fff;white-space:nowrap">지금까지 시청해 주셔서 감사합니다</div>`);
   master.fromTo(c1, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'power2.out', immediateRender: false }, L1.s + .1);
   master.fromTo(c2, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 1.0, ease: 'power2.out', immediateRender: false }, L1.s + .4);
-  master.fromTo(c3, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'power2.out', immediateRender: false }, L1.s + 2.9);
+  master.fromTo(c3, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'power2.out', immediateRender: false }, L1.s + 2.35);   // v14: 음성 「지금까지」(2.4초)에 맞춰 나타난다
   const ad = AD(); ad.style.top = '692px'; master.fromTo(ad, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out', immediateRender: false }, L1.s + 2.2);
   chromeEnd(D - .75, .5);   // 영상 끝: 대표 문구 · 키워드 · 교회 이름이 장면과 함께 사라진다
   unfold(); fold(D - 1.4); master.to(W, { opacity: 0, duration: .12 }, D - .9);   // 접힌 장면 조각(점선 잔상)도 줄이 나온 뒤 지운다
