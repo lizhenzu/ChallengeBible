@@ -4656,6 +4656,37 @@ namespace ChallengeBible.Infrastructure.Migrations
                     b.ToTable("UserSetting", "app");
                 });
 
+            modelBuilder.Entity("ChallengeBible.Infrastructure.Data.VerseTime", b =>
+                {
+                    b.Property<byte>("BookId")
+                        .HasColumnType("tinyint");
+
+                    b.Property<short>("Chapter")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("YoutubeVideoId")
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<short>("Verse")
+                        .HasColumnType("smallint");
+
+                    b.Property<int?>("PrevEndSec")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StartSec")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("BookId", "Chapter", "YoutubeVideoId", "Verse")
+                        .HasName("PK_VerseTime");
+
+                    b.ToTable("VerseTime", "app");
+                });
+
             modelBuilder.Entity("ChallengeBible.Infrastructure.Data.VisitCount", b =>
                 {
                     b.Property<DateOnly>("Day")

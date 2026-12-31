@@ -1,0 +1,56 @@
+@page "/platform/content/word/times"
+@model ChallengeBible.Web.Pages.Platform.WordTimesModel
+@using ChallengeBible.Infrastructure.Data
+@using ChallengeBible.Web.Pages.Platform
+@* 절별 시간표(ADR 0191, R-428, 확정 시안 절별시간표): 장 표를 누르면 그 장의 절, 재생 단추를 누르면 그 절만 *@
+@{ var name = BibleBooks.NameOf(Model.Book.Book); }
+<partial name="_PlatformTop" />
+<main class="admin gut w760"><div class="wrap wc">
+    <form id="wcTok" hidden>@Html.AntiForgeryToken()</form>
+    <a class="qa-back" href="/platform/content/word/clips">‹ 영상 구간 편집</a>
+    <div class="wm-head"><h1>절별 시간표</h1></div>
+    <p class="wc-lead">각 절이 영상 몇 분 몇 초에 시작하는지 적어 둔 표예요. 한 번 넣으면 해마다 다시 써요.</p>
+
+    <form method="get" class="vt-book">
+        <select name="book" aria-label="성경 책" onchange="this.form.submit()">
+            @for (byte b = 1; b <= 66; b++) { <option value="@b" selected="@(b == Model.Book.Book)">@BibleBooks.NameOf(b)</option> }
+        </select>
+        <small>@(Model.Book.Chapters.Count)장 중 @(Model.Book.Count)장 있음</small>
+    </form>
+    <nav class="wc-cal" aria-label="@name 장">
+        @foreach (var (ch, has) in Model.Book.Chapters)
+        {
+            <a class="wc-c" href="?book=@Model.Book.Book&amp;ch=@ch" data-st="@(has ? "ok" : "no")" aria-label="@(ch)장 @(has ? "시간표 있음" : "아직")" aria-current="@(ch == Model.Chapter?.Chapter ? "page" : null)">@ch</a>
+        }
+    </nav>
+    <div class="wc-lg" aria-hidden="true"><span class="wc-st" data-st="ok">시간표 있음</span> <span class="wc-st" data-st="no">아직</span></div>
+
+    <div class="wc-dim" id="wcPlayer" hidden>
+        <section class="wc-player" role="dialog" aria-modal="true" aria-labelledby="wcTitle">
+            <div class="wc-t" id="wcTitle"></div>
+            <div class="wc-v"><div id="wcYt"></div></div>
+            <div class="wc-cur">시작 <b class="num" id="wcS">0:00</b> ~ 끝 <b class="num" id="wcE">끝</b> · 지금 <span class="num" id="wcNow">0:00</span></div>
+            <div class="wc-ctl"><button type="button" class="btn wc-close" data-set="close">닫기</button></div>
+        </section>
+    </div>
+
+    @if (Model.Chapter is not { } c) { <div class="empty-box">이 책은 시간표가 아직 없어요.</div> }
+    else
+    {
+        <section class="wc-day" data-st="@(c.Rows.Count > 0 ? "ok" : "no")">
+            <div class="wc-hd"><div class="wc-ref"><b>@name @(c.Chapter)장</b>@(c.Rows.Count > 0 ? $" · {c.Rows.Count}절 모두" : "")</div>
+                <span class="wc-st" data-st="@(c.Rows.Count > 0 ? "ok" : "no")">@(c.Rows.Count > 0 ? "시간표 있음" : "아직")</span></div>
+            @if (c.Rows.Count == 0) { <p class="wc-lead">@(c.VideoId is null ? "이 장은 듣기 영상이 없어요." : "이 장은 시간표가 아직 없어요.")</p> }
+            @foreach (var r in c.Rows)
+            {
+                <div class="wc-row vt" data-yt="@c.VideoId" data-len="@c.LengthSec" data-s="@r.StartSec" data-e="@r.EndSec" data-title="@name @(c.Chapter)장 @(r.Verse)절">
+                    <button type="button" class="wc-play" aria-label="@(r.Verse)절 듣기"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M1 0L10 6L1 12z" fill="currentColor" /></svg></button>
+                    <b>@(r.Verse)절</b>
+                    <span class="vt-t">@r.Text</span>
+                    <span class="wc-v1 num">@WordClipsModel.Mmss(r.StartSec)</span>
+                </div>
+            }
+        </section>
+    }
+</div></main>
+<script src="~/js/word-clips.js" asp-append-version="true" defer></script>

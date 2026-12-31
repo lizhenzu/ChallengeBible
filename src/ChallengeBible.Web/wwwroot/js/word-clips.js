@@ -3,7 +3,7 @@
 (() => {
     const box = document.getElementById('wcPlayer');
     if (!box) return;
-    const token = document.querySelector('#wcTok input[name="__RequestVerificationToken"]').value;
+    const token = document.querySelector('#wcTok input[name="__RequestVerificationToken"]')?.value;   // 절별 시간표 화면은 듣기만 한다
     let player = null, ready = false, row = null, tick = 0, seen = Infinity;
     const mmss = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
@@ -52,16 +52,18 @@
         const res = await fetch('?handler=Save', { method: 'POST', body, credentials: 'same-origin' });
         if (!res.ok) { alert('저장하지 못했어요. 다시 해 주세요.'); return false; }
         const day = await res.json();
-        paintDay(r.dataset.date, day.state, day.text);
+        paintDay(r.dataset.date, day.state, day.text, day.src);
         return true;
     };
 
     // 그날의 상태를 이름표 · 카드 · 달력에 바로 보인다(R-426, 판정은 서버)
-    const paintDay = (date, state, text) => {
+    const paintDay = (date, state, text, src) => {
         const card = document.getElementById('d-' + date), cell = document.querySelector('[data-cal="' + date + '"]');
         const tag = card.querySelector('.wc-st');
         card.dataset.st = tag.dataset.st = state;
         tag.textContent = text;
+        const from = card.querySelector('.wc-src');
+        from.textContent = src; from.hidden = !src;
         if (cell) { cell.dataset.st = state; cell.setAttribute('aria-label', Number(date.slice(8)) + '일 ' + text); }
     };
 

@@ -107,6 +107,7 @@ builder.Services.AddScoped<QuizAiService>();
 builder.Services.AddScoped<IQuizAiClient, ClaudeQuizAiClient>();
 builder.Services.AddHttpClient(ClaudeQuizAiClient.HttpName, c => c.Timeout = Timeout.InfiniteTimeSpan);   // 시간 제한은 QuizAiService.CallLimit
 builder.Services.AddHostedService<QuizAiWorker>();
+builder.Services.AddScoped<VerseTimeService>();   // 절별 시간표(ADR 0191)
 builder.Services.AddScoped<WordToolsService>();   // 말씀 입력 · 퀴즈 출제 도구(유년부에서 옮김)
 builder.Services.AddScoped<ResetService>();   // 완전 초기화(ADR 0102)
 builder.Services.AddScoped<YuyunbuImportService>();   // 유년부 계정 이관 API(ADR 0156)

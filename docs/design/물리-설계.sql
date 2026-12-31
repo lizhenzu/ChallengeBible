@@ -58,6 +58,18 @@ CREATE TABLE [app].[DailyWordClip] (
 );
 GO
 
+CREATE TABLE [app].[VerseTime] (
+    [BookId] tinyint NOT NULL,
+    [Chapter] smallint NOT NULL,
+    [YoutubeVideoId] varchar(20) NOT NULL,
+    [Verse] smallint NOT NULL,
+    [StartSec] int NOT NULL,
+    [PrevEndSec] int NULL,
+    [UpdatedUtc] datetime2 NOT NULL,
+    CONSTRAINT [PK_VerseTime] PRIMARY KEY ([BookId], [Chapter], [YoutubeVideoId], [Verse])
+);
+GO
+
 CREATE TABLE [app].[DataProtectionKey] (
     [Id] int NOT NULL IDENTITY,
     [FriendlyName] nvarchar(100) NULL,

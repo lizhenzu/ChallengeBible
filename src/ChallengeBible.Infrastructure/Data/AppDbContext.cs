@@ -52,6 +52,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, int? tenantId)
     public DbSet<BibleBookOverview> BibleBookOverviews => Set<BibleBookOverview>();
     public DbSet<ChapterMedia> ChapterMedia => Set<ChapterMedia>();
     public DbSet<DailyWordClip> DailyWordClips => Set<DailyWordClip>();
+    public DbSet<VerseTime> VerseTimes => Set<VerseTime>();   // 절별 시간표(ADR 0191)
     public DbSet<DailyWord> DailyWords => Set<DailyWord>();
     public DbSet<DailyPrayer> DailyPrayers => Set<DailyPrayer>();
     public DbSet<DailyQuiz> DailyQuizzes => Set<DailyQuiz>();

@@ -5533,3 +5533,18 @@ body:has(main.fmt) .fmt-who label { border-radius: 5px; }
 .pdt-q { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--soft); font-size: 14px; }
 .pdt-q p { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 4px 0 0; color: var(--dim); font-weight: 600; }
 .pdt-q p > * { padding: 5px 0; }
+
+/* 절별 시간표(ADR 0191, R-428) */
+.wc-fill { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--rule); border-radius: 14px; font-size: 14px; }
+.wc-fill p { margin: 0; line-height: 1.5; }
+.wc-fill .btn { width: 100%; min-height: 48px; background: var(--accent); color: #fff; font-size: 16px; cursor: pointer; }
+.wc-fill > a { justify-self: center; padding: 6px 10px; color: var(--accent-tx, var(--accent)); font-weight: 700; text-decoration: none; }
+.wc-src { color: #0B6B50; font-size: 12.5px; font-weight: 700; }
+.wc-day[data-st="no"] .wc-src, .wc-day[data-st="nov"] .wc-src { color: #4B5563; }
+.wc-src[hidden] { display: none; }
+.vt-book { display: flex; align-items: center; gap: 10px; }
+.vt-book select { flex: 1; min-width: 0; min-height: 44px; border: 1px solid var(--rule); border-radius: 10px; padding: 0 10px; font-size: 16px; font-weight: 700; background: #fff; }
+.vt-book small { flex: none; color: #4B5563; font-size: 13px; font-weight: 700; }
+.wc-c[aria-current] { box-shadow: 0 0 0 2px var(--ring); }
+.wc-row.vt { grid-template-columns: 32px 40px minmax(0, 1fr) auto; font-size: 13.5px; }
+.vt-t { color: #4B5563; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

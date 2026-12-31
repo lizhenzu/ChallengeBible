@@ -20,11 +20,21 @@ public sealed class WordMonthRow
 }
 
 /// <summary>영상 구간 편집의 한 장(유년부 SegmentEditor 의 한 줄). Hint = "30절부터" 같은 안내.</summary>
-public sealed record ClipChapter(short Chapter, string? VideoId, int? LengthSec, int? StartSec, int? EndSec, string Hint, bool NeedStart = false, bool NeedEnd = false);
+public sealed record ClipChapter(short Chapter, string? VideoId, int? LengthSec, int? StartSec, int? EndSec, string Hint, bool NeedStart = false, bool NeedEnd = false)
+{
+    /// <summary>그날 이 장에서 읽는 첫 절.</summary>
+    public short FromVerse { get; init; } = 1;
+    /// <summary>그날 이 장에서 읽는 마지막 절. 장 끝까지면 비어 있다.</summary>
+    public short? ToVerse { get; init; }
+    /// <summary>그날만 따로 정한 영상인가(API, ADR 0081). 아니면 장의 기본 듣기 영상.</summary>
+    public bool OwnVideo { get; init; }
+}
 
 public sealed record ClipDay(DateOnly Date, string Ref, byte Book, IReadOnlyList<ClipChapter> Chapters)
 {
     public ClipState State => ClipState.Of(Chapters);
+    /// <summary>장이 너무 많아 목록이 잘린 날(<see cref="WordToolsService.MaxClipChapters"/>).</summary>
+    public bool Cut { get; init; }
 }
 
 /// <summary>
@@ -59,7 +69,7 @@ public sealed class WordToolsService(ISystemDb systemDb, ContentAdminService con
     /// <summary>한 날짜의 영상 구간 장 수 상한(장을 길게 걸치는 날을 막는다).</summary>
     public const int MaxClipChapters = 5;
 
-    private async Task<AppDbContext> OpenAsync(string actor, CancellationToken ct)
+    internal async Task<AppDbContext> OpenAsync(string actor, CancellationToken ct)
     {
         var ctx = systemDb.Create(actor);
         if (!await AccountService.IsActivePlatformAdminAsync(ctx, actor, ct))
@@ -165,11 +175,16 @@ public sealed class WordToolsService(ISystemDb systemDb, ContentAdminService con
                 var c = clips.FirstOrDefault(x => x.WordDate == w.ExposeDate && x.Chapter == ch);
                 var cross = w.StartChapter != w.EndChapter;
                 var hint = !cross ? $"{w.StartVerse} ~ {w.EndVerse}절" : ch == w.StartChapter ? $"{w.StartVerse}절부터" : ch == w.EndChapter ? $"{w.EndVerse}절까지" : "장 전체";
+                var needEnd = ch == w.EndChapter && !(verses.TryGetValue((w.BookId, ch), out var verseCount) && w.EndVerse >= verseCount);   // 절 수를 모르면 끝 시각이 필요한 것으로
                 chapters.Add(new ClipChapter(ch, c?.YoutubeVideoId ?? m?.YoutubeVideoId, m?.DurationSec, c?.StartSec, c?.EndSec, hint,
-                    NeedStart: ch == w.StartChapter && w.StartVerse > 1,
-                    NeedEnd: ch == w.EndChapter && !(verses.TryGetValue((w.BookId, ch), out var verseCount) && w.EndVerse >= verseCount)));   // 절 수를 모르면 끝 시각이 필요한 것으로
+                    NeedStart: ch == w.StartChapter && w.StartVerse > 1, NeedEnd: needEnd)
+                {
+                    FromVerse = ch == w.StartChapter ? w.StartVerse : (short)1,
+                    ToVerse = needEnd ? w.EndVerse : null,
+                    OwnVideo = c?.YoutubeVideoId is not null,
+                });
             }
-            return new ClipDay(w.ExposeDate, w.BookId is < 1 or > 66 ? "" : BibleBooks.Range(w.BookId, w.StartChapter, w.StartVerse, w.EndChapter, w.EndVerse), w.BookId, chapters);
+            return new ClipDay(w.ExposeDate, w.BookId is < 1 or > 66 ? "" : BibleBooks.Range(w.BookId, w.StartChapter, w.StartVerse, w.EndChapter, w.EndVerse), w.BookId, chapters) { Cut = w.EndChapter - w.StartChapter + 1 > MaxClipChapters };
         }).ToList();
     }
 
