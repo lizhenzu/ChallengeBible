@@ -37,7 +37,7 @@ public partial class WordCheckTests : IClassFixture<WebApplicationFactory<Progra
     private static DailyWordClip C(short chapter, int? start = 75, int? end = 206, byte seq = 0, string? video = null) =>
         new() { WordDate = Day5, Chapter = chapter, StartSec = start, EndSec = end, Seq = seq, YoutubeVideoId = video };
 
-    private static IReadOnlyList<string> Missing(DailyWord w, params DailyWordClip[] clips) => WordCheck.Day(w, clips).Missing;
+    private static IReadOnlyList<string> Missing(DailyWord w, params DailyWordClip[] clips) => WordCheck.Day(w, clips, ClipState.Legend[clips.Length > 0 ? 0 : 3]).Missing;
 
     [Fact]
     public void R216_네_가지가_있으면_빠진_곳이_없다() => Assert.Empty(Missing(W(), C(3)));
@@ -54,30 +54,22 @@ public partial class WordCheckTests : IClassFixture<WebApplicationFactory<Progra
     [Fact]
     public void R216_책이_없으면_범위_없음이고_글자도_없다()
     {
-        var day = WordCheck.Day(W(book: 0), [C(3)]);
+        var day = WordCheck.Day(W(book: 0), [C(3)], ClipState.Legend[0]);
         Assert.Equal(["성경 범위"], day.Missing);
         Assert.Null(day.Ref);
     }
 
-    [Fact]
-    public void R216_종료_시점만_있어도_입력됨() => Assert.Empty(Missing(W(), C(3, start: null, end: 200)));
-
-    [Fact]
-    public void R216_30초만_지정해도_입력됨() => Assert.Empty(Missing(W(), C(3, start: 30, end: null)));
-
-    [Fact]
-    public void R216_시점이_0이나_비어_있으면_영상이_있어도_없음() =>
-        Assert.Equal(["영상 구간"], Missing(W(), C(3, start: 0, end: null, video: "abcdefghijk")));
-
-    [Fact]
-    public void R216_여러_장이면_어느_장이든_시점이_있으면_입력됨() =>
-        Assert.Empty(Missing(W(sc: 3, ec: 5), C(3, null, null, 0), C(4, null, null, 1), C(5, 10, null, 2)));
-
-    [Fact]
-    public void R216_말씀_장_범위_밖_구간은_세지_않는다() => Assert.Equal(["영상 구간"], Missing(W(), C(4)));
-
-    [Fact]
-    public void R216_긴_범위의_뒤쪽_장_구간도_인정한다() => Assert.Empty(Missing(W(sc: 1, ec: 40), C(38)));
+    [Theory]
+    [InlineData("ok", true)]
+    [InlineData("all", true)]
+    [InlineData("part", false)]
+    [InlineData("no", false)]
+    [InlineData("nov", false)]
+    public void R216_영상_구간은_편집_화면의_상태로_판정한다(string key, bool ok)
+    {
+        var day = WordCheck.Day(W(), [C(3)], ClipState.Legend.Single(l => l.Key == key));
+        Assert.Equal(ok ? [] : ["영상 구간"], day.Missing);
+    }
 
     [Fact]
     public void R216_전부_비면_네_가지가_정해진_순서로_나온다() =>
@@ -86,7 +78,7 @@ public partial class WordCheckTests : IClassFixture<WebApplicationFactory<Progra
     [Fact]
     public void R216_구간_글은_재생_차례대로_나오고_시편은_편으로_쓴다()
     {
-        var day = WordCheck.Day(W(sc: 1, ec: 2, book: 19), [C(2, 10, 20, 1), C(1, null, null, 0)]);
+        var day = WordCheck.Day(W(sc: 1, ec: 2, book: 19), [C(2, 10, 20, 1), C(1, null, null, 0)], ClipState.Legend[0]);
         Assert.Equal([new WordCheckClip("1편", "전체"), new WordCheckClip("2편", "0:10 ~ 0:20")], day.Clips);
     }
 
@@ -99,6 +91,15 @@ public partial class WordCheckTests : IClassFixture<WebApplicationFactory<Progra
         InMemoryDb.AddRole(_db, raw.Users.Single(a => a.UserName == op.UserName!).Id, IdentityRoles.SuperAdmin);
         raw.SaveChanges();
         return op.UserName!;
+    }
+
+    /// <summary>요한복음 3장(36절) 듣기 영상.</summary>
+    private void SeedListen()
+    {
+        using var raw = InMemoryDb.Raw(_db);
+        raw.BibleChapters.Add(new BibleChapter { BookId = 43, Chapter = 3, VerseCount = 36 });
+        raw.ChapterMedia.Add(new ChapterMedia { BookId = 43, Chapter = 3, Kind = ChapterMediaKind.Listen, YoutubeVideoId = "aaaaaaaaaaa", UpdatedUtc = DateTime.UtcNow });
+        raw.SaveChanges();
     }
 
     private void Seed(params DailyWord[] words)
@@ -132,11 +133,27 @@ public partial class WordCheckTests : IClassFixture<WebApplicationFactory<Progra
     public async Task R216_영상_구간은_같은_날짜만_판정에_쓴다()
     {
         var op = SeedOperator();
+        SeedListen();
         Seed(On(5), On(6));
         using (var raw = InMemoryDb.Raw(_db)) { raw.DailyWordClips.Add(C(3)); raw.SaveChanges(); }
         var days = await Svc.WordCheckMonthAsync(op, new DateOnly(2027, 1, 1));
         Assert.Empty(days[0].Missing);
         Assert.Equal(["영상 구간"], days[1].Missing);
+    }
+
+    [Fact]
+    public async Task R216_장_전체를_읽는_날은_영상_구간이_없어도_되고_끝만_빠진_날은_빠진_것이다()
+    {
+        var op = SeedOperator();
+        SeedListen();
+        var whole = On(5); whole.EndVerse = 36;
+        Seed(whole, On(6));
+        using (var raw = InMemoryDb.Raw(_db)) { var c = C(3, 75, null); c.WordDate = new DateOnly(2027, 1, 6); raw.DailyWordClips.Add(c); raw.SaveChanges(); }
+        var days = await Svc.WordCheckMonthAsync(op, new DateOnly(2027, 1, 1));
+        Assert.Empty(days[0].Missing);
+        Assert.Equal("장 전체", days[0].ClipText);
+        Assert.Equal(["영상 구간"], days[1].Missing);
+        Assert.Equal("끝 시각 없음", days[1].ClipText);
     }
 
     [Fact]
@@ -239,9 +256,11 @@ public partial class WordCheckTests : IClassFixture<WebApplicationFactory<Progra
         if (!EdgePage.Available) return;
 
         var op = await Operator();
+        SeedListen();
         var draft = On(4, status: ContentStatus.Draft);
         var bad = On(5, title: "<b>태그</b> & \"따옴표\"", summary: " ");
-        Seed(On(1), On(2), On(3), draft, bad);
+        var noVideo = On(2); (noVideo.StartChapter, noVideo.EndChapter) = (4, 4);   // 4장은 듣기 영상이 없다
+        Seed(On(1), noVideo, On(3), draft, bad);
         using (var raw = InMemoryDb.Raw(_db))
         {
             foreach (var d in new[] { 1, 2, 4 })
@@ -453,7 +472,7 @@ public partial class WordCheckTests : IClassFixture<WebApplicationFactory<Progra
           eq('none class', cell(20).classList.contains('none'), true);
           eq('no draft', cell(4).classList.contains('dr'), false);
           eq('sunday', cell(3).classList.contains('sun'), true);
-          eq('done', q('#wkDone').textContent, '31일 중 3일 완성');
+          eq('done', q('#wkDone').textContent, '31일 중 2일 완성');
           eq('aria', cell(3).getAttribute('aria-label'), '1월 3일, 빠진 곳 영상 구간');
           eq('aria none', cell(20).getAttribute('aria-label'), '1월 20일, 말씀 없음');
           eq('aria full', cell(1).getAttribute('aria-label'), '1월 1일, 모두 입력');
@@ -484,7 +503,12 @@ public partial class WordCheckTests : IClassFixture<WebApplicationFactory<Progra
           eq('empty day', q('.wk-empty').textContent, '이 날은 아직 말씀이 없어요');
           eq('empty link', q('.qw-btns a').textContent, '이 날 말씀 입력');
           eq('moved', cell(5).classList.contains('sel'), false);
+          cell(3).click();
+          eq('clip note', qa('.wk-f').pop().querySelector('.wk-tag').textContent + '|' + /처음부터 끝까지/.test(q('#wkDay').textContent), '아직|true');
+          cell(2).click();
+          eq('no video', qa('.wk-f').pop().querySelector('.wk-tag').textContent + '|' + q('.wk-note').textContent, '영상 없음|듣기 영상이 없는 장이 있어요.');
           cell(1).click();
+          eq('clip tag', qa('.wk-f').pop().querySelector('.wk-tag').textContent, '설정됨');
           eq('full status', qa('.wk-st .y').length, 4);
           eq('clip line', qa('.wk-f').pop().querySelector('p').textContent, '3장 1:15 ~ 3:26');
 
