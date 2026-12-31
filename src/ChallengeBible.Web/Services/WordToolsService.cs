@@ -137,10 +137,13 @@ public sealed class WordToolsService(ISystemDb systemDb, ContentAdminService con
     }
 
     /// <summary>영상 구간 편집의 한 달: 말씀이 있는 날마다 범위의 장(최대 MaxClipChapters) · 장 듣기 영상 · 정한 구간.</summary>
-    public async Task<List<ClipDay>> ClipMonthAsync(string actor, DateOnly first, CancellationToken ct = default)
+    public Task<List<ClipDay>> ClipMonthAsync(string actor, DateOnly first, CancellationToken ct = default) =>
+        ClipDaysAsync(actor, first, first.AddMonths(1).AddDays(-1), ct);
+
+    /// <summary>first ~ last 의 영상 구간. 한 해 입력 현황(R-400)도 같은 판정(ClipState, R-426)을 쓴다.</summary>
+    public async Task<List<ClipDay>> ClipDaysAsync(string actor, DateOnly first, DateOnly last, CancellationToken ct = default)
     {
         await using var ctx = await OpenAsync(actor, ct);
-        var last = first.AddMonths(1).AddDays(-1);
         var words = await Words(ctx).AsNoTracking().Where(w => w.ExposeDate >= first && w.ExposeDate <= last).OrderBy(w => w.ExposeDate).ToListAsync(ct);
         var clips = await ctx.DailyWordClips.AsNoTracking().Where(c => c.WordDate >= first && c.WordDate <= last).ToListAsync(ct);
         var books = words.Select(w => w.BookId).Distinct().ToList();

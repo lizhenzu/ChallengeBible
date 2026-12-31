@@ -9,25 +9,29 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace ChallengeBible.Web.Pages.Platform;
 
 /// <summary>
-/// `/platform/input-status/{word|quiz|recite|prayer}?year=` 한 해 입력 현황(R-400, ADR 0166). 종류가 없으면 네 가지를 한 화면에.
-/// 읽기만 한다. 판정은 말씀 입력 · 퀴즈 출제(R-216 · R-217)와 같다.
+/// `/platform/input-status/{word|clip|quiz|recite|prayer}?year=` 한 해 입력 현황(R-400, ADR 0166). 종류가 없으면 다섯 가지를 한 화면에.
+/// 읽기만 한다. 판정은 말씀 입력 · 영상 구간 편집 · 퀴즈 출제(R-216 · R-426 · R-217)와 같고, 말씀에서 영상 구간만 떼어 따로 센다.
 /// </summary>
 [Authorize(Policy = CurrentUser.PlatformAdminPolicy)]
-public class InputStatusModel(ContentAdminService content, TimeProvider time) : PageModel, ITitled
+public class InputStatusModel(ContentAdminService content, WordToolsService tools, TimeProvider time) : PageModel, ITitled
 {
-    public static readonly (string Key, ContentKind Kind)[] Keys =
-        [("word", ContentKind.Word), ("quiz", ContentKind.Quiz), ("recite", ContentKind.Recite), ("prayer", ContentKind.Prayer)];
+    public static readonly (string Key, InputKind Kind)[] Keys =
+        [("word", InputKind.Word), ("clip", InputKind.Clip), ("quiz", InputKind.Quiz), ("recite", InputKind.Recite), ("prayer", InputKind.Prayer)];
 
     [BindProperty(SupportsGet = true)] public string? Kind { get; set; }
 
-    public ContentKind? K { get; private set; }
+    public InputKind? K { get; private set; }
     public int Year { get; private set; }
     public DateOnly Today { get; private set; }
     public string Heading => K is { } k ? $"{InputYear.Name(k)} 입력 현황" : "입력 현황";
     public string Title => $"{Heading} · 플랫폼";
 
     /// <summary>날짜마다 한 칸. 보고 있는 종류만 담긴다.</summary>
-    public Dictionary<ContentKind, Dictionary<DateOnly, InputState>> Days { get; } = [];
+    public Dictionary<InputKind, Dictionary<DateOnly, InputState>> Days { get; } = [];
+    /// <summary>말풍선에 색 이름 대신 쓸 말("끝 시각 없음" · "제목 없음"). 있는 날만.</summary>
+    public Dictionary<(InputKind, DateOnly), string> Notes { get; } = [];
+    /// <summary>말씀이 있는 날(영상 구간은 말씀이 있어야 정할 수 있다).</summary>
+    public HashSet<DateOnly> WordDays { get; } = [];
     /// <summary>암송 · 기도의 번호별 상태.</summary>
     public Dictionary<byte, InputState> Slots { get; private set; } = [];
     public List<InputTodo> Todo { get; private set; } = [];
@@ -35,20 +39,26 @@ public class InputStatusModel(ContentAdminService content, TimeProvider time) : 
     public bool ShowTodo => Year >= Today.Year;
 
     public string Link(string? key, int? year = null) => "/platform/input-status" + (key is null ? "" : "/" + key) + $"?year={year ?? Year}";
-    public static string Key(ContentKind k) => Keys.First(x => x.Kind == k).Key;
+    public static string Key(InputKind k) => Keys.First(x => x.Kind == k).Key;
 
     /// <summary>그 종류의 입력 화면(달).</summary>
-    public string MonthLink(ContentKind k, int month) => InputLink(k) + $"?month={Year:0000}-{month:00}";
+    public string MonthLink(InputKind k, int month) => InputLink(k) + $"?month={Year:0000}-{month:00}";
 
     /// <summary>그 종류의 입력 화면(그날).</summary>
-    public static string DayLink(ContentKind k, DateOnly d) => InputLink(k) + $"?month={d.ToString("yyyy-MM", CultureInfo.InvariantCulture)}" + k switch
+    public static string DayLink(InputKind k, DateOnly d) => InputLink(k) + $"?month={d.ToString("yyyy-MM", CultureInfo.InvariantCulture)}" + k switch
     {
-        ContentKind.Recite => $"&no={InputYear.WeekNo(d)}",
-        ContentKind.Prayer => $"&no={d.Day}",
+        InputKind.Clip => $"#d-{d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}",
+        InputKind.Recite => $"&no={InputYear.WeekNo(d)}",
+        InputKind.Prayer => $"&no={d.Day}",
         _ => $"&date={d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}",
     };
 
-    private static string InputLink(ContentKind k) => $"/platform/content/{Key(k)}" + (ContentAdminService.BySlot(k) ? "" : "/check");
+    public static string InputLink(InputKind k) => k switch
+    {
+        InputKind.Clip => "/platform/content/word/clips",
+        InputKind.Word or InputKind.Quiz => $"/platform/content/{Key(k)}/check",
+        _ => $"/platform/content/{Key(k)}",
+    };
 
     public async Task<IActionResult> OnGetAsync(int? year, CancellationToken ct)
     {
@@ -64,13 +74,33 @@ public class InputStatusModel(ContentAdminService content, TimeProvider time) : 
         return Page();
     }
 
-    private async Task<Dictionary<DateOnly, InputState>> LoadAsync(ContentKind k, CancellationToken ct)
+    private async Task<Dictionary<DateOnly, InputState>> LoadAsync(InputKind k, CancellationToken ct)
     {
         var me = User.UserName()!;
         DateOnly first = new(Year, 1, 1), last = new(Year, 12, 31);
-        if (k == ContentKind.Word) return InputYear.ByDate(Year, (await content.WordCheckAsync(me, first, last, ct)).Select(w => (w.Date, InputYear.Of(w))));
-        if (k == ContentKind.Quiz) return InputYear.ByDate(Year, (await content.QuizCheckAsync(me, first, last, ct)).Select(q => (q.Date, InputYear.Of(q))));
-        Slots = (await content.SlotsAsync(me, k, ct)).ToDictionary(s => s.No, InputYear.Of);
+        if (k == InputKind.Word)
+        {
+            var words = await content.WordCheckAsync(me, first, last, ct);
+            foreach (var w in words)
+            {
+                WordDays.Add(InputYear.Date(w.Date));
+                if (InputYear.Of(w) == InputState.Some) Notes[(k, InputYear.Date(w.Date))] = string.Join(" · ", InputYear.WordMissing(w)) + " 없음";
+            }
+            return InputYear.ByDate(Year, words.Select(w => (InputYear.Date(w.Date), InputYear.Of(w))));
+        }
+        if (k == InputKind.Clip)
+        {
+            var clips = await tools.ClipDaysAsync(me, first, last, ct);
+            foreach (var c in clips) Notes[(k, c.Date)] = c.State.Text;
+            return InputYear.ByDate(Year, clips.Select(c => (c.Date, InputYear.Of(c.State))));
+        }
+        if (k == InputKind.Quiz)
+        {
+            var quizzes = await content.QuizCheckAsync(me, first, last, ct);
+            foreach (var q in quizzes.Where(q => InputYear.Of(q) == InputState.Some)) Notes[(k, InputYear.Date(q.Date))] = string.Join(" · ", q.Missing) + " 없음";
+            return InputYear.ByDate(Year, quizzes.Select(q => (InputYear.Date(q.Date), InputYear.Of(q))));
+        }
+        Slots = (await content.SlotsAsync(me, k == InputKind.Recite ? ContentKind.Recite : ContentKind.Prayer, ct)).ToDictionary(s => s.No, InputYear.Of);
         return InputYear.BySlot(Year, k, Slots);
     }
 }
