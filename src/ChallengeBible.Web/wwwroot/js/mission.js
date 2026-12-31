@@ -575,13 +575,18 @@ document.querySelectorAll('.bov .tabs button').forEach((b) => b.addEventListener
   const host = box.querySelector('[data-yt-host]');
   const title = box.querySelector('#ytmT');
   const status = box.querySelector('[data-yt-status]');
+  const loop = box.querySelector('.ft em');
+  const forever = loop.textContent;
+  const ROUNDS = 5;   // 그날 구간은 5번만 반복한다(R-425)
   let last = null;
   let run = 0;      // 구간 재생 차례 번호: 유튜브 API 를 기다리는 사이 정지 · 닫기 · 다른 버튼을 누르면 옛 재생을 버린다
   let player = null;
+  let watch = 0;    // 구간 지킴이(R-425)
   const VIDEO = /^[A-Za-z0-9_-]{11}$/;
 
   function clear() {
     run++;
+    clearInterval(watch);
     if (player) { try { player.destroy(); } catch { /* 이미 내려간 영상 */ } player = null; }
     host.replaceChildren();
   }
@@ -603,7 +608,7 @@ document.querySelectorAll('.bov .tabs button').forEach((b) => b.addEventListener
     return ytWaiting;
   }
 
-  // 그날 구간(R-127, ADR 0081): 구간 끝에 닿으면 다음 구간의 시작으로, 마지막 뒤에는 처음부터 반복한다
+  // 그날 구간(R-127, ADR 0081): 구간 끝에 닿으면 다음 구간의 시작으로, 마지막 뒤에는 처음부터, 모두 5번 듣고 멈춘다(R-425)
   function playClips(text) {
     let clips;
     try { clips = JSON.parse(text).filter((c) => VIDEO.test(c.v)); } catch { return false; }
@@ -613,14 +618,22 @@ document.querySelectorAll('.bov .tabs button').forEach((b) => b.addEventListener
     const slot = document.createElement('div');
     host.replaceChildren(slot);
     status.textContent = '▶ 영상을 불러오는 중';
-    const shown = (i) => { status.textContent = '▶ 재생 중 · 구간 ' + (i + 1) + ' / ' + clips.length; };
+    loop.textContent = ROUNDS + '번 반복';
+    let round = 1;
+    const shown = (i) => { status.textContent = '재생 중 · ' + round + '번째' + (clips.length > 1 ? ' · 구간 ' + (i + 1) + ' / ' + clips.length : ''); };
     const settings = (c) => { const o = { videoId: c.v, startSeconds: c.s }; if (c.e) o.endSeconds = c.e; return o; };
     youtubeApi().then((YT) => {
       if (mine !== run) return;
       let at = 0;
       let failed = 0;     // 모든 구간이 재생되지 않으면 돌지 않고 멈춘다
       let begun = false;  // 유튜브는 새 영상을 부르자마자 "끝남"을 한 번 보낸다 — 이 구간이 재생된 뒤의 "끝남"만 믿는다
-      const go = (i) => { at = i % clips.length; begun = false; shown(at); player.loadVideoById(settings(clips[at])); };
+      let outside = 0;    // 구간 밖을 이어서 본 횟수
+      let inside = false; // 이 구간 안을 재생한 적이 있는가 — 다시 부른 직후에는 앞 시각이 잠깐 남아 있다
+      let back = 0;       // 이어서 시작으로 되돌린 횟수: 3번 해도 안 되면 그대로 둔다
+      const go = (i) => {
+        if (i >= clips.length && ++round > ROUNDS) { clear(); status.textContent = ROUNDS + '번 모두 들었어요 · 정지를 누르면 처음부터'; return; }
+        at = i % clips.length; begun = false; inside = false; outside = 0; back = 0; shown(at); player.loadVideoById(settings(clips[at]));
+      };
       const vars = { autoplay: 1, rel: 0, playsinline: 1, start: clips[0].s };
       if (clips[0].e) vars.end = clips[0].e;
       player = new YT.Player(slot, {
@@ -648,6 +661,18 @@ document.querySelectorAll('.bov .tabs button').forEach((b) => b.addEventListener
           },
         },
       });
+      // 유튜브는 재생 막대를 옮기면 끝 시간을 잊는다. 시각을 직접 보고 끝을 지나면 다음 구간으로, 시작보다 앞이면 시작으로 보낸다(R-425)
+      watch = setInterval(() => {
+        if (mine !== run || !begun || !player.getCurrentTime || player.getPlayerState() !== YT.PlayerState.PLAYING) return;
+        const c = clips[at], t = player.getCurrentTime();
+        const early = t < c.s - 1, late = !!c.e && t >= c.e;
+        if (!early && !late) { inside = true; outside = 0; back = 0; return; }
+        if (!inside && ++outside < 8) return;   // 2초 동안 자리를 못 잡으면 옮긴다
+        if (late) { go(at + 1); return; }
+        if (back++ >= 3) return;
+        inside = false; outside = 0;
+        player.seekTo(c.s, true);
+      }, 250);
     }).catch(() => { if (mine === run) status.textContent = '⚠ 영상을 불러오지 못했어요'; });
     return true;
   }
@@ -667,6 +692,7 @@ document.querySelectorAll('.bov .tabs button').forEach((b) => b.addEventListener
     f.allowFullscreen = true;
     f.referrerPolicy = 'strict-origin-when-cross-origin';
     host.replaceChildren(f);
+    loop.textContent = forever;
     status.textContent = '▶ 재생 중';
   }
   function stop() { clear(); status.textContent = '⏹ 정지됨 · 정지를 다시 누르면 처음부터'; }

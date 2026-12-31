@@ -262,6 +262,46 @@ public partial class WordClipsApiTests(WebApplicationFactory<Program> app) : ICl
         Assert.Null(ClipsOf(await c.GetStringAsync("/jamsil-kids/reading/read/1/24")));   // 통독은 장 전체 그대로
     }
 
+    /// <summary>유튜브가 끝 시간을 지키지 않는 가짜 재생기로, 우리 스크립트가 구간을 지키는지 본다.</summary>
+    [Fact]
+    public async Task R425_유튜브가_끝에서_멈추지_않아도_구간_안에서만_다섯_번_반복하고_멈춘다()
+    {
+        if (!EdgePage.Available) return;
+        var c = await Kid();
+        SeedClips(Jan5, new DailyWordClip { Chapter = 24, StartSec = 7, EndSec = 115 });
+        var page = EdgePage.Inline(await c.GetStringAsync("/jamsil-kids/read?from=word"), "mission.js", """
+            var t = 0, state = 1, log = [], out = [];
+            window.YT = { PlayerState: { ENDED: 0, PLAYING: 1, PAUSED: 2 }, Player: function (el, o) {
+                var me = this, play = function () { state = 1; o.events.onStateChange({ data: 1 }); };
+                t = o.playerVars.start; log.push('start ' + t);
+                me.playVideo = play; me.getCurrentTime = function () { return t; }; me.getPlayerState = function () { return state; }; me.destroy = function () { log.push('destroy'); };
+                me.seekTo = function (s) { t = s; log.push('seek ' + s); };
+                me.loadVideoById = function (v) { log.push('load ' + v.startSeconds + '-' + v.endSeconds); setTimeout(play, 100); setTimeout(function () { t = v.startSeconds; }, 400); };   // 다시 부른 직후에는 옛 시각이 남아 있다
+                setTimeout(function () { o.events.onReady({ target: me }); }, 0);
+            } };
+            var wait = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
+            var eq = function (n, a, b) { if (a !== b) out.push(n + ': ' + a + ' != ' + b); };
+            (async function () {
+                document.querySelector('[data-yt-clips^="["]').click();
+                await wait(700); eq('안에서는 그대로', log.join(), 'start 7');
+                t = 114.9; await wait(400); eq('끝 바로 앞', log.join(), 'start 7');
+                t = 115.1; await wait(1200); eq('끝을 지나면 한 번만 처음으로', log.join(), 'start 7,load 7-115'); eq('시각', t, 7);
+                t = 2; await wait(400); eq('시작보다 앞', log[2], 'seek 7');
+                await wait(300); state = 2; t = 150; await wait(500); eq('멈춘 동안은 두기', log.length, 3);
+                state = 1; await wait(1000); eq('끌어서 밖으로', log[3], 'load 7-115');
+                var st = document.querySelector('[data-yt-status]'), em = document.querySelector('#ytm .ft em'), stop = document.querySelector('[data-yt-stop]');
+                eq('세 번째', st.textContent, '재생 중 · 3번째'); eq('안내', em.textContent, '5번 반복');
+                for (var i = 0; i < 2; i++) { t = 116; await wait(1000); }
+                eq('다섯 번째', st.textContent, '재생 중 · 5번째');
+                t = 116; await wait(600); eq('다섯 번 뒤 멈춤', log.slice(-2).join(), 'load 7-115,destroy');
+                eq('멈춤 안내', st.textContent.indexOf('5번 모두 들었어요'), 0);
+                stop.click(); await wait(400); eq('다시 누르면 처음부터', st.textContent, '재생 중 · 1번째');
+                var n = log.length; stop.click(); eq('정지', log.length, n + 1); t = 150; await wait(500); eq('정지 뒤에는 조용', log.length, n + 1);
+            })().catch(function (e) { out.push(String(e)); }).then(function () { fetch('/result', { method: 'POST', body: out.length ? out.join(' | ') : 'OK' }); });
+            """);
+        Assert.Equal("OK", await EdgePage.RunAsync(page));
+    }
+
     [Fact]
     public void R127_장에_듣기_영상이_없어도_구간에_영상이_있으면_듣기_버튼이_생기고_쓸_구간이_없으면_그대로다()
     {
