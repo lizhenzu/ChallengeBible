@@ -9,17 +9,20 @@
   const say = (msg) => { if (!toast) return; toast.textContent = msg; toast.hidden = false; clearTimeout(tt); tt = setTimeout(() => (toast.hidden = true), 2600); };
 
   async function post(path, body) {
+    // 연결이 끊겨도 버튼이 멈춘 채 남지 않게 실패로 돌려준다
     const res = await fetch(`/api/${slug}/missions/${path}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', RequestVerificationToken: token },
       body: JSON.stringify(body),
       credentials: 'same-origin',
-    });
+    }).catch(() => null);
+    if (!res) return { ok: false, json: { message: '잠시 뒤에 다시 해 주세요.' } };
     const json = await res.json().catch(() => ({ message: '잠시 뒤에 다시 해 주세요.' }));
     return { ok: res.ok, json };
   }
 
-  function after(json, label) {
+  // apply = 누른 버튼을 완료 모양으로 바꾸는 일. 점수 창이 사라지자마자 한다(2026-12-31 사용자)
+  function after(json, label, apply) {
     const season = document.querySelector('[data-season]');
     if (season && typeof json.seasonTotal === 'number' && json.seasonTotal > 0) season.textContent = json.seasonTotal.toLocaleString('ko-KR');
     const day = document.querySelector('[data-daypoints]');
@@ -27,7 +30,7 @@
     // 완료 안내(10초) → 개인 축하 → 가족 축하 순서(시안 가족축하 ①)
     const fam = json.familyMilestone ? () => celebrateFamily(json.familyMilestone) : null;
     const rest = json.milestonesReached?.length ? () => celebrate(json.milestonesReached.at(-1), json, fam) : fam;
-    okPopup(label, json, rest);
+    okPopup(label, json, () => { apply?.(); rest?.(); });
   }
 
   // 미션 완료 안내 창(확정 시안 미션완료안내 ②안 "새 카드", 2026-10-31). 10초 뒤 저절로 닫힌다(확인 · 바깥 · Esc 로도).
@@ -276,9 +279,9 @@
       changing.forEach((x) => setMark(x, on));
       bump(on ? changing.length : -changing.length);
       if (missionJson) cardRing(missionJson.readTotal, missionJson.readCount);   // 다른 쪽(페이지)에서 읽은 절까지 센 숫자
-      refreshAll();
       afterReading(json);
-      if (missionJson) missionRead_done(on, missionJson);   // +1점 팝업
+      if (missionJson) missionRead_done(on, missionJson, refreshAll);   // +1점 팝업. 큰 버튼 모양은 창이 사라질 때
+      else refreshAll();
     });
   }
 
@@ -395,28 +398,30 @@
     const { ok, json } = await post('word/read', { date, on, ...(range ?? {}) });
     if (!ok || json.ok === false) { say(json.message ?? '잠시 뒤에 다시 해 주세요.'); return null; }
     cardRing(json.readTotal, json.readCount);
-    rcard?.querySelectorAll('button.pick').forEach((x) => setPick(x, (json.completedItems ?? []).includes(x.dataset.item)));
-    const box = rcard?.querySelector('.picks');
-    if (box) pickState(box); else cardPicks();
+    json.apply = () => {
+      rcard?.querySelectorAll('button.pick').forEach((x) => setPick(x, (json.completedItems ?? []).includes(x.dataset.item)));
+      const box = rcard?.querySelector('.picks');
+      if (box) pickState(box); else cardPicks();
+    };
     return json;
   }
-  function missionRead_done(on, json) {
-    if (on && json.pointsEarned > 0) after(json, '혼자 읽었어요');
-    else if (!on && json.message) say(json.message);
+  function missionRead_done(on, json, mark) {
+    const apply = () => { json.apply(); mark?.(); };
+    if (on && json.pointsEarned > 0) { after(json, '혼자 읽었어요', apply); return; }
+    apply();
+    if (!on && json.message) say(json.message);
   }
   // 말씀 미션 화면의 큰 버튼(오늘 말씀 범위 전체)
   const wordBtn = document.querySelector('[data-wordread]');
   wordBtn?.addEventListener('click', async () => {
     const on = !wordBtn.classList.contains('done');
+    if (wordBtn.dataset.busy) return;   // 두 번 눌러도 한 번만 보낸다(흐려지지 않게 disabled 는 쓰지 않음)
     if (!on && !(await guardCancel())) return;
-    wordBtn.disabled = true;
-    wordBtn.classList.add('wait');
+    wordBtn.dataset.busy = '1';
     const json = await missionRead(on, null);
-    wordBtn.disabled = false;
-    wordBtn.classList.remove('wait');
+    delete wordBtn.dataset.busy;
     if (!json) return;
-    cardMark(json.readTotal > 0 && json.readCount >= json.readTotal);
-    missionRead_done(on, json);
+    missionRead_done(on, json, () => cardMark(json.readTotal > 0 && json.readCount >= json.readTotal));
   });
 
   // 구역 번호 · 상태 글자 · 아래 메뉴 · 안내를 지금 켜진 항목 수에 맞춘다
@@ -455,21 +460,19 @@
   // 말씀 · 기도 · 암송 항목
   document.querySelectorAll('.picks[data-api]').forEach((box) => box.addEventListener('click', async (e) => {
     const b = e.target.closest('button.pick');
-    if (!b || b.disabled) return;
+    if (!b || b.disabled || box.dataset.busy) return;   // busy = 저장하는 동안 두 번 누름 막기
     if (b.getAttribute('aria-pressed') === 'true') { if (box.dataset.undo === '1') await undo(box, b); return; }
-    b.disabled = true;
+    box.dataset.busy = '1';
     const api = box.dataset.api;
     const { ok, json } = await post(api, api === 'recite' ? { date } : { date, items: [b.dataset.item] });
+    delete box.dataset.busy;
     if (ok && json.ok !== false) {
-      b.setAttribute('aria-pressed', 'true');
-      const pt = b.querySelector('.pt');
-      if (pt && !pt.textContent.startsWith('✓')) pt.textContent = '✓ 완료 +' + pt.textContent;   // 옛 모양: "✓ 완료 +1점"
-      if (box.dataset.undo === '1') b.disabled = false;   // 오늘이면 다시 눌러 취소(R-24)
-      pickState(box);
-      if (b.dataset.item === 'Word.Me') cardFollow(json, true);   // 읽음 표시도 오늘 범위 전체가 된다(2026-11-28)
-      after(json, b.querySelector('b')?.textContent.trim());
+      after(json, b.querySelector('b')?.textContent.trim(), () => {
+        setPick(b, true);   // 옛 모양: "✓ 완료 +1점". 오늘이면 다시 눌러 취소(R-24)
+        pickState(box);
+        if (b.dataset.item === 'Word.Me') cardFollow(json, true);   // 읽음 표시도 오늘 범위 전체가 된다(2026-11-28)
+      });
     } else {
-      b.disabled = false;
       say(json.message ?? '잠시 뒤에 다시 해 주세요.');
     }
   }));
@@ -518,9 +521,10 @@
     text?.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !go.disabled) go.click(); });
     go.addEventListener('click', async () => {
       const r = picked(), v = text?.value.trim();
-      if (!r && !v) return;
-      go.disabled = true;
+      if (!r && !v || quiz.dataset.busy) return;
+      quiz.dataset.busy = '1';
       const { ok, json } = await post('quiz/attempts', { date, ...(r ? { choiceId: Number(r.value) } : { answerText: v }) });
+      delete quiz.dataset.busy;
       if (!ok || json.ok === false) { tell(json.message ?? '잠시 뒤에 다시 해 주세요.', 'bad'); refresh(); return; }
       const label = r?.closest('.qopt');
       const left = json.attemptsLeft ?? 0;
@@ -529,8 +533,7 @@
         tries.textContent = '정답!'; tries.className = 'ok';
         tell(`정답! +${pts}점`, 'ok');
         if (label) { label.classList.add('ans', 'fixed'); tag(label, '정답'); }
-        after(json, '정답을 맞혔어요');
-        finish(json, true);
+        after(json, '정답을 맞혔어요', () => finish(json, true));   // 버튼은 점수 창이 사라질 때 회색으로
         return;
       }
       if (label) { label.classList.remove('sel'); label.classList.add('bad', 'fixed'); tag(label, '내가 고른 답 · 오답'); r.checked = false; r.disabled = true; }
