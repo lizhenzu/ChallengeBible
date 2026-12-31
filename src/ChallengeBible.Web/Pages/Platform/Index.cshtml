@@ -35,15 +35,14 @@
         }
     </section>
 
-    @* 부서별 오늘(ADR 0188, 확정 시안 2안): 활동했거나 신청이 기다리는 부서는 네 도전을 색 칸으로, 나머지는 아래 한 칸에 이름만 *@
+    @* 부서별 오늘(ADR 0188, 확정 시안): 한 부서도 안 한 부서도 나이순으로 쭉, 네 도전을 칸으로. 0명은 회색 *@
     @{
-        var busy = d.Tenants.Where(t => t.Busy).OrderByDescending(t => t.Total).ToList();   // 같은 수면 나이순 그대로
-        var quiet = d.Tenants.Where(t => !t.Busy && !t.Suspended).ToList();
+        var open = d.Tenants.Where(t => !t.Suspended).ToList();   // 서비스가 나이순으로 준다
         var stopped = d.Tenants.Where(t => t.Suspended).ToList();
     }
     <section class="ph-card pdt" aria-labelledby="hT">
         <h2 id="hT">부서별 오늘 <a class="more" href="/platform/tenants">부서 관리</a></h2>
-        @foreach (var t in busy)
+        @foreach (var t in open)
         {
             (string L, string K, int N)[] four = [("미션", PlatformTodayService.Missions, t.TodayParticipants), ("통독", PlatformTodayService.Reads, t.Readers), ("필사", PlatformTodayService.Copies, t.Copiers), ("365", PlatformTodayService.Prays, t.Prayers)];
             <div class="pdt-li">
@@ -57,11 +56,6 @@
                     }
                 </div>
             </div>
-        }
-        @if (quiet.Count > 0)
-        {
-            <div class="pdt-q"><b>오늘 아직 활동이 없는 부서 @(quiet.Count)곳</b>
-                <p>@foreach (var t in quiet) { <partial name="_DeptGo" model="t" /> }</p></div>
         }
         @if (stopped.Count > 0)
         {
