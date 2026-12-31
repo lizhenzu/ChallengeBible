@@ -191,14 +191,13 @@
     const me = k.face('엄마', 960, 560, 150, PK);
     const was = k.face('나', 960, 560, 150, YL); tl.to(was, { scaleX: 0, duration: .18, ease: 'power2.in' }, .02); tl.set(was, { opacity: 0 }, .2); gsap.set(me, { scaleX: 0 }); tl.to(me, { scaleX: 1, duration: .18, ease: 'power2.out' }, .2); sfx(.05, 'whoosh', .5);
     // 떠오르는 사람: 생각 풍선 속 얼굴이 빠르게 바뀌다 멈춤
-    const th = k.box(1420, 440, 340, 340, { borderRadius: '50%', background: '#fff', zIndex: 6 }), d1 = k.box(1210, 520, 60, 60, { borderRadius: '50%', background: '#fff' }), d2 = k.box(1140, 580, 34, 34, { borderRadius: '50%', background: '#fff' });
-    [d2, d1, th].forEach((x, i) => k.pop(x, .3 + i * .18));
-    const pool = ['친구', '청소년', '아빠', '할머니', '청년', '나'].map(n => { const f = k.face(n, 1420, 440, 130, '#fff'); gsap.set(f, { opacity: 0 }); return f; });
-    for (let i = 0; i < 12; i++) { const t = .9 + i * (.08 + i * .012); pool.forEach((f, j) => tl.set(f, { opacity: j == i % 6 ? 1 : 0 }, t)); sfx(t, 'tick', 1); }
+    tl.to(me, { x: -300, duration: .45, ease: 'power3.inOut' }, .42);
+    const pool = ['친구', '청소년', '아빠', '할머니', '청년', '나'].map(n => { const f = k.face(n, 1260, 560, 150, '#fff'); gsap.set(f, { opacity: 0 }); return f; });
+    for (let i = 0; i < 12; i++) { const t = .9 + i * (.08 + i * .012); if (t > b.s - .6) break; pool.forEach((f, j) => tl.set(f, { opacity: j == i % 6 ? 1 : 0 }, t)); sfx(t, 'tick', 1); } pool.forEach((f, j) => tl.set(f, { opacity: j == 5 ? 1 : 0 }, b.s - .55));
     k.line(120, 100, '지금, ' + span(PK, '떠오르는 사람') + '이 있나요?', a.s - .1, b.s - .25);
     // 그 사람도 기다림
     const sl = k.face('나_졸음', 960, 560, 150, YL); gsap.set(sl, { opacity: 0 });
-    pool.slice(0, 5).forEach(f => tl.to(f, { opacity: 0, duration: .15 }, b.s - .5)); tl.to(pool[5], { x: 960 - 1420, y: 560 - 440, scale: 150 / 130, duration: .5, ease: 'power3.inOut' }, b.s - .45); tl.to(me, { x: -760, opacity: 0, duration: .4, ease: 'power3.in' }, b.s - .5); tl.set(pool[5], { opacity: 0 }, b.s + .05); [th, d1, d2].forEach(x => tl.to(x, { opacity: 0, scale: .3, duration: .25 }, b.s - .3)); tl.set(sl, { opacity: 1 }, b.s + .05); tl.to(sl, { y: 30, rotation: -10, duration: .9, yoyo: true, repeat: 3, ease: 'sine.inOut' }, b.s + .1);
+    tl.to(pool[5], { x: 960 - 1260, duration: .5, ease: 'power3.inOut' }, b.s - .45); tl.to(me, { x: -760, opacity: 0, duration: .4, ease: 'power3.in' }, b.s - .5); tl.set(pool[5], { opacity: 0 }, b.s + .05); tl.set(sl, { opacity: 1 }, b.s + .05); tl.to(sl, { y: 30, rotation: -10, duration: .9, yoyo: true, repeat: 3, ease: 'sine.inOut' }, b.s + .1);
     k.line(120, 80, '그 사람도, 누군가의 ' + span(YL, '한마디') + '를', b.s, c.s - .3); k.line(230, 100, '기다리고 있을지 몰라요', b.s + 1.4, c.s - .3);
     const dots = [0, 1, 2].map(i => { const x = k.box(1190 + i * 80, 560, 50, 50, { borderRadius: '50%', background: '#8290a8' }); k.pop(x, b.s + .9 + i * .25); tl.to(x, { y: -34, duration: .3, yoyo: true, repeat: 5 }, b.s + 1.3 + i * .2); return x; });
     // 폰이 울림 (v10: 울리지 않고, 「나」가 들어가서 문자를 확인)
