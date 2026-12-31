@@ -8,12 +8,7 @@ namespace ChallengeBible.Web.Services;
 
 /// <summary>부서별 오늘 한 줄(ADR 0188). Members = 그 부서 전체 인원, 나머지 넷 = 네 도전을 오늘 한 사람 수.</summary>
 public sealed record PlatformTenantToday(int Id, string Name, string Slug, string ThemeColor, bool Suspended,
-    int TodayParticipants, int Members, int Readers, int Copiers, int Prayers, int Pending, string? AdminUser = null)
-{
-    public int Total => TodayParticipants + Readers + Copiers + Prayers;
-    /// <summary>위쪽에 크게 보일 부서: 오늘 활동이 있거나 신청이 기다린다.</summary>
-    public bool Busy => !Suspended && (Total > 0 || Pending > 0);
-}
+    int TodayParticipants, int Members, int Readers, int Copiers, int Prayers, int Pending, string? AdminUser = null);
 public sealed record PlatformTodo(string Kind, int Count, string Title, string Text, string Href);
 public sealed record PlatformLog(DateTime OccurredUtc, string Actor, string? Tenant, string Text);
 public sealed record PlatformHome(DateTime NowLocal, int ActiveTenants, int SuspendedTenants, int Accounts, int NewAccounts,

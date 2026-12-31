@@ -141,10 +141,7 @@ public class PlatformHomeTests
         }
         var h = await Service().GetAsync(_op);
         var kids = h.Tenants.Single(t => t.Id == _kids.Id);
-        Assert.Equal((1, 1, 2, 2, 6), (kids.TodayParticipants, kids.Readers, kids.Copiers, kids.Prayers, kids.Total));   // 어제 것은 빼고, 두 절을 써도 한 명
-        Assert.True(kids.Busy);
-        Assert.False(h.Tenants.Single(t => t.Id == _elem.Id).Busy);
-        Assert.False(h.Tenants.Single(t => t.Id == _gone.Id).Busy);
+        Assert.Equal((1, 1, 2, 2), (kids.TodayParticipants, kids.Readers, kids.Copiers, kids.Prayers));   // 어제 것은 빼고, 두 절을 써도 한 명
 
         var c = await Today().GetAsync(_op, PlatformTodayService.Copies, _kids.Id, null);
         Assert.Equal((2, 2), (c.Copiers, c.Copies.Count));
@@ -155,19 +152,6 @@ public class PlatformHomeTests
         Assert.Empty((await Today().GetAsync(_op, PlatformTodayService.Copies, _elem.Id, null)).Copies);
         Assert.Empty((await Today().GetAsync(_op, PlatformTodayService.Prays, _elem.Id, null)).Prays);
         Assert.Equal(3, p.Targets);   // 운영 중인 부서의 모든 소속원
-    }
-
-    [Fact]
-    public async Task R423_활동이_없어도_신청이_기다리면_위에_보인다()
-    {
-        using (var raw = InMemoryDb.Raw(_db))
-        {
-            raw.MissionActivities.RemoveRange(raw.MissionActivities);
-            raw.ReadingChapterReads.RemoveRange(raw.ReadingChapterReads);
-            raw.SaveChanges();
-        }
-        var kids = (await Service().GetAsync(_op)).Tenants.Single(t => t.Id == _kids.Id);
-        Assert.Equal((0, 1, true), (kids.Total, kids.Pending, kids.Busy));
     }
 
     [Fact]

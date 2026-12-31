@@ -5479,10 +5479,11 @@ body:has(main.fmt) .fmt-who label { border-radius: 5px; }
 .pa-det .rcd-go { display: grid; gap: 8px; }
 .pa-det .rcd-go .btn { width: 100%; min-height: 48px; }
 
-/* 플랫폼 홈 › 부서별 오늘(ADR 0188, 확정 시안 2안). 네 도전 색은 앱 홈과 같은 계열, 글자는 읽히게 진하게 */
+/* 플랫폼 홈 › 부서별 오늘(ADR 0188). 네 도전 색은 앱 홈과 같은 계열, 글자는 읽히게 진하게 */
 .ph-card.pdt { gap: 0; }
 .ph-card.pdt > h2 { margin: 0 0 4px; }
 .pdt-li { padding: 11px 0 13px; border-bottom: 1px solid var(--rule); }
+.pdt-li:last-child { border-bottom: 0; padding-bottom: 0; }
 .pdt-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 32px; margin-bottom: 6px; }
 .pdt-nm { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; min-width: 0; font-size: 16px; font-weight: 700; }
 .pdt-nm i { flex: none; width: 10px; height: 10px; border-radius: 50%; }

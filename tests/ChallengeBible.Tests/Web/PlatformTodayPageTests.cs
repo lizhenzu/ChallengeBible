@@ -42,7 +42,7 @@ public class PlatformTodayPageTests(WebApplicationFactory<Program> app) : IClass
     }
 
     [Fact]
-    public async Task R423_활동한_부서는_네_도전을_칸으로_나머지는_이름만_모은다()
+    public async Task R423_한_부서도_안_한_부서도_네_도전을_나이순으로_쭉_보인다()
     {
         var host = app.WithWebHostBuilder(b => b.ConfigureServices(s =>
         {
@@ -90,13 +90,15 @@ public class PlatformTodayPageTests(WebApplicationFactory<Program> app) : IClass
         var home = await Get("/platform", "h1");
         var card = home[home.IndexOf("부서별 오늘")..];
         card = card[..card.IndexOf("</section>")];
-        Assert.True(card.IndexOf("유년부") < card.IndexOf("초등부") && card.IndexOf("초등부") < card.IndexOf("영아부"));   // 나이순(영아부 먼저)이 아니라 많이 한 부서부터
+        var shown = Regex.Matches(card, "class=\"pdt-nm\"><i [^>]*></i>\\s*<(?:a|span)[^>]*>([^<]+)<").Select(m => m.Groups[1].Value).ToList();
+        Assert.Equal(["영아부", "유아부", "유치부", "유년부", "초등부", "중등부", "고등부", "청년부", "중년부"], shown);   // 활동과 상관없이 나이순, 정지된 부서는 빼고
         Assert.DoesNotContain($"k=read&t={elem.Id}", card);                           // 0명은 누를 수 없다
         Assert.Contains("전체 4명", card);                                            // 관리자까지
         foreach (var (k, n) in new[] { ("mission", 2), ("read", 1), ("copy", 1), ("prayer365", 2) })
             Assert.Matches($"/platform/today\\?k={k}&t={kids.Id}\" aria-label=\"유년부 [^\"]+ {n}명 보기\"><span>[^<]+</span><b class=\"num\">{n}명", card);
         Assert.Contains("신청 대기 1건", card);
-        Assert.Contains("오늘 아직 활동이 없는 부서 6곳", card);
+        Assert.Equal(9 * 4 - 8, Regex.Matches(card, "<span class=\"no\"><span>").Count);        // 한 사람이 있는 8칸 말고는 회색 0명
+        Assert.DoesNotContain("활동이 없는", card);
         Assert.Contains("정지된 부서 1곳", card);
         Assert.DoesNotContain("잠실새내교회", card);
         Assert.Contains("유년부 관리자로 들어가기", card);                             // R-335 그대로
@@ -120,7 +122,7 @@ public class PlatformTodayPageTests(WebApplicationFactory<Program> app) : IClass
             raw.CopyVerses.RemoveRange(raw.CopyVerses); raw.Prayer365Logs.RemoveRange(raw.Prayer365Logs); raw.SignupApplications.RemoveRange(raw.SignupApplications);
             raw.SaveChanges();
         }
-        Assert.Contains("오늘 아직 활동이 없는 부서 9곳", await Get("/platform", "h4"));
+        Assert.Equal(9 * 4, Regex.Matches(await Get("/platform", "h4"), "<span class=\"no\"><span>").Count);   // 그래도 모두 보인다
         Assert.Contains("오늘 필사한 사람이 아직 없어요", await Get("/platform/today?k=copy", "h5"));
     }
 }
