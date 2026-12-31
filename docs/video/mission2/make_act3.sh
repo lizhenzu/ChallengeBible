@@ -3,6 +3,7 @@
 # 영상은 한 번만 인코딩하고 소리는 장면 길이에 맞춰 이은 뒤 loudnorm(-16 LUFS · -1.5 dBTP)으로 한 번만 압축한다(AAC 빈 구간이 쌓이지 않게).
 # 사용: ./make_act1.sh <출력 mp4>      (FINAL=1 고정: 디버그 번호 없음 · 고해상도)
 set -e; O=${1:-/tmp/act3.mp4}; HERE="$(cd "$(dirname "$0")" && pwd)"; W=/tmp/act3_build; rm -rf $W; mkdir -p $W/frames $W/wav
+export TLDIR="${TLDIR:-$HERE/tl_seoyeon}"   # 단독 실행 때도 서연 목소리 시간표(옛 tl 의 음성 폴더는 삭제됨)
 export FINAL=1; unset LOW
 n=0; : > $W/wavs.txt; : > $W/refs.txt
 for S in 0 1 2 3 4 5 6; do
