@@ -5115,10 +5115,11 @@ function c36(tl, T, V) {
   const S = $('#stage'), cam = cineBase(S), F = 'Pretendard, sans-serif', URL = 'https://wordcamp.co.kr';
   const ct = churchTag(S), lg = brandTag(S, '성경말씀', 'L', 50); tl.to([ct, lg], { opacity: 1, duration: .8 }, .1);
   const g = LN({ a: 'w36_01', b: 'w36_02', c: 'w36_03' }[V]), th = LN('w35_01'), tg = th.s - .05;
+  const MO = /[?&]mo=1/.test(location.search) && V === 'b';   // 시안: 끝 화면 배치
   const TXT = (html, top, css) => { const e = el('div', '', Object.assign({ position: 'absolute', left: '0', width: '1920px', top: top + 'px', textAlign: 'center', color: '#fff', opacity: 0 }, css), html); cam.appendChild(e); return e; };
   const addr = (top, fs) => TXT('<span style="color:rgba(255,255,255,.55);font-weight:600">https://</span>wordcamp.co.kr/platform', top, { font: '800 ' + fs + 'px ' + F, textShadow: '0 0 30px rgba(111,224,184,.35)', transformOrigin: '50% 50%' });
   const lp = pool(cam, 960, 500, 720); tl.fromTo(lp, { opacity: 0 }, { opacity: 1, duration: 1.5 }, 0); sfx(0, 'swell', .8);
-  const t1 = TXT('지금까지 시청해 주셔서', 340, { font: '700 58px ' + F, color: '#cfe3f5' }), t2 = TXT('감사합니다', 415, { font: '900 140px ' + F, textShadow: '0 0 36px rgba(255,255,255,.3)' }), t3 = TXT('잠실새내교회', 610, { font: '800 52px ' + F, color: '#6fe0b8', letterSpacing: '6px' });
+  const t1 = TXT('지금까지 시청해 주셔서', MO ? 265 : 340, { font: '700 58px ' + F, color: '#cfe3f5' }), t2 = TXT('감사합니다', MO ? 340 : 415, { font: '900 140px ' + F, textShadow: '0 0 36px rgba(255,255,255,.3)' }), t3 = TXT('잠실새내교회', MO ? 575 : 610, { font: '800 52px ' + F, color: '#6fe0b8', letterSpacing: '6px' });
   const thanks = () => { soft(tl, t1, tg, .8, 14); soft(tl, t2, tg + .5, .9, 18); sfx(tg + .5, 'stamp', .8); soft(tl, t3, tg + 1.6, .8, 12); sfx(tg + 1.6, 'bell', .6); };
   const toBottom = (e, t, y) => tl.to(e, { y: y, scale: .62, duration: .9, ease: 'power2.inOut' }, t);
   if (V == 'a') {            // 큰 주소 + 「여기서 만나요」
@@ -5127,14 +5128,15 @@ function c36(tl, T, V) {
     const m = TXT('<span style="color:#ff4fa3">여기서</span> 만나요', 600, { font: '900 128px ' + F, textShadow: '0 0 34px rgba(255,255,255,.28)' }); tl.fromTo(m, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .55, ease: 'back.out(2.2)', immediateRender: false }, g.s); sfx(g.s, 'pop', .9);
     tl.to([m, clv.root], { opacity: 0, duration: .6 }, tg - .7); tl.to(ad, { y: 420, scale: .7, duration: .9, ease: 'power2.inOut' }, tg - .5); thanks();
   } else if (V == 'b') {     // 주소창에 한 글자씩 써짐
-    const m = TXT('오늘부터, <span style="color:#ff4fa3">여기서</span> 함께 만나요', 250, { font: '900 96px ' + F, textShadow: '0 0 34px rgba(255,255,255,.28)' }); soft(tl, m, g.s - .1, .8, 14); sfx(g.s - .1, 'pop', .8);
+    const m = TXT('오늘부터, <span style="color:#ff4fa3">여기서</span> 함께 만나요', MO ? 450 : 250, { font: '900 96px ' + F, textShadow: '0 0 34px rgba(255,255,255,.28)' }); soft(tl, m, g.s - .1, .8, 14); sfx(g.s - .1, 'pop', .8);
     const bar = el('div', '', { position: 'absolute', left: '230px', top: '470px', width: '1460px', height: '150px', borderRadius: '75px', background: 'rgba(255,255,255,.08)', border: '5px solid rgba(255,255,255,.85)', boxSizing: 'border-box', opacity: 0, boxShadow: '0 0 50px rgba(111,224,184,.25)' }); cam.appendChild(bar);
-    tl.fromTo(bar, { opacity: 0, scaleX: .5 }, { opacity: 1, scaleX: 1, duration: .7, ease: 'power2.out', immediateRender: false }, .4);
+    tl.fromTo(bar, { opacity: 0, scaleX: MO ? 1 : .5 }, { opacity: 1, scaleX: 1, duration: .7, ease: 'power2.out', immediateRender: false }, .4);
     const row = el('div', '', { position: 'absolute', left: '0', width: '1460px', top: '0', height: '140px', lineHeight: '140px', textAlign: 'center', font: '800 72px/140px ' + F, color: '#fff', whiteSpace: 'nowrap' }); bar.appendChild(row);
     const chars = URL.split(''); chars.forEach((ch, i) => { const sp = el('span', '', { opacity: 0, color: i < 8 ? 'rgba(255,255,255,.55)' : '#fff' }, ch); row.appendChild(sp); tl.set(sp, { opacity: 1 }, g.s + .35 + i * .055); });
     sfx(g.s + .35, 'tok', .6); sfx(g.s + .9, 'tok', .6); sfx(g.s + 1.4, 'tok', .6);
     tl.to(bar, { borderColor: '#6fe0b8', boxShadow: '0 0 70px rgba(111,224,184,.6)', duration: .5 }, g.s + .35 + chars.length * .055); sfx(g.s + .4 + chars.length * .055, 'ding', .8);
-    tl.to(m, { opacity: 0, duration: .6 }, tg - .7); tl.to(bar, { y: 225, scale: .72, duration: .9, ease: 'power2.inOut' }, tg - .5); thanks();
+    if (MO) { Object.assign(bar.style, { left: '580px', width: '760px', top: '655px', height: '100px', borderWidth: '4px' }); Object.assign(row.style, { width: '752px', height: '92px', lineHeight: '92px', fontSize: '50px' }); tl.to(bar, { boxShadow: '0 0 24px rgba(111,224,184,.3)', duration: .6 }, tg - .5); tl.to(ct, { opacity: 0, duration: .5 }, tg - .6); }
+    tl.to(m, { opacity: 0, duration: .6 }, tg - .7); if (!MO) tl.to(bar, { y: 225, scale: .72, duration: .9, ease: 'power2.inOut' }, tg - .5); thanks();
   } else {                   // 함께한 얼굴들이 모여 걸어가고, 주소 카드
     const NM = ['영아부', '유아부', '유치부', '유년부', '초등부', '청소년', '청년', '엄마', '아빠', '할머니'], X0 = 960 - 4.5 * 150, faces = [];
     NM.forEach((n, i) => { const e = el('div', '', { position: 'absolute', left: (X0 + i * 150 - 56) + 'px', top: '190px', width: '112px', height: '112px', borderRadius: '50%', overflow: 'hidden', border: '5px solid #fbfbf8', boxSizing: 'border-box', background: '#fdfcf7', boxShadow: '0 14px 30px rgba(0,0,0,.45)', opacity: 0 }, '<img src="assets/' + n + '.png" style="width:100%;height:100%;display:block">'); cam.appendChild(e); faces.push(e);
@@ -6551,14 +6553,19 @@ if (/[?&]mo=1/.test(location.search) && /^(c3132|c36_b)$/.test(window.SCENE)) {
     St.style.scale = ''; tl.seek(0, false); tw.forEach(t => t.kill()); gsap.set(d, { opacity: 0 });
     const cs = getComputedStyle(d), f = document.createElement('div');
     Object.assign(f.style, { position: 'fixed', left: R.left + 'px', top: R.top + 'px', height: R.height + 'px', lineHeight: R.height + 'px', whiteSpace: 'nowrap', fontFamily: cs.fontFamily, fontWeight: cs.fontWeight, fontSize: (parseFloat(cs.fontSize) * k) + 'px', letterSpacing: (-1 * k) + 'px', color: '#fbfbf8', opacity: 0, zIndex: 999, transformOrigin: '0 50%' });
-    f.innerHTML = sp.innerHTML.replace(' 플랫폼', '<span class="pf"> 플랫폼</span>'); document.body.appendChild(f);
-    const word = f.children[3], pf = f.querySelector('.pf'); f.style.width = 'auto';
-    const s0 = B.width / P.width, t0 = tA - .9, dur = 2.6; pf.style.opacity = 0; word.style.color = '#fbfbf8';
-    tl.set(b, { visibility: 'hidden' }, t0); tl.set(f, { opacity: 1 }, t0);
-    tl.fromTo(f, { x: B.left - R.left, y: (B.top + B.height / 2) - (R.top + R.height / 2), scale: s0 }, { x: 0, y: 0, scale: 1, duration: dur, ease: 'sine.inOut', immediateRender: false }, t0);
-    tl.fromTo(word, { color: '#fbfbf8' }, { color: '#3df2a6', duration: 1.4, immediateRender: false }, t0 + .8);
-    tl.fromTo(pf, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, t0 + dur - .15);
-    tl.set(d, { opacity: 1, scaleX: sx, scaleY: sy }, t0 + dur + .4); tl.set(f, { opacity: 0 }, t0 + dur + .4);
+    f.innerHTML = sp.innerHTML.replace(' 플랫폼', '<span class="pf"> 플랫폼</span>').replace(' <span style', '<span class="gap" style="display:inline-block;white-space:pre"> </span><span style'); document.body.appendChild(f);
+    const gap = f.querySelector('.gap'), gw = gap.getBoundingClientRect().width;
+    const word = gap.nextElementSibling, pf = f.querySelector('.pf'); f.style.width = 'auto';
+    const s0 = B.width / (P.width - gw), t0 = tA - 1.0, dur = 1.3; pf.style.opacity = 0;
+    const veil = document.createElement('div'); Object.assign(veil.style, { position: 'fixed', left: 0, top: 0, width: '1920px', height: '1080px', background: BG_STD, opacity: 0, zIndex: 150 }); document.body.appendChild(veil);
+    tl.fromTo(veil, { opacity: 0 }, { opacity: 1, duration: .45, ease: 'power1.inOut', immediateRender: false }, t0 - .45);
+    tl.fromTo(veil, { opacity: 1 }, { opacity: 0, duration: .7, ease: 'power1.inOut', immediateRender: false }, t0 + dur + .45); word.style.color = '#fbfbf8';
+    gap.style.width = '0px'; tl.fromTo(gap, { width: 0 }, { width: gw, duration: dur, ease: 'power2.inOut', immediateRender: false }, t0); tl.set(b, { visibility: 'hidden' }, t0); tl.set(f, { opacity: 1 }, t0);
+    tl.fromTo(f, { x: B.left - R.left }, { x: 0, duration: dur, ease: 'sine.inOut', immediateRender: false }, t0);
+    tl.fromTo(f, { y: (B.top + B.height / 2) - (R.top + R.height / 2), scale: s0 }, { y: 0, scale: 1, duration: dur, ease: 'power2.inOut', immediateRender: false }, t0);
+    tl.fromTo(word, { color: '#fbfbf8' }, { color: '#3df2a6', duration: .5, immediateRender: false }, t0 + dur - .3);
+    tl.fromTo(pf, { opacity: 0 }, { opacity: 1, duration: .35, immediateRender: false }, t0 + dur - .1);
+    tl.set(d, { opacity: 1, scaleX: sx, scaleY: sy }, t0 + dur + 1.2); tl.set(f, { opacity: 0 }, t0 + dur + 1.2);
     console.log('mo', tA.toFixed(2), JSON.stringify([B.left, B.top, B.width, P.left, P.top, P.width].map(Math.round)));
   };
 }
