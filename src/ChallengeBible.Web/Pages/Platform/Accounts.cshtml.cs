@@ -8,7 +8,7 @@ namespace ChallengeBible.Web.Pages.Platform;
 
 /// <summary>`/platform/accounts?q=&amp;id=` 계정 찾기(확정 시안: 플랫폼-계정찾기, 0035 · 0029). 플랫폼 관리자만.</summary>
 [Authorize(Policy = CurrentUser.PlatformAdminPolicy)]
-public class AccountsModel(PlatformAccountService accounts, ImpersonationService imp, AccountService signed, UserNameGate names) : PageModel, ITitled
+public class AccountsModel(PlatformAccountService accounts, ImpersonationService imp, AccountService signed, UserNameGate names, MissionDayDeleteService records) : PageModel, ITitled
 {
     public string Title => "계정 찾기";
     private string Me => User.UserName()!;
@@ -25,8 +25,8 @@ public class AccountsModel(PlatformAccountService accounts, ImpersonationService
     public string? TemporaryPassword { get; private set; }
     public string? Error { get; private set; }
     public bool AskMarks { get; private set; }
-    /// <summary>하루 기록 삭제 날짜 칸의 처음 값(한국 날짜).</summary>
-    public DateOnly Today => DateOnly.FromDateTime(DateTime.UtcNow.AddHours(9));
+    /// <summary>성경미션 기록이 있는 부서(보통 하나) — [성경미션 기록 보기](R-422).</summary>
+    public IReadOnlyList<(string Slug, string Name)> RecordTenants { get; private set; } = [];
 
     public bool AskImp { get; private set; }
 
@@ -121,6 +121,7 @@ public class AccountsModel(PlatformAccountService accounts, ImpersonationService
         var id = Id ?? (Hits.Count > 0 ? Hits[0].Id : null);
         Detail = id is { } x ? await accounts.DetailAsync(Me, x, ct) : null;
         Id = Detail?.Id;
+        RecordTenants = Detail is null ? [] : await records.TenantsAsync(Me, Detail.Id, ct);
         Move = Detail is null ? null : await accounts.MoveOptionsAsync(Me, Detail.Id, ct);
     }
 

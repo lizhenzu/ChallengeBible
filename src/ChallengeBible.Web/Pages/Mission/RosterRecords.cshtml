@@ -1,0 +1,78 @@
+@page "/{slug}/roster/records"
+@model RosterRecordsModel
+@* 성경미션 기록 관리(R-422, ADR 0187, 확정 시안 참여자_기록관리 1안): 이름 · 돌아가기, 달력(기록 있는 날과 점수), 고른 날의 미션, 확인, 삭제 *@
+@{
+    var member = Model.Tenant.IsApproved && !Model.Tenant.IsLobby;
+    var p = Model.Person;
+    var v = Model.Preview;
+    var thisMonth = new DateOnly(Model.Today.Year, Model.Today.Month, 1);
+    var date = Model.Date?.ToString("yyyy-MM-dd");
+}
+<link rel="stylesheet" href="~/css/mission-home.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/participants.css" asp-append-version="true" />
+<div class="mh pt">
+@await Html.PartialAsync("_MissionBar", (Model.Slug, member, "참여자"))
+<div class="pt-in rcd">
+    @if (v is not null)
+    {
+        <h1>정말 삭제할까요?</h1>
+        <form method="post" asp-page-handler="Delete" asp-route-slug="@Model.Slug" asp-route-u="@p.Id" asp-route-date="@date" asp-route-from="@Model.From" class="rcd-card">
+            @foreach (var l in v.Lines) { <input type="hidden" name="pick" value="@l.Code" /> }
+            <div class="rcd-box" role="alert">
+                <p><b>@p.Name</b>의 <b>@($"{Model.Date:M월 d일}")</b> 기록 <small>@Model.Tenant.Current.Name</small></p>
+                <p>@string.Join(", ", v.Lines.Select(l => l.Mission).Distinct())</p>
+                <p><b class="bad">@(v.Points)점이 빠져요</b> (@Model.YearText @v.Before.ToString("N0")점에서 @v.After.ToString("N0")점)</p>
+                @if (v.GiftShort) { <p><b class="bad">이미 선물에 쓴 점수보다 남은 점수가 적어져요.</b> 고른 선물은 그대로 있어요.</p> }
+                <p>순위, 연속 일수, 가족팀 점수도 바뀌어요.<br />되돌릴 수 없어요.</p>
+            </div>
+            <div class="rcd-two"><a class="rcd-no" href="@Model.Url(date: Model.Date)">취소</a><button type="submit" class="rcd-del">삭제</button></div>
+        </form>
+    }
+    else
+    {
+        <div class="rcd-top"><h1>@p.Name</h1><a href="@Model.BackUrl">@(Model.FromAccount ? "계정 찾기로" : "참여자로") 돌아가기</a></div>
+        @if (TempData["recMsg"] is string msg) { <p class="rcd-ok" role="status">@msg</p> }
+        <section class="rcd-card" aria-label="기록 달력">
+            <div class="rcd-nav">
+                <a href="@Model.Url(month: Model.Shown.AddMonths(-1))">이전 달</a>
+                <b>@Model.Shown.ToString("yyyy년 M월")</b>
+                @if (Model.Shown < thisMonth) { <a href="@Model.Url(month: Model.Shown.AddMonths(1))">다음 달</a> } else { <span aria-hidden="true">다음 달</span> }
+            </div>
+            <div class="rcd-cal">
+                @foreach (var w in "일월화수목금토") { <i aria-hidden="true">@w</i> }
+                @for (var i = 0; i < (int)Model.Shown.DayOfWeek; i++) { <span></span> }
+                @for (var d = Model.Shown; d.Month == Model.Shown.Month; d = d.AddDays(1))
+                {
+                    if (Model.Days.TryGetValue(d, out var pts)) { <a class="has" href="@Model.Url(date: d)" aria-current="@(d == Model.Date ? "date" : null)" aria-label="@RosterRecordsModel.DayText(d) @(pts)점"><b>@d.Day</b><small>@(pts)점</small></a> }
+                    else { <span class="d"><b>@d.Day</b></span> }
+                }
+            </div>
+            @if (Model.Date is { } at)
+            {
+                <div class="rcd-day"><b>@RosterRecordsModel.DayText(at)</b><b>@(Model.Lines.Sum(l => l.Points))점</b></div>
+                @if (Model.Error is not null) { <p class="rcd-err" role="alert">@Model.Error</p> }
+                @if (Model.Lines.Count == 0) { <p class="rcd-hint">이 날은 성경미션 기록이 없어요.</p> }
+                else
+                {
+                    <p class="rcd-hint">남길 것은 눌러서 「남김」으로 바꿔 주세요</p>
+                    <form method="get" action="/@Model.Slug/roster/records" data-records>
+                        <input type="hidden" name="u" value="@p.Id" /><input type="hidden" name="date" value="@date" /><input type="hidden" name="confirm" value="true" />
+                        @if (Model.FromAccount) { <input type="hidden" name="from" value="account" /> }
+                        @foreach (var l in Model.Lines)
+                        {
+                            <label class="rcd-row"><input type="checkbox" name="pick" value="@l.Code" checked autocomplete="off" data-points="@l.Points" aria-label="@l.Mission @l.Note 삭제" />
+                                <span class="rcd-ck" aria-hidden="true"><i>삭제</i><i>남김</i></span>
+                                <span class="rcd-nm"><b>@l.Mission</b><small>@l.Note</small></span><em>@(l.Points)점</em></label>
+                        }
+                        <button type="submit" class="rcd-del" data-go>고른 기록 @(Model.Lines.Count)개 삭제, @(Model.Lines.Sum(l => l.Points))점 빠짐</button>
+                    </form>
+                    <script src="~/js/mission-records.js" asp-append-version="true" defer></script>
+                }
+            }
+            else { <p class="rcd-hint rcd-none">@(Model.Days.Count > 0 ? "색칠된 날이 기록 있는 날이에요. 날짜를 눌러 주세요." : p.Latest is null ? "성경미션 기록이 아직 없어요." : "이 달은 성경미션 기록이 없어요.")</p> }
+        </section>
+    }
+</div>
+@if (member) { @await Html.PartialAsync("_MissionTab", (Model.Slug, "roster")) }
+</div>
+@if (member) { <partial name="_MissionDrawer" model="(Model.Tenant, (string?)null)" /> }

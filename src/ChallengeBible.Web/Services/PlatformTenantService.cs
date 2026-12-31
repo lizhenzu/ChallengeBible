@@ -9,6 +9,7 @@ public sealed record TenantRow(int Id, string Name, string Slug, string JoinCode
     string Status, int MemberCount, IReadOnlyList<(string UserName, string Name, string Email)> Admins, DateTime CreatedUtc, string TimeZoneId)
 {
     public bool JoinListed { get; init; }
+    public bool IsLobby { get; init; }
     /// <summary>부서 순서 번호(작을수록 앞, 응원 가족팀의 주인공 정하기에 쓴다 · ADR 0154). 영아부1 … 장년부9 · 중년부10 · 실버부11, 모르면 999.</summary>
     public int SortOrder { get; init; } = TenantOrder.Unknown;
     /// <summary>도전!!!성경필사를 켰는가(ADR 0099).</summary>
@@ -66,7 +67,7 @@ public sealed partial class PlatformTenantService(ISystemDb systemDb, TimeProvid
             .Select(a => new { a.TenantId, a.Id, DisplayName = AppUser.FullName(a.LastName, a.FirstName), a.Email }).ToList();
         return tenants.Select(t => new TenantRow(t.Id, t.Name, t.Slug, t.JoinCode.Trim(), t.ThemeColor, t.MissionEnabled, t.ReadingEnabled, t.Status,
                 counts.GetValueOrDefault(t.Id),
-                admins.Where(a => a.TenantId == t.Id).Select(a => (a.Id, a.DisplayName, a.Email)).ToList(), t.CreatedUtc, t.TimeZoneId) { SortOrder = t.SortOrder, JoinListed = t.JoinListed, CopyEnabled = t.CopyEnabled, MissionBookEnabled = t.MissionBookEnabled })
+                admins.Where(a => a.TenantId == t.Id).Select(a => (a.Id, a.DisplayName, a.Email)).ToList(), t.CreatedUtc, t.TimeZoneId) { IsLobby = t.IsLobby, SortOrder = t.SortOrder, JoinListed = t.JoinListed, CopyEnabled = t.CopyEnabled, MissionBookEnabled = t.MissionBookEnabled })
             .ToList();
     }
 

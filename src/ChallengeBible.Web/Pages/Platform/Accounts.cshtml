@@ -44,6 +44,12 @@
                 else
                 {
                     <div class="who"><span class="av">@(d.Name.Length > 1 ? d.Name[^2..] : d.Name)</span><div><h2>@d.Name</h2><small>아이디 @d.Id · @d.Email</small></div></div>
+                    @if (Model.RecordTenants.Count > 0)
+                    {
+                        <div class="rcd-go">
+                            @foreach (var (slug, name) in Model.RecordTenants) { <a class="btn p sm" href="/@slug/roster/records?u=@Uri.EscapeDataString(d.Id)&amp;from=account">성경미션 기록 보기@(Model.RecordTenants.Count > 1 ? $", {name}" : "")</a> }
+                        </div>
+                    }
                     <div class="facts">
                         <div><small>가입</small><b class="num">@d.CreatedUtc.ToString("yyyy.MM.dd")</b></div>
                     </div>
@@ -161,13 +167,6 @@
                                 </form>
                             }
                         }
-                        <form method="get" action="/platform/accounts/day" class="mday-go" id="day">
-                            <div><b>성경미션 하루 기록 삭제</b><span>잘못 들어간 하루의 미션 기록과 점수를 지워요.</span></div>
-                            @if (TempData["dayDeleted"] is string dayDone) { <p class="okmsg mday-ok" role="status">@dayDone</p><span class="mday-note">누가, 언제, 무엇을 지웠는지 「이 계정 관련 기록」에 남아요.</span> }
-                            <input type="hidden" name="q" value="@Model.Q" /><input type="hidden" name="id" value="@d.Id" />
-                            <input type="date" name="date" value="@Model.Today.ToString("yyyy-MM-dd")" max="@Model.Today.ToString("yyyy-MM-dd")" required aria-label="기록을 지울 날짜" />
-                            <button type="submit" class="btn p sm">이 날 기록 보기</button>
-                        </form>
                     </div>
                     <div>
                         <h3>이 계정 관련 기록</h3>

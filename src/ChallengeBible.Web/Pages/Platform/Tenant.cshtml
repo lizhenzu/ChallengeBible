@@ -14,6 +14,7 @@
         <h1><i class="dot" style="background:@TenantsModel.ColorVar(t.ThemeColor)"></i>@t.Name</h1>
         <small>/@t.Slug · 참여 코드 <b class="num">@t.JoinCode</b> · 소속 @(t.MemberCount)명 · 만든 날 @t.CreatedUtc.ToString("yyyy.MM.dd")</small>
         <partial name="_TenantTags" model="t" />
+        @if (!t.IsLobby && t.Status == TenantStatus.Active) { <a class="btn s sm" href="/@t.Slug/roster" style="width:max-content;margin-top:10px">성경미션 참여자 보기</a> }
     </div>
     <nav class="tnd-tabs" aria-label="부서 설정">
         @foreach (var (k, l) in TenantModel.Tabs) { <a href="@TenantModel.Url(t.Id, k, null)" aria-current="@(Model.Tab == k ? "page" : "false")">@l</a> }

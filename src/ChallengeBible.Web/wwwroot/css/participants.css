@@ -13,7 +13,7 @@
 .pt-search { flex: 1 1 220px; min-width: 0; margin: 0; }
 .pt-search label { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border: 1.5px solid #B4DFD4; border-radius: 5px; background: #fff; }
 .pt-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 14px; color: #12302A; font-family: inherit; }
-.pt-search label:focus-within { border-color: #0D7A68; }
+.pt-search label:focus-within { border-color: var(--ring-key); }
 
 .pt-sort { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
 .pt-sort span { font-size: 12px; font-weight: 700; color: #3F665D; margin-right: 2px; }
@@ -48,3 +48,56 @@
   .pt-pts { grid-area: pts; }
   .pt-meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding-left: 56px; }
 }
+
+/* 이름 줄 버튼: [응원하기](ADR 0154) · [기록 관리](플랫폼 관리자만, ADR 0187). 줄 아래 한 칸을 다 쓰고 이름과 줄을 맞춘다 */
+.pt-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; padding-left: 56px; }
+.pt-cheer-f { margin: 0; }
+.mh .pt-cheer, .mh .pt-rec { display: inline-flex; align-items: center; min-height: 36px; padding: 5px 12px; border: 1.5px solid #0D7A68; border-radius: 99px; background: #fff; color: #0D7A68; font-size: 13px; font-weight: 800; }
+.mh .pt-rec { background: #0D7A68; color: #fff; }
+.mh .pt-cheer.sent { border-color: #C9D6D2; color: #5F6F6B; background: #F4F7F6; cursor: default; }
+
+/* 성경미션 기록 관리(/{부서}/roster/records, R-422, ADR 0187 시안 1안) */
+.pt-in.rcd { max-width: 560px; }
+.rcd h1 { font-size: 22px; font-weight: 900; letter-spacing: -.4px; min-width: 0; overflow-wrap: anywhere; }
+.rcd-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.mh .rcd-top a, .mh .rcd-nav a, .rcd-nav span { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 5px; background: #EEF2F1; color: #12302A; font-size: 13px; font-weight: 700; }
+.mh .rcd-top a { background: #fff; }
+.rcd-nav span { opacity: .4; }
+.rcd-card { display: block; margin-top: 10px; padding: 14px 14px 12px; border-radius: 5px; background: #fff; }
+.mh .rcd-ok { margin-top: 10px; padding: 12px 14px; border-radius: 5px; background: #DDF2EC; color: #0A5F51; font-size: 14.5px; font-weight: 700; line-height: 1.5; white-space: pre-line; word-break: keep-all; }
+.rcd-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.rcd-nav b { font-size: 16px; }
+.rcd-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.rcd-cal > i { font-style: normal; font-size: 12px; font-weight: 700; color: #3F665D; padding-bottom: 2px; }
+.rcd-cal .d, .mh .rcd-cal .has { display: block; height: 44px; padding-top: 4px; border-radius: 5px; color: #7C8D88; }
+.rcd-cal b { display: block; font-size: 14px; line-height: 19px; font-weight: 500; }
+.rcd-cal small { display: block; font-size: 12px; line-height: 16px; font-weight: 800; color: #0D7A68; }
+.mh .rcd-cal .has { background: #DDF2EC; color: #12302A; }
+.rcd-cal .has b { font-weight: 800; }
+.mh .rcd-cal .has[aria-current], .rcd-cal .has[aria-current] small { background: #0D7A68; color: #fff; }
+.rcd-day { display: flex; justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1.5px solid #E3EAE8; font-size: 16px; }
+.mh .rcd-hint { margin: 3px 0 4px; font-size: 13px; color: #3F665D; word-break: keep-all; }
+.mh .rcd-none { margin-top: 14px; padding: 12px 0; text-align: center; }
+.mh .rcd-err { margin: 8px 0; padding: 10px 12px; border-radius: 5px; background: #FDEEEE; color: #B3332E; font-size: 13.5px; font-weight: 700; }
+.rcd-row { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 7px 0; border-bottom: 1px solid #EFECE4; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rcd-row:focus-within { box-shadow: none; }
+.rcd-row input { position: absolute; width: 48px; height: 32px; margin: 0; opacity: 0; }
+.rcd-row input:focus-visible + .rcd-ck { box-shadow: 0 0 0 2px var(--ring), 0 0 0 6px var(--ring-glow); }
+.rcd-ck { flex: none; width: 48px; padding: 6px 0; border-radius: 99px; background: #EEF2F1; color: #5F6F6B; font-size: 12.5px; font-weight: 800; line-height: 1.5; text-align: center; }
+.rcd-ck i { font-style: normal; }
+.rcd-ck i:first-child, .rcd-row input:checked + .rcd-ck i:last-child { display: none; }
+.rcd-row input:checked + .rcd-ck { background: #FDEEEE; color: #B3332E; }
+.rcd-row input:checked + .rcd-ck i:first-child { display: inline; }
+.rcd-nm { flex: 1; min-width: 0; }
+.rcd-nm b { display: block; font-size: 15px; }
+.rcd-nm small { font-size: 12.5px; color: #3F665D; word-break: keep-all; }
+.rcd-row em { flex: none; font-style: normal; font-weight: 800; }
+.mh .rcd-del, .mh .rcd-no { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; border: 0; border-radius: 5px; background: #B3332E; color: #fff; font-size: 15px; font-weight: 800; }
+.mh .rcd-no { background: #EEF2F1; color: #12302A; }
+.rcd-row + .rcd-del { margin-top: 12px; }
+.mh .rcd-del:disabled { opacity: .45; cursor: not-allowed; }
+.rcd-box { padding: 14px 16px; border-radius: 5px; background: #FDF1F0; line-height: 1.6; word-break: keep-all; }
+.rcd-box p + p { margin-top: 8px; }
+.rcd-box small { color: #3F665D; font-size: 13px; }
+.rcd-box .bad { color: #B3332E; }
+.rcd-two { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 10px; }
