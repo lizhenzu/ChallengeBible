@@ -6560,7 +6560,7 @@ if (/[?&]mo=1/.test(location.search) && /^(c3132|c36_b)$/.test(window.SCENE)) {
     const veil = document.createElement('div'); Object.assign(veil.style, { position: 'fixed', left: 0, top: 0, width: '1920px', height: '1080px', background: BG_STD, opacity: 0, zIndex: 150 }); document.body.appendChild(veil);
     tl.fromTo(veil, { opacity: 0 }, { opacity: 1, duration: .45, ease: 'power1.inOut', immediateRender: false }, t0 - .45);
     tl.fromTo(veil, { opacity: 1 }, { opacity: 0, duration: .7, ease: 'power1.inOut', immediateRender: false }, t0 + dur + .45); word.style.color = '#fbfbf8';
-    gap.style.width = '0px'; tl.fromTo(gap, { width: 0 }, { width: gw, duration: dur, ease: 'power2.inOut', immediateRender: false }, t0); tl.set(b, { visibility: 'hidden' }, t0); tl.set(f, { opacity: 1 }, t0);
+    gap.style.width = '0px'; if (!/[?&]ms=3/.test(location.search)) tl.fromTo(gap, { width: 0 }, { width: gw, duration: dur, ease: 'power2.inOut', immediateRender: false }, t0); else gap.style.width = gw + 'px'; tl.set(b, { visibility: 'hidden' }, t0); tl.set(f, { opacity: 1 }, t0);
     const MS = new URLSearchParams(location.search).get('ms') || '1';   // 앞부분 시안: 1 곡선 이동 · 2 빛 줄 변신 · 3 글자 하나씩
     const dy0 = (B.top + B.height / 2) - (R.top + R.height / 2);
     if (MS === '1') {
@@ -6576,7 +6576,7 @@ if (/[?&]mo=1/.test(location.search) && /^(c3132|c36_b)$/.test(window.SCENE)) {
       tl.set(g, { opacity: 0 }, t0 + .3); tl.set(ln, { opacity: 1 }, t0 + .28);
       tl.to(ln, { x: R.left - B.left, width: R.width, duration: .65, ease: 'power2.inOut' }, t0 + .32); tl.to(ln, { y: (R.top + R.height / 2) - (B.top + B.height / 2), duration: .65, ease: 'power3.inOut' }, t0 + .32);
       tl.set(word, { color: '#3df2a6' }, t0 + .9); tl.set(pf, { opacity: 1 }, t0 + .9); tl.set(f, { opacity: 1 }, t0 + .95);
-      tl.fromTo(f, { scaleY: .03 }, { scaleY: 1, duration: .5, ease: 'back.out(1.8)', immediateRender: false }, t0 + .95); tl.to(ln, { opacity: 0, duration: .15 }, t0 + .93);
+      tl.fromTo(f, { scaleY: .35 }, { scaleY: 1, duration: .45, ease: 'back.out(1.8)', immediateRender: false }, t0 + .95); tl.set(ln, { opacity: 0 }, t0 + .95);
     } else {
       gap.style.width = gw + 'px'; const chars = [];
       [...f.childNodes].forEach(n => { const host = n.nodeType === 3 ? f : n; if (host === gap || host === pf) return; const txt = n.textContent; const frag = document.createDocumentFragment();
