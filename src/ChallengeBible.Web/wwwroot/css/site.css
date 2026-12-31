@@ -5488,3 +5488,42 @@ body:has(main.fmt) .fmt-who label { border-radius: 5px; }
 .vs-t th, .vs-t td { padding: 8px 4px; border-bottom: 1px solid var(--rule); text-align: right; }
 .vs-t th:first-child, .vs-t td:first-child { text-align: left; }
 .vs-t th { font-size: 12px; color: var(--dim); }
+
+/* 플랫폼 › 계정 찾기 › 성경미션 하루 기록 삭제(R-421, ADR 0186) */
+.pa-det .mday-go { width: 100%; margin: 0; max-width: none; display: grid; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.pa-det .mday-go b { display: block; font-size: 15px; }
+.pa-det .mday-go span { font-size: 13px; color: var(--dim); word-break: keep-all; }
+.pa-det .mday-go input[type="date"] { width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); font: inherit; font-size: 16px; font-weight: 600; }
+.pa-det .mday-go .btn { width: 100%; min-height: 48px; }
+.pa-det .okmsg.mday-ok { white-space: pre-line; word-break: keep-all; }
+.mday { width: 100%; max-width: 480px; margin: 0 auto; }
+.mday h1 { margin: 0 0 10px; word-break: keep-all; }
+.mday-lead { margin: 0 0 8px; font-size: 14px; color: var(--dim); word-break: keep-all; }
+.mday form { display: grid; gap: 10px; }
+.mday .btn { width: 100%; min-height: 48px; font-size: 16px; }
+.mday .btn:disabled { opacity: .4; cursor: not-allowed; }
+.mday .bad { color: var(--bad); }
+.mday-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 0; border-bottom: 1px solid var(--rule); cursor: pointer; }
+.mday-row:last-child { border-bottom: 0; }
+.mday-row input { position: absolute; opacity: 0; width: 50px; height: 34px; margin: 0; }
+.mday-ck { flex: none; width: 50px; padding: 7px 0; border-radius: 99px; background: var(--soft); color: var(--dim); font-size: 13px; font-weight: 800; line-height: 1.5; text-align: center; }
+.mday-ck i { font-style: normal; }
+.mday-ck i:first-child, .mday-row input:checked + .mday-ck i:last-child { display: none; }
+.mday-row input:checked + .mday-ck { background: var(--bad-bg); color: var(--bad); }
+.mday-row input:checked + .mday-ck i:first-child { display: inline; }
+.mday-nm { min-width: 0; flex: 1; }
+.mday-nm b { display: block; font-size: 16px; }
+.mday-nm small { font-size: 13.5px; color: var(--dim); word-break: keep-all; }
+.mday-row em { flex: none; font-style: normal; font-weight: 800; }
+.mday-sum { display: flex; justify-content: space-between; margin: 0; font-weight: 800; }
+.mday .mday-del { background: var(--bad-bg); color: var(--bad); }
+.mday-box { padding: 14px 16px; border-radius: 14px; background: var(--bad-bg); word-break: keep-all; line-height: 1.6; }
+.mday-box p { margin: 0 0 8px; } .mday-box p:last-child { margin: 0; }
+.mday-box small { color: var(--dim); }
+.mday-two { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.mday-row { -webkit-tap-highlight-color: transparent; }
+.mday-row:focus-within { box-shadow: none; }
+.mday-row input:focus-visible + .mday-ck { box-shadow: 0 0 0 2px var(--ring), 0 0 0 6px var(--ring-glow); }
+.pa-det .mday-go input[type="date"]:focus { outline: none; border-color: var(--ring-key); box-shadow: 0 0 0 4px var(--ring-glow); }
+.mday > .err { margin: 0 0 10px; }
+.pa-det .mday-go .mday-note { margin: 0; }

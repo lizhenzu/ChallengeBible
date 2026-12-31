@@ -161,6 +161,13 @@
                                 </form>
                             }
                         }
+                        <form method="get" action="/platform/accounts/day" class="mday-go" id="day">
+                            <div><b>성경미션 하루 기록 삭제</b><span>잘못 들어간 하루의 미션 기록과 점수를 지워요.</span></div>
+                            @if (TempData["dayDeleted"] is string dayDone) { <p class="okmsg mday-ok" role="status">@dayDone</p><span class="mday-note">누가, 언제, 무엇을 지웠는지 「이 계정 관련 기록」에 남아요.</span> }
+                            <input type="hidden" name="q" value="@Model.Q" /><input type="hidden" name="id" value="@d.Id" />
+                            <input type="date" name="date" value="@Model.Today.ToString("yyyy-MM-dd")" max="@Model.Today.ToString("yyyy-MM-dd")" required aria-label="기록을 지울 날짜" />
+                            <button type="submit" class="btn p sm">이 날 기록 보기</button>
+                        </form>
                     </div>
                     <div>
                         <h3>이 계정 관련 기록</h3>

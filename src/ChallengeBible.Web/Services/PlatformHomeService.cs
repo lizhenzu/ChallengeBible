@@ -136,6 +136,7 @@ public sealed class PlatformHomeService(ISystemDb systemDb, TenantClock clock)
         PlatformAccountService.ResetPasswordAction => $"임시 비밀번호 발급 · {Target(detail)}",
         PasswordRecoveryService.SelfResetAction => $"본인 비밀번호 찾기 · {Target(detail)}",
         PlatformAccountService.ResetMarksAction => $"성경 읽음 · 책갈피 초기화 · {Target(detail)}",
+        MissionDayDeleteService.LogAction => $"성경미션 하루 기록 삭제 · {Target(detail)}",
         PlatformAccountService.MoveDeptAction => $"부서 바로 옮기기 · {Target(detail)}",
         _ => detail is null ? action : $"{action} · {detail}",
     };

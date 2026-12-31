@@ -67,6 +67,7 @@ builder.Services.AddScoped<PlatformTodayService>();   // 오늘 현황(플랫폼
 builder.Services.AddScoped<LastLoginService>();   // 마지막 접속(ADR 0176)
 builder.Services.AddScoped<VisitService>();   // 방문 통계(ADR 0182)
 builder.Services.AddScoped<PlatformAccountService>();
+builder.Services.AddScoped<MissionDayDeleteService>();
 builder.Services.AddScoped<RuleService>();
 builder.Services.AddScoped<PlatformRuleService>();
 builder.Services.AddScoped<MemberDetailService>();

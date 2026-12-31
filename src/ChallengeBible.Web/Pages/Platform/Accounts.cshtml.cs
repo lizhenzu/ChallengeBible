@@ -25,6 +25,8 @@ public class AccountsModel(PlatformAccountService accounts, ImpersonationService
     public string? TemporaryPassword { get; private set; }
     public string? Error { get; private set; }
     public bool AskMarks { get; private set; }
+    /// <summary>하루 기록 삭제 날짜 칸의 처음 값(한국 날짜).</summary>
+    public DateOnly Today => DateOnly.FromDateTime(DateTime.UtcNow.AddHours(9));
 
     public bool AskImp { get; private set; }
 
