@@ -289,7 +289,7 @@
     X.forEach((x, i) => { const g = el('div', '', { position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px', transformOrigin: x + 'px 700px' }); k.cam.appendChild(g);
       k.box(x, 690, 300, 300, { borderRadius: '50%', overflow: 'hidden', background: CR, border: '9px solid ' + C[i], boxShadow: '0 20px 50px #000a, 0 0 50px ' + C[i] + '66' }, pic[i], g);
       const lb = k.txt(862, 62, L[i][0] + ' ' + span(C[i], L[i][1]), x, 540); gsap.set(lb, { opacity: 1 }); g.appendChild(lb); gsap.set(g, { opacity: 0 });
-      lines.push(k.link(svg, 960, 450, x, 540, C[i], at[i] - .15, .35));
+      lines.push(k.link(svg, 960, 450, x, 540, C[i], at[i] + .05, .35));
       tl.fromTo(g, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.8)', immediateRender: false }, at[i]); sfx(at[i], 'pop', .8); k.burst(x, 690, at[i] + .1, 12, 230); nodes.push(g); });
     const s = k.txt(955, 74, span(KG, '매일성경 한 권') + '으로 이어집니다'); k.show(s, b.s + 4.4); sfx(b.s + 4.4, 'bell', .7);
     tl.to(bk, { scale: .88, duration: .3, yoyo: true, repeat: 1, ease: 'sine.inOut' }, b.s + 4.4); k.burst(960, 300, b.s + 4.5, 26, 560);

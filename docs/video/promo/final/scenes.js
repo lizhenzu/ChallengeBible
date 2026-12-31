@@ -2782,7 +2782,7 @@ function c32poster(tl, S, O, TMp) {
   // 3) 얼굴 줄
   tl.fromTo(kids, { opacity: 0, scaleX: .1 * sB, scaleY: .4 * sB }, { opacity: 1, scaleX: sB, scaleY: sB, duration: .8, ease: 'back.out(1.7)', immediateRender: false }, (TMp ? TMp.kids : 7.0));
   // 4) 하나의 말씀 · 하나의 팀 · 하나의 도전
-  tags.forEach((e, i) => { tl.fromTo(e, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(3)', immediateRender: false }, (TMp ? TMp.tag[i] : 9.4 + i * .7)); sfx(O + (TMp ? TMp.tag[i] : 9.4 + i * .7), 'pop', .5); });   // 8단계: 목소리(「하나의 말씀 · 팀 · 도전」)와 겹쳐 효과음이 17dB 크게 튐 → .9 에서 .5 로
+  tags.forEach((e, i) => { tl.fromTo(e, AN ? { opacity: 0, y: 22 } : { opacity: 0, scale: .3 }, Object.assign({ opacity: 1, duration: .5, immediateRender: false }, AN ? { y: 0, ease: 'power2.out' } : { scale: 1, ease: 'back.out(3)' }), (TMp ? TMp.tag[i] : 9.4 + i * .7)); sfx(O + (TMp ? TMp.tag[i] : 9.4 + i * .7), 'pop', .5); });   // 8단계: 목소리(「하나의 말씀 · 팀 · 도전」)와 겹쳐 효과음이 17dB 크게 튐 → .9 에서 .5 로
   gsap.set(tagW, { scale: sG }); gsap.set(title, { scale: sT, transformOrigin: '387px 58px' }); gsap.set(band, { scale: sB, transformOrigin: '960px 804px' }); gsap.set(kids, { scale: sB, transformOrigin: '960px ' + (865 + (sB - 1) * 70) + 'px' });
   // 완성 뒤 숨쉬기
   tl.to(pl, { y: -8, duration: .9, yoyo: true, repeat: 5, ease: 'sine.inOut', stagger: .1 }, 8.6); tl.to(kids, { y: -8, duration: 1.0, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 8.2);
@@ -5212,7 +5212,7 @@ function build(tl, T) {
       if (window.SCENE == 'c14n_mt' || window.SCENE == 'c15n_mt') { const kd = [...S.querySelectorAll('div')].filter(d => d.style.left == '1290px'); kd.forEach((d, i) => { if (i >= 1 || V11 && window.SCENE == 'c14n_mt') d.style.display = 'none'; else Object.assign(d.style, { left: '1520px', width: '380px', font: '800 62px ' + F }); }); }
       const TKV = new URLSearchParams(location.search).get('tk');   // 1 알약 작게 · 2 지금 단계 이름만 · 3 번호 원만(지금 단계 크게)
       if (TKV && (window.SCENE == 'c13n_mt' || window.SCENE == 'c14n_mt' || window.SCENE == 'c15n_mt' || window.SCENE == 'c15f_mt' || window.SCENE == 'c15f_tf' || window.SCENE == 'c12n_mg' || window.SCENE == 'c12n_mq')) { const ch = [...g.children], oo = K ? 2 : 1;
-        for (let i = 0; i < 4; i++) { const cr = ch[oo + 2 * i], pl = ch[oo + 1 + 2 * i], y = Y0 + i * DY;
+        for (let i = 0; i < 4; i++) { const cr = ch[oo + 2 * i], pl = ch[oo + 1 + 2 * i], y = Y0 + i * DY; if (cr) cr.style.zIndex = 6;
           if (TKV == '1') Object.assign(pl.style, { width: '142px', height: '50px', left: (X + 34) + 'px', top: (y - 25) + 'px', font: '900 36px ' + F, borderRadius: '13px' });
           if (TKV == '2' && i != K) pl.style.opacity = 0;
           if (TKV == '3') { pl.style.opacity = 0; if (i == K) gsap.set(cr, { scale: 1.5 }); } } }
