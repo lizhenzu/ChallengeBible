@@ -6556,15 +6556,40 @@ if (/[?&]mo=1/.test(location.search) && /^(c3132|c36_b)$/.test(window.SCENE)) {
     f.innerHTML = sp.innerHTML.replace(' 플랫폼', '<span class="pf"> 플랫폼</span>').replace(' <span style', '<span class="gap" style="display:inline-block;white-space:pre"> </span><span style'); document.body.appendChild(f);
     const gap = f.querySelector('.gap'), gw = gap.getBoundingClientRect().width;
     const word = gap.nextElementSibling, pf = f.querySelector('.pf'); f.style.width = 'auto';
-    const s0 = B.width / (P.width - gw), t0 = tA - 1.0, dur = 1.3; pf.style.opacity = 0;
+    const s0 = B.width / (P.width - gw), t0 = tA - 1.0, dur = /[?&]ms=3/.test(location.search) ? 2.0 : /[?&]ms=2/.test(location.search) ? 1.5 : 1.3; pf.style.opacity = 0;
     const veil = document.createElement('div'); Object.assign(veil.style, { position: 'fixed', left: 0, top: 0, width: '1920px', height: '1080px', background: BG_STD, opacity: 0, zIndex: 150 }); document.body.appendChild(veil);
     tl.fromTo(veil, { opacity: 0 }, { opacity: 1, duration: .45, ease: 'power1.inOut', immediateRender: false }, t0 - .45);
     tl.fromTo(veil, { opacity: 1 }, { opacity: 0, duration: .7, ease: 'power1.inOut', immediateRender: false }, t0 + dur + .45); word.style.color = '#fbfbf8';
     gap.style.width = '0px'; tl.fromTo(gap, { width: 0 }, { width: gw, duration: dur, ease: 'power2.inOut', immediateRender: false }, t0); tl.set(b, { visibility: 'hidden' }, t0); tl.set(f, { opacity: 1 }, t0);
+    const MS = new URLSearchParams(location.search).get('ms') || '1';   // 앞부분 시안: 1 곡선 이동 · 2 빛 줄 변신 · 3 글자 하나씩
+    const dy0 = (B.top + B.height / 2) - (R.top + R.height / 2);
+    if (MS === '1') {
     tl.fromTo(f, { x: B.left - R.left }, { x: 0, duration: dur, ease: 'sine.inOut', immediateRender: false }, t0);
     tl.fromTo(f, { y: (B.top + B.height / 2) - (R.top + R.height / 2), scale: s0 }, { y: 0, scale: 1, duration: dur, ease: 'power2.inOut', immediateRender: false }, t0);
     tl.fromTo(word, { color: '#fbfbf8' }, { color: '#3df2a6', duration: .5, immediateRender: false }, t0 + dur - .3);
     tl.fromTo(pf, { opacity: 0 }, { opacity: 1, duration: .35, immediateRender: false }, t0 + dur - .1);
+    } else if (MS === '2') {
+      const g = f.cloneNode(true); document.body.appendChild(g); g.querySelector('.pf').style.opacity = 0; g.querySelector('.gap').style.width = '0px';
+      const ln = document.createElement('div'); Object.assign(ln.style, { position: 'fixed', left: B.left + 'px', top: (B.top + B.height / 2 - 4) + 'px', width: B.width + 'px', height: '8px', borderRadius: '4px', background: 'linear-gradient(90deg,#ff4fa3,#ffffff,#3df2a6)', boxShadow: '0 0 30px rgba(255,255,255,.8)', opacity: 0, zIndex: 998 }); document.body.appendChild(ln);
+      tl.set(f, { opacity: 0 }, t0); tl.set(g, { opacity: 1 }, t0); gap.style.width = gw + 'px';
+      tl.fromTo(g, { x: B.left - R.left, y: dy0, scaleX: s0, scaleY: s0 }, { x: B.left - R.left, y: dy0, scaleX: s0, scaleY: .03, duration: .3, ease: 'power2.in', immediateRender: false }, t0);
+      tl.set(g, { opacity: 0 }, t0 + .3); tl.set(ln, { opacity: 1 }, t0 + .28);
+      tl.to(ln, { x: R.left - B.left, width: R.width, duration: .65, ease: 'power2.inOut' }, t0 + .32); tl.to(ln, { y: (R.top + R.height / 2) - (B.top + B.height / 2), duration: .65, ease: 'power3.inOut' }, t0 + .32);
+      tl.set(word, { color: '#3df2a6' }, t0 + .9); tl.set(pf, { opacity: 1 }, t0 + .9); tl.set(f, { opacity: 1 }, t0 + .95);
+      tl.fromTo(f, { scaleY: .03 }, { scaleY: 1, duration: .5, ease: 'back.out(1.8)', immediateRender: false }, t0 + .95); tl.to(ln, { opacity: 0, duration: .15 }, t0 + .93);
+    } else {
+      gap.style.width = gw + 'px'; const chars = [];
+      [...f.childNodes].forEach(n => { const host = n.nodeType === 3 ? f : n; if (host === gap || host === pf) return; const txt = n.textContent; const frag = document.createDocumentFragment();
+        [...txt].forEach(c => { if (c === ' ') { frag.appendChild(document.createTextNode(c)); return; } const e = document.createElement('span'); e.textContent = c; e.style.display = 'inline-block'; e.style.transformOrigin = '0 50%'; frag.appendChild(e); chars.push([e, n]); });
+        if (n.nodeType === 3) n.replaceWith(frag); else { n.textContent = ''; n.appendChild(frag); } });
+      const fr = f.getBoundingClientRect(), pos = chars.map(([e]) => e.getBoundingClientRect());
+      tl.set(f, { x: 0, y: 0, scale: 1 }, t0);
+      chars.forEach(([e, n], i) => { const r = pos[i], inGreen = n === word, sxp = B.left + (r.left - fr.left - (inGreen ? gw : 0)) * s0, t = t0 + (chars.length - 1 - i) * .1;
+        tl.set(e, { x: sxp - r.left, y: dy0, scale: s0 }, t0);
+        tl.to(e, { x: 0, duration: 1.0, ease: 'sine.inOut' }, t); tl.to(e, { y: 0, scale: 1, duration: 1.0, ease: 'back.inOut(1.4)' }, t); });
+      tl.fromTo(word, { color: '#fbfbf8' }, { color: '#3df2a6', duration: .5, immediateRender: false }, t0 + 1.6);
+      tl.fromTo(pf, { opacity: 0 }, { opacity: 1, duration: .35, immediateRender: false }, t0 + 1.85);
+    }
     tl.set(d, { opacity: 1, scaleX: sx, scaleY: sy }, t0 + dur + 1.2); tl.set(f, { opacity: 0 }, t0 + dur + 1.2);
     console.log('mo', tA.toFixed(2), JSON.stringify([B.left, B.top, B.width, P.left, P.top, P.width].map(Math.round)));
   };
