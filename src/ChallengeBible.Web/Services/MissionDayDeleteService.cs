@@ -16,7 +16,7 @@ public sealed record MissionDayPreview(IReadOnlyList<MissionDayLine> Lines, int 
 public sealed record MissionRecordPerson(string Id, string Name, DateOnly? Latest);
 
 /// <summary>
-/// 성경미션 기록 관리(R-421 · R-422, ADR 0186 · 0187). 플랫폼 관리자만. 한 부서에서 한 사람의 기록을 달력으로 보고, 하루에서 고른 항목만 지운다.
+/// 성경미션 기록 관리(R-421 · R-422, ADR 0186 · 0187). 플랫폼 관리자와 그 부서의 관리자만. 한 부서에서 한 사람의 기록을 달력으로 보고, 하루에서 고른 항목만 지운다.
 /// 점수 · 순위 · 연속 일수 · 가족팀 점수는 수행 줄을 더해 계산하므로 저절로 바뀐다. 선물과 시상 기록은 건드리지 않는다.
 /// 시스템 연결이라 부서 거르기가 저절로 되지 않는다 — 모든 조회에 부서 번호를 넣는다.
 /// </summary>
@@ -24,12 +24,15 @@ public sealed class MissionDayDeleteService(ISystemDb systemDb, RuleService rule
 {
     public const string LogAction = "MissionDayDeleted";
 
-    private async Task<AppDbContext> OpenAsync(string actor, CancellationToken ct)
+    /// <summary>플랫폼 관리자, 또는 tenantId 부서에 소속된 부서 관리자. tenantId 가 없으면(부서를 넘나드는 조회) 플랫폼 관리자만.</summary>
+    private async Task<AppDbContext> OpenAsync(string actor, int? tenantId, CancellationToken ct)
     {
         var ctx = systemDb.Create(actor);
         if (await AccountService.IsActivePlatformAdminAsync(ctx, actor, ct)) return ctx;
+        if (tenantId is { } t && await ctx.Users.AsNoTracking().FirstOrDefaultAsync(u => u.UserName == actor, ct) is { } me
+            && !me.IsDisabled(time.GetUtcNow()) && await GiftCatalogService.IsDeptAdminAsync(ctx, actor, t, ct)) return ctx;
         await ctx.DisposeAsync();
-        throw new UnauthorizedAccessException("플랫폼 관리자만 할 수 있어요.");
+        throw new UnauthorizedAccessException("관리자만 할 수 있어요.");
     }
 
     private static IQueryable<MissionActivity> Acts(AppDbContext ctx, int tenantId, string userName) =>
@@ -69,21 +72,23 @@ public sealed class MissionDayDeleteService(ISystemDb systemDb, RuleService rule
         return lines.OrderBy(l => l.Item).Select(l => l.Line).ToList();
     }
 
-    /// <summary>이 부서에서의 그 사람. 없는 계정이면 null.</summary>
+    /// <summary>이 부서에서의 그 사람. 없는 계정이거나, 이 부서 소속도 기록도 없으면 null(다른 부서 사람의 이름이 보이지 않게).</summary>
     public async Task<MissionRecordPerson?> PersonAsync(string actor, int tenantId, string id, CancellationToken ct = default)
     {
-        await using var ctx = await OpenAsync(actor, ct);
+        await using var ctx = await OpenAsync(actor, tenantId, ct);
         var u = await ctx.Users.AsNoTracking().SingleOrDefaultAsync(x => x.UserName == id, ct);
         if (u is null) return null;
         var act = await Acts(ctx, tenantId, u.UserName!).MaxAsync(a => (DateOnly?)a.MissionDate, ct);
         var quiz = await Tries(ctx, tenantId, u.UserName!).MaxAsync(q => (DateOnly?)q.MissionDate, ct);
-        return new(u.UserName!, u.DisplayName, act is null || quiz > act ? quiz : act);
+        var latest = act is null || quiz > act ? quiz : act;
+        if (latest is null && !await ctx.DeptRoles.IgnoreQueryFilters().AnyAsync(d => d.TenantId == tenantId && d.UserId == u.Id, ct)) return null;
+        return new(u.UserName!, u.DisplayName, latest);
     }
 
     /// <summary>그달에 기록이 있는 날과 그날 점수. 오답만 있는 날도 0점으로 나온다.</summary>
     public async Task<IReadOnlyDictionary<DateOnly, int>> MonthAsync(string actor, int tenantId, string id, DateOnly month, CancellationToken ct = default)
     {
-        await using var ctx = await OpenAsync(actor, ct);
+        await using var ctx = await OpenAsync(actor, tenantId, ct);
         var from = new DateOnly(month.Year, month.Month, 1);
         var to = from.AddMonths(1);
         var acts = await Acts(ctx, tenantId, id).AsNoTracking().Where(a => a.MissionDate >= from && a.MissionDate < to).Select(a => new { a.MissionDate, a.Points }).ToListAsync(ct);
@@ -96,14 +101,14 @@ public sealed class MissionDayDeleteService(ISystemDb systemDb, RuleService rule
     /// <summary>그 사람이 그날 한 미션.</summary>
     public async Task<IReadOnlyList<MissionDayLine>> DayAsync(string actor, int tenantId, string id, DateOnly date, CancellationToken ct = default)
     {
-        await using var ctx = await OpenAsync(actor, ct);
+        await using var ctx = await OpenAsync(actor, tenantId, ct);
         return await LinesAsync(ctx, tenantId, id, date, ct);
     }
 
     /// <summary>이 사람의 성경미션 기록이 있는 운영 중 부서들(정지된 부서는 화면이 열리지 않는다 · 계정 찾기의 [성경미션 기록 보기]).</summary>
     public async Task<IReadOnlyList<(string Slug, string Name)>> TenantsAsync(string actor, string id, CancellationToken ct = default)
     {
-        await using var ctx = await OpenAsync(actor, ct);
+        await using var ctx = await OpenAsync(actor, null, ct);
         var ids = await ctx.MissionActivities.IgnoreQueryFilters().Where(a => a.UserName == id).Select(a => a.TenantId).Distinct().ToListAsync(ct);
         ids.AddRange(await ctx.QuizAttempts.IgnoreQueryFilters().Where(q => q.UserName == id).Select(q => q.TenantId).Distinct().ToListAsync(ct));
         return (await ctx.Tenants.AsNoTracking().Where(t => ids.Contains(t.Id) && t.Status == TenantStatus.Active).OrderBy(t => t.Name).Select(t => new { t.Slug, t.Name }).ToListAsync(ct))
@@ -113,7 +118,7 @@ public sealed class MissionDayDeleteService(ISystemDb systemDb, RuleService rule
     /// <summary>고른 항목을 지우면 어떻게 되는지. 지금 있는 기록 가운데 고른 것만 센다.</summary>
     public async Task<MissionDayPreview> PreviewAsync(string actor, int tenantId, string id, DateOnly date, IReadOnlyCollection<string> picks, CancellationToken ct = default)
     {
-        await using var ctx = await OpenAsync(actor, ct);
+        await using var ctx = await OpenAsync(actor, tenantId, ct);
         var lines = (await LinesAsync(ctx, tenantId, id, date, ct)).Where(l => picks.Contains(l.Code)).ToList();
         var lost = lines.Sum(l => l.Points);
         var zone = await ctx.Tenants.Where(t => t.Id == tenantId).Select(t => t.TimeZoneId).SingleAsync(ct);
@@ -145,7 +150,7 @@ public sealed class MissionDayDeleteService(ISystemDb systemDb, RuleService rule
     /// <summary>고른 항목을 지우고 관리 기록을 한 줄 남긴다(한 번에 저장). 이미 없으면 (0, 0).</summary>
     public async Task<(int Count, int Points)> DeleteAsync(string actor, int tenantId, string id, DateOnly date, IReadOnlyCollection<string> picks, CancellationToken ct = default)
     {
-        await using var ctx = await OpenAsync(actor, ct);
+        await using var ctx = await OpenAsync(actor, tenantId, ct);
         var user = await ctx.Users.AsNoTracking().SingleOrDefaultAsync(x => x.UserName == id, ct);
         if (user is null) return (0, 0);
         var lines = (await LinesAsync(ctx, tenantId, id, date, ct)).Where(l => picks.Contains(l.Code)).ToList();

@@ -8,7 +8,7 @@
     var slug = Model.Slug;
     var d = Model.Data;
     var member = Model.Tenant.IsApproved && !Model.Tenant.IsLobby;
-    var admin = User.IsPlatformAdmin();
+    var admin = User.IsPlatformAdmin() || Model.Tenant.IsAdmin;
     var kinds = new[] { RankKind.Student, RankKind.Parent, RankKind.Teacher };
     var anyFilter = Model.Kind is "student" or "parent" or "teacher";
 }
@@ -86,7 +86,7 @@
                                     <button type="submit" class="pt-cheer@(did ? " sent" : "")" disabled="@did">@(did ? "응원함" : "응원하기")</button>
                                 </form>
                             }
-                            @* 플랫폼 관리자에게만(R-422, ADR 0187 시안 1안) *@
+                            @* 플랫폼 관리자와 이 부서 관리자에게만(R-422, ADR 0187 시안 1안) *@
                             @if (admin) { <a class="pt-rec" href="/@slug/roster/records?u=@Uri.EscapeDataString(p.UserName)" aria-label="@p.Name 기록 관리">기록 관리</a> }
                         </div>
                     }

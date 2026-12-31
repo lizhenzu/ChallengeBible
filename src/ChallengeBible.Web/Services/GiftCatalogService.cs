@@ -72,7 +72,7 @@ public sealed class GiftCatalogService(ISystemDb systemDb, IConfiguration config
         return ctx;
     }
 
-    private static async Task<bool> IsDeptAdminAsync(AppDbContext ctx, string userName, int tenantId, CancellationToken ct)
+    internal static async Task<bool> IsDeptAdminAsync(AppDbContext ctx, string userName, int tenantId, CancellationToken ct)
     {
         var id = await ctx.Users.Where(u => u.UserName == userName).Select(u => u.Id).FirstOrDefaultAsync(ct);
         if (id is null) return false;

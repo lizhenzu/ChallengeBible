@@ -145,29 +145,81 @@ public class MissionDayDeleteTests : IClassFixture<WebApplicationFactory<Program
     }
 
     [Fact]
-    public async Task R421_플랫폼_관리자만_할_수_있다()
+    public async Task R421_관리자가_아니거나_다른_부서_관리자면_할_수_없다()
     {
-        foreach (var who in new[] { _admin, _kid })
+        var pre = InMemoryDb.SeedTenant(_db, "jamsil-pre", "JSPRE1");
+        foreach (var (mail, name, role) in new[] { ("far@example.com", "먼관리자", Roles.TenantAdmin), ("teach@example.com", "박교사", Roles.Teacher) })
         {
-            await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Run(s => s.DeleteAsync(who, _kids.Id, _kid, Today, ["Word.Me"])));
-            await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Run(s => s.DayAsync(who, _kids.Id, _kid, Today)));
-            await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Run(s => s.PreviewAsync(who, _kids.Id, _kid, Today, ["Word.Me"])));
+            var u = InMemoryDb.SeedAccount(_db, mail, name).UserName!;
+            InMemoryDb.SeedMembership(_db, role == Roles.Teacher ? _kids.Id : pre.Id, u, MembershipStatus.Approved, role == Roles.Teacher ? [role] : [Roles.Teacher, role]);
+            using var set = InMemoryDb.Raw(_db);
+            var row = set.Users.Single(a => a.UserName == u);
+            row.PasswordHash = new PasswordHasher<AppUser>().HashPassword(row, "1234");
+            set.SaveChanges();
+            await NoAsync(u);
         }
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Run(s => s.MonthAsync(_admin, _kids.Id, _kid, Today)));
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Run(s => s.PersonAsync(_admin, _kids.Id, _kid)));
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Run(s => s.TenantsAsync(_admin, _kid)));
-        foreach (var email in new[] { "admin@example.com", "minjun@example.com" })
+        await NoAsync(_kid);
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Run(s => s.TenantsAsync(_admin, _kid)));   // 부서를 넘나드는 조회는 플랫폼 관리자만
+        foreach (var email in new[] { "teach@example.com", "minjun@example.com" })
         {
             var c = await Login(email);
             var roster = await c.GetStringAsync("/jamsil-kids/roster");
-            Assert.DoesNotContain("기록 관리", roster);                                // 버튼은 플랫폼 관리자에게만
+            Assert.DoesNotContain("기록 관리", roster);
             Assert.Contains("응원하기", roster);
             Assert.StartsWith("/account/denied", (await c.GetAsync(Url)).Headers.Location!.PathAndQuery);
             var post = await c.PostAsync(Url + "&handler=Delete", new FormUrlEncodedContent([new("__RequestVerificationToken", Token(roster)), new("pick", "Word.Me")]));
             Assert.StartsWith("/account/denied", post.Headers.Location!.PathAndQuery);
         }
+        var far = await Login("far@example.com");
+        Assert.StartsWith("/account/onboard", (await far.GetAsync(Url)).Headers.Location!.OriginalString);
         using var raw = InMemoryDb.Raw(_db);
         Assert.Equal(6, raw.MissionActivities.Count(a => a.UserName == _kid));
+
+        async Task NoAsync(string who)
+        {
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Run(s => s.PersonAsync(who, _kids.Id, _kid)));
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Run(s => s.MonthAsync(who, _kids.Id, _kid, Today)));
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Run(s => s.DayAsync(who, _kids.Id, _kid, Today)));
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Run(s => s.PreviewAsync(who, _kids.Id, _kid, Today, ["Word.Me"])));
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Run(s => s.DeleteAsync(who, _kids.Id, _kid, Today, ["Word.Me"])));
+        }
+    }
+
+    [Fact]
+    public async Task R422_부서_관리자는_자기_부서_기록만_보고_지운다()
+    {
+        var pre = InMemoryDb.SeedTenant(_db, "jamsil-pre", "JSPRE1");
+        var far = InMemoryDb.SeedAccount(_db, "far@example.com", "먼학생").UserName!;
+        InMemoryDb.SeedMembership(_db, pre.Id, far, MembershipStatus.Approved, Roles.Participant);
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            raw.MissionActivities.Add(new MissionActivity { TenantId = pre.Id, UserName = _kid, MissionDate = Today, MissionItem = "Word.Me", Points = 9, PerformedAt = DateTime.UtcNow });
+            raw.SaveChanges();
+        }
+        var c = await Login("admin@example.com");
+        var roster = await c.GetStringAsync("/jamsil-kids/roster");
+        Assert.Contains("기록 관리", roster);
+        Assert.Contains("응원하기", roster);
+        Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync($"/jamsil-kids/roster/records?u={far}")).StatusCode);   // 다른 부서 사람은 이름도 안 보인다
+        Assert.Contains("참여자로 돌아가기", WebUtility.HtmlDecode(await c.GetStringAsync(Url + "&from=account")));          // 계정 찾기로 보내지 않는다
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Run(s => s.DeleteAsync(_admin, pre.Id, _kid, Today, ["Word.Me"])));
+
+        var sure = await c.GetStringAsync($"{Url}&confirm=true&pick=Word.Me");
+        var r = await c.PostAsync(Url + "&handler=Delete", new FormUrlEncodedContent([new("__RequestVerificationToken", Token(sure)), new("pick", "Word.Me")]));
+        Assert.Equal(Url, r.Headers.Location!.OriginalString);
+        using var check = InMemoryDb.Raw(_db);
+        Assert.Equal(5, check.MissionActivities.Count(a => a.UserName == _kid && a.TenantId == _kids.Id));
+        Assert.Equal(1, check.MissionActivities.Count(a => a.UserName == _kid && a.TenantId == pre.Id));
+        var log = check.AuditLogs.Single(a => a.Action == MissionDayDeleteService.LogAction);
+        Assert.Equal((_admin, (int?)_kids.Id), (log.ActorUserName, log.TenantId));
+
+        using (var raw = InMemoryDb.Raw(_db))   // 잠긴 관리자는 못 한다
+        {
+            var row = raw.Users.Single(u => u.UserName == _admin);
+            (row.LockoutEnabled, row.LockoutEnd) = (true, DateTimeOffset.MaxValue);
+            raw.SaveChanges();
+        }
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Run(s => s.DeleteAsync(_admin, _kids.Id, _kid, Today, ["Word.Parent"])));
     }
 
     private string Url => $"/jamsil-kids/roster/records?u={_kid}&date={D}";

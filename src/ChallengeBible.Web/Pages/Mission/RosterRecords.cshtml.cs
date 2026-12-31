@@ -10,7 +10,7 @@ namespace ChallengeBible.Web.Pages.Mission;
 
 /// <summary>
 /// `/{slug}/roster/records?u=&amp;month=yyyy-MM&amp;date=` 성경미션 기록 관리(R-422, ADR 0187, 시안 1안). 참여자 화면의 [기록 관리]와 계정 찾기에서 온다.
-/// 기록 있는 날과 점수를 달력으로 보고, 날짜를 누르면 바로 아래에서 골라 지운다(R-421). 플랫폼 관리자만 — 부서 관리자도 403.
+/// 기록 있는 날과 점수를 달력으로 보고, 날짜를 누르면 바로 아래에서 골라 지운다(R-421). 플랫폼 관리자와 이 부서의 관리자만, 나머지는 403.
 /// </summary>
 public class RosterRecordsModel(MissionDayDeleteService records, TenantContext tenant, TenantClock clock) : PageModel, ITitled, IPlatformAdminTenantPage
 {
@@ -19,6 +19,7 @@ public class RosterRecordsModel(MissionDayDeleteService records, TenantContext t
     public TenantContext Tenant => tenant;
     public string Slug => tenant.Current.Slug;
     private string Me => User.UserName()!;
+    private bool CanManage => User.IsPlatformAdmin() || tenant.IsAdmin;
 
     [BindProperty(SupportsGet = true)] public string? U { get; set; }
     [BindProperty(SupportsGet = true)] public string? Month { get; set; }
@@ -35,7 +36,7 @@ public class RosterRecordsModel(MissionDayDeleteService records, TenantContext t
     public MissionDayPreview? Preview { get; private set; }
     public string? Error { get; private set; }
 
-    public bool FromAccount => From == "account";
+    public bool FromAccount => From == "account" && User.IsPlatformAdmin();
     public string BackUrl => FromAccount ? $"/platform/accounts?q={Uri.EscapeDataString(Person.Id)}&id={Uri.EscapeDataString(Person.Id)}" : $"/{Slug}/roster";
     public static string DayText(DateOnly d) => d.ToString("M월 d일 (ddd)", Ko);
     public string YearText => Date?.Year == Today.Year ? "올해" : $"{Date?.Year}년";
@@ -62,7 +63,7 @@ public class RosterRecordsModel(MissionDayDeleteService records, TenantContext t
 
     public async Task<IActionResult> OnGetAsync(bool confirm, string[] pick, CancellationToken ct)
     {
-        if (!User.IsPlatformAdmin()) return Forbid();
+        if (!CanManage) return Forbid();
         if (!await LoadAsync(ct)) return NotFound();
         if (!confirm || Date is not { } date) return Page();
         var v = await records.PreviewAsync(Me, tenant.Current.Id, Person.Id, date, pick, ct);
@@ -73,7 +74,7 @@ public class RosterRecordsModel(MissionDayDeleteService records, TenantContext t
 
     public async Task<IActionResult> OnPostDeleteAsync(string[] pick, CancellationToken ct)
     {
-        if (!User.IsPlatformAdmin()) return Forbid();
+        if (!CanManage) return Forbid();
         if (Date is not { } date || !await LoadAsync(ct)) return NotFound();
         var (count, points) = await records.DeleteAsync(Me, tenant.Current.Id, Person.Id, date, pick, ct);
         TempData["recMsg"] = count == 0 ? "이미 지워진 기록이에요. 다시 확인해 주세요."
