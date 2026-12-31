@@ -144,7 +144,7 @@ body:has(.mbody) .toast { bottom: calc(24px + env(safe-area-inset-bottom, 0px));
 .okpop .tot b { display: block; margin-top: 2px; font-size: 34px; font-weight: 300; color: #2F80ED; font-variant-numeric: tabular-nums; }
 .okpop .tot b u { text-decoration: none; font-size: 15px; color: #6B7280; margin-left: 2px; }
 .okpop-close { width: 100%; margin-top: 16px; min-height: 50px; border: 0; border-radius: 14px; background: #2F80ED; color: #fff; font: inherit; font-size: 16px; font-weight: 900; cursor: pointer; }
-.okpop-close:focus-visible { outline: 3px solid #93B9F2; outline-offset: 2px; }
+.okpop-close:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ring), 0 0 0 6px var(--ring-glow); }
 /* 0075: 다음 미션 버튼이 주 버튼, 확인은 옅게 */
 /* 확인 버튼 = 남은 시간(2026-11-03 시안 okb): 진한 파랑이 왼쪽으로 줄며 흐린 파랑이 드러난다 */
 .okpop .okpop-close { position: relative; overflow: hidden; background: #B9D3F7; }
@@ -164,7 +164,7 @@ body:has(.mbody) .uhint[hidden] { display: none; }
 .okpop.undo .bt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
 .okpop.undo .bt button { min-height: 48px; border-radius: 14px; border: 1px solid #E5E7EB; background: #F8FAFC; color: #374151; font: inherit; font-size: 15px; font-weight: 900; cursor: pointer; }
 .okpop.undo .bt button.no { background: #DC2626; border-color: #DC2626; color: #fff; }
-.okpop.undo .bt button:focus-visible { outline: 3px solid #93B9F2; outline-offset: 2px; }
+.okpop.undo .bt button:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ring), 0 0 0 6px var(--ring-glow); }
 
 /* 미션 아래 탭(확정 시안 미션탭 2026-11-16): 안 한 미션 = 진하게, 한 미션 = 흐리게(예전과 반대), 5번째 칸 미션 홈 */
 body:has(.mbody) .mnav a { color: #111827; }
