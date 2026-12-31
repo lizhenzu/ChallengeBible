@@ -12,7 +12,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace ChallengeBible.Tests.Web;
 
-/// <summary>부서 찬양(ADR 0178, R-413): 부서마다 따로, 듣기는 누구나, 넣고 고치고 지우는 것은 부서 관리자.</summary>
+/// <summary>부서 찬양(ADR 0178 · 0183, R-413 · R-418): 찬송가만 모든 부서 공용, 나머지는 부서마다 따로. 듣기는 누구나, 넣고 고치고 지우는 것은 부서 관리자와 플랫폼 관리자.</summary>
 public partial class PraiseTests : IClassFixture<WebApplicationFactory<Program>>
 {
     private readonly WebApplicationFactory<Program> _app;
@@ -83,6 +83,30 @@ public partial class PraiseTests : IClassFixture<WebApplicationFactory<Program>>
         return c;
     }
 
+    /// <summary>어느 부서에도 소속이 없는 플랫폼 관리자로 로그인.</summary>
+    private async Task<HttpClient> PlatformAdmin()
+    {
+        var c = Guest();
+        await c.PostAsync("/account/signup", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = TokenRx().Match(await c.GetStringAsync("/account/signup")).Groups[1].Value,
+            ["DisplayName"] = "관리자", ["Email"] = "boss@example.com", ["Password"] = "1234", ["PasswordConfirm"] = "1234",
+        }));
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            var u = raw.Users.Single(a => a.Email == "boss@example.com");
+            (u.UserName, u.NormalizedUserName) = ("superadmin", AppUser.Normalize("superadmin"));
+            raw.SaveChanges();
+            InMemoryDb.MakePlatformAdmin(_db, u);
+        }
+        c = Guest();
+        await c.PostAsync("/account/admin-login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = TokenRx().Match(await c.GetStringAsync("/account/admin-login")).Groups[1].Value, ["Password"] = "1234",
+        }));
+        return c;
+    }
+
     private static async Task<HttpResponseMessage> Post(HttpClient c, string from, string to, Dictionary<string, string> form)
     {
         form["__RequestVerificationToken"] = TokenRx().Match(await c.GetStringAsync(from)).Groups[1].Value;
@@ -94,8 +118,8 @@ public partial class PraiseTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var admin = await Member("admin", _kids.Id, Roles.Teacher, Roles.TenantAdmin);
         const string edit = "/jamsil-kids/praise/edit";
-        var r = await Post(admin, edit, edit, new() { ["kind"] = "hymn", ["title"] = "새 노래", ["youtube"] = "https://youtu.be/dQw4w9WgXcQ?si=x" });
-        Assert.Equal("/jamsil-kids/praise?k=hymn", r.Headers.Location!.OriginalString);
+        var r = await Post(admin, edit, edit, new() { ["kind"] = "blessing", ["title"] = "새 노래", ["youtube"] = "https://youtu.be/dQw4w9WgXcQ?si=x" });
+        Assert.Equal("/jamsil-kids/praise?k=blessing", r.Headers.Location!.OriginalString);
         PraiseSong song;
         using (var raw = InMemoryDb.Raw(_db)) song = raw.PraiseSongs.Single();
         Assert.Equal((_kids.Id, "dQw4w9WgXcQ"), (song.TenantId, song.VideoId));
@@ -122,5 +146,150 @@ public partial class PraiseTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal(System.Net.HttpStatusCode.OK, own.StatusCode);   // "이미 지워진 곡" — 다른 부서 곡은 없는 것
         using var check = InMemoryDb.Raw(_db);
         Assert.Equal("유년부 노래", check.PraiseSongs.Single().Title);
+    }
+
+    private int SeedHymn(int? no, string title)
+    {
+        using var raw = InMemoryDb.Raw(_db);
+        var h = new Hymn { No = no, Title = title, VideoId = "abcdefghijk" };
+        raw.Hymns.Add(h);
+        raw.SaveChanges();
+        return h.Id;
+    }
+
+    [Fact]
+    public async Task R_418_찬송가는_모든_부서가_같은_목록을_장_번호_순서로_본다()
+    {
+        SeedHymn(null, "번호 모르는 곡");
+        SeedHymn(305, "나 같은 죄인 살리신");
+        SeedHymn(79, "주 하나님 지으신 모든 세계");
+        foreach (var slug in new[] { "jamsil-kids", "jamsil-infant" })
+        {
+            var html = System.Net.WebUtility.HtmlDecode(await Guest().GetStringAsync($"/{slug}/praise?k=hymn"));
+            int a = html.IndexOf("79장"), b = html.IndexOf("305장"), c = html.IndexOf("번호 모르는 곡");
+            Assert.True(a > 0 && a < b && b < c);
+            Assert.Contains("모든 부서가 같이 쓰는 목록이에요", html);
+            Assert.DoesNotContain("장 번호 없음", html);   // 관리자에게만
+            Assert.DoesNotContain("나 같은 죄인", System.Net.WebUtility.HtmlDecode(await Guest().GetStringAsync($"/{slug}/praise")));
+        }
+        Assert.Contains("href=\"/jamsil-infant/praise\"", await Guest().GetStringAsync("/jamsil-infant/welcome"));   // 찬송가만 있어도 부서홈 칸이 열린다
+    }
+
+    [Fact]
+    public async Task R_418_어느_부서_관리자든_찬송가를_넣고_고치고_지운다()
+    {
+        var kids = await Member("admin", _kids.Id, Roles.Teacher, Roles.TenantAdmin);
+        var infant = await Member("infant", _infant.Id, Roles.Teacher, Roles.TenantAdmin);
+        const string edit = "/jamsil-kids/praise/edit", other = "/jamsil-infant/praise/edit";
+        foreach (var bad in new[] { "", "0", "646", "abc" })
+            Assert.Equal(System.Net.HttpStatusCode.OK, (await Post(kids, edit, edit, new() { ["kind"] = "hymn", ["no"] = bad, ["title"] = "곡", ["youtube"] = "dQw4w9WgXcQ" })).StatusCode);
+        using (var raw = InMemoryDb.Raw(_db)) Assert.Empty(raw.Hymns.ToList());
+        await Post(kids, edit, edit, new() { ["kind"] = "hymn", ["no"] = "305장", ["title"] = "나 같은 죄인 살리신", ["youtube"] = "dQw4w9WgXcQ" });
+        Hymn h;
+        using (var raw = InMemoryDb.Raw(_db)) { h = raw.Hymns.Single(); Assert.Empty(raw.PraiseSongs.ToList()); }
+        Assert.Equal(305, h.No);
+
+        var url = $"{other}/{h.Id}?k=hymn";
+        await Post(infant, url, url, new() { ["kind"] = "etc", ["title"] = "빼돌리기", ["youtube"] = "dQw4w9WgXcQ" });   // 찬송가를 부서 곡으로 바꿀 수 없다
+        await Post(infant, url, url, new() { ["kind"] = "hymn", ["no"] = "79", ["title"] = "고친 곡", ["youtube"] = "dQw4w9WgXcQ" });
+        using (var raw = InMemoryDb.Raw(_db)) { Assert.Equal((79, "고친 곡"), (raw.Hymns.Single().No, raw.Hymns.Single().Title)); Assert.Empty(raw.PraiseSongs.ToList()); }
+
+        await Post(infant, "/jamsil-infant/praise?k=hymn", "/jamsil-infant/praise?handler=Delete", new() { ["id"] = h.Id.ToString(), ["k"] = "hymn" });
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            Assert.Empty(raw.Hymns.ToList());
+            Assert.Contains("고친 곡", raw.AuditLogs.Single(l => l.Action == ChallengeBible.Web.Services.PraiseService.LogAction).Detail);
+        }
+    }
+
+    [Fact]
+    public async Task R_418_부서_곡을_찬송가로_바꾸면_공용_목록으로_옮긴다()
+    {
+        Seed(_kids, "나 같은 죄인 살리신");
+        int id;
+        using (var raw = InMemoryDb.Raw(_db)) id = raw.PraiseSongs.Single().Id;
+        var admin = await Member("admin", _kids.Id, Roles.Teacher, Roles.TenantAdmin);
+        var url = $"/jamsil-kids/praise/edit/{id}";
+        await Post(admin, url, url, new() { ["kind"] = "hymn", ["no"] = "305", ["title"] = "나 같은 죄인 살리신", ["youtube"] = "abcdefghijk" });
+        using var check = InMemoryDb.Raw(_db);
+        Assert.Empty(check.PraiseSongs.ToList());
+        Assert.Equal(305, check.Hymns.Single().No);
+    }
+
+    [Fact]
+    public async Task R_418_교사와_소속_없는_사람은_찬송가를_못_고친다()
+    {
+        var id = SeedHymn(305, "나 같은 죄인 살리신");
+        var teacher = await Member("sunmi", _kids.Id, Roles.Teacher);
+        foreach (var c in new[] { teacher, Guest() })
+        {
+            Assert.NotEqual(System.Net.HttpStatusCode.OK, (await c.GetAsync($"/jamsil-kids/praise/edit/{id}?k=hymn")).StatusCode);
+            await Post(c, "/account/signup", "/jamsil-kids/praise?handler=Delete", new() { ["id"] = id.ToString(), ["k"] = "hymn" });
+            await Post(c, "/account/signup", $"/jamsil-kids/praise/edit/{id}?k=hymn", new() { ["kind"] = "hymn", ["no"] = "1", ["title"] = "바꿈", ["youtube"] = "dQw4w9WgXcQ" });
+        }
+        using var check = InMemoryDb.Raw(_db);
+        Assert.Equal("나 같은 죄인 살리신", check.Hymns.Single().Title);
+    }
+
+    [Fact]
+    public async Task R_418_소속_없는_플랫폼_관리자가_부서_곡과_찬송가를_고친다()
+    {
+        Seed(_kids, "유년부 노래");
+        int id;
+        using (var raw = InMemoryDb.Raw(_db)) id = raw.PraiseSongs.Single().Id;
+        var c = await PlatformAdmin();
+        Assert.Contains("찬양곡 추가", System.Net.WebUtility.HtmlDecode(await c.GetStringAsync("/jamsil-kids/praise")));
+        var url = $"/jamsil-kids/praise/edit/{id}";
+        await Post(c, url, url, new() { ["kind"] = "conti", ["title"] = "고친 노래", ["youtube"] = "dQw4w9WgXcQ" });
+        await Post(c, "/jamsil-infant/praise/edit", "/jamsil-infant/praise/edit", new() { ["kind"] = "conti", ["title"] = "영아부 새 노래", ["youtube"] = "dQw4w9WgXcQ" });
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            Assert.Equal("고친 노래", raw.PraiseSongs.Single(s => s.TenantId == _kids.Id).Title);
+            Assert.Equal("영아부 새 노래", raw.PraiseSongs.Single(s => s.TenantId == _infant.Id).Title);
+        }
+        await Post(c, "/jamsil-kids/praise", "/jamsil-kids/praise?handler=Delete", new() { ["id"] = id.ToString(), ["k"] = "conti" });
+        using (var raw = InMemoryDb.Raw(_db)) Assert.Equal(_infant.Id, raw.PraiseSongs.Single().TenantId);
+
+        const string add = "/jamsil-kids/praise/edit?k=hymn";
+        await Post(c, add, add, new() { ["kind"] = "hymn", ["no"] = "305", ["title"] = "나 같은 죄인 살리신", ["youtube"] = "dQw4w9WgXcQ" });
+        int hid;
+        using (var raw = InMemoryDb.Raw(_db)) hid = raw.Hymns.Single().Id;
+        url = $"/jamsil-infant/praise/edit/{hid}?k=hymn";
+        await Post(c, url, url, new() { ["kind"] = "hymn", ["no"] = "79", ["title"] = "고친 곡", ["youtube"] = "dQw4w9WgXcQ" });
+        using (var raw = InMemoryDb.Raw(_db)) Assert.Equal((79, "고친 곡"), (raw.Hymns.Single().No, raw.Hymns.Single().Title));
+        await Post(c, "/jamsil-kids/praise?k=hymn", "/jamsil-kids/praise?handler=Delete", new() { ["id"] = hid.ToString(), ["k"] = "hymn" });
+        using var check = InMemoryDb.Raw(_db);
+        Assert.Empty(check.Hymns.ToList());
+    }
+
+    [Fact]
+    public async Task R_418_임시_부서에서는_찬양을_열지도_지우지도_못한다()
+    {
+        var lobby = InMemoryDb.SeedTenant(_db, "lobby", "LOBBY1");
+        using (var raw = InMemoryDb.Raw(_db)) { raw.Tenants.Single(t => t.Id == lobby.Id).IsLobby = true; raw.SaveChanges(); }
+        var id = SeedHymn(305, "나 같은 죄인 살리신");
+        var c = await PlatformAdmin();
+        foreach (var u in new[] { "/lobby/praise?k=hymn", $"/lobby/praise/edit/{id}?k=hymn" })
+            Assert.Equal(System.Net.HttpStatusCode.NotFound, (await c.GetAsync(u)).StatusCode);
+        var r = await Post(c, "/jamsil-kids/praise?k=hymn", "/lobby/praise?handler=Delete", new() { ["id"] = id.ToString(), ["k"] = "hymn" });
+        Assert.Equal(System.Net.HttpStatusCode.NotFound, r.StatusCode);
+        using var check = InMemoryDb.Raw(_db);
+        Assert.Single(check.Hymns.ToList());
+    }
+
+    [Fact]
+    public async Task R_418_다른_부서_주소로는_못_고치고_관리자에게_안내가_보인다()
+    {
+        var id = SeedHymn(null, "내 평생에 가는 길");
+        Seed(_kids, "유년부 노래");
+        int song;
+        using (var raw = InMemoryDb.Raw(_db)) song = raw.PraiseSongs.Single().Id;
+        var infant = await Member("infant", _infant.Id, Roles.Teacher, Roles.TenantAdmin);
+        await Post(infant, "/jamsil-infant/praise/edit", $"/jamsil-kids/praise/edit/{song}", new() { ["kind"] = "conti", ["title"] = "바꿈", ["youtube"] = "dQw4w9WgXcQ" });
+        using (var raw = InMemoryDb.Raw(_db)) Assert.Equal("유년부 노래", raw.PraiseSongs.Single().Title);
+        var html = System.Net.WebUtility.HtmlDecode(await infant.GetStringAsync("/jamsil-infant/praise?k=hymn"));
+        Assert.Contains("장 번호 없음", html);
+        Assert.Contains("모든 부서에서 지워져요", html);
+        Assert.Contains($"/praise/edit/{id}?k=hymn", html);
     }
 }

@@ -6,7 +6,7 @@
     ViewData["PbHomeL"] = true; ViewData["PbHomeHref"] = $"/{slug}/welcome"; ViewData["PbHomeLabel"] = "부서홈"; ViewData["PbTitle"] = "찬양";
     ViewData["PbAction"] = new[] { "홈으로", "/" };
 }
-@* 부서 찬양(ADR 0178, 확정 시안 2): 종류 4개, 곡을 누르면 그 자리에서 펼쳐 재생 *@
+@* 부서 찬양(ADR 0178, 확정 시안 2): 종류 4개, 곡을 누르면 그 자리에서 펼쳐 재생. 찬송가는 모든 부서 공용 · 장 번호순 · 찾기(ADR 0183) *@
 <partial name="_Top" />
 <link rel="stylesheet" href="~/css/praise.css" asp-append-version="true" />
 <main class="gut w760 song"><div class="wrap">
@@ -18,23 +18,28 @@
         }
     </nav>
     @if (Model.Msg is { } m) { <p class="song-msg" role="status">@m</p> }
+    @if (Model.IsHymn)
+    {
+        <p class="song-note">모든 부서가 같이 쓰는 목록이에요</p>
+        @if (Model.Items.Count > 0) { <input type="search" class="in song-find" placeholder="장 번호 또는 제목으로 찾기" aria-label="장 번호 또는 제목으로 찾기" autocomplete="off" hidden /> }
+    }
     @if (Model.CanManage) { <a class="song-add" href="/@slug/praise/edit?k=@Model.Kind">찬양곡 추가</a> }
     @if (Model.Items.Count == 0) { <p class="song-empty">아직 등록된 곡이 없어요</p> }
     <ol class="song-list">
         @for (var i = 0; i < Model.Items.Count; i++)
         {
             var s = Model.Items[i];
-            <li data-video="@s.VideoId">
+            <li data-video="@s.VideoId" data-no="@s.No">
                 <div class="song-row">
                     <a class="song-play" href="https://www.youtube.com/watch?v=@s.VideoId" target="_blank" rel="noopener" aria-expanded="false">
                         <span class="song-th"><img src="https://i.ytimg.com/vi/@s.VideoId/mqdefault.jpg" alt="" loading="lazy" /></span>
-                        <span class="song-tx"><small class="song-n">@(i + 1)</small><b>@s.Title</b>@if (s.Singer is { } sg) { <small>@sg</small> }</span>
+                        <span class="song-tx">@if (!Model.IsHymn) { <small class="song-n">@(i + 1)</small> } else if (s.No is { } no) { <small class="song-n song-no">@(no)장</small> } else if (Model.CanManage) { <small class="song-n">장 번호 없음</small> }<b>@s.Title</b>@if (s.Singer is { } sg) { <small>@sg</small> }</span>
                     </a>
                     @if (Model.CanManage)
                     {
                         <div class="song-ed">
-                            <a href="/@slug/praise/edit/@s.Id">수정</a>
-                            <form method="post" asp-page-handler="Delete" asp-route-slug="@slug" data-confirm="「@s.Title」 곡을 지울까요?">
+                            <a href="/@slug/praise/edit/@s.Id@(Model.IsHymn ? "?k=hymn" : "")">수정</a>
+                            <form method="post" asp-page-handler="Delete" asp-route-slug="@slug" data-confirm="「@s.Title」 곡을 지울까요?@(Model.IsHymn ? " 모든 부서에서 지워져요." : "")">
                                 <input type="hidden" name="id" value="@s.Id" /><input type="hidden" name="k" value="@Model.Kind" />
                                 <button type="submit">삭제</button>
                             </form>
@@ -45,5 +50,6 @@
             </li>
         }
     </ol>
+    @if (Model.IsHymn) { <p class="song-empty song-none" role="status" hidden>찾는 곡이 없어요</p> }
 </div></main>
 <script src="~/js/praise.js" asp-append-version="true"></script>

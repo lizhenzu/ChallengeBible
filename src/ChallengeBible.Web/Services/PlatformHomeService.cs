@@ -131,6 +131,8 @@ public sealed class PlatformHomeService(ISystemDb systemDb, TenantClock clock)
     {
         "PromotionApproved" => "진급 승인",
         BrandingService.LogAction or SeasonService.LogAction => detail ?? "",
+        PraiseService.LogAction => $"찬송가 삭제 · {detail}",
+        OpsService.MigrateAction => $"마이그레이션 적용 · {detail}",
         PlatformAccountService.ResetPasswordAction => $"임시 비밀번호 발급 · {Target(detail)}",
         PasswordRecoveryService.SelfResetAction => $"본인 비밀번호 찾기 · {Target(detail)}",
         PlatformAccountService.ResetMarksAction => $"성경 읽음 · 책갈피 초기화 · {Target(detail)}",

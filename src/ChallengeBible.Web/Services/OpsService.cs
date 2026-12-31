@@ -112,6 +112,7 @@ public sealed class OpsService(ISystemDb systemDb, AppInfo app, TimeProvider tim
         PasswordRecoveryService.SelfResetAction => "본인 비밀번호 찾기",
         PlatformAccountService.ResetMarksAction => "읽음 초기화",
         MigrateAction => "마이그레이션 적용",
+        PraiseService.LogAction => "찬송가 삭제",
         _ => action,
     };
 

@@ -2893,6 +2893,50 @@ namespace ChallengeBible.Infrastructure.Migrations
                     b.ToTable("GuardianLink", "app");
                 });
 
+            modelBuilder.Entity("ChallengeBible.Infrastructure.Data.Hymn", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("No")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Singer")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("UpdatedByUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime>("UpdatedUtc")
+                        .HasPrecision(3)
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("VideoId")
+                        .IsRequired()
+                        .HasMaxLength(11)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(11)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("No", "Title");
+
+                    b.ToTable("Hymn", "app", t =>
+                        {
+                            t.HasCheckConstraint("CK_Hymn_No", "[No] BETWEEN 1 AND 645");
+                        });
+                });
+
             modelBuilder.Entity("ChallengeBible.Infrastructure.Data.LeaveRequest", b =>
                 {
                     b.Property<int>("TenantId")
@@ -3386,7 +3430,7 @@ namespace ChallengeBible.Infrastructure.Migrations
 
                     b.ToTable("PraiseSong", "app", t =>
                         {
-                            t.HasCheckConstraint("CK_PraiseSong_Kind", "[Kind] IN ('conti', 'blessing', 'hymn', 'etc')");
+                            t.HasCheckConstraint("CK_PraiseSong_Kind", "[Kind] IN ('conti', 'blessing', 'etc')");
                         });
                 });
 

@@ -72,6 +72,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, int? tenantId)
     public DbSet<TodoRule> TodoRules => Set<TodoRule>();
     public DbSet<Duty> Duties => Set<Duty>();
     public DbSet<PraiseSong> PraiseSongs => Set<PraiseSong>();   // 부서 찬양곡(ADR 0178)
+    public DbSet<Hymn> Hymns => Set<Hymn>();   // 찬송가(ADR 0183) — 공용
     public DbSet<BoardPost> BoardPosts => Set<BoardPost>();   // 공지사항 · 게시판(ADR 0179)
     public DbSet<BoardFile> BoardFiles => Set<BoardFile>();
     public DbSet<BoardComment> BoardComments => Set<BoardComment>();
