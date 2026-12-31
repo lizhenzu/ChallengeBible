@@ -86,9 +86,9 @@
     var lines = x.clips.map(function (c) { return esc(c.chapter) + ' ' + esc(c.range); }).join('<br>');
     return statusGrid(x) + field('제목', x.title) + field('오늘 이야기', x.summary)
       + (x.commentary ? field('해설', x.commentary) : '')
-      + '<div class="wk-f"><b>영상 구간' + (clipNone ? tag('없음') : '') + '</b>'
+      + '<div class="wk-f"><b>영상 구간' + tag(x.clipText, !clipNone) + '</b>'
       + (lines ? '<p>' + lines + '</p>' : '')
-      + (clipNone ? '<p class="wk-note">시점을 정한 구간이 없으면 그 장의 기본 듣기 영상을 처음부터 끝까지 재생해요.</p>' : '') + '</div>';
+      + (x.clipText === '영상 없음' ? '<p class="wk-note">듣기 영상이 없는 장이 있어요.</p>' : clipNone && !lines ? '<p class="wk-note">시점을 정한 구간이 없으면 그 장의 기본 듣기 영상을 처음부터 끝까지 재생해요.</p>' : '') + '</div>';
   }
   function quizBody(x) {
     var text = x.format === 'Text';

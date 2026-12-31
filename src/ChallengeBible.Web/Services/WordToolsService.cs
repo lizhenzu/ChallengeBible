@@ -146,6 +146,12 @@ public sealed class WordToolsService(ISystemDb systemDb, ContentAdminService con
         await using var ctx = await OpenAsync(actor, ct);
         var words = await Words(ctx).AsNoTracking().Where(w => w.ExposeDate >= first && w.ExposeDate <= last).OrderBy(w => w.ExposeDate).ToListAsync(ct);
         var clips = await ctx.DailyWordClips.AsNoTracking().Where(c => c.WordDate >= first && c.WordDate <= last).ToListAsync(ct);
+        return await ClipDaysAsync(ctx, words, clips, ct);
+    }
+
+    /// <summary>읽어 둔 말씀 · 구간으로 날마다 장 · 상태를 만든다. 말씀 입력 점검(R-216)도 이것으로 판정한다.</summary>
+    internal static async Task<List<ClipDay>> ClipDaysAsync(AppDbContext ctx, IReadOnlyList<DailyWord> words, IReadOnlyList<DailyWordClip> clips, CancellationToken ct)
+    {
         var books = words.Select(w => w.BookId).Distinct().ToList();
         var media = await ctx.ChapterMedia.AsNoTracking().Where(m => books.Contains(m.BookId) && m.Kind == ChapterMediaKind.Listen)
             .OrderBy(m => m.SortOrder).ToListAsync(ct);
@@ -163,7 +169,7 @@ public sealed class WordToolsService(ISystemDb systemDb, ContentAdminService con
                     NeedStart: ch == w.StartChapter && w.StartVerse > 1,
                     NeedEnd: ch == w.EndChapter && !(verses.TryGetValue((w.BookId, ch), out var verseCount) && w.EndVerse >= verseCount)));   // 절 수를 모르면 끝 시각이 필요한 것으로
             }
-            return new ClipDay(w.ExposeDate, BibleBooks.Range(w.BookId, w.StartChapter, w.StartVerse, w.EndChapter, w.EndVerse), w.BookId, chapters);
+            return new ClipDay(w.ExposeDate, w.BookId is < 1 or > 66 ? "" : BibleBooks.Range(w.BookId, w.StartChapter, w.StartVerse, w.EndChapter, w.EndVerse), w.BookId, chapters);
         }).ToList();
     }
 

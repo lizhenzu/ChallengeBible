@@ -124,8 +124,10 @@ public sealed class ContentAdminService(ISystemDb systemDb, TimeProvider time)
     {
         await using var ctx = await OpenAsync(actor, ct);
         var words = await Shared(ctx.DailyWords).AsNoTracking().Where(x => x.ExposeDate >= first && x.ExposeDate <= to).OrderBy(x => x.ExposeDate).ToListAsync(ct);
-        var clips = (await ctx.DailyWordClips.AsNoTracking().Where(c => c.WordDate >= first && c.WordDate <= to).ToListAsync(ct)).ToLookup(c => c.WordDate);
-        return words.Select(w => WordCheck.Day(w, clips[w.ExposeDate])).ToList();
+        var clips = await ctx.DailyWordClips.AsNoTracking().Where(c => c.WordDate >= first && c.WordDate <= to).ToListAsync(ct);
+        var byDate = clips.ToLookup(c => c.WordDate);
+        var states = await WordToolsService.ClipDaysAsync(ctx, words, clips, ct);
+        return words.Select((w, i) => WordCheck.Day(w, byDate[w.ExposeDate], states[i].State)).ToList();
     }
 
     /// <summary>공용 퀴즈 한 달의 입력 점검(R-217). 현재 개정만 읽고 퀴즈가 있는 날만 돌려준다. 플랫폼 관리자가 아니면 UnauthorizedAccessException.</summary>
