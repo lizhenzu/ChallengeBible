@@ -26,6 +26,8 @@ body{font-family:Pre,sans-serif;position:relative;color:#F1F5F9;letter-spacing:-
 .rn .bar{position:absolute;left:50%;top:32px;width:150px;height:4px;background:#1E293B;z-index:1}
 .rn:last-child .bar{display:none}
 .rn.dn .bar,.rn.on .bar{background:linear-gradient(90deg,var(--c),var(--cn))}
+/* v13: 배경을 뒤(html)에 고정해, 접히는 이음에서 밝기 다른 가로 띠가 생기지 않게 한다 */
+html{background:radial-gradient(ellipse at 50% 38%,#0a0d12,#05080c 60%,#020406)!important}body,#W{background:transparent!important}
 </style><style id=a1css></style></head><body>
 <div id="W"><div class="grain"></div></div>
 <div id="HL" style="position:absolute;inset:0;pointer-events:none;z-index:30"></div>
