@@ -145,6 +145,7 @@ public sealed class PlatformHomeService(ISystemDb systemDb, TenantClock clock)
     public static string LogText(string action, string? detail) => action switch
     {
         "PromotionApproved" => "진급 승인",
+        ChallengeBible.Web.Auth.ClaudeLogin.LogAction => "클로드 로그인",
         BrandingService.LogAction or SeasonService.LogAction => detail ?? "",
         PraiseService.LogAction => $"찬송가 삭제 · {detail}",
         OpsService.MigrateAction => $"마이그레이션 적용 · {detail}",

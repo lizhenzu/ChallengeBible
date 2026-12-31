@@ -37,7 +37,7 @@ public partial class ImpersonationTests : IClassFixture<WebApplicationFactory<Pr
             a.PasswordHash = new PasswordHasher<AppUser>().HashPassword(a, "1234");
             if (a.UserName == _op || a.UserName == _op2) InMemoryDb.AddRole(_db, a.Id, IdentityRoles.SuperAdmin);
             if (a.UserName == _stopped) a.LockoutEnd = DateTimeOffset.MaxValue;
-            if (a.Id == _jieun) if (true) raw.UserSettings.Add(new UserSetting { UserName = a.UserName!, MustChangePassword = true });   // 가장할 때는 남의 비밀번호 바꾸기로 보내지 않는다
+            if (a.UserName == _jieun) raw.UserSettings.Add(new UserSetting { UserName = a.UserName!, MustChangePassword = true });   // 가장할 때는 남의 비밀번호 바꾸기로 보내지 않는다
         }
         raw.SaveChanges();
     }

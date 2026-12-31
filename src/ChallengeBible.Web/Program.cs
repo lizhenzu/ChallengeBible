@@ -263,6 +263,7 @@ app.MapBibleApi();
 app.MapReadingApi();
 app.MapBrandingApi();
 app.MapContentApi();
+app.MapClaudeLogin();   // 클로드 토큰 로그인(R-424, ADR 0189): 토큰을 설정한 서버에서만
 
 app.Run();
 

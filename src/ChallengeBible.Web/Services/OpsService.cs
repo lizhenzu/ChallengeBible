@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using ChallengeBible.Infrastructure.Data;
+using ChallengeBible.Web.Auth;
 using Microsoft.EntityFrameworkCore;
 
 namespace ChallengeBible.Web.Services;
@@ -114,6 +115,7 @@ public sealed class OpsService(ISystemDb systemDb, AppInfo app, TimeProvider tim
         MissionDayDeleteService.LogAction => "미션 기록 삭제",
         MigrateAction => "마이그레이션 적용",
         PraiseService.LogAction => "찬송가 삭제",
+        ClaudeLogin.LogAction => "클로드 로그인",
         _ => action,
     };
 
@@ -126,7 +128,7 @@ public sealed class OpsService(ISystemDb systemDb, AppInfo app, TimeProvider tim
                 join a in ctx.Users on l.ActorUserName equals a.UserName
                 join t in ctx.Tenants on l.TenantId equals t.Id into tt
                 from t in tt.DefaultIfEmpty()
-                select new { l.Id, l.OccurredUtc, l.Action, l.Detail, l.TenantId, DisplayName = AppUser.FullName(a.LastName, a.FirstName), IsPlatformAdmin = ctx.UserRoles.Any(ur => ur.UserId == a.Id && ctx.IdentityRoleRows.Any(r => r.Id == ur.RoleId && r.Name == IdentityRoles.SuperAdmin)), TenantName = t == null ? null : t.Name };
+                select new { l.Id, l.OccurredUtc, l.Action, l.Detail, l.TenantId, l.ImpersonatorUserName, DisplayName = AppUser.FullName(a.LastName, a.FirstName), IsPlatformAdmin = ctx.UserRoles.Any(ur => ur.UserId == a.Id && ctx.IdentityRoleRows.Any(r => r.Id == ur.RoleId && r.Name == IdentityRoles.SuperAdmin)), TenantName = t == null ? null : t.Name };
         if (!string.IsNullOrEmpty(action)) q = q.Where(x => x.Action == action);
         if (tenantId is int tid) q = q.Where(x => x.TenantId == tid);
         if (days > 0) { var from = time.GetUtcNow().UtcDateTime.AddDays(-days); q = q.Where(x => x.OccurredUtc >= from); }
@@ -134,7 +136,7 @@ public sealed class OpsService(ISystemDb systemDb, AppInfo app, TimeProvider tim
         var actions = await ctx.AuditLogs.Select(l => l.Action).Distinct().ToListAsync(ct);
         var tenants = await ctx.Tenants.AsNoTracking().OrderBy(t => t.Name).Select(t => new { t.Id, t.Name }).ToListAsync(ct);
         return (rows.Take(take).Select(x => new OpsAuditRow(x.OccurredUtc, x.Action, Label(x.Action),
-                    x.IsPlatformAdmin ? $"{x.DisplayName}(운영자)" : x.DisplayName, x.TenantName, PlatformHomeService.LogText(x.Action, x.Detail))).ToList(),
+                    (x.IsPlatformAdmin ? $"{x.DisplayName}(운영자)" : x.DisplayName) + (x.ImpersonatorUserName == ClaudeLogin.Actor ? " · 클로드" : ""), x.TenantName, PlatformHomeService.LogText(x.Action, x.Detail))).ToList(),
             rows.Count > take, actions.OrderBy(Label).ToList(), tenants.Select(t => (t.Id, t.Name)).ToList());
     }
 

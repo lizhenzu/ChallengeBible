@@ -156,7 +156,7 @@ public static class VisitCountMiddleware
         {
             var req = http.Request;
             if (HttpMethods.IsGet(req.Method) && !Path.HasExtension(req.Path.Value) && !req.Path.StartsWithSegments("/api")
-                && http.User.ImpersonatorId() is null && VisitService.IsPerson(req.Headers.UserAgent.ToString()))
+                && http.User.ImpersonatorId() is null && !http.User.IsClaude() && VisitService.IsPerson(req.Headers.UserAgent.ToString()))
             {
                 http.Response.OnStarting(() =>
                     http.Response.StatusCode == StatusCodes.Status200OK && http.Response.ContentType?.StartsWith("text/html", StringComparison.OrdinalIgnoreCase) == true
