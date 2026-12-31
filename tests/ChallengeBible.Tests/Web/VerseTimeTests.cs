@@ -77,7 +77,7 @@ public partial class VerseTimeTests(WebApplicationFactory<Program> app) : IClass
     {
         var c = await Operator();
         var before = await c.GetStringAsync(Clips + "?month=2027-01");
-        Assert.Contains("시간표가 없어 채울 수 없어요", before);
+        Assert.Contains("시간표가 없는 5일이 비어 있어요.", before);
         Assert.DoesNotContain("빈 날 채우기", before);
 
         await Tables(c);
@@ -120,7 +120,9 @@ public partial class VerseTimeTests(WebApplicationFactory<Program> app) : IClass
         Assert.Equal(HttpStatusCode.BadRequest, (await Put(c, 9, V1, One)).StatusCode);                                           // 없는 장
         Assert.Equal(HttpStatusCode.BadRequest, (await Put(c, 1, V1, [(5, null), (15, 15), (12, 12), (40, 36), (50, 50), (60, 60)])).StatusCode);   // 거꾸로
         Assert.Equal(HttpStatusCode.BadRequest, (await Put(c, 1, V1, [(5, null), (15, 20), (25, 25), (40, 36), (50, 50), (60, 60)])).StatusCode);   // 앞 절 끝이 시작보다 뒤
+        Assert.Equal(HttpStatusCode.BadRequest, (await Put(c, 1, V1, [.. One[..5], (95, 95)])).StatusCode);                        // 영상(90초)보다 뒤
         Assert.Equal(HttpStatusCode.BadRequest, (await Post(c, Times, Times + "?handler=Put", ("json", "{"))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await c.PostAsync(Times + "?handler=Put", new FormUrlEncodedContent([new("json", "{}")]))).StatusCode);   // 토큰 없음
         using (var raw = InMemoryDb.Raw(_db)) Assert.Empty(raw.VerseTimes);
         await Tables(c);
         await Put(c, 1, V1, [(6, null), .. One[1..]]);   // 다시 넣으면 바뀐다
@@ -144,6 +146,25 @@ public partial class VerseTimeTests(WebApplicationFactory<Program> app) : IClass
         await Save(1, "e", "20");                                                      // 3절보다 앞
         await Save(2, "s", "");                                                        // 처음으로
         Assert.Equal((41, 37), (Four().StartSec, Four().PrevEndSec!.Value));
+        await Save(2, "s", "30");                                                      // 앞으로 당기면 앞 절 끝도 따라온다
+        Assert.Equal((30, 30), (Four().StartSec, Four().PrevEndSec!.Value));
+    }
+
+    [Fact]
+    public async Task R428_화면에_안_보이는_줄에_시각이_있어도_바꾸지_않고_따로_정한_영상은_남긴다()
+    {
+        var c = await Operator();
+        await Tables(c);
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            raw.DailyWordClips.Add(new DailyWordClip { WordDate = new(2027, 1, 1), Chapter = 2, StartSec = 33 });                                    // 말씀 범위를 바꾸기 전의 장
+            raw.DailyWordClips.AddRange(new DailyWordClip { WordDate = new(2027, 1, 2), Chapter = 1 }, new DailyWordClip { WordDate = new(2027, 1, 2), Seq = 1, Chapter = 1, EndSec = 70 });   // 같은 장 두 줄
+            raw.DailyWordClips.Add(new DailyWordClip { WordDate = new(2027, 1, 6), Chapter = 2, YoutubeVideoId = V2 });                              // 영상만 따로 정한 날
+            raw.SaveChanges();
+        }
+        await Fill(c);
+        Assert.Equal(("2장 33~", "1장 ~ / 1장 ~70", "2장 7~"), (Saved(1), Saved(2), Saved(6)));
+        using (var raw = InMemoryDb.Raw(_db)) Assert.Equal(V2, raw.DailyWordClips.Single(x => x.WordDate == new DateOnly(2027, 1, 6)).YoutubeVideoId);
     }
 
     [Fact]

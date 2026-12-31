@@ -34,8 +34,12 @@ public class WordClipsModel(WordToolsService tools, VerseTimeService times, Time
     public async Task<IActionResult> OnPostFillAsync(CancellationToken ct)
     {
         if (ContentCheckModel.ParseMonth(Month) is not { } first) return BadRequest();
-        var n = await times.FillAsync(User.UserName()!, first, ct);
-        Message = n > 0 ? $"{n}일을 채웠어요." : "채울 날이 없어요.";
+        try
+        {
+            var n = await times.FillAsync(User.UserName()!, first, ct);
+            Message = n > 0 ? $"{n}일을 채웠어요." : "채울 날이 없어요.";
+        }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateException) { Message = "그사이 다른 곳에서 바뀌어 채우지 않았어요. 다시 눌러 주세요."; }
         return RedirectToPage(new { month = MonthText(first) });
     }
 

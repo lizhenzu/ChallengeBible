@@ -56,13 +56,14 @@
         @* 절별 시간표로 채우기(확정 시안 절별시간표, R-428) *@
         var empty = Model.Plans.Values.Where(p => p.Empty && p.Day.State.Key != "all" || p.CanFill).ToList();
         var can = empty.Count(p => p.CanFill);
+        var why = empty.Where(p => !p.CanFill).All(p => p.NoTable.Count > 0) ? "시간표가 없는" : "채울 수 없는";   // 영상이 없거나 장이 너무 많은 날도 있다
         <section class="wc-fill" aria-label="절별 시간표">
             <b>절별 시간표로 채우기</b>
             @if (empty.Count == 0) { <p>비어 있는 날이 없어요.</p> }
-            else if (can == 0) { <p>비어 있는 날이 @(empty.Count)일 있는데, 시간표가 없어 채울 수 없어요.</p> }
+            else if (can == 0) { <p>@why @(empty.Count)일이 비어 있어요.</p> }
             else
             {
-                <p>비어 있는 @(empty.Count)일 중 <b>@(can)일</b>을 채울 수 있어요.@if (empty.Count > can) { <br />@($"시간표가 없는 {empty.Count - can}일은 그대로 둡니다.") }</p>
+                <p>비어 있는 @(empty.Count)일 중 <b>@(can)일</b>을 채울 수 있어요.@if (empty.Count > can) { <br />@($"{why} {empty.Count - can}일은 그대로 둡니다.") }</p>
                 <form method="post" asp-page-handler="Fill" asp-route-month="@Model.MonthText(f)"><button type="submit" class="btn">빈 날 채우기 (@(can)일)</button></form>
             }
             <a href="/platform/content/word/times">절별 시간표 보기</a>

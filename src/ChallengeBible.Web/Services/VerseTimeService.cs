@@ -5,11 +5,12 @@ namespace ChallengeBible.Web.Services;
 
 /// <summary>영상 구간 편집의 하루에 절별 시간표를 맞춰 본 것(R-428).</summary>
 /// <param name="Plan">시간표로 채우면 들어갈 구간. 채울 수 없으면 null.</param>
+/// <param name="Timed">저장된 줄 어디에든 시각이 있는가. 말씀 범위를 바꾼 뒤 남은 장 · 같은 장의 둘째 줄처럼 화면에 안 보이는 것도 센다.</param>
 /// <param name="NoTable">시간표가 없는 장. 채우지 못한 까닭으로 보인다.</param>
-public sealed record ClipPlan(ClipDay Day, IReadOnlyList<DailyWordClip>? Plan, IReadOnlyList<short> NoTable)
+public sealed record ClipPlan(ClipDay Day, IReadOnlyList<DailyWordClip>? Plan, bool Timed, IReadOnlyList<short> NoTable)
 {
     /// <summary>아무 시각도 정하지 않은 날. 이런 날만 채운다.</summary>
-    public bool Empty => Day.Chapters.All(c => c.StartSec is null && c.EndSec is null);
+    public bool Empty => !Timed;
     public bool CanFill => Empty && Plan is not null;
     /// <summary>지금 값이 시간표의 값과 같은가(「절별 시간표에서 채움」).</summary>
     public bool FromTable => Plan is not null && Plan.Zip(Day.Chapters).All(x => x.First.StartSec == x.Second.StartSec && x.First.EndSec == x.Second.EndSec);
@@ -50,27 +51,29 @@ public sealed class VerseTimeService(WordToolsService tools, TimeProvider time)
     {
         var books = days.Select(d => d.Book).Distinct().ToList();
         var table = new Table(await ctx.VerseTimes.AsNoTracking().Where(t => books.Contains(t.BookId)).ToListAsync(ct));
-        return days.Select(d => PlanOf(d, table)).ToList();
+        var dates = days.Select(d => d.Date).ToList();
+        var timed = (await ctx.DailyWordClips.AsNoTracking().Where(c => dates.Contains(c.WordDate) && (c.StartSec != null || c.EndSec != null)).Select(c => c.WordDate).ToListAsync(ct)).ToHashSet();
+        return days.Select(d => PlanOf(d, table, timed.Contains(d.Date))).ToList();
     }
 
-    private static ClipPlan PlanOf(ClipDay d, Table table)
+    private static ClipPlan PlanOf(ClipDay d, Table table, bool timed)
     {
         var none = d.Chapters.Where(c => c.VideoId is not null && table.Of(d.Book, c) is null).Select(c => c.Chapter).ToList();
-        if (d.Cut || d.Chapters.Count == 0) return new(d, null, none);
+        if (d.Cut || d.Chapters.Count == 0) return new(d, null, timed, none);
         var plan = new List<DailyWordClip>();
         foreach (var c in d.Chapters)
         {
-            if (table.Of(d.Book, c) is not { } t || !t.TryGetValue(c.FromVerse, out var from)) return new(d, null, none);
+            if (table.Of(d.Book, c) is not { } t || !t.TryGetValue(c.FromVerse, out var from)) return new(d, null, timed, none);
             int? end = null;
             if (c.ToVerse is { } to)
             {
-                if (!t.TryGetValue((short)(to + 1), out var next)) return new(d, null, none);
+                if (!t.TryGetValue((short)(to + 1), out var next)) return new(d, null, timed, none);
                 end = next.PrevEndSec ?? next.StartSec;
-                if (end <= from.StartSec) return new(d, null, none);
+                if (end <= from.StartSec) return new(d, null, timed, none);
             }
             plan.Add(new DailyWordClip { Chapter = c.Chapter, YoutubeVideoId = c.OwnVideo ? c.VideoId : null, StartSec = from.StartSec == 0 ? null : from.StartSec, EndSec = end });
         }
-        return plan.All(p => p.StartSec is null && p.EndSec is null) ? new(d, null, none) : new(d, plan, none);
+        return plan.All(p => p.StartSec is null && p.EndSec is null) ? new(d, null, timed, none) : new(d, plan, timed, none);
     }
 
     /// <summary>그달의 빈 날을 시간표로 채운다. 시각을 하나라도 정한 날은 바꾸지 않는다. 채운 날 수를 돌려준다.</summary>
@@ -80,7 +83,7 @@ public sealed class VerseTimeService(WordToolsService tools, TimeProvider time)
         var days = (await MonthAsync(ctx, await tools.ClipMonthAsync(actor, first, ct), ct)).Where(p => p.CanFill).ToList();
         if (days.Count == 0) return 0;
         var dates = days.Select(p => p.Day.Date).ToList();
-        ctx.DailyWordClips.RemoveRange(await ctx.DailyWordClips.Where(c => dates.Contains(c.WordDate)).ToListAsync(ct));   // 시각 없이 영상만 정한 줄
+        ctx.DailyWordClips.RemoveRange(await ctx.DailyWordClips.Where(c => dates.Contains(c.WordDate) && c.StartSec == null && c.EndSec == null).ToListAsync(ct));   // 시각 없이 영상만 정한 줄. 그사이 정한 시각은 지우지 않는다(UQ_DailyWordClip_Slot 이 막는다)
         var now = time.GetUtcNow().UtcDateTime;
         foreach (var p in days)
         {
@@ -105,6 +108,7 @@ public sealed class VerseTimeService(WordToolsService tools, TimeProvider time)
             && s > (t.GetValueOrDefault((short)(c.FromVerse - 1))?.StartSec ?? -1) && s < (t.GetValueOrDefault((short)(c.FromVerse + 1))?.StartSec ?? int.MaxValue))
         {
             row.PrevEndSec ??= c.FromVerse > 1 ? row.StartSec : null;   // 비어 있던 앞 절 끝이 시작을 따라 움직이지 않게
+            if (row.PrevEndSec > s) row.PrevEndSec = s;   // 앞 절이 이 절의 첫소리까지 들려주지 않게
             (row.StartSec, row.UpdatedUtc) = (s, time.GetUtcNow().UtcDateTime);
         }
         else if (which == "e" && c.EndSec is { } e && c.ToVerse is { } to && t.GetValueOrDefault((short)(to + 1)) is { } next
@@ -120,8 +124,8 @@ public sealed class VerseTimeService(WordToolsService tools, TimeProvider time)
         await using var ctx = await tools.OpenAsync(actor, ct);
         var count = await ctx.BibleChapters.Where(c => c.BookId == put.Book && c.Chapter == put.Chapter).Select(c => (short?)c.VerseCount).SingleOrDefaultAsync(ct);
         if (count is null) return "없는 장이에요.";
-        if (!await ctx.ChapterMedia.AnyAsync(m => m.BookId == put.Book && m.Chapter == put.Chapter && m.Kind == ChapterMediaKind.Listen && m.YoutubeVideoId == put.Video, ct))
-            return "그 장의 듣기 영상이 아니에요.";
+        var media = await ctx.ChapterMedia.AsNoTracking().FirstOrDefaultAsync(m => m.BookId == put.Book && m.Chapter == put.Chapter && m.Kind == ChapterMediaKind.Listen && m.YoutubeVideoId == put.Video, ct);
+        if (media is null) return "그 장의 듣기 영상이 아니에요.";
         var v = put.Verses ?? [];
         if (v.Count != count || v.Where((x, i) => x is null || x.V != i + 1).Any()) return $"1절부터 {count}절까지 차례대로 모두 있어야 해요.";
         for (var i = 0; i < v.Count; i++)
@@ -129,6 +133,7 @@ public sealed class VerseTimeService(WordToolsService tools, TimeProvider time)
             var (s, e, before) = (v[i]!.S, v[i]!.E, i == 0 ? 0 : v[i - 1]!.S);
             if (s < before || (e is { } end && (i == 0 || end < before || end > s + 1))) return $"{i + 1}절의 시각이 차례에 맞지 않아요.";
         }
+        if (v[^1]!.S <= v[0]!.S && v.Count > 1 || v[^1]!.S >= (media.DurationSec ?? int.MaxValue)) return "마지막 절의 시각이 영상과 맞지 않아요.";
         var old = await ctx.VerseTimes.Where(t => t.BookId == put.Book && t.Chapter == put.Chapter && t.YoutubeVideoId == put.Video).ToDictionaryAsync(t => t.Verse, ct);
         foreach (var x in v)
         {
