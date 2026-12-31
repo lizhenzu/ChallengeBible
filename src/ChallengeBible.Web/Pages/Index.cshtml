@@ -54,6 +54,7 @@
         <partial name="_ChallengeBlock" model="blkIn" />
         <partial name="_SermonCard" model="Model.Sermon" />
         @{ (string? Welcome, string Feedback) footIn = ("/account/login", "/feedback"); }
+        <partial name="_IntroVideos" />
         @* 불편사항 접수는 로그인 없이(R-393) *@
         <partial name="_PageFoot" model="footIn" />
     </main>
@@ -149,6 +150,7 @@ else
     }
     <partial name="_ChallengeBlock" model="blkMe" />
     <partial name="_SermonCard" model="Model.Sermon" />
+    <partial name="_IntroVideos" />
     <partial name="_PageFoot" model="footMe" />
 </main>
 </div>

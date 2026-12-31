@@ -357,6 +357,20 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
         Assert.DoesNotContain("class=\"vb-item\"", await c.GetStringAsync("/?home=1"));   // 예전 로그인 후 첫 화면 전용 목록은 없다
     }
 
+    [Fact]   // 2026-12-31 사용자(시안 C): 전체 홈에만 로그인 전후 모두 「소개 영상」 두 개, 새 창
+    public async Task 소개_영상은_전체_홈에만_로그인_전후_모두_있다()
+    {
+        var (c, _) = await Member("cheolsu", Roles.Participant);
+        var anon = _app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        foreach (var html in new[] { await c.GetStringAsync("/?home=1"), await anon.GetStringAsync("/") })
+        {
+            Assert.Contains("class=\"introv-title\">소개 영상</h2>", html);
+            Assert.Contains("href=\"https://www.youtube.com/watch?v=X3AtGHaV-mw\" target=\"_blank\" rel=\"noopener\"", html);
+            Assert.Contains("href=\"https://www.youtube.com/watch?v=M7PypXLHySY\" target=\"_blank\" rel=\"noopener\"", html);
+        }
+        Assert.DoesNotContain("class=\"introv\"", await c.GetStringAsync("/jamsil-kids"));
+    }
+
     [Fact]   // 머리줄 표준(2026-11-24 확정 · 기준표 5판): 오른쪽 「쪽지 | 이름님」 한 덩어리 알약 · 날짜는 본문 위 · 첫 화면은 교단 문구 유지
     public async Task 머리줄은_한_덩어리_알약이고_날짜는_본문_위이며_첫_화면은_교단_문구가_남는다()
     {
