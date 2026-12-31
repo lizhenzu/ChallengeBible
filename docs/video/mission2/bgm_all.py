@@ -72,6 +72,11 @@ for i, (a, b) in enumerate(zip(starts, ends)):
 
 duck, thresh, floor = voice_gain_curve(REF, D)
 bed = music * duck[:N, None]
+# v14: 끝 인사 음성이 끝난 뒤 배경음악을 올리고(+13dB) 마지막 1.2초에 줄인다
+t_ = np.arange(N) / SR
+up_ = 10 ** (13.0 * np.clip((t_ - (D - 3.36)) / 0.7, 0, 1) / 20)
+up_ *= np.clip((D - 0.06 - t_) / 1.2, 0, 1)
+bed = bed * up_[:, None].astype(np.float32)
 mix = bed + voice[:, None]
 raw = f'{TMP}/all_mix.wav'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-',
