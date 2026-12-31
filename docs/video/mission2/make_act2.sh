@@ -3,6 +3,7 @@
 # 영상은 한 번만 인코딩, 소리는 -16 LUFS 로 한 번만 맞춘다. FINAL=1 고정(디버그 번호 없음) · 고해상도.
 # 사용: ./make_act2.sh <출력 mp4>
 set -e; O=${1:-/tmp/act2.mp4}; HERE="$(cd "$(dirname "$0")" && pwd)"; W=/tmp/act2_build; rm -rf $W; mkdir -p $W/frames $W/wav
+export TLDIR="${TLDIR:-$HERE/tl_seoyeon}"   # 단독 실행 때도 서연 목소리 시간표
 export FINAL=1; unset LOW
 n=0; : > $W/wavs.txt; : > $W/refs.txt
 for P in c b e; do
