@@ -6,8 +6,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ChallengeBible.Web.Services;
 
+/// <summary>부서별 오늘 한 줄(ADR 0188). Members = 그 부서 전체 인원, 나머지 넷 = 네 도전을 오늘 한 사람 수.</summary>
 public sealed record PlatformTenantToday(int Id, string Name, string Slug, string ThemeColor, bool Suspended,
-    int TodayParticipants, int Participants, int Readers, int Pending, string? AdminUser = null);
+    int TodayParticipants, int Members, int Readers, int Copiers, int Prayers, int Pending, string? AdminUser = null)
+{
+    public int Total => TodayParticipants + Readers + Copiers + Prayers;
+    /// <summary>위쪽에 크게 보일 부서: 오늘 활동이 있거나 신청이 기다린다.</summary>
+    public bool Busy => !Suspended && (Total > 0 || Pending > 0);
+}
 public sealed record PlatformTodo(string Kind, int Count, string Title, string Text, string Href);
 public sealed record PlatformLog(DateTime OccurredUtc, string Actor, string? Tenant, string Text);
 public sealed record PlatformHome(DateTime NowLocal, int ActiveTenants, int SuspendedTenants, int Accounts, int NewAccounts,
@@ -52,7 +58,7 @@ public sealed class PlatformHomeService(ISystemDb systemDb, TenantClock clock)
             .Select(a => new { a.TenantId, a.MissionDate, a.UserName }).Distinct().ToListAsync(ct);
         var todayBy = acts.Where(a => todays.GetValueOrDefault(a.TenantId) == a.MissionDate)
             .GroupBy(a => a.TenantId).ToDictionary(g => g.Key, g => g.Select(a => a.UserName).Distinct().Count());
-        var participants = await ctx.DeptRoles.Where(p => p.RoleCode == UserRole.StudentCode).GroupBy(p => p.TenantId).Select(g => new { g.Key, N = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.N, ct);
+        var members = await ctx.DeptRoles.GroupBy(p => p.TenantId).Select(g => new { g.Key, N = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.N, ct);   // 역할과 상관없이 모두(ADR 0188)
 
         // 통독: 한국 시간 오늘 읽은 장(계정 기록) → 부서별은 그 부서 승인 소속원 중 읽은 사람
         var dayStart = TimeZoneInfo.ConvertTimeToUtc(today.ToDateTime(TimeOnly.MinValue), tz);
@@ -60,8 +66,17 @@ public sealed class PlatformHomeService(ISystemDb systemDb, TenantClock clock)
         var reads = await ctx.ReadingChapterReads.AsNoTracking().Where(r => r.ReadAt >= dayStart && r.ReadAt < dayEnd)
             .Select(r => r.UserName).ToListAsync(ct);
         var readers = reads.Distinct().ToList();
-        var memberOf = await (from d in ctx.DeptRoles join u in ctx.Users on d.UserId equals u.Id where readers.Contains(u.UserName!) select new { d.TenantId, UserName = u.UserName! }).ToListAsync(ct);
-        var readersBy = memberOf.GroupBy(m => m.TenantId).ToDictionary(g => g.Key, g => g.Select(m => m.UserName).Distinct().Count());
+        // 필사도 계정 기록이라 통독과 같은 방법(한국 시간 오늘 → 소속원 중 쓴 사람)
+        var copiers = await ctx.CopyVerses.AsNoTracking().Where(v => v.WrittenAt >= dayStart && v.WrittenAt < dayEnd).Select(v => v.UserName).Distinct().ToListAsync(ct);
+        var both = readers.Union(copiers).ToList();
+        var memberOf = await (from d in ctx.DeptRoles join u in ctx.Users on d.UserId equals u.Id where both.Contains(u.UserName!) select new { d.TenantId, UserName = u.UserName! }).ToListAsync(ct);
+        Dictionary<int, int> ByDept(List<string> names) => memberOf.Where(m => names.Contains(m.UserName)).GroupBy(m => m.TenantId).ToDictionary(g => g.Key, g => g.Select(m => m.UserName).Distinct().Count());
+        var readersBy = ByDept(readers);
+        var copiersBy = ByDept(copiers);
+
+        // 365축복기도: 미션처럼 부서마다 그 부서의 오늘
+        var prayersBy = (await ctx.Prayer365Logs.AsNoTracking().Where(l => dates.Contains(l.PrayDate)).Select(l => new { l.TenantId, l.PrayDate, l.UserName }).Distinct().ToListAsync(ct))
+            .Where(l => todays.GetValueOrDefault(l.TenantId) == l.PrayDate).GroupBy(l => l.TenantId).ToDictionary(g => g.Key, g => g.Count());
 
         var requested = await ctx.SignupApplications.Where(a => a.Status == SignupStatus.Pending).Select(a => new { a.TenantId, RequestedUtc = a.InsertDT }).ToListAsync(ct);
         var pendingBy = requested.GroupBy(m => m.TenantId).ToDictionary(g => g.Key, g => g.Count());
@@ -73,7 +88,7 @@ public sealed class PlatformHomeService(ISystemDb systemDb, TenantClock clock)
         string? AdminOf(Tenant t) => adminRows.Where(a => a.TenantId == t.Id).Select(a => a.UserName)
             .OrderBy(n => n.Equals($"{t.Slug}-admin", StringComparison.OrdinalIgnoreCase) ? 0 : 1).FirstOrDefault();
         var rows = tenants.Select(t => new PlatformTenantToday(t.Id, t.Name, t.Slug, t.ThemeColor, t.Status != TenantStatus.Active,
-            todayBy.GetValueOrDefault(t.Id), participants.GetValueOrDefault(t.Id), readersBy.GetValueOrDefault(t.Id), pendingBy.GetValueOrDefault(t.Id), AdminOf(t))).ToList();
+            todayBy.GetValueOrDefault(t.Id), members.GetValueOrDefault(t.Id), readersBy.GetValueOrDefault(t.Id), copiersBy.GetValueOrDefault(t.Id), prayersBy.GetValueOrDefault(t.Id), pendingBy.GetValueOrDefault(t.Id), AdminOf(t))).ToList();
 
         // 챙길 일(0건이면 숨김)
         var todos = new List<PlatformTodo>();

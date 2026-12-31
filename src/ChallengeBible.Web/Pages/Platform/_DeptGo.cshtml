@@ -1,0 +1,5 @@
+@model ChallengeBible.Web.Services.PlatformTenantToday
+@* 부서 이름 → 그 부서 관리자로 가장 → 관리 홈(R-335). 관리자가 없거나 정지된 부서는 글자만 *@
+@{ var name = ChallengeBible.Web.Services.PlatformTodayService.ShortDept(Model.Name); }
+@if (Model.AdminUser is { } au && !Model.Suspended) { <a class="nmlink" href="@AccountsModel.ImpToAdminUrl(au, Model.Slug)" title="@(name) 관리자로 들어가기">@name</a> }
+else { <span>@name</span> }

@@ -57,7 +57,7 @@ public class PlatformHomeTests
         Assert.Equal(1, h.TodayParticipants);                            // 오늘 한 사람(두 미션이어도 1명)
         Assert.Equal((1, 2), (h.TodayReaders, h.TodayChapters));
         var kids = h.Tenants.Single(t => t.Id == _kids.Id);
-        Assert.Equal((1, 2, 1, 1), (kids.TodayParticipants, kids.Participants, kids.Readers, kids.Pending));
+        Assert.Equal((1, 3, 1, 1), (kids.TodayParticipants, kids.Members, kids.Readers, kids.Pending));   // 전체 인원은 관리자까지(R-423)
         Assert.True(h.Tenants.Single(t => t.Id == _gone.Id).Suspended);
     }
 
@@ -123,6 +123,51 @@ public class PlatformHomeTests
 
         Assert.Empty((await Today().GetAsync(_op, PlatformTodayService.Missions, _elem.Id, null)).Missions);   // 부서로 좁히기
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Today().GetAsync(_admin, PlatformTodayService.Missions, null, null));   // 플랫폼 관리자만
+    }
+
+    [Fact]
+    public async Task R423_네_도전을_오늘_한_사람_수로_세고_목록의_수와_같다()
+    {
+        var now = _time.GetUtcNow().UtcDateTime;
+        string Name(string mail) { using var raw = InMemoryDb.Raw(_db); return raw.Users.Single(u => u.Email == mail).UserName!; }
+        var (kid, kid2) = (Name("cheolsu@example.com"), Name("seoyeon@example.com"));
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            foreach (var (who, verse, at) in new[] { (kid, 1, now), (kid, 2, now), (_admin, 1, now), (kid2, 1, now.AddDays(-1)) })
+                raw.CopyVerses.Add(new CopyVerse { UserName = who, BookId = 1, Chapter = 1, Verse = (short)verse, Translation = "krv", WrittenAt = at });
+            foreach (var (who, day) in new[] { (kid, Jan5), (kid2, Jan5), (_admin, Jan5.AddDays(-1)) })
+                raw.Prayer365Logs.Add(new Prayer365Log { TenantId = _kids.Id, UserName = who, PrayDate = day, MonthDay = day.ToString("MMdd"), PrayedUtc = now });
+            raw.SaveChanges();
+        }
+        var h = await Service().GetAsync(_op);
+        var kids = h.Tenants.Single(t => t.Id == _kids.Id);
+        Assert.Equal((1, 1, 2, 2, 6), (kids.TodayParticipants, kids.Readers, kids.Copiers, kids.Prayers, kids.Total));   // 어제 것은 빼고, 두 절을 써도 한 명
+        Assert.True(kids.Busy);
+        Assert.False(h.Tenants.Single(t => t.Id == _elem.Id).Busy);
+        Assert.False(h.Tenants.Single(t => t.Id == _gone.Id).Busy);
+
+        var c = await Today().GetAsync(_op, PlatformTodayService.Copies, _kids.Id, null);
+        Assert.Equal((2, 2), (c.Copiers, c.Copies.Count));
+        Assert.Equal(("김철수", "창세기 1장", 2), (c.Copies[0].Name, c.Copies[0].Where, c.Copies[0].Verses));
+        Assert.Contains(c.DeptChips, x => x.Id == _kids.Id && x.Count == 2);
+        var p = await Today().GetAsync(_op, PlatformTodayService.Prays, _kids.Id, null);
+        Assert.Equal(["김철수", "박서연"], p.Prays.Select(x => x.Name));
+        Assert.Empty((await Today().GetAsync(_op, PlatformTodayService.Copies, _elem.Id, null)).Copies);
+        Assert.Empty((await Today().GetAsync(_op, PlatformTodayService.Prays, _elem.Id, null)).Prays);
+        Assert.Equal(3, p.Targets);   // 운영 중인 부서의 모든 소속원
+    }
+
+    [Fact]
+    public async Task R423_활동이_없어도_신청이_기다리면_위에_보인다()
+    {
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            raw.MissionActivities.RemoveRange(raw.MissionActivities);
+            raw.ReadingChapterReads.RemoveRange(raw.ReadingChapterReads);
+            raw.SaveChanges();
+        }
+        var kids = (await Service().GetAsync(_op)).Tenants.Single(t => t.Id == _kids.Id);
+        Assert.Equal((0, 1, true), (kids.Total, kids.Pending, kids.Busy));
     }
 
     [Fact]

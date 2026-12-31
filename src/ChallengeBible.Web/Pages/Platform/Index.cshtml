@@ -35,28 +35,40 @@
         }
     </section>
 
-    <section class="ph-card" aria-labelledby="hT">
-        <h2 id="hT">부서별 오늘 <a class="more" href="/platform/tenants">부서 관리 →</a></h2>
-        <div class="ph-tbl"><table>
-            <thead><tr><th>부서</th><th>오늘 미션 참여</th><th class="r">통독</th><th class="r">신청 대기</th></tr></thead>
-            <tbody>
-            @foreach (var t in d.Tenants)
-            {
-                <tr>
-                    <td>@* 부서 이름 → 그 부서 관리자로 가장 → 관리 홈(2026-11-18 사용자). 관리자가 없으면 글자만 *@
-                        @if (t.AdminUser is { } au && !t.Suspended) { <a class="nm nmlink" href="@AccountsModel.ImpToAdminUrl(au, t.Slug)" title="@(t.Name) 관리자로 들어가기"><i style="background:@TenantsModel.ColorVar(t.ThemeColor)"></i>@t.Name</a> }
-                        else { <span class="nm"><i style="background:@TenantsModel.ColorVar(t.ThemeColor)"></i>@t.Name@if (t.Suspended) { <span class="tag st">정지</span> }</span> }</td>
-                    <td>
-                        @if (t.Suspended) { <span class="ph-muted">–</span> }
-                        else if (t.Participants == 0) { <span class="ph-muted">아직 참여자 없음</span> }
-                        else { <span class="bar"><span><i style="width:@((t.TodayParticipants * 100.0 / t.Participants).ToString("0.#", inv))%"></i></span><em class="num">@if (t.TodayParticipants > 0) { <a class="nlink" href="/platform/today?k=mission&amp;t=@t.Id">@t.TodayParticipants</a> } else { @t.TodayParticipants }/@t.Participants</em></span> }</td>
-                    <td class="r num">@if (t.Readers > 0) { <a class="nlink" href="/platform/today?k=read&amp;t=@t.Id">@t.Readers</a> } else { <text>–</text> }</td>
-                    <td class="r num">@if (t.Pending > 0) { <a class="nlink" href="/platform/tenants">@t.Pending</a> } else { <text>–</text> }</td>
-                </tr>
-            }
-            @if (d.Tenants.Count == 0) { <tr><td colspan="4" class="ph-muted">아직 부서가 없어요.</td></tr> }
-            </tbody>
-        </table></div>
+    @* 부서별 오늘(ADR 0188, 확정 시안 2안): 활동했거나 신청이 기다리는 부서는 네 도전을 색 칸으로, 나머지는 아래 한 칸에 이름만 *@
+    @{
+        var busy = d.Tenants.Where(t => t.Busy).OrderByDescending(t => t.Total).ToList();   // 같은 수면 나이순 그대로
+        var quiet = d.Tenants.Where(t => !t.Busy && !t.Suspended).ToList();
+        var stopped = d.Tenants.Where(t => t.Suspended).ToList();
+    }
+    <section class="ph-card pdt" aria-labelledby="hT">
+        <h2 id="hT">부서별 오늘 <a class="more" href="/platform/tenants">부서 관리</a></h2>
+        @foreach (var t in busy)
+        {
+            (string L, string K, int N)[] four = [("미션", PlatformTodayService.Missions, t.TodayParticipants), ("통독", PlatformTodayService.Reads, t.Readers), ("필사", PlatformTodayService.Copies, t.Copiers), ("365", PlatformTodayService.Prays, t.Prayers)];
+            <div class="pdt-li">
+                <div class="pdt-h"><span class="pdt-nm"><i style="background:@TenantsModel.ColorVar(t.ThemeColor)"></i><partial name="_DeptGo" model="t" /><small>전체 @(t.Members)명</small></span>
+                    @if (t.Pending > 0) { <a class="pdt-w" href="/platform/tenants" aria-label="@PlatformTodayService.ShortDept(t.Name) 신청 대기 @(t.Pending)건 보기">신청 대기 @(t.Pending)건</a> }</div>
+                <div class="pdt-4">
+                    @foreach (var (l, k, n) in four)
+                    {
+                        if (n > 0) { <a class="k-@k" href="/platform/today?k=@k&amp;t=@t.Id" aria-label="@PlatformTodayService.ShortDept(t.Name) @l @(n)명 보기"><span>@l</span><b class="num">@(n)명</b></a> }
+                        else { <span class="no"><span>@l</span><b class="num">0명</b></span> }
+                    }
+                </div>
+            </div>
+        }
+        @if (quiet.Count > 0)
+        {
+            <div class="pdt-q"><b>오늘 아직 활동이 없는 부서 @(quiet.Count)곳</b>
+                <p>@foreach (var t in quiet) { <partial name="_DeptGo" model="t" /> }</p></div>
+        }
+        @if (stopped.Count > 0)
+        {
+            <div class="pdt-q"><b>정지된 부서 @(stopped.Count)곳</b>
+                <p>@foreach (var t in stopped) { <partial name="_DeptGo" model="t" /> }</p></div>
+        }
+        @if (d.Tenants.Count == 0) { <p class="ph-muted">아직 부서가 없어요.</p> }
     </section>
 
     @* 최근 접속 100명(2026-12-30 사용자, ADR 0176): 최신순. 계정마다 마지막 한 번만 *@

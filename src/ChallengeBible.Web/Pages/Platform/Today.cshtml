@@ -2,14 +2,17 @@
 @model ChallengeBible.Web.Pages.Platform.TodayModel
 @using ChallengeBible.Web.Services
 @using ChallengeBible.Domain.Rules
-@* 오늘 현황(2026-11-18 사용자 확정 시안 플랫폼홈-숫자보기): 탭 4개 · 부서 칩 · 목록. 숫자 세는 법은 플랫폼 홈과 같다 *@
+@* 오늘 현황(2026-11-18 사용자 확정 시안 플랫폼홈-숫자보기): 탭 6개(필사 · 365 는 ADR 0188) · 부서 칩 · 목록. 숫자 세는 법은 플랫폼 홈과 같다 *@
 @{
     var d = Model.Data;
     var ko = new System.Globalization.CultureInfo("ko-KR");
     var tz = TimeZoneInfo.FindSystemTimeZoneById(PlatformHomeService.PlatformTimeZone);
     string Local(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), tz).ToString("yyyy.M.d");
     (string K, string Label, int N)[] tabs = [(PlatformTodayService.Depts, "부서", d.ActiveDepts), (PlatformTodayService.Accounts, "계정", d.Accounts),
-        (PlatformTodayService.Missions, "미션 참여", d.Participants), (PlatformTodayService.Reads, "통독", d.Readers)];
+        (PlatformTodayService.Missions, "미션", d.Participants), (PlatformTodayService.Reads, "통독", d.Readers),
+        (PlatformTodayService.Copies, "필사", d.Copiers), (PlatformTodayService.Prays, "365", d.Prayers)];
+    var dept = Model.T is int only ? d.Depts.FirstOrDefault(x => x.Id == only) is { } one ? PlatformTodayService.ShortDept(one.Name) : null : null;   // 부서로 좁혔으면 요약 줄도 그 부서로
+    var inDept = dept is null ? "" : $" · {dept}";
     (Mission M, string L)[] missions = [(Mission.Word, "말씀"), (Mission.Quiz, "퀴즈"), (Mission.Prayer, "기도"), (Mission.Recite, "암송")];
 }
 <partial name="_PlatformTop" />
@@ -38,8 +41,8 @@
 
     @if (Model.K == PlatformTodayService.Missions)
     {
-        <p class="tdv-sum">@d.Today.ToString("M월 d일(ddd)", ko) · 성경미션 부서 @(d.MissionDepts)곳 · 참여 @(d.Participants)명 / 대상 @(d.Targets)명</p>
-        <div class="tdv-tbl"><table>
+        <p class="tdv-sum">@d.Today.ToString("M월 d일(ddd)", ko) · @(dept is null ? $"성경미션 부서 {d.MissionDepts}곳" : dept) · 참여 @(d.Missions.Count)명 / 전체 @(d.Targets)명</p>
+        <div class="tdv-tbl fit"><table>
             <thead><tr><th>이름</th><th>부서</th><th>오늘 한 미션</th><th class="r">점수</th></tr></thead>
             <tbody>
             @foreach (var r in d.Missions)
@@ -53,12 +56,34 @@
     }
     else if (Model.K == PlatformTodayService.Reads)
     {
-        <p class="tdv-sum">@d.Today.ToString("M월 d일(ddd)", ko) · 한국 시간 기준 · 읽은 사람 @(d.Readers)명</p>
-        <div class="tdv-tbl"><table>
+        <p class="tdv-sum">@d.Today.ToString("M월 d일(ddd)", ko) · 한국 시간 기준@(inDept) · 읽은 사람 @(d.Reads.Count)명</p>
+        <div class="tdv-tbl fit"><table>
             <thead><tr><th>이름</th><th>부서</th><th>오늘 읽은 곳</th><th class="r">장</th></tr></thead>
             <tbody>
-            @foreach (var r in d.Reads) { <tr><td><a href="@TodayModel.Acc(r.UserName)">@r.Name</a></td><td>@(r.Dept ?? "–")</td><td>@r.Where</td><td class="r num">@r.Chapters</td></tr> }
+            @foreach (var r in d.Reads) { <tr><td><a href="@TodayModel.Acc(r.UserName)">@r.Name</a></td><td>@(r.Dept ?? "소속 없음")</td><td class="w">@r.Where</td><td class="r num">@r.Chapters</td></tr> }
             @if (d.Reads.Count == 0) { <tr><td colspan="4" class="ph-muted">오늘 통독한 사람이 아직 없어요.</td></tr> }
+            </tbody>
+        </table></div>
+    }
+    else if (Model.K == PlatformTodayService.Copies)
+    {
+        <p class="tdv-sum">@d.Today.ToString("M월 d일(ddd)", ko) · 한국 시간 기준@(inDept) · 필사한 사람 @(d.Copies.Count)명</p>
+        <div class="tdv-tbl fit"><table>
+            <thead><tr><th>이름</th><th>부서</th><th>오늘 쓴 곳</th><th class="r">절</th></tr></thead>
+            <tbody>
+            @foreach (var r in d.Copies) { <tr><td><a href="@TodayModel.Acc(r.UserName)">@r.Name</a></td><td>@(r.Dept ?? "소속 없음")</td><td class="w">@r.Where</td><td class="r num">@r.Verses</td></tr> }
+            @if (d.Copies.Count == 0) { <tr><td colspan="4" class="ph-muted">오늘 필사한 사람이 아직 없어요.</td></tr> }
+            </tbody>
+        </table></div>
+    }
+    else if (Model.K == PlatformTodayService.Prays)
+    {
+        <p class="tdv-sum">@d.Today.ToString("M월 d일(ddd)", ko)@(inDept) · 365축복기도를 한 사람 @(d.Prays.Count)명</p>
+        <div class="tdv-tbl fit"><table>
+            <thead><tr><th>이름</th><th>부서</th><th class="r">기도한 시각</th></tr></thead>
+            <tbody>
+            @foreach (var r in d.Prays) { <tr><td><a href="@TodayModel.Acc(r.UserName)">@r.Name</a></td><td>@r.Dept</td><td class="r num">@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(r.PrayedUtc, DateTimeKind.Utc), tz).ToString("tt h:mm", ko)</td></tr> }
+            @if (d.Prays.Count == 0) { <tr><td colspan="3" class="ph-muted">오늘 365축복기도를 한 사람이 아직 없어요.</td></tr> }
             </tbody>
         </table></div>
     }

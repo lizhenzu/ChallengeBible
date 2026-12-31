@@ -1123,17 +1123,6 @@ main.admin > .wrap.ph { display: grid; gap: 16px; grid-template-columns: minmax(
 .ph-card > h2 small { font-size: 13px; font-weight: 500; color: var(--dim); }
 .ph-card .more { font-size: 13px; font-weight: 700; color: var(--accent-tx, var(--accent)); }
 .ph .td::after { content: "›"; margin-left: auto; font-size: 22px; color: var(--dim); }
-.ph-tbl { overflow-x: auto; }
-.ph-tbl table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px; }
-.ph-tbl th { text-align: left; font-size: 12px; font-weight: 700; color: var(--dim); padding: 0 8px 8px; border-bottom: 1px solid var(--fg); white-space: nowrap; }
-.ph-tbl .r { text-align: right; }
-.ph-tbl td { padding: 10px 8px; border-bottom: 1px solid var(--rule); }
-.ph-tbl .nm { display: flex; align-items: center; gap: 8px; }
-.ph-tbl .nm i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
-.ph-tbl .bar { display: flex; align-items: center; gap: 8px; }
-.ph-tbl .bar > span { flex: 1; height: 6px; border-radius: 99px; background: var(--soft); overflow: hidden; min-width: 60px; }
-.ph-tbl .bar i { display: block; height: 100%; background: var(--accent); }
-.ph-tbl .bar em { font-style: normal; min-width: 38px; text-align: right; font-size: 13px; }
 .ph-muted { margin: 0; color: var(--dim); }
 /* 최근 접속(ADR 0176): 플랫폼 홈에서는 100명을 상자 안에서 넘겨 본다. 폰에서도 네 칸이 한 화면에 든다 */
 .ll-box { max-height: 420px; overflow-y: auto; }
@@ -4762,19 +4751,16 @@ body:has(> .imp-bar) .tdr-ft { padding-bottom: calc(14px + var(--imp-h, 56px)); 
 .tdv-tbl th { font-size: 12px; color: var(--dim); text-align: left; border-bottom: 1.5px solid var(--fg); padding: 7px 6px; white-space: nowrap; }
 .tdv-tbl td { padding: 10px 6px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
 .tdv-tbl .r { text-align: right; }
+.tdv-tbl.fit table { min-width: 0; }   /* 미션 · 통독 · 필사 · 365: 휴대폰에서 오른쪽 숫자 칸까지 보이게 */
+.tdv-tbl.fit .w, .tdv-tbl.fit .tdv-m { white-space: normal; word-break: keep-all; }
 .tdv-tbl td a { color: var(--fg); font-weight: 700; }
 .tdv-tbl .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
 .tdv-m span { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: var(--soft); color: #6e6e75; margin-right: 3px; }
 .tdv-m span.on { background: #E8F7EE; color: #167a41; }
-/* 플랫폼 홈 숫자 칸 · 표 숫자를 누를 수 있게 */
+/* 플랫폼 홈 숫자 칸을 누를 수 있게 */
 .ph .ar-kpis a { padding: 14px; border-radius: 16px; background: var(--soft); display: flex; flex-direction: column; gap: 2px; min-width: 0; color: inherit; text-decoration: none; position: relative; border: 2px solid transparent; }
 .ph .ar-kpis a:hover { border-color: var(--accent); }
 .ph .ar-kpis a i { position: absolute; right: 12px; top: 12px; font-style: normal; font-size: 12px; font-weight: 700; color: var(--dim); }
-.ph-tbl td a.nlink { color: var(--accent-tx, var(--accent)); font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
-/* 플랫폼 홈 부서별 오늘: 부서 이름 → 그 부서 관리자로 가장(2026-11-18) */
-.ph-tbl a.nmlink { color: inherit; text-decoration: none; }
-.ph-tbl a.nmlink:hover { color: var(--accent-tx, var(--accent)); text-decoration: underline; }
-.ph-tbl a.nmlink .go { margin-left: 6px; font-size: 12px; font-weight: 800; color: var(--accent-tx, var(--accent)); white-space: nowrap; }
 /* 플랫폼 › 부서 화면(2026-11-18 확정 시안 플랫폼부서-화면분리) */
 .tn-go { display: flex; align-items: flex-start; gap: 10px; color: inherit; text-decoration: none; width: 100%; box-sizing: border-box; }
 .tnd-hd h1 { display: flex; align-items: center; gap: 10px; font-size: 22px; margin: 0; }
@@ -5492,3 +5478,26 @@ body:has(main.fmt) .fmt-who label { border-radius: 5px; }
 /* 플랫폼 › 계정 찾기: 이름 아래 [성경미션 기록 보기](R-422, ADR 0187) */
 .pa-det .rcd-go { display: grid; gap: 8px; }
 .pa-det .rcd-go .btn { width: 100%; min-height: 48px; }
+
+/* 플랫폼 홈 › 부서별 오늘(ADR 0188, 확정 시안 2안). 네 도전 색은 앱 홈과 같은 계열, 글자는 읽히게 진하게 */
+.ph-card.pdt { gap: 0; }
+.ph-card.pdt > h2 { margin: 0 0 4px; }
+.pdt-li { padding: 11px 0 13px; border-bottom: 1px solid var(--rule); }
+.pdt-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 32px; margin-bottom: 6px; }
+.pdt-nm { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; min-width: 0; font-size: 16px; font-weight: 700; }
+.pdt-nm i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.pdt-nm small { font-size: 13px; font-weight: 500; color: var(--dim); }
+.pdt .nmlink:hover { color: var(--accent-tx, var(--accent)); text-decoration: underline; }
+.pdt-w { flex: none; padding: 5px 11px; border-radius: 99px; background: var(--warn-bg); color: var(--warn); font-size: 13px; font-weight: 800; }
+.pdt-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.pdt-4 > * { display: block; padding: 6px 2px; border-radius: 10px; background: var(--soft); color: var(--dim); text-align: center; line-height: 1.3; }
+.pdt-4 span > span, .pdt-4 a > span { display: block; font-size: 12.5px; font-weight: 600; }
+.pdt-4 b { font-size: 16px; font-weight: 800; }
+.pdt-4 .no b { font-weight: 500; }
+.pdt-4 .k-mission { background: #e8f6ee; color: #167a41; }
+.pdt-4 .k-read { background: #eaf1fd; color: #2459bd; }
+.pdt-4 .k-copy { background: #fdf0e6; color: #b04608; }
+.pdt-4 .k-prayer365 { background: #fcebf3; color: #b92c70; }
+.pdt-q { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--soft); font-size: 14px; }
+.pdt-q p { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 4px 0 0; color: var(--dim); font-weight: 600; }
+.pdt-q p > * { padding: 5px 0; }
