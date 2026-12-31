@@ -41,8 +41,9 @@ public partial class WordClipStateTests(WebApplicationFactory<Program> app) : IC
     [GeneratedRegex("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")]
     private static partial Regex TokenRx();
 
-    [Fact]
-    public async Task R426_화면에_이름표와_달력이_나오고_저장하면_새_상태를_돌려준다()
+    private const string Url = "/platform/content/word/clips";
+
+    private async Task<HttpClient> Operator()
     {
         var web = app.WithWebHostBuilder(b => b.ConfigureServices(s =>
         {
@@ -73,8 +74,14 @@ public partial class WordClipStateTests(WebApplicationFactory<Program> app) : IC
             ["__RequestVerificationToken"] = TokenRx().Match(await c.GetStringAsync("/account/login")).Groups[1].Value, ["Email"] = "op@example.com", ["Password"] = "1234",
         }));
 
-        const string url = "/platform/content/word/clips";
-        var html = await c.GetStringAsync(url + "?month=2027-01");
+        return c;
+    }
+
+    [Fact]
+    public async Task R426_화면에_이름표와_달력이_나오고_저장하면_새_상태를_돌려준다()
+    {
+        var c = await Operator();
+        var html = await c.GetStringAsync(Url + "?month=2027-01");
         if (Environment.GetEnvironmentVariable("CB_CLIPS_HTML") is { Length: > 0 } path) await File.WriteAllTextAsync(path, html);
         foreach (var (d, key, text) in new[] { (1, "ok", "설정됨"), (2, "ok", "설정됨"), (3, "all", "장 전체"), (4, "part", "끝 시각 없음"), (5, "no", "아직"), (6, "nov", "영상 없음"), (7, "no", "아직") })
         {
@@ -85,7 +92,7 @@ public partial class WordClipStateTests(WebApplicationFactory<Program> app) : IC
 
         async Task<string> Save(string which, int sec)
         {
-            var res = await c.PostAsync(url + "?handler=Save", new FormUrlEncodedContent(new Dictionary<string, string>
+            var res = await c.PostAsync(Url + "?handler=Save", new FormUrlEncodedContent(new Dictionary<string, string>
             {
                 ["__RequestVerificationToken"] = TokenRx().Match(html).Groups[1].Value, ["date"] = "2027-01-04", ["chapter"] = "3", ["which"] = which, ["sec"] = sec.ToString(),
             }));
@@ -93,5 +100,41 @@ public partial class WordClipStateTests(WebApplicationFactory<Program> app) : IC
         }
         Assert.Equal("설정됨", await Save("e", 150));
         Assert.Equal("끝 시각 없음", await Save("s", 200));   // 시작이 끝을 넘으면 끝이 지워진다
+    }
+
+    [Fact]
+    public async Task R427_재생하다가_끝_시각이_되면_한_번_멈추고_다시_재생하면_이어진다()
+    {
+        if (!EdgePage.Available) return;
+        var c = await Operator();
+        var page = EdgePage.Inline(await c.GetStringAsync(Url + "?month=2027-01"), "word-clips.js", """
+            var t = 0, state = 1, pauses = 0, out = [];
+            window.YT = { PlayerState: { ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3 }, Player: function (el, o) {
+                var me = this; t = o.playerVars.start;
+                me.getCurrentTime = function () { return t; }; me.getPlayerState = function () { return state; };
+                me.pauseVideo = function () { state = 2; pauses++; };
+                me.loadVideoById = function (v) { setTimeout(function () { t = v.startSeconds; state = 1; }, 400); };   // 다시 부른 직후에는 옛 시각이 남아 있다
+                setTimeout(function () { o.events.onReady({ target: me }); }, 0);
+            } };
+            window.fetch = (function (real) { return function (u, o) { return String(u).indexOf('handler=Save') < 0 ? real(u, o) : Promise.resolve({ ok: true, json: function () { return Promise.resolve({ state: 'ok', text: '설정됨' }); } }); }; })(window.fetch);
+            var wait = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
+            var eq = function (n, a, b) { if (a !== b) out.push(n + ': ' + a + ' != ' + b); };
+            var to = async function (x) { t = x; await wait(400); };
+            var play = function (d) { document.querySelector('[data-date="' + d + '"] .wc-play').click(); };
+            (async function () {
+                play('2027-01-01'); await wait(500);
+                await to(111.5); eq('끝 앞', pauses, 0);
+                await to(112.1); eq('끝에서 멈춤', pauses, 1); eq('지금 시각', document.getElementById('wcNow').textContent, '1:52');
+                state = 1; await to(113); await to(115); eq('다시 재생하면 이어짐', pauses, 1);
+                await to(111); await to(112); eq('앞으로 되돌리면 다시 멈춤', pauses, 2);
+                state = 1; await to(111); state = 3; await to(112.2); state = 1; await to(112.4); eq('불러오는 사이 지나도 멈춤', pauses, 3);
+                state = 1; await to(50); await to(130); eq('막대로 건너뛰면 두기', pauses, 3);
+                document.querySelector('[data-set="e"]').click(); await wait(400); eq('끝을 새로 정한 순간은 두기', pauses, 3);
+                await to(129); await to(130.1); eq('새 끝에서 멈춤', pauses, 4);
+                document.querySelector('[data-set="close"]').click(); pauses = 0; t = 129;
+                play('2027-01-02'); await wait(900); await to(200); await to(201); eq('끝을 안 정한 날은 그대로', pauses, 0);
+            })().catch(function (e) { out.push(String(e)); }).then(function () { fetch('/result', { method: 'POST', body: out.length ? out.join(' | ') : 'OK' }); });
+            """);
+        Assert.Equal("OK", await EdgePage.RunAsync(page));
     }
 }

@@ -4,7 +4,7 @@
     const box = document.getElementById('wcPlayer');
     if (!box) return;
     const token = document.querySelector('#wcTok input[name="__RequestVerificationToken"]').value;
-    let player = null, ready = false, row = null, tick = 0;
+    let player = null, ready = false, row = null, tick = 0, seen = Infinity;
     const mmss = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
     const loadApi = () => new Promise((ok) => {
@@ -15,6 +15,16 @@
         s.src = 'https://www.youtube.com/iframe_api';
         document.head.appendChild(s);
     });
+
+    // 재생하다가 끝 시각을 지나는 순간 한 번 멈춘다(R-427). 다시 재생하거나 막대로 건너뛴 때는 두어 끝을 뒤로 옮길 수 있게 한다
+    const watch = () => {
+        if (!ready || !player.getCurrentTime) return;
+        const t = player.getCurrentTime(), end = Number(row.dataset.e || 0), before = seen;
+        document.getElementById('wcNow').textContent = mmss(t);
+        if (player.getPlayerState() === YT.PlayerState.BUFFERING) return;   // 불러오는 동안 끝을 지나도 놓치지 않게 다음에 본다
+        seen = t;
+        if (end && before < end && t >= end && t - before < 3 && player.getPlayerState() === YT.PlayerState.PLAYING) player.pauseVideo();
+    };
 
     const open = async (r) => {
         row = r;
@@ -32,7 +42,8 @@
             });
         } else if (ready) player.loadVideoById({ videoId: r.dataset.yt, startSeconds: start });
         clearInterval(tick);
-        tick = setInterval(() => { if (ready && player.getCurrentTime) document.getElementById('wcNow').textContent = mmss(player.getCurrentTime()); }, 500);
+        seen = Infinity;
+        tick = setInterval(watch, 250);
     };
 
     // r 은 누른 순간의 줄: 저장을 기다리는 동안 다른 날을 열어도 섞이지 않는다
