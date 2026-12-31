@@ -4292,6 +4292,22 @@ main.admin > .wrap.qai { display: block; padding: 8px 0 28px; }
 .wc-play { width: 30px; height: 30px; }
 .wc-v1 { padding: 3px 7px; }
 .wc-ref small { white-space: nowrap; display: inline-block; }
+/* 구간 상태 이름표 · 달력(확정 시안 다 안, R-426) */
+.wc-hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.wc-st { flex: none; padding: 3px 9px; border-radius: 99px; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+.wc-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.wc-wk { text-align: center; font-size: 12px; color: var(--dim); }
+.wc-c { min-height: 44px; border-radius: 9px; display: grid; place-items: center; font-size: 14px; font-weight: 700; text-decoration: none; }
+.wc-c.none { color: var(--dim); font-weight: 400; }
+.wc-lg { display: flex; flex-wrap: wrap; gap: 6px; }
+.wc-st[data-st="ok"], .wc-c[data-st="ok"] { background: #D6F3E7; color: #0B6B50; }
+.wc-st[data-st="all"], .wc-c[data-st="all"] { background: #E1EAFB; color: #274E9E; }
+.wc-st[data-st="part"], .wc-c[data-st="part"] { background: #FFE9C7; color: #8F4A04; }
+.wc-st[data-st="no"], .wc-c[data-st="no"] { background: #ECEEF1; color: #4B5563; }
+.wc-st[data-st="nov"], .wc-c[data-st="nov"] { background: #FDECEC; color: #B42318; }
+.wc-day { scroll-margin-top: 72px; }
+.wc-day[data-st="ok"] { background: #F1FBF7; border-color: #BFE8D8; }
+.wc-day[data-st="part"] { background: #FFFAF0; border-color: #F6D9A8; }
 .tn-t.c { background: #F3EBE3; color: #7A4E2D; }   /* 성경필사 꼬리표(ADR 0099) */
 /* 부서 관리자 규칙(확정 시안 관리자규칙, 2026-11-16) */
 .ar-main { max-width: 760px; padding-block: 14px 40px; display: flex; flex-direction: column; gap: 12px; }

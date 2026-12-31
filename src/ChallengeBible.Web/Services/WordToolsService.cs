@@ -20,9 +20,34 @@ public sealed class WordMonthRow
 }
 
 /// <summary>영상 구간 편집의 한 장(유년부 SegmentEditor 의 한 줄). Hint = "30절부터" 같은 안내.</summary>
-public sealed record ClipChapter(short Chapter, string? VideoId, int? LengthSec, int? StartSec, int? EndSec, string Hint);
+public sealed record ClipChapter(short Chapter, string? VideoId, int? LengthSec, int? StartSec, int? EndSec, string Hint, bool NeedStart = false, bool NeedEnd = false);
 
-public sealed record ClipDay(DateOnly Date, string Ref, byte Book, IReadOnlyList<ClipChapter> Chapters);
+public sealed record ClipDay(DateOnly Date, string Ref, byte Book, IReadOnlyList<ClipChapter> Chapters)
+{
+    public ClipState State => ClipState.Of(Chapters);
+}
+
+/// <summary>
+/// 그날 구간이 정해졌는지(R-426). Key 는 화면 색(ok · all · part · no · nov), Text 는 이름표.
+/// 시작 시각은 1절부터가 아닐 때, 끝 시각은 장의 마지막 절까지가 아닐 때만 필요하다. 0초는 정하지 않은 것으로 본다(R-216 과 같게).
+/// </summary>
+public sealed record ClipState(string Key, string Text)
+{
+    /// <summary>달력 아래 색 설명의 순서. 「시각 빠짐」은 시작 · 끝 시각 없음을 묶은 말.</summary>
+    public static readonly IReadOnlyList<ClipState> Legend =
+        [new("ok", "설정됨"), new("all", "장 전체"), new("part", "시각 빠짐"), new("no", "아직"), new("nov", "영상 없음")];
+
+    public static ClipState Of(IReadOnlyList<ClipChapter> chapters)
+    {
+        if (chapters.Count == 0 || chapters.Any(c => string.IsNullOrWhiteSpace(c.VideoId))) return Legend[4];
+        var noStart = chapters.Any(c => c.NeedStart && c.StartSec is not > 0);
+        var noEnd = chapters.Any(c => c.NeedEnd && c.EndSec is not > 0);
+        var any = chapters.Any(c => c.StartSec > 0 || c.EndSec > 0);
+        if (!noStart && !noEnd) return any ? Legend[0] : Legend[1];
+        if (!any) return Legend[3];
+        return noStart && noEnd ? Legend[2] : new("part", noStart ? "시작 시각 없음" : "끝 시각 없음");
+    }
+}
 
 /// <summary>
 /// 말씀 입력 · 퀴즈 출제에 더한 것(유년부 /JuManNa · /Question 을 챌린지에 옮김, 확정 시안 퀴즈출제-말씀입력, 2026-11-15).
@@ -121,6 +146,7 @@ public sealed class WordToolsService(ISystemDb systemDb, ContentAdminService con
         var books = words.Select(w => w.BookId).Distinct().ToList();
         var media = await ctx.ChapterMedia.AsNoTracking().Where(m => books.Contains(m.BookId) && m.Kind == ChapterMediaKind.Listen)
             .OrderBy(m => m.SortOrder).ToListAsync(ct);
+        var verses = await ctx.BibleChapters.AsNoTracking().Where(c => books.Contains(c.BookId)).ToDictionaryAsync(c => (c.BookId, c.Chapter), c => c.VerseCount, ct);
         return words.Select(w =>
         {
             var chapters = new List<ClipChapter>();
@@ -130,7 +156,9 @@ public sealed class WordToolsService(ISystemDb systemDb, ContentAdminService con
                 var c = clips.FirstOrDefault(x => x.WordDate == w.ExposeDate && x.Chapter == ch);
                 var cross = w.StartChapter != w.EndChapter;
                 var hint = !cross ? $"{w.StartVerse} ~ {w.EndVerse}절" : ch == w.StartChapter ? $"{w.StartVerse}절부터" : ch == w.EndChapter ? $"{w.EndVerse}절까지" : "장 전체";
-                chapters.Add(new ClipChapter(ch, c?.YoutubeVideoId ?? m?.YoutubeVideoId, m?.DurationSec, c?.StartSec, c?.EndSec, hint));
+                chapters.Add(new ClipChapter(ch, c?.YoutubeVideoId ?? m?.YoutubeVideoId, m?.DurationSec, c?.StartSec, c?.EndSec, hint,
+                    NeedStart: ch == w.StartChapter && w.StartVerse > 1,
+                    NeedEnd: ch == w.EndChapter && !(verses.TryGetValue((w.BookId, ch), out var verseCount) && w.EndVerse >= verseCount)));   // 절 수를 모르면 끝 시각이 필요한 것으로
             }
             return new ClipDay(w.ExposeDate, BibleBooks.Range(w.BookId, w.StartChapter, w.StartVerse, w.EndChapter, w.EndVerse), w.BookId, chapters);
         }).ToList();

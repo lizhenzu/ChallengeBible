@@ -26,9 +26,13 @@ public class WordClipsModel(WordToolsService tools, TimeProvider time) : PageMod
         Days = await tools.ClipMonthAsync(User.UserName()!, First, ct);
     }
 
-    /// <summary>한 장의 시작(s) · 끝(e) 저장. sec 가 비면 기본(처음 · 끝).</summary>
-    public async Task<IActionResult> OnPostSaveAsync(DateOnly date, short chapter, string which, int? sec, CancellationToken ct) =>
-        await tools.SaveClipAsync(User.UserName()!, date, chapter, which, sec, ct) ? new JsonResult(new { ok = true }) : BadRequest();
+    /// <summary>한 장의 시작(s) · 끝(e) 저장. sec 가 비면 기본(처음 · 끝). 답에 그날의 새 상태를 담아 이름표 · 달력을 바로 바꾼다(R-426).</summary>
+    public async Task<IActionResult> OnPostSaveAsync(DateOnly date, short chapter, string which, int? sec, CancellationToken ct)
+    {
+        if (!await tools.SaveClipAsync(User.UserName()!, date, chapter, which, sec, ct)) return BadRequest();
+        var state = (await tools.ClipMonthAsync(User.UserName()!, new DateOnly(date.Year, date.Month, 1), ct)).First(d => d.Date == date).State;
+        return new JsonResult(new { ok = true, state = state.Key, text = state.Text });
+    }
 
     public string MonthText(DateOnly m) => m.ToString("yyyy-MM");
     public static string Mmss(int? sec) => sec is int s ? $"{s / 60}:{s % 60:00}" : "";

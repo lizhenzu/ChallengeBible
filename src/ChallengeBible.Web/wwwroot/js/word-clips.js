@@ -35,18 +35,30 @@
         tick = setInterval(() => { if (ready && player.getCurrentTime) document.getElementById('wcNow').textContent = mmss(player.getCurrentTime()); }, 500);
     };
 
-    const save = async (which, sec) => {
-        const body = new URLSearchParams({ date: row.dataset.date, chapter: row.dataset.ch, which, sec: sec == null ? '' : String(sec), __RequestVerificationToken: token });
+    // r 은 누른 순간의 줄: 저장을 기다리는 동안 다른 날을 열어도 섞이지 않는다
+    const save = async (r, which, sec) => {
+        const body = new URLSearchParams({ date: r.dataset.date, chapter: r.dataset.ch, which, sec: sec == null ? '' : String(sec), __RequestVerificationToken: token });
         const res = await fetch('?handler=Save', { method: 'POST', body, credentials: 'same-origin' });
         if (!res.ok) { alert('저장하지 못했어요. 다시 해 주세요.'); return false; }
+        const day = await res.json();
+        paintDay(r.dataset.date, day.state, day.text);
         return true;
     };
 
-    const paint = (which, sec) => {
-        const v = row.querySelector('[data-v="' + which + '"]');
-        row.dataset[which] = sec == null ? '' : String(sec);
+    // 그날의 상태를 이름표 · 카드 · 달력에 바로 보인다(R-426, 판정은 서버)
+    const paintDay = (date, state, text) => {
+        const card = document.getElementById('d-' + date), cell = document.querySelector('[data-cal="' + date + '"]');
+        const tag = card.querySelector('.wc-st');
+        card.dataset.st = tag.dataset.st = state;
+        tag.textContent = text;
+        if (cell) { cell.dataset.st = state; cell.setAttribute('aria-label', Number(date.slice(8)) + '일 ' + text); }
+    };
+
+    const paint = (r, which, sec) => {
+        const v = r.querySelector('[data-v="' + which + '"]');
+        r.dataset[which] = sec == null ? '' : String(sec);
         v.classList.toggle('def', sec == null);
-        v.textContent = sec != null ? mmss(sec) : which === 's' ? '0:00' : (row.dataset.len ? mmss(Number(row.dataset.len)) : '끝');
+        v.textContent = sec != null ? mmss(sec) : which === 's' ? '0:00' : (r.dataset.len ? mmss(Number(r.dataset.len)) : '끝');
         v.classList.add('saved'); setTimeout(() => v.classList.remove('saved'), 900);
         showCur();
     };
@@ -66,17 +78,17 @@
         if (play) { open(play.closest('.wc-row')); return; }
         const b = e.target.closest('[data-set]');
         if (!b || !row) return;
-        const k = b.dataset.set;
+        const k = b.dataset.set, r = row;
         if (k === 'close') { close(); return; }
         if (k === 'reset') {
-            if (await save('s', null) && await save('e', null)) { paint('s', null); paint('e', null); }
+            if (await save(r, 's', null) && await save(r, 'e', null)) { paint(r, 's', null); paint(r, 'e', null); }
             return;
         }
         if (!ready) return;
         const sec = Math.floor(player.getCurrentTime());
-        if (await save(k, sec)) {
-            paint(k, sec);
-            if (k === 's' && row.dataset.e && Number(row.dataset.e) <= sec) paint('e', null);   // 끝이 시작보다 앞이면 서버가 끝을 기본으로 돌린다
+        if (await save(r, k, sec)) {
+            paint(r, k, sec);
+            if (r.dataset.s && r.dataset.e && Number(r.dataset.e) <= Number(r.dataset.s)) paint(r, 'e', null);   // 끝이 시작보다 앞이면 서버가 끝을 기본으로 돌린다
         }
     });
 })();

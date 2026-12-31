@@ -1,6 +1,7 @@
 @page "/platform/content/word/clips"
 @model ChallengeBible.Web.Pages.Platform.WordClipsModel
 @using ChallengeBible.Web.Pages.Platform
+@using ChallengeBible.Web.Services
 @* 영상 구간 편집(유년부 SegmentEditor 그대로 · 챌린지 테마, 확정 시안 퀴즈출제-말씀입력 ④). 플랫폼으로 보내기는 없음(바로 저장) *@
 @{
     var f = Model.First;
@@ -13,7 +14,7 @@
     <a class="qa-back" href="/platform/content/word/check?month=@Model.MonthText(f)">‹ 말씀 입력</a>
     <div class="wm-head"><h1>영상 구간 편집</h1>
         <span><a href="?month=@Model.MonthText(f.AddMonths(-1))">‹ @(f.AddMonths(-1).Month)월</a> · <a href="?month=@Model.MonthText(f.AddMonths(1))">@(f.AddMonths(1).Month)월 ›</a></span></div>
-    <p class="wc-lead">@(f.Year)년 @(f.Month)월 · @(Model.Days.Count)일@(cross > 0 ? $" · 장 걸침 {cross}일" : "") · ▶ 를 누르고 [시작 지금] · [끝 지금]을 누르면 바로 저장돼요. 점선 = 기본(처음 · 끝).</p>
+    <p class="wc-lead">@(f.Year)년 @(f.Month)월 · @(Model.Days.Count)일@(cross > 0 ? $" · 장 걸침 {cross}일" : "") · 재생 단추를 누르고 [시작 지금] · [끝 지금]을 누르면 바로 저장돼요. 점선 = 기본(처음 · 끝).</p>
 
     @* 영상 창: 화면 한가운데 팝업(사용자 2026-11-15 "영상은 중앙 가운데", 버튼 한 줄) *@
     <div class="wc-dim" id="wcPlayer" hidden>
@@ -31,18 +32,37 @@
     </div>
 
     @if (Model.Days.Count == 0) { <div class="empty-box">이 달에 말씀이 없어요. 한 달 입력에서 먼저 넣어 주세요.</div> }
+    else
+    {
+        @* 한 달 상태 달력(확정 시안 다 안, R-426): 날짜를 누르면 그날 칸으로 *@
+        var byDate = Model.Days.ToDictionary(d => d.Date);
+        <nav class="wc-cal" aria-label="@(f.Month)월 구간 상태">
+            @foreach (var w in week) { <span class="wc-wk" aria-hidden="true">@w</span> }
+            @for (var i = 0; i < (int)f.DayOfWeek; i++) { <span></span> }
+            @for (var day = f; day.Month == f.Month; day = day.AddDays(1))
+            {
+                if (byDate.TryGetValue(day, out var cd))
+                { <a class="wc-c" href="#d-@day.ToString("yyyy-MM-dd")" data-cal="@day.ToString("yyyy-MM-dd")" data-st="@cd.State.Key" aria-label="@(day.Day)일 @cd.State.Text">@day.Day</a> }
+                else { <span class="wc-c none">@day.Day</span> }
+            }
+        </nav>
+        <div class="wc-lg" aria-hidden="true">
+            @foreach (var s in ClipState.Legend.Where(s => s.Key != "nov" || Model.Days.Any(d => d.State.Key == "nov"))) { <span class="wc-st" data-st="@s.Key">@s.Text</span> }
+        </div>
+    }
     @foreach (var d in Model.Days)
     {
         var sun = d.Date.DayOfWeek == DayOfWeek.Sunday;
-        <div class="wc-day">
-            <div class="wc-ref"><b class="@(sun ? "sun" : "")">@(d.Date.Month)월 @(d.Date.Day)일(@week[(int)d.Date.DayOfWeek])</b> · @d.Ref
+        <div class="wc-day" id="d-@d.Date.ToString("yyyy-MM-dd")" data-st="@d.State.Key">
+            <div class="wc-hd"><div class="wc-ref"><b class="@(sun ? "sun" : "")">@(d.Date.Month)월 @(d.Date.Day)일(@week[(int)d.Date.DayOfWeek])</b> · @d.Ref
                 @if (d.Chapters.Count > 1) { <small>장 걸침 · 영상 @(d.Chapters.Count)개</small> }</div>
+                <span class="wc-st" data-st="@d.State.Key">@d.State.Text</span></div>
             @foreach (var c in d.Chapters)
             {
                 var has = !string.IsNullOrWhiteSpace(c.VideoId);
                 <div class="wc-row" data-date="@d.Date.ToString("yyyy-MM-dd")" data-ch="@c.Chapter" data-yt="@c.VideoId" data-len="@c.LengthSec"
                      data-s="@c.StartSec" data-e="@c.EndSec" data-title="@(d.Date.Month)월 @(d.Date.Day)일 · @(d.Ref) · @(c.Chapter)장">
-                    @if (has) { <button type="button" class="wc-play" aria-label="@(c.Chapter)장 영상 열기">▶</button> }
+                    @if (has) { <button type="button" class="wc-play" aria-label="@(c.Chapter)장 영상 열기"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M1 0L10 6L1 12z" fill="currentColor" /></svg></button> }
                     else { <span class="wc-play off" title="이 장 듣기 영상이 없어요">–</span> }
                     <span class="wc-tag">@(c.Chapter)장</span>
                     <small class="wc-hint">@(has ? c.Hint : "영상 없음")</small>
