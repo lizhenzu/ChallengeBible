@@ -43,6 +43,7 @@
                 li.hidden = !hit;
                 if (hit) shown++;
             });
+            document.querySelectorAll('.song-group').forEach((g) => { g.hidden = !g.querySelector('li:not([hidden])'); });   // 찾은 곡이 없는 묶음은 제목째
             none.hidden = shown > 0;
         };
         find.hidden = false;

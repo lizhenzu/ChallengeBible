@@ -44,3 +44,9 @@
 .song-find { display: block; width: 100%; box-sizing: border-box; margin-bottom: 10px; }
 .song-find[hidden], .song-none[hidden], .song-list > li[hidden] { display: none; }
 .song-form:not(:has(input[name="kind"][value="hymn"]:checked)) .song-hymn { display: none; }
+/* 「전체」(ADR 0184): 종류마다 작은 제목으로 묶는다 */
+.song-group[hidden] { display: none; }
+.song-group h2 { display: flex; align-items: baseline; gap: 6px; margin: 16px 0 4px; font-size: 17px; }
+.song-group h2 small { font-size: 12px; font-weight: 400; color: var(--dim); }
+.song-group h2 + .song-note { margin-bottom: 4px; }
+.song-group h2 ~ .song-list > li:last-child { border-bottom: 0; }

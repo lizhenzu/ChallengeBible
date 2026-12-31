@@ -158,6 +158,42 @@ public partial class PraiseTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
+    public async Task R_419_처음_열면_전체가_켜지고_하나를_고르면_그_종류만_남는다()
+    {
+        Seed(_kids, "유년부 노래");
+        Seed(_infant, "영아부 노래");
+        SeedHymn(305, "나 같은 죄인 살리신");
+        async Task<(string Html, int On)> Open(string q)
+        {
+            var html = System.Net.WebUtility.HtmlDecode(await Guest().GetStringAsync("/jamsil-kids/praise" + q));
+            return (html, Regex.Count(html, "<a class=\"on\""));
+        }
+        foreach (var q in new[] { "", "?k=zzz" })
+        {
+            var (html, on) = await Open(q);
+            Assert.Equal(5, on);
+            Assert.Contains("유년부 노래", html);
+            Assert.Contains("나 같은 죄인 살리신", html);
+            Assert.DoesNotContain("영아부 노래", html);
+            Assert.Contains("전체 <small>2곡", html);
+            Assert.DoesNotContain("<h2>축복송", html);   // 곡이 없는 종류는 제목도 없다
+        }
+        var (one, only) = await Open("?k=hymn");
+        Assert.Equal(1, only);
+        Assert.DoesNotContain("유년부 노래", one);
+
+        var admin = await Member("admin", _kids.Id, Roles.Teacher, Roles.TenantAdmin);
+        Assert.Contains("class=\"song-cancel\" href=\"/jamsil-kids/praise\"", await admin.GetStringAsync("/jamsil-kids/praise/edit"));   // 전체에서 들어왔으면 전체로
+        Assert.Contains("class=\"song-cancel\" href=\"/jamsil-kids/praise?k=hymn\"", await admin.GetStringAsync("/jamsil-kids/praise/edit?k=hymn"));
+        int id;
+        using (var raw = InMemoryDb.Raw(_db)) id = raw.Hymns.Single().Id;
+        var r = await Post(admin, "/jamsil-kids/praise", "/jamsil-kids/praise?handler=Delete", new() { ["id"] = id.ToString(), ["k"] = "hymn", ["all"] = "true" });
+        Assert.Equal("/jamsil-kids/praise", r.Headers.Location!.OriginalString);   // 전체에서 지우면 전체로 돌아온다
+        using var check = InMemoryDb.Raw(_db);
+        Assert.Empty(check.Hymns.ToList());
+    }
+
+    [Fact]
     public async Task R_418_찬송가는_모든_부서가_같은_목록을_장_번호_순서로_본다()
     {
         SeedHymn(null, "번호 모르는 곡");
@@ -170,7 +206,7 @@ public partial class PraiseTests : IClassFixture<WebApplicationFactory<Program>>
             Assert.True(a > 0 && a < b && b < c);
             Assert.Contains("모든 부서가 같이 쓰는 목록이에요", html);
             Assert.DoesNotContain("장 번호 없음", html);   // 관리자에게만
-            Assert.DoesNotContain("나 같은 죄인", System.Net.WebUtility.HtmlDecode(await Guest().GetStringAsync($"/{slug}/praise")));
+            Assert.DoesNotContain("나 같은 죄인", System.Net.WebUtility.HtmlDecode(await Guest().GetStringAsync($"/{slug}/praise?k=conti")));
         }
         Assert.Contains("href=\"/jamsil-infant/praise\"", await Guest().GetStringAsync("/jamsil-infant/welcome"));   // 찬송가만 있어도 부서홈 칸이 열린다
     }

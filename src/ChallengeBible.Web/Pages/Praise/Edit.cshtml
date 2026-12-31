@@ -2,8 +2,7 @@
 @model ChallengeBible.Web.Pages.Praise.EditModel
 @using ChallengeBible.Infrastructure.Data
 @{
-    var slug = Model.Tenant.Current.Slug;
-    ViewData["PbHomeL"] = true; ViewData["PbHomeHref"] = $"/{slug}/praise?k={Model.Kind}"; ViewData["PbHomeLabel"] = "찬양 목록";
+    ViewData["PbHomeL"] = true; ViewData["PbHomeHref"] = Model.BackHref; ViewData["PbHomeLabel"] = "찬양 목록";
     ViewData["PbAction"] = new[] { "홈으로", "/" };
 }
 @* 찬양곡 넣기 · 고치기(ADR 0178): 부서 관리자 · 플랫폼 관리자. 찬송가를 고르면 장 번호 칸이 나온다(ADR 0183) *@
@@ -26,6 +25,6 @@
         <p class="song-hint">유튜브에서 「공유」로 복사한 주소를 붙여 넣으세요</p>
         <p class="song-note song-hymn">찬송가는 저장하면 모든 부서에 보여요</p>
         <button type="submit" class="song-save">저장</button>
-        <a class="song-cancel" href="/@slug/praise?k=@Model.Kind">취소</a>
+        <a class="song-cancel" href="@Model.BackHref">취소</a>
     </form>
 </div></main>

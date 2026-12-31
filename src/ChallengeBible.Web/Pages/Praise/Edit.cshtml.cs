@@ -16,6 +16,8 @@ public class EditModel(PraiseService praise, TenantContext tenant) : PageModel, 
     public string Kind { get; private set; } = PraiseKind.Praise;
     /// <summary>찬송가 목록의 곡을 고치는 중(종류를 바꿀 수 없다).</summary>
     public bool FromHymn { get; private set; }
+    /// <summary>「찬양 목록」 · 취소가 돌아갈 곳: 종류를 고르고 들어왔으면 그 종류, 아니면 전체(ADR 0184).</summary>
+    public string BackHref => $"/{tenant.Current.Slug}/praise" + (PraiseKind.All.Any(x => x.Key == Request.Query["k"]) ? "?k=" + Request.Query["k"] : "");
     public string? No { get; private set; }
     public string? TitleText { get; private set; }
     public string? Singer { get; private set; }
