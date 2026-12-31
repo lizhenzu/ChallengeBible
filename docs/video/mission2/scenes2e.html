@@ -80,6 +80,8 @@ body.dk{--off:#334155;--offs:#475569;color:#F1F5F9}body.dk,body.dk html,html:has
 body.wh,html:has(body.wh){background:#fff}.wh #W{background:#fff}.wh .blob{display:none}.wh .grain{opacity:.6}
 .wh .glass{box-shadow:0 16px 40px rgba(15,23,42,.10),0 0 0 1px #E8ECF2}
 .view .hm svg{display:none}
+/* v13: 배경을 뒤(html)에 고정해, 접히는 이음에서 밝기 다른 가로 띠가 생기지 않게 한다 */
+html:has(body.dk){background:radial-gradient(ellipse at 50% 38%,#0d1117,#05080c 60%,#020406)!important}body.dk,.dk #W{background:transparent!important}
 </style><style id=a2css></style></head><body>
 <div id="W"><div class="grain"></div></div>
 <div id="HL" style="position:absolute;inset:0;pointer-events:none;z-index:30"></div>
