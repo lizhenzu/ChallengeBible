@@ -13,14 +13,14 @@ namespace ChallengeBible.Web.Pages.Welcome;
 /// 2026-11-27(ADR 0142): 임시 부서 말고 **모든 부서**에 있다(글이 없으면 부서 이름). 누구나(손님 포함) 본다.
 /// (2026-11-26 사용자: 이제 자동으로 보내지 않는다 — 첫 방문자에게 전체 주소로 알려 주고, 홈 맨 아래 버튼으로 온다) 예전에는 부서 홈이 들어올 때 이쪽으로 먼저 보냈다(계정이 「1주일 후」 · 「다시 보지 않기」를 고르지 않았고, 이번 방문에서 「가기」를 누르지 않았다면).
 /// </summary>
-public class IndexModel(IntroService intro, WorshipService worship, BulletinService bulletins, GiftOrderService gifts, WeeklyWordService words, AlbumService albums, PraiseService praise, BoardService board, TenantContext tenant, TimeProvider time) : PageModel, ITitled, IPublicTenantPage
+public class IndexModel(IntroService intro, WorshipService worship, BulletinService bulletins, GiftOrderService gifts, WeeklyWordService words, AlbumService albums, AlbumVideoService videos, PraiseService praise, BoardService board, TenantContext tenant, TimeProvider time) : PageModel, ITitled, IPublicTenantPage
 {
     public string Title => "부서홈";
     public TenantContext Tenant => tenant;
     public TenantIntro Item { get; private set; } = null!;
     public IReadOnlyList<WorshipSchedule> Worship { get; private set; } = [];
     public DateOnly? LatestBulletin { get; private set; }
-    /// <summary>「준비중」 판단(ADR 0142, R-375): 칸마다 준비가 됐나. 주보 · 말씀은 가장 최근 것에서 7일이 안 지났을 때, 앨범은 볼 수 있는 사진이 있을 때, 소개는 소개 글이 있을 때.</summary>
+    /// <summary>「준비중」 판단(ADR 0142, R-375): 칸마다 준비가 됐나. 주보 · 말씀은 가장 최근 것에서 7일이 안 지났을 때, 앨범·동영상은 볼 수 있는 사진이 있거나 부서 동영상이 하나라도 있을 때(넣을 수 있는 교사 · 관리자는 늘, ADR 0185), 소개는 소개 글이 있을 때.</summary>
     public bool BulletinReady { get; private set; }
     public bool WordReady { get; private set; }
     public bool AlbumReady { get; private set; }
@@ -46,7 +46,8 @@ public class IndexModel(IntroService intro, WorshipService worship, BulletinServ
         LatestBulletin = await bulletins.LatestDateAsync(ct);
         BulletinReady = LatestBulletin is { } lb && Today.DayNumber - lb.DayNumber < BulletinService.StaleDays;
         WordReady = !WeeklyWordService.IsStale((await words.LatestAsync(ct))?.SundayDate, Today);
-        AlbumReady = (await albums.ListAsync(new AlbumViewer(User.UserName(), User.IsPlatformAdmin()), ct: ct)).Any(a => a.Photos > 0);
+        var viewer = new AlbumViewer(User.UserName(), User.IsPlatformAdmin());
+        AlbumReady = videos.CanAdd(viewer) || (await albums.ListAsync(viewer, ct: ct)).Any(a => a.Photos > 0) || await videos.CountAsync(ct) > 0;
         AboutReady = !string.IsNullOrWhiteSpace(Item.Body);
         PraiseReady = await praise.AnyAsync(ct) || (User.UserName() is not null && tenant.IsAdmin);
         if (!BoardService.IsRobot(Request)) LatestPosts = await board.LatestAsync(ct);   // 부서홈은 검색에 실리므로 로봇에게는 글 제목을 빼고 보낸다

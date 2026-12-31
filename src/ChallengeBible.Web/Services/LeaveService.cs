@@ -13,7 +13,7 @@ public sealed record LeaveRow(int Id, int TenantId, string Dept, string Name, st
 /// <summary>
 /// 탈퇴(ADR 0119, R-342 · R-343). 본인이 비밀번호 + "탈퇴" 글자로 신청하고, 승인 전까지는 취소할 수 있고 평소처럼 쓴다.
 /// 그 부서 관리자나 플랫폼 관리자 중 한 사람이 승인하면 계정과 그 사람의 기록(미션 · 퀴즈 · 통독 · 필사 · 기도 · 받은 선물 · 쪽지 · 사진 · 출석 · 가족팀)을 모두 지운다.
-/// 명부 줄은 남기되 연락처 · 생일을 비우고 탈퇴한 날을 적는다. 그 사람이 올린 사진첩 사진 · 주보 · 사기 기록은 남기고 올린 사람만 비운다("탈퇴한 사람").
+/// 명부 줄은 남기되 연락처 · 생일을 비우고 탈퇴한 날을 적는다. 그 사람이 올린 사진첩 사진 · 동영상 · 주보 · 사기 기록은 남기고 올린 사람만 비운다("탈퇴한 사람").
 /// 관리자(플랫폼 · 부서) 계정은 신청도 승인도 안 된다(CLAUDE.md R-315).
 /// </summary>
 public sealed class LeaveService(ISystemDb systemDb, PhotoService photos, MessageService msgs, TimeProvider time)
@@ -195,6 +195,8 @@ public sealed class LeaveService(ISystemDb systemDb, PhotoService photos, Messag
         foreach (var p in await ctx.Photos.IgnoreQueryFilters().Where(p => p.UploadedByUserName == un).ToListAsync(ct)) p.UploadedByUserName = null;
         foreach (var a in await ctx.Albums.IgnoreQueryFilters().Where(a => a.CreatedByUserName == un || a.UpdatedByUserName == un).ToListAsync(ct))
         { if (a.CreatedByUserName == un) a.CreatedByUserName = null; if (a.UpdatedByUserName == un) a.UpdatedByUserName = null; }
+        foreach (var v in await ctx.AlbumVideos.IgnoreQueryFilters().Where(v => v.CreatedByUserName == un || v.UpdatedByUserName == un).ToListAsync(ct))
+        { if (v.CreatedByUserName == un) v.CreatedByUserName = null; if (v.UpdatedByUserName == un) v.UpdatedByUserName = null; }
         foreach (var b in await ctx.Bulletins.IgnoreQueryFilters().Where(b => b.CreatedByUserName == un || b.UpdatedByUserName == un).ToListAsync(ct))
         { if (b.CreatedByUserName == un) b.CreatedByUserName = null; if (b.UpdatedByUserName == un) b.UpdatedByUserName = null; }
         // 공지사항 · 게시판(ADR 0179): 글 · 댓글은 「탈퇴한 회원」으로 남기고, 읽은 기록은 지운다

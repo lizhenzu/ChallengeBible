@@ -1,0 +1,26 @@
+@page "/{slug}/media"
+@model ChallengeBible.Web.Pages.Album.MediaModel
+@{
+    var slug = Model.Tenant.Current.Slug;
+    ViewData["PbHomeL"] = true; ViewData["PbText"] = true; ViewData["PbHomeHref"] = $"/{slug}/welcome"; ViewData["PbHomeLabel"] = "부서홈";
+    ViewData["PbAction"] = new[] { "홈으로", "/" };
+}
+@* 앨범·동영상(ADR 0185, 확정 시안 1안): 큰 글자 버튼 두 개. 아이콘 그림은 쓰지 않는다 *@
+<partial name="_Top" />
+<link rel="stylesheet" href="~/css/media.css" asp-append-version="true" />
+<main class="gut w760 vdo"><div class="wrap">
+    <h1>@Model.Title</h1>
+    <a class="vdo-card vdo-photo" href="/@slug/album"><b>사진첩 보기</b><small>앨범 @(Model.AlbumCount)개</small></a>
+    @if (Model.CanSeeVideos)
+    {
+        <a class="vdo-card vdo-video" href="/@slug/video"><b>동영상 보기</b><small>동영상 @(Model.VideoCount)개</small></a>
+    }
+    else if (!Model.LoggedIn)
+    {
+        <a class="vdo-card vdo-video" href="/account/login?returnUrl=@Uri.EscapeDataString($"/{slug}/video")"><b>동영상 보기</b><small>우리 부서 사람만 볼 수 있어요<br />로그인해 주세요</small></a>
+    }
+    else
+    {
+        <div class="vdo-card vdo-video vdo-off"><b>동영상 보기</b><small>이 부서 사람만 볼 수 있어요</small></div>
+    }
+</div></main>

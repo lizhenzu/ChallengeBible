@@ -77,7 +77,7 @@
     <nav class="wl-grid" aria-label="오늘의 안내">
         @* 칸 목록(ADR 0142): 준비가 안 된 칸은 흐리게 + 「준비중」, 누를 수 없다. 미션북은 부서 스위치가 켜진 부서(처음엔 유년부)에만 있다. 번호는 보이는 칸 순서대로 *@
         @{
-            // 순서(2026-12-30 사용자): 공지사항 · 자유게시판 · 도전!!!성경말씀 · 주보 · 이번 주 말씀 · 미션북 · 찬양 · 앨범 · 소개
+            // 순서(2026-12-30 사용자): 공지사항 · 자유게시판 · 도전!!!성경말씀 · 주보 · 이번 주 말씀 · 미션북 · 찬양 · 앨범·동영상 · 소개
             var tiles = new List<(string Id, string Label, string? Href, bool Ready, bool Locked, bool NoLabel)>
             {
                 ("notice", "공지사항", $"/{slug}/notice", true, false, false),   // ADR 0180: 보기는 누구나
@@ -88,7 +88,7 @@
             };
             if (Model.MissionBookOn) tiles.Add(("family", "부모님과 함께하는 미션북", null, false, false, true));
             tiles.Add(("praise", "찬양", $"/{slug}/praise", Model.PraiseReady, false, false));   // ADR 0178
-            tiles.Add(("album", $"{dept} 앨범", $"/{slug}/album", Model.AlbumReady, false, false));
+            tiles.Add(("album", "앨범·동영상", $"/{slug}/media", Model.AlbumReady, false, false));   // ADR 0185
             tiles.Add(("about", $"{dept} 소개", $"/{slug}/about", Model.AboutReady, false, false));
         }
         @for (var ti = 0; ti < tiles.Count; ti++)

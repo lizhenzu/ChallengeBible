@@ -1,0 +1,42 @@
+@page "/{slug}/video"
+@model ChallengeBible.Web.Pages.Album.VideosModel
+@{
+    var slug = Model.Tenant.Current.Slug;
+    ViewData["PbHomeL"] = true; ViewData["PbText"] = true; ViewData["PbHomeHref"] = $"/{slug}/media"; ViewData["PbHomeLabel"] = ChallengeBible.Web.Pages.Album.MediaModel.Name;
+    ViewData["PbAction"] = new[] { "홈으로", "/" };
+}
+@* 동영상(ADR 0185, 확정 시안 1안): 한 줄에 하나씩, 누르면 그 자리에서 재생(찬양과 같은 부품) *@
+<partial name="_Top" />
+<link rel="stylesheet" href="~/css/praise.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/media.css" asp-append-version="true" />
+<main class="gut w760 song vdo"><div class="wrap">
+    <h1>동영상 <small>@(Model.Items.Count)개</small></h1>
+    @if (Model.Msg is { } m) { <p class="song-msg" role="status">@m</p> }
+    @if (Model.CanAdd) { <a class="song-add" href="/@slug/video/edit">동영상 추가</a> }
+    @if (Model.Items.Count == 0) { <p class="song-empty">아직 등록된 동영상이 없어요</p> }
+    <ol class="song-list">
+        @foreach (var v in Model.Items)
+        {
+            <li data-video="@v.VideoId">
+                <div class="song-row">
+                    <a class="song-play" href="https://www.youtube.com/watch?v=@v.VideoId" target="_blank" rel="noopener" aria-expanded="false">
+                        <span class="song-th"><img src="https://i.ytimg.com/vi/@v.VideoId/mqdefault.jpg" alt="" loading="lazy" /></span>
+                        <span class="song-tx"><b>@v.Title</b><small>@v.Date.ToString("yyyy.MM.dd")</small></span>
+                    </a>
+                    @if (v.CanEdit)
+                    {
+                        <div class="song-ed">
+                            <a href="/@slug/video/edit/@v.Id">수정</a>
+                            <form method="post" asp-page-handler="Delete" asp-route-slug="@slug" data-confirm="「@v.Title」 동영상을 지울까요?">
+                                <input type="hidden" name="id" value="@v.Id" />
+                                <button type="submit">삭제</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+                <div class="song-open" hidden><div class="song-player"></div><button type="button" class="song-close">접기</button></div>
+            </li>
+        }
+    </ol>
+</div></main>
+<script src="~/js/praise.js" asp-append-version="true"></script>
