@@ -5346,14 +5346,17 @@ main.admin > .wrap.iv { display: block; padding-block: 14px 32px; }
 .iv-sub { margin: 2px 0 12px; font-size: 13px; color: var(--dim); }
 .iv a { text-decoration: none; }
 .iv a:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ring), 0 0 0 6px var(--ring-glow); }
-.iv-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--soft); }
+.iv-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--soft); }
 .iv-tabs a { display: grid; place-items: center; min-height: 44px; border-radius: 9px; font-size: 14px; font-weight: 700; color: var(--dim); }
 .iv-tabs .on { background: var(--bg); color: var(--accent); }
 .iv-tabs .on:not(:focus-visible) { box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
 .iv-year { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 6px; margin-top: 12px; }
 .iv-year > a, .iv-year > b { height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; font-size: 16px; color: var(--fg); }
-.iv-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-.iv-cards a { padding: 12px; border: 1px solid var(--rule); border-radius: 14px; color: var(--fg); }
+.iv-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.iv-cards a { grid-column: span 2; }
+.iv-cards a:nth-child(-n+2) { grid-column: span 3; }
+.iv-cards a:nth-child(n+3) .iv-cn { font-size: 12px; white-space: nowrap; }
+.iv-cards a { padding: 12px 10px; border: 1px solid var(--rule); border-radius: 14px; color: var(--fg); }
 .iv-ct { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; }
 .iv-ct i { font-style: normal; font-size: 13px; font-weight: 700; color: var(--dim); }
 .iv-cn { display: block; margin: 2px 0 6px; font-size: 13px; color: var(--dim); }
@@ -5389,6 +5392,15 @@ main.admin > .wrap.iv { display: block; padding-block: 14px 32px; }
 .iv-row { display: grid; grid-template-columns: 30px repeat(31, minmax(0, 1fr)); gap: 1.5px; align-items: center; margin-top: 3px; }
 .iv-row span { font-size: 12px; color: var(--dim); }
 .iv-row i { height: 14px; border-radius: 2.5px; }
+/* 칸을 누르면 나오는 날짜 말풍선(R-400 보탬) */
+.iv-months section { position: relative; }
+.iv-row { touch-action: pan-y; cursor: pointer; }
+.iv-row .iv-sel { position: relative; z-index: 2; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg); }
+.iv-tip { position: absolute; z-index: 5; width: 190px; padding: 10px 12px 0; border-radius: 12px; background: #1B1F24; color: #fff; box-shadow: 0 8px 22px rgba(0, 0, 0, .25); font-size: 13px; line-height: 1.5; }
+.iv-tip::before { content: ""; position: absolute; top: -6px; left: var(--tx); width: 12px; height: 12px; background: inherit; transform: rotate(45deg); }
+.iv-tip.up::before { top: auto; bottom: -6px; }
+.iv-tip b { display: block; font-size: 16px; }
+.iv-tip a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 6px; border-top: 1px solid #4B5563; color: #fff; font-weight: 700; }
 .iv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
 .iv-mon { min-width: 0; padding: 10px; border: 1px solid var(--rule); border-radius: 12px; color: var(--fg); }
 .iv-mh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 14px; }
@@ -5402,11 +5414,14 @@ main.admin > .wrap.iv { display: block; padding-block: 14px 32px; }
 .iv-31 small { font-size: 12px; font-weight: 600; }
 .iv-note { margin: 12px 0 0; font-size: 13px; color: var(--dim); }
 @media (min-width: 700px) {
-  .iv-cards, .iv-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .iv-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .iv-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .iv-cards a, .iv-cards a:nth-child(-n+2) { grid-column: auto; }
   .iv-months { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
   .iv-row i { height: 12px; }
 }
-@media (max-width: 359px) { .iv-grid { gap: 8px; } .iv-mon { padding: 8px 6px; } .iv-cal i { letter-spacing: -.4px; } }
+@media (max-width: 379px) { .iv-cards a:nth-child(n+3) .iv-cn b { font-size: 18px; } }
+@media (max-width: 359px) { .iv-grid { gap: 8px; } .iv-cards { gap: 6px; } .iv-cards a:nth-child(n+3) { padding: 12px 8px; } .iv-cards a:nth-child(n+3) .iv-cn { font-size: 11px; } .iv-cards a:nth-child(n+3) .iv-cn b { font-size: 16px; } .iv-mon { padding: 8px 6px; } .iv-cal i { letter-spacing: -.4px; } }
 
 /* 퀴즈 한 날 화면(R-403, ADR 0168) */
 body:has(.admin.qzed) { background: var(--soft); }

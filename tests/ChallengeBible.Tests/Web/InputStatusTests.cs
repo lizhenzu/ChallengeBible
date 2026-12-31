@@ -52,6 +52,8 @@ public partial class InputStatusTests : IClassFixture<WebApplicationFactory<Prog
     private void SeedMockup()
     {
         using var raw = InMemoryDb.Raw(_db);
+        raw.BibleChapters.Add(new BibleChapter { BookId = 43, Chapter = 3, VerseCount = 36 });
+        raw.ChapterMedia.Add(new ChapterMedia { BookId = 43, Chapter = 3, Kind = ChapterMediaKind.Listen, YoutubeVideoId = "aaaaaaaaaaa", UpdatedUtc = DateTime.UtcNow });
         foreach (var d in InputYear.Days(2026))
         {
             if (d < D(12, 30))
@@ -76,13 +78,14 @@ public partial class InputStatusTests : IClassFixture<WebApplicationFactory<Prog
     private static string Text(string html) => WebUtility.HtmlDecode(Regex.Replace(Regex.Replace(html[html.IndexOf("<main", StringComparison.Ordinal)..], "<[^>]+>", " "), "\\s+", " "));
 
     [Fact]
-    public async Task R400_전체는_네_가지의_수와_오늘부터_아직_안_된_날을_보여_준다()
+    public async Task R400_전체는_다섯_가지의_수와_오늘부터_아직_안_된_날을_보여_준다()
     {
         SeedMockup();
         var op = await Login();
         var html = await op.GetStringAsync(Base);
         var text = Text(html);
-        Assert.Contains("말씀 98% 360 / 365일 남은 날 5일", text);
+        Assert.Contains("말씀 98% 361 / 365일 남은 날 4일", text);   // 영상 구간만 빠진 8/21 은 말씀에서 세지 않는다
+        Assert.Contains("영상 구간 99% 362 / 365일 남은 날 3일", text);
         Assert.Contains("퀴즈 96% 354 / 365일 남은 날 11일", text);
         Assert.Contains("암송 95% 350 / 365일 남은 날 15일", text);
         Assert.Contains("기도 91% 335 / 365일 남은 날 30일", text);
@@ -91,7 +94,7 @@ public partial class InputStatusTests : IClassFixture<WebApplicationFactory<Prog
         Assert.Contains("href=\"/platform/content/quiz/check?month=2026-12&date=2026-12-26\"", html);
         Assert.Contains("aria-label=\"3월 말씀: 빠진 곳 있음 2일\"", html);
         Assert.Contains("aria-label=\"1월 암송: 없음 3일\"", html);   // 1월 1 ~ 3일은 지난해 마지막 주 = 52주
-        Assert.Equal(365 * 4 + 1, Regex.Matches(html, "<i class=\"[asrn]( t)?\"></i>").Count - 3);   // 색 설명 4개 가운데 3개를 뺀 수
+        Assert.Equal(365 * 5, Regex.Matches(html, "<i class=\"[asrn]( t)?\" data-x=").Count);
         Assert.Contains("입력 현황", html[..html.IndexOf("<main", StringComparison.Ordinal)]);
     }
 
@@ -101,7 +104,7 @@ public partial class InputStatusTests : IClassFixture<WebApplicationFactory<Prog
         SeedMockup();
         var op = await Login();
         var word = WebUtility.HtmlDecode(await op.GetStringAsync(Base + "/word"));
-        Assert.Contains("365일 중 360일 완성 없음 2 빠진 곳 있음 3", Text(word));
+        Assert.Contains("365일 중 361일 완성 없음 2 빠진 곳 있음 2", Text(word));
         Assert.DoesNotContain("초안", Text(word));   // 말씀은 초안이 없다(ADR 0161)
         Assert.Contains("href=\"/platform/content/word/check?month=2026-03\" aria-label=\"3월: 빠진 곳 있음 2일\"", word);
 
@@ -122,6 +125,35 @@ public partial class InputStatusTests : IClassFixture<WebApplicationFactory<Prog
     }
 
     [Fact]
+    public async Task R400_영상_구간은_말씀과_따로_세고_칸마다_말풍선_글을_둔다()
+    {
+        SeedMockup();
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            raw.DailyWordClips.Single(c => c.WordDate == D(3, 10)).EndSec = null;                       // 끝 시각이 필요한 날인데 시작만
+            var whole = raw.DailyWords.Single(w => w.ExposeDate == D(8, 21));
+            whole.EndVerse = 36;                                                                         // 장 전체는 구간이 없어도 채움
+            raw.SaveChanges();
+        }
+        var op = await Login();
+        var clip = WebUtility.HtmlDecode(await op.GetStringAsync(Base + "/clip"));
+        Assert.Contains("영상 구간 입력 현황", Text(clip));
+        Assert.Contains("365일 중 362일 완성 없음 2 빠진 곳 있음 1", Text(clip));
+        Assert.DoesNotContain("초안", Text(clip));
+        Assert.Contains("href=\"/platform/content/word/clips?month=2026-03\" aria-label=\"3월: 빠진 곳 있음 1일\"", clip);
+
+        var all = WebUtility.HtmlDecode(await op.GetStringAsync(Base));
+        string Cell(string key, int m, int d) => Regex.Matches(Regex.Match(all, $"data-ym=\"2026-{m:00}\" data-k=\"{key}\".*?</div>", RegexOptions.Singleline).Value, "<i [^>]*>")[d - 1].Value;
+        Assert.Matches("class=\"s\" data-x=\"끝 시각 없음\"", Cell("clip", 3, 10));
+        Assert.Matches("class=\"a\" data-x=\"장 전체\"", Cell("clip", 8, 21));
+        Assert.Matches("class=\"n\".* data-w=\"0\"", Cell("clip", 12, 30));
+        Assert.Matches("class=\"s\" data-x=\"오늘 이야기 없음\"", Cell("word", 3, 9));
+        Assert.Matches("class=\"s\" data-x=\"배경 없음\"", Cell("quiz", 2, 20));
+        Assert.Matches("data-n=\"1\"", Cell("recite", 1, 4));
+        Assert.Equal("/platform/content/word/clips?month=2026-03#d-2026-03-10", ChallengeBible.Web.Pages.Platform.InputStatusModel.DayLink(InputKind.Clip, D(3, 10)));
+    }
+
+    [Fact]
     public async Task R400_해를_바꿔_보고_부서_것과_예전_개정은_세지_않는다()
     {
         var kids = InMemoryDb.SeedTenant(_db, "jamsil-kids", "JSKIDS");
@@ -138,7 +170,7 @@ public partial class InputStatusTests : IClassFixture<WebApplicationFactory<Prog
         Assert.DoesNotContain("아직 안 된 날", Text(await op.GetStringAsync(Base + "?year=2025")));   // 지난 해
         Assert.Contains("2026년", Text(await op.GetStringAsync(Base + "?year=1")));
         foreach (var y in new[] { 2000, 2100 })
-            foreach (var k in new[] { "", "/word", "/quiz", "/recite", "/prayer" })
+            foreach (var k in new[] { "", "/word", "/clip", "/quiz", "/recite", "/prayer" })
                 Assert.Equal(HttpStatusCode.OK, (await op.GetAsync($"{Base}{k}?year={y}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await op.GetAsync(Base + "/none")).StatusCode);
     }
@@ -167,7 +199,7 @@ public partial class InputStatusTests : IClassFixture<WebApplicationFactory<Prog
         if (Environment.GetEnvironmentVariable("CB_SCREENS_DIR") is not { Length: > 0 } dir) return;
         SeedMockup();
         var op = await Login();
-        foreach (var k in new[] { "", "/word", "/quiz", "/recite", "/prayer" })
+        foreach (var k in new[] { "", "/word", "/clip", "/quiz", "/recite", "/prayer" })
             await File.WriteAllTextAsync(Path.Combine(dir, "iv-" + (k == "" ? "all" : k[1..]) + ".html"), await op.GetStringAsync(Base + k));
     }
 }
