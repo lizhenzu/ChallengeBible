@@ -12,9 +12,13 @@
 <main class="admin gut w760"><div class="wrap wc">
     <form id="wcTok" hidden>@Html.AntiForgeryToken()</form>
     <a class="qa-back" href="/platform/content/word/check?month=@Model.MonthText(f)">‹ 말씀 입력</a>
-    <div class="wm-head"><h1>영상 구간 편집</h1>
-        <span><a href="?month=@Model.MonthText(f.AddMonths(-1))">‹ @(f.AddMonths(-1).Month)월</a> · <a href="?month=@Model.MonthText(f.AddMonths(1))">@(f.AddMonths(1).Month)월 ›</a></span></div>
-    <p class="wc-lead">@(f.Year)년 @(f.Month)월 · @(Model.Days.Count)일@(cross > 0 ? $" · 장 걸침 {cross}일" : "") · 재생 단추를 누르고 [시작 지금] · [끝 지금]을 누르면 바로 저장돼요. 점선 = 기본(처음 · 끝).</p>
+    <div class="wm-head"><h1>영상 구간 편집</h1></div>
+    <form class="wk-bar" method="get" action="/platform/content/word/clips" id="wkMonth">
+        <a href="?month=@Model.MonthText(f.AddMonths(-1))" aria-label="이전 달"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+        <input type="month" name="month" value="@Model.MonthText(f)" aria-label="달 고르기" min="2000-01" max="2100-12" />
+        <a href="?month=@Model.MonthText(f.AddMonths(1))" aria-label="다음 달"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </form>
+    <p class="wc-lead">@(Model.Days.Count)일@(cross > 0 ? $" · 장 걸침 {cross}일" : "") · 재생 단추를 누르고 [시작 지금] · [끝 지금]을 누르면 바로 저장돼요. 점선 = 기본(처음 · 끝).</p>
 
     @* 영상 창: 화면 한가운데 팝업(사용자 2026-11-15 "영상은 중앙 가운데", 버튼 한 줄) *@
     <div class="wc-dim" id="wcPlayer" hidden>

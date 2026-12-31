@@ -4102,7 +4102,7 @@ details.create.tn-new[open] > summary { margin-bottom: 12px; }
 .qa-form { display: grid; gap: 10px; }
 .qa-text { min-height: 420px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
 .qa-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.qw-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 4px 0 8px; }
+.wk-month { display: flex; justify-content: center; align-items: center; width: 100%; margin-top: 14px; }
 .qw-scr { margin: 8px 0; padding: 12px 14px; border-radius: 14px; background: var(--accent-bg); }
 .qw-scr i { font-style: normal; font-size: 12px; font-weight: 800; color: var(--accent-tx, var(--accent)); }
 .qw-scr b { display: block; margin-top: 2px; font-size: 15px; }

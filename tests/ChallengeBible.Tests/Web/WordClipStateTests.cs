@@ -103,6 +103,20 @@ public partial class WordClipStateTests(WebApplicationFactory<Program> app) : IC
     }
 
     [Fact]
+    public async Task R402_구간입력은_메뉴로_들어가고_말씀_입력에서_보던_달을_연다()
+    {
+        var c = await Operator();
+        var check = await c.GetStringAsync("/platform/content/word/check?month=2027-01");
+        Assert.DoesNotContain("영상 구간 편집", check);                                    // 버튼은 없애고 메뉴로
+        Assert.Contains("class=\"btn p wk-month\" href=\"/platform/content/word/month?month=2027-01\"", check);
+        Assert.Contains("href=\"" + Url + "\"", check);                                    // ☰ 구간입력
+
+        var html = await c.GetStringAsync(Url);   // 달 없이 열면 말씀 입력에서 보던 달
+        Assert.Contains("name=\"month\" value=\"2027-01\"", html);
+        Assert.Contains("href=\"?month=2027-02\" aria-label=\"다음 달\"", html);
+    }
+
+    [Fact]
     public async Task R427_재생하다가_끝_시각이_되면_한_번_멈추고_다시_재생하면_이어진다()
     {
         if (!EdgePage.Available) return;
