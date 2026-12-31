@@ -6535,3 +6535,30 @@ BUILDERS.c00_intro = BUILDERS.c00_h;
 
 // v5: U1 에서 가져온 장면도 앞뒤와 같게, 오른쪽 위 작은 단계 제목을 숨김. &v10=1
 if (/[?&]v10=1/.test(location.search) && /^(c0[234]q|c18k_\d|c19k_4)$/.test(window.SCENE)) { const st = document.createElement('style'); st.textContent = '#stage div[style*="top: 64px"][style*="right: 6"], #ov div[style*="top: 64px"][style*="right: 6"]{display:none!important}'; document.head.appendChild(st); }
+
+// 시안(&mo=1): 왼쪽 위 로고가 가운데 제목 자리로 옮겨 가며 커지고, 그 뒤 왼쪽 위는 비움 (7분 17초 마무리)
+if (/[?&]mo=1/.test(location.search) && /^(c3132|c36_b)$/.test(window.SCENE)) {
+  const _mo = BUILDERS[window.SCENE];
+  BUILDERS[window.SCENE] = (tl, T) => { _mo(tl, T);
+    const brand = () => [...document.querySelectorAll('#stage div')].filter(d => d.style.zIndex == '80' && d.textContent.replace(/\s/g, '') === '도전!!!성경말씀');
+    if (window.SCENE === 'c36_b') { brand().forEach(b => { b.style.visibility = 'hidden'; }); return; }
+    const sp = [...document.querySelectorAll('#stage span')].find(s => s.textContent === '도전!!! 성경말씀 플랫폼'), d = sp.parentNode, b = brand()[0];
+    const tw = tl.getChildren(true, true, false).filter(t => t.targets && t.targets().includes(d) && t.vars.opacity === 1), tA = (() => { let t = tw[0].startTime(), p = tw[0].parent; while (p && p !== tl) { t = p.startTime() + t / p.timeScale(); p = p.parent; } return t; })();
+    tl.seek(tA + 1.5, false);
+    const St = document.getElementById('stage'); const B0 = document.createRange(); B0.selectNodeContents(b); const B = B0.getBoundingClientRect(); if (/[?&]l80=1/.test(location.search)) { St.style.transformOrigin = '960px 580px'; St.style.scale = '0.8'; }
+    const R = sp.getBoundingClientRect(), k = R.width / sp.offsetWidth, sx = gsap.getProperty(d, 'scaleX'), sy = gsap.getProperty(d, 'scaleY');
+    const rg = document.createRange(); rg.setStart(sp, 0); rg.setEndAfter(sp.lastElementChild); const P = rg.getBoundingClientRect();
+    St.style.scale = ''; tl.seek(0, false); tw.forEach(t => t.kill()); gsap.set(d, { opacity: 0 });
+    const cs = getComputedStyle(d), f = document.createElement('div');
+    Object.assign(f.style, { position: 'fixed', left: R.left + 'px', top: R.top + 'px', height: R.height + 'px', lineHeight: R.height + 'px', whiteSpace: 'nowrap', fontFamily: cs.fontFamily, fontWeight: cs.fontWeight, fontSize: (parseFloat(cs.fontSize) * k) + 'px', letterSpacing: (-1 * k) + 'px', color: '#fbfbf8', opacity: 0, zIndex: 999, transformOrigin: '0 50%' });
+    f.innerHTML = sp.innerHTML.replace(' 플랫폼', '<span class="pf"> 플랫폼</span>'); document.body.appendChild(f);
+    const word = f.children[3], pf = f.querySelector('.pf'); f.style.width = 'auto';
+    const s0 = B.width / P.width, t0 = tA - .9, dur = 2.6; pf.style.opacity = 0; word.style.color = '#fbfbf8';
+    tl.set(b, { visibility: 'hidden' }, t0); tl.set(f, { opacity: 1 }, t0);
+    tl.fromTo(f, { x: B.left - R.left, y: (B.top + B.height / 2) - (R.top + R.height / 2), scale: s0 }, { x: 0, y: 0, scale: 1, duration: dur, ease: 'sine.inOut', immediateRender: false }, t0);
+    tl.fromTo(word, { color: '#fbfbf8' }, { color: '#3df2a6', duration: 1.4, immediateRender: false }, t0 + .8);
+    tl.fromTo(pf, { opacity: 0 }, { opacity: 1, duration: .5, immediateRender: false }, t0 + dur - .15);
+    tl.set(d, { opacity: 1, scaleX: sx, scaleY: sy }, t0 + dur + .4); tl.set(f, { opacity: 0 }, t0 + dur + .4);
+    console.log('mo', tA.toFixed(2), JSON.stringify([B.left, B.top, B.width, P.left, P.top, P.width].map(Math.round)));
+  };
+}
