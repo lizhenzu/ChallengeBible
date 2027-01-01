@@ -1,7 +1,7 @@
-// 누름 효과(ADR 0195): 홈 · 성경미션 · 성경통독 화면 공통. 누른 자리에 진한 점이 생기고 고리 세 개가 살짝 퍼진다(겹물결).
+// 누름 효과(ADR 0195): 홈 · 성경미션 · 성경통독 · 성경필사 화면 공통. 누른 자리에 진한 점이 생기고 고리 세 개가 살짝 퍼진다(겹물결).
 // 손이 닿을 때가 아니라 누른 것이 확정된 뒤(click)에 낸다 — 화면을 밀 때는 아무것도 안 나온다.
 // 칸 · 카드는 통째로 버튼 하나다(안의 진도 동그라미 · 도장은 따로 반응하지 않는다). 점수 · 내 계정 동그라미만 제 효과(_ChallengeBlock).
-// 통독 본문의 절 읽음 · 책갈피 동그라미(.rv-b)는 넣지 않는다 — 예전 효과 그대로(2027-01-01 사용자).
+// 통독 본문의 절 읽음 · 책갈피 동그라미(.rv-b)는 넣지 않는다 — 예전 효과 그대로(2027-01-01 사용자). 필사 쓰기의 절 진행 칸도 같다.
 // 대기 카드는 효과가 보인 뒤에 뜨게 늦춘다(wait.js 가 cbPressHold 를 읽는다).
 (() => {
     window.cbPressHold = 300;
@@ -39,7 +39,7 @@
     document.addEventListener('click', (e) => {
         if (e.button !== 0 || !e.detail || e.target.matches('label input')) return;   // detail 0 = 손이 아닌 click · label 이 안쪽 입력에 한 번 더 보내는 click 은 건너뛴다
         const el = e.target.closest?.(PRESSABLE);
-        if (!el || el.matches(':disabled, [aria-disabled="true"], .dh-score, .mecirc, .rv-b') || el.control?.disabled) return;   // 퀴즈 보기는 안쪽 입력만 disabled
+        if (!el || el.matches(':disabled, [aria-disabled="true"], .dh-score, .mecirc, .rv-b, .cw-vp > button') || el.control?.disabled) return;   // 퀴즈 보기는 안쪽 입력만 disabled
         const r = el.getBoundingClientRect();
         if (!r.width || !r.height) return;
         clear();

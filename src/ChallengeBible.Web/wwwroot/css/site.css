@@ -5551,7 +5551,7 @@ body:has(main.fmt) .fmt-who label { border-radius: 5px; }
 .vt-t { color: #4B5563; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* 누름 효과(ADR 0195) — js/press.js */
-html.press-on :is(a, button:not(.rv-b), label, summary, [role="button"], input) { -webkit-tap-highlight-color: transparent; }
+html.press-on :is(a, button:not(.rv-b, .cw-vp > button), label, summary, [role="button"], input) { -webkit-tap-highlight-color: transparent; }
 .press-ripple { position: fixed; display: block; margin: 0; padding: 0; overflow: hidden; pointer-events: none; z-index: 2147483647; }
 .press-hold { opacity: 0 !important; animation: none !important; }   /* 누름 효과가 보이는 동안의 팝업 */
 .press-ripple > span { position: absolute; display: block; box-sizing: border-box; width: 16px; height: 16px; border-radius: 50%; opacity: 0; transform: translate(-50%, -50%); animation-fill-mode: both; }
