@@ -21,9 +21,7 @@
   })();
 
   var again = document.querySelector('form[data-again]');
-  if (again) again.addEventListener('submit', function (e) {
-    if (!confirm('만든 문제를 모두 지우고 첫 유형부터 다시 만들까요?')) e.preventDefault();
-  });
+  if (again) again.setAttribute('data-confirm', '만든 문제를 모두 지우고 첫 유형부터 다시 만들까요?');   // 확인창은 wait.js
 
   var form = $('qaiForm');
   if (form) {

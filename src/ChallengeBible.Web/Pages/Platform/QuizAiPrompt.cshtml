@@ -16,7 +16,7 @@
         <input type="hidden" name="Back" value="@Model.BackUrl" />
         <textarea class="in qa-text" name="Text" spellcheck="false" aria-label="AI 프롬프트 문구">@Model.Text</textarea>
         <div class="qa-btns">
-            <button type="submit" class="btn s" formaction="?handler=Reset" onclick="return confirm('기본 문구(유년부 그대로)로 되돌릴까요?')">기본 문구로</button>
+            <button type="submit" class="btn s" formaction="?handler=Reset" data-cb-confirm="기본 문구(유년부 그대로)로 되돌릴까요?">기본 문구로</button>
             <button type="submit" class="btn p">저장</button>
         </div>
     </form>

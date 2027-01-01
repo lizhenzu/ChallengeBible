@@ -59,7 +59,7 @@
             <ul class="ru-dl">
             @foreach (var d in Model.Depts)
             {
-                <li><div><b>@d.Short</b><small>반 @(d.Classes)개 · 명부 @(d.People)명</small></div><a class="btn s sm" href="/platform/roster-upload?handler=Template&amp;t=@d.Id">템플릿 받기 (@(d.Short).xlsx)</a></li>
+                <li><div><b>@d.Short</b><small>반 @(d.Classes)개 · 명부 @(d.People)명</small></div><a data-nowait class="btn s sm" href="/platform/roster-upload?handler=Template&amp;t=@d.Id">템플릿 받기 (@(d.Short).xlsx)</a></li>
             }
             </ul>
         </section>

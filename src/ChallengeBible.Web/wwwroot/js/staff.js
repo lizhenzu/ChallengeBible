@@ -13,13 +13,15 @@
   dim.addEventListener('click', e => { if (e.target === dim || e.target.closest('[data-close]')) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dim.hidden) close(); });
   const form = (handler, fields, label, cls, ask) =>
-    `<form method="post" action="${base}?handler=${handler}" data-ask="${esc(ask || '')}"><input type="hidden" name="__RequestVerificationToken" value="${esc(tok)}">` +
+    `<form method="post" action="${base}?handler=${handler}" data-confirm="${esc(ask || '')}"><input type="hidden" name="__RequestVerificationToken" value="${esc(tok)}">` +
     Object.entries(fields).map(([k, v]) => `<input type="hidden" name="${k}" value="${esc(v)}">`).join('') +
     `<button type="submit" class="${cls || 'st-go'}">${esc(label)}</button></form>`;
+  // 확인창은 wait.js 한 곳(data-confirm)에서 누름 효과 뒤에 띄운다(ADR 0195). 바꾸기 폼은 고른 이름으로 문구를 만든다
   body.addEventListener('submit', e => {
     const f = e.target;
-    if (f.matches('[data-swap]')) { const sel = f.querySelector('select'); const who = sel.options[sel.selectedIndex]?.text.split(' · ')[0] || ''; if (!confirm(`${who}님으로 바꿀까요?`)) e.preventDefault(); return; }
-    const a = f.dataset.ask; if (a && !confirm(a)) e.preventDefault();
+    if (!f.matches('[data-swap]')) return;
+    const sel = f.querySelector('select'); const who = sel.options[sel.selectedIndex]?.text.split(' · ')[0] || '';
+    f.dataset.confirm = `${who}님으로 바꿀까요?`;
   });
   // 찾기 칸: 이름으로 걸러 보기
   const finder = (ph) => `<input class="st-q" type="search" placeholder="${esc(ph)}" aria-label="${esc(ph)}" autocomplete="off" data-q>`;

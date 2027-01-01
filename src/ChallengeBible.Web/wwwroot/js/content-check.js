@@ -185,13 +185,16 @@
       b.disabled = true;
       var a = $('qwTok');
       a.action = '/platform/quiz-ai?handler=Start&date=' + b.getAttribute('data-ai');
-      a.submit();
+      setTimeout(function () { a.submit(); }, window.cbPressHold || 0);
     }
     else if (b.hasAttribute('data-del')) {
-      if (!confirm(month + '월 ' + sel + '일 퀴즈를 삭제할까요? 아이들 화면에는 "오늘은 없음"으로 보여요.')) return;
-      var f = $('qwTok');
-      f.action = '/platform/content/quiz/check?handler=Delete&date=' + b.getAttribute('data-del');
-      f.submit();
+      var del = b.getAttribute('data-del'), ask = month + '월 ' + sel + '일 퀴즈를 삭제할까요? 아이들 화면에는 "오늘은 없음"으로 보여요.';
+      setTimeout(function () {   // 누름 효과가 보인 뒤에 묻는다(ADR 0195)
+        if (!confirm(ask)) return;
+        var f = $('qwTok');
+        f.action = '/platform/content/quiz/check?handler=Delete&date=' + del;
+        f.submit();
+      }, window.cbPressHold || 0);
     }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var m = document.querySelector('.qw-dim'); if (m) m.remove(); } });

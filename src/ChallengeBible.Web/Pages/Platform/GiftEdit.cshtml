@@ -30,11 +30,11 @@
             }
             else
             {
-                <form method="post" asp-page-handler="Retire" onsubmit="return confirm('목록에서 내릴까요? 아이에게 보이지 않아요.')"><button class="btn d" type="submit">목록에서 내리기</button></form>
+                <form method="post" asp-page-handler="Retire" data-confirm="목록에서 내릴까요? 아이에게 보이지 않아요."><button class="btn d" type="submit">목록에서 내리기</button></form>
             }
             @if (Model.Picked == 0)
             {
-                <form method="post" asp-page-handler="Delete" onsubmit="return confirm('상품과 사진을 지울까요? 되돌릴 수 없어요.')"><button class="btn d" type="submit">삭제(상품 + 사진)</button></form>
+                <form method="post" asp-page-handler="Delete" data-confirm="상품과 사진을 지울까요? 되돌릴 수 없어요."><button class="btn d" type="submit">삭제(상품 + 사진)</button></form>
             }
         </div>
         <p class="gf-note">고른 기록이 있으면 <b>삭제 대신 "목록에서 내리기"</b>만 돼요(이름 · 사진 · 금액은 이력과 총비용에 남아요). 고른 기록이 없으면 삭제하면 상품과 서버 사진이 지워져요.</p>

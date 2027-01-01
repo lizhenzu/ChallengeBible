@@ -39,8 +39,8 @@
     }, true);
 
     document.addEventListener('click', (e) => {
-        // 파일 칸(.bbs-pick · .al-pick · .pp-btn · .jb-drop)은 투명한 input 이 직접 눌린다 — 그 경우만 통과
-        const direct = e.target.matches('.bbs-pick input, .al-pick input, .pp-btn input, .jb-drop input') && getComputedStyle(e.target).pointerEvents !== 'none';
+        // 파일 칸(.bbs-pick · .al-pick · .pp-btn · .jb-drop · .md-ph)은 투명한 input 이 직접 눌린다 — 그 경우만 통과
+        const direct = e.target.matches('.bbs-pick input, .al-pick input, .pp-btn input, .jb-drop input, .md-ph input') && getComputedStyle(e.target).pointerEvents !== 'none';
         if (e.button !== 0 || !e.detail || (e.target.matches('label input') && !direct)) return;   // detail 0 = 손이 아닌 click · label 이 안쪽 입력에 한 번 더 보내는 click 은 건너뛴다
         const el = e.target.closest?.(PRESSABLE);
         if (!el || el.matches(':disabled, [aria-disabled="true"], .rv-b, .cw-vp > button, .mt-dim') || el.control?.disabled) return;   // 퀴즈 보기는 안쪽 입력만 disabled

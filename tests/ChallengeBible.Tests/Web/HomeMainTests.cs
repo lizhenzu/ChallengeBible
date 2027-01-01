@@ -54,7 +54,7 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
     }
 
     [Fact]
-    public async Task 누름_효과는_출석_관리자_플랫폼_시험도구_전달주소를_뺀_화면에_넣는다()   // ADR 0195
+    public async Task 누름_효과는_시험도구와_전달주소를_뺀_모든_화면에_넣는다()   // ADR 0195
     {
         var (c, _) = await Member("press", Roles.Participant);
         Assert.Contains("/js/press", await _app.CreateClient().GetStringAsync("/"));   // 전체 홈(로그인 전)
