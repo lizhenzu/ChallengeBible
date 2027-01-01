@@ -1,7 +1,11 @@
-// 성경미션 화면의 누름 효과(ADR 0195): 누르는 곳 가운데에서 원이 퍼지고 사라진다(홈 동그라미와 같은 모양).
+// 누름 효과(ADR 0195). 두 모양이 있고 화면을 하나씩 넘겨 간다(2027-01-01 사용자, 단계 적용).
+//  point = 누른 자리에서 작은 원이 살짝 퍼지고 사라진다(새 모양: 홈 4가지 도전 · 미션홈)
+//  full  = 가운데에서 퍼져 칸을 채운다(아직 넘기지 않은 성경미션 화면)
 // 누르는 것 자체는 건드리지 않고 같은 자리에 덮개를 잠깐 올린다 — 모서리 모양 밖으로 넘치지 않는다.
 (() => {
-    const PRESSABLE = 'a[href], button, label, summary, [role="button"], input[type="submit"], input[type="button"]';
+    const me = document.currentScript;
+    const point = me?.dataset.press === 'point';
+    const PRESSABLE = me?.dataset.scope || 'a[href], button, label, summary, [role="button"], input[type="submit"], input[type="button"]';
     const clear = () => document.querySelectorAll('.press-ripple').forEach((n) => n.remove());
     // 눌리는 곳의 바탕이 진하면 흰 원, 연하면 초록 원
     const isDark = (el) => {
@@ -24,8 +28,10 @@
         box.setAttribute('aria-hidden', 'true');
         box.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(el).borderRadius}`;
         const dot = document.createElement('span');
-        const d = Math.hypot(r.width, r.height);
-        dot.style.cssText = `width:${d}px;height:${d}px;left:${(r.width - d) / 2}px;top:${(r.height - d) / 2}px;background:${isDark(el) ? '#fff' : '#1f9d55'}`;
+        const d = point ? 90 : Math.hypot(r.width, r.height);
+        const x = point ? e.clientX - r.left : r.width / 2, y = point ? e.clientY - r.top : r.height / 2;
+        const color = isDark(el) ? '#fff' : (getComputedStyle(el).getPropertyValue('--c').trim() || '#1f9d55');   // 홈 도전 칸은 제 색
+        dot.style.cssText = `width:${d}px;height:${d}px;left:${x - d / 2}px;top:${y - d / 2}px;background:${color}`;
         dot.addEventListener('animationend', () => box.remove());
         box.appendChild(dot);
         (el.closest('dialog[open]') || document.body).appendChild(box);   // 열린 창 안은 창에 붙여야 위에 보인다
@@ -37,5 +43,5 @@
     document.addEventListener('pointercancel', clear, true);
     window.addEventListener('scroll', clear, { capture: true, passive: true });
     window.addEventListener('pageshow', clear);
-    document.documentElement.classList.add('press-on');
+    if (!me?.dataset.scope) document.documentElement.classList.add('press-on');
 })();
