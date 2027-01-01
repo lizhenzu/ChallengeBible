@@ -19,7 +19,6 @@
     var homePress = pagePath is "/Index" or "/TenantHome";
     var press = homePress || pagePath.StartsWith("/Mission/", StringComparison.Ordinal);
     var pressMode = homePress || pagePath == "/Mission/Home" ? "point" : "full";
-    var pressScope = homePress ? ".dh-list a.dh-item" : null;   // 홈은 4가지 도전만(점수 · 계정 동그라미는 제 효과)
 }
 <!DOCTYPE html>
 <html lang="ko" data-color="@color" data-install="@(noInstall ? "off" : null)">
@@ -72,7 +71,7 @@
     @await RenderSectionAsync("Scripts", required: false)
     <script src="~/js/pwa.js" asp-append-version="true" defer></script>
     <script src="~/js/wait.js" asp-append-version="true" defer></script>
-    @if (press) { <script src="~/js/press.js" asp-append-version="true" data-press="@pressMode" data-scope="@pressScope" defer></script> }
+    @if (press) { <script src="~/js/press.js" asp-append-version="true" data-press="@pressMode" defer></script> }
     <script src="~/js/cheer-sheet.js" asp-append-version="true" defer></script>   @* 응원 쓰기 아래 창(ADR 0154 시안 ③) *@
     @if (User.ImpersonatorId() is not null) { <script src="~/js/imp-switch.js" asp-append-version="true" defer></script> }
 </body>
