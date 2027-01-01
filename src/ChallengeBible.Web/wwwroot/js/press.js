@@ -1,6 +1,6 @@
 // 누름 효과(ADR 0195). 두 모양이 있고 화면을 하나씩 넘겨 간다(2027-01-01 사용자, 단계 적용).
 //  point = 새 모양(미션홈). 네모는 누른 자리에서 작은 원이 살짝 퍼지고, 동그라미가 있는 곳(진도 · 도장)은 그 동그라미를 채운다
-//  ring  = point 와 같되 네모 누름은 진한 점이 얇은 고리로 퍼지며 사라진다(홈만, 단계 적용)
+//  ring  = point 와 같되 네모 누름은 진한 점 뒤에 고리 세 개가 차례로 퍼진다(겹물결)(홈만, 단계 적용)
 //  full  = 가운데에서 퍼져 칸을 채운다(아직 넘기지 않은 성경미션 화면)
 // 누르는 것 자체는 건드리지 않고 같은 자리에 덮개를 잠깐 올린다 — 모서리 모양 밖으로 넘치지 않는다.
 (() => {
@@ -47,12 +47,18 @@
         const x = wave ? e.clientX - r.left : r.width / 2, y = wave ? e.clientY - r.top : r.height / 2;
         const color = isDark(el) ? '#fff' : (getComputedStyle(el).getPropertyValue('--c').trim() || '#1f9d55');   // 홈 도전 칸은 제 색
         dot.style.cssText = `width:${d}px;height:${d}px;left:${x - d / 2}px;top:${y - d / 2}px;background:${color}`;
-        if (ring && !circle) {   // 점에서 얇은 고리로
-            dot.className = 'press-dot';
-            dot.style.cssText = `left:${x}px;top:${y}px;border-color:${color}`;
+        if (ring && !circle) {   // 겹물결: 점 하나 + 고리 셋. 마지막 고리가 끝나면 덮개를 걷는다
+            for (const [cls, delay, strong] of [['press-dot', 0, .85], ['press-wave', 0, .7], ['press-wave', .13, .55], ['press-wave', .26, .4]]) {
+                const part = document.createElement('span');
+                part.className = cls;
+                part.style.cssText = `left:${x}px;top:${y}px;color:${color};animation-delay:${delay}s;--o:${strong}`;
+                if (delay === .26) part.addEventListener('animationend', () => box.remove());
+                box.appendChild(part);
+            }
+        } else {
+            dot.addEventListener('animationend', () => box.remove());
+            box.appendChild(dot);
         }
-        dot.addEventListener('animationend', () => box.remove());
-        box.appendChild(dot);
         (el.closest('dialog[open]') || document.body).appendChild(box);   // 열린 창 안은 창에 붙여야 위에 보인다
         const now = box.getBoundingClientRect();   // 움직이는 창 안에서는 fixed 기준이 달라 어긋난 만큼 되돌린다
         box.style.left = `${2 * r.left - now.left}px`;
