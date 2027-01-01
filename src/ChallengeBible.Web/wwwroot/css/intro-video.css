@@ -1,4 +1,4 @@
-/* 전체 홈 「소개 영상」 상자(시안 C). 파셜 _IntroVideos.cshtml 이 쓴다. */
+/* 홈(전체 홈 · 부서 홈) 「소개 영상」 상자(시안 C). 파셜 _IntroVideos.cshtml 이 쓴다. */
 .introv { position: relative; margin: 30px 0 0; padding: 18px 8px 10px; border: 1px solid #d9dce3; border-radius: 14px; }
 .introv .introv-title { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); margin: 0; padding: 0 12px; background: #fff; font-size: 13.5px; font-weight: 700; line-height: 22px; color: #5b616e; white-space: nowrap; }
 .introv-row { display: flex; justify-content: center; flex-wrap: wrap; }
