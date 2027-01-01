@@ -264,6 +264,9 @@ body:has(.rp.rhp[data-theme]) { background: var(--rh-bg); }
 .rl-ph span:last-child { font-size: 13px; color: var(--rh-dim); }
 .rl-hint { margin-top: 14px; font-size: 13px; color: var(--rh-dim); }
 .rl-chs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
+/* 통독 장 칸(2027-01-01): 8칸 · 12px · 모서리 3px. 필사(.rhc)는 그대로 */
+.rhp:not(.rhc) .rl-chs { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.rhp:not(.rhc) .rl-panel .ch { font-size: 12px; border-radius: 3px; }
 
 /* ③ 성경 읽기 본문(/reading/read) ─────────────────────── */
 .rh .rv-top { margin-top: var(--rh-gap); padding: 20px 22px; }
