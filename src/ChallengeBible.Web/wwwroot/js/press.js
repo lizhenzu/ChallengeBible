@@ -1,4 +1,4 @@
-// 누름 효과(ADR 0195): 홈 · 성경미션 · 성경통독 · 성경필사 · 365축복기도 화면 공통. 누른 자리에 진한 점이 생기고 고리 세 개가 살짝 퍼진다(겹물결).
+// 누름 효과(ADR 0195): 홈 · 성경미션 · 성경통독 · 성경필사 · 365축복기도 · 부서홈 화면 공통. 누른 자리에 진한 점이 생기고 고리 세 개가 살짝 퍼진다(겹물결).
 // 손이 닿을 때가 아니라 누른 것이 확정된 뒤(click)에 낸다 — 화면을 밀 때는 아무것도 안 나온다.
 // 칸 · 카드는 통째로 버튼 하나다(안의 진도 동그라미 · 도장은 따로 반응하지 않는다). 점수 · 내 계정 동그라미만 제 효과(_ChallengeBlock).
 // 통독 본문의 절 읽음 · 책갈피 동그라미(.rv-b)는 넣지 않는다 — 예전 효과 그대로(2027-01-01 사용자). 필사 쓰기의 절 진행 칸도 같다.
@@ -48,7 +48,8 @@
         box.className = 'press-ripple';
         box.setAttribute('aria-hidden', 'true');
         box.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(el).borderRadius}`;
-        const color = isDark(el) ? '#fff' : (getComputedStyle(el).getPropertyValue('--c').trim() || '#1f9d55');   // 홈 도전 칸은 제 색
+        // 부서홈 계정 동그라미는 테두리만 진하고 안은 연해서 흰 원이 안 보인다
+        const color = !el.matches('.wl-icon-btn') && isDark(el) ? '#fff' : (getComputedStyle(el).getPropertyValue('--c').trim() || '#1f9d55');   // 홈 도전 칸은 제 색
         // 점 하나 + 고리 셋. 마지막 고리가 끝나면 덮개를 걷는다
         for (const [cls, delay, strong] of [['press-dot', 0, .85], ['press-wave', 0, .7], ['press-wave', .13, .55], ['press-wave', .26, .4]]) {
             const part = document.createElement('span');

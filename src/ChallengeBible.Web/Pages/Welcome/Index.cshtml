@@ -144,11 +144,12 @@
             <span class="wl-tx2"><b>개선사항 · 불편사항 접수</b><small>불편했던 점이나 아이디어를 남겨 주세요</small></span>
             <svg class="wl-fb__ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
         </a>
-        <div class="wl-inst" data-wl-install>
+        @* 띠 전체가 버튼 하나(ADR 0195) — 「설치」는 모양만 *@
+        <a class="wl-inst" href="/install?back=@Uri.EscapeDataString($"/{slug}/welcome")" data-wl-install data-app-install>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v6.5M9.5 11.5 12 14l2.5-2.5M10.5 18.5h3"/></svg>
             <span class="wl-tx2"><b>홈 화면에 바로가기를 만들어요</b><small>앱처럼 한 번에 열 수 있어요</small></span>
-            <a class="wl-inst__bt" href="/install?back=@Uri.EscapeDataString($"/{slug}/welcome")" data-app-install>설치</a>
-        </div>
+            <span class="wl-inst__bt">설치</span>
+        </a>
     </div>
 
     <footer class="wl-footer">

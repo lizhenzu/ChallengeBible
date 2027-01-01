@@ -14,9 +14,9 @@
     // 앱 설치 안내로 보내지 않는 화면(ADR 0115 · R-331): 플랫폼 관리 · 설치 안내 자신 · 가장 중
     var noInstall = path.StartsWith("/platform", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/install", StringComparison.OrdinalIgnoreCase)
                     || User.ImpersonatorId() is not null;
-    // 누름 효과(ADR 0195): 성경미션 · 성경통독 · 성경필사 · 365축복기도 화면 전체 + 홈
+    // 누름 효과(ADR 0195): 성경미션 · 성경통독 · 성경필사 · 365축복기도 · 부서홈 화면 전체 + 홈
     var pagePath = (ViewContext.ActionDescriptor as Microsoft.AspNetCore.Mvc.RazorPages.PageActionDescriptor)?.ViewEnginePath ?? "";
-    var press = pagePath is "/Index" or "/TenantHome" || pagePath.StartsWith("/Mission/", StringComparison.Ordinal) || pagePath.StartsWith("/Reading/", StringComparison.Ordinal) || pagePath.StartsWith("/Copy/", StringComparison.Ordinal) || pagePath.StartsWith("/Prayer365/", StringComparison.Ordinal);
+    var press = pagePath is "/Index" or "/TenantHome" || pagePath.StartsWith("/Mission/", StringComparison.Ordinal) || pagePath.StartsWith("/Reading/", StringComparison.Ordinal) || pagePath.StartsWith("/Copy/", StringComparison.Ordinal) || pagePath.StartsWith("/Prayer365/", StringComparison.Ordinal) || pagePath.StartsWith("/Welcome/", StringComparison.Ordinal);
 }
 <!DOCTYPE html>
 <html lang="ko" data-color="@color" data-install="@(noInstall ? "off" : null)">
