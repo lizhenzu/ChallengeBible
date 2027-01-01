@@ -18,7 +18,7 @@
     var pagePath = (ViewContext.ActionDescriptor as Microsoft.AspNetCore.Mvc.RazorPages.PageActionDescriptor)?.ViewEnginePath ?? "";
     var homePress = pagePath is "/Index" or "/TenantHome";
     var press = homePress || pagePath.StartsWith("/Mission/", StringComparison.Ordinal);
-    var pressMode = homePress || pagePath is "/Mission/Home" or "/Mission/Word" ? "ring" : "full";
+    var pressMode = homePress || pagePath is "/Mission/Home" or "/Mission/Word" or "/Mission/Quiz" ? "ring" : "full";
 }
 <!DOCTYPE html>
 <html lang="ko" data-color="@color" data-install="@(noInstall ? "off" : null)">

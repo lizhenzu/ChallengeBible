@@ -61,7 +61,8 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
         Assert.Matches("/js/press[^>]*data-press=\"ring\"", await c.GetStringAsync("/jamsil-kids"));
         Assert.Matches("/js/press[^>]*data-press=\"ring\"", await c.GetStringAsync("/jamsil-kids/word-mission"));
         Assert.Matches("/js/press[^>]*data-press=\"ring\"", await c.GetStringAsync("/jamsil-kids/word"));
-        Assert.Matches("/js/press[^>]*data-press=\"full\"", await c.GetStringAsync("/jamsil-kids/quiz"));
+        Assert.Matches("/js/press[^>]*data-press=\"ring\"", await c.GetStringAsync("/jamsil-kids/quiz"));
+        Assert.Matches("/js/press[^>]*data-press=\"full\"", await c.GetStringAsync("/jamsil-kids/prayer"));
         Assert.DoesNotContain("/js/press", await c.GetStringAsync("/jamsil-kids/reading"));
     }
 
