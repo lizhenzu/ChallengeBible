@@ -19,12 +19,26 @@ SEG = [('c01_greet', .65, 8.95),
        ('c13n_mt', .35, 8.55), ('c14n_mt', .35, 7.65), ('c15n_mt', .35, 9.25),
        ('c1617', 4.85, 9.75), ('c18k_2', .65, 5.05),
        ('c20_curve', 8.54, 19.05), ('c21x_c', .65, 5.0), ('c22_final', 9.45, 13.65),
-       ('c3132', 22.4, 28.75), ('c36_b', .9, 3.7)]
+       ('c3132', 22.4, 28.75),
+       ('card', 0, 5.2),                                   # 끝 초대(w37_01.wav, card.js)
+       ('c36_b', .9, 3.7)]
 HOLD = int(2.0 * FPS)   # 끝 주소 화면을 멈춰 더 보여 줌(목소리 없음)
 N = [round((b - a) * FPS) for _, a, b in SEG]
 total = (sum(N) + HOLD) / FPS; print('길이', round(total, 2))
 os.makedirs(D + '/short', exist_ok=True); O = D + '/short'
+HERE = os.path.dirname(os.path.abspath(__file__)); VOICE_AT = .4
+def card(n):   # 끝 화면(c36_b)의 로고와 교회명을 남긴 빈 배경 위에 초대 화면을 얹음
+    from PIL import Image
+    subprocess.run(['node', HERE + '/card.js', O + '/card', str(n)], check=True)
+    src = frames('c36_b', .9, 1)[0]; base = np.empty_like(src); base[:] = np.median(src[75:500, :40].reshape(-1, 3), 0).astype(np.uint8)
+    for y0, y1, x0, x1 in ((0, 75, 480, 960), (500, 540, 780, 960)):   # 오른쪽 위 표시와 교회명(밝은 글자만)
+        p = src[y0:y1, x0:x1]; base[y0:y1, x0:x1] = np.where(p.max(2, keepdims=True) > 28, p, base[y0:y1, x0:x1])
+    out = []
+    for j in range(n):
+        im = Image.fromarray(base).convert('RGBA'); im.alpha_composite(Image.open(f'{O}/card/{j:04d}.png').convert('RGBA')); out.append(np.asarray(im.convert('RGB')))
+    return np.stack(out)
 def frames(scene, a, n):
+    if scene == 'card': return card(n)
     r = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-ss', f'{OFF[scene] + a:.3f}', '-i', D + '/full/f4k.mp4', '-frames:v', str(n),
                         '-vf', f'scale={W}:{H}:flags=lanczos', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
     return np.frombuffer(r, np.uint8).reshape(-1, H, W, 3)
@@ -73,6 +87,9 @@ enc.stdin.close(); assert enc.wait() == 0
 # 목소리
 voice = []
 for (s, a, b), n in zip(SEG, N):
+    if s == 'card':
+        v = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', HERE + '/w37_01.wav', '-ac', '1', '-ar', str(SR), '-f', 's16le', '-'], capture_output=True, check=True).stdout, '<i2').astype(np.float32)
+        c = np.zeros(n * SR // FPS, np.float32); k = int(VOICE_AT * SR); m = min(len(v), len(c) - k); c[k:k + m] = v[:m]; voice.append(c); continue
     act = ACT[s[:3]]; p = f'{D}/v8f/a{act}/{s}_voice.wav'
     v = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', str(SR), '-f', 's16le', '-'], capture_output=True, check=True).stdout, '<i2').astype(np.float32)
     need = n * SR // FPS; c = v[int(a * SR):int(a * SR) + need]; c = np.pad(c, (0, need - len(c)))
