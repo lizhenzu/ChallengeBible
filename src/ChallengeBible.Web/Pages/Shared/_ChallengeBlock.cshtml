@@ -51,6 +51,8 @@
     }
 </nav>
 <script>
+    // 점수 동그라미 누름 효과 — 짧게 눌러도 끝까지 보이도록 클래스로 다시 켠다
+    document.querySelector('.dh-score')?.addEventListener('pointerdown', (e) => { const a = e.currentTarget; a.classList.remove('tapped'); void a.offsetWidth; a.classList.add('tapped'); });
     // 검색(2026-11-27 사용자): 단어 없이 누르면 막고 안내 · 로그인 전이면 로그인 창으로(돌아올 주소가 있으면 로그인한 뒤 검색 결과로) · 이 부서가 성경통독을 껐으면 안내만
     (() => {
         const f = document.querySelector('[data-hsearch]'); if (!f) return;
