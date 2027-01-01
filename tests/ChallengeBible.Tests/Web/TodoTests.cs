@@ -12,7 +12,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace ChallengeBible.Tests.Web;
 
 /// <summary>
-/// 오늘 할 일(ADR 0100, 확정 시안 오늘할일, R-309 ~ R-312): 로그인 직후 할 일이 있으면 할 일 화면으로(안 보기 기간 제외), 선물은 선물 그룹(관리자 · 부장 부감 서기 · 지도 · 선물 담당)
+/// 오늘 할 일(ADR 0100, 확정 시안 오늘할일, R-309 ~ R-312): 로그인해도 할 일 화면으로 자동 이동하지 않는다, 선물은 선물 그룹(관리자 · 부장 부감 서기 · 지도 · 선물 담당)
 /// 누구나 사고(구매자 표시) 누구나 전하고 [전달 완료]면 사라진다. 누가 보나 = 부서 규칙 → 공통 규칙 → 기본값. 오늘 = 2027-01-05(화, 서울).
 /// </summary>
 public partial class TodoTests : IClassFixture<WebApplicationFactory<Program>>
@@ -72,28 +72,21 @@ public partial class TodoTests : IClassFixture<WebApplicationFactory<Program>>
     private long GiftId() { using var raw = InMemoryDb.Raw(_db); return raw.Gifts.Single().Id; }
 
     [Fact]
-    public async Task R309_로그인_직후_할_일이_있으면_한_번_할_일_화면으로_안_보기를_고르면_그동안은_홈으로()
+    public async Task R309_로그인해도_할_일_화면으로_자동_이동하지_않고_메뉴에서_본다()
     {
         var boo = await Login("boo@example.com");
-        Assert.Equal("/kids/todo", (await boo.GetAsync("/kids")).Headers.Location!.OriginalString);   // 로그인 직후 한 번
-        Assert.Equal(HttpStatusCode.OK, (await boo.GetAsync("/kids")).StatusCode);                      // 두 번째부터는 홈
+        Assert.Equal(HttpStatusCode.OK, (await boo.GetAsync("/kids")).StatusCode);   // 할 일이 있어도 홈(2027-01-01 사용자)
         var page = await boo.GetStringAsync("/kids/todo");
         Assert.Contains("홈으로", page);
-        Assert.Contains("오늘 안 보기", page);
-        Assert.Contains("한 달", page);
-
-        Assert.Equal("/kids", (await Post(boo, "Snooze", new() { ["days"] = "3" })).Headers.Location!.OriginalString);
-        using (var raw = InMemoryDb.Raw(_db)) Assert.Equal(new DateOnly(2027, 1, 8), raw.UserSettings.Single(s => s.UserName == "boo").TodoSnoozedUntil);
-        var again = await Login("boo@example.com");
-        Assert.Equal(HttpStatusCode.OK, (await again.GetAsync("/kids")).StatusCode);   // 안 보기 기간: 할 일은 남아도 홈으로
-        Assert.Contains("</i></span>권동석</span>", await again.GetStringAsync("/kids/todo"));   // 할 일은 ☰ 에서 그대로
+        Assert.DoesNotContain("오늘 안 보기", page);   // 자동 이동이 없으니 「안 보기」 단추도 없다
+        Assert.Contains("</i></span>권동석</span>", page);
 
         var kid = await Login("dongseok@example.com");
         Assert.Equal(HttpStatusCode.OK, (await kid.GetAsync("/kids")).StatusCode);   // 할 일이 없는 학생은 홈
     }
 
     [Fact]
-    public async Task R309_플랫폼_관리자가_가장으로_들어가도_로그인처럼_할_일이_있으면_한_번_할_일_화면으로()
+    public async Task R309_플랫폼_관리자가_가장으로_들어가도_할_일_화면으로_자동_이동하지_않는다()
     {
         var op = InMemoryDb.SeedAccount(_db, "operator@example.com", "운영자");
         InMemoryDb.AddRole(_db, op.Id, IdentityRoles.SuperAdmin);
@@ -110,8 +103,7 @@ public partial class TodoTests : IClassFixture<WebApplicationFactory<Program>>
         var token = TokenRx().Match(await c.GetStringAsync($"/platform/accounts?id={booId}")).Groups[1].Value;
         var go = await c.PostAsync($"/platform/accounts?handler=Impersonate&id={booId}", new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = token }));
         Assert.Equal(HttpStatusCode.Redirect, go.StatusCode);
-        Assert.Equal("/kids/todo", (await c.GetAsync("/kids")).Headers.Location!.OriginalString);   // 가장도 로그인 직후처럼
-        Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/kids")).StatusCode);                      // 두 번째부터는 홈
+        Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/kids")).StatusCode);   // 가장도 바로 홈
     }
 
     [Fact]
@@ -279,7 +271,7 @@ public partial class TodoTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task 챙길_아이_화면은_히어로_섹션_카드_자동으로_열지_않기로_이루어진다()
+    public async Task 챙길_아이_화면은_히어로_섹션_카드로_이루어진다()
     {
         // 디자인 캔버스 대지 01 · 02 확정본(2026-12-01): 행정업무 > 챙길 아이 · 히어로(이번 주 챙길 아이 · 건수) · 섹션(선물 · 승인 · 생일) · 카드 · 타임라인(목록이라 접힘, 7장 ⑤)
         var boo = await Login("boo@example.com");
@@ -298,8 +290,7 @@ public partial class TodoTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("<div class=\"cf-now\"><span>지금 · 1/5 화</span><i></i></div>", page);               // 「지금」 띠
         Assert.DoesNotContain("선물 처리로 이동", page);                                                       // 이동 버튼 없음(카드에서 바로 처리)
         Assert.DoesNotContain("부서 관리자만 열 수 있어요", page);
-        Assert.Contains("<summary>로그인할 때 자동으로 열지 않기 ▾</summary>", page);
-        Assert.Contains("name=\"days\" value=\"30\">한 달</button>", page);
+        Assert.DoesNotContain("자동으로 열지 않", page);
 
         // 테마 규칙(2장): todo-new.css 는 리터럴 색 없이 theme.css 변수만, 노랑은 카톡 버튼에만, 그림자는 주 버튼 · 팝업만
         var css = await boo.GetStringAsync("/css/todo-new.css");

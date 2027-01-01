@@ -48,7 +48,6 @@ public class TestLoginModel(TestToolsService tools, AccountService accounts, Use
         {
             await CurrentUser.SignInAsync(HttpContext, await accounts.ToSignedInAsync(account, ct));
         }
-        TempData[LoginModel.TodoCheckKey] = "1";   // 로그인 직후처럼: 할 일이 있으면 할 일 화면으로(R-309)
         return LocalRedirect("/");
     }
 

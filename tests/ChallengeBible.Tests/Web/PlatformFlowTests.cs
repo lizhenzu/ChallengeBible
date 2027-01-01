@@ -58,7 +58,7 @@ public partial class PlatformFlowTests : IClassFixture<WebApplicationFactory<Pro
         Assert.StartsWith("/account/denied", (await (await LoggedIn("cheolsu", platformAdmin: false)).GetAsync("/platform")).Headers.Location!.PathAndQuery);
         var kids = InMemoryDb.SeedTenant(_db, "jamsil-kids", "JSKIDS");                 // 관리자 없는 부서
         var c = await LoggedIn("operator", platformAdmin: true);
-        Assert.Equal("/platform/todo", (await c.GetAsync("/platform")).Headers.Location!.OriginalString);   // 로그인 직후 내 할 일(관리자 없는 부서)이 있으면 할 일 화면으로(R-309), 한 번만
+        Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/platform")).StatusCode);   // 할 일(관리자 없는 부서)이 있어도 자동 이동하지 않는다(R-309)
         var home = await c.GetStringAsync("/platform");
         Assert.Matches("aria-current=\"page\"><i [^>]*>.*?</i><span class=\"tdr2-t\"><b>플랫폼 홈", home);   // ☰ 지금 화면(새 메뉴판, 2026-11-18)
         Assert.Contains("class=\"hb\" href=\"/\">", home);   // 머리말 오른쪽: 검정 이동 버튼 「홈으로」(첫 화면으로, 기준표 8판)
