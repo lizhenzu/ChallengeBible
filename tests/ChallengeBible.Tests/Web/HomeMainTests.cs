@@ -54,7 +54,7 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
     }
 
     [Fact]
-    public async Task 누름_효과는_시험도구와_전달주소를_뺀_모든_화면에_넣는다()   // ADR 0195
+    public async Task 누름_효과는_플랫폼_시험도구_전달주소를_뺀_화면에_넣는다()   // ADR 0195
     {
         var (c, _) = await Member("press", Roles.Participant);
         Assert.Contains("/js/press", await _app.CreateClient().GetStringAsync("/"));   // 전체 홈(로그인 전)
@@ -75,6 +75,9 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
         foreach (var url in new[] { "/bulletin", "/weekly-word", "/feedback" })
             Assert.Contains("/js/press", await c.GetStringAsync("/jamsil-kids" + url));
         Assert.Contains("/js/press", await _app.CreateClient().GetStringAsync("/account/login"));
+        var (boss, _) = await Member("pressadmin", "Teacher", "TenantAdmin");   // 4단계: 출석 · 관리자
+        foreach (var url in new[] { "/admin", "/admin/members", "/attendance", "/attendance/dashboard" })
+            Assert.Contains("/js/press", await boss.GetStringAsync("/jamsil-kids" + url));
         using (var raw = InMemoryDb.Raw(_db))
         {
             var at = new DateTime(2027, 1, 3, 0, 0, 0, DateTimeKind.Utc);

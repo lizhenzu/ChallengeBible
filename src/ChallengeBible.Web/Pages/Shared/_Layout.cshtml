@@ -14,9 +14,9 @@
     // 앱 설치 안내로 보내지 않는 화면(ADR 0115 · R-331): 플랫폼 관리 · 설치 안내 자신 · 가장 중
     var noInstall = path.StartsWith("/platform", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/install", StringComparison.OrdinalIgnoreCase)
                     || User.ImpersonatorId() is not null;
-    // 누름 효과(ADR 0195): 시험 도구 · 전달용 주소 화면을 뺀 모든 화면
+    // 누름 효과(ADR 0195): 플랫폼(나중에) · 시험 도구 · 전달용 주소 화면을 뺀 모든 화면
     var pagePath = (ViewContext.ActionDescriptor as Microsoft.AspNetCore.Mvc.RazorPages.PageActionDescriptor)?.ViewEnginePath ?? "";
-    var press = pagePath != "/Board/Share" && !pagePath.StartsWith("/TestTools/", StringComparison.Ordinal);
+    var press = pagePath != "/Board/Share" && !new[] { "/Platform/", "/TestTools/" }.Any(x => pagePath.StartsWith(x, StringComparison.Ordinal));
 }
 <!DOCTYPE html>
 <html lang="ko" data-color="@color" data-install="@(noInstall ? "off" : null)">

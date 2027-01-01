@@ -54,7 +54,7 @@
             `<select class="st-sel" name="newId" aria-labelledby="stSwL">${cand.map(x => `<option value="${x.id}">${esc(x.n)} · ${esc(x.l)}</option>`).join('')}</select><button type="submit" class="st-go">바꾸기</button></form>` +
             `<p class="st-hint">반이 없는 교사 · 임원 중에서 골라요. ${esc(p.n)}님은 "반이 없는 교사"로 가요.</p></div>` : '') +
           (others.length ? `<div class="st-box"><div class="st-box-h" id="stToL">다른 반으로 옮기기</div>` +
-            `<form method="post" action="${base}?handler=Move" class="st-move" data-ask="${esc(p.n)}님을 다른 반으로 옮길까요?"><input type="hidden" name="__RequestVerificationToken" value="${esc(tok)}"><input type="hidden" name="fromId" value="${cid}"><input type="hidden" name="personId" value="${pid}">` +
+            `<form method="post" action="${base}?handler=Move" class="st-move" data-confirm="${esc(p.n)}님을 다른 반으로 옮길까요?"><input type="hidden" name="__RequestVerificationToken" value="${esc(tok)}"><input type="hidden" name="fromId" value="${cid}"><input type="hidden" name="personId" value="${pid}">` +
             `<select class="st-sel" name="toId" aria-labelledby="stToL">${opts}</select><button type="submit" class="st-go">옮기기</button></form></div>` : '') +
           `<div class="st-out">${form('Remove', { classId: cid, personId: pid }, `${c.n}에서 빼기`, 'st-go ghost wide', `${p.n}님을 ${c.n}에서 뺄까요?`)}</div>`, b, false);
       } else if (act === 'add') {
@@ -99,7 +99,7 @@
         // 지금 사람의 선택 칸 → 그 줄 폼의 code 를 바꾼다
         body.querySelectorAll('[data-pick]').forEach(sel => {
           const f = sel.parentElement.querySelector('form'); const p = ppl.find(x => x.id === +sel.dataset.pick);
-          const sync = () => { f.querySelector('input[name=code]').value = sel.value; f.dataset.ask = askText(p, sel.value); f.querySelector('button').disabled = sel.value === p.c; };
+          const sync = () => { f.querySelector('input[name=code]').value = sel.value; f.dataset.confirm = askText(p, sel.value); f.querySelector('button').disabled = sel.value === p.c; };
           sel.addEventListener('change', sync); sync();
         });
       } else if (b.dataset.act === 'helper') {
@@ -108,7 +108,7 @@
           `<label class="st-lab">맡길 봉사<select class="st-sel" data-hcode>${helpers.map(c => `<option value="${c}">${esc(label(c))}</option>`).join('')}</select></label>` + finder('이름으로 찾기') +
           `<div class="st-list">${rest.map(p => row(p, [p.l, p.ph].filter(Boolean).join(' · '), roleForm(p, helpers[0], '맡기기'))).join('')}</div><p class="st-none" data-none hidden>맞는 사람이 없어요.</p>`, b);
         const sel = body.querySelector('[data-hcode]');
-        const sync = () => body.querySelectorAll('form').forEach(f => { const p = ppl.find(x => x.id === +f.querySelector('input[name=personId]').value); f.querySelector('input[name=code]').value = sel.value; f.dataset.ask = askText(p, sel.value); });
+        const sync = () => body.querySelectorAll('form').forEach(f => { const p = ppl.find(x => x.id === +f.querySelector('input[name=personId]').value); f.querySelector('input[name=code]').value = sel.value; f.dataset.confirm = askText(p, sel.value); });
         sel.addEventListener('change', sync); sync();
       }
     });

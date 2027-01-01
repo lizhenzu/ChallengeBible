@@ -40,7 +40,7 @@
         <div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #e7e7ea">
             <span style="flex:none;font-size:12px;color:#6e6e75">@s.SermonDate.ToString("yyyy.MM.dd")</span>
             <a style="flex:1;min-width:0;font-weight:700" href="/platform/sermon?id=@s.Id">@s.Title</a>
-            <form method="post" action="/platform/sermon?handler=Delete" data-confirm="이 설교를 지울까요?">
+            <form method="post" action="/platform/sermon?handler=Delete" onsubmit="return confirm('이 설교를 지울까요?')">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="id" value="@s.Id" /><button class="pe-nb" type="submit">지우기</button>
             </form>

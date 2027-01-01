@@ -45,7 +45,7 @@
                     <tr class="t"><td>합계</td><td class="num">@s.Count.ToString("N0")</td><td class="num">@s.Amount.ToString("N0")원</td></tr>
                 </table>
             }
-            <a data-nowait class="btn gc-xl" href="/platform/gift-cost?handler=Excel&@Model.Query(p, Model.Dept)">엑셀로 받기 (.xlsx)</a>
+            <a class="btn gc-xl" href="/platform/gift-cost?handler=Excel&@Model.Query(p, Model.Dept)">엑셀로 받기 (.xlsx)</a>
             <p class="gd-note">[줬어요]를 누른 날 기준(서울 시간)이에요. 아이에게 준 선물만 들어가요. 부서를 누르면 그 부서만 보여요. 엑셀에는 시트 2개: ① 종류별 · 부서별 합계 ② 받은 선물 한 줄씩(부서 · 받은 날 · 받는 사람 · 종류 · 상품 · 금액).</p>
         </div>
     </div>
