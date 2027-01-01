@@ -54,12 +54,12 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
     }
 
     [Fact]
-    public async Task 누름_효과는_홈과_미션홈만_누른_자리_모양이다()   // ADR 0195 단계 적용
+    public async Task 누름_효과는_홈과_미션홈만_겹물결이다()   // ADR 0195 단계 적용
     {
         var (c, _) = await Member("press", Roles.Participant);
         Assert.Matches("/js/press[^>]*data-press=\"ring\"", await _app.CreateClient().GetStringAsync("/"));   // 전체 홈(로그인 전)
         Assert.Matches("/js/press[^>]*data-press=\"ring\"", await c.GetStringAsync("/jamsil-kids"));
-        Assert.Matches("/js/press[^>]*data-press=\"point\"", await c.GetStringAsync("/jamsil-kids/word-mission"));
+        Assert.Matches("/js/press[^>]*data-press=\"ring\"", await c.GetStringAsync("/jamsil-kids/word-mission"));
         Assert.Matches("/js/press[^>]*data-press=\"full\"", await c.GetStringAsync("/jamsil-kids/word"));
         Assert.DoesNotContain("/js/press", await c.GetStringAsync("/jamsil-kids/reading"));
     }

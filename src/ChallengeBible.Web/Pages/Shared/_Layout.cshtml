@@ -14,11 +14,11 @@
     // 앱 설치 안내로 보내지 않는 화면(ADR 0115 · R-331): 플랫폼 관리 · 설치 안내 자신 · 가장 중
     var noInstall = path.StartsWith("/platform", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/install", StringComparison.OrdinalIgnoreCase)
                     || User.ImpersonatorId() is not null;
-    // 누름 효과(ADR 0195): 성경미션 화면 전체 + 홈. 새 모양(point)은 화면을 하나씩 넘긴다(단계 적용)
+    // 누름 효과(ADR 0195): 성경미션 화면 전체 + 홈. 새 모양(ring)은 화면을 하나씩 넘긴다(단계 적용)
     var pagePath = (ViewContext.ActionDescriptor as Microsoft.AspNetCore.Mvc.RazorPages.PageActionDescriptor)?.ViewEnginePath ?? "";
     var homePress = pagePath is "/Index" or "/TenantHome";
     var press = homePress || pagePath.StartsWith("/Mission/", StringComparison.Ordinal);
-    var pressMode = homePress ? "ring" : pagePath == "/Mission/Home" ? "point" : "full";
+    var pressMode = homePress || pagePath == "/Mission/Home" ? "ring" : "full";
 }
 <!DOCTYPE html>
 <html lang="ko" data-color="@color" data-install="@(noInstall ? "off" : null)">

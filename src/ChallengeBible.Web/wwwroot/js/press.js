@@ -1,12 +1,10 @@
 // 누름 효과(ADR 0195). 두 모양이 있고 화면을 하나씩 넘겨 간다(2027-01-01 사용자, 단계 적용).
-//  point = 새 모양(미션홈). 네모는 누른 자리에서 작은 원이 살짝 퍼지고, 동그라미가 있는 곳(진도 · 도장)은 그 동그라미를 채운다
-//  ring  = point 와 같되 네모 누름은 진한 점 뒤에 고리 세 개가 차례로 퍼진다(겹물결)(홈만, 단계 적용)
+//  ring  = 새 모양(홈 · 미션홈). 네모는 진한 점 뒤에 고리 세 개가 살짝 퍼지고(겹물결), 동그라미가 있는 곳(진도 · 도장)은 그 동그라미를 채운다
 //  full  = 가운데에서 퍼져 칸을 채운다(아직 넘기지 않은 성경미션 화면)
 // 누르는 것 자체는 건드리지 않고 같은 자리에 덮개를 잠깐 올린다 — 모서리 모양 밖으로 넘치지 않는다.
 (() => {
     const me = document.currentScript;
     const ring = me?.dataset.press === 'ring';
-    const point = ring || me?.dataset.press === 'point';
     const PRESSABLE = 'a[href], button, label, summary, [role="button"], input[type="submit"], input[type="button"]';
     const clear = () => document.querySelectorAll('.press-ripple').forEach((n) => n.remove());
     // 눌리는 곳의 바탕이 진하면 흰 원, 연하면 초록 원
@@ -23,7 +21,7 @@
         const el = e.target.closest?.(PRESSABLE);
         if (!el || el.matches(':disabled, [aria-disabled="true"]') || el.control?.disabled) return;   // 퀴즈 보기는 안쪽 입력만 disabled
         let circle = null;
-        if (point) {
+        if (ring) {
             if (el.matches('.dh-score, .mecirc')) return;   // 제 효과가 있는 동그라미
             // 누른 곳에만: 동그라미(진도 · 도장)를 누르면 채움, 그 밖은 누른 자리 파동(01 점수 동그라미는 따로 있는 링크)
             const round = el.querySelector('.dh-no .pcirc, .mh-stamp');
@@ -42,12 +40,12 @@
         box.setAttribute('aria-hidden', 'true');
         box.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${circle ? '50%' : getComputedStyle(el).borderRadius}`;
         const dot = document.createElement('span');
-        const wave = point && !circle;
-        const d = circle ? r.width : wave ? 90 : Math.hypot(r.width, r.height);
+        const wave = ring && !circle;
+        const d = circle ? r.width : Math.hypot(r.width, r.height);
         const x = wave ? e.clientX - r.left : r.width / 2, y = wave ? e.clientY - r.top : r.height / 2;
         const color = isDark(el) ? '#fff' : (getComputedStyle(el).getPropertyValue('--c').trim() || '#1f9d55');   // 홈 도전 칸은 제 색
         dot.style.cssText = `width:${d}px;height:${d}px;left:${x - d / 2}px;top:${y - d / 2}px;background:${color}`;
-        if (ring && !circle) {   // 겹물결: 점 하나 + 고리 셋. 마지막 고리가 끝나면 덮개를 걷는다
+        if (wave) {   // 겹물결: 점 하나 + 고리 셋. 마지막 고리가 끝나면 덮개를 걷는다
             for (const [cls, delay, strong] of [['press-dot', 0, .85], ['press-wave', 0, .7], ['press-wave', .13, .55], ['press-wave', .26, .4]]) {
                 const part = document.createElement('span');
                 part.className = cls;
