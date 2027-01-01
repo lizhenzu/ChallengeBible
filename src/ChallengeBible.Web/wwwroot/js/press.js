@@ -1,10 +1,12 @@
 // 누름 효과(ADR 0195). 두 모양이 있고 화면을 하나씩 넘겨 간다(2027-01-01 사용자, 단계 적용).
-//  point = 새 모양(홈 · 미션홈). 네모는 누른 자리에서 작은 원이 살짝 퍼지고, 동그라미가 있는 곳(진도 · 도장)은 그 동그라미를 채운다
+//  point = 새 모양(미션홈). 네모는 누른 자리에서 작은 원이 살짝 퍼지고, 동그라미가 있는 곳(진도 · 도장)은 그 동그라미를 채운다
+//  ring  = point 와 같되 네모 누름은 진한 점이 얇은 고리로 퍼지며 사라진다(홈만, 단계 적용)
 //  full  = 가운데에서 퍼져 칸을 채운다(아직 넘기지 않은 성경미션 화면)
 // 누르는 것 자체는 건드리지 않고 같은 자리에 덮개를 잠깐 올린다 — 모서리 모양 밖으로 넘치지 않는다.
 (() => {
     const me = document.currentScript;
-    const point = me?.dataset.press === 'point';
+    const ring = me?.dataset.press === 'ring';
+    const point = ring || me?.dataset.press === 'point';
     const PRESSABLE = 'a[href], button, label, summary, [role="button"], input[type="submit"], input[type="button"]';
     const clear = () => document.querySelectorAll('.press-ripple').forEach((n) => n.remove());
     // 눌리는 곳의 바탕이 진하면 흰 원, 연하면 초록 원
@@ -24,9 +26,9 @@
         if (point) {
             if (el.matches('.dh-score, .mecirc')) return;   // 제 효과가 있는 동그라미
             // 누른 곳에만: 동그라미(진도 · 도장)를 누르면 채움, 그 밖은 누른 자리 파동(01 점수 동그라미는 따로 있는 링크)
-            const ring = el.querySelector('.dh-no .pcirc, .mh-stamp');
-            const c = ring?.getBoundingClientRect();
-            if (c && Math.hypot(e.clientX - c.left - c.width / 2, e.clientY - c.top - c.height / 2) <= c.width / 2) circle = ring;
+            const round = el.querySelector('.dh-no .pcirc, .mh-stamp');
+            const c = round?.getBoundingClientRect();
+            if (c && Math.hypot(e.clientX - c.left - c.width / 2, e.clientY - c.top - c.height / 2) <= c.width / 2) circle = round;
         }
         let r = el.getBoundingClientRect();
         if (circle) {   // 동그라미 자리만(도장은 기울어 있어 실제 크기로 가운데를 맞춘다)
@@ -45,6 +47,10 @@
         const x = wave ? e.clientX - r.left : r.width / 2, y = wave ? e.clientY - r.top : r.height / 2;
         const color = isDark(el) ? '#fff' : (getComputedStyle(el).getPropertyValue('--c').trim() || '#1f9d55');   // 홈 도전 칸은 제 색
         dot.style.cssText = `width:${d}px;height:${d}px;left:${x - d / 2}px;top:${y - d / 2}px;background:${color}`;
+        if (ring && !circle) {   // 점에서 얇은 고리로
+            dot.className = 'press-dot';
+            dot.style.cssText = `left:${x}px;top:${y}px;border-color:${color}`;
+        }
         dot.addEventListener('animationend', () => box.remove());
         box.appendChild(dot);
         (el.closest('dialog[open]') || document.body).appendChild(box);   // 열린 창 안은 창에 붙여야 위에 보인다
