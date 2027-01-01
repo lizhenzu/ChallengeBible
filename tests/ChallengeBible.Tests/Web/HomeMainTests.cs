@@ -54,6 +54,16 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
     }
 
     [Fact]
+    public async Task 누름_효과_스크립트는_성경미션_화면에만_넣는다()   // ADR 0195
+    {
+        var (c, _) = await Member("press", Roles.Participant);
+        foreach (var url in new[] { "/jamsil-kids/word-mission", "/jamsil-kids/word" })
+            Assert.Contains("/js/mission-press", await c.GetStringAsync(url));
+        foreach (var url in new[] { "/jamsil-kids", "/jamsil-kids/reading" })
+            Assert.DoesNotContain("/js/mission-press", await c.GetStringAsync(url));
+    }
+
+    [Fact]
     public async Task 참여자_홈은_여섯_블록만_보이고_옛_카드는_없다()
     {
         ContentSeed.Prayer(_db, Jan5);
