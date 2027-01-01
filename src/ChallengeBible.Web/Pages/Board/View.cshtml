@@ -5,33 +5,44 @@
 @{
     var slug = Model.Tenant.Current.Slug; var root = $"/{slug}/{Model.Kind}";
     var post = Model.Item.Post; var me = Model.Me;
-    ViewData["PbHomeL"] = true; ViewData["PbHomeHref"] = root; ViewData["PbHomeLabel"] = BoardKind.Name(Model.Kind); ViewData["PbTitle"] = "글";
+    ViewData["PbHomeL"] = true; ViewData["PbHomeHref"] = root; ViewData["PbHomeLabel"] = BoardKind.Name(Model.Kind); ViewData["PbClass"] = "bbstop";
     ViewData["PbAction"] = new[] { "홈으로", "/" };
     ViewData["OgTitle"] = post.Title; ViewData["OgDescription"] = $"{Model.Tenant.Current.Name} · {BoardKind.Name(Model.Kind)}"; ViewData["OgImage"] = BoardService.OgUrl(post, slug);
     var join = Model.Board.CanJoin;
     var manage = Model.Board.CanManage(Model.Kind);
+    var canEdit = Model.Board.CanEdit(post, me); var canDelete = Model.Board.CanDelete(post, me);
+    var author = Model.Item.Author ?? "탈퇴한 회원";
     var photos = Model.Item.Files.Where(f => f.ContentType.StartsWith("image/")).ToList();
 }
 @functions {
     private static string Size(long n) => n >= 1024 * 1024 ? $"{n / 1024.0 / 1024:0.0}MB" : $"{Math.Max(1, n / 1024)}KB";
+    private static string Initial(string name) => name.Length > 0 ? System.Globalization.StringInfo.GetNextTextElement(name) : "";
 }
 <partial name="_Top" />
+<link rel="stylesheet" href="~/fonts/pretendard/pretendardvariable-dynamic-subset.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/board.css" asp-append-version="true" />
-<main class="gut w760 bbs"><div class="wrap">
-    @if (post.Pinned) { <span class="bbs-pin">고정</span> }
+<main class="gut w760 bbs bbv"><div class="wrap">
+    @if (post.Pinned) { <div class="bbl-tag bbv-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></svg>@(Model.Kind == BoardKind.Notice ? "고정 공지" : "고정 글")</div> }
     <h1 class="bbs-title">@post.Title</h1>
-    <p class="bbs-meta">@(Model.Item.Author ?? "탈퇴한 회원") · @Model.Day(post.CreatedUtc) · 조회 @post.ViewCount.ToString("N0")</p>
-    <div class="bbs-acts">
-        <button type="button" class="bbs-copy" data-bbs-copy="@Model.ShareUrl">주소 복사</button>
-        <span class="bbs-ed">
-            @if (manage)
-            {
-                <form method="post" asp-page-handler="Manage" asp-route-slug="@slug" asp-route-kind="@Model.Kind" asp-route-id="@post.Id"><input type="hidden" name="pinned" value="@(post.Pinned ? "false" : "true")" /><button type="submit">@(post.Pinned ? "고정 풀기" : "고정")</button></form>
-                <form method="post" asp-page-handler="Manage" asp-route-slug="@slug" asp-route-kind="@Model.Kind" asp-route-id="@post.Id"><input type="hidden" name="allow" value="@(post.AllowComments ? "false" : "true")" /><button type="submit">@(post.AllowComments ? "댓글 막기" : "댓글 받기")</button></form>
-            }
-            @if (Model.Board.CanEdit(post, me)) { <a href="@root/edit/@post.Id">수정</a> }
-            @if (Model.Board.CanDelete(post, me)) { <form method="post" asp-page-handler="Delete" asp-route-slug="@slug" asp-route-kind="@Model.Kind" asp-route-id="@post.Id" data-confirm="이 글을 지울까요?"><button type="submit" class="del">삭제</button></form> }
-        </span>
+    <div class="bbv-by">
+        <span class="bbv-av" aria-hidden="true">@Initial(author)</span>
+        <span class="bbv-who"><b>@author</b><small class="bbv-meta"><span>@Model.Day(post.CreatedUtc)</span><span>조회 @post.ViewCount.ToString("N0")</span></small></span>
+        <button type="button" class="bbv-ib" data-bbs-copy="@Model.ShareUrl" aria-label="주소 복사"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></button>
+        @if (manage || canEdit || canDelete)
+        {
+            <details class="bbv-more" data-bbs-more>
+                <summary class="bbv-ib" aria-label="글 관리"><svg class="fillic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary>
+                <div class="bbv-menu">
+                    @if (manage)
+                    {
+                        <form method="post" asp-page-handler="Manage" asp-route-slug="@slug" asp-route-kind="@Model.Kind" asp-route-id="@post.Id"><input type="hidden" name="pinned" value="@(post.Pinned ? "false" : "true")" /><button type="submit">@(post.Pinned ? "고정 풀기" : "고정")</button></form>
+                        <form method="post" asp-page-handler="Manage" asp-route-slug="@slug" asp-route-kind="@Model.Kind" asp-route-id="@post.Id"><input type="hidden" name="allow" value="@(post.AllowComments ? "false" : "true")" /><button type="submit">@(post.AllowComments ? "댓글 막기" : "댓글 받기")</button></form>
+                    }
+                    @if (canEdit) { <a href="@root/edit/@post.Id">수정</a> }
+                    @if (canDelete) { <form method="post" asp-page-handler="Delete" asp-route-slug="@slug" asp-route-kind="@Model.Kind" asp-route-id="@post.Id" data-confirm="이 글을 지울까요?"><button type="submit" class="del">삭제</button></form> }
+                </div>
+            </details>
+        }
     </div>
     <p class="bbs-msg" role="status" data-bbs-msg>@Model.Msg</p>
     <div class="bbs-body">@foreach (var (text, url) in ChallengeBible.Web.Pages.Board.ViewModel.Parts(post.Body)) {if (url) {<a href="@text" target="_blank" rel="noopener noreferrer nofollow">@text</a>} else {@text}}</div>
@@ -42,12 +53,17 @@
             @foreach (var f in Model.Item.Files)
             {
                 var view = f.ContentType == "application/pdf";
-                <li><span>@f.FileName<small>@Size(f.Size)</small></span><span class="bbs-open">@if (view) { <a href="@root/file/@f.Id" target="_blank" rel="noopener">보기</a> }<a href="@root/file/@f.Id?dl=1" data-nowait>받기</a></span></li>
+                <li>
+                    <span class="bbv-fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5"/></svg></span>
+                    @if (view) { <a class="bbv-fn" href="@root/file/@f.Id" target="_blank" rel="noopener"><b>@f.FileName</b><small class="bbv-meta"><span>@Size(f.Size)</span><span>누르면 보기</span></small></a> }
+                    else { <span class="bbv-fn"><b>@f.FileName</b><small class="bbv-meta"><span>@Size(f.Size)</span></small></span> }
+                    <a class="bbv-ib" href="@root/file/@f.Id?dl=1" aria-label="@f.FileName 받기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></a>
+                </li>
             }
         </ul>
     }
     <section id="comments">
-        <h2>댓글 @Model.Item.CommentCount</h2>
+        <h2>댓글 <i>@Model.Item.CommentCount</i></h2>
         <ul class="bbs-cs">
             @foreach (var c in Model.Item.Comments)
             {
@@ -55,21 +71,25 @@
                     @if (c.Body is null) { <p class="bbs-gone">삭제된 댓글이에요</p> }
                     else
                     {
-                        <b>@(c.Author ?? "탈퇴한 회원")</b><small>@Model.Day(c.CreatedUtc)</small>
-                        <p>@c.Body</p>
-                        <div class="bbs-cact">
-                            @if (c.ParentId is null && post.AllowComments && join)
-                            {
-                                <details><summary>답글</summary>
-                                    <form method="post" class="bbs-cform" asp-page-handler="Comment" asp-route-slug="@slug" asp-route-kind="@Model.Kind" asp-route-id="@post.Id">
-                                        <input type="hidden" name="parent" value="@c.Id" /><textarea class="in" name="body" rows="2" maxlength="@BoardService.CommentMax" required placeholder="답글을 입력하세요" aria-label="답글"></textarea><button type="submit">등록</button>
-                                    </form>
-                                </details>
-                            }
-                            @if (Model.Board.CanDeleteComment(c.AuthorUserName, me))
-                            {
-                                <form method="post" asp-page-handler="DeleteComment" asp-route-slug="@slug" asp-route-kind="@Model.Kind" asp-route-id="@post.Id" data-confirm="이 댓글을 지울까요?"><input type="hidden" name="comment" value="@c.Id" /><button type="submit" class="bbs-cdel">삭제</button></form>
-                            }
+                        var who = c.Author ?? "탈퇴한 회원";
+                        <span class="bbv-av grey" aria-hidden="true">@Initial(who)</span>
+                        <div class="bbv-c">
+                            <b>@who</b><small>@Model.Day(c.CreatedUtc)</small>
+                            <p>@c.Body</p>
+                            <div class="bbs-cact">
+                                @if (c.ParentId is null && post.AllowComments && join)
+                                {
+                                    <details><summary>답글</summary>
+                                        <form method="post" class="bbs-cform" asp-page-handler="Comment" asp-route-slug="@slug" asp-route-kind="@Model.Kind" asp-route-id="@post.Id">
+                                            <input type="hidden" name="parent" value="@c.Id" /><textarea name="body" rows="1" maxlength="@BoardService.CommentMax" required placeholder="답글을 입력하세요" aria-label="답글"></textarea><button type="submit">등록</button>
+                                        </form>
+                                    </details>
+                                }
+                                @if (Model.Board.CanDeleteComment(c.AuthorUserName, me))
+                                {
+                                    <form method="post" asp-page-handler="DeleteComment" asp-route-slug="@slug" asp-route-kind="@Model.Kind" asp-route-id="@post.Id" data-confirm="이 댓글을 지울까요?"><input type="hidden" name="comment" value="@c.Id" /><button type="submit" class="bbs-cdel">삭제</button></form>
+                                }
+                            </div>
                         </div>
                     }
                 </li>
@@ -78,11 +98,11 @@
         @if (post.AllowComments && join)
         {
             <form method="post" class="bbs-cform" asp-page-handler="Comment" asp-route-slug="@slug" asp-route-kind="@Model.Kind" asp-route-id="@post.Id">
-                <textarea class="in" name="body" rows="2" maxlength="@BoardService.CommentMax" required placeholder="댓글을 입력하세요" aria-label="댓글">@Model.Draft</textarea><button type="submit">등록</button>
+                <textarea name="body" rows="1" maxlength="@BoardService.CommentMax" required placeholder="댓글을 입력하세요" aria-label="댓글">@Model.Draft</textarea><button type="submit">등록</button>
             </form>
-            <p class="bbs-gone">이름과 댓글은 누구나 볼 수 있어요</p>
+            <p class="bbv-note">이름과 댓글은 누구나 볼 수 있어요</p>
         }
-        else if (post.AllowComments && Model.Me.Length == 0) { <a class="bbs-back" href="/account/login?returnUrl=@Uri.EscapeDataString($"{root}/{post.Id}")">로그인하고 댓글 쓰기</a> }
+        else if (post.AllowComments && Model.Me.Length == 0) { <a class="bbv-login" href="/account/login?returnUrl=@Uri.EscapeDataString($"{root}/{post.Id}")">로그인하고 댓글 쓰기</a> }
         else if (post.AllowComments) { <p class="bbs-gone">이 부서의 승인된 회원만 댓글을 쓸 수 있어요</p> }
         else { <p class="bbs-gone">댓글을 받지 않는 글이에요</p> }
     </section>

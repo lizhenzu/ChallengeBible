@@ -37,7 +37,7 @@
     var firstHref = ViewData["PbHomeHref"] as string ?? "/";   // 왼쪽 첫 칸 주소(기본 홈, 부서홈에서 열리는 화면은 부서홈)
     var homeLbl = ViewData["PbHomeLabel"] as string ?? "홈으로";
     // 행정업무 화면(오늘 할 일 · 출석 · 교적부 · 인명 검색 · 생일자) 은 부서 공통 ☰ 대신 행정업무 ☰(2026-11-25 사용자)
-    var bbs = ViewData["PbClass"] as string == "bbstop";   // 공지사항 · 게시판 목록(ADR 0196): 왼쪽 「< 부서홈」(제목은 본문에), 오른쪽 「홈으로」
+    var bbs = ViewData["PbClass"] as string == "bbstop";   // 공지사항 · 게시판(ADR 0196): 왼쪽 글자 하나(아이콘 없음), 오른쪽 「홈으로」
     var rh = ViewData["PbClass"] as string == "rhtop";   // 성경통독 메인(확정 시안 2026-11-28): ☰ · 홈 아이콘 모양이 시안 값
     var officeMenu = page is "/Todo/Index" or "/ClassBook/Index" or "/ClassBook/Class" or "/People/Index" or "/Birthdays/Index" or "/Attendance/Index" or "/Attendance/More" or "/Attendance/ClassCheck";
     // 교사전용(/office)에서 들어가는 화면은 오른쪽 버튼 왼쪽에 「부서홈」을 하나 더 둔다(R-409, ADR 0174). 오늘 할 일은 자체 머리줄, 주보는 원래 「부서홈」이 있다.
@@ -49,7 +49,7 @@
     <span class="pb-l">
         @if (homeL && bbs)
         {
-            <a class="par ph" href="@firstHref"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>@homeLbl</a>
+            <a class="par ph" href="@firstHref">@homeLbl</a>
         }
         else if (homeL)
         {
