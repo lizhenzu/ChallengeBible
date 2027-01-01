@@ -54,7 +54,7 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
     }
 
     [Fact]
-    public async Task 누름_효과는_홈과_성경미션_통독_필사_화면에_넣는다()   // ADR 0195
+    public async Task 누름_효과는_홈과_성경미션_통독_필사_365_화면에_넣는다()   // ADR 0195
     {
         var (c, _) = await Member("press", Roles.Participant);
         Assert.Contains("/js/press", await _app.CreateClient().GetStringAsync("/"));   // 전체 홈(로그인 전)
@@ -64,7 +64,8 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
             Assert.Contains("/js/press", await c.GetStringAsync("/jamsil-kids/reading" + url));
         foreach (var url in new[] { "", "/books?t=ot", "/write/1/24", "/participants" })
             Assert.Contains("/js/press", await c.GetStringAsync("/jamsil-kids/copy" + url));
-        Assert.DoesNotContain("/js/press", await c.GetStringAsync("/jamsil-kids/prayer365"));
+        foreach (var url in new[] { "", "/participants" })
+            Assert.Contains("/js/press", await c.GetStringAsync("/jamsil-kids/prayer365" + url));
     }
 
     [Fact]
