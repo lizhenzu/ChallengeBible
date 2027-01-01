@@ -1,0 +1,89 @@
+"""홍보 영상 2분 축약본(저해상도).  사용: python3 build.py <작업 폴더>
+작업 폴더는 v8/build/restore.sh 로 되살린 폴더이며 full/f4k.mp4(최종 4K 를 join 한 것)가 있어야 한다.
+화면은 완성본에서 문장 단위로 골라 쓰고, 목소리는 장면별 음성, 배경음악은 새로 깐다."""
+import sys, os, subprocess, wave
+import numpy as np
+D = sys.argv[1]; PROMO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+W, H, FPS, SR = 960, 540, 30, 48000
+# 장면 시작 시각(초): 완성본 소리와 장면 음성을 대조해 찾은 값. c18k_3~5 는 영상 순서(3, 4, 5)
+OFF = {'c01_greet': 16.58, 'c05q': 63.31, 'c05e': 71.48, 'c06b': 77.44, 'opA': 139.78, 'c12n_mq': 158.71, 'c13n_mt': 201.71,
+       'c14n_mt': 216.64, 'c15n_mt': 231.88, 'c1617': 267.73, 'c18k_2': 302.63, 'c18k_4': 316.76, 'c20_curve': 343.60,
+       'c21x_c': 365.23, 'c22_final': 383.40, 'c3132': 425.99, 'c36_b': 457.79}
+ACT = {'c01': 1, 'c05': 1, 'c06': 1, 'opA': 2, 'c12': 2, 'c13': 2, 'c14': 2, 'c15': 2, 'c16': 3, 'c18': 3, 'c20': 3, 'c21': 3, 'c22': 3, 'c31': 4, 'c36': 4}
+# (장면, 장면 안 시작, 끝)
+SEG = [('c01_greet', .65, 8.95),
+       ('c05q', .65, 6.65), ('c05e', .7, 3.85), ('c06b', .7, 4.85),
+       ('opA', 6.3, 13.2),
+       ('c12n_mq', .35, 11.75), ('c12n_mq', 30.55, 36.0),
+       ('c13n_mt', .35, 8.55), ('c14n_mt', .35, 7.65), ('c15n_mt', .35, 9.25),
+       ('c1617', 4.85, 9.75), ('c18k_2', .65, 5.05), ('c18k_4', 2.15, 5.55),
+       ('c20_curve', 8.54, 19.05), ('c21x_c', .65, 5.0), ('c22_final', 9.45, 13.65),
+       ('c3132', 16.65, 28.75), ('c36_b', .9, 3.7)]
+HOLD = int(2.0 * FPS)   # 끝 주소 화면을 멈춰 더 보여 줌(목소리 없음)
+N = [round((b - a) * FPS) for _, a, b in SEG]
+total = (sum(N) + HOLD) / FPS; print('길이', round(total, 2))
+os.makedirs(D + '/short', exist_ok=True); O = D + '/short'
+def frames(scene, a, n):
+    r = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-ss', f'{OFF[scene] + a:.3f}', '-i', D + '/full/f4k.mp4', '-frames:v', str(n),
+                        '-vf', f'scale={W}:{H}:flags=lanczos', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(r, np.uint8).reshape(-1, H, W, 3)
+BG = None
+LOGO, CHURCH, RAIL = (20, 55, 16, 195), (505, 540, 860, 960), (180, 370, 95, 245)   # (y0, y1, x0, x1) 접지 않고 그대로 두는 곳
+def keep(out, src, boxes):
+    for y0, y1, x0, x1 in boxes:   # 밝은 부분(글자, 테두리)만 옮겨 네모 자국이 남지 않게
+        s, o = src[y0:y1, x0:x1], out[y0:y1, x0:x1]; m = s.max(2, keepdims=True) > 28; out[y0:y1, x0:x1] = np.where(m, s, o)
+    return out
+def clear(img, boxes, bg):   # 고정해 둘 곳은 접는 화면에서 지워 눌린 겹침 글자가 남지 않게
+    o = img.copy()
+    for y0, y1, x0, x1 in boxes: o[y0:y1, x0:x1] = bg.astype(np.uint8)
+    return o
+def fold(img, k, bg):
+    """k 0: 원래 화면, 1: 가로 빛 줄"""
+    from PIL import Image
+    h = max(2, int(round(H * (1 - k) ** 2)))
+    sm = np.asarray(Image.fromarray(img).resize((W, h), Image.BILINEAR), np.float32)
+    out = np.empty((H, W, 3), np.float32); out[:] = bg
+    y = (H - h) // 2; out[y:y + h] = sm * (1 - k)  + bg * k
+    x = np.linspace(-1, 1, W); line = np.clip(1.35 - np.abs(x) * 1.35, 0, 1) * k ** 2
+    out[H // 2 - 1:H // 2 + 1] += line[None, :, None] * np.array([255, 235, 245], np.float32)
+    return np.clip(out, 0, 255).astype(np.uint8)
+enc = subprocess.Popen(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+                        '-c:v', 'libx264', '-crf', '23', '-preset', 'medium', '-pix_fmt', 'yuv420p', O + '/v.mp4'], stdin=subprocess.PIPE)
+OUT_N, IN_N = 8, 10
+for i, ((s, a, b), n) in enumerate(zip(SEG, N)):
+    F = frames(s, a, n); assert len(F) == n, (s, len(F), n)
+    bg = np.median(F[0][:20, :20].reshape(-1, 3), 0).astype(np.float32)
+    for j in range(n):
+        f = F[j]
+        # 2막 왼쪽 진행 표시는 접을 때도 사라지지 않게(앞뒤가 모두 표시 있는 장면일 때, 그리고 2막이 끝나는 곳)
+        rail = lambda k: k < len(SEG) and SEG[k][0][:3] in ('c12', 'c13', 'c14', 'c15')
+        raw = F[j]
+        if i > 0 and j < IN_N:
+            bx = [LOGO, CHURCH] + ([RAIL] if rail(i) and rail(i - 1) else [])
+            f = keep(fold(clear(raw, bx, bg), 1 - (j + 1) / IN_N, bg), raw, bx)
+        if i < len(SEG) - 1 and j >= n - OUT_N:
+            bx = [LOGO, CHURCH] + ([RAIL] if rail(i) else [])
+            f = keep(fold(clear(raw, bx, bg), (j - (n - OUT_N) + 1) / OUT_N, bg), raw, bx)
+        if j < 15 and i == 0: f = (f * ((j + 1) / 15)).astype(np.uint8)
+        enc.stdin.write(f.tobytes())
+    if i == len(SEG) - 1:
+        for j in range(HOLD): enc.stdin.write((F[-1] * min(1, (HOLD - 1 - j) / 20)).astype(np.uint8).tobytes())
+enc.stdin.close(); assert enc.wait() == 0
+# 목소리
+voice = []
+for (s, a, b), n in zip(SEG, N):
+    act = ACT[s[:3]]; p = f'{D}/v8f/a{act}/{s}_voice.wav'
+    v = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', str(SR), '-f', 's16le', '-'], capture_output=True, check=True).stdout, '<i2').astype(np.float32)
+    need = n * SR // FPS; c = v[int(a * SR):int(a * SR) + need]; c = np.pad(c, (0, need - len(c)))
+    r = int(.03 * SR); c[:r] *= np.linspace(0, 1, r); c[-r:] *= np.linspace(1, 0, r); voice.append(c)
+w = wave.open(O + '/voice.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+voice.append(np.zeros(HOLD * SR // FPS, np.float32))
+w.writeframes(np.concatenate(voice).astype('<i2').tobytes()); w.close()
+# 배경음악: 목소리가 나올 때 낮춤, 끝 2.5초 페이드
+fc = (f'[1:a]aformat=sample_rates={SR}:channel_layouts=stereo,loudnorm=I=-16:TP=-1.5,asplit=2[v1][key];'
+      f'[2:a]aformat=sample_rates={SR}:channel_layouts=stereo,atrim=0:{total:.3f},loudnorm=I=-22:TP=-2,aresample={SR},afade=t=in:d=1,afade=t=out:st={total-2.5:.3f}:d=2.5[m];'
+      f'[m][key]sidechaincompress=threshold=0.02:ratio=4:attack=20:release=400[duck];'
+      f'[v1][duck]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.89:level=disabled[a]')
+subprocess.check_call(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', O + '/v.mp4', '-i', O + '/voice.wav', '-stream_loop', '-1', '-i', PROMO + '/bgm/1막.mp3',
+                       '-filter_complex', fc, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', f'{total:.3f}', '-movflags', '+faststart',
+                       O + '/short.mp4'])
