@@ -344,7 +344,7 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
             Assert.Contains("aria-label=\"성경필사 진도율 0%\"", html);
             Assert.Contains("aria-label=\"365축복기도 진도율 0%\"", html);
             var guest = await anon.GetStringAsync(url == "/jamsil-kids" ? url : "/");
-            Assert.DoesNotContain("class=\"pcirc\"", guest);
+            Assert.DoesNotContain("class=\"pcirc\"", guest); Assert.DoesNotContain("data-circles", guest);
             Assert.Contains("<span class=\"dh-no\">02</span>", guest.Replace("<span class=\"dh-no\"> ", "<span class=\"dh-no\">").Replace(" 02 </span>", "02</span>"));
         }
     }

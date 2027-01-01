@@ -264,7 +264,7 @@ html[data-install="installed"] .dh .dh-inst { display: none; }
   .vb-hi b { font-size: 20px; }
   .dh .dh-ringcol, .dh .dh-hero-row .dh-ring { margin: 8px 0 0; }
   .mecirc { width: 92px; height: 92px; }
-  .dh .dh-list.ci .dh-item { grid-template-columns: 34px minmax(0, 1fr) auto; }
+  .dh .dh-list[data-circles] .dh-item { grid-template-columns: 34px minmax(0, 1fr) auto; }
   .pcirc, .dh .dh-score { width: 34px; height: 34px; }
   .dh .rc { margin: 8px 0 0; }
   .dh .rc .ring { width: 92px; height: 92px; }
@@ -306,8 +306,8 @@ html[data-install="installed"] .dh .dh-inst { display: none; }
 .mecirc svg, .mecirc img { display: block; width: 100%; height: 100%; border-radius: 50%; }
 .mecirc img { object-fit: cover; }
 .mecirc:focus-visible, .dh .dh-score:focus-visible { outline: 2px solid var(--ring, #2d6ae0); outline-offset: 3px; }
-.dh .dh-list.ci .dh-item { grid-template-columns: 58px 1fr auto; }
-.dh .dh-list.ci .dh-no { justify-self: center; }
+.dh .dh-list[data-circles] .dh-item { grid-template-columns: 58px 1fr auto; }
+.dh .dh-list[data-circles] .dh-no { justify-self: center; }
 .dh .dh-one { position: relative; }
 .dh .dh-score { position: absolute; left: 0; top: 50%; width: 58px; height: 58px; margin-top: -29px; border-radius: 50%; }
 .pcirc { display: block; width: 58px; height: 58px; }
@@ -315,14 +315,14 @@ html[data-install="installed"] .dh .dh-inst { display: none; }
 .pcirc circle { fill: none; stroke: var(--c); stroke-width: 5; }
 .pcirc .pcirc-trk { stroke-opacity: .18; }
 .pcirc .pcirc-arc { stroke-linecap: round; }
-.pcirc text { fill: var(--c); font-size: 17px; font-weight: 900; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.pcirc text { fill: color-mix(in srgb, var(--c) 72%, #000); font-size: 17px; font-weight: 900; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .pcirc text.d4 { font-size: 15px; }
 .pcirc text.d5 { font-size: 13px; }
 .pcirc tspan { font-size: 10px; font-weight: 800; }
 @media (min-width: 720px) { .mecirc { width: 168px; height: 168px; } }
 @media (orientation: landscape) and (max-height: 500px) {
   .mecirc { width: 92px; height: 92px; }
-  .dh .dh-list.ci .dh-item { grid-template-columns: 34px minmax(0, 1fr) auto; }
+  .dh .dh-list[data-circles] .dh-item { grid-template-columns: 34px minmax(0, 1fr) auto; }
   .pcirc, .dh .dh-score { width: 34px; height: 34px; }
   .dh .dh-score { margin-top: -17px; }
 }

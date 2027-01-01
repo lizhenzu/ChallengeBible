@@ -8,8 +8,10 @@
         (p.Growth.Percent, p.Points.ToString("N0"), "점", $"나의 포인트 {p.Points:N0}점");
     (double, string, string, string) Circle(ChallengeBible.Web.Services.ChallengeRow r)
     {
-        var w = ChallengeBible.Web.Services.ChallengeCardService.Width(r.Percent);
-        return (r.Percent, w, "%", $"{r.Label} 진도율 {w}%");
+        // 365축복기도는 365일 기준(사용자, ADR 0193)
+        var pct = r.Key == "prayer" ? Math.Min(100, Math.Floor(r.Days * 1000.0 / 365) / 10) : r.Percent;
+        var w = ChallengeBible.Web.Services.ChallengeCardService.Width(pct);
+        return (pct, w, "%", $"{r.Label} 진도율 {w}%");
     }
 }
 @* 성경 단어 검색창 + 4가지 도전 — 첫 화면(/) · 부서 홈 공용(2026-12-15 사용자: 검색창 아래는 어떤 상태든 똑같이, 검색창은 언제나 보이게).
@@ -24,7 +26,7 @@
     <h2>4가지 도전</h2>
     <p>어느 것부터 해도 좋아요</p>
 </div>
-<nav class="dh-list@(circles ? " ci" : "")" aria-label="프로그램">
+<nav class="dh-list" @(circles ? "data-circles" : "") aria-label="프로그램">
     @if (Model.Mission is { } a1)
     {
         <div class="dh-one dh-k1">
