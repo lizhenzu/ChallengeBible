@@ -404,7 +404,7 @@ public partial class CrossFamilyTests : IClassFixture<WebApplicationFactory<Prog
         }
         var mom = await LoggedIn("kidsmom");
         var own = await mom.GetStringAsync("/x-kids/prayer365");
-        Assert.Contains("class=\"p365-pp\" href=\"/x-kids/prayer365/participants\"", own);   // 시안 365참여자-진입 ①: 눈에 띄는 카드
+        Assert.Contains("class=\"go\" href=\"/x-kids/prayer365/participants\"", own);   // 시안 365참여자-진입 ①: 눈에 띄는 카드
         Assert.Contains("함께 기도한 사람 보기", own);                                           // 나뿐이면 수는 쓰지 않는다
         Assert.True(own.IndexOf("p365-pray", StringComparison.Ordinal) < own.IndexOf("p365-pp", StringComparison.Ordinal));   // 기도 버튼 아래
         Assert.DoesNotContain("p365-more", own);                                                // 작은 글씨 링크는 없앴다
