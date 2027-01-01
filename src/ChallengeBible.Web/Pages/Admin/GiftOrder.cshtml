@@ -50,7 +50,7 @@
         }
         @if (o.State is "Picked" or "Purchased")
         {
-            <form method="post" asp-page-handler="Cancel" asp-route-slug="@slug" asp-route-id="@o.Id" onsubmit="return confirm('이 선물을 취소하고 쓴 점수를 돌려줄까요?')">
+            <form method="post" asp-page-handler="Cancel" asp-route-slug="@slug" asp-route-id="@o.Id" data-confirm="이 선물을 취소하고 쓴 점수를 돌려줄까요?">
                 <button type="submit" class="btn go-cancel">선물 취소(점수 돌려주기)</button>
             </form>
         }

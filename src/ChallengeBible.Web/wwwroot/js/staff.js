@@ -13,13 +13,15 @@
   dim.addEventListener('click', e => { if (e.target === dim || e.target.closest('[data-close]')) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dim.hidden) close(); });
   const form = (handler, fields, label, cls, ask) =>
-    `<form method="post" action="${base}?handler=${handler}" data-ask="${esc(ask || '')}"><input type="hidden" name="__RequestVerificationToken" value="${esc(tok)}">` +
+    `<form method="post" action="${base}?handler=${handler}" data-confirm="${esc(ask || '')}"><input type="hidden" name="__RequestVerificationToken" value="${esc(tok)}">` +
     Object.entries(fields).map(([k, v]) => `<input type="hidden" name="${k}" value="${esc(v)}">`).join('') +
     `<button type="submit" class="${cls || 'st-go'}">${esc(label)}</button></form>`;
+  // 확인창은 wait.js 한 곳(data-confirm)에서 누름 효과 뒤에 띄운다(ADR 0195). 바꾸기 폼은 고른 이름으로 문구를 만든다
   body.addEventListener('submit', e => {
     const f = e.target;
-    if (f.matches('[data-swap]')) { const sel = f.querySelector('select'); const who = sel.options[sel.selectedIndex]?.text.split(' · ')[0] || ''; if (!confirm(`${who}님으로 바꿀까요?`)) e.preventDefault(); return; }
-    const a = f.dataset.ask; if (a && !confirm(a)) e.preventDefault();
+    if (!f.matches('[data-swap]')) return;
+    const sel = f.querySelector('select'); const who = sel.options[sel.selectedIndex]?.text.split(' · ')[0] || '';
+    f.dataset.confirm = `${who}님으로 바꿀까요?`;
   });
   // 찾기 칸: 이름으로 걸러 보기
   const finder = (ph) => `<input class="st-q" type="search" placeholder="${esc(ph)}" aria-label="${esc(ph)}" autocomplete="off" data-q>`;
@@ -52,7 +54,7 @@
             `<select class="st-sel" name="newId" aria-labelledby="stSwL">${cand.map(x => `<option value="${x.id}">${esc(x.n)} · ${esc(x.l)}</option>`).join('')}</select><button type="submit" class="st-go">바꾸기</button></form>` +
             `<p class="st-hint">반이 없는 교사 · 임원 중에서 골라요. ${esc(p.n)}님은 "반이 없는 교사"로 가요.</p></div>` : '') +
           (others.length ? `<div class="st-box"><div class="st-box-h" id="stToL">다른 반으로 옮기기</div>` +
-            `<form method="post" action="${base}?handler=Move" class="st-move" data-ask="${esc(p.n)}님을 다른 반으로 옮길까요?"><input type="hidden" name="__RequestVerificationToken" value="${esc(tok)}"><input type="hidden" name="fromId" value="${cid}"><input type="hidden" name="personId" value="${pid}">` +
+            `<form method="post" action="${base}?handler=Move" class="st-move" data-confirm="${esc(p.n)}님을 다른 반으로 옮길까요?"><input type="hidden" name="__RequestVerificationToken" value="${esc(tok)}"><input type="hidden" name="fromId" value="${cid}"><input type="hidden" name="personId" value="${pid}">` +
             `<select class="st-sel" name="toId" aria-labelledby="stToL">${opts}</select><button type="submit" class="st-go">옮기기</button></form></div>` : '') +
           `<div class="st-out">${form('Remove', { classId: cid, personId: pid }, `${c.n}에서 빼기`, 'st-go ghost wide', `${p.n}님을 ${c.n}에서 뺄까요?`)}</div>`, b, false);
       } else if (act === 'add') {
@@ -97,7 +99,7 @@
         // 지금 사람의 선택 칸 → 그 줄 폼의 code 를 바꾼다
         body.querySelectorAll('[data-pick]').forEach(sel => {
           const f = sel.parentElement.querySelector('form'); const p = ppl.find(x => x.id === +sel.dataset.pick);
-          const sync = () => { f.querySelector('input[name=code]').value = sel.value; f.dataset.ask = askText(p, sel.value); f.querySelector('button').disabled = sel.value === p.c; };
+          const sync = () => { f.querySelector('input[name=code]').value = sel.value; f.dataset.confirm = askText(p, sel.value); f.querySelector('button').disabled = sel.value === p.c; };
           sel.addEventListener('change', sync); sync();
         });
       } else if (b.dataset.act === 'helper') {
@@ -106,7 +108,7 @@
           `<label class="st-lab">맡길 봉사<select class="st-sel" data-hcode>${helpers.map(c => `<option value="${c}">${esc(label(c))}</option>`).join('')}</select></label>` + finder('이름으로 찾기') +
           `<div class="st-list">${rest.map(p => row(p, [p.l, p.ph].filter(Boolean).join(' · '), roleForm(p, helpers[0], '맡기기'))).join('')}</div><p class="st-none" data-none hidden>맞는 사람이 없어요.</p>`, b);
         const sel = body.querySelector('[data-hcode]');
-        const sync = () => body.querySelectorAll('form').forEach(f => { const p = ppl.find(x => x.id === +f.querySelector('input[name=personId]').value); f.querySelector('input[name=code]').value = sel.value; f.dataset.ask = askText(p, sel.value); });
+        const sync = () => body.querySelectorAll('form').forEach(f => { const p = ppl.find(x => x.id === +f.querySelector('input[name=personId]').value); f.querySelector('input[name=code]').value = sel.value; f.dataset.confirm = askText(p, sel.value); });
         sel.addEventListener('change', sync); sync();
       }
     });

@@ -29,11 +29,11 @@
             }
             else
             {
-                <form method="post" asp-page-handler="Retire" asp-route-slug="@Model.Tenant.Current.Slug" onsubmit="return confirm('목록에서 내릴까요? 아이에게 보이지 않아요.')"><button class="btn d" type="submit">목록에서 내리기</button></form>
+                <form method="post" asp-page-handler="Retire" asp-route-slug="@Model.Tenant.Current.Slug" data-confirm="목록에서 내릴까요? 아이에게 보이지 않아요."><button class="btn d" type="submit">목록에서 내리기</button></form>
             }
             @if (Model.Picked == 0)
             {
-                <form method="post" asp-page-handler="Delete" asp-route-slug="@Model.Tenant.Current.Slug" onsubmit="return confirm('상품과 사진을 지울까요? 되돌릴 수 없어요.')"><button class="btn d" type="submit">삭제(상품 + 사진)</button></form>
+                <form method="post" asp-page-handler="Delete" asp-route-slug="@Model.Tenant.Current.Slug" data-confirm="상품과 사진을 지울까요? 되돌릴 수 없어요."><button class="btn d" type="submit">삭제(상품 + 사진)</button></form>
             }
         </div>
     }

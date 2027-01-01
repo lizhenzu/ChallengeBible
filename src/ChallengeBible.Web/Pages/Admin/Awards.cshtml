@@ -43,7 +43,7 @@
         {
             <li><time class="num">@g.Day.Month/@g.Day.Day</time><div class="w"><b>@g.Team</b><small>@(g.Friend ? "친구팀 · " : "")@g.Stage.ToString("N0")점 선물</small></div>
                 <form method="post" asp-page-handler="Undo" asp-route-slug="@slug"><input type="hidden" name="award" value="@g.AwardId" />
-                    <button type="submit" class="btn t" data-confirm="@(g.Team)의 @(g.Stage.ToString("N0"))점 선물 기록을 지울까요? 잠금도 풀려요.">기록 취소</button></form></li>
+                    <button type="submit" class="btn t" data-cb-confirm="@(g.Team)의 @(g.Stage.ToString("N0"))점 선물 기록을 지울까요? 잠금도 풀려요.">기록 취소</button></form></li>
         }
     </ul>
 
@@ -68,7 +68,6 @@
             dlg.showModal();
         }));
         document.getElementById('awdNo').onclick = () => dlg.close();
-        document.getElementById('awdYes').onclick = () => { dlg.close(); form?.submit(); };
-        document.querySelectorAll('[data-confirm]').forEach((b) => b.addEventListener('click', (e) => { if (!confirm(b.dataset.confirm)) e.preventDefault(); }));
+        document.getElementById('awdYes').onclick = () => { dlg.close(); setTimeout(() => form?.submit(), window.cbPressHold || 0); };
     })();
 </script>

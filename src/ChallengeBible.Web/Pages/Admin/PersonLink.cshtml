@@ -17,7 +17,7 @@
     <p class="pd-sub">@(Model.Searched ? $"\"{Model.Q}\" 찾은 계정 {Model.Found.Count}개" : $"같은 이름 계정 {Model.Found.Count}개")</p>
     @foreach (var a in Model.Found)
     {
-        <form method="post" class="pd-acc" onsubmit="return confirm('@(a.Name)(@(a.UserName)) 계정과 연결할까요?')">
+        <form method="post" class="pd-acc" data-confirm="@(a.Name)(@(a.UserName)) 계정과 연결할까요?">
             <input type="hidden" name="uid" value="@a.UserId" />
             <span class="n"><b>@a.Name <small>(@a.UserName)</small></b><small>@a.RoleLabel</small></span>
             <button type="submit" class="btn p sm">연결</button>
