@@ -116,7 +116,7 @@ body:has(.wl) { background: #F1F1F3; }
 }
 .wl .wl-icon-btn {
   position: relative;
-  width: 52px; height: 52px;
+  width: 42px; height: 42px;
   flex: none;
   display: block;
   padding: 3px;
@@ -130,7 +130,8 @@ body:has(.wl) { background: #F1F1F3; }
   border: 2px solid #FFFFFF; border-radius: 50%;
   background: #E8F6EE; color: #14804A;
 }
-.wl .wl-av svg { width: 28px; height: 28px; }
+.wl .wl-av svg { width: 22px; height: 22px; }
+.wl .wl-icon-btn::after { content: ""; position: absolute; inset: -2px; }   /* 누르는 칸 44px 이상 */
 .wl .wl-hero {
   margin: var(--space-2) var(--gutter) 0;
   padding: 5px;
@@ -346,9 +347,9 @@ body:has(.wl) { background: #F1F1F3; }
 /* 이 부서 화면에서 더한 것(2026-11-27): 아직 없는 기능 칸 · 내 정보 동그라미 · 제목 한 줄 · 설치한 폰에서는 설치 띠 숨김 */
 .wl .wl-tile--off { position: relative; cursor: not-allowed; }
 .wl .wl-av img { width: 100%; height: 100%; object-fit: cover; }
-.wl .wl-av b { font-size: 22px; line-height: 1; font-weight: 900; }
-.wl .wl-cam { position: absolute; right: -3px; bottom: -2px; width: 20px; height: 20px; display: grid; place-items: center; border: 2px solid #FFFFFF; border-radius: 50%; background: #1F9D55; color: #FFFFFF; }
-.wl .wl-cam svg { width: 11px; height: 11px; }
+.wl .wl-av b { font-size: 18px; line-height: 1; font-weight: 900; }
+.wl .wl-cam { position: absolute; right: -3px; bottom: -2px; width: 16px; height: 16px; display: grid; place-items: center; border: 2px solid #FFFFFF; border-radius: 50%; background: #1F9D55; color: #FFFFFF; }
+.wl .wl-cam svg { width: 9px; height: 9px; }
 .wl a.wl-hero__empty { color: var(--color-ink-3); }
 .wl .wl-inst__bt { color: #FFFFFF; }
 /* 제목 한 줄 고정: 새 디자인 교체 때 두 줄로 풀었다가 사용자가 다시 한 줄로(2026-11-27) */
