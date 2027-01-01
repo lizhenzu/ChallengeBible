@@ -42,7 +42,7 @@
             @foreach (var f in Model.Item.Files)
             {
                 var view = f.ContentType == "application/pdf";
-                <li><span>@f.FileName<small>@Size(f.Size)</small></span><span class="bbs-open">@if (view) { <a href="@root/file/@f.Id" target="_blank" rel="noopener">보기</a> }<a href="@root/file/@f.Id?dl=1">받기</a></span></li>
+                <li><span>@f.FileName<small>@Size(f.Size)</small></span><span class="bbs-open">@if (view) { <a href="@root/file/@f.Id" target="_blank" rel="noopener">보기</a> }<a href="@root/file/@f.Id?dl=1" data-nowait>받기</a></span></li>
             }
         </ul>
     }

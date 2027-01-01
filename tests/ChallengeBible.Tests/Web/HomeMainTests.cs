@@ -74,9 +74,12 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
         {
             var at = new DateTime(2027, 1, 3, 0, 0, 0, DateTimeKind.Utc);
             raw.Set<BoardPost>().Add(new() { TenantId = _kids.Id, Id = 1, Kind = "notice", Title = "안내", Body = "안내", ShareKey = "abcdefgh12345678", CreatedUtc = at, UpdatedUtc = at });
+            raw.Set<BoardFile>().Add(new() { TenantId = _kids.Id, Id = 1, PostId = 1, FileName = "안내.hwp", StoredName = "x.hwp", ContentType = "application/octet-stream", Size = 10 });
             raw.SaveChanges();
         }
-        Assert.Contains("/js/press", await c.GetStringAsync("/jamsil-kids/notice/1"));
+        var view = await c.GetStringAsync("/jamsil-kids/notice/1");
+        Assert.Contains("/js/press", view);
+        Assert.Contains("?dl=1\" data-nowait", view);   // 받기는 대기 카드 없이
         Assert.DoesNotContain("/js/press", await _app.CreateClient().GetStringAsync("/jamsil-kids/s/abcdefgh12345678"));   // 전달용 주소(손님에게 보이는 화면)
     }
 
