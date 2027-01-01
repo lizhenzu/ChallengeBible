@@ -162,5 +162,5 @@ textarea.pe-in { min-height: 320px; line-height: 1.85; resize: vertical; } texta
 .p365-pp .tx { flex: 1; min-width: 0; }
 .p365-pp .tx b { display: block; font-size: 14px; color: var(--p-acc-tx); }
 .p365-pp .tx small { font-size: 12px; color: var(--p-dim2); }
-.p365-pp .go { flex: none; padding: 11px 14px; text-decoration: none; border-radius: 99px; background: var(--p-acc); color: #fff; font-size: 12.5px; font-weight: 800; }
+.p365-pp .go { flex: none; padding: 12px 14px; text-decoration: none; border-radius: 99px; background: var(--p-acc); color: #fff; font-size: 12.5px; font-weight: 800; }
 .p365-pp .go:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
