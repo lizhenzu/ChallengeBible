@@ -1,6 +1,16 @@
 // 공지사항 · 게시판(ADR 0179): 주소 복사 · 지우기 확인 · 글쓰기(글을 먼저 저장하고 파일은 하나씩 보낸다)
 (() => {
-    document.querySelectorAll('form[data-confirm]').forEach((f) => f.addEventListener('submit', (e) => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));
+    // 확인창은 누름 효과가 보인 뒤에 띄운다(ADR 0195). 기다리는 동안의 두 번째 눌림은 버린다
+    document.querySelectorAll('form[data-confirm]').forEach((f) => {
+        let sure = false, asking = false;
+        f.addEventListener('submit', (e) => {
+            if (sure) { sure = false; return; }
+            e.preventDefault();
+            if (asking) return;
+            asking = true;
+            setTimeout(() => { asking = false; if (confirm(f.dataset.confirm)) { sure = true; if (f.requestSubmit) f.requestSubmit(); else f.submit(); } }, window.cbPressHold || 0);
+        });
+    });
 
     const copy = document.querySelector('[data-bbs-copy]');
     copy?.addEventListener('click', async () => {
@@ -72,6 +82,7 @@
         const gone = form.querySelectorAll('[data-bbs-rm]:checked').length;
         if (kept - gone + files.length > max) return fail(`파일은 글마다 ${max}개까지예요.`);
         save.disabled = true; save.textContent = '저장하는 중'; fail('');
+        const began = Date.now();
         const fd = new FormData(form); fd.delete('files'); fd.delete('og');
         if (ogBlob) fd.append('og', ogBlob, 'og.jpg');
         const action = id ? `${form.dataset.root}/edit/${id}` : location.pathname;
@@ -90,6 +101,8 @@
             if (!u.ok) { save.disabled = false; save.textContent = '다시 올리기'; return fail(`글은 저장했지만 파일을 다 올리지 못했어요. ${u.error}`); }
             files.shift(); kept++; draw();
         }
+        // 저장이 빨리 끝나도 누름 효과가 보인 뒤에 옮긴다(ADR 0195)
+        await new Promise((r) => setTimeout(r, Math.max(0, (window.cbPressHold || 0) - (Date.now() - began))));
         location.replace(`${form.dataset.root}/${id}`);
     });
 })();

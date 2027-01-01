@@ -54,7 +54,7 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
     }
 
     [Fact]
-    public async Task 누름_효과는_홈과_성경미션_통독_필사_365_부서홈_화면에_넣는다()   // ADR 0195
+    public async Task 누름_효과는_홈과_성경미션_통독_필사_365_부서홈_게시판_화면에_넣는다()   // ADR 0195
     {
         var (c, _) = await Member("press", Roles.Participant);
         Assert.Contains("/js/press", await _app.CreateClient().GetStringAsync("/"));   // 전체 홈(로그인 전)
@@ -68,6 +68,16 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
             Assert.Contains("/js/press", await c.GetStringAsync("/jamsil-kids/prayer365" + url));
         Assert.Contains("/js/press", await c.GetStringAsync("/jamsil-kids/welcome"));
         Assert.Contains("/js/press", await _app.CreateClient().GetStringAsync("/jamsil-kids/welcome"));   // 로그인 전
+        foreach (var url in new[] { "/notice", "/board", "/board/edit" })
+            Assert.Contains("/js/press", await c.GetStringAsync("/jamsil-kids" + url));
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            var at = new DateTime(2027, 1, 3, 0, 0, 0, DateTimeKind.Utc);
+            raw.Set<BoardPost>().Add(new() { TenantId = _kids.Id, Id = 1, Kind = "notice", Title = "안내", Body = "안내", ShareKey = "abcdefgh12345678", CreatedUtc = at, UpdatedUtc = at });
+            raw.SaveChanges();
+        }
+        Assert.Contains("/js/press", await c.GetStringAsync("/jamsil-kids/notice/1"));
+        Assert.DoesNotContain("/js/press", await _app.CreateClient().GetStringAsync("/jamsil-kids/s/abcdefgh12345678"));   // 전달용 주소(손님에게 보이는 화면)
     }
 
     [Fact]
