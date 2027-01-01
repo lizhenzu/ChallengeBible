@@ -4,6 +4,10 @@
 // 누르는 것 자체는 건드리지 않고 같은 자리에 덮개를 잠깐 올린다 — 모서리 모양 밖으로 넘치지 않는다.
 (() => {
     const me = document.currentScript;
+    // tap(홈): 손이 닿을 때가 아니라 누른 것이 확정된 뒤(click)에 낸다 — 화면을 밀 때는 아무것도 안 나온다.
+    // 대기 카드는 효과가 보인 뒤에 뜨게 늦춘다(wait.js 가 cbPressHold 를 읽는다)
+    const tap = me?.dataset.tap === '1';
+    if (tap) window.cbPressHold = 300;
     const ring = me?.dataset.press === 'ring';
     const PRESSABLE = 'a[href], button, label, summary, [role="button"], input[type="submit"], input[type="button"]';
     const clear = () => document.querySelectorAll('.press-ripple').forEach((n) => n.remove());
@@ -16,8 +20,8 @@
         }
         return false;
     };
-    document.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0) return;
+    document.addEventListener(tap ? 'click' : 'pointerdown', (e) => {
+        if (e.button !== 0 || (tap && !e.detail)) return;   // detail 0 = 손으로 누른 것이 아닌 click
         const el = e.target.closest?.(PRESSABLE);
         if (!el || el.matches(':disabled, [aria-disabled="true"]') || el.control?.disabled) return;   // 퀴즈 보기는 안쪽 입력만 disabled
         let circle = null;
@@ -36,7 +40,7 @@
         if (!r.width || !r.height) return;
         clear();
         const box = document.createElement('span');
-        box.className = 'press-ripple';
+        box.className = tap ? 'press-ripple tap' : 'press-ripple';
         box.setAttribute('aria-hidden', 'true');
         box.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${circle ? '50%' : getComputedStyle(el).borderRadius}`;
         const dot = document.createElement('span');

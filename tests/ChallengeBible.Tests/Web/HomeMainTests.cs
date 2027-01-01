@@ -58,7 +58,8 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
     {
         var (c, _) = await Member("press", Roles.Participant);
         Assert.Matches("/js/press[^>]*data-press=\"ring\"", await _app.CreateClient().GetStringAsync("/"));   // 전체 홈(로그인 전)
-        Assert.Matches("/js/press[^>]*data-press=\"ring\"", await c.GetStringAsync("/jamsil-kids"));
+        Assert.Matches("/js/press[^>]*data-press=\"ring\" data-tap=\"1\"", await c.GetStringAsync("/jamsil-kids"));
+        Assert.DoesNotContain("data-tap=\"1\"", await c.GetStringAsync("/jamsil-kids/word"));
         Assert.Matches("/js/press[^>]*data-press=\"ring\"", await c.GetStringAsync("/jamsil-kids/word-mission"));
         Assert.Matches("/js/press[^>]*data-press=\"ring\"", await c.GetStringAsync("/jamsil-kids/word"));
         Assert.Matches("/js/press[^>]*data-press=\"full\"", await c.GetStringAsync("/jamsil-kids/quiz"));

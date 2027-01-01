@@ -99,8 +99,14 @@
         else if (!opts.keep) timers.push(setTimeout(reset, GIVE_UP_MS));
     };
     const go = (url, title) => {
-        start(title, { url });
-        timers.push(setTimeout(() => location.assign(url), LINK_HOLD_MS));
+        const press = window.cbPressHold || 0;   // 누름 효과가 보인 뒤에 카드(press.js, 홈)
+        const move = () => {
+            start(title, { url });
+            timers.push(setTimeout(() => location.assign(url), press ? 0 : LINK_HOLD_MS));
+        };
+        if (!press) { move(); return; }
+        reset();
+        timers.push(setTimeout(move, press));
     };
 
     // 화면을 옮기지 않는 큰 동작(읽음 표시 등)에서도 쓴다. during: 카드를 띄우고 작업과 최소 시간을 기다린다. 닫는 것은 부르는 쪽에서(hide)
@@ -139,6 +145,8 @@
         const method = ((by && by.getAttribute('formmethod')) || f.getAttribute('method') || 'get').toLowerCase();
         const u = new URL(action, location.href);
         if (isFile(u)) return;
-        start(method === 'post' ? forPost(u.pathname, u.search) : MOVING);
+        const title = method === 'post' ? forPost(u.pathname, u.search) : MOVING;
+        if (window.cbPressHold) { reset(); timers.push(setTimeout(() => start(title), window.cbPressHold)); }
+        else start(title);
     });
 })();
