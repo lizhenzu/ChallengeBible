@@ -1,4 +1,4 @@
-// 누름 효과(ADR 0195): 홈 · 성경미션 · 성경통독 · 성경필사 · 365축복기도 · 부서홈 · 공지사항 · 자유게시판 화면 공통. 누른 자리에 진한 점이 생기고 고리 세 개가 살짝 퍼진다(겹물결).
+// 누름 효과(ADR 0195): 홈 · 성경미션 · 성경통독 · 성경필사 · 365축복기도 · 부서홈 · 공지사항 · 자유게시판 · 찬양 · 앨범·동영상 · 소개 · 교사전용 화면 공통. 누른 자리에 진한 점이 생기고 고리 세 개가 살짝 퍼진다(겹물결).
 // 손이 닿을 때가 아니라 누른 것이 확정된 뒤(click)에 낸다 — 화면을 밀 때는 아무것도 안 나온다.
 // 칸 · 카드는 통째로 버튼 하나다(안의 진도 동그라미 · 도장은 따로 반응하지 않는다). 점수 · 내 계정 동그라미만 제 효과(_ChallengeBlock).
 // 통독 본문의 절 읽음 · 책갈피 동그라미(.rv-b)는 넣지 않는다 — 예전 효과 그대로(2027-01-01 사용자). 필사 쓰기의 절 진행 칸도 같다.
@@ -37,8 +37,8 @@
     }, true);
 
     document.addEventListener('click', (e) => {
-        // PC 의 파일 칸(.bbs-pick)은 input 이 직접 눌린다 — 그 경우만 통과
-        const direct = e.target.matches('.bbs-pick input') && getComputedStyle(e.target).pointerEvents !== 'none';
+        // 파일 칸(.bbs-pick · .al-pick)은 투명한 input 이 직접 눌린다 — 그 경우만 통과
+        const direct = e.target.matches('.bbs-pick input, .al-pick input') && getComputedStyle(e.target).pointerEvents !== 'none';
         if (e.button !== 0 || !e.detail || (e.target.matches('label input') && !direct)) return;   // detail 0 = 손이 아닌 click · label 이 안쪽 입력에 한 번 더 보내는 click 은 건너뛴다
         const el = e.target.closest?.(PRESSABLE);
         if (!el || el.matches(':disabled, [aria-disabled="true"], .dh-score, .mecirc, .rv-b, .cw-vp > button') || el.control?.disabled) return;   // 퀴즈 보기는 안쪽 입력만 disabled

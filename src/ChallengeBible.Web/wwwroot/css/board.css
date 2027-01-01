@@ -87,6 +87,8 @@
 .bbw h2 { margin: 22px 0 10px; font-size: 15px; font-weight: 700; }
 .bbw h2 small { margin-left: 6px; font-size: 12px; }
 .bbs-rm { position: relative; }
+/* 눌림은 바깥 label 이 받아 누름 효과가 난다(ADR 0195) */
+.bbs-rm input, .bbs-chk input { pointer-events: none; }
 .bbs-rm input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .bbs-rm:has(input:checked) { background: #fdeeee; color: #b3332e; }
 .bbs-rm:focus-within { outline: 2px solid var(--ring, #c7dbfa); outline-offset: 2px; }

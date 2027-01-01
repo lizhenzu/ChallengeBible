@@ -1,17 +1,5 @@
-// 공지사항 · 게시판(ADR 0179): 주소 복사 · 지우기 확인 · 글쓰기(글을 먼저 저장하고 파일은 하나씩 보낸다)
+// 공지사항 · 게시판(ADR 0179): 주소 복사 · 글쓰기(글을 먼저 저장하고 파일은 하나씩 보낸다)
 (() => {
-    // 확인창은 누름 효과가 보인 뒤에 띄운다(ADR 0195). 기다리는 동안의 두 번째 눌림은 버린다
-    document.querySelectorAll('form[data-confirm]').forEach((f) => {
-        let sure = false, asking = false;
-        f.addEventListener('submit', (e) => {
-            if (sure) { sure = false; return; }
-            e.preventDefault();
-            if (asking) return;
-            asking = true;
-            setTimeout(() => { asking = false; if (confirm(f.dataset.confirm)) { sure = true; if (f.requestSubmit) f.requestSubmit(); else f.submit(); } }, window.cbPressHold || 0);
-        });
-    });
-
     // 점 단추 메뉴는 바깥을 누르거나 Esc 로 닫는다
     const more = document.querySelector('[data-bbs-more]');
     if (more) {

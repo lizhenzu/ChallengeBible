@@ -138,6 +138,25 @@
         go(u.href, MOVING);
     });
 
+    // 확인창: 폼의 data-confirm · 누른 버튼의 data-cb-confirm. 누름 효과가 있는 화면에서는 효과가 보인 뒤에 띄우고(ADR 0195), 그 사이의 두 번째 눌림은 버린다
+    let sure = null, asking = null;
+    document.addEventListener('submit', (e) => {
+        const f = e.target, by = e.submitter;
+        const text = by?.dataset.cbConfirm || f.dataset.confirm;
+        if (!text || e.defaultPrevented) return;
+        if (sure === f) { sure = null; return; }
+        const press = window.cbPressHold || 0;
+        if (!press) { if (!confirm(text)) e.preventDefault(); return; }
+        e.preventDefault();
+        if (asking === f) return;
+        asking = f;
+        setTimeout(() => {
+            asking = null;
+            if (!confirm(text)) return;
+            if (f.requestSubmit) { sure = f; f.requestSubmit(by || undefined); } else f.submit();
+        }, press);
+    });
+
     window.addEventListener('submit', (e) => {
         if (e.defaultPrevented) return;
         const f = e.target;

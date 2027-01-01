@@ -30,11 +30,10 @@
     @if (editing)
     {
         var a = Model.Item!.Album;
-        <form method="post" asp-page-handler="Delete" asp-route-slug="@slug" class="al-danger" data-al-confirm="「@a.Title」 앨범과 사진 @(Model.Item.Photos.Count)장을 모두 지울까요? 되돌릴 수 없어요.">
+        <form method="post" asp-page-handler="Delete" asp-route-slug="@slug" class="al-danger" data-confirm="「@a.Title」 앨범과 사진 @(Model.Item.Photos.Count)장을 모두 지울까요? 되돌릴 수 없어요.">
             <input type="hidden" name="id" value="@a.Id" />
             <p>앨범을 지우면 안의 사진 @(Model.Item.Photos.Count)장도 함께 지워져요.</p>
             <button type="submit" class="al-btn d">앨범 지우기</button>
         </form>
     }
 </div></main>
-<script>document.querySelectorAll('[data-al-confirm]').forEach(f => f.addEventListener('submit', e => { if (!confirm(f.dataset.alConfirm)) e.preventDefault(); }));</script>

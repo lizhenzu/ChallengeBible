@@ -57,7 +57,7 @@
                     <span class="bbv-fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5"/></svg></span>
                     @if (view) { <a class="bbv-fn" href="@root/file/@f.Id" target="_blank" rel="noopener"><b>@f.FileName</b><small class="bbv-meta"><span>@Size(f.Size)</span><span>누르면 보기</span></small></a> }
                     else { <span class="bbv-fn"><b>@f.FileName</b><small class="bbv-meta"><span>@Size(f.Size)</span></small></span> }
-                    <a class="bbv-ib" href="@root/file/@f.Id?dl=1" aria-label="@f.FileName 받기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></a>
+                    <a class="bbv-ib" href="@root/file/@f.Id?dl=1" data-nowait aria-label="@f.FileName 받기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></a>
                 </li>
             }
         </ul>
