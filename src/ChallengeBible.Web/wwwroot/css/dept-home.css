@@ -264,8 +264,8 @@ html[data-install="installed"] .dh .dh-inst { display: none; }
   .vb-hi b { font-size: 20px; }
   .dh .dh-ringcol, .dh .dh-hero-row .dh-ring { margin: 8px 0 0; }
   .mecirc { width: 92px; height: 92px; }
-  .dh .dh-list[data-circles] .dh-item { grid-template-columns: 34px minmax(0, 1fr) auto; }
-  .pcirc, .dh .dh-score { width: 34px; height: 34px; }
+  .dh .dh-list[data-circles] .dh-item { grid-template-columns: 46px minmax(0, 1fr) auto; }
+  .pcirc, .dh .dh-score { width: 46px; height: 46px; }
   .dh .rc { margin: 8px 0 0; }
   .dh .rc .ring { width: 92px; height: 92px; }
 }
@@ -302,27 +302,32 @@ html[data-install="installed"] .dh .dh-inst { display: none; }
 @media (orientation: landscape) and (max-height: 500px) { .dh .dh-sermon { margin-top: 14px; padding: 12px 14px; } }
 
 /* ── 13. 동그라미(ADR 0193): 제목 옆 = 내 계정, 4가지 도전 번호 자리 = 점수 · 진도율 ── */
-.mecirc { display: block; width: 112px; height: 112px; border-radius: 50%; }
-.mecirc svg, .mecirc img { display: block; width: 100%; height: 100%; border-radius: 50%; }
-.mecirc img { object-fit: cover; }
+.mecirc { display: block; position: relative; width: 112px; height: 112px; border-radius: 50%; }
+.mecirc svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.mecirc img { position: absolute; left: 6.25%; top: 6.25%; width: 87.5%; height: 87.5%; border-radius: 50%; object-fit: cover; }
 .mecirc:focus-visible, .dh .dh-score:focus-visible { outline: 2px solid var(--ring, #2d6ae0); outline-offset: 3px; }
-.dh .dh-list[data-circles] .dh-item { grid-template-columns: 58px 1fr auto; }
+.dh .dh-list[data-circles] .dh-item { grid-template-columns: 76px minmax(0, 1fr) auto; }
 .dh .dh-list[data-circles] .dh-no { justify-self: center; }
 .dh .dh-one { position: relative; }
-.dh .dh-score { position: absolute; left: 0; top: 50%; width: 58px; height: 58px; margin-top: -29px; border-radius: 50%; }
-.pcirc { display: block; width: 58px; height: 58px; }
+.dh .dh-score { position: absolute; left: 0; top: 50%; width: 76px; height: 76px; margin-top: -38px; border-radius: 50%; }
+.pcirc { display: block; width: 76px; height: 76px; }
 .dh .dh-score .pcirc { width: 100%; height: 100%; }
-.pcirc circle { fill: none; stroke: var(--c); stroke-width: 5; }
+.pcirc circle { fill: none; stroke: var(--c); stroke-width: 4; }
 .pcirc .pcirc-trk { stroke-opacity: .18; }
 .pcirc .pcirc-arc { stroke-linecap: round; }
-.pcirc text { fill: color-mix(in srgb, var(--c) 72%, #000); font-size: 17px; font-weight: 900; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.pcirc text.d4 { font-size: 15px; }
-.pcirc text.d5 { font-size: 13px; }
-.pcirc tspan { font-size: 10px; font-weight: 800; }
+.pcirc text { fill: color-mix(in srgb, var(--c) 72%, #000); font-size: 15px; font-weight: 900; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.pcirc text.d3 { font-size: 13.5px; }
+.pcirc text.d4 { font-size: 12.5px; }
+.pcirc text.d5 { font-size: 10px; }
+.pcirc tspan.u { font-size: 5.5px; font-weight: 800; }
+.pcirc tspan.ghost { fill-opacity: 0; }
 @media (min-width: 720px) { .mecirc { width: 168px; height: 168px; } }
 @media (orientation: landscape) and (max-height: 500px) {
   .mecirc { width: 92px; height: 92px; }
-  .dh .dh-list[data-circles] .dh-item { grid-template-columns: 34px minmax(0, 1fr) auto; }
-  .pcirc, .dh .dh-score { width: 34px; height: 34px; }
-  .dh .dh-score { margin-top: -17px; }
+  .dh .dh-list[data-circles] .dh-item { grid-template-columns: 46px minmax(0, 1fr) auto; }
+  .pcirc, .dh .dh-score { width: 46px; height: 46px; }
+  .dh .dh-score { margin-top: -23px; }
+  .pcirc tspan.u { font-size: 7px; }
+  .pcirc text.d4 { font-size: 11.5px; }
+  .pcirc text.d5 { font-size: 9px; }
 }
