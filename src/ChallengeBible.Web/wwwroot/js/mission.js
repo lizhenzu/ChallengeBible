@@ -27,14 +27,14 @@
     if (season && typeof json.seasonTotal === 'number' && json.seasonTotal > 0) season.textContent = json.seasonTotal.toLocaleString('ko-KR');
     const day = document.querySelector('[data-daypoints]');
     if (day && json.pointsEarned > 0) day.textContent = String(Number(day.textContent) + json.pointsEarned);
-    // 완료 안내(10초) → 개인 축하 → 가족 축하 순서(시안 가족축하 ①)
+    // 완료 안내(5초) → 개인 축하 → 가족 축하 순서(시안 가족축하 ①)
     const fam = json.familyMilestone ? () => celebrateFamily(json.familyMilestone) : null;
     const rest = json.milestonesReached?.length ? () => celebrate(json.milestonesReached.at(-1), json, fam) : fam;
     okPopup(label, json, () => { apply?.(); rest?.(); });
   }
 
-  // 미션 완료 안내 창(확정 시안 미션완료안내 ②안 "새 카드", 2026-10-31). 10초 뒤 저절로 닫힌다(확인 · 바깥 · Esc 로도).
-  const OK_SECONDS = 10;
+  // 미션 완료 안내 창(확정 시안 미션완료안내 ②안 "새 카드", 2026-10-31). 5초 뒤 저절로 닫힌다(확인 · 바깥 · Esc 로도, 2027-01-01 사용자: 10초에서 줄임, 모든 미션 공통).
+  const OK_SECONDS = 5;
   function okPopup(label, json, then) {
     const fmt = (n) => Number(n ?? 0).toLocaleString('ko-KR');
     const mission = document.querySelector('.mnav a[aria-current="page"] .L')?.textContent.trim() || (main.dataset.word === '1' ? '말씀' : '미션');
@@ -59,7 +59,7 @@
     const cd = dlg.querySelector('[data-cd]');
     const bar = dlg.querySelector('.okpop-close i');
     bar.style.transitionDuration = `${OK_SECONDS}s`;
-    requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = '0%'; }));   // 확인 버튼이 10초 동안 진한 색 → 흐린 색(2026-11-03 시안)
+    requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = '0%'; }));   // 확인 버튼이 닫힐 때까지 진한 색 → 흐린 색(2026-11-03 시안)
     const timer = setInterval(() => { left -= 1; cd.textContent = String(left); if (left <= 0) close(); }, 1000);
     function esc(e) { if (e.key === 'Escape') close(); }
     function close() {
