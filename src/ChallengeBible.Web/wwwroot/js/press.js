@@ -23,9 +23,11 @@
         let circle = null;
         if (point) {
             if (el.matches('.dh-score, .mecirc')) return;   // 제 효과가 있는 동그라미
-            const score = el.matches('a.dh-item') && el.parentElement.querySelector(':scope > .dh-score');
-            if (score) { score.classList.remove('tapped'); void score.offsetWidth; score.classList.add('tapped'); return; }   // 01 성경미션 = 점수 동그라미가 채워진다
-            circle = el.querySelector('.dh-no .pcirc, .mh-stamp');
+            circle = el.querySelector('.mh-stamp');
+            // 홈 4가지 도전: 누른 곳에만 — 동그라미를 누르면 채움, 미션명 쪽은 파동(01 점수 동그라미는 따로 있는 링크)
+            const ring = el.querySelector('.dh-no .pcirc')?.getBoundingClientRect();
+            if (ring && Math.hypot(e.clientX - ring.left - ring.width / 2, e.clientY - ring.top - ring.height / 2) <= ring.width / 2)
+                circle = el.querySelector('.dh-no .pcirc');
         }
         let r = el.getBoundingClientRect();
         if (circle) {   // 동그라미 자리만(도장은 기울어 있어 실제 크기로 가운데를 맞춘다)
