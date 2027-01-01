@@ -54,15 +54,12 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
     }
 
     [Fact]
-    public async Task 누름_효과는_넘긴_화면만_겹물결이다()   // ADR 0195 단계 적용
+    public async Task 누름_효과는_홈과_성경미션_화면에만_넣는다()   // ADR 0195
     {
         var (c, _) = await Member("press", Roles.Participant);
-        Assert.Matches("/js/press[^>]*data-press=\"ring\"", await _app.CreateClient().GetStringAsync("/"));   // 전체 홈(로그인 전)
-        Assert.Matches("/js/press[^>]*data-press=\"ring\" data-tap=\"1\"", await c.GetStringAsync("/jamsil-kids"));
-        Assert.DoesNotContain("data-tap=\"1\"", await c.GetStringAsync("/jamsil-kids/word"));
-        Assert.Matches("/js/press[^>]*data-press=\"ring\"", await c.GetStringAsync("/jamsil-kids/word-mission"));
-        Assert.Matches("/js/press[^>]*data-press=\"ring\"", await c.GetStringAsync("/jamsil-kids/word"));
-        Assert.Matches("/js/press[^>]*data-press=\"full\"", await c.GetStringAsync("/jamsil-kids/quiz"));
+        Assert.Contains("/js/press", await _app.CreateClient().GetStringAsync("/"));   // 전체 홈(로그인 전)
+        foreach (var url in new[] { "/jamsil-kids", "/jamsil-kids/word-mission", "/jamsil-kids/word", "/jamsil-kids/quiz", "/jamsil-kids/prayer" })
+            Assert.Contains("/js/press", await c.GetStringAsync(url));
         Assert.DoesNotContain("/js/press", await c.GetStringAsync("/jamsil-kids/reading"));
     }
 

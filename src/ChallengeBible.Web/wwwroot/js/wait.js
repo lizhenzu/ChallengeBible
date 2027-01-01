@@ -52,7 +52,7 @@
         timers.forEach(clearTimeout);
         timers = [];
         clearInterval(ticker);
-        wait.classList.remove('on');
+        wait.classList.remove('on', 'hold');
     };
     // 뒤로 가기로 복원될 때만 닫는다. 처음 열릴 때의 pageshow 까지 받으면 로딩 중에 누른 링크의 이동이 취소된다.
     addEventListener('pageshow', (e) => { if (e.persisted) reset(); });
@@ -93,20 +93,17 @@
         followTheme();
         started = Date.now();
         showLoad(title, WAIT);
-        document.dispatchEvent(new Event('cb:wait'));   // 카드 위에 누름 파동이 남지 않게(press.js)
+        // 누름 효과(press.js)가 있는 화면: 덮개는 바로 켜서 두 번 눌림을 막고, 보이는 것만 효과 뒤로 늦춘다
+        const press = window.cbPressHold || 0;
+        const reveal = () => { wait.classList.remove('hold'); document.dispatchEvent(new Event('cb:wait')); };   // 카드 위에 파동이 남지 않게
+        if (press) { wait.classList.add('hold'); timers.push(setTimeout(reveal, press)); } else reveal();
         timers.push(setTimeout(() => showLate(title), LATE_MS));
         if (opts.url) timers.push(setTimeout(() => showError(opts.url), FAIL_MS));
         else if (!opts.keep) timers.push(setTimeout(reset, GIVE_UP_MS));
     };
     const go = (url, title) => {
-        const press = window.cbPressHold || 0;   // 누름 효과가 보인 뒤에 카드(press.js, 홈)
-        const move = () => {
-            start(title, { url });
-            timers.push(setTimeout(() => location.assign(url), press ? 0 : LINK_HOLD_MS));
-        };
-        if (!press) { move(); return; }
-        reset();
-        timers.push(setTimeout(move, press));
+        start(title, { url });
+        timers.push(setTimeout(() => location.assign(url), Math.max(LINK_HOLD_MS, window.cbPressHold || 0)));
     };
 
     // 화면을 옮기지 않는 큰 동작(읽음 표시 등)에서도 쓴다. during: 카드를 띄우고 작업과 최소 시간을 기다린다. 닫는 것은 부르는 쪽에서(hide)
@@ -145,8 +142,6 @@
         const method = ((by && by.getAttribute('formmethod')) || f.getAttribute('method') || 'get').toLowerCase();
         const u = new URL(action, location.href);
         if (isFile(u)) return;
-        const title = method === 'post' ? forPost(u.pathname, u.search) : MOVING;
-        if (window.cbPressHold) { reset(); timers.push(setTimeout(() => start(title), window.cbPressHold)); }
-        else start(title);
+        start(method === 'post' ? forPost(u.pathname, u.search) : MOVING);
     });
 })();
