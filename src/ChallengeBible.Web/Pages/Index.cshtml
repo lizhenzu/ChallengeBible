@@ -89,10 +89,6 @@ else
                     <span class="vb-dc">
                         @{ ViewData["MailText"] = "쪽지함"; }
                         <partial name="_MailBadge" />
-                        <a class="avawrap" href="/account" aria-label="내 계정">
-                            @if (mePhoto is { } ph) { <img class="ava" src="/account/photo?handler=img&amp;v=@ph" alt="" /> }
-                            else { <span class="ava ini" aria-hidden="true">@(Ui.NameOnly(hme.Name) is { Length: > 0 } nm ? nm[..1] : "·")</span> }
-                        </a>
                     </span>
                 }
                 else
@@ -114,11 +110,10 @@ else
                 <p class="vb-tag">4가지 도전, 하나의 말씀.<br />하루 5분, 말씀과 함께 자라요.</p>
             </div>
             @* 나의 포인트 링(2026-11-23 사용자 확정 B안 · ADR 0136): 「도전 성경말씀」 오른쪽 빈자리. *@
-            @if (Model.Ring is { } ring)
+            @if (Model.Me is not null)
             {
-                ViewData["RingSize"] = 92;
                 <div class="vb-ringcol">
-                    <partial name="_PointRing" model="ring" />
+                    <partial name="_AccountCircle" model="mePhoto" />
                     <span class="today-r"><time datetime="@d.Today.ToString("yyyy-MM-dd")">@d.Today.ToString("M월 d일 ", ko)<b class="dw@(Holiday(d.Today) ? " hol" : "")">@d.Today.ToString("dddd", ko)</b></time></span>
                 </div>
             }
@@ -144,7 +139,11 @@ else
     @* 검색창 + 4가지 도전 + 맨 아래는 부서 홈과 같은 공용 덩어리(2026-12-15 사용자). 부서가 둘 이상이면 검색은 부서 고르기로 보낸다. *@
     @{
         var blkMe = new ChallengeBible.Web.Pages.ChallengeBlock(Model.Me?.Slug is { } ms ? $"/{ms}/reading/search" : P(""), true, false, null,
-            P("word-mission"), P("reading"), P("copy"), P("prayer365"));
+            P("word-mission"), P("reading"), P("copy"), P("prayer365"))
+        {
+            Score = Model.Ring,
+            Rows = Model.Card?.Rows,
+        };
         (string? Welcome, string Feedback) footMe = (LinkTo("welcome"), LinkTo("feedback"));
     }
     <partial name="_ChallengeBlock" model="blkMe" />

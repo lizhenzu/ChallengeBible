@@ -1,5 +1,19 @@
 ﻿@using ChallengeBible.Web.Pages
 @model ChallengeBlock
+@{
+    // 번호 자리의 동그라미(ADR 0193) — 값이 있는 줄만, 없으면 번호
+    var circles = Model.Score is not null || Model.Rows is { Count: > 0 };
+    ChallengeBible.Web.Services.ChallengeRow? Row(string key) => Model.Rows?.FirstOrDefault(r => r.Key == key);
+    (double, string, string, string) ScoreCircle(ChallengeBible.Web.Services.PointRing p) =>
+        (p.Growth.Percent, p.Points.ToString("N0"), "점", $"나의 포인트 {p.Points:N0}점");
+    (double, string, string, string) Circle(ChallengeBible.Web.Services.ChallengeRow r)
+    {
+        // 365축복기도는 365일 기준(사용자, ADR 0193)
+        var pct = r.Key == "prayer" ? Math.Min(100, Math.Floor(r.Days * 1000.0 / 365) / 10) : r.Percent;
+        var w = ChallengeBible.Web.Services.ChallengeCardService.Width(pct);
+        return (pct, w, "%", $"{r.Label} 진도율 {w}%");
+    }
+}
 @* 성경 단어 검색창 + 4가지 도전 — 첫 화면(/) · 부서 홈 공용(2026-12-15 사용자: 검색창 아래는 어떤 상태든 똑같이, 검색창은 언제나 보이게).
    부모가 `.dh` 안의 `<main class="dh-main">` 이어야 한다. 모양은 dept-home.css. 고칠 때는 이 파일 한 곳만 고친다. *@
 <form class="dh-search" method="get" action="@Model.SearchAction" role="search" data-hsearch data-guest="@(Model.Guest ? "true" : "false")" data-search-on="@(Model.SearchOn ? "true" : "false")" data-return="@Model.GuestReturn">
@@ -12,22 +26,28 @@
     <h2>4가지 도전</h2>
     <p>어느 것부터 해도 좋아요</p>
 </div>
-<nav class="dh-list" aria-label="프로그램">
+<nav class="dh-list" @(circles ? "data-circles" : "") aria-label="프로그램">
     @if (Model.Mission is { } a1)
     {
-        <a class="dh-item dh-k1" href="@a1"><span class="dh-no">01</span><span class="dh-t"><small>도전!!!</small><b>성경미션</b><span>하루 하나의 미션</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <div class="dh-one dh-k1">
+        <a class="dh-item dh-k1" href="@a1"><span class="dh-no">@(Model.Score is null ? "01" : "")</span><span class="dh-t"><small>도전!!!</small><b>성경미션</b><span>하루 하나의 미션</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        @if (Model.Score is { } sc)
+        {
+            <a class="dh-score" href="@sc.Href" aria-label="나의 포인트 @(sc.Points.ToString("N0"))점 — 나의 도전 열기"><partial name="_ProgressCircle" model="ScoreCircle(sc)" /></a>
+        }
+        </div>
     }
     @if (Model.Reading is { } a2)
     {
-        <a class="dh-item dh-k2" href="@a2"><span class="dh-no">02</span><span class="dh-t"><small>도전!!!</small><b>성경통독</b><span>말씀 속으로</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="dh-item dh-k2" href="@a2"><span class="dh-no">@if (Row("reading") is { } r2) { <partial name="_ProgressCircle" model="Circle(r2)" /> } else { <text>02</text> }</span><span class="dh-t"><small>도전!!!</small><b>성경통독</b><span>말씀 속으로</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
     }
     @if (Model.Copy is { } a3)
     {
-        <a class="dh-item dh-k3" href="@a3"><span class="dh-no">03</span><span class="dh-t"><small>도전!!!</small><b>성경필사</b><span>하루 한 절의 필사</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="dh-item dh-k3" href="@a3"><span class="dh-no">@if (Row("copy") is { } r3) { <partial name="_ProgressCircle" model="Circle(r3)" /> } else { <text>03</text> }</span><span class="dh-t"><small>도전!!!</small><b>성경필사</b><span>하루 한 절의 필사</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
     }
     @if (Model.Prayer is { } a4)
     {
-        <a class="dh-item dh-k4" href="@a4"><span class="dh-no">04</span><span class="dh-t"><small>자녀를 위한</small><b>365축복기도</b><span>하루 하나의 축복</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="dh-item dh-k4" href="@a4"><span class="dh-no">@if (Row("prayer") is { } r4) { <partial name="_ProgressCircle" model="Circle(r4)" /> } else { <text>04</text> }</span><span class="dh-t"><small>자녀를 위한</small><b>365축복기도</b><span>하루 하나의 축복</span></span><span class="dh-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
     }
 </nav>
 <script>

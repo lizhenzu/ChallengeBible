@@ -70,10 +70,6 @@ else
                     @* 2026-11-29 시안: 쪽지함(편지 + 글자) + 내 사진 동그라미(→ 내 계정). 메인 화면은 맨 아래 링크로, 날짜는 링 아래로 *@
                     ViewData["MailText"] = "쪽지함";
                     <partial name="_MailBadge" />
-                    <a class="avawrap" href="/account" aria-label="내 계정">
-                        @if (Model.MyPhoto is { } mph) { <img class="ava" src="/account/photo?handler=img&amp;v=@mph" alt="" /> }
-                        else { <span class="ava ini" aria-hidden="true">@(Ui.NameOnly(User.DisplayName()) is { Length: > 0 } ini ? ini[..1] : "·")</span> }
-                    </a>
                 }
             </div>
         </div>
@@ -98,25 +94,11 @@ else
                 ViewData["Href"] = loginTo;
                 <partial name="_GuestClover" />
             }
-            else if (Model.Ring is { } ring)
+            else
             {
-                var rOff = (260.8 * (1 - Math.Clamp(ring.Growth.Percent, 0, 100) / 100.0)).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
-                var rN = ring.Points.ToString("N0").Count(char.IsDigit);
-                var rCls = rN >= 5 ? " d5" : rN == 4 ? " d4" : "";
                 <div class="dh-ringcol">
-                <a class="dh-ring" href="@ring.Href" aria-label="나의 포인트 @(ring.Points.ToString("N0"))점 · @(ring.Growth.Name) 단계 — 나의 도전 열기">
-                    <span class="dh-rg">
-                        <svg viewBox="0 0 92 92" aria-hidden="true">
-                            <circle class="dh-trk" cx="46" cy="46" r="41.5" stroke-width="9"/>
-                            <circle class="dh-arc" cx="46" cy="46" r="41.5" stroke-width="9" stroke-dasharray="260.8" stroke-dashoffset="@rOff"/>
-                        </svg>
-                        <span class="dh-in"><b class="dh-pts@(rCls)">@ring.Points.ToString("N0")<i>점</i></b><span class="dh-stg">@ring.Growth.Name</span></span>
-                    </span>
-                </a>
-                @if (!Model.Guest)
-                {
+                    <partial name="_AccountCircle" model="Model.MyPhoto" />
                     <span class="today-r"><time datetime="@d.Today.ToString("yyyy-MM-dd")">@d.Today.ToString("M월 d일 ", ko)<b class="dw@(Holiday(d.Today) ? " hol" : "")">@d.Today.ToString("dddd", ko)</b></time></span>
-                }
                 </div>
             }
         </div>
@@ -127,7 +109,11 @@ else
         @{
             var blk = new ChallengeBible.Web.Pages.ChallengeBlock($"/{slug}/reading/search", true, Model.Guest, $"/{slug}/reading/search",   // 네 도전은 모든 부서에서 늘 켬(2026-12-19 사용자)
                 Go($"/{slug}/word-mission"), Go($"/{slug}/reading"),
-                Go($"/{slug}/copy"), Model.PrayerVisible ? Go($"/{slug}/prayer365") : null);
+                Go($"/{slug}/copy"), Model.PrayerVisible ? Go($"/{slug}/prayer365") : null)
+            {
+                Score = Model.Guest ? null : Model.Ring,
+                Rows = Model.ProgramRows,
+            };
         }
         <partial name="_ChallengeBlock" model="blk" />
 

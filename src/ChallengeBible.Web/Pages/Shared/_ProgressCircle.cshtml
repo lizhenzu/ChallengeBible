@@ -1,0 +1,15 @@
+﻿@model (double Percent, string Center, string Unit, string Label)
+@* 4가지 도전 줄의 작은 동그라미(ADR 0193). 숫자만 정중앙에 두려고 안 보이는 단위를 앞에 하나 더 둔다. 값은 가운데 글자, 호는 Percent(0 ~ 100) 만큼. 색은 줄의 --c · --s. *@
+@{
+    var len = 2 * Math.PI * 25;
+    var off = (len * (1 - Math.Clamp(Model.Percent, 0, 100) / 100.0)).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+    var size = Model.Center.Length >= 5 ? " d5" : Model.Center.Length == 4 ? " d4" : Model.Center.Length == 3 ? " d3" : "";
+}
+<svg class="pcirc" viewBox="0 0 58 58" role="img" aria-label="@Model.Label">
+    <circle class="pcirc-trk" cx="29" cy="29" r="25" />
+    @if (Model.Percent > 0)
+    {
+        <circle class="pcirc-arc" cx="29" cy="29" r="25" stroke-dasharray="157.1" stroke-dashoffset="@off" transform="rotate(-90 29 29)" />
+    }
+    <text class="pcirc-tx@(size)" x="29" y="29" text-anchor="middle" dominant-baseline="central"><tspan class="u ghost">@Model.Unit</tspan><tspan class="n" dx="1.5">@Model.Center</tspan><tspan class="u" dx="1.5">@Model.Unit</tspan></text>
+</svg>
