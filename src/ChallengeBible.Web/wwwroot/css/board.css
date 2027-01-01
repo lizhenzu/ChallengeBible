@@ -76,7 +76,7 @@
 .bbl .wrap { padding-block: 10px 112px; }
 .bbl h1 { padding-bottom: 16px; font-size: 30px; font-weight: 700; letter-spacing: -.03em; line-height: 1.25; }
 .bbl-search { display: flex; align-items: center; height: 46px; margin: 0 0 12px; padding: 0 14px 0 4px; border-radius: 14px; background: #f2f4f6; }
-.bbl-search:focus-within { box-shadow: 0 0 0 2px var(--ring, #c7dbfa); }
+.bbl-search:has(input:focus) { box-shadow: 0 0 0 2px var(--ring, #c7dbfa); }
 .bbl-search button { display: grid; place-items: center; flex: none; width: 40px; height: 44px; padding: 0; background: none; color: #8b95a1; }
 .bbl-search svg { width: 20px; height: 20px; }
 .bbl-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; }
@@ -100,4 +100,3 @@
 .bbl-write { position: fixed; z-index: 5; right: max(20px, calc(50% - 360px)); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 6px; height: 52px; padding: 0 22px; border-radius: 26px; background: #3182f6; color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; box-shadow: 0 8px 24px rgba(49,130,246,.35); }
 .bbl-write svg { width: 18px; height: 18px; }
 .bbl .bbl-search input:focus-visible { outline: 0; }   /* 선택 표시는 바깥 상자 하나만(UI-1) */
-body:has(> .imp-bar) .bbl-write { bottom: calc(var(--imp-h, 56px) + 16px + env(safe-area-inset-bottom, 0px)); }   /* 「가장 중」 띠에 가리지 않게 */
