@@ -230,7 +230,7 @@ public partial class CopyTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains(".rhc .rh-wk .f { border-color: transparent; background: none;", css);
         Assert.Contains(".rhc .rh-tk.b { background: var(--rh-map-a); }", css);
         Assert.Contains(".rhc .cw-top { padding: 16px 18px 16px; }", mobile);
-        Assert.Contains(".rhc .cw-chs .rv-cg a { aspect-ratio: auto; height: 40px; }", mobile);
+        Assert.Contains(".rp.rhp .rv-cg a { aspect-ratio: 1 / 1; height: auto;", await c.GetStringAsync("/css/reading-home.css"));   // 장 칸은 통독과 같은 모양
         Assert.Contains(".rh-streak { margin-top: var(--rh-gap); padding: 18px 20px; }", await c.GetStringAsync("/css/reading-home.css"));   // 통독 · PC 값은 그대로
         var boardJs = await c.GetStringAsync("/js/participant-board.js");
         Assert.Contains("progress: '진도율이 높은 순서예요.'", boardJs);

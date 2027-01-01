@@ -264,12 +264,12 @@ body:has(.rp.rhp[data-theme]) { background: var(--rh-bg); }
 .rl-ph span:last-child { font-size: 13px; color: var(--rh-dim); }
 .rl-hint { margin-top: 14px; font-size: 13px; color: var(--rh-dim); }
 .rl-chs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
-/* 통독 장 칸(2027-01-01): 8칸 · 12px · 모서리 3px. 필사(.rhc)는 그대로 */
-.rhp:not(.rhc) .rl-chs { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-.rhp:not(.rhc) .rl-panel .ch { font-size: 12px; border-radius: 3px; }
-/* 통독 본문의 장 선택 칸도 같은 모양(2027-01-02). 768px 이하의 높이 40 고정은 풀어 정사각형으로 */
-.rhp:not(.rhc) .rv-cg { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-.rhp:not(.rhc) .rv-cg a { aspect-ratio: 1 / 1; height: auto; font-size: 12px; border-radius: 3px; }
+/* 장 칸(2027-01-01): 8칸 · 12px · 모서리 3px. 통독 · 필사 공통 */
+.rp.rhp .rl-chs { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.rp.rhp .rl-panel .ch { font-size: 12px; border-radius: 3px; }
+/* 통독 본문 · 필사 쓰기의 장 선택 칸도 같은 모양(2027-01-02). 768px 이하의 높이 40 고정은 풀어 정사각형으로 */
+.rp.rhp .rv-cg { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.rp.rhp .rv-cg a { aspect-ratio: 1 / 1; height: auto; font-size: 12px; border-radius: 3px; }
 
 /* ③ 성경 읽기 본문(/reading/read) ─────────────────────── */
 .rh .rv-top { margin-top: var(--rh-gap); padding: 20px 22px; }
@@ -358,7 +358,7 @@ body:has(.rp.rhp[data-theme]) { background: var(--rh-bg); }
   .rhp .rh .rv-top { padding: 16px 18px 16px; }
   .rhp .rv-tt { margin-top: 8px; font-size: 22px; }
   .rhp .rv-bar { margin-top: 12px; }
-  /* 읽기 화면: 장 선택 칸 = 높이 40 고정(가로는 6열 균등). 통독은 위의 「통독 본문의 장 선택 칸」이 이긴다 */
+  /* 읽기 화면: 장 선택 칸 = 높이 40 고정(가로는 6열 균등). 위의 장 선택 칸 규칙이 이긴다 */
   .rhp .rv-cg { gap: 4px; margin-top: 10px; }
   .rhp .rv-cg a { aspect-ratio: auto; height: 40px; }
 }

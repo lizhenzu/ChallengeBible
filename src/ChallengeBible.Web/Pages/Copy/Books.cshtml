@@ -48,7 +48,7 @@
                 var b = books[i];
                 var open = Model.B == b.BookId;
                 var bookDone = b.DoneChapters >= b.Chapters;
-                <a id="b@(b.BookId)" class="@(open ? "sel" : bookDone ? "dn" : b.Done > 0 ? "ing" : "")" href="@(open ? Model.ListUrl(Model.Tn) : Model.ListUrl(Model.Tn, b.BookId, Model.MarkMode))" aria-expanded="@(open ? "true" : "false")" title="@b.Name @b.DoneChapters/@b.Chapters"><div class="n">@b.Name</div><div class="c">@b.DoneChapters/@b.Chapters@(bookDone ? " ✓" : "")</div></a>
+                <a id="b@(b.BookId)" class="@(open ? "sel" : bookDone ? "dn" : b.Done > 0 ? "ing" : "")" href="@(open ? Model.ListUrl(Model.Tn) : Model.ListUrl(Model.Tn, b.BookId, Model.MarkMode))" aria-expanded="@(open ? "true" : "false")" title="@b.Name @b.DoneChapters/@b.Chapters"><div class="n">@b.Name</div><div class="c">@b.DoneChapters/@b.Chapters@(bookDone ? Glyph.Done : null)</div></a>
                 if (i == panelAfter)
                 {
                     var sb = books[selIdx];
