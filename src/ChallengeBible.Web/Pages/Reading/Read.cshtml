@@ -74,14 +74,14 @@
                     <div class="rv-media" role="group" aria-label="듣기 · 영상">
                         @foreach (var b in Model.Media)
                         {
-                            <button type="button" data-yt="@b.VideoId" data-yt-title="@b.PlayerTitle" data-yt-icon="@b.Icon" data-yt-clips="@b.Clips"><span class="a">@b.Title</span><span class="b">@(b.ClipLines is { } lines ? string.Join(" · ", lines.Select(l => $"{l.Chapter} {l.Range}")) : b.Sub)</span></button>
+                            <button type="button" data-yt="@b.VideoId" data-yt-title="@b.PlayerTitle" data-yt-clips="@b.Clips"><span class="a">@b.Title</span><span class="b">@(b.ClipLines is { } lines ? string.Join(" · ", lines.Select(l => $"{l.Chapter} {l.Range}")) : b.Sub)</span></button>
                         }
                     </div>
                     <div class="ytm" id="ytm" hidden role="dialog" aria-modal="true" aria-labelledby="ytmT">
                         <div class="box">
-                            <div class="hd"><b id="ytmT"></b><button type="button" class="stop" data-yt-stop>⏹ 정지</button><button type="button" class="x" data-yt-close>✕ 닫기</button></div>
+                            <div class="hd"><b id="ytmT"></b><button type="button" class="stop" data-yt-stop>@Glyph.Stop 정지</button><button type="button" class="x" data-yt-close>@Glyph.Close 닫기</button></div>
                             <div class="fr" data-yt-host></div>
-                            <div class="ft"><span data-yt-status>▶ 재생 중</span><em>∞ 무한 반복</em></div>
+                            <div class="ft"><span data-yt-status>@Glyph.Play 재생 중</span><em>@Glyph.Forever 무한 반복</em></div>
                         </div>
                     </div>
                 </div>

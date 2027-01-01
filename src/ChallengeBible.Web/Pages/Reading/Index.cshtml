@@ -127,7 +127,7 @@
         <div class="rh-books">
             @foreach (var b in books)
             {
-                <a href="@Model.ListUrl(ReadingPageBase.TestamentOf(b.BookId), b.BookId)" class="@(b.Done ? "dn" : b.Read > 0 ? "ing" : "")" title="@b.Name @b.Read/@b.Total"><div class="n">@b.Name</div><div class="c">@b.Read/@b.Total@(b.Done ? " ✓" : "")</div></a>
+                <a href="@Model.ListUrl(ReadingPageBase.TestamentOf(b.BookId), b.BookId)" class="@(b.Done ? "dn" : b.Read > 0 ? "ing" : "")" title="@b.Name @b.Read/@b.Total"><div class="n">@b.Name</div><div class="c">@b.Read/@b.Total@(b.Done ? Glyph.Done : null)</div></a>
             }
         </div>
     </section>

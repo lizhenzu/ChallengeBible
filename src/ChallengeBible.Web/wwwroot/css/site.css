@@ -5562,3 +5562,6 @@ html.press-on :is(a, button:not(.rv-b, .cw-vp > button), label, summary, [role="
 /* 누른 모양 전체가 한 번에 연해졌다가 사라진다 */
 .press-ripple > span.press-tint { inset: 0; width: auto; height: auto; border-radius: 0; transform: none; background: currentColor; animation: press-tint .45s ease-out both; }
 @keyframes press-tint { 0%, 45% { opacity: .18; } 100% { opacity: 0; } }
+/* 기호 글자 대신 그린 작은 SVG(Services/Glyph.cs) */
+.gl { width: 1em; height: 1em; vertical-align: -0.125em; flex: none; }
+.rh-books .c .gl { margin-left: 3px; }

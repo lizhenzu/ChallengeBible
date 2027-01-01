@@ -579,13 +579,17 @@ document.querySelectorAll('.bov .tabs button').forEach((b) => b.addEventListener
   const title = box.querySelector('#ytmT');
   const status = box.querySelector('[data-yt-status]');
   const loop = box.querySelector('.ft em');
-  const forever = loop.textContent;
+  const forever = loop.innerHTML;
   const ROUNDS = 5;   // 그날 구간은 5번만 반복한다(R-425)
   let last = null;
   let run = 0;      // 구간 재생 차례 번호: 유튜브 API 를 기다리는 사이 정지 · 닫기 · 다른 버튼을 누르면 옛 재생을 버린다
   let player = null;
   let watch = 0;    // 구간 지킴이(R-425)
   const VIDEO = /^[A-Za-z0-9_-]{11}$/;
+  // 상태 글 앞의 그림(Services/Glyph.cs 와 같은 모양). 글은 textContent 로만 넣는다
+  const svg = (d) => '<svg class="gl" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + d + '"/></svg>';
+  const GL = { play: svg('M7 4l13 8-13 8z'), stop: svg('M6 6h12v12H6z'), warn: svg('M12 3l10 18H2zm-1 6v6h2V9zm0 8v2h2v-2z') };
+  function say(icon, text) { status.innerHTML = GL[icon]; status.append(' ' + text); }
 
   function clear() {
     run++;
@@ -620,7 +624,7 @@ document.querySelectorAll('.bov .tabs button').forEach((b) => b.addEventListener
     const mine = run;
     const slot = document.createElement('div');
     host.replaceChildren(slot);
-    status.textContent = '▶ 영상을 불러오는 중';
+    say('play', '영상을 불러오는 중');
     loop.textContent = ROUNDS + '번 반복';
     let round = 1;
     const shown = (i) => { status.textContent = '재생 중 · ' + round + '번째' + (clips.length > 1 ? ' · 구간 ' + (i + 1) + ' / ' + clips.length : ''); };
@@ -659,7 +663,7 @@ document.querySelectorAll('.bov .tabs button').forEach((b) => b.addEventListener
           },
           onError: () => {
             if (mine !== run) return;
-            if (++failed >= clips.length) status.textContent = '⚠ 영상을 재생할 수 없어요';
+            if (++failed >= clips.length) say('warn', '영상을 재생할 수 없어요');
             else go(at + 1);
           },
         },
@@ -676,7 +680,7 @@ document.querySelectorAll('.bov .tabs button').forEach((b) => b.addEventListener
         inside = false; outside = 0;
         player.seekTo(c.s, true);
       }, 250);
-    }).catch(() => { if (mine === run) status.textContent = '⚠ 영상을 불러오지 못했어요'; });
+    }).catch(() => { if (mine === run) say('warn', '영상을 불러오지 못했어요'); });
     return true;
   }
 
@@ -695,14 +699,14 @@ document.querySelectorAll('.bov .tabs button').forEach((b) => b.addEventListener
     f.allowFullscreen = true;
     f.referrerPolicy = 'strict-origin-when-cross-origin';
     host.replaceChildren(f);
-    loop.textContent = forever;
-    status.textContent = '▶ 재생 중';
+    loop.innerHTML = forever;
+    say('play', '재생 중');
   }
-  function stop() { clear(); status.textContent = '⏹ 정지됨 · 정지를 다시 누르면 처음부터'; }
+  function stop() { clear(); say('stop', '정지됨 · 정지를 다시 누르면 처음부터'); }
   function close() { clear(); box.hidden = true; if (last) last.focus(); }
   document.querySelectorAll('[data-yt]').forEach((b) => b.addEventListener('click', () => {
     last = b;
-    title.textContent = b.dataset.ytIcon + ' ' + b.dataset.ytTitle;
+    title.textContent = b.dataset.ytTitle;
     box.hidden = false;
     start(b);
     box.querySelector('[data-yt-close]').focus();
