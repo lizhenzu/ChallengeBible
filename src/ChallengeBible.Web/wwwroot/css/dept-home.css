@@ -89,7 +89,7 @@ body:has(.dh) { color: var(--ink); font-family: var(--sans); font-size: 15px; li
 .dh .dh-search { display: flex; align-items: stretch; margin-top: 24px; height: 48px; border: 1px solid var(--line); border-radius: var(--r); background: var(--soft); overflow: hidden; }
 .dh .dh-search input { flex: 1; min-width: 0; padding: 0 16px; border: 0; background: transparent; font-size: 14px; outline: none; }
 .dh .dh-search input::placeholder { color: var(--ink-3); }
-.dh .dh-search button { flex: none; width: 72px; border: 0; background: var(--p2); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; }
+.dh .dh-search button { border-radius: 0 9px 9px 0; flex: none; width: 72px; border: 0; background: var(--p2); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; }
 .dh .dh-search:focus-within { border-color: var(--p2); }
 .dh .dh-search-err { margin-top: 8px; font-size: 12.5px; font-weight: 600; color: #b42318; }
 
