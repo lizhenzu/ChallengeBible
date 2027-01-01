@@ -102,7 +102,7 @@ public partial class MissionFlowTests : IClassFixture<WebApplicationFactory<Prog
         Assert.DoesNotContain("data-undo=\"1\"", await c.GetStringAsync("/jamsil-kids/word?date=2027-01-04"));   // 지난 날짜 화면은 취소 없음
     }
 
-    [Theory]   // R-20 · ADR 0193: 「부모님께 읽어드렸어요」는 초등부까지만
+    [Theory]   // R-20 · ADR 0194: 「부모님께 읽어드렸어요」는 초등부까지만
     [InlineData("잠실새내교회 초등부", true)]
     [InlineData("잠실새내교회 중등부", false)]
     [InlineData("잠실새내교회 장년부", false)]

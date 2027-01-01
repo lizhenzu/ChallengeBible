@@ -139,7 +139,7 @@ body:has(.mbody) .mnav a[aria-current="page"] .S, body:has(.mbody) .mnav a[aria-
 body:has(.mbody) .mnav a.hm .S { color: #5F6F6B; }
 body:has(.mbody) .toast { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
 
-/* ── 미션 완료 안내 창(말씀 완료 팝업 · 퀴즈 · 기도 · 암송 같은 모양, 10초 뒤 저절로 닫힘 — mission.js okPopup) ── */
+/* ── 미션 완료 안내 창(말씀 완료 팝업 · 퀴즈 · 기도 · 암송 같은 모양, 5초 뒤 저절로 닫힘 — mission.js okPopup) ── */
 .okpop-bg { background: rgba(18, 48, 42, .55); }
 .okpop { width: min(380px, 92vw); padding: 28px 22px 18px; border-radius: 5px; box-shadow: none; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #12302A; }
 .okpop .seal { width: 84px; height: 84px; border: 3px solid #0D7A68; background: #E3F3EE; color: #0D7A68; font-size: 16px; font-weight: 900; line-height: 1.25; transform: none; }

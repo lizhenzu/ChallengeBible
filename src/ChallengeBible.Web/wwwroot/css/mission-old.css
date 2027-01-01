@@ -133,7 +133,7 @@ body:has(.mbody) .mnav a[aria-current="page"] .L { color: #111827; }
 body:has(.mbody) .mnav a[aria-current="page"] .S:not(.done) { color: #1f55c0; }
 body:has(.mbody) .toast { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 
-/* 미션 완료 안내 창 — 확정 시안 미션완료안내 ②안 "새 카드"(2026-10-31). 10초 뒤 저절로 닫힘(mission.js okPopup) */
+/* 미션 완료 안내 창 — 확정 시안 미션완료안내 ②안 "새 카드"(2026-10-31). 5초 뒤 저절로 닫힘(mission.js okPopup) */
 .okpop-bg { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, .45); }
 .okpop { width: min(380px, 92vw); padding: 26px 22px 18px; border-radius: 24px; background: #fff; box-shadow: 0 24px 60px rgba(15, 23, 42, .25); text-align: center; font-family: "Gothic A1", "Malgun Gothic", system-ui, sans-serif; }
 .okpop .seal { width: 76px; height: 76px; margin: 0 auto; border-radius: 50%; border: 3px solid #16A34A; background: #F0FAF3; color: #167a41; display: grid; place-items: center; font-weight: 900; font-size: 15px; line-height: 1.15; transform: rotate(-8deg); }

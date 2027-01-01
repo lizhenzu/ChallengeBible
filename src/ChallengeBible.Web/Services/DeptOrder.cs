@@ -14,7 +14,7 @@ public static class DeptOrder
         return Ages.Length;
     }
 
-    /// <summary>「부모님께 읽어드렸어요」는 초등부까지만(2027-01-01 사용자, ADR 0193): 중등부부터는 숨긴다. 부서 종류가 없는 이름(소년부 등)은 그대로 둔다.</summary>
+    /// <summary>「부모님께 읽어드렸어요」는 초등부까지만(2027-01-01 사용자, ADR 0194): 중등부부터는 숨긴다. 부서 종류가 없는 이름(소년부 등)은 그대로 둔다.</summary>
     public static bool AllowsParentReading(string? name) => Key(name) is var k && (k <= Array.IndexOf(Ages, "초등부") || k == Ages.Length);
 
     /// <summary>부서홈의 교사전용 줄은 청년부까지만(2026-12-30 사용자): 장년부 · 중년부 · 실버부는 숨긴다. 부서 종류가 없는 이름은 그대로 보인다.</summary>
