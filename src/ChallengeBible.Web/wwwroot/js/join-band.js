@@ -11,7 +11,11 @@
       var msg = document.createElement('span');
       msg.className = 'jb-state';
       msg.textContent = '처리 중…';
-      if (box) { box.replaceChildren(msg); }
+      // 누름 효과가 보인 뒤에 글자로 바꾼다 — 그동안 버튼은 잠근다
+      if (box) {
+        box.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+        setTimeout(function () { box.replaceChildren(msg); }, window.cbPressHold || 0);
+      }
       fetch(f.action, { method: 'POST', body: new FormData(f), headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin' })
         .then(function (r) { return r.json(); })
         .then(function (j) {

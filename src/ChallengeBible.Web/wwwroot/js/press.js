@@ -10,8 +10,9 @@
     const isDark = (el) => {
         for (; el; el = el.parentElement) {
             const s = getComputedStyle(el);
-            const c = (s.backgroundImage.match(/rgba?\([^)]*\)/) || [s.backgroundColor])[0].match(/[\d.]+/g);
-            if (c && (c.length < 4 || +c[3] > .5)) return .299 * c[0] + .587 * c[1] + .114 * c[2] < 150;
+            const v = (s.backgroundImage.match(/rgba?\([^)]*\)/) || [s.backgroundColor])[0];
+            const c = v.match(/[\d.]+/g), k = v.startsWith('color(') ? 255 : 1;   // color-mix 바탕은 0~1 값으로 온다
+            if (c && (c.length < 4 || +c[3] > .5)) return (.299 * c[0] + .587 * c[1] + .114 * c[2]) * k < 150;
         }
         return false;
     };
@@ -72,7 +73,6 @@
         requestAnimationFrame(watch);
     }, true);
     // 화면을 넘길 때 · 뒤로 돌아왔을 때는 남기지 않는다
-    window.addEventListener('scroll', clear, { capture: true, passive: true });
     window.addEventListener('pageshow', clear);
     document.addEventListener('cb:wait', clear);   // 대기 카드가 뜨면 바로 없앤다(wait.js)
     document.documentElement.classList.add('press-on');

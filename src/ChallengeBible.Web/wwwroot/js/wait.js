@@ -48,9 +48,11 @@
     let timers = [];
     let ticker = 0;
     let started = 0;
+    let sending = null;   // 누름 효과 뒤로 미뤄 둔 폼
     const reset = () => {
         timers.forEach(clearTimeout);
         timers = [];
+        sending = null;
         clearInterval(ticker);
         wait.classList.remove('on', 'hold');
     };
@@ -127,7 +129,11 @@
         if (a.closest('.wcard')) return;
         if ((a.target && a.target !== '_self') || a.hasAttribute('download') || a.hasAttribute('data-nowait')) return;
         const u = new URL(a.href, location.href);
-        if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search) || isFile(u)) return;
+        if (u.origin !== location.origin || isFile(u)) return;
+        if (u.pathname === location.pathname && u.search === location.search) {   // 같은 화면(#달력 · 다시 열기): 카드 없이, 누름 효과만 보이고 간다
+            if (window.cbPressHold) { e.preventDefault(); setTimeout(() => location.assign(a.href), window.cbPressHold); }
+            return;
+        }
         e.preventDefault();
         go(u.href, MOVING);
     });
@@ -142,6 +148,23 @@
         const method = ((by && by.getAttribute('formmethod')) || f.getAttribute('method') || 'get').toLowerCase();
         const u = new URL(action, location.href);
         if (isFile(u)) return;
-        start(method === 'post' ? forPost(u.pathname, u.search) : MOVING);
+        const title = method === 'post' ? forPost(u.pathname, u.search) : MOVING;
+        const press = window.cbPressHold || 0;
+        if (!press) { start(title); return; }
+        // 누름 효과가 보인 뒤에 보낸다. 다시 submit 이벤트를 일으키지 않게 submit() 으로 보내고, 누른 버튼의 값 · 주소는 옮겨 싣는다
+        e.preventDefault();
+        if (sending === f) return;
+        start(title);
+        sending = f;
+        timers.push(setTimeout(() => {
+            let h = null;
+            if (by && by.name) { h = document.createElement('input'); h.type = 'hidden'; h.name = by.name; h.value = by.value; f.appendChild(h); }
+            const was = ['action', 'method'].map((n) => [n, f.getAttribute(n), by && by.getAttribute('form' + n)]).filter((x) => x[2]);
+            was.forEach(([n, , to]) => f.setAttribute(n, to));
+            HTMLFormElement.prototype.submit.call(f);
+            // 보낼 값은 이미 만들어졌다 — 폼은 원래대로(뒤로 와서 다른 버튼을 눌러도 앞의 값이 실리지 않게)
+            h?.remove();
+            was.forEach(([n, old]) => old === null ? f.removeAttribute(n) : f.setAttribute(n, old));
+        }, press));
     });
 })();
