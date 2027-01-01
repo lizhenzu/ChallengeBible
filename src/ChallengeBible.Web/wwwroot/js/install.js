@@ -47,6 +47,6 @@
     else if (android) location.href = 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;package=com.android.chrome;end';
   });
 
-  root.querySelector('[data-done]').addEventListener('click', () => { save({ s: 'done' }); location.replace(back); });
-  root.querySelectorAll('[data-later]').forEach((b) => b.addEventListener('click', () => { save({ s: 'later', until: Date.now() + WEEK }); location.replace(back); }));   // 카드의 ✕ 도 같은 「나중에」
+  root.querySelector('[data-done]').addEventListener('click', () => { save({ s: 'done' }); setTimeout(() => location.replace(back), window.cbPressHold || 0); });
+  root.querySelectorAll('[data-later]').forEach((b) => b.addEventListener('click', () => { save({ s: 'later', until: Date.now() + WEEK }); setTimeout(() => location.replace(back), window.cbPressHold || 0); }));   // 카드의 ✕ 도 같은 「나중에」
 })();

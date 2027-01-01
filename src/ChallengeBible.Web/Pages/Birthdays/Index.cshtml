@@ -221,8 +221,9 @@
             const pic = cf.querySelector('[data-cf-pic]'); pic.innerHTML = b.dataset.img ? '<img alt="" src="' + b.dataset.img + '">' : '';
             cf.hidden = false; cf.querySelector('[data-cf-yes]').focus();
         }));
+        addEventListener('pageshow', () => { cf.querySelector('[data-cf-yes]').disabled = false; });   // 뒤로 와서 되살아난 화면
         cf.querySelector('[data-cf-no]').addEventListener('click', () => { cf.hidden = true; hid.value = ''; });
-        cf.querySelector('[data-cf-yes]').addEventListener('click', () => { f.querySelectorAll('[data-pick]').forEach(x => x.removeAttribute('name')); hid.name = 'item'; f.submit(); });
+        cf.querySelector('[data-cf-yes]').addEventListener('click', () => { f.querySelectorAll('[data-pick]').forEach(x => x.removeAttribute('name')); hid.name = 'item'; cf.querySelector('[data-cf-yes]').disabled = true; setTimeout(() => f.submit(), window.cbPressHold || 0); });
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cf.hidden) { cf.hidden = true; hid.value = ''; } });
     })();
     // 상품명 복사 버튼(링크 팝업은 gift-flow.js): 누르면 「복사했어요」, 클립보드가 막힌 폰은 숨은 입력칸으로 한 번 더
