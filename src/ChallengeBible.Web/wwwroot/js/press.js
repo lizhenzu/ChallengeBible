@@ -39,6 +39,16 @@
         const now = box.getBoundingClientRect();   // 움직이는 창 안에서는 fixed 기준이 달라 어긋난 만큼 되돌린다
         box.style.left = `${2 * r.left - now.left}px`;
         box.style.top = `${2 * r.top - now.top}px`;
+        // 누른 것이 닫히거나 가려지면 효과도 바로 없앤다 — 팝업 · 메뉴가 닫힌 뒤 뒤 화면에 남지 않게
+        const watch = () => {
+            if (!box.isConnected) return;
+            const at = el.getBoundingClientRect(), hit = document.elementFromPoint(e.clientX, e.clientY);
+            if (!el.isConnected || !at.width || Math.abs(at.left - r.left) > 8 || Math.abs(at.top - r.top) > 8
+                || el.checkVisibility?.({ visibilityProperty: true }) === false
+                || (hit && !hit.closest('.wcard') && !el.contains(hit) && !hit.contains(el))) box.remove();   // 대기 카드는 cb:wait 가 맡는다
+            else requestAnimationFrame(watch);
+        };
+        requestAnimationFrame(watch);
     }, true);
     // 화면을 넘길 때 · 뒤로 돌아왔을 때는 남기지 않는다
     window.addEventListener('scroll', clear, { capture: true, passive: true });
