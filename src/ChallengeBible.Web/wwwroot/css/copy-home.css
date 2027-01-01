@@ -142,9 +142,8 @@
   .rhc .cw-tt span:last-child { font-size: 14px; }
   .rhc .cw-ts { margin-top: 4px; font-size: 13px; }
   .rhc .cw-tp { margin-top: 12px; }
-  /* 쓰기 화면: 장 선택 칸 = 높이 40 고정(가로는 6열 균등) */
+  /* 쓰기 화면: 장 선택 칸(모양은 reading-home.css 의 장 선택 칸 규칙) */
   .rhc .cw-chs .rv-cg { gap: 4px; margin-top: 10px; }
-  .rhc .cw-chs .rv-cg a { aspect-ratio: auto; height: 40px; }
 }
 
 /* 틀린 글자 안내(ADR 0163) */
