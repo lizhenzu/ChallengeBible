@@ -54,13 +54,16 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
     }
 
     [Fact]
-    public async Task 누름_효과는_홈과_성경미션_화면에만_넣는다()   // ADR 0195
+    public async Task 누름_효과는_홈과_성경미션_성경통독_화면에_넣는다()   // ADR 0195
     {
         var (c, _) = await Member("press", Roles.Participant);
         Assert.Contains("/js/press", await _app.CreateClient().GetStringAsync("/"));   // 전체 홈(로그인 전)
         foreach (var url in new[] { "/jamsil-kids", "/jamsil-kids/word-mission", "/jamsil-kids/word", "/jamsil-kids/quiz", "/jamsil-kids/prayer" })
             Assert.Contains("/js/press", await c.GetStringAsync(url));
-        Assert.DoesNotContain("/js/press", await c.GetStringAsync("/jamsil-kids/reading"));
+        foreach (var url in new[] { "", "/list", "/read/1/1", "/search", "/rounds", "/bookmarks", "/participants" })
+            Assert.Contains("/js/press", await c.GetStringAsync("/jamsil-kids/reading" + url));
+        Assert.DoesNotContain("/js/press", await c.GetStringAsync("/jamsil-kids/copy"));   // 필사 · 365축복기도는 아직 없다
+        Assert.DoesNotContain("/js/press", await c.GetStringAsync("/jamsil-kids/prayer365"));
     }
 
     [Fact]

@@ -216,9 +216,12 @@
     (() => {
         const main = document.querySelector('main.rv');
         if (!main) return;
-        let last = '';
+        let last = '', going = false;
         const go = async (url) => {
+            if (going) return;
+            going = true;
             last = url;
+            await new Promise((r) => setTimeout(r, window.cbPressHold || 0));   // 누름 효과가 보인 뒤에 회색 자리 표시 · 이동(ADR 0195)
             main.classList.remove('rv-failed');
             main.classList.add('rv-loading');
             let ok = false;
@@ -226,6 +229,7 @@
             if (ok) { location.assign(url); return; }
             main.classList.remove('rv-loading');
             main.classList.add('rv-failed');
+            going = false;
         };
         document.addEventListener('click', (e) => {
             const a = e.target.closest('.rv-cg a, .rv-nav a');
@@ -234,7 +238,7 @@
             go(a.href);
         });
         main.querySelector('[data-rv-retry]')?.addEventListener('click', () => { if (last) go(last); });
-        window.addEventListener('pageshow', () => main.classList.remove('rv-loading', 'rv-failed'));   // 뒤로 가기로 돌아왔을 때
+        window.addEventListener('pageshow', () => { going = false; main.classList.remove('rv-loading', 'rv-failed'); });   // 뒤로 가기로 돌아왔을 때
     })();
 </script>
 <script src="~/js/font-size.js" asp-append-version="true"></script>
