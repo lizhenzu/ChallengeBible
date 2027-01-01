@@ -15,6 +15,25 @@
         }
         return false;
     };
+    // 누른 직후에 뜨는 팝업 · 메뉴(새로 붙거나 hidden 이 풀리는 것)는 효과가 보인 뒤에 보이게: 0.3초 동안 숨겨 둔다
+    let until = 0;
+    new MutationObserver((list) => {
+        const left = until - Date.now();
+        if (left <= 0) return;
+        for (const m of list) {
+            const nodes = m.type === 'attributes' ? (m.target.hidden ? [] : [m.target]) : m.target === document.body ? m.addedNodes : [];
+            for (const n of nodes) {
+                if (n.nodeType !== 1 || n.matches('.press-ripple, .press-hold') || getComputedStyle(n).position !== 'fixed') continue;
+                n.classList.add('press-hold');
+                setTimeout(() => { n.classList.remove('press-hold'); clear(); }, left);
+            }
+        }
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    // 숨겨 둔 동안은 눌림을 먹는다 — 두 번 눌러 안 보이는 「취소하기」 · 「확인」이 눌리지 않게
+    window.addEventListener('click', (e) => {
+        if (e.target.closest?.('.press-hold')) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+
     document.addEventListener('click', (e) => {
         if (e.button !== 0 || !e.detail || e.target.matches('label input')) return;   // detail 0 = 손이 아닌 click · label 이 안쪽 입력에 한 번 더 보내는 click 은 건너뛴다
         const el = e.target.closest?.(PRESSABLE);
@@ -22,6 +41,7 @@
         const r = el.getBoundingClientRect();
         if (!r.width || !r.height) return;
         clear();
+        until = Date.now() + window.cbPressHold;
         const box = document.createElement('span');
         box.className = 'press-ripple';
         box.setAttribute('aria-hidden', 'true');
@@ -39,13 +59,14 @@
         const now = box.getBoundingClientRect();   // 움직이는 창 안에서는 fixed 기준이 달라 어긋난 만큼 되돌린다
         box.style.left = `${2 * r.left - now.left}px`;
         box.style.top = `${2 * r.top - now.top}px`;
-        // 누른 것이 닫히거나 가려지면 효과도 바로 없앤다 — 팝업 · 메뉴가 닫힌 뒤 뒤 화면에 남지 않게
+        // 누른 것이 닫히거나 가려지면 효과도 바로 없애고, 밀려 움직이면 따라간다 — 뒤 화면에 남지 않게
         const watch = () => {
             if (!box.isConnected) return;
-            const at = el.getBoundingClientRect(), hit = document.elementFromPoint(e.clientX, e.clientY);
-            if (!el.isConnected || !at.width || Math.abs(at.left - r.left) > 8 || Math.abs(at.top - r.top) > 8
-                || el.checkVisibility?.({ visibilityProperty: true }) === false
-                || (hit && !hit.closest('.wcard') && !el.contains(hit) && !hit.contains(el))) box.remove();   // 대기 카드는 cb:wait 가 맡는다
+            const at = el.getBoundingClientRect(), dx = at.left - r.left, dy = at.top - r.top;
+            box.style.translate = `${dx}px ${dy}px`;
+            const hit = document.elementFromPoint(e.clientX + dx, e.clientY + dy);
+            if (!el.isConnected || !at.width || !hit || el.checkVisibility?.({ visibilityProperty: true }) === false
+                || (!hit.closest('.wcard, .press-hold') && !el.contains(hit) && !hit.contains(el))) box.remove();   // 대기 카드 · 숨겨 둔 팝업은 따로 맡는다
             else requestAnimationFrame(watch);
         };
         requestAnimationFrame(watch);
