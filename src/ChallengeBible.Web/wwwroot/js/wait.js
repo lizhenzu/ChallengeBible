@@ -93,6 +93,7 @@
         followTheme();
         started = Date.now();
         showLoad(title, WAIT);
+        document.dispatchEvent(new Event('cb:wait'));   // 카드 위에 누름 파동이 남지 않게(press.js)
         timers.push(setTimeout(() => showLate(title), LATE_MS));
         if (opts.url) timers.push(setTimeout(() => showError(opts.url), FAIL_MS));
         else if (!opts.keep) timers.push(setTimeout(reset, GIVE_UP_MS));

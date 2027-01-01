@@ -68,5 +68,6 @@
     document.addEventListener('pointercancel', clear, true);
     window.addEventListener('scroll', clear, { capture: true, passive: true });
     window.addEventListener('pageshow', clear);
+    document.addEventListener('cb:wait', clear);   // 대기 카드가 뜨면 바로 없앤다(wait.js)
     document.documentElement.classList.add('press-on');
 })();
