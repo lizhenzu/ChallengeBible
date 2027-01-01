@@ -75,7 +75,7 @@
         }
         else
         {
-            <a class="pb-b" href="@back" aria-label="뒤로" onclick="if (history.length > 1 &amp;&amp; document.referrer) { history.back(); return false; }">
+            <a class="pb-b" href="@back" aria-label="뒤로" onclick="if (history.length > 1 &amp;&amp; document.referrer) { setTimeout(() => history.back(), window.cbPressHold || 0); return false; }">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
             </a>
             @if (!string.IsNullOrEmpty(title)) { <b class="cur">@title</b> }

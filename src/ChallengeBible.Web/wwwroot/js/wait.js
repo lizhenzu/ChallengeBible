@@ -48,11 +48,13 @@
     let timers = [];
     let ticker = 0;
     let started = 0;
+    let sending = null;   // 누름 효과 뒤로 미뤄 둔 폼
     const reset = () => {
         timers.forEach(clearTimeout);
         timers = [];
+        sending = null;
         clearInterval(ticker);
-        wait.classList.remove('on');
+        wait.classList.remove('on', 'hold');
     };
     // 뒤로 가기로 복원될 때만 닫는다. 처음 열릴 때의 pageshow 까지 받으면 로딩 중에 누른 링크의 이동이 취소된다.
     addEventListener('pageshow', (e) => { if (e.persisted) reset(); });
@@ -93,20 +95,17 @@
         followTheme();
         started = Date.now();
         showLoad(title, WAIT);
-        document.dispatchEvent(new Event('cb:wait'));   // 카드 위에 누름 파동이 남지 않게(press.js)
+        // 누름 효과(press.js)가 있는 화면: 덮개는 바로 켜서 두 번 눌림을 막고, 보이는 것만 효과 뒤로 늦춘다
+        const press = window.cbPressHold || 0;
+        const reveal = () => { wait.classList.remove('hold'); document.dispatchEvent(new Event('cb:wait')); };   // 카드 위에 파동이 남지 않게
+        if (press) { wait.classList.add('hold'); timers.push(setTimeout(reveal, press)); } else reveal();
         timers.push(setTimeout(() => showLate(title), LATE_MS));
         if (opts.url) timers.push(setTimeout(() => showError(opts.url), FAIL_MS));
         else if (!opts.keep) timers.push(setTimeout(reset, GIVE_UP_MS));
     };
     const go = (url, title) => {
-        const press = window.cbPressHold || 0;   // 누름 효과가 보인 뒤에 카드(press.js, 홈)
-        const move = () => {
-            start(title, { url });
-            timers.push(setTimeout(() => location.assign(url), press ? 0 : LINK_HOLD_MS));
-        };
-        if (!press) { move(); return; }
-        reset();
-        timers.push(setTimeout(move, press));
+        start(title, { url });
+        timers.push(setTimeout(() => location.assign(url), Math.max(LINK_HOLD_MS, window.cbPressHold || 0)));
     };
 
     // 화면을 옮기지 않는 큰 동작(읽음 표시 등)에서도 쓴다. during: 카드를 띄우고 작업과 최소 시간을 기다린다. 닫는 것은 부르는 쪽에서(hide)
@@ -130,7 +129,11 @@
         if (a.closest('.wcard')) return;
         if ((a.target && a.target !== '_self') || a.hasAttribute('download') || a.hasAttribute('data-nowait')) return;
         const u = new URL(a.href, location.href);
-        if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search) || isFile(u)) return;
+        if (u.origin !== location.origin || isFile(u)) return;
+        if (u.pathname === location.pathname && u.search === location.search) {   // 같은 화면(#달력 · 다시 열기): 카드 없이, 누름 효과만 보이고 간다
+            if (window.cbPressHold) { e.preventDefault(); setTimeout(() => location.assign(a.href), window.cbPressHold); }
+            return;
+        }
         e.preventDefault();
         go(u.href, MOVING);
     });
@@ -146,7 +149,22 @@
         const u = new URL(action, location.href);
         if (isFile(u)) return;
         const title = method === 'post' ? forPost(u.pathname, u.search) : MOVING;
-        if (window.cbPressHold) { reset(); timers.push(setTimeout(() => start(title), window.cbPressHold)); }
-        else start(title);
+        const press = window.cbPressHold || 0;
+        if (!press) { start(title); return; }
+        // 누름 효과가 보인 뒤에 보낸다. 다시 submit 이벤트를 일으키지 않게 submit() 으로 보내고, 누른 버튼의 값 · 주소는 옮겨 싣는다
+        e.preventDefault();
+        if (sending === f) return;
+        start(title);
+        sending = f;
+        timers.push(setTimeout(() => {
+            let h = null;
+            if (by && by.name) { h = document.createElement('input'); h.type = 'hidden'; h.name = by.name; h.value = by.value; f.appendChild(h); }
+            const was = ['action', 'method'].map((n) => [n, f.getAttribute(n), by && by.getAttribute('form' + n)]).filter((x) => x[2]);
+            was.forEach(([n, , to]) => f.setAttribute(n, to));
+            HTMLFormElement.prototype.submit.call(f);
+            // 보낼 값은 이미 만들어졌다 — 폼은 원래대로(뒤로 와서 다른 버튼을 눌러도 앞의 값이 실리지 않게)
+            h?.remove();
+            was.forEach(([n, old]) => old === null ? f.removeAttribute(n) : f.setAttribute(n, old));
+        }, press));
     });
 })();

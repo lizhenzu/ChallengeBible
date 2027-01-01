@@ -37,8 +37,12 @@
     return true;
   };
   const post = async f => {
-    const r = await fetch(f.action, { method: 'POST', body: new FormData(f), credentials: 'same-origin' });
-    if (!r.ok || !show(await r.text())) { close(); f.submit(); }
+    if (f.dataset.busy) return;   // 빠르게 두 번 눌러도 한 번만 보낸다
+    f.dataset.busy = '1';
+    try {
+      const r = await fetch(f.action, { method: 'POST', body: new FormData(f), credentials: 'same-origin' });
+      if (!r.ok || !show(await r.text())) { close(); f.submit(); }
+    } finally { delete f.dataset.busy; }
   };
   document.addEventListener('submit', e => {
     const f = e.target;

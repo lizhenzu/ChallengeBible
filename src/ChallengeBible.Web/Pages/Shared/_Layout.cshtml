@@ -14,11 +14,9 @@
     // 앱 설치 안내로 보내지 않는 화면(ADR 0115 · R-331): 플랫폼 관리 · 설치 안내 자신 · 가장 중
     var noInstall = path.StartsWith("/platform", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/install", StringComparison.OrdinalIgnoreCase)
                     || User.ImpersonatorId() is not null;
-    // 누름 효과(ADR 0195): 성경미션 화면 전체 + 홈. 새 모양(ring)은 화면을 하나씩 넘긴다(단계 적용)
+    // 누름 효과(ADR 0195): 성경미션 화면 전체 + 홈
     var pagePath = (ViewContext.ActionDescriptor as Microsoft.AspNetCore.Mvc.RazorPages.PageActionDescriptor)?.ViewEnginePath ?? "";
-    var homePress = pagePath is "/Index" or "/TenantHome";
-    var press = homePress || pagePath.StartsWith("/Mission/", StringComparison.Ordinal);
-    var pressMode = homePress || pagePath is "/Mission/Home" or "/Mission/Word" ? "ring" : "full";
+    var press = pagePath is "/Index" or "/TenantHome" || pagePath.StartsWith("/Mission/", StringComparison.Ordinal);
 }
 <!DOCTYPE html>
 <html lang="ko" data-color="@color" data-install="@(noInstall ? "off" : null)">
@@ -71,7 +69,7 @@
     @await RenderSectionAsync("Scripts", required: false)
     <script src="~/js/pwa.js" asp-append-version="true" defer></script>
     <script src="~/js/wait.js" asp-append-version="true" defer></script>
-    @if (press) { <script src="~/js/press.js" asp-append-version="true" data-press="@pressMode" data-tap="@(homePress ? "1" : null)" defer></script> }
+    @if (press) { <script src="~/js/press.js" asp-append-version="true" defer></script> }
     <script src="~/js/cheer-sheet.js" asp-append-version="true" defer></script>   @* 응원 쓰기 아래 창(ADR 0154 시안 ③) *@
     @if (User.ImpersonatorId() is not null) { <script src="~/js/imp-switch.js" asp-append-version="true" defer></script> }
 </body>
