@@ -1,38 +1,63 @@
 @page "/{slug}/{kind:regex(^(notice|board)$)}"
 @model ChallengeBible.Web.Pages.Board.IndexModel
 @using ChallengeBible.Web.Services
+@using ChallengeBible.Infrastructure.Data
 @{
     var slug = Model.Tenant.Current.Slug; var root = $"/{slug}/{Model.Kind}";
     ViewData["PbHomeL"] = true; ViewData["PbHomeHref"] = $"/{slug}/welcome"; ViewData["PbHomeLabel"] = "부서홈";
     ViewData["PbAction"] = new[] { "홈으로", "/" };
+    ViewData["PbClass"] = "bbstop";   // 목록 전용 머리줄(ADR 0196): 왼쪽 부서홈, 오른쪽 홈으로
     var list = Model.List;
     string PageHref(int n) => $"{root}?p={n}" + (string.IsNullOrWhiteSpace(Model.Q) ? "" : "&q=" + Uri.EscapeDataString(Model.Q));
     var from = Math.Max(1, Math.Min(list.Page - 2, list.Pages - 4)); var to = Math.Min(list.Pages, from + 4);
 }
 @functions {
-    private async Task Row(BoardRow r, string root)
+    private async Task Meta(BoardRow r, bool date)
     {
-        <li><a class="bbs-row" href="@root/@r.Id">
-            @if (r.Pinned) { <span class="bbs-pin">고정</span> }
-            <b>@r.Title@if (Model.IsNew(r)) { <em class="bbs-new">새 글</em> }</b>
-            <small>@(r.Author ?? "탈퇴한 회원") · @Model.Day(r.CreatedUtc) · 조회 @r.Views.ToString("N0")@(r.Comments > 0 ? $" · 댓글 {r.Comments}" : "")@(r.Files > 0 ? $" · 첨부 {r.Files}" : "")</small>
-        </a></li>
+        <small class="bbl-meta">
+            @if (date) { <span>@Model.Day(r.CreatedUtc)</span> }
+            <span>@(r.Author ?? "탈퇴한 회원")</span><span>조회 @r.Views.ToString("N0")</span>
+            @if (r.Comments > 0) { <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-6 4z"/></svg><em class="sr">댓글</em>@r.Comments</i> }
+            @if (r.Files > 0) { <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7"/></svg><em class="sr">첨부</em>@r.Files</i> }
+        </small>
         await Task.CompletedTask;
     }
 }
 <partial name="_Top" />
+<link rel="stylesheet" href="~/fonts/pretendard/pretendardvariable-dynamic-subset.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/board.css" asp-append-version="true" />
-<main class="gut w760 bbs"><div class="wrap">
-    <div class="bbs-hd"><h1>@Model.Title</h1>@if (Model.CanWrite) { <a class="bbs-write" href="@root/edit">글쓰기</a> }</div>
+<main class="gut w760 bbs bbl"><div class="wrap">
+    <h1>@Model.Title</h1>
     @if (Model.Msg is { } m) { <p class="bbs-msg" role="status">@m</p> }
-    <form method="get" action="@root" class="bbs-search" role="search">
-        <input class="in sm" type="search" name="q" value="@Model.Q" maxlength="50" placeholder="제목 · 내용 검색" aria-label="제목 · 내용 검색" /><button type="submit">검색</button>
+    <form method="get" action="@root" class="bbl-search" role="search">
+        <button type="submit" aria-label="검색"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+        <input type="search" name="q" value="@Model.Q" maxlength="50" placeholder="제목 · 내용 검색" aria-label="제목 · 내용 검색" enterkeyhint="search" />
     </form>
     @if (list.Pinned.Count + list.Items.Count == 0) { <p class="bbs-empty">@(string.IsNullOrWhiteSpace(Model.Q) ? "아직 올라온 글이 없어요" : "찾는 글이 없어요")</p> }
-    <ul class="bbs-list">
-        @foreach (var r in list.Pinned) { await Row(r, root); }
-        @foreach (var r in list.Items) { await Row(r, root); }
-    </ul>
+    @foreach (var r in list.Pinned)
+    {
+        <a class="bbl-pin" href="@root/@r.Id">
+            <span class="bbl-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></svg>@(Model.Kind == BoardKind.Notice ? "고정 공지" : "고정 글")@if (Model.IsNew(r)) { <u></u><em class="sr">새 글</em> }</span>
+            <b>@r.Title</b>
+            @{ await Meta(r, true); }
+        </a>
+    }
+    @foreach (var month in list.Items.GroupBy(r => (Model.Date(r.CreatedUtc).Year, Model.Date(r.CreatedUtc).Month)))
+    {
+        <h2>@(month.Key.Year)년 @(month.Key.Month)월</h2>
+        <ul class="bbl-list">
+            @foreach (var r in month)
+            {
+                <li><a href="@root/@r.Id">
+                    <span class="bbl-day">@Model.Date(r.CreatedUtc).Day<em class="sr">일</em></span>
+                    <span class="bbl-tx">
+                        <b>@if (r.Pinned) { <span class="bbs-pin">고정</span> }@r.Title@if (Model.IsNew(r)) { <u></u><em class="sr">새 글</em> }</b>
+                        @{ await Meta(r, false); }
+                    </span>
+                </a></li>
+            }
+        </ul>
+    }
     @if (list.Pages > 1)
     {
         <nav class="bbs-pg" aria-label="쪽">
@@ -40,5 +65,9 @@
             @for (var n = from; n <= to; n++) { <a href="@PageHref(n)" class="@(n == list.Page ? "on" : "")" aria-current="@(n == list.Page ? "page" : null)">@n</a> }
             @if (list.Page < list.Pages) { <a href="@PageHref(list.Page + 1)">다음</a> }
         </nav>
+    }
+    @if (Model.CanWrite)
+    {
+        <a class="bbl-write" href="@root/edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg>글쓰기</a>
     }
 </div></main>
