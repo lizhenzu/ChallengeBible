@@ -4,9 +4,10 @@
 // 통독 본문의 절 읽음 · 책갈피 동그라미(.rv-b)는 넣지 않는다 — 예전 효과 그대로(2027-01-01 사용자). 필사 쓰기의 절 진행 칸도 같다.
 // 대기 카드는 효과가 보인 뒤에 뜨게 늦춘다(wait.js 가 cbPressHold 를 읽는다).
 (() => {
-    // 전체 홈(/)과 홈(/{부서})만: 점 · 고리에 더해 누른 자리에서 누른 모양만큼 채운다(2027-01-01 사용자). 점수 · 내 계정 동그라미도 같다.
-    const full = document.currentScript?.dataset.fill === 'on';
-    window.cbPressHold = full ? 450 : 300;   // 채움이 다 찬 것이 보인 뒤에 움직인다
+    // 전체 홈(/)과 홈(/{부서})만(2027-01-01 사용자, 시안 샘플 2): 점 · 고리에 더해 누른 모양 전체가 한 번에 연한 색이 되고 살짝 눌린다. 점수 · 내 계정 동그라미도 같다.
+    const full = document.currentScript?.dataset.tint === 'on';
+    window.cbPressHold = 300;
+    let pressing = [];   // 눌림 움직임
     const PRESSABLE = 'a[href], button, label, summary, [role="button"], input[type="submit"], input[type="button"]';
     const clear = () => document.querySelectorAll('.press-ripple').forEach((n) => n.remove());
     // 눌리는 곳의 바탕이 진하면 흰 원, 연하면 초록 원
@@ -45,6 +46,8 @@
         const el = e.target.closest?.(PRESSABLE);
         if (!el || (!full && el.matches('.dh-score, .mecirc')) || el.matches(':disabled, [aria-disabled="true"], .rv-b, .cw-vp > button') || el.control?.disabled) return;   // 퀴즈 보기는 안쪽 입력만 disabled
         if (el.control?.matches('textarea, select, input:not([type="checkbox"]):not([type="radio"]):not([type="file"])')) return;   // 글 쓰는 칸을 감싼 label 은 버튼이 아니다
+        pressing.forEach((a) => a.cancel());   // 줄어든 크기를 재지 않게
+        pressing = [];
         // 점수 동그라미는 링 바깥 가장자리(칸보다 3.45% 안)까지만
         const rect = () => {
             const b = el.getBoundingClientRect(), i = full && el.matches('.dh-score') ? b.width * .0345 : 0;
@@ -60,15 +63,11 @@
         box.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(el).borderRadius}`;
         // 부서홈 계정 동그라미는 테두리만 진하고 안은 연해서 흰 원이 안 보인다
         const color = !el.matches('.wl-icon-btn') && isDark(el) ? '#fff' : (getComputedStyle(el).getPropertyValue('--c').trim() || '#1f9d55');   // 홈 도전 칸은 제 색
-        if (full) {   // 누른 자리에서 가장 먼 가장자리까지. 점 · 고리보다 아래에 깔린다
-            const x = e.clientX - r.left, y = e.clientY - r.top;
-            const round = getComputedStyle(el).borderRadius === '50%' && Math.abs(r.width - r.height) < 1;
-            const far = round ? Math.hypot(x - r.width / 2, y - r.height / 2) + r.width / 2
-                : Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
-            const fill = document.createElement('span');
-            fill.className = 'press-fill';
-            fill.style.cssText = `--x:${x}px;--y:${y}px;--far:${far + 1}px;color:${color}`;
-            box.appendChild(fill);
+        if (full) {   // 모양 전체(퍼지지 않음). 점 · 고리보다 아래에 깔린다
+            const tint = document.createElement('span');
+            tint.className = 'press-tint';
+            tint.style.color = color;
+            box.appendChild(tint);
         }
         // 점 하나 + 고리 셋. 마지막 고리가 끝나면 덮개를 걷는다
         for (const [cls, delay, strong] of [['press-dot', 0, .85], ['press-wave', 0, .7], ['press-wave', .13, .55], ['press-wave', .26, .4]]) {
@@ -82,14 +81,23 @@
         const now = box.getBoundingClientRect();   // 움직이는 창 안에서는 fixed 기준이 달라 어긋난 만큼 되돌린다
         box.style.left = `${2 * r.left - now.left}px`;
         box.style.top = `${2 * r.top - now.top}px`;
+        // 살짝 눌림: 성경미션 줄은 점수 동그라미까지 함께(.dh-one). 덮개도 같은 비율로 줄인다. 글줄(inline)은 줄지 않는다
+        const target = el.parentElement.matches('.dh-one') && el.matches('.dh-item') ? el.parentElement : el;
+        if (full && getComputedStyle(target).display !== 'inline') {
+            const small = getComputedStyle(el).borderRadius === '50%' ? .93 : .97;
+            pressing = [target, box].map((n) => n.animate([{ scale: '1' }, { scale: String(small), offset: .35 }, { scale: '1' }], { duration: 300, easing: 'ease-out' }));
+        }
         // 누른 것이 닫히거나 가려지면 효과도 바로 없애고, 밀려 움직이면 따라간다 — 뒤 화면에 남지 않게
         const watch = () => {
             if (!box.isConnected) return;
-            const at = rect(), dx = at.left - r.left, dy = at.top - r.top;
+            // 눌려 줄어드는 화면은 움직인 거리를 가운데로 재고(줄어도 가운데는 그대로), 가려졌는지는 눌린 곳보다 조금 안쪽을 본다
+            const at = rect(), mx = r.left + r.width / 2, my = r.top + r.height / 2;
+            const dx = full ? at.left + at.width / 2 - mx : at.left - r.left, dy = full ? at.top + at.height / 2 - my : at.top - r.top;
+            const inward = full ? .9 : 1;
             box.style.translate = `${dx}px ${dy}px`;
-            const hit = document.elementFromPoint(e.clientX + dx, e.clientY + dy);
+            const hit = document.elementFromPoint(mx + (e.clientX - mx) * inward + dx, my + (e.clientY - my) * inward + dy);
             if (!el.isConnected || !at.width || !hit || el.checkVisibility?.({ visibilityProperty: true }) === false
-                || (!hit.closest('.wcard, .press-hold') && !el.contains(hit) && !hit.contains(el))) box.remove();   // 대기 카드 · 숨겨 둔 팝업은 따로 맡는다
+                || (!hit.closest('.wcard, .press-hold') && !(full && target.contains(hit)) && !el.contains(hit) && !hit.contains(el))) box.remove();   // 대기 카드 · 숨겨 둔 팝업은 따로 맡는다
             else requestAnimationFrame(watch);
         };
         requestAnimationFrame(watch);
@@ -98,5 +106,5 @@
     window.addEventListener('pageshow', clear);
     document.addEventListener('cb:wait', clear);   // 대기 카드가 뜨면 바로 없앤다(wait.js)
     document.documentElement.classList.add('press-on');
-    if (full) document.documentElement.classList.add('press-full');
+    if (full) document.documentElement.classList.add('press-tap');
 })();
