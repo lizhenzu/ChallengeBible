@@ -1,0 +1,17 @@
+﻿@model string?
+@* 홈 제목 옆 큰 동그라미 = 내 계정(ADR 0193). Model = 내 사진 파일 이름, 없으면 사람 모양 + 카메라(사진 등록 유도). *@
+<a class="mecirc" href="/account" aria-label="@(Model is null ? "내 계정 — 사진 등록" : "내 계정")">
+    @if (Model is { } file)
+    {
+        <img src="/account/photo?handler=img&amp;v=@file" alt="" />
+    }
+    else
+    {
+        <svg viewBox="0 0 112 112" aria-hidden="true">
+            <circle cx="56" cy="56" r="55" fill="#e9edf5" />
+            <g fill="#aeb8cc"><circle cx="56" cy="43" r="20" /><path d="M20 98C23 76 38 68 56 68s33 8 36 30A55 55 0 0 1 20 98z" /></g>
+            <circle cx="90" cy="90" r="18" fill="#2f6fe0" stroke="#fff" stroke-width="3" />
+            <g transform="translate(79.2 79) scale(.9)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7H7l1.6-2.5h6.8L17 7h2.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" /><circle cx="12" cy="12.8" r="3.6" /></g>
+        </svg>
+    }
+</a>

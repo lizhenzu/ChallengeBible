@@ -10,4 +10,10 @@
 /// <param name="Guest">로그인 전인지. 그러면 검색은 로그인 창으로 보낸다.</param>
 /// <param name="GuestReturn">로그인 전 검색 뒤에 돌아올 주소(없으면 그냥 로그인 창).</param>
 public sealed record ChallengeBlock(string SearchAction, bool SearchOn, bool Guest, string? GuestReturn,
-    string? Mission, string? Reading, string? Copy, string? Prayer);
+    string? Mission, string? Reading, string? Copy, string? Prayer)
+{
+    /// <summary>01 자리의 점수 동그라미(ADR 0193) — 참여자만. 누르면 「나의 도전」.</summary>
+    public ChallengeBible.Web.Services.PointRing? Score { get; init; }
+    /// <summary>02 ~ 04 자리의 진도율(ADR 0193) — 로그인 · 승인된 소속만. 없으면 번호를 보인다.</summary>
+    public IReadOnlyList<ChallengeBible.Web.Services.ChallengeRow>? Rows { get; init; }
+}

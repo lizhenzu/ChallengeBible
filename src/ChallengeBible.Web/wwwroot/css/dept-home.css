@@ -263,6 +263,9 @@ html[data-install="installed"] .dh .dh-inst { display: none; }
   .vb-landing .vb-pills { margin-top: 10px; }
   .vb-hi b { font-size: 20px; }
   .dh .dh-ringcol, .dh .dh-hero-row .dh-ring { margin: 8px 0 0; }
+  .mecirc { width: 92px; height: 92px; }
+  .dh .dh-list.ci .dh-item { grid-template-columns: 34px minmax(0, 1fr) auto; }
+  .pcirc, .dh .dh-score { width: 34px; height: 34px; }
   .dh .rc { margin: 8px 0 0; }
   .dh .rc .ring { width: 92px; height: 92px; }
 }
@@ -297,3 +300,29 @@ html[data-install="installed"] .dh .dh-inst { display: none; }
 .dh .dh-sermon .sm-t { display: block; margin: 10px 0 14px; font-size: 18px; font-weight: 900; letter-spacing: -.03em; line-height: 1.45; word-break: keep-all; text-wrap: balance; }
 .dh .dh-sermon .sm-pill { flex: none; padding: 5px 12px; border-radius: 999px; background: #f3eefe; color: #7c3aed; font-size: 12px; font-weight: 800; }
 @media (orientation: landscape) and (max-height: 500px) { .dh .dh-sermon { margin-top: 14px; padding: 12px 14px; } }
+
+/* ── 13. 동그라미(ADR 0193): 제목 옆 = 내 계정, 4가지 도전 번호 자리 = 점수 · 진도율 ── */
+.mecirc { display: block; width: 112px; height: 112px; border-radius: 50%; }
+.mecirc svg, .mecirc img { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.mecirc img { object-fit: cover; }
+.mecirc:focus-visible, .dh .dh-score:focus-visible { outline: 2px solid var(--ring, #2d6ae0); outline-offset: 3px; }
+.dh .dh-list.ci .dh-item { grid-template-columns: 58px 1fr auto; }
+.dh .dh-list.ci .dh-no { justify-self: center; }
+.dh .dh-one { position: relative; }
+.dh .dh-score { position: absolute; left: 0; top: 50%; width: 58px; height: 58px; margin-top: -29px; border-radius: 50%; }
+.pcirc { display: block; width: 58px; height: 58px; }
+.dh .dh-score .pcirc { width: 100%; height: 100%; }
+.pcirc circle { fill: none; stroke: var(--c); stroke-width: 5; }
+.pcirc .pcirc-trk { stroke-opacity: .18; }
+.pcirc .pcirc-arc { stroke-linecap: round; }
+.pcirc text { fill: var(--c); font-size: 17px; font-weight: 900; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.pcirc text.d4 { font-size: 15px; }
+.pcirc text.d5 { font-size: 13px; }
+.pcirc tspan { font-size: 10px; font-weight: 800; }
+@media (min-width: 720px) { .mecirc { width: 168px; height: 168px; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .mecirc { width: 92px; height: 92px; }
+  .dh .dh-list.ci .dh-item { grid-template-columns: 34px minmax(0, 1fr) auto; }
+  .pcirc, .dh .dh-score { width: 34px; height: 34px; }
+  .dh .dh-score { margin-top: -17px; }
+}
