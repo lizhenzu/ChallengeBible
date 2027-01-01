@@ -80,9 +80,4 @@ public class IndexModel(TodoService todo, TenantContext tenant, LeaveService lea
         return Redirect($"/{Slug}/todo");
     }
 
-    public async Task<IActionResult> OnPostSnoozeAsync(int days, CancellationToken ct)
-    {
-        await todo.SnoozeAsync(days, ct);
-        return Redirect($"/{Slug}");
-    }
 }

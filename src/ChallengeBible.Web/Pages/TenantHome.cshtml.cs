@@ -13,7 +13,7 @@ namespace ChallengeBible.Web.Pages;
 /// 부서 결정 · 소속 검사는 TenantPageFilter 가 한다.
 /// </summary>
 public class TenantHomeModel(TenantContext tenant, FamilyTeamService teams, FamilyJoinService familyJoin, HomeService home, AccountService accounts,
-    PhotoService photos, TodoService todo, Prayer365Service prayer365, MessageService msgs,
+    PhotoService photos, Prayer365Service prayer365, MessageService msgs,
     BirthdayGiftService birthdays, GiftOrderService gifts, IntroService intro,
     SermonService sermons, ChallengeBible.Domain.Time.TenantClock clock, ChallengeCardService cards) : PageModel, ITitled
 {
@@ -93,9 +93,6 @@ public class TenantHomeModel(TenantContext tenant, FamilyTeamService teams, Fami
             Ring = ChallengeCardService.RingOf(Data, tenant.Current.Slug) is { } gr ? gr with { Href = "/account/login?returnUrl=" + Uri.EscapeDataString($"/{tenant.Current.Slug}/challenge") } : null;
             return Page();
         }
-
-        if (TempData.Remove(ChallengeBible.Web.Pages.Account.LoginModel.TodoCheckKey) && await todo.ShouldRedirectAsync(ct))
-            return Redirect($"/{tenant.Current.Slug}/todo");
 
         var me = User.UserName()!;
         var afterLogin = TempData.Remove(MsgBandKey);

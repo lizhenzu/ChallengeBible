@@ -44,7 +44,6 @@ public class ImpersonateSwitchModel(UserSwitchService switcher, AccountService a
         }
         await CurrentUser.SignInAsync(HttpContext, await accounts.ToSignedInAsync(target, ct), admin);
         var next = UserSwitchService.Next(Back, slug);
-        if (next == "/" + slug) TempData[LoginModel.TodoCheckKey] = "1";   // 부서 홈으로 가면 로그인 직후처럼 할 일 화면으로(R-309, 2026-11-16 사용자)
         return LocalRedirect(next);
     }
 

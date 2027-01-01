@@ -11,11 +11,6 @@
 .tdn .tn-dept { position: relative; flex: none; min-width: 48px; justify-content: flex-end; padding-right: 9px; }   /* 「부서홈 | 홈으로」(R-409) */
 .tdn .tn-dept::after { content: ""; position: absolute; right: 0; top: 16px; width: 1px; height: 12px; background: var(--line); }
 
-.tn-snooze { margin-top: 8px; }
-.tn-snooze summary { min-height: 44px; display: flex; align-items: center; font-size: var(--fs-cap); color: var(--mut); cursor: pointer; list-style: none; }
-.tn-snooze summary::-webkit-details-marker { display: none; }
-.tn-snooze form { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0 0 8px; }
-.tn-snooze small { font-size: var(--fs-cap); color: var(--sub); }
 .tn-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .tn-chips button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-chip); background: var(--card); color: var(--sub);
   font-size: var(--fs-label); font-weight: 600; cursor: pointer; }

@@ -35,9 +35,4 @@ public class TodoModel(PlatformTodoService todo, LeaveService leave) : PageModel
         return Redirect("/platform/todo");
     }
 
-    public async Task<IActionResult> OnPostSnoozeAsync(int days, CancellationToken ct)
-    {
-        await todo.SnoozeAsync(User.UserName()!, days, ct);
-        return Redirect("/platform");
-    }
 }

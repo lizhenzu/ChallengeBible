@@ -55,7 +55,6 @@ public class AccountsModel(PlatformAccountService accounts, ImpersonationService
         }
         await CurrentUser.SignInAsync(HttpContext, await signed.ToSignedInAsync(target, ct), Me);
         if (SafeGo(Go) is { } go) return Redirect(go);   // 부서 관리 홈으로 바로
-        TempData[Account.LoginModel.TodoCheckKey] = "1";   // 가장도 로그인 직후처럼: 할 일이 있으면 할 일 화면으로(R-309, 2026-11-16 사용자)
         return Redirect("/");
     }
 
