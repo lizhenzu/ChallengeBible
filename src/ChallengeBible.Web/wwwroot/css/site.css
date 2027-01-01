@@ -5559,3 +5559,7 @@ html.press-on :is(a, button:not(.rv-b, .cw-vp > button), label, summary, [role="
 .press-ripple > span.press-wave { border: 5px solid currentColor; animation-name: press-wave; animation-duration: .55s; animation-timing-function: cubic-bezier(.2, .6, .3, 1); }
 @keyframes press-dot { 0%, 35% { width: 16px; height: 16px; opacity: var(--o); } 100% { width: 24px; height: 24px; opacity: 0; } }
 @keyframes press-wave { 0% { width: 16px; height: 16px; border-width: 5px; opacity: var(--o); } 100% { width: 84px; height: 84px; border-width: 1px; opacity: 0; } }
+/* 전체 홈(/): 누른 자리에서 누른 모양만큼 채움. 점수 · 내 계정 동그라미의 옛 채움은 이 화면에서 끈다 */
+.press-ripple > span.press-fill { inset: 0; width: auto; height: auto; border-radius: 0; transform: none; background: currentColor; animation: press-fill .5s ease-out .12s both; }
+@keyframes press-fill { 0% { clip-path: circle(8px at var(--x) var(--y)); opacity: .34; } 60% { clip-path: circle(var(--far) at var(--x) var(--y)); opacity: .18; } 100% { clip-path: circle(var(--far) at var(--x) var(--y)); opacity: 0; } }
+html.press-full .mecirc.tapped::after, html.press-full .dh .dh-score.tapped::after { animation: none; }

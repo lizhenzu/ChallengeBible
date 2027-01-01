@@ -1,10 +1,12 @@
 // 누름 효과(ADR 0195): 홈 · 성경미션 · 성경통독 · 성경필사 · 365축복기도 · 부서홈 · 공지사항 · 자유게시판 · 찬양 · 앨범·동영상 · 소개 · 교사전용 화면 공통. 누른 자리에 진한 점이 생기고 고리 세 개가 살짝 퍼진다(겹물결).
 // 손이 닿을 때가 아니라 누른 것이 확정된 뒤(click)에 낸다 — 화면을 밀 때는 아무것도 안 나온다.
-// 칸 · 카드는 통째로 버튼 하나다(안의 진도 동그라미 · 도장은 따로 반응하지 않는다). 점수 · 내 계정 동그라미만 제 효과(_ChallengeBlock).
+// 칸 · 카드는 통째로 버튼 하나다(안의 진도 동그라미 · 도장은 따로 반응하지 않는다). 점수 · 내 계정 동그라미만 제 효과(_ChallengeBlock) — 전체 홈은 아래 full 을 따른다.
 // 통독 본문의 절 읽음 · 책갈피 동그라미(.rv-b)는 넣지 않는다 — 예전 효과 그대로(2027-01-01 사용자). 필사 쓰기의 절 진행 칸도 같다.
 // 대기 카드는 효과가 보인 뒤에 뜨게 늦춘다(wait.js 가 cbPressHold 를 읽는다).
 (() => {
-    window.cbPressHold = 300;
+    // 전체 홈(/)만: 점 · 고리에 더해 누른 자리에서 누른 모양만큼 채운다(2027-01-01 사용자). 점수 · 내 계정 동그라미도 같다.
+    const full = document.currentScript?.dataset.fill === 'on';
+    window.cbPressHold = full ? 450 : 300;   // 채움이 다 찬 것이 보인 뒤에 움직인다
     const PRESSABLE = 'a[href], button, label, summary, [role="button"], input[type="submit"], input[type="button"]';
     const clear = () => document.querySelectorAll('.press-ripple').forEach((n) => n.remove());
     // 눌리는 곳의 바탕이 진하면 흰 원, 연하면 초록 원
@@ -41,9 +43,14 @@
         const direct = e.target.matches('.bbs-pick input, .al-pick input') && getComputedStyle(e.target).pointerEvents !== 'none';
         if (e.button !== 0 || !e.detail || (e.target.matches('label input') && !direct)) return;   // detail 0 = 손이 아닌 click · label 이 안쪽 입력에 한 번 더 보내는 click 은 건너뛴다
         const el = e.target.closest?.(PRESSABLE);
-        if (!el || el.matches(':disabled, [aria-disabled="true"], .dh-score, .mecirc, .rv-b, .cw-vp > button') || el.control?.disabled) return;   // 퀴즈 보기는 안쪽 입력만 disabled
+        if (!el || (!full && el.matches('.dh-score, .mecirc')) || el.matches(':disabled, [aria-disabled="true"], .rv-b, .cw-vp > button') || el.control?.disabled) return;   // 퀴즈 보기는 안쪽 입력만 disabled
         if (el.control?.matches('textarea, select, input:not([type="checkbox"]):not([type="radio"]):not([type="file"])')) return;   // 글 쓰는 칸을 감싼 label 은 버튼이 아니다
-        const r = el.getBoundingClientRect();
+        // 점수 동그라미는 링 바깥 가장자리(칸보다 3.45% 안)까지만
+        const rect = () => {
+            const b = el.getBoundingClientRect(), i = full && el.matches('.dh-score') ? b.width * .0345 : 0;
+            return new DOMRect(b.left + i, b.top + i, b.width - 2 * i, b.height - 2 * i);
+        };
+        const r = rect();
         if (!r.width || !r.height) return;
         clear();
         until = Date.now() + window.cbPressHold;
@@ -53,6 +60,16 @@
         box.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(el).borderRadius}`;
         // 부서홈 계정 동그라미는 테두리만 진하고 안은 연해서 흰 원이 안 보인다
         const color = !el.matches('.wl-icon-btn') && isDark(el) ? '#fff' : (getComputedStyle(el).getPropertyValue('--c').trim() || '#1f9d55');   // 홈 도전 칸은 제 색
+        if (full) {   // 누른 자리에서 가장 먼 가장자리까지. 점 · 고리보다 아래에 깔린다
+            const x = e.clientX - r.left, y = e.clientY - r.top;
+            const round = getComputedStyle(el).borderRadius === '50%' && Math.abs(r.width - r.height) < 1;
+            const far = round ? Math.hypot(x - r.width / 2, y - r.height / 2) + r.width / 2
+                : Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+            const fill = document.createElement('span');
+            fill.className = 'press-fill';
+            fill.style.cssText = `--x:${x}px;--y:${y}px;--far:${far + 1}px;color:${color}`;
+            box.appendChild(fill);
+        }
         // 점 하나 + 고리 셋. 마지막 고리가 끝나면 덮개를 걷는다
         for (const [cls, delay, strong] of [['press-dot', 0, .85], ['press-wave', 0, .7], ['press-wave', .13, .55], ['press-wave', .26, .4]]) {
             const part = document.createElement('span');
@@ -68,7 +85,7 @@
         // 누른 것이 닫히거나 가려지면 효과도 바로 없애고, 밀려 움직이면 따라간다 — 뒤 화면에 남지 않게
         const watch = () => {
             if (!box.isConnected) return;
-            const at = el.getBoundingClientRect(), dx = at.left - r.left, dy = at.top - r.top;
+            const at = rect(), dx = at.left - r.left, dy = at.top - r.top;
             box.style.translate = `${dx}px ${dy}px`;
             const hit = document.elementFromPoint(e.clientX + dx, e.clientY + dy);
             if (!el.isConnected || !at.width || !hit || el.checkVisibility?.({ visibilityProperty: true }) === false
@@ -81,4 +98,5 @@
     window.addEventListener('pageshow', clear);
     document.addEventListener('cb:wait', clear);   // 대기 카드가 뜨면 바로 없앤다(wait.js)
     document.documentElement.classList.add('press-on');
+    if (full) document.documentElement.classList.add('press-full');
 })();

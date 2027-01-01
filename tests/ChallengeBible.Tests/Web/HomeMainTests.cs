@@ -58,6 +58,9 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
     {
         var (c, _) = await Member("press", Roles.Participant);
         Assert.Contains("/js/press", await _app.CreateClient().GetStringAsync("/"));   // 전체 홈(로그인 전)
+        Assert.Contains("data-fill=\"on\"", await _app.CreateClient().GetStringAsync("/"));   // 채움 효과는 전체 홈만(로그인 전 · 후)
+        Assert.Contains("data-fill=\"on\"", await c.GetStringAsync("/?home=1"));   // 부서가 하나면 / 는 부서 홈으로 넘어간다
+        Assert.DoesNotContain("data-fill", await c.GetStringAsync("/jamsil-kids"));
         foreach (var url in new[] { "/jamsil-kids", "/jamsil-kids/word-mission", "/jamsil-kids/word", "/jamsil-kids/quiz", "/jamsil-kids/prayer" })
             Assert.Contains("/js/press", await c.GetStringAsync(url));
         foreach (var url in new[] { "", "/list", "/read/1/1", "/search", "/rounds", "/bookmarks", "/participants" })
