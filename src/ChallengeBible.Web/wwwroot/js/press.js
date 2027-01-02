@@ -20,7 +20,7 @@
         return false;
     };
     // 누를 칸의 모양이 눈에 보이는가(ADR 0195 「효과를 정하는 룰」). 옆(왼 · 오른쪽) 구분선은 칸의 모양이 아니다
-    const clearColor = (c) => c === 'transparent' || /[,/]\s*0\)$/.test(c);
+    const clearColor = (c) => c === 'transparent' || /^rgba\([^)]*,\s*0\)$|\/\s*0\)$/.test(c);
     const painted = (n) => {
         const s = getComputedStyle(n);
         return !clearColor(s.backgroundColor) || s.backgroundImage !== 'none' || s.boxShadow !== 'none'
@@ -28,12 +28,12 @@
     };
     // 자기 · 자기를 꽉 채운 안쪽(카드 · 사진) · 자기만 감싼 바깥 줄(li 의 구분선) 가운데 하나라도 칠해져 있으면 모양이 있다
     const shaped = (el) => {
-        if (el.matches('.dh-score') || painted(el)) return true;   // 점수 동그라미는 그림(SVG) 고리가 모양이다
+        if (el.matches('.dh-score, .mecirc, .rv-rh, .sn-row') || painted(el)) return true;   // 점수 · 내 계정 동그라미(그림 고리), 설정 카드의 줄(마지막 줄은 카드 가장자리가 선), 안에 버튼이 보이는 펼침 줄
         const r = el.getBoundingClientRect();
         const fills = (n, k) => { const b = n.getBoundingClientRect(); return b.width >= r.width * k && b.height >= r.height * k; };
-        if ([...el.querySelectorAll('*')].some((n) => fills(n, .8) && (n.matches('img, video, canvas') || painted(n)))) return true;
+        if ([...el.querySelectorAll('*')].some((n) => fills(n, .65) && (n.matches('img, video, canvas') || painted(n)))) return true;
         const up = el.parentElement, b = up.getBoundingClientRect();
-        return b.width <= r.width * 1.1 && b.height <= r.height * 1.25 && painted(up);
+        return b.width <= r.width * 1.1 && b.height <= r.height * 1.6 && painted(up);   // 카드 위쪽을 덮는 링크도 카드다
     };
     // 누른 직후에 뜨는 팝업 · 메뉴(새로 붙거나 hidden 이 풀리는 것)는 효과가 보인 뒤에 보이게: 0.3초 동안 숨겨 둔다
     let until = 0;
