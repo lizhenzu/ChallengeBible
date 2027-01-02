@@ -123,6 +123,26 @@ public partial class MissionFlowTests : IClassFixture<WebApplicationFactory<Prog
         Assert.Equal(parent ? 1 : 0, j.GetProperty("pointsEarned").GetInt32());
     }
 
+    [Theory]   // ADR 0198: 「부모님께 읽어드렸어요」는 학생에게만
+    [InlineData(Roles.Guardian)]
+    [InlineData(Roles.Teacher)]
+    [InlineData(Roles.TenantAdmin)]
+    public async Task R20_부모님께_읽기는_학생에게만(string role)
+    {
+        var c = await Member("younghee", role);
+        var html = await c.GetStringAsync("/jamsil-kids/word");
+        var read = await c.GetStringAsync("/jamsil-kids/read?from=word");
+        foreach (var page in new[] { html, read })
+        {
+            Assert.Contains("data-item=\"Word.Me\"", page);
+            Assert.DoesNotContain("data-item=\"Word.Parent\"", page);
+            Assert.DoesNotContain("둘 중 하나만 눌러도", page);
+        }
+        var r = await Api(c, TokenRx().Match(html).Groups[1].Value, "/api/jamsil-kids/missions/word", new { date = "2027-01-05", items = new[] { "Word.Parent" } });
+        var j = JsonDocument.Parse(await r.Content.ReadAsStringAsync()).RootElement;
+        Assert.Equal(0, j.GetProperty("pointsEarned").GetInt32());
+    }
+
     [Fact]
     public async Task R23_아무것도_고르지_않으면_거절()
     {
