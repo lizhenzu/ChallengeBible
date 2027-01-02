@@ -292,7 +292,7 @@ public partial class MessageTests : IClassFixture<WebApplicationFactory<Program>
         Assert.DoesNotContain(">답장<", await sa.GetStringAsync($"/messages/{id}"));   // 자동 알림은 답장 없음
     }
 
-    /// <summary>R-340(2026-11-20 사용자): 부서 참여는 승인 없이 바로 — 그 부서 관리자와 플랫폼 관리자에게만 통보 쪽지가 가고, 다른 부서 관리자 · 일반 교사는 안 받는다.</summary>
+    /// <summary>R-340(2026-11-20 사용자): 부서 참여는 승인 없이 바로 — 그 부서 늘 관리자(ADR 0197)와 플랫폼 관리자에게만 통보 쪽지가 가고, 다른 부서 관리자 · 일반 교사는 안 받는다.</summary>
     [Fact]
     public async Task R340_부서_참여는_바로_되고_그_부서_관리자와_플랫폼_관리자에게_통보()
     {
