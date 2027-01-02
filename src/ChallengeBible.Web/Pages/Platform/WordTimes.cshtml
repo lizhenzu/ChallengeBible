@@ -2,20 +2,35 @@
 @model ChallengeBible.Web.Pages.Platform.WordTimesModel
 @using ChallengeBible.Infrastructure.Data
 @using ChallengeBible.Web.Pages.Platform
-@* 절별 시간표(ADR 0191, R-428, 확정 시안 절별시간표): 장 표를 누르면 그 장의 절, 재생 단추를 누르면 그 절만 *@
+@* 절별 시간표(ADR 0191, R-428, 확정 시안 절별시간표 · 절별시간표관리): 범위 골라 듣기, 장 표를 누르면 그 장의 절, 재생 창에서 시작 고치기. 말씀 입력이 없어도 쓴다 *@
 @{ var name = BibleBooks.NameOf(Model.Book.Book); }
 <partial name="_PlatformTop" />
 <main class="admin gut w760"><div class="wrap wc">
     <form id="wcTok" hidden>@Html.AntiForgeryToken()</form>
     <a class="qa-back" href="/platform/content/word/clips">‹ 영상 구간 편집</a>
     <div class="wm-head"><h1>절별 시간표</h1></div>
-    <p class="wc-lead">각 절이 영상 몇 분 몇 초에 시작하는지 적어 둔 표예요. 한 번 넣으면 해마다 다시 써요.</p>
+    <p class="wc-lead">말씀을 입력하지 않아도 듣고 고칠 수 있어요.</p>
+
+    @if (Model.Ranges.Count > 0)
+    {
+        var at = Model.Chapter is { Rows.Count: > 0 } now ? now.Chapter : Model.Ranges.Keys.First();
+        <section class="vt-range" aria-labelledby="vtRangeT" data-book="@name" data-at="@at">
+            <b id="vtRangeT">범위 골라 듣기</b>
+            @foreach (var (key, label) in new[] { ("s", "시작"), ("e", "끝") })
+            {
+                <div class="vt-lb">@label</div>
+                <div class="vt-pick"><span>@name</span><select data-ch="@key" aria-label="@label 장"></select><select data-vs="@key" aria-label="@label 절"></select></div>
+            }
+            <div class="vt-go" aria-live="polite"></div>
+        </section>
+        <script type="application/json" id="vtData">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Ranges, System.Text.Json.JsonSerializerOptions.Web))</script>
+    }
 
     <form method="get" class="vt-book">
         <select name="book" aria-label="성경 책" onchange="this.form.submit()">
             @for (byte b = 1; b <= 66; b++) { <option value="@b" selected="@(b == Model.Book.Book)">@BibleBooks.NameOf(b)</option> }
         </select>
-        <small>@(Model.Book.Chapters.Count)장 중 @(Model.Book.Count)장 있음</small>
+        <small>@(Model.Book.Count == Model.Book.Chapters.Count ? $"{Model.Book.Count}장 모두 있음" : $"{Model.Book.Chapters.Count}장 중 {Model.Book.Count}장 있음")</small>
     </form>
     <nav class="wc-cal" aria-label="@name 장">
         @foreach (var (ch, has) in Model.Book.Chapters)
@@ -26,10 +41,19 @@
     <div class="wc-lg" aria-hidden="true"><span class="wc-st" data-st="ok">시간표 있음</span> <span class="wc-st" data-st="no">아직</span></div>
 
     <div class="wc-dim" id="wcPlayer" hidden>
-        <section class="wc-player" role="dialog" aria-modal="true" aria-labelledby="wcTitle">
+        <section class="wc-player vt-player" role="dialog" aria-modal="true" aria-labelledby="wcTitle">
             <div class="wc-t" id="wcTitle"></div>
+            <p class="vt-text" id="vtText"></p>
             <div class="wc-v"><div id="wcYt"></div></div>
-            <div class="wc-cur">시작 <b class="num" id="wcS">0:00</b> ~ 끝 <b class="num" id="wcE">끝</b> · 지금 <span class="num" id="wcNow">0:00</span></div>
+            <div class="wc-cur"><span id="vtFrom">이 절 시작</span> <b class="num" id="wcS">0:00</b> · 지금 <b class="num" id="wcNow">0:00</b></div>
+            <div class="vt-edit">
+                <button type="button" class="btn vt-main" data-set="now">지금을 이 절 시작으로</button>
+                <div class="wc-ctl">
+                    <button type="button" class="btn" data-set="earlier">1초 일찍</button><button type="button" class="btn" data-set="later">1초 늦게</button>
+                    <button type="button" class="btn" data-set="again">처음부터 다시</button><button type="button" class="btn" data-set="next">다음 절</button>
+                </div>
+                <p class="vt-msg" id="vtMsg" role="status" hidden></p>
+            </div>
             <div class="wc-ctl"><button type="button" class="btn wc-close" data-set="close">닫기</button></div>
         </section>
     </div>
@@ -43,7 +67,7 @@
             @if (c.Rows.Count == 0) { <p class="wc-lead">@(c.VideoId is null ? "이 장은 듣기 영상이 없어요." : "이 장은 시간표가 아직 없어요.")</p> }
             @foreach (var r in c.Rows)
             {
-                <div class="wc-row vt" data-yt="@c.VideoId" data-len="@c.LengthSec" data-s="@r.StartSec" data-e="@r.EndSec" data-title="@name @(c.Chapter)장 @(r.Verse)절">
+                <div class="wc-row vt" data-yt="@c.VideoId" data-len="@c.LengthSec" data-s="@r.StartSec" data-e="@r.EndSec" data-title="@name @(c.Chapter)장 @(r.Verse)절" data-book="@Model.Book.Book" data-chapter="@c.Chapter" data-verse="@r.Verse">
                     <button type="button" class="wc-play" aria-label="@(r.Verse)절 듣기"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M1 0L10 6L1 12z" fill="currentColor" /></svg></button>
                     <b>@(r.Verse)절</b>
                     <span class="vt-t">@r.Text</span>
@@ -53,4 +77,4 @@
         </section>
     }
 </div></main>
-<script src="~/js/word-clips.js" asp-append-version="true" defer></script>
+<script src="~/js/word-times.js" asp-append-version="true" defer></script>

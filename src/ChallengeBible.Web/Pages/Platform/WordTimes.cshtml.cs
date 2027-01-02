@@ -16,12 +16,19 @@ public class WordTimesModel(VerseTimeService times) : PageModel, ITitled
     public VerseTimeBook Book { get; private set; } = new(0, []);
     public VerseTimeChapter? Chapter { get; private set; }
 
+    public SortedDictionary<short, VerseTimeRange> Ranges { get; private set; } = new();
+
     public async Task OnGetAsync(byte? book, short? ch, CancellationToken ct)
     {
         Book = await times.BookAsync(User.UserName()!, book, ct);
         var at = Book.Chapters.Any(c => c.Chapter == ch) ? ch : Book.Chapters.Where(c => c.Has).Select(c => (short?)c.Chapter).FirstOrDefault();
         if (at is { } chapter) Chapter = await times.ChapterAsync(User.UserName()!, Book.Book, chapter, ct);
+        Ranges = await times.RangesAsync(User.UserName()!, Book.Book, ct);
     }
+
+    /// <summary>한 절의 시작을 고친다(듣는 창의 단추).</summary>
+    public async Task<IActionResult> OnPostStartAsync(byte book, short chapter, string? video, short verse, int sec, CancellationToken ct) =>
+        await times.SetStartAsync(User.UserName()!, book, chapter, video, verse, sec, ct) is { } error ? BadRequest(error) : new JsonResult(new { ok = true });
 
     /// <summary>한 장의 시간표를 넣는다(음성에서 찾은 값, 클로드가 쓴다). 화면에는 단추가 없다.</summary>
     public async Task<IActionResult> OnPostPutAsync(string? json, CancellationToken ct)

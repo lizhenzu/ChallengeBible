@@ -26,6 +26,8 @@ public sealed record VerseTimeBook(byte Book, IReadOnlyList<(short Chapter, bool
     public int Count => Chapters.Count(c => c.Has);
 }
 public sealed record VerseTimeChapter(short Chapter, string? VideoId, int? LengthSec, IReadOnlyList<VerseTimeRow> Rows);
+/// <summary>범위 골라 듣기에 쓰는 한 장: yt = 영상, len = 길이, v = 절마다 [시작, 앞 절 끝].</summary>
+public sealed record VerseTimeRange(string Yt, int? Len, IReadOnlyList<int?[]> V);
 
 /// <summary>
 /// 절별 시간표(ADR 0191, R-428): 절마다 영상의 시작 초를 두고, 말씀 범위만 있으면 날짜별 구간(DailyWordClip)을 채운다.
@@ -105,7 +107,8 @@ public sealed class VerseTimeService(WordToolsService tools, TimeProvider time)
         await using var ctx = await tools.OpenAsync(actor, ct);
         var t = await ctx.VerseTimes.Where(x => x.BookId == day.Book && x.Chapter == chapter && x.YoutubeVideoId == video).ToDictionaryAsync(x => x.Verse, ct);
         if (which == "s" && c.StartSec is { } s && t.GetValueOrDefault(c.FromVerse) is { } row
-            && s > (t.GetValueOrDefault((short)(c.FromVerse - 1))?.StartSec ?? -1) && s < (t.GetValueOrDefault((short)(c.FromVerse + 1))?.StartSec ?? int.MaxValue))
+            && s > (t.GetValueOrDefault((short)(c.FromVerse - 1))?.StartSec ?? -1) && s < (t.GetValueOrDefault((short)(c.FromVerse + 1))?.StartSec ?? int.MaxValue)
+            && s <= (t.GetValueOrDefault((short)(c.FromVerse + 1))?.PrevEndSec ?? int.MaxValue))   // 이 절이 끝나는 초를 넘지 않게
         {
             row.PrevEndSec ??= c.FromVerse > 1 ? row.StartSec : null;   // 비어 있던 앞 절 끝이 시작을 따라 움직이지 않게
             if (row.PrevEndSec > s) row.PrevEndSec = s;   // 앞 절이 이 절의 첫소리까지 들려주지 않게
@@ -168,6 +171,46 @@ public sealed class VerseTimeService(WordToolsService tools, TimeProvider time)
         var text = await ctx.BibleVerses.AsNoTracking().Where(v => v.TranslationId == krv && v.BookId == book && v.Chapter == chapter).ToDictionaryAsync(v => v.Verse, v => v.Text, ct);
         return new(chapter, m?.YoutubeVideoId, m?.DurationSec, rows.Select((r, i) => new VerseTimeRow(r.Verse, text.GetValueOrDefault(r.Verse, ""), r.StartSec,
             i + 1 < rows.Count ? rows[i + 1].PrevEndSec ?? rows[i + 1].StartSec : null)).ToList());
+    }
+
+    /// <summary>책에서 시간표가 있는 장의 절별 [시작, 앞 절 끝](범위 골라 듣기).</summary>
+    public async Task<SortedDictionary<short, VerseTimeRange>> RangesAsync(string actor, byte book, CancellationToken ct = default)
+    {
+        await using var ctx = await tools.OpenAsync(actor, ct);
+        var videos = await VideosAsync(ctx, book, ct);
+        var rows = await ctx.VerseTimes.AsNoTracking().Where(t => t.BookId == book).ToListAsync(ct);
+        return new(rows.Where(t => videos.GetValueOrDefault(t.Chapter)?.YoutubeVideoId == t.YoutubeVideoId).GroupBy(t => t.Chapter).ToDictionary(g => g.Key,
+            g => new VerseTimeRange(videos[g.Key].YoutubeVideoId, videos[g.Key].DurationSec, g.OrderBy(t => t.Verse).Select(t => new int?[] { t.StartSec, t.PrevEndSec }).ToList())));
+    }
+
+    /// <summary>
+    /// 절별 시간표 화면에서 한 절의 시작을 고친다. 앞뒤 절의 시작 사이, 영상 길이 안의 값만 받는다. 이미 채운 날짜의 구간은 바꾸지 않는다.
+    /// 앞 절 끝은 시작과 붙어 있었으면 함께 옮기고, 새 시작보다 뒤면 당긴다. 바로 앞의 「없음」 절(같은 시각)도 함께 옮긴다.
+    /// </summary>
+    public async Task<string?> SetStartAsync(string actor, byte book, short chapter, string? video, short verse, int sec, CancellationToken ct = default)
+    {
+        await using var ctx = await tools.OpenAsync(actor, ct);
+        var media = (await VideosAsync(ctx, book, ct)).GetValueOrDefault(chapter);
+        if (media is null || media.YoutubeVideoId != video) return "그 장의 듣기 영상이 아니에요.";
+        var t = await ctx.VerseTimes.Where(x => x.BookId == book && x.Chapter == chapter && x.YoutubeVideoId == video).ToDictionaryAsync(x => x.Verse, ct);
+        if (!t.TryGetValue(verse, out var row)) return "시간표에 없는 절이에요.";
+        var krv = BibleTranslation.All.Single(x => x.Code == BibleTranslation.Krv).Id;
+        var blank = (await ctx.BibleVerses.AsNoTracking().Where(v => v.TranslationId == krv && v.BookId == book && v.Chapter == chapter && v.Text.Contains("없음") && v.Text.Length < 8).Select(v => v.Verse).ToListAsync(ct)).ToHashSet();
+        var old = row.StartSec;
+        var first = verse;
+        while (first > 1 && blank.Contains((short)(first - 1)) && t.GetValueOrDefault((short)(first - 1))?.StartSec == old) first--;
+        if (sec < 0 || sec >= (media.DurationSec ?? int.MaxValue) || sec < (t.GetValueOrDefault((short)(first - 1))?.StartSec ?? 0)
+            || sec > (t.GetValueOrDefault((short)(verse + 1)) is { } after ? after.PrevEndSec ?? after.StartSec : int.MaxValue)) return "앞뒤 절의 시각을 벗어나요.";
+        var now = time.GetUtcNow().UtcDateTime;
+        for (var v = first; v <= verse; v++)
+        {
+            var r = t[v];
+            if (v > 1) r.PrevEndSec = r.PrevEndSec is not { } e || e >= old || e > sec ? sec : e;
+            (r.StartSec, r.UpdatedUtc) = (sec, now);
+        }
+        Log(ctx, actor, "VerseTimeSet", $"{BibleBooks.NameOf(book)} {chapter}:{verse} {old}초에서 {sec}초로");
+        await ctx.SaveChangesAsync(ct);
+        return null;
     }
 
     private static async Task<Dictionary<short, ChapterMedia>> VideosAsync(AppDbContext ctx, byte book, CancellationToken ct) =>

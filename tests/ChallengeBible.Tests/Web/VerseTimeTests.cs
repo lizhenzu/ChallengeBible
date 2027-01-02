@@ -180,4 +180,59 @@ public partial class VerseTimeTests(WebApplicationFactory<Program> app) : IClass
         Assert.Contains("넷째 절 본문", html);
         Assert.Contains("이 장은 시간표가 아직 없어요.", await c.GetStringAsync(Times + "?book=40&ch=3"));
     }
+
+    private static Task<HttpResponseMessage> Start(HttpClient c, int chapter, string video, int verse, int sec) =>
+        Post(c, Times, Times + "?handler=Start", ("book", "40"), ("chapter", $"{chapter}"), ("video", video), ("verse", $"{verse}"), ("sec", $"{sec}"));
+
+    private (int S, int? E) Row(int chapter, int verse)
+    {
+        using var raw = InMemoryDb.Raw(_db);
+        var t = raw.VerseTimes.Single(x => x.Chapter == chapter && x.Verse == verse);
+        return (t.StartSec, t.PrevEndSec);
+    }
+
+    [Fact]
+    public async Task R428_시간표_화면에서_한_절의_시작을_고치고_채운_날은_그대로다()
+    {
+        var c = await Operator();
+        await Tables(c);
+        await Fill(c);
+        var filled = Saved(1);
+
+        Assert.Equal(HttpStatusCode.OK, (await Start(c, 1, V1, 2, 17)).StatusCode);   // 붙어 있던 앞 절 끝은 함께
+        Assert.Equal((17, 17), Row(1, 2));
+        Assert.Equal(HttpStatusCode.OK, (await Start(c, 1, V1, 4, 42)).StatusCode);   // 음악 앞의 앞 절 끝은 그대로
+        Assert.Equal((42, 36), Row(1, 4));
+        Assert.Equal(HttpStatusCode.OK, (await Start(c, 1, V1, 4, 30)).StatusCode);   // 앞 절 끝보다 앞이면 당긴다
+        Assert.Equal((30, 30), Row(1, 4));
+        Assert.Equal(HttpStatusCode.BadRequest, (await Start(c, 1, V1, 3, 31)).StatusCode);   // 3절이 끝나는 초보다 뒤
+        Assert.Equal(HttpStatusCode.OK, (await Start(c, 1, V1, 1, 3)).StatusCode);
+        Assert.Equal((3, (int?)null), Row(1, 1));
+        Assert.Equal(filled, Saved(1));
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await Start(c, 1, V1, 2, 2)).StatusCode);    // 앞 절 시작보다 앞
+        Assert.Equal(HttpStatusCode.BadRequest, (await Start(c, 1, V1, 2, 26)).StatusCode);   // 다음 절 시작보다 뒤
+        Assert.Equal(HttpStatusCode.BadRequest, (await Start(c, 1, V1, 6, 90)).StatusCode);   // 영상 길이
+        Assert.Equal(HttpStatusCode.BadRequest, (await Start(c, 1, V2, 2, 18)).StatusCode);   // 다른 영상
+        Assert.Equal(HttpStatusCode.BadRequest, (await Start(c, 1, V1, 9, 70)).StatusCode);   // 없는 절
+        Assert.Equal((17, 17), Row(1, 2));
+        Assert.Equal(HttpStatusCode.BadRequest, (await c.PostAsync(Times + "?handler=Start", new FormUrlEncodedContent([new("sec", "1")]))).StatusCode);
+    }
+
+    [Fact]
+    public async Task R428_말씀이_없어도_메뉴에서_들어와_범위를_고른다()
+    {
+        var c = await Operator();
+        await Tables(c);
+        using (var raw = InMemoryDb.Raw(_db)) { raw.DailyWords.RemoveRange(raw.DailyWords); raw.SaveChanges(); }
+        var html = await c.GetStringAsync(Times);
+        Assert.Contains("말씀을 입력하지 않아도 듣고 고칠 수 있어요.", html);
+        Assert.Contains("범위 골라 듣기", html);
+        Assert.Contains("\"1\":{\"yt\":\"aaaaaaaaaa1\",\"len\":90,\"v\":[[5,null],[15,15]", html);
+        Assert.Contains("지금을 이 절 시작으로", html);
+        Assert.Matches(@"/js/word-times(\.\w+)?\.js", html);   // 게시 때 파일 이름에 지문이 붙는다
+        Assert.Matches("href=\"/platform/content/word/times\"[^>]*aria-current", html);
+        Assert.DoesNotMatch("href=\"/platform/content/word/check\"[^>]*aria-current", html);
+    }
+
 }

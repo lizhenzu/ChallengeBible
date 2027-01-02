@@ -5548,3 +5548,25 @@ body:has(main.fmt) .fmt-who label { border-radius: 5px; }
 .wc-c[aria-current] { box-shadow: 0 0 0 2px var(--ring); }
 .wc-row.vt { grid-template-columns: 32px 40px minmax(0, 1fr) auto; font-size: 13.5px; }
 .vt-t { color: #4B5563; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 절별 시간표 관리(확정 시안 절별시간표관리) */
+.vt-range { display: grid; gap: 6px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--rule); border-radius: 14px; background: #fff; }
+.vt-lb { color: #4B5563; font-size: 12.5px; font-weight: 700; margin-top: 2px; }
+.vt-pick { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.vt-pick span, .vt-pick select { min-width: 0; min-height: 44px; border: 1px solid var(--rule); border-radius: 9px; background: #fff; font-size: 16px; font-weight: 800; text-align: center; }
+.vt-pick span { display: grid; place-items: center; font-size: 14px; }
+.vt-go { display: grid; gap: 8px; margin-top: 6px; }
+.vt-go.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vt-go p { margin: 0; color: #4B5563; font-size: 13.5px; font-weight: 700; text-align: center; }
+.btn.vt-main { width: 100%; min-height: 48px; background: var(--accent); color: #fff; border: 0; font-size: 16px; }
+.btn.vt-ol { min-height: 44px; background: #fff; color: #1B1F24; border: 1px solid #c9ced6; font-size: 14px; }
+.vt-text { margin: 0; color: #D1D5DB; font-size: 13.5px; line-height: 1.5; max-height: 4.5em; overflow-y: auto; }
+.vt-text:empty { display: none; }
+.vt-edit { display: grid; gap: 8px; }
+.vt-edit[hidden] { display: none; }
+.vt-msg { margin: 0; padding: 9px; border-radius: 9px; background: #E7F7EF; color: #0B6B50; font-size: 13.5px; font-weight: 700; text-align: center; }
+.vt-msg.bad { background: #FDECEC; color: #9B1C1C; }
+.vt-msg[hidden] { display: none; }
+.vt-player .wc-ctl .btn { background: #374151; color: #fff; }
+.vt-player > .wc-ctl { grid-template-columns: minmax(0, 1fr); }
+.vt-player .wc-t { font-size: 17px; }
+.vt-player .wc-close { min-height: 52px; font-size: 17px; }
