@@ -85,7 +85,7 @@ public class LandingTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains(">불편사항 접수</a>", html);
         Assert.Contains(">앱 설치</a>", html);   // 설치 띠 + 주소
         Assert.DoesNotContain("개선사항 · 불편사항 접수", html);   // 큰 상자 두 개 · 설치 띠는 푸터로 모았다
-        Assert.Contains("<p class=\"lf-addr\">서울특별시 송파구 석촌호수로 102</p>", html);
+        Assert.Contains("<span>서울특별시 송파구 석촌호수로 102</span><b>지도 보기</b></a>", html);
         Assert.DoesNotContain("data-pnav-open", html);     // 로그인 전에는 ☰ 가 없다(2026-11-25 사용자)
         Assert.DoesNotContain("id=\"pnav\"", html);
     }
