@@ -65,7 +65,7 @@
                         <dt>@label</dt>@if (!string.IsNullOrWhiteSpace(num)) { <dd>@num @if (d.Length >= 9) { <a href="tel:@d">전화</a><a href="sms:@d">문자</a> }</dd> } else { <dd class="no">—</dd> }
                     }
                 </dl>
-                <div class="kF"><span class="ms @(k.Missing.Count == 0 ? "ok" : "")">@(k.Missing.Count == 0 ? "정보 모두 있음" : "빠진 정보 · " + string.Join(" · ", k.Missing))</span>
+                <div class="kF"><span class="ms @(k.Missing.Count == 0 ? "ok" : "")">@(k.Missing.Count == 0 ? "생일 · 전화 있음" : "빠진 정보 · " + string.Join(" · ", k.Missing))</span>
                     <button type="button" class="ed js-edit">정보 수정</button></div>
             </article>
         }
@@ -87,7 +87,7 @@
     <div class="rb-shH"><div><b id="rbShName">이름</b><small>@c.Name · 교적 정보 수정</small></div><button type="button" class="rb-shX" id="rbShClose" aria-label="닫기">닫기</button></div>
     <div class="rb-fg">
         <div class="rb-f" id="rbFBirth"><label>생일 (월 · 일)</label><div class="bd2"><input id="rbMonth" type="number" inputmode="numeric" placeholder="월" aria-label="생일 월" /><input id="rbDay" type="number" inputmode="numeric" placeholder="일" aria-label="생일 일" /></div><div class="em"></div></div>
-        <div class="rb-f"><label for="rbSchool">학교</label><input id="rbSchool" type="text" maxlength="30" placeholder="예: 새싹초 3학년" /></div>
+        <div class="rb-f"><label for="rbSchool">학교</label><input id="rbSchool" type="text" maxlength="30" placeholder="예: 새싹초 3학년 2반" /></div>
         <div class="rb-f"><label for="rbAddr">주소</label><input id="rbAddr" type="text" maxlength="80" autocomplete="off" /></div>
         <div class="rb-f"><label for="rbP1">본인 전화</label><input id="rbP1" type="tel" maxlength="20" placeholder="010-0000-0000" /></div>
         <div class="rb-f"><label for="rbP2">엄마 전화</label><input id="rbP2" type="tel" maxlength="20" placeholder="010-0000-0000" /></div>
@@ -106,7 +106,7 @@
         <section class="pr-page">
             <div class="pr-h">
                 <h2>@c.Name<small>교적부</small></h2>
-                <div>@if (c.Teachers.Count == 0) { <text>담임 미배정</text> } else { <text>담임 @string.Join(" · ", c.Teachers.Select(x => x.Name)) @t.Phone</text> }<br />학생 @(kids.Count)명 · @(Model.Today.Year)년 @(Model.Today.Month)월 @(Model.Today.Day)일 출력</div>
+                <div>@if (c.Teachers.Count == 0) { <text>담임 미배정</text> } else { <text>담임 @string.Join(" · ", c.Teachers.Select(x => $"{x.Name} {x.Phone}".Trim()))</text> }<br />학생 @(kids.Count)명 · @(Model.Today.Year)년 @(Model.Today.Month)월 @(Model.Today.Day)일 출력</div>
             </div>
             <div class="pr-g">
                 @for (var n = 0; n < pages[i].Length; n++)
