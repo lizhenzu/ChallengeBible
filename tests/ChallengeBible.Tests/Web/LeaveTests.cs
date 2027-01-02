@@ -37,6 +37,7 @@ public partial class LeaveTests : IClassFixture<WebApplicationFactory<Program>>
         Add("kadmin", "유년관리", _kids, Roles.Teacher, Roles.TenantAdmin);
         Add("eadmin", "초등관리", _elem, Roles.Teacher, Roles.TenantAdmin);
         Add("friend", "김친구", _kids, Roles.Participant);
+        InMemoryDb.MakeAlwaysAdmin(_db, _u["kadmin"].Id);   // 부서 알림은 늘 관리자만(ADR 0197)
         var sa = InMemoryDb.SeedAccount(_db, "superadmin@example.com", "운영자");
         InMemoryDb.AddRole(_db, sa.Id, IdentityRoles.SuperAdmin);
         using var raw = InMemoryDb.Raw(_db);

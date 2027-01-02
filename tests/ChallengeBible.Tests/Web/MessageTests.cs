@@ -4,6 +4,7 @@ using ChallengeBible.Infrastructure.Data;
 using ChallengeBible.Infrastructure.Tenancy;
 using ChallengeBible.Tests.Support;
 using ChallengeBible.Web.Services;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -297,13 +298,19 @@ public partial class MessageTests : IClassFixture<WebApplicationFactory<Program>
     {
         Add("kadmin", "유년관리", _kids, Roles.Teacher);
         Add("eadmin", "초등관리", _elem, Roles.Teacher);
+        Add("klead", "유년부장", _kids, Roles.Teacher);   // 역할로 관리자가 된 사람(부장)
         using (var raw = InMemoryDb.Raw(_db))
         {
+            foreach (var (k, code) in new[] { ("kadmin", UserRole.AdminCode), ("eadmin", UserRole.AdminCode), ("klead", "T1005") })
+            {
+                var id = raw.Users.Single(u => u.UserName == _u[k]).Id;
+                raw.DeptRoles.IgnoreQueryFilters().Single(d => d.UserId == id).RoleCode = code;
+            }
             foreach (var u in raw.Users) u.PasswordHash ??= new PasswordHasher<AppUser>().HashPassword(u, "1234");
             foreach (var t in raw.Tenants) t.JoinListed = true;
             raw.SaveChanges();
         }
-        foreach (var k in new[] { "kadmin", "eadmin" }) InMemoryDb.AddRole(_db, InMemoryDb.Raw(_db).Users.Single(u => u.UserName == _u[k]).Id, IdentityRoles.Admin);
+        foreach (var k in new[] { "kadmin", "eadmin", "klead" }) InMemoryDb.AddRole(_db, InMemoryDb.Raw(_db).Users.Single(u => u.UserName == _u[k]).Id, IdentityRoles.Admin);
 
         var c = _app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         var tok = TokenRx().Match(await c.GetStringAsync("/account/signup")).Groups[1].Value;
@@ -320,6 +327,7 @@ public partial class MessageTests : IClassFixture<WebApplicationFactory<Program>
         Assert.Contains("superadmin", to);
         Assert.DoesNotContain(_u["eadmin"], to);   // 다른 부서 관리자는 안 받는다
         Assert.DoesNotContain(_u["eunhye"], to);   // 관리자 아닌 교사도 안 받는다
+        Assert.DoesNotContain(_u["klead"], to);   // 역할로 관리자가 된 사람은 안 받는다(ADR 0197)
     }
 
     // R-358: 인명 검색 — 교사 · 관리자만, 유년부 /AddressBook 과 같은 검색 · 쪽지

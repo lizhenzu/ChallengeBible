@@ -191,7 +191,7 @@ public sealed class PasswordRecoveryService(
         return rows.OrderBy(r => DeptOrder.Key(r.Name)).ThenBy(r => r.Name, StringComparer.Ordinal).Select(r => new RecoverDept(r.Id, r.Name)).ToList();
     }
 
-    /// <summary>그 부서 관리자(와 플랫폼 관리자)에게 도움 요청 쪽지. 부서가 없거나 횟수를 넘거나 이름이 비면 false.</summary>
+    /// <summary>그 부서 늘 관리자(와 플랫폼 관리자)에게 도움 요청 쪽지(ADR 0197). 부서가 없거나 횟수를 넘거나 이름이 비면 false.</summary>
     public async Task<bool> RequestHelpAsync(int tenantId, string? name, string? contact, string ip, CancellationToken ct = default)
     {
         var n = Clean(name, MaxName);

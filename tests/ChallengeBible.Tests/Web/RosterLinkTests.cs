@@ -36,6 +36,7 @@ public partial class RosterLinkTests : IClassFixture<WebApplicationFactory<Progr
         var adm = InMemoryDb.SeedAccount(_db, "kadmin@example.com", "유년관리");
         InMemoryDb.SeedMembership(_db, _kids.Id, adm.UserName!, MembershipStatus.Approved, Roles.Teacher);
         InMemoryDb.AddRole(_db, adm.Id, IdentityRoles.Admin);
+        InMemoryDb.MakeAlwaysAdmin(_db, adm.Id);   // 부서 알림은 늘 관리자만(ADR 0197)
         var sa = InMemoryDb.SeedAccount(_db, "superadmin@example.com", "운영자");
         InMemoryDb.AddRole(_db, sa.Id, IdentityRoles.SuperAdmin);
         using var raw = InMemoryDb.Raw(_db);

@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace ChallengeBible.Web.Pages.Account;
 
-/// <summary>`/account/recover-help` 선생님께 도움 요청(ADR 0158): 부서 · 이름(· 연락 방법)만 받아 그 부서 관리자 쪽지로 보낸다.</summary>
+/// <summary>`/account/recover-help` 선생님께 도움 요청(ADR 0158): 부서 · 이름(· 연락 방법)만 받아 그 부서 늘 관리자 쪽지로 보낸다(ADR 0197).</summary>
 public class RecoverHelpModel(PasswordRecoveryService recovery) : PageModel, ITitled
 {
     public string Title => "선생님께 도움 요청";

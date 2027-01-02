@@ -25,7 +25,7 @@ public sealed class OnboardService(JoinService join, MessageService msgs)
     /// <summary>초대 코드의 부서(없거나 정지면 null).</summary>
     public Task<JoinTarget?> FindAsync(string code, CancellationToken ct = default) => join.LookupAsync(code, ct);
 
-    /// <summary>고른 부서 · 역할로 바로 소속하고 그 부서 관리자 · 플랫폼 관리자에게 알린다. 실패하면 알림 문구를 돌려준다.</summary>
+    /// <summary>고른 부서 · 역할로 바로 소속하고 그 부서 늘 관리자 · 플랫폼 관리자에게 알린다(ADR 0197). 실패하면 알림 문구를 돌려준다.</summary>
     public async Task<string?> PlaceAsync(string userName, string displayName, int tenantId, string roleKind, CancellationToken ct = default, string? code = null)
     {
         var target = (await DeptsAsync(code, ct)).FirstOrDefault(d => d.TenantId == tenantId);   // 목록 밖 부서는 그 부서 코드가 있어야(ApplyAsync 도 다시 본다)

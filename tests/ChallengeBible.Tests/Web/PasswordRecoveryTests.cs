@@ -278,6 +278,7 @@ public partial class PasswordRecoveryTests : IClassFixture<WebApplicationFactory
         var t = InMemoryDb.SeedTenant(_db, "kids", "KIDS");
         InMemoryDb.SeedAccount(_db, "adm@example.com", "선생님");
         InMemoryDb.SeedMembership(_db, t.Id, "adm", MembershipStatus.Approved, Roles.TenantAdmin);
+        using (var raw0 = InMemoryDb.Raw(_db)) InMemoryDb.MakeAlwaysAdmin(_db, raw0.Users.Single(u => u.UserName == "adm").Id);
         using var sc = _app.Services.CreateScope();
         var s = Svc(sc);
         Assert.False(await s.RequestHelpAsync(t.Id, "  ", "010", "7.7.7.7"));

@@ -1,3 +1,4 @@
+using ChallengeBible.Web.Services;
 using ChallengeBible.Infrastructure.Data;
 using ChallengeBible.Infrastructure.Tenancy;
 using Microsoft.EntityFrameworkCore;
@@ -42,6 +43,14 @@ public sealed class InMemoryDb(string name, RequestScope scope) : IAppDb
 
     /// <summary>플랫폼 관리자로 만든다.</summary>
     public static void MakePlatformAdmin(string name, AppUser user) => AddRole(name, user.Id, IdentityRoles.SuperAdmin);
+
+    /// <summary>늘 관리자로: 소속 역할을 어드민(T1030)으로 바꾼다(부서 알림은 이 사람만 받는다, ADR 0197).</summary>
+    public static void MakeAlwaysAdmin(string name, string userId)
+    {
+        using var db = Raw(name);
+        foreach (var d in db.DeptRoles.Where(d => d.UserId == userId)) d.RoleCode = UserRole.AdminCode;
+        db.SaveChanges();
+    }
 
     public static void AddRole(string name, string userId, string role)
     {

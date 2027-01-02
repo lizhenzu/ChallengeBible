@@ -422,7 +422,7 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
     }
 
     /// <summary>
-    /// 부서 알림(2026-11-20 사용자 "승인 대신 통보 쪽지"): 그 부서 관리자들과 플랫폼 관리자(superadmin)에게 쪽지 한 통씩. 보낸 사람 = label, 답장 없음.
+    /// 부서 알림(2026-11-20 사용자 "승인 대신 통보 쪽지"): 그 부서의 늘 관리자(어드민 역할)와 플랫폼 관리자(superadmin)에게 쪽지 한 통씩. 역할 · 업무로 관리자가 된 사람은 받지 않는다(2027-01-02 사용자, ADR 0197). 보낸 사람 = label, 답장 없음.
     /// 알림이 실패해도 참여 · 연결은 그대로 되게 오류는 삼킨다.
     /// </summary>
     public async Task NotifyDeptAsync(string actor, int tenantId, string label, string body, CancellationToken ct = default)
@@ -432,7 +432,7 @@ public sealed class MessageService(ISystemDb systemDb, TimeProvider time)
             await using var ctx = systemDb.Create(actor);
             var adminIds = await DeptMembership.AdminIdsAsync(ctx, ct);
             var to = await (from d in ctx.DeptRoles join u in ctx.Users on d.UserId equals u.Id
-                            where d.TenantId == tenantId && adminIds.Contains(u.Id) select u.UserName!).ToListAsync(ct);
+                            where d.TenantId == tenantId && d.RoleCode == UserRole.AdminCode && adminIds.Contains(u.Id) select u.UserName!).ToListAsync(ct);
             if (await FeedbackTargetAsync(ctx, ct) is { } boss) to.Add(boss);
             var text = body.Length > MaxLength ? body[..MaxLength] : body;
             foreach (var n in to.Distinct(StringComparer.OrdinalIgnoreCase).Where(n => !n.Equals(actor, StringComparison.OrdinalIgnoreCase)))
