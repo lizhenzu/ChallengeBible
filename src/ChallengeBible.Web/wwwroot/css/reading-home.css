@@ -362,3 +362,6 @@ body:has(.rp.rhp[data-theme]) { background: var(--rh-bg); }
   .rhp .rv-cg { gap: 4px; margin-top: 10px; }
   .rhp .rv-cg a { aspect-ratio: auto; height: 40px; }
 }
+
+/* 펼친 책은 선택 테두리 한 겹만(2027-01-02). 주소의 #b2 로 초점이 가도 바깥 초점 테두리를 겹치지 않는다. 통독 · 필사 공통 */
+.rh-books > a.sel:focus-visible { outline: none; }
