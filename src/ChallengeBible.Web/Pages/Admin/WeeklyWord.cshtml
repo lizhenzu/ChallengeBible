@@ -40,7 +40,7 @@
                     <span><b>@r.SundayDate.ToString("yyyy년 M월 d일", ko) 주일</b><br /><small class="ph-muted">@r.Title</small></span>
                     <span style="display:flex;gap:6px;align-items:center">
                         <a class="btn s sm" href="/@slug/admin/weekly-word?d=@r.SundayDate.ToString("yyyy-MM-dd")">고치기</a>
-                        <form method="post" asp-page-handler="Delete" asp-route-slug="@slug" onsubmit="return confirm('이 말씀을 지울까요?')" style="margin:0"><input type="hidden" name="date" value="@r.SundayDate.ToString("yyyy-MM-dd")" /><button type="submit" class="btn s sm">지우기</button></form>
+                        <form method="post" asp-page-handler="Delete" asp-route-slug="@slug" data-confirm="이 말씀을 지울까요?" style="margin:0"><input type="hidden" name="date" value="@r.SundayDate.ToString("yyyy-MM-dd")" /><button type="submit" class="btn s sm">지우기</button></form>
                     </span>
                 </li>
             }

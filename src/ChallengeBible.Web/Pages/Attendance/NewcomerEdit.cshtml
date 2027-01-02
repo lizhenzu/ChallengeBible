@@ -27,7 +27,7 @@
             <button type="submit" class="btn p sm">저장</button>
             @if (Model.Tenant.IsAdmin)
             {
-                <button type="submit" class="btn d sm" asp-page-handler="Delete" asp-route-id="@Model.Id" formnovalidate onclick="return confirm('@Model.Name 새친구를 삭제할까요? 반 · 출석 기록도 함께 지워지고 되돌릴 수 없어요.');">삭제</button>
+                <button type="submit" class="btn d sm" asp-page-handler="Delete" asp-route-id="@Model.Id" formnovalidate data-cb-confirm="@Model.Name 새친구를 삭제할까요? 반 · 출석 기록도 함께 지워지고 되돌릴 수 없어요.">삭제</button>
             }
             <a class="btn s sm" href="@back">취소</a>
         </div>

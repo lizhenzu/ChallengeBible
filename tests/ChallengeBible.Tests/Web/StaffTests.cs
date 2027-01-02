@@ -184,5 +184,6 @@ public partial class StaffTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("const noStudent = code !== 'T1099' && code !== 'T1020';", js);
         Assert.Contains("!(noStudent && p.c === 'T1001')", js);
         Assert.Contains("p.c !== 'T1001'", js);   // 봉사 추가 목록도
+        Assert.DoesNotContain("data-ask", js); Assert.DoesNotContain("dataset.ask", js);   // ADR 0195: 확인창은 wait.js 가 data-confirm 만 읽는다
     }
 }

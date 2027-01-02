@@ -96,7 +96,7 @@ else
                             <a class="btn s sm" href="@self/edit/@g.Id">고치기</a>
                             @if (!g.Common && g.Status == GiftItemStatus.Active)
                             {
-                                <form method="post" asp-page-handler="Share" asp-route-slug="@slug" onsubmit="return confirm('공통에 올릴까요? 승인 없이 바로 모든 부서에 보여요. 되돌릴 수 없어요.')">
+                                <form method="post" asp-page-handler="Share" asp-route-slug="@slug" data-confirm="공통에 올릴까요? 승인 없이 바로 모든 부서에 보여요. 되돌릴 수 없어요.">
                                     <input type="hidden" name="id" value="@g.Id" /><button class="btn s sm" type="submit">공통에 올리기</button>
                                 </form>
                             }
@@ -196,7 +196,7 @@ else
             </ul>
             @if (Model.More) { <div class="gd-more"><a class="btn s sm" href="@Model.CostUrl(n: Model.Take + GiftCostService.PageSize)">@(GiftCostService.PageSize)개 더 보기</a></div> }
         }
-        <a class="btn gc-xl" href="@self/cost?handler=Excel&per=@cs.Period.Key&from=@cs.Period.From.ToString("yyyy-MM-dd")&to=@cs.Period.To.ToString("yyyy-MM-dd")">엑셀로 받기 (.xlsx)</a>
+        <a data-nowait class="btn gc-xl" href="@self/cost?handler=Excel&per=@cs.Period.Key&from=@cs.Period.From.ToString("yyyy-MM-dd")&to=@cs.Period.To.ToString("yyyy-MM-dd")">엑셀로 받기 (.xlsx)</a>
         <p class="gd-note">[줬어요]를 누른 날 기준이에요. 아이에게 준 선물(받음)만 들어가고, 아직 줄 것 · 취소한 선물은 빠져요. 금액은 고를 때의 상품 가격이에요. 엑셀에는 종류별 합계와 받은 선물 한 줄씩(받은 날 · 받는 사람 · 반 · 종류 · 상품 · 금액)이 들어가요.</p>
     }
 <script src="~/js/share.js" asp-append-version="true" defer></script>
