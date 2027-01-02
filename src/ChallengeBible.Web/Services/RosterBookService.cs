@@ -21,7 +21,7 @@ public sealed record BookHit(int PersonId, string Name, int ClassId, string Clas
 public sealed record BookKid(RosterRow Row, string? Note)
 {
     public bool NoBirthday => Row.BirthMonth is null || Row.BirthDay is null;
-    public bool NoPhone => string.IsNullOrWhiteSpace(Row.Phone1) && string.IsNullOrWhiteSpace(Row.Phone2);
+    public bool NoPhone => string.IsNullOrWhiteSpace(Row.Phone1) && string.IsNullOrWhiteSpace(Row.Phone2) && string.IsNullOrWhiteSpace(Row.DadPhone);
     /// <summary>빠진 정보 글자(생일 · 전화). 없으면 빈 목록.</summary>
     public IReadOnlyList<string> Missing => [.. (NoBirthday ? ["생일"] : Array.Empty<string>()), .. (NoPhone ? ["전화"] : Array.Empty<string>())];
 }
@@ -29,8 +29,8 @@ public sealed record BookKid(RosterRow Row, string? Note)
 public sealed record BookClassPage(BookClass Class, IReadOnlyList<BookKid> Kids, BookClass? Prev, BookClass? Next, int BirthdayThisMonth, int MissingCount);
 
 /// <summary>
-/// 교적부(R-361, 2026-11-21 사용자 · 확정 시안 교적부): 유년부 /ChurchRecord 를 옮겼다 — 교사 · 관리자가 전체 반의 아이들 정보(생일 · 전화 · 전화 2)를 반별로 본다.
-/// 성별 · 학교 · 주소는 우리 명부에 칸이 없어 뺐다. 고치기는 생일 · 전화만(<see cref="PeopleService.UpdateContactAsync"/>).
+/// 교적부(R-361, 2026-11-21 사용자 · 확정 시안 교적부): 유년부 /ChurchRecord 를 옮겼다 — 교사 · 관리자가 전체 반의 아이들 정보(생일 · 학교 · 주소 · 본인 · 엄마 · 아빠 전화)를 반별로 본다.
+/// 성별은 우리 명부에 칸이 없어 뺐다. 학교 · 주소 · 아빠 전화는 2027-01-02 에 넣었다(ADR 0125). 고치기(<see cref="PeopleService.UpdateContactAsync"/>).
 /// </summary>
 public sealed class RosterBookService(ClassService classes, PeopleService people)
 {

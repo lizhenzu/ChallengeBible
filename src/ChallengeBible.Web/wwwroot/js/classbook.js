@@ -1,5 +1,5 @@
 // 교적부 반 교적(R-361, 2026-11-21 확정 시안 교적부) — 유년부 /Views/ChurchRecord/Class.cshtml 의 스크립트를 옮겼다:
-// 초성 검색 · 전체 / 정보 빠짐 / ○월 생일 거르기 · 마지막으로 본 반 · [정보 수정] 창(생일 · 전화 · 전화 2) · 저장 뒤 그 카드로.
+// 초성 검색 · 전체 / 정보 빠짐 / ○월 생일 거르기 · 마지막으로 본 반 · [정보 수정] 창(생일 · 학교 · 주소 · 전화) · A4 출력 · 저장 뒤 그 카드로.
 (function () {
     const root0 = document.querySelector('[data-rb]'); if (!root0) return;
     const $ = id => document.getElementById(id);
@@ -7,6 +7,10 @@
     try { localStorage.setItem('rbLastClass', root0.dataset.cid); localStorage.setItem('rbLastName', root0.dataset.cname); localStorage.setItem('rbLastSlug', root0.dataset.slug); } catch (e) { }
     const kids = Array.from(document.querySelectorAll('.rb-kid'));
     let filter = 'all';
+
+    // ── A4 출력 ── 인쇄 영역을 body 바로 아래로 옮겨, 인쇄할 때 나머지 화면을 통째로 숨긴다
+    const pr = $('rbPrint'); if (pr) document.body.appendChild(pr);
+    $('rbPrt')?.addEventListener('click', () => window.print());
 
     // ── 이름 찾기(초성) · 거르기 ──
     const CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
@@ -50,6 +54,7 @@
         $('rbShName').textContent = card.dataset.name;
         $('rbMonth').value = card.dataset.month || ''; $('rbDay').value = card.dataset.day || '';
         $('rbP1').value = card.dataset.p1 || ''; $('rbP2').value = card.dataset.p2 || '';
+        $('rbDad').value = card.dataset.dad || ''; $('rbSchool').value = card.dataset.school || ''; $('rbAddr').value = card.dataset.addr || '';
         clearErr();
         root.classList.add('rb-open'); sheet.setAttribute('aria-hidden', 'false');
         setTimeout(() => $('rbMonth').focus(), 60);
@@ -85,6 +90,7 @@
             form.set('personId', cur.dataset.id);
             if (m !== null) form.set('month', m); if (d !== null) form.set('day', d);
             form.set('phone1', $('rbP1').value.trim()); form.set('phone2', $('rbP2').value.trim());
+            form.set('dadPhone', $('rbDad').value.trim()); form.set('school', $('rbSchool').value.trim()); form.set('address', $('rbAddr').value.trim());
             const res = await fetch(SAVE, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'Accept': 'application/json' }, body: form.toString() });
             const j = await res.json().catch(() => null);
             if (!res.ok || !j || !j.ok) throw new Error(j && j.message || '저장하지 못했어요');

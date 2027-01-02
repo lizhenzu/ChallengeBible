@@ -208,7 +208,8 @@ public sealed class LeaveService(ISystemDb systemDb, PhotoService photos, Messag
         foreach (var p in people)
         {
             p.UserId = null;
-            p.Phone1 = p.Phone2 = null;
+            p.Phone1 = p.Phone2 = p.DadPhone = null;
+            p.School = p.Address = null;
             p.BirthMonth = p.BirthDay = null;
             p.LeftOn = today;
             p.RoleCode ??= roles.FirstOrDefault(d => d.TenantId == p.TenantId)?.RoleCode;

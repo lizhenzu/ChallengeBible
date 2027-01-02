@@ -73,6 +73,34 @@ public partial class ClassBookTests : IClassFixture<WebApplicationFactory<Progra
         return await c.PostAsync($"/kids/classbook/{_c1}?handler=Save", new FormUrlEncodedContent(f));
     }
 
+
+    [Fact]
+    public async Task R361_학교_주소_본인_엄마_아빠를_고치고_A4_출력에_나온다()
+    {
+        var c = await Login("teacher@example.com");
+        var page = await c.GetStringAsync($"/kids/classbook/{_c1}");
+        var f = new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = TokenRx().Match(page).Groups[1].Value, ["personId"] = _kidB.ToString(),
+            ["phone1"] = "010-1000-0001", ["phone2"] = "010-2000-0002", ["dadPhone"] = "010-3000-0003",
+            ["school"] = "SaessakSchool", ["address"] = "Saessak-ro 12, 101",
+        };
+        var res = await c.PostAsync($"/kids/classbook/{_c1}?handler=Save", new FormUrlEncodedContent(f));
+        Assert.Contains("\"ok\":true", await res.Content.ReadAsStringAsync());
+        using var raw = InMemoryDb.Raw(_db);
+        var p = raw.People.Single(x => x.Id == _kidB);
+        Assert.Equal(("010-1000-0001", "010-2000-0002", "010-3000-0003", "SaessakSchool", "Saessak-ro 12, 101"), (p.Phone1, p.Phone2, p.DadPhone, p.School, p.Address));
+
+        var after = await c.GetStringAsync($"/kids/classbook/{_c1}");
+        var print = after[after.IndexOf("id=\"rbPrint\"", StringComparison.Ordinal)..];
+        foreach (var v in new[] { "SaessakSchool", "Saessak-ro 12, 101", "010-3000-0003" }) Assert.Contains(v, print);
+        Assert.Contains("id=\"rbPrt\"", after);
+
+        f["address"] = new string('a', 81);
+        var bad = await c.PostAsync($"/kids/classbook/{_c1}?handler=Save", new FormUrlEncodedContent(f));
+        Assert.Contains("\"ok\":false", await bad.Content.ReadAsStringAsync());
+    }
+
     [Fact]
     public async Task R361_학생은_교적부를_못_연다_메뉴에도_없다()
     {
