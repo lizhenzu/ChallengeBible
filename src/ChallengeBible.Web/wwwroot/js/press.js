@@ -19,6 +19,22 @@
         }
         return false;
     };
+    // 누를 칸의 모양이 눈에 보이는가(ADR 0195 「효과를 정하는 룰」). 옆(왼 · 오른쪽) 구분선은 칸의 모양이 아니다
+    const clearColor = (c) => c === 'transparent' || /[,/]\s*0\)$/.test(c);
+    const painted = (n) => {
+        const s = getComputedStyle(n);
+        return !clearColor(s.backgroundColor) || s.backgroundImage !== 'none' || s.boxShadow !== 'none'
+            || ['Top', 'Bottom'].some((k) => parseFloat(s[`border${k}Width`]) > 0 && s[`border${k}Style`] !== 'none' && !clearColor(s[`border${k}Color`]));
+    };
+    // 자기 · 자기를 꽉 채운 안쪽(카드 · 사진) · 자기만 감싼 바깥 줄(li 의 구분선) 가운데 하나라도 칠해져 있으면 모양이 있다
+    const shaped = (el) => {
+        if (el.matches('.dh-score') || painted(el)) return true;   // 점수 동그라미는 그림(SVG) 고리가 모양이다
+        const r = el.getBoundingClientRect();
+        const fills = (n, k) => { const b = n.getBoundingClientRect(); return b.width >= r.width * k && b.height >= r.height * k; };
+        if ([...el.querySelectorAll('*')].some((n) => fills(n, .8) && (n.matches('img, video, canvas') || painted(n)))) return true;
+        const up = el.parentElement, b = up.getBoundingClientRect();
+        return b.width <= r.width * 1.1 && b.height <= r.height * 1.25 && painted(up);
+    };
     // 누른 직후에 뜨는 팝업 · 메뉴(새로 붙거나 hidden 이 풀리는 것)는 효과가 보인 뒤에 보이게: 0.3초 동안 숨겨 둔다
     let until = 0;
     new MutationObserver((list) => {
@@ -63,10 +79,15 @@
         // 부서홈 계정 동그라미는 테두리만 진하고 안은 연해서 흰 원이 안 보인다
         const color = !el.matches('.wl-icon-btn') && isDark(el) ? '#fff' : (getComputedStyle(el).getPropertyValue('--c').trim() || '#1f9d55');   // 홈 도전 칸은 제 색
         // 모양 전체(퍼지지 않음). 점 · 고리보다 아래에 깔린다
-        const tint = document.createElement('span');
-        tint.className = 'press-tint';
-        tint.style.color = color;
-        box.appendChild(tint);
+        const target = (el.parentElement.matches('.dh-one') && el.matches('.dh-item')) || el.matches('.rb-card > a.go') ? el.parentElement : el;   // 교적부 반 카드는 카드를 덮는 빈 링크
+        const plain = !shaped(target);   // 모양이 없는 글자 · 아이콘은 점과 고리만: 고리는 자르지 않고, 채움 · 눌림이 없다
+        if (plain) box.style.overflow = 'visible';
+        else {
+            const tint = document.createElement('span');
+            tint.className = 'press-tint';
+            tint.style.color = color;
+            box.appendChild(tint);
+        }
         // 점 하나 + 고리 셋. 마지막 고리가 끝나면 덮개를 걷는다
         for (const [cls, delay, strong] of [['press-dot', 0, .85], ['press-wave', 0, .7], ['press-wave', .13, .55], ['press-wave', .26, .4]]) {
             const part = document.createElement('span');
@@ -80,8 +101,7 @@
         box.style.left = `${2 * r.left - now.left}px`;
         box.style.top = `${2 * r.top - now.top}px`;
         // 살짝 눌림: 성경미션 줄은 점수 동그라미까지 함께(.dh-one). 덮개도 같은 비율로 줄인다. 글줄(inline)은 줄지 않는다
-        const target = (el.parentElement.matches('.dh-one') && el.matches('.dh-item')) || el.matches('.rb-card > a.go') ? el.parentElement : el;   // 교적부 반 카드는 카드를 덮는 빈 링크
-        if (getComputedStyle(target).display !== 'inline') {
+        if (!plain && getComputedStyle(target).display !== 'inline') {
             const small = getComputedStyle(el).borderRadius === '50%' ? .93 : .97;
             pressing = [target, box].map((n) => n.animate([{ scale: '1' }, { scale: String(small), offset: .35 }, { scale: '1' }], { duration: 300, easing: 'ease-out' }));
         }
