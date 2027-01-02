@@ -10,7 +10,7 @@
     string Digits(string? s) => new string((s ?? "").Where(char.IsDigit).ToArray());
     var tTel = Digits(t.Phone);
     var kids = pg.Kids;
-    var pages = kids.Chunk(12).ToList();   // A4 한 쪽에 2열 6줄(확정 시안 교적부출력2-B)
+    var pages = kids.Chunk(6).ToList();   // A4 한 쪽에 2열 3줄(확정 시안 교적부여백-3)
 }
 <link rel="stylesheet" href="~/css/classbook.css" asp-append-version="true" />
 <partial name="_GenTop" model="(Model.Tenant, Model.Title)" />
@@ -98,7 +98,7 @@
 <div class="rb-toast" id="rbToast" role="status"></div>
 </div>
 
-@* A4 세로 출력(확정 시안 교적부출력2-B): 화면에서는 숨기고 인쇄할 때만 보인다. classbook.js 가 body 바로 아래로 옮긴다 *@
+@* A4 세로 출력(확정 시안 교적부여백-3): 화면에서는 숨기고 인쇄할 때만 보인다. classbook.js 가 body 바로 아래로 옮긴다 *@
 <div id="rbPrint" aria-hidden="true">
     <style>@@page { size: A4 portrait; margin: 0; }</style>
     @for (var i = 0; i < pages.Count; i++)
@@ -106,13 +106,13 @@
         <section class="pr-page">
             <div class="pr-h">
                 <h2>@c.Name<small>교적부</small></h2>
-                <div>@if (c.Teachers.Count == 0) { <text>담임 미배정</text> } else { <text>담임 @string.Join(" · ", c.Teachers.Select(x => $"{x.Name} {x.Phone}".Trim()))</text> }<br />학생 @(kids.Count)명 · @(Model.Today.Year)년 @(Model.Today.Month)월 @(Model.Today.Day)일 출력</div>
+                <div>@if (c.Teachers.Count == 0) { <text>담임 미배정</text> } else { <text>담임 @for (var j = 0; j < c.Teachers.Count; j++) { if (j > 0) { <text> · </text> }<span class="tc">@($"{c.Teachers[j].Name} {c.Teachers[j].Phone}".Trim())</span> }</text> }<br />학생 @(kids.Count)명 · @(Model.Today.Year)년 @(Model.Today.Month)월 @(Model.Today.Day)일 출력</div>
             </div>
             <div class="pr-g">
                 @for (var n = 0; n < pages[i].Length; n++)
                 {
                     var r = pages[i][n].Row;
-                    <div class="pr-k"><span>@(i * 12 + n + 1)</span><b>@r.Name</b>
+                    <div class="pr-k"><span>@(i * 6 + n + 1)</span><b>@r.Name</b>
                         <dl>
                             <dt>생일</dt><dd>@(r.BirthMonth is not null && r.BirthDay is not null ? $"{r.BirthMonth}월 {r.BirthDay}일" : "")</dd>
                             <dt>학교</dt><dd>@r.School</dd>
