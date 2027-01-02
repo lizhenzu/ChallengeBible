@@ -1,4 +1,3 @@
-BEGIN TRANSACTION;
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
     WHERE [MigrationId] = N'20270102044921_PersonSchoolAddress'
@@ -32,5 +31,4 @@ BEGIN
     VALUES (N'20270102044921_PersonSchoolAddress', N'9.0.10');
 END;
 
-COMMIT;
 
