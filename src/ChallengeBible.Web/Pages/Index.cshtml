@@ -53,7 +53,7 @@
         @{ var blkIn = new ChallengeBible.Web.Pages.ChallengeBlock("/account/login", true, true, null, "/account/login", "/account/login", "/account/login", "/account/login"); }
         <partial name="_ChallengeBlock" model="blkIn" />
         <partial name="_SermonCard" model="Model.Sermon" />
-        @{ (string? Welcome, string Feedback) footIn = ("/account/login", "/feedback"); }
+        @{ (string? Welcome, string Feedback) footIn = (null, "/feedback"); }
         @* 불편사항 접수는 로그인 없이(R-393) *@
         <partial name="_PageFoot" model="footIn" />
     </main>
@@ -144,7 +144,7 @@ else
             Score = Model.Ring,
             Rows = Model.Card?.Rows,
         };
-        (string? Welcome, string Feedback) footMe = (LinkTo("welcome"), LinkTo("feedback"));
+        (string? Welcome, string Feedback) footMe = (Model.Me?.ShowWelcome == true ? LinkTo("welcome") : null, LinkTo("feedback"));
     }
     <partial name="_ChallengeBlock" model="blkMe" />
     <partial name="_SermonCard" model="Model.Sermon" />

@@ -138,7 +138,7 @@ else
 
         <partial name="_SermonCard" model="Model.Sermon" />
 
-        @{ (string? Welcome, string Feedback) footHome = (Model.MainOn ? $"/{slug}/welcome" : null, $"/{slug}/feedback"); }
+        @{ (string? Welcome, string Feedback) footHome = (Model.MainOn && ChallengeBible.Web.Services.DeptOrder.ShowsWelcomeLink(Model.Tenant.Current.Name) ? $"/{slug}/welcome" : null, $"/{slug}/feedback"); }
         <partial name="_PageFoot" model="footHome" />
     </main>
 }
