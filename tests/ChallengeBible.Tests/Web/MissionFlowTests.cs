@@ -123,7 +123,7 @@ public partial class MissionFlowTests : IClassFixture<WebApplicationFactory<Prog
         Assert.Equal(parent ? 1 : 0, j.GetProperty("pointsEarned").GetInt32());
     }
 
-    [Theory]   // ADR 0198: 「부모님께 읽어드렸어요」는 학생에게만
+    [Theory]   // ADR 0199: 「부모님께 읽어드렸어요」는 학생에게만
     [InlineData(Roles.Guardian)]
     [InlineData(Roles.Teacher)]
     [InlineData(Roles.TenantAdmin)]

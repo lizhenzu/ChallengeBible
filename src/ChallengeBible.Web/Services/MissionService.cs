@@ -50,7 +50,7 @@ public sealed class MissionService(IAppDb db, RequestScope scope, TenantContext 
     private async Task UseRulesForAsync(DateOnly date, CancellationToken ct)
     {
         var r = await ruleService.ForDateAsync(date, ct);
-        // 「부모님께 읽어드렸어요」는 학생에게만, 그것도 초등부까지만(ADR 0194 · 0198) — 화면 · 하루 점수 · 누르기가 모두 이 값을 따른다
+        // 「부모님께 읽어드렸어요」는 학생에게만, 그것도 초등부까지만(ADR 0194 · 0199) — 화면 · 하루 점수 · 누르기가 모두 이 값을 따른다
         var student = UserRole.KindOf(tenant.RoleCode) == UserRoleKind.Student;
         Rules = student && DeptOrder.AllowsParentReading(tenant.Current.Name) ? r
             : r with { Items = [.. r.Items.Select(i => i.Item == MissionItem.WordParent ? i with { Enabled = false } : i)] };
