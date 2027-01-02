@@ -34,7 +34,7 @@ public class MissionServiceTests
         var scope = new RequestScope();
         scope.SetTenant(t.Id);
         var ctx = new TenantContext();
-        ctx.Set(t, null);
+        ctx.Set(t, new DeptRoleUserAssoc { TenantId = t.Id, RoleCode = "T1001" });   // 학생(ADR 0198)
         return new MissionService(new InMemoryDb(_db, scope), scope, ctx, new TenantClock(_time), _time, InMemoryDb.Rules(_db));
     }
 
