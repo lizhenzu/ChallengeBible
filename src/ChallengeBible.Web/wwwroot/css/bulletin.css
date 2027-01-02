@@ -230,3 +230,4 @@ body:has(.bk) { background: #F7F1E7; }
 @media (min-width:720px) {
   .bk-appbar-in {max-width:var(--w-desk)}   /* 컴퓨터: 본문(.bk-page)과 같은 760px — 기본 규칙보다 뒤에 둬야 먹는다(2026-11-27 사용자 캡처) */
 }
+.bk-tap, .bk-me { border-radius: 50%; }   /* 보이는 것이 동그라미라 누름 효과도 원(ADR 0195) */
