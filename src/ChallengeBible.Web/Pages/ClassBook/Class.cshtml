@@ -123,6 +123,13 @@
                         </dl>
                     </div>
                 }
+                @* 마지막 쪽의 남는 자리는 새로 온 아이를 손으로 적는 빈 카드 *@
+                @for (var n = pages[i].Length; n < 6; n++)
+                {
+                    <div class="pr-k"><span>@(i * 6 + n + 1)</span><b class="blank"></b>
+                        <dl><dt>생일</dt><dd></dd><dt>학교</dt><dd></dd><dt>본인</dt><dd></dd><dt>엄마</dt><dd></dd><dt>아빠</dt><dd></dd><dt>주소</dt><dd class="ad"></dd></dl>
+                    </div>
+                }
             </div>
             <div class="pr-f"><span>개인정보가 있어요. 쓴 뒤에는 잘 보관하거나 없애 주세요.</span><span>@(i + 1) / @(pages.Count)쪽</span></div>
         </section>

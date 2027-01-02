@@ -95,6 +95,7 @@ public partial class ClassBookTests : IClassFixture<WebApplicationFactory<Progra
         var print = after[after.IndexOf("id=\"rbPrint\"", StringComparison.Ordinal)..];
         foreach (var v in new[] { "SaessakSchool", "Saessak-ro 12, 101", "010-3000-0003" }) Assert.Contains(v, print);
         Assert.Contains("id=\"rbPrt\"", after);
+        Assert.Equal(4, Regex.Matches(print, "class=\"blank\"").Count);   // 학생 2명 -> 빈 카드 4칸
 
         f["address"] = new string('a', 81);
         var bad = await c.PostAsync($"/kids/classbook/{_c1}?handler=Save", new FormUrlEncodedContent(f));
