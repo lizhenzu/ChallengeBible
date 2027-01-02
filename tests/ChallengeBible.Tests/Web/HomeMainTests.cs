@@ -91,6 +91,28 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
         Assert.DoesNotContain("/js/press", await _app.CreateClient().GetStringAsync("/jamsil-kids/s/abcdefgh12345678"));   // 전달용 주소(손님에게 보이는 화면)
     }
 
+    [Theory]
+    [InlineData("영아부", true)]
+    [InlineData("청년부", true)]
+    [InlineData("장년부", false)]
+    [InlineData("실버부", false)]
+    public async Task 푸터의_부서홈은_청년부까지만_보인다(string dept, bool shown)
+    {
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            raw.Tenants.Single(t => t.Id == _kids.Id).Name = dept;
+            raw.SaveChanges();
+        }
+        var (c, _) = await Member("footer" + (int)dept[0], Roles.Participant);
+        foreach (var url in new[] { "/?home=1", "/jamsil-kids" })
+        {
+            var html = await c.GetStringAsync(url);
+            if (shown) Assert.Contains(">부서홈</a>", html);
+            else Assert.DoesNotContain(">부서홈</a>", html);
+            Assert.Contains(">불편사항 접수</a>", html);
+        }
+    }
+
     [Fact]
     public async Task 참여자_홈은_여섯_블록만_보이고_옛_카드는_없다()
     {
