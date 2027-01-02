@@ -3241,6 +3241,10 @@ namespace ChallengeBible.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Address")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
                     b.Property<byte?>("BirthDay")
                         .HasColumnType("tinyint");
 
@@ -3254,6 +3258,11 @@ namespace ChallengeBible.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedUtc")
                         .HasPrecision(3)
                         .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("DadPhone")
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
 
                     b.Property<DateOnly?>("LeftOn")
                         .HasColumnType("date");
@@ -3303,6 +3312,10 @@ namespace ChallengeBible.Infrastructure.Migrations
                     b.Property<string>("RoleCode")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("School")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<string>("UserId")
                         .HasMaxLength(450)

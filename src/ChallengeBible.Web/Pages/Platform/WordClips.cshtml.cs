@@ -23,7 +23,8 @@ public class WordClipsModel(WordToolsService tools, VerseTimeService times, Time
 
     public async Task OnGetAsync(CancellationToken ct)
     {
-        First = ContentCheckModel.ParseMonth(Month)
+        // 메뉴로 열면(달이 주소에 없으면) 말씀 입력에서 마지막에 보던 달(R-402)
+        First = ContentCheckModel.ParseMonth(Month) ?? ContentCheckModel.Remembered(HttpContext, "word")
             ?? (Domain.Time.TenantClock.ToTenantDate(time.GetUtcNow().UtcDateTime, PlatformHomeService.PlatformTimeZone) is var t ? new DateOnly(t.Year, t.Month, 1) : default);
         if (ContentCheckModel.ParseMonth(Month) is { } asked) ContentCheckModel.Remember(HttpContext, "word", asked);   // R-402
         Plans = (await times.MonthAsync(User.UserName()!, First, ct)).ToDictionary(p => p.Day.Date);

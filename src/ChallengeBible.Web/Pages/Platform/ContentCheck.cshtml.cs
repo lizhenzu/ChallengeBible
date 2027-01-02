@@ -37,6 +37,8 @@ public class ContentCheckModel(ContentAdminService content, QuizAiPromptService 
         {
             HttpOnly = true, Secure = http.Request.IsHttps, SameSite = SameSiteMode.Lax, MaxAge = TimeSpan.FromDays(365), IsEssential = true, Path = "/platform/content",
         });
+    public static DateOnly? Remembered(HttpContext http, string kind) => ParseMonth(http.Request.Cookies[MonthCookie(kind)]);
+
     /// <summary>스크립트에 넘기는 자료. 기본 직렬화라 한글과 태그 글자가 \uXXXX 로 들어가 script 안에서 안전하다.</summary>
     public string DataJson { get; private set; } = "{}";
 

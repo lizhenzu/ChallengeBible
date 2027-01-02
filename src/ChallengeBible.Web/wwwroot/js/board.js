@@ -1,6 +1,11 @@
-// 공지사항 · 게시판(ADR 0179): 주소 복사 · 지우기 확인 · 글쓰기(글을 먼저 저장하고 파일은 하나씩 보낸다)
+// 공지사항 · 게시판(ADR 0179): 주소 복사 · 글쓰기(글을 먼저 저장하고 파일은 하나씩 보낸다)
 (() => {
-    document.querySelectorAll('form[data-confirm]').forEach((f) => f.addEventListener('submit', (e) => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));
+    // 점 단추 메뉴는 바깥을 누르거나 Esc 로 닫는다
+    const more = document.querySelector('[data-bbs-more]');
+    if (more) {
+        document.addEventListener('click', (e) => { if (more.open && !more.contains(e.target)) more.open = false; });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') more.open = false; });
+    }
 
     const copy = document.querySelector('[data-bbs-copy]');
     copy?.addEventListener('click', async () => {
@@ -26,10 +31,13 @@
     function draw() {
         list.hidden = files.length === 0;
         list.replaceChildren(...files.map((f, i) => {
-            const li = document.createElement('li'), name = document.createElement('span'), small = document.createElement('small'), b = document.createElement('button');
-            name.textContent = f.name; small.textContent = size(f.size); name.append(small);
-            b.type = 'button'; b.textContent = '빼기'; b.addEventListener('click', () => { files.splice(i, 1); draw(); });
-            li.append(name, b); return li;
+            const li = document.createElement('li'), icon = document.createElement('span'), name = document.createElement('span'), title = document.createElement('b'), small = document.createElement('small'), b = document.createElement('button');
+            icon.className = 'bbv-fi'; icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5"/></svg>';
+            name.className = 'bbv-fn'; title.textContent = f.name; small.textContent = size(f.size); name.append(title, small);
+            b.type = 'button'; b.className = 'bbv-ib'; b.setAttribute('aria-label', `${f.name} 빼기`);
+            b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+            b.addEventListener('click', () => { files.splice(i, 1); draw(); });
+            li.append(icon, name, b); return li;
         }));
     }
     pick.addEventListener('change', () => {
@@ -72,6 +80,7 @@
         const gone = form.querySelectorAll('[data-bbs-rm]:checked').length;
         if (kept - gone + files.length > max) return fail(`파일은 글마다 ${max}개까지예요.`);
         save.disabled = true; save.textContent = '저장하는 중'; fail('');
+        const began = Date.now();
         const fd = new FormData(form); fd.delete('files'); fd.delete('og');
         if (ogBlob) fd.append('og', ogBlob, 'og.jpg');
         const action = id ? `${form.dataset.root}/edit/${id}` : location.pathname;
@@ -90,6 +99,8 @@
             if (!u.ok) { save.disabled = false; save.textContent = '다시 올리기'; return fail(`글은 저장했지만 파일을 다 올리지 못했어요. ${u.error}`); }
             files.shift(); kept++; draw();
         }
+        // 저장이 빨리 끝나도 누름 효과가 보인 뒤에 옮긴다(ADR 0195)
+        await new Promise((r) => setTimeout(r, Math.max(0, (window.cbPressHold || 0) - (Date.now() - began))));
         location.replace(`${form.dataset.root}/${id}`);
     });
 })();

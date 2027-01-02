@@ -13,9 +13,9 @@ namespace ChallengeBible.Web.Pages;
 /// 부서 결정 · 소속 검사는 TenantPageFilter 가 한다.
 /// </summary>
 public class TenantHomeModel(TenantContext tenant, FamilyTeamService teams, FamilyJoinService familyJoin, HomeService home, AccountService accounts,
-    PhotoService photos, TodoService todo, Prayer365Service prayer365, MessageService msgs,
+    PhotoService photos, Prayer365Service prayer365, MessageService msgs,
     BirthdayGiftService birthdays, GiftOrderService gifts, IntroService intro,
-    SermonService sermons, ChallengeBible.Domain.Time.TenantClock clock) : PageModel, ITitled
+    SermonService sermons, ChallengeBible.Domain.Time.TenantClock clock, ChallengeCardService cards) : PageModel, ITitled
 {
     /// <summary>로그인이 남기는 표식. 새 쪽지 팝업을 로그인 직후 한 번 띄우는 데 쓴다(ADR 0112).</summary>
     public const string MsgBandKey = "msg-band";
@@ -53,6 +53,8 @@ public class TenantHomeModel(TenantContext tenant, FamilyTeamService teams, Fami
     public bool PrayerVisible { get; private set; }
     /// <summary>홈 상단 포인트 링(2026-11-23 사용자 확정 B안 · ADR 0136): 누르면 `/{slug}/challenge`. 참여자만.</summary>
     public PointRing? Ring { get; private set; }
+    /// <summary>4가지 도전 02 ~ 04 동그라미의 진도율(ADR 0193) — 로그인 · 승인된 소속만.</summary>
+    public IReadOnlyList<ChallengeRow>? ProgramRows { get; private set; }
     /// <summary>선물 대상자와 상태 카드(2026-11-23 사용자 확정 C안 · ADR 0134). 승인 소속 · 임시 부서 아님일 때만 채운다.</summary>
     public GiftTargetBoard? GiftBoard { get; private set; }
     /// <summary>이 부서에 메인화면(웰컴)이 켜져 있나 — 홈 맨 아래 「메인화면으로」 버튼.</summary>
@@ -92,9 +94,6 @@ public class TenantHomeModel(TenantContext tenant, FamilyTeamService teams, Fami
             return Page();
         }
 
-        if (TempData.Remove(ChallengeBible.Web.Pages.Account.LoginModel.TodoCheckKey) && await todo.ShouldRedirectAsync(ct))
-            return Redirect($"/{tenant.Current.Slug}/todo");
-
         var me = User.UserName()!;
         var afterLogin = TempData.Remove(MsgBandKey);
         (var popN, NewList) = await MsgPopup.DecideAsync(HttpContext, msgs, me, afterLogin, ct);
@@ -124,6 +123,7 @@ public class TenantHomeModel(TenantContext tenant, FamilyTeamService teams, Fami
 
         PrayerVisible = prayer365.CanSee(User.IsPlatformAdmin());
         Ring = Guest ? null : ChallengeCardService.RingOf(Data, tenant.Current.Slug);
+        ProgramRows = (await cards.GetAsync(Data, User.IsPlatformAdmin(), ct)).Rows;
         if (tenant.IsApproved && !tenant.IsLobby) GiftBoard = await gifts.TargetBoardAsync(3, ct);
 
         if (tenant.IsLobby)

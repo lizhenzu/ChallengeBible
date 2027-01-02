@@ -125,7 +125,7 @@
     {
         <div class="bk-menu" data-bk-menu-box hidden>
             <a class="bk-menu-item" href="#" data-bk-edit>고치기</a>
-            <form method="post" asp-page-handler="Delete" asp-route-slug="@slug" data-bk-delform><input type="hidden" name="id" value="" data-bk-delid /><button type="submit" class="bk-menu-item bk-danger">지우기</button></form>
+            <form method="post" asp-page-handler="Delete" asp-route-slug="@slug" data-bk-delform data-confirm="이 주보를 지울까요? 파일도 함께 지워져요."><input type="hidden" name="id" value="" data-bk-delid /><button type="submit" class="bk-menu-item bk-danger">지우기</button></form>
         </div>
     }
     <div class="bk-pages" data-bk-pages></div>
@@ -220,7 +220,6 @@
     prev.addEventListener('click', () => go(idx() - 1)); next.addEventListener('click', () => go(idx() + 1));
     addEventListener('keydown', (e) => { if (reader.hidden) return; if (e.key === 'Escape') closeReader(); else if (e.key === 'ArrowLeft') go(idx() - 1); else if (e.key === 'ArrowRight') go(idx() + 1); });
     const mb = reader.querySelector('[data-bk-menu]'); if (mb) mb.addEventListener('click', () => { menuBox.hidden = !menuBox.hidden; });
-    const df = reader.querySelector('[data-bk-delform]'); if (df) df.addEventListener('submit', (e) => { if (!confirm('이 주보를 지울까요? 파일도 함께 지워져요.')) e.preventDefault(); });
     mark();
     if (root.dataset.focus) openReader(+root.dataset.focus, 0);   // 올리기 · 고치기 뒤에는 그 주보가 바로 열린다
 })();

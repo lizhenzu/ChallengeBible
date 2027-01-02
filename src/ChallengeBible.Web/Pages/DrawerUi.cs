@@ -44,6 +44,7 @@ public static class DrawerUi
         ["upload"] = """<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/>""",
         ["key"] = """<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3"/>""",
         ["family"] = """<circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20a6 6 0 0 1 12 0M14 20a4 4 0 0 1 8 0"/>""",
+        ["clip"] = """<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>""",
         ["word"] = """<path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/>""",
         ["quiz"] = """<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>""",
         ["common"] = """<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>""",

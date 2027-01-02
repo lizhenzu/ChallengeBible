@@ -4,7 +4,7 @@
 @using ChallengeBible.Web.Services
 @using ChallengeBible.Infrastructure.Data
 @* 확정 시안: 「구약 읽기 (책 펼침)」 360px(2026-11-28). 신약은 같은 화면에서 데이터와 색만 다르다. 값은 reading-home.css 의 .rl-* · .rh-*.
-   구약 · 신약 탭 → 요약 카드(링) → 책 4열 → 누른 책이 있는 줄 바로 아래에 가로 전체 패널(이어 읽기 · 장 6열 · 범례 · 이미 읽은 장 표시하기).
+   구약 · 신약 탭 → 요약 카드(링) → 책 4열 → 누른 책이 있는 줄 바로 아래에 가로 전체 패널(이어 읽기 · 장 8열 · 범례 · 이미 읽은 장 표시하기).
    「이미 읽은 장 표시하기」는 기존 다 읽음 표시(?mode=mark, R-151): 장 칸을 눌러 바로 완료 · 해제 *@
 @{
     var d = Model.Data;
@@ -46,7 +46,7 @@
             {
                 var b = books[i];
                 var open = Model.B == b.BookId;
-                <a id="b@(b.BookId)" class="@(open ? "sel" : b.Done ? "dn" : b.Read > 0 ? "ing" : "")" href="@(open ? Model.ListUrl(Model.T) : Model.ListUrl(Model.T, b.BookId, Model.MarkMode))" aria-expanded="@(open ? "true" : "false")" title="@b.Name @b.Read/@b.Total"><div class="n">@b.Name</div><div class="c">@b.Read/@b.Total@(b.Done ? " ✓" : "")</div></a>
+                <a id="b@(b.BookId)" class="@(open ? "sel" : b.Done ? "dn" : b.Read > 0 ? "ing" : "")" href="@(open ? Model.ListUrl(Model.T) : Model.ListUrl(Model.T, b.BookId, Model.MarkMode))" aria-expanded="@(open ? "true" : "false")" title="@b.Name @b.Read/@b.Total"><div class="n">@b.Name</div><div class="c">@b.Read/@b.Total@(b.Done ? Glyph.Done : null)</div></a>
                 if (i == panelAfter)
                 {
                     var sb = books[selIdx];

@@ -58,7 +58,7 @@ public sealed class QuizAiQueue
 public sealed class QuizAiService(ISystemDb systemDb, ContentAdminService content, IQuizAiClient ai, QuizAiQueue queue, IDataProtectionProvider dp, TimeProvider time, ILogger<QuizAiService> log)
 {
     /// <summary>문제 유형. 한 번에 PerCall 개씩 차례로 쓰고, 끝까지 가면 처음으로 돌아온다.</summary>
-    public static readonly string[] Types = ["인물·화자 찾기", "행동 내용 고르기", "중심 교훈 찾기", "이유 찾기", "하나님의 성품", "하나님의 명령·부탁", "약속과 복", "낱말 뜻 알기", "빈칸 암송", "상황 적용"];
+    public static readonly string[] Types = ["낱말 뜻 알기", "행동 내용 고르기", "중심 교훈 찾기", "이유 찾기", "하나님의 성품", "하나님의 명령·부탁", "약속과 복", "인물·화자 찾기", "빈칸 암송", "상황 적용"];
     public const int PerCall = 3, MaxKey = 300, MaxPrompt = 8000, PsalmsId = 19;
     public static readonly TimeSpan CallLimit = TimeSpan.FromMinutes(8), StaleAfter = TimeSpan.FromMinutes(10);
     public static readonly (string Id, string Label, string Note)[] Models =
@@ -85,14 +85,14 @@ public sealed class QuizAiService(ISystemDb systemDb, ContentAdminService conten
         ## 진행 순서
         1. 본문을 먼저 속으로 분석한다(출력하지 않는다): 장르, 흐름, 반복어, 인물과 화자, 하나님의 성품, 직접 나온 감정과 이유, 대조, 명령, 어려운 낱말, 암송 구절, 중심 교훈
         2. 이번 유형마다 하나씩, 서로 다른 내용을 묻는 문제 {{{PerCall}}}개를 만든다
-           - 인물·화자 찾기: 이름이나 호칭이 본문에 직접 나와야 한다
+           - 낱말 뜻 알기: 일반적인 뜻이나 문맥으로 확인되는 뜻만 쓴다
            - 행동 내용 고르기: 본문에 나온 행동이나 간구를 고른다. 본문에 없는 것 찾기도 된다
            - 중심 교훈 찾기: 본문 전체가 우리에게 가장 알려 주려는 것을 고른다. 본문 한 부분만의 내용이나 본문에 없는 교훈은 오답으로 쓴다
            - 이유 찾기: 이유가 본문에 직접 나온 경우에만 낸다
            - 하나님의 성품: 본문에서 알 수 있는 하나님의 성품을 고른다
            - 하나님의 명령·부탁: 하나님이 하라고 하시거나 하지 말라고 하신 것을 고른다. 약속과 복과 구분한다
            - 약속과 복: 본문에 나온 하나님의 약속이나 복을 고른다
-           - 낱말 뜻 알기: 일반적인 뜻이나 문맥으로 확인되는 뜻만 쓴다
+           - 인물·화자 찾기: 이름이나 호칭이 본문에 직접 나와야 한다
            - 빈칸 암송: 본문 한 구절의 낱말 하나를 빈칸으로 둔다
            - 상황 적용: 말씀대로 하는 행동을 아이의 하루 속 상황에서 고른다
 
@@ -102,7 +102,7 @@ public sealed class QuizAiService(ISystemDb systemDb, ContentAdminService conten
         - 오답은 그럴듯하게 만들되 정답은 하나만 되게 한다
         - 앞에서 낸 문제와 다른 내용을 묻고, 정답 번호도 1~4번에 고르게 나뉘게 한다
         - 쉬운 낱말과 짧은 문장을 쓴다
-        - 배경: 1~5문장. 상황을 아이 눈높이로 설명하고, 근거 구절을 큰따옴표로 1~2절 인용한 뒤 위치를 붙인다. 빈칸 암송은 정답 단어를 가린다. 정답을 미리 말하지 않는다
+        - 배경: 4~6문장, 빈칸을 포함해 200자 안팎으로 자세히 쓰고 250자를 넘지 않는다. 누가 어디에서 무엇을 하는지, 앞에서 어떤 일이 있었는지(본문에 나올 때만), 어려운 낱말의 뜻을 본문에 근거해 아이 눈높이로 설명한다. 근거 구절을 큰따옴표로 1~2절 인용한 뒤 위치를 붙인다. 빈칸 암송은 정답 단어를 가린다. 문제가 묻는 내용(인물 · 행동 · 이유 · 낱말 뜻 등)은 설명과 인용에서도 빼거나 가려서 정답을 미리 말하지 않는다
         - 문제: 끝에 근거 구절을 괄호로 붙인다. 예: 민준이는 어떻게 하는 것이 좋을까요? (고린도후서 5장 9~10절)
         - 힌트: 정답을 말하지 않고 떠올리게 하는 한 문장 뒤에 "○○ ○장 ○절을 읽어 보세요."를 붙인다
         - 위치 표기: 시편은 '편', 그 외는 '장', 절 범위는 '~'로 쓴다

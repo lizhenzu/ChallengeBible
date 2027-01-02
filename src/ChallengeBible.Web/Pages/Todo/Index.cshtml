@@ -48,16 +48,6 @@
     }
     <p class="cf-foot">아이 기준으로 묶었습니다. 카드마다 어디까지 왔고 다음이 무엇인지 남습니다.</p>
 
-    @if (Model.Total > 0)
-    {
-        <details class="tn-snooze">
-            <summary>로그인할 때 자동으로 열지 않기 ▾</summary>
-            <form method="post" asp-page-handler="Snooze">
-                @if (Model.Board.SnoozedUntil is { } su) { <small>@($"{su:M월 d일}까지 자동으로 열지 않아요")</small> }
-                <div class="tn-chips"><button name="days" value="1">오늘 안 보기</button><button name="days" value="3">3일</button><button name="days" value="5">5일</button><button name="days" value="30">한 달</button></div>
-            </form>
-        </details>
-    }
 </main>
 </div>
 <script src="~/js/gift-flow.js" asp-append-version="true" defer></script>

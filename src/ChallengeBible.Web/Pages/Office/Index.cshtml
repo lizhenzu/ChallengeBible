@@ -54,7 +54,7 @@ else
     <nav class="of-list n@(Model.Items.Count)" aria-label="관리 메뉴">
       @foreach (var it in Model.Items)
       {
-          <a class="of-tile" href="@it.Href" style="--d:@it.Deep; --s:@it.Soft">
+          <a class="of-tile" href="@it.Href" style="--d:@it.Deep; --s:@it.Soft; --c:@it.Deep">
             <span class="of-no">@it.No</span><b class="of-name">@it.Label</b>
             @if (it.Badge is not null) { <span class="of-badge">@it.Badge</span> }
           </a>

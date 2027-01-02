@@ -47,7 +47,13 @@ public sealed class MissionService(IAppDb db, RequestScope scope, TenantContext 
     // 주 시작 요일은 1차에 바꾸지 않으므로 날짜를 모르는 곳(달력 · 이어온 날)도 같은 값을 쓴다.
     private RuleSet Rules { get; set; } = RuleSet.Default;
 
-    private async Task UseRulesForAsync(DateOnly date, CancellationToken ct) => Rules = await ruleService.ForDateAsync(date, ct);
+    private async Task UseRulesForAsync(DateOnly date, CancellationToken ct)
+    {
+        var r = await ruleService.ForDateAsync(date, ct);
+        // 중등부부터는 「부모님께 읽어드렸어요」를 쓰지 않는다(ADR 0194) — 화면 · 하루 점수 · 누르기가 모두 이 값을 따른다
+        Rules = DeptOrder.AllowsParentReading(tenant.Current.Name) ? r
+            : r with { Items = [.. r.Items.Select(i => i.Item == MissionItem.WordParent ? i with { Enabled = false } : i)] };
+    }
 
     public DateOnly Today => clock.Today(tenant.Current.TimeZoneId);
 

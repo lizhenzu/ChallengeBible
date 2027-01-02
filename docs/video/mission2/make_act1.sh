@@ -4,6 +4,7 @@
 # 2026-12-15: 맨 앞에 인트로(intro_sian.html?v=A)를 붙인다. 음악은 bgm_mix.py --acts 1 --delay 9.1 --skip 3.0 --fadein 1.5 --fcurve hsin
 # 사용: ./make_act1.sh <출력 mp4>      (FINAL=1 고정: 디버그 번호 없음 · 고해상도)
 set -e; O=${1:-/tmp/act1.mp4}; HERE="$(cd "$(dirname "$0")" && pwd)"; W=/tmp/act1_build; rm -rf $W; mkdir -p $W/frames $W/wav
+export TLDIR="${TLDIR:-$HERE/tl_seoyeon}"   # 단독 실행 때도 서연 목소리 시간표
 export FINAL=1; unset LOW
 n=0; : > $W/wavs.txt; : > $W/refs.txt
 # 00) 맨 앞 5초 카운트다운(2026-12-30 v7, 시안 A): 효과음만

@@ -15,23 +15,26 @@ public class ClassModel(RosterBookService book, PeopleService people, TenantCont
     [FromRoute] public int Id { get; set; }
     public BookClassPage Page_ { get; private set; } = null!;
     public int Month { get; private set; }
+    public DateOnly Today { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         if (!IndexModel.CanUse(tenant)) return NotFound();
         var today = TenantClock.ToTenantDate(DateTimeOffset.UtcNow, tenant.Current.TimeZoneId);
         Month = today.Month;
+        Today = today;
         var pg = await book.ClassAsync(Id, today, ct);
         if (pg is null) return NotFound();
         Page_ = pg;
         return Page();
     }
 
-    /// <summary>[정보 수정] 저장: 생일 · 전화 · 전화 2 (JSON { ok, message }).</summary>
-    public async Task<IActionResult> OnPostSaveAsync([FromForm] int personId, [FromForm] int? month, [FromForm] int? day, [FromForm] string? phone1, [FromForm] string? phone2, CancellationToken ct)
+    /// <summary>[정보 수정] 저장: 생일 · 학교 · 주소 · 본인 · 엄마 · 아빠 전화 (JSON { ok, message }).</summary>
+    public async Task<IActionResult> OnPostSaveAsync([FromForm] int personId, [FromForm] int? month, [FromForm] int? day, [FromForm] string? phone1, [FromForm] string? phone2,
+        [FromForm] string? dadPhone, [FromForm] string? school, [FromForm] string? address, CancellationToken ct)
     {
         if (!IndexModel.CanUse(tenant)) return NotFound();
-        var e = await people.UpdateContactAsync(personId, month, day, phone1, phone2, ct);
+        var e = await people.UpdateContactAsync(personId, month, day, phone1, phone2, dadPhone, school, address, ct);
         return new JsonResult(new { ok = e == PeopleError.None, message = e == PeopleError.None ? "저장했어요" : PeopleService.Message(e) });
     }
 }

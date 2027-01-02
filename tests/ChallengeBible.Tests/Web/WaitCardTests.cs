@@ -64,14 +64,15 @@ public class WaitCardTests(WebApplicationFactory<Program> app) : IClassFixture<W
     }
 
     [Fact]
-    public async Task 링크_이동은_0점2초만_늦추고_폼은_늦추지_않는다()
+    public async Task 링크_이동은_0점2초_늦추고_누름_효과_화면은_효과_뒤에_옮긴다()
     {
         // 2026-11-25 사용자: 0.6초 지연을 0.2초로 — 카드는 그대로 띄운다(시안 「페이지 이동 대기」)
         var js = await Client().GetStringAsync("/js/wait.js");
         Assert.Contains("LINK_HOLD_MS = 200", js);
         Assert.Contains("addEventListener('click'", js);
         Assert.Contains("addEventListener('submit'", js);
-        Assert.Contains("setTimeout(() => location.assign(url), LINK_HOLD_MS)", js);   // 폼에는 이 늦춤이 없다(submit 처리기는 start 만)
+        Assert.Contains("setTimeout(() => location.assign(url), Math.max(LINK_HOLD_MS, window.cbPressHold || 0))", js);   // ADR 0195: 효과(0.3초)가 보인 뒤에
+        Assert.Contains("if (!press) { start(title); return; }", js);   // 누름 효과가 없는 화면의 폼은 늦추지 않는다
     }
 
     [Fact]

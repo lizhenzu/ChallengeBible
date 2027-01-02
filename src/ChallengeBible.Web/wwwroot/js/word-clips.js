@@ -1,6 +1,8 @@
 // 영상 구간 편집(유년부 jumanna-segedit.js 와 같은 일, 확정 시안 퀴즈출제-말씀입력 ④):
 // ▶ → 위 영상 창에 그 장 듣기 영상(YouTube IFrame API) → [시작은 지금] · [끝은 지금] → 바로 저장(?handler=Save).
 (() => {
+    // 달 고르기 칸(말씀 입력과 같은 모양): 달을 고르면 바로 그 달로
+    document.querySelector('#wkMonth input')?.addEventListener('change', (e) => { if (e.target.value) e.target.form.submit(); });
     const box = document.getElementById('wcPlayer');
     if (!box) return;
     const token = document.querySelector('#wcTok input[name="__RequestVerificationToken"]')?.value;   // 절별 시간표 화면은 듣기만 한다

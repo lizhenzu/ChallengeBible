@@ -361,6 +361,9 @@ public sealed partial class RosterUploadService(ISystemDb systemDb, TimeProvider
                 : (line.Officer is { } o && officerCodes.TryGetValue(o, out var oc) ? oc : UserRole.TeacherCode);
             if (reuse.Remove(PeopleService.Key(line.Name), out var again))   // 선물이 있는 줄(R-322): 새로 만들지 않고 이 줄을 그대로 — 엑셀 값으로 고친다
             {
+                // 이름만 같은 다른 아이일 수 있다: 생일이 같을 때만 학교 · 주소 · 아빠 전화를 남긴다
+                if (line.BirthMonth is null || line.BirthMonth != again.BirthMonth || line.BirthDay != again.BirthDay)
+                    again.DadPhone = again.School = again.Address = null;
                 (again.Name, again.RoleCode, again.BirthMonth, again.BirthDay, again.Phone1, again.Phone2) = (line.Name, role, line.BirthMonth, line.BirthDay, line.Phone1, line.Phone2);
                 pending.Add((again, classId, !isStudent));
                 if (isStudent) students++; else teachers++;

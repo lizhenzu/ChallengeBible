@@ -54,6 +54,44 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
     }
 
     [Fact]
+    public async Task 누름_효과는_플랫폼_시험도구_전달주소를_뺀_화면에_넣는다()   // ADR 0195
+    {
+        var (c, _) = await Member("press", Roles.Participant);
+        Assert.Contains("/js/press", await _app.CreateClient().GetStringAsync("/"));   // 전체 홈(로그인 전)
+        foreach (var url in new[] { "/jamsil-kids", "/jamsil-kids/word-mission", "/jamsil-kids/word", "/jamsil-kids/quiz", "/jamsil-kids/prayer" })
+            Assert.Contains("/js/press", await c.GetStringAsync(url));
+        foreach (var url in new[] { "", "/list", "/read/1/1", "/search", "/rounds", "/bookmarks", "/participants" })
+            Assert.Contains("/js/press", await c.GetStringAsync("/jamsil-kids/reading" + url));
+        foreach (var url in new[] { "", "/books?t=ot", "/write/1/24", "/participants" })
+            Assert.Contains("/js/press", await c.GetStringAsync("/jamsil-kids/copy" + url));
+        foreach (var url in new[] { "", "/participants" })
+            Assert.Contains("/js/press", await c.GetStringAsync("/jamsil-kids/prayer365" + url));
+        Assert.Contains("/js/press", await c.GetStringAsync("/jamsil-kids/welcome"));
+        Assert.Contains("/js/press", await _app.CreateClient().GetStringAsync("/jamsil-kids/welcome"));   // 로그인 전
+        foreach (var url in new[] { "/notice", "/board", "/board/edit", "/praise", "/album", "/media", "/about" })
+            Assert.Contains("/js/press", await c.GetStringAsync("/jamsil-kids" + url));
+        foreach (var url in new[] { "/account", "/messages", "/sermon", "/install" })   // 3단계: 효과가 없던 사용자 화면
+            Assert.Contains("/js/press", await c.GetStringAsync(url));
+        foreach (var url in new[] { "/bulletin", "/weekly-word", "/feedback" })
+            Assert.Contains("/js/press", await c.GetStringAsync("/jamsil-kids" + url));
+        Assert.Contains("/js/press", await _app.CreateClient().GetStringAsync("/account/login"));
+        var (boss, _) = await Member("pressadmin", "Teacher", "TenantAdmin");   // 4단계: 출석 · 관리자
+        foreach (var url in new[] { "/admin", "/admin/members", "/attendance", "/attendance/dashboard" })
+            Assert.Contains("/js/press", await boss.GetStringAsync("/jamsil-kids" + url));
+        using (var raw = InMemoryDb.Raw(_db))
+        {
+            var at = new DateTime(2027, 1, 3, 0, 0, 0, DateTimeKind.Utc);
+            raw.Set<BoardPost>().Add(new() { TenantId = _kids.Id, Id = 1, Kind = "notice", Title = "안내", Body = "안내", ShareKey = "abcdefgh12345678", CreatedUtc = at, UpdatedUtc = at });
+            raw.Set<BoardFile>().Add(new() { TenantId = _kids.Id, Id = 1, PostId = 1, FileName = "안내.hwp", StoredName = "x.hwp", ContentType = "application/octet-stream", Size = 10 });
+            raw.SaveChanges();
+        }
+        var view = await c.GetStringAsync("/jamsil-kids/notice/1");
+        Assert.Contains("/js/press", view);
+        Assert.Contains("?dl=1\" data-nowait", view);   // 받기는 대기 카드 없이
+        Assert.DoesNotContain("/js/press", await _app.CreateClient().GetStringAsync("/jamsil-kids/s/abcdefgh12345678"));   // 전달용 주소(손님에게 보이는 화면)
+    }
+
+    [Fact]
     public async Task 참여자_홈은_여섯_블록만_보이고_옛_카드는_없다()
     {
         ContentSeed.Prayer(_db, Jan5);
@@ -72,8 +110,8 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
         Assert.Contains("href=\"/jamsil-kids/prayer365\"", home);                              // 학생도 365축복기도를 본다(ADR 0159)
         Assert.DoesNotContain("aria-label=\"오늘의 말씀\"", home);                              // 말씀 카드는 2026-11-26 사용자 요청으로 영구 삭제
         Assert.DoesNotContain("나의 도전 현황", home);                                   // 카드는 「나의 도전」 화면으로 옮겼다(ADR 0136)
-        Assert.Contains("href=\"/jamsil-kids/challenge\"", home);                        // 홈 상단 포인트 링(ADR 0136)
-        Assert.Contains("class=\"dh-ring\"", home);
+        Assert.Contains("href=\"/jamsil-kids/challenge\"", home);                        // 01 자리 점수 동그라미(ADR 0193)
+        Assert.Contains("class=\"dh-score\"", home);
         var ch = await c.GetStringAsync("/jamsil-kids/challenge");
         Assert.Contains("나의 도전", ch);
         Assert.Contains(">오늘 미션<", ch);
@@ -94,7 +132,8 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
         Assert.DoesNotContain("data-pnav-open", home);                                          // 홈 왼쪽 위 ☰ 는 삭제(2026-11-26 사용자, 나중에 다시 검토)
         Assert.Contains("<small>대한예수교장로회</small><span>잠실새내교회</span>", home);               // 왼쪽 위 문구는 첫 화면과 같다
         Assert.Contains("class=\"msgbtn\" href=\"/messages\"", home);                          // 우측 편지 = 받은 쪽지
-        Assert.Contains("class=\"avawrap\" href=\"/account\"", home);   // 2026-11-29 시안: 부서 홈도 쪽지함 + 사진 동그라미 + 링 아래 날짜
+        Assert.Contains("class=\"mecirc\" href=\"/account\"", home);   // ADR 0193: 제목 옆 큰 동그라미 = 내 계정, 그 아래 날짜
+        Assert.DoesNotContain("class=\"avawrap\"", home);
         Assert.Contains("class=\"today-r\"", home);
         Assert.DoesNotContain("<a class=\"hmx-ico\" href=\"/jamsil-kids/reading/search\"", home);   // 우측 검색 아이콘은 뺐다(검색은 아래 입력+버튼)
         Assert.Contains("class=\"tdr2-prof\"", home);   // 로그아웃 줄은 ☰ 에서 뺐다(내 계정 화면에서, 2026-11-25)
@@ -330,16 +369,22 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
         Assert.Contains("4가지 도전, 하나의 말씀.", home);                          // 설명 두 줄
     }
 
-    [Fact]   // ADR 0136 — 첫 화면(/) 상단에도 포인트 링
-    public async Task 첫화면_상단에_포인트_링이_보이고_나의_도전으로_간다()
+    [Fact]   // ADR 0193 — 4가지 도전 번호 자리에 동그라미(01 점수 → 나의 도전, 02 ~ 04 진도율), 손님은 번호
+    public async Task 번호_자리에_점수와_진도율_동그라미가_보인다()
     {
         var (c, _) = await Member("cheolsu", Roles.Participant);
-        var root = await c.GetStringAsync("/?home=1");
-        Assert.Contains("class=\"vb-ring\"", root);                          // 첫 화면 상단 포인트 링
-        Assert.Contains("href=\"/jamsil-kids/challenge\"", root);            // 누르면 「나의 도전」
-        Assert.Contains("<span class=\"rb-stg\">", root);   // site.css .stg 와 겹치지 않게 rb- 접두사                       // 링 안 성장 단계
         var anon = _app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-        Assert.DoesNotContain("class=\"vb-ring\"", await anon.GetStringAsync("/"));   // 손님에게는 없다
+        foreach (var url in new[] { "/?home=1", "/jamsil-kids" })
+        {
+            var html = await c.GetStringAsync(url);
+            Assert.Contains("<a class=\"dh-score\" href=\"/jamsil-kids/challenge\"", html);
+            Assert.Contains("aria-label=\"성경통독 진도율 0%\"", html);
+            Assert.Contains("aria-label=\"성경필사 진도율 0%\"", html);
+            Assert.Contains("aria-label=\"365축복기도 진도율 0%\"", html);
+            var guest = await anon.GetStringAsync(url == "/jamsil-kids" ? url : "/");
+            Assert.DoesNotContain("class=\"pcirc\"", guest); Assert.DoesNotContain("data-circles", guest);
+            Assert.Contains("<span class=\"dh-no\">02</span>", guest.Replace("<span class=\"dh-no\"> ", "<span class=\"dh-no\">").Replace(" 02 </span>", "02</span>"));
+        }
     }
 
     [Fact]   // 2026-12-15 사용자: 검색창 아래는 첫 화면 · 부서 홈 · 로그인 전후 어떤 상태든 같은 공용 덩어리(_ChallengeBlock), 검색창은 언제나 보인다
@@ -357,6 +402,19 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
         Assert.DoesNotContain("class=\"vb-item\"", await c.GetStringAsync("/?home=1"));   // 예전 로그인 후 첫 화면 전용 목록은 없다
     }
 
+    [Fact]   // 2026-12-31 사용자(시안 C): 전체 홈 · 부서 홈 로그인 전후 모두 「소개 영상」 두 개, 새 창
+    public async Task 소개_영상은_전체_홈과_부서_홈에_로그인_전후_모두_있다()
+    {
+        var (c, _) = await Member("cheolsu", Roles.Participant);
+        var anon = _app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        foreach (var html in new[] { await c.GetStringAsync("/?home=1"), await anon.GetStringAsync("/"), await c.GetStringAsync("/jamsil-kids"), await anon.GetStringAsync("/jamsil-kids") })
+        {
+            Assert.Contains("class=\"introv-title\">소개 영상</h2>", html);
+            Assert.Contains("href=\"https://www.youtube.com/watch?v=X3AtGHaV-mw\" target=\"_blank\" rel=\"noopener\"", html);
+            Assert.Contains("href=\"https://www.youtube.com/watch?v=M7PypXLHySY\" target=\"_blank\" rel=\"noopener\"", html);
+        }
+    }
+
     [Fact]   // 머리줄 표준(2026-11-24 확정 · 기준표 5판): 오른쪽 「쪽지 | 이름님」 한 덩어리 알약 · 날짜는 본문 위 · 첫 화면은 교단 문구 유지
     public async Task 머리줄은_한_덩어리_알약이고_날짜는_본문_위이며_첫_화면은_교단_문구가_남는다()
     {
@@ -366,8 +424,8 @@ public partial class HomeMainTests : IClassFixture<WebApplicationFactory<Program
         Assert.Contains("class=\"vb-dc\"", root);                           // 오른쪽 위: 날짜 + 검은 동그라미(2026-11-25 사용자)
         Assert.Contains("<a class=\"msgbtn\" href=\"/messages\"", root);       // 2026-11-29 시안: 편지 + 「쪽지함」 한 덩어리 링크
         Assert.Contains("<span>쪽지함</span>", root);
-        Assert.Contains("class=\"avawrap\" href=\"/account\"", root);         // 내 사진(없으면 이름 첫 글자) 동그라미 → 내 계정
-        Assert.Contains("class=\"ava ini\"", root);
+        Assert.Contains("class=\"mecirc\" href=\"/account\"", root);          // 내 사진(없으면 사람 모양) 큰 동그라미 → 내 계정
+        Assert.Contains("aria-label=\"내 계정 — 사진 등록\"", root);
         Assert.Contains("class=\"today-r\"", root);                           // 날짜는 링 아래(링크 바깥)
         Assert.DoesNotContain("class=\"vb-dd\"", root);
         Assert.Contains("class=\"vb-hi\"", root);                           // 인사말 「안녕하세요. 000님,」

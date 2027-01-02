@@ -133,7 +133,7 @@ else
                             }
                             <div class="ft-danger"><span>팀을 지우면 구성원은 모두 팀이 없는 사람이 돼요. 점수는 그대로예요.</span>
                                 <form method="post" asp-page-handler="Delete" asp-route-slug="@slug" asp-route-Q="@Model.Q"><input type="hidden" name="id" value="@t.Id" />
-                                    <button type="submit" class="btn d sm" data-confirm="@(t.DisplayName) 팀을 지울까요? 되돌릴 수 없어요.">팀 삭제</button></form></div>
+                                    <button type="submit" class="btn d sm" data-cb-confirm="@(t.DisplayName) 팀을 지울까요? 되돌릴 수 없어요.">팀 삭제</button></form></div>
                         }
                     </div>
                 </details>
@@ -154,6 +154,3 @@ else
     <p class="note">팀에서 빼도 그 사람의 점수 · 기록은 지워지지 않아요. 마지막 구성원이 나가면 팀은 저절로 사라져요. 선물 기준은 위 “시상 기준”에서 정해요.</p>
 }
 </div></main>
-<script>
-    document.querySelectorAll('[data-confirm]').forEach((b) => b.addEventListener('click', (e) => { if (!confirm(b.dataset.confirm)) e.preventDefault(); }));
-</script>

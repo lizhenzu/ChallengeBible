@@ -1,0 +1,11 @@
+/* 홈(전체 홈 · 부서 홈) 「소개 영상」 상자(시안 C). 파셜 _IntroVideos.cshtml 이 쓴다. */
+.introv { position: relative; margin: 30px 0 0; padding: 18px 8px 10px; border: 1px solid #d9dce3; border-radius: 14px; }
+.introv .introv-title { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); margin: 0; padding: 0 12px; background: #fff; font-size: 13.5px; font-weight: 700; line-height: 22px; color: #5b616e; white-space: nowrap; }
+.introv-row { display: flex; justify-content: center; flex-wrap: wrap; }
+.introv-link { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 14px; font-size: 15px; font-weight: 800; color: #333; text-decoration: none; white-space: nowrap; }
+.introv-link svg { flex: none; }
+.introv-link i { font-style: normal; }
+.introv-e1 { color: #22b35e; }
+.introv-e2 { color: #3b7cf0; }
+.introv-e3 { color: #e8458f; }
+.introv-link:focus-visible { outline: 2px solid var(--ring, #2d6ae0); outline-offset: 2px; border-radius: 8px; }

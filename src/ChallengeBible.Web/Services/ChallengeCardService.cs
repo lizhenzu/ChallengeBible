@@ -13,7 +13,7 @@ public sealed record ChallengeChip(string Label, bool Has, bool Done, string Key
 }
 
 /// <summary>프로그램별 진행 한 줄(성경통독 · 성경필사 · 365축복기도). Started=false 면 아직 시작 전.</summary>
-public sealed record ChallengeRow(string Key, string Label, bool Started, double Percent, string Sub);
+public sealed record ChallengeRow(string Key, string Label, bool Started, double Percent, string Sub, int Days = 0);
 
 /// <summary>성장 단계 한 칸(씨앗 · 새싹 · 나무 · 숲). Reached = 지나온 단계(지금 단계 포함), Now = 지금 단계.</summary>
 public sealed record GrowthStep(string Name, string Emoji, bool Reached, bool Now);
@@ -111,7 +111,7 @@ public sealed class ChallengeCardService(TenantContext tenant, RequestScope scop
         if (prayer.CanSee(platformAdmin))
         {
             var p = await prayer.MyStatsAsync(ct);
-            rows.Add(new("prayer", "365축복기도", p.PrayedDays > 0, p.ProgressPct, $"{p.PrayedDays:N0} / {Prayer365Stats.TotalDays}일"));
+            rows.Add(new("prayer", "365축복기도", p.PrayedDays > 0, p.ProgressPct, $"{p.PrayedDays:N0} / {Prayer365Stats.TotalDays}일", p.PrayedDays));
         }
         return rows;
     }

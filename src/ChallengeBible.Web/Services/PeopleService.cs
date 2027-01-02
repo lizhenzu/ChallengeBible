@@ -11,6 +11,9 @@ public sealed record RosterRow(int PersonId, string Name, string? RoleCode, stri
     public bool Linked => UserName is not null;
     /// <summary>꼬리표 한 줄(이전 부서 · 반 · 담임 · 전화). 반 이동 전이면 null.</summary>
     public string? Prev { get; init; }
+    public string? DadPhone { get; init; }
+    public string? School { get; init; }
+    public string? Address { get; init; }
     public string Birthday => PeopleService.BirthdayText(BirthMonth, BirthDay);
     /// <summary>지금 반(가장 최근 반 묶음) · 담임이면 "1반 담임"(확정 시안 명부-반응형).</summary>
     public string? ClassText { get; init; }
@@ -33,7 +36,7 @@ public sealed record PersonCandidate(int PersonId, string Name, string Birthday,
 /// <summary>명부 줄에 이을 수 있는 계정(확정 시안 명부계정연결 ②): 이 부서에 승인됐고 명부는 이름만 있는 빈 줄.</summary>
 public sealed record AccountCandidate(string UserId, string UserName, string Name, string RoleLabel, DateTime JoinedUtc);
 
-public enum PeopleError { None, NotFound, NoName, BadBirthday, BadPhone, Linked, NotLinked, NotBlank }
+public enum PeopleError { None, NotFound, NoName, BadBirthday, BadPhone, Linked, NotLinked, NotBlank, TooLong }
 
 /// <summary>
 /// 부서 명부(ADR 0093 사람 · 소속, R-226 ~ R-230). 사람과 계정을 나눈다: 명부 한 줄에 계정을 잇기만 하고 기록은 옮기지 않는다.
@@ -64,6 +67,7 @@ public sealed class PeopleService(IAppDb db, TenantContext tenant, TimeProvider 
                 m?.Id, m?.UserName, m?.Email, m is not null && adminIds.Contains(m.UserId!), p.CreatedUtc)
             {
                 Prev = PrevText(p),
+                DadPhone = p.DadPhone, School = p.School, Address = p.Address,
                 LeftOn = p.LeftOn,
                 ClassText = classes.TryGetValue(p.Id, out var cl) ? cl.Name + (cl.IsTeacher ? " 담임" : "") : null,
             };
@@ -143,15 +147,19 @@ public sealed class PeopleService(IAppDb db, TenantContext tenant, TimeProvider 
         return PeopleError.None;
     }
 
-    /// <summary>교적부에서 고치기(R-361): 생일 · 전화 · 전화 2 만 — 이름 · 역할 · 계정 연결은 건드리지 않는다. 탈퇴한 줄은 안 된다.</summary>
-    public async Task<PeopleError> UpdateContactAsync(int id, int? month, int? day, string? phone1, string? phone2, CancellationToken ct = default)
+    /// <summary>교적부에서 고치기(R-361): 생일 · 학교 · 주소 · 전화(본인 · 엄마 · 아빠)만 — 이름 · 역할 · 계정 연결은 건드리지 않는다. 탈퇴한 줄은 안 된다.</summary>
+    public async Task<PeopleError> UpdateContactAsync(int id, int? month, int? day, string? phone1, string? phone2, string? dadPhone, string? school, string? address,
+        CancellationToken ct = default)
     {
         await using var ctx = db.Create();
         var p = await ctx.People.SingleOrDefaultAsync(x => x.Id == id && x.LeftOn == null, ct);
         if (p is null) return PeopleError.NotFound;
         if (!Birthday(month, day, out var bm, out var bd)) return PeopleError.BadBirthday;
-        if (!Phone(phone1, out var p1) || !Phone(phone2, out var p2)) return PeopleError.BadPhone;
-        (p.BirthMonth, p.BirthDay, p.Phone1, p.Phone2) = (bm, bd, p1, p2);
+        if (!Phone(phone1, out var p1) || !Phone(phone2, out var p2) || !Phone(dadPhone, out var dad)) return PeopleError.BadPhone;
+        var sc = school?.Trim() is { Length: > 0 } a ? a : null;
+        var ad = address?.Trim() is { Length: > 0 } b ? b : null;
+        if (sc?.Length > 30 || ad?.Length > 80) return PeopleError.TooLong;
+        (p.BirthMonth, p.BirthDay, p.Phone1, p.Phone2, p.DadPhone, p.School, p.Address) = (bm, bd, p1, p2, dad, sc, ad);
         await ctx.SaveChangesAsync(ct);
         return PeopleError.None;
     }
@@ -245,6 +253,9 @@ public sealed class PeopleService(IAppDb db, TenantContext tenant, TimeProvider 
             foreach (var a in await ctx.SignupApplications.Where(a => a.PersonId == old.Id).ToListAsync(ct)) a.PersonId = p.Id;
             p.Phone1 ??= old.Phone1;
             p.Phone2 ??= old.Phone2;
+            p.DadPhone ??= old.DadPhone;
+            p.School ??= old.School;
+            p.Address ??= old.Address;
             old.UserId = null;
             await ctx.SaveChangesAsync(ct);
             ctx.People.Remove(old);
@@ -367,6 +378,9 @@ public sealed class PeopleService(IAppDb db, TenantContext tenant, TimeProvider 
         if (to.BirthMonth is null) (to.BirthMonth, to.BirthDay) = (from.BirthMonth, from.BirthDay);
         to.Phone1 ??= from.Phone1;
         to.Phone2 ??= from.Phone2;
+        to.DadPhone ??= from.DadPhone;
+        to.School ??= from.School;
+        to.Address ??= from.Address;
         to.NewcomerFirstVisit ??= from.NewcomerFirstVisit;
         to.NewcomerVoluntary ??= from.NewcomerVoluntary;
         to.NewcomerEvangelist ??= from.NewcomerEvangelist;
@@ -394,6 +408,7 @@ public sealed class PeopleService(IAppDb db, TenantContext tenant, TimeProvider 
         PeopleError.BadBirthday => "생일의 월 · 일을 둘 다 맞게 골라 주세요.",
         PeopleError.BadPhone => "연락처는 숫자와 - 로 넣어 주세요(예: 010-1234-5678).",
         PeopleError.Linked => "가입한 사람과 연결된 줄은 지울 수 없어요.",
+        PeopleError.TooLong => "학교는 30자, 주소는 80자까지예요.",
         PeopleError.NotLinked => "연결된 계정이 없어요.",
         PeopleError.NotBlank => "이 계정은 이미 출석 · 생일 · 반이 있는 명부 줄과 이어져 있어요. 먼저 그 줄의 연결을 풀어 주세요.",
         _ => "",

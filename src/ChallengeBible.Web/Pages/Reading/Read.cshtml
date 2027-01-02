@@ -74,14 +74,14 @@
                     <div class="rv-media" role="group" aria-label="듣기 · 영상">
                         @foreach (var b in Model.Media)
                         {
-                            <button type="button" data-yt="@b.VideoId" data-yt-title="@b.PlayerTitle" data-yt-icon="@b.Icon" data-yt-clips="@b.Clips"><span class="a">@b.Title</span><span class="b">@(b.ClipLines is { } lines ? string.Join(" · ", lines.Select(l => $"{l.Chapter} {l.Range}")) : b.Sub)</span></button>
+                            <button type="button" data-yt="@b.VideoId" data-yt-title="@b.PlayerTitle" data-yt-clips="@b.Clips"><span class="a">@b.Title</span><span class="b">@(b.ClipLines is { } lines ? string.Join(" · ", lines.Select(l => $"{l.Chapter} {l.Range}")) : b.Sub)</span></button>
                         }
                     </div>
                     <div class="ytm" id="ytm" hidden role="dialog" aria-modal="true" aria-labelledby="ytmT">
                         <div class="box">
-                            <div class="hd"><b id="ytmT"></b><button type="button" class="stop" data-yt-stop>⏹ 정지</button><button type="button" class="x" data-yt-close>✕ 닫기</button></div>
+                            <div class="hd"><b id="ytmT"></b><button type="button" class="stop" data-yt-stop>@Glyph.Stop 정지</button><button type="button" class="x" data-yt-close>@Glyph.Close 닫기</button></div>
                             <div class="fr" data-yt-host></div>
-                            <div class="ft"><span data-yt-status>▶ 재생 중</span><em>∞ 무한 반복</em></div>
+                            <div class="ft"><span data-yt-status>@Glyph.Play 재생 중</span><em>@Glyph.Forever 무한 반복</em></div>
                         </div>
                     </div>
                 </div>
@@ -216,9 +216,12 @@
     (() => {
         const main = document.querySelector('main.rv');
         if (!main) return;
-        let last = '';
+        let last = '', going = false;
         const go = async (url) => {
+            if (going) return;
+            going = true;
             last = url;
+            await new Promise((r) => setTimeout(r, window.cbPressHold || 0));   // 누름 효과가 보인 뒤에 회색 자리 표시 · 이동(ADR 0195)
             main.classList.remove('rv-failed');
             main.classList.add('rv-loading');
             let ok = false;
@@ -226,6 +229,7 @@
             if (ok) { location.assign(url); return; }
             main.classList.remove('rv-loading');
             main.classList.add('rv-failed');
+            going = false;
         };
         document.addEventListener('click', (e) => {
             const a = e.target.closest('.rv-cg a, .rv-nav a');
@@ -234,7 +238,7 @@
             go(a.href);
         });
         main.querySelector('[data-rv-retry]')?.addEventListener('click', () => { if (last) go(last); });
-        window.addEventListener('pageshow', () => main.classList.remove('rv-loading', 'rv-failed'));   // 뒤로 가기로 돌아왔을 때
+        window.addEventListener('pageshow', () => { going = false; main.classList.remove('rv-loading', 'rv-failed'); });   // 뒤로 가기로 돌아왔을 때
     })();
 </script>
 <script src="~/js/font-size.js" asp-append-version="true"></script>

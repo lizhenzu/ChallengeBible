@@ -21,10 +21,13 @@
             now.className = 'song-now';
             now.append(...[...li.querySelector('.song-tx').children].filter((x) => !x.classList.contains('song-n')).map((x) => x.cloneNode(true)));
             li.querySelector('.song-player').appendChild(now);
-            li.querySelector('.song-open').hidden = false;
             li.querySelector('.song-play').setAttribute('aria-expanded', 'true');
-            if (!li.querySelector('.song-ed')) li.querySelector('.song-row').hidden = true;
-            li.scrollIntoView({ block: 'nearest' });
+            setTimeout(() => {
+                if (!f.isConnected) return;   // 그 사이 다른 곡을 눌렀다
+                li.querySelector('.song-open').hidden = false;
+                if (!li.querySelector('.song-ed')) li.querySelector('.song-row').hidden = true;
+                li.scrollIntoView({ block: 'nearest' });
+            }, window.cbPressHold || 0);
         });
         li.querySelector('.song-close').addEventListener('click', () => { close(li); li.querySelector('.song-play').focus(); });
     });
@@ -50,5 +53,4 @@
         find.addEventListener('input', run);
         run();   // 뒤로 왔을 때 브라우저가 되살린 글자
     }
-    document.querySelectorAll('form[data-confirm]').forEach((f) => f.addEventListener('submit', (e) => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));
 })();

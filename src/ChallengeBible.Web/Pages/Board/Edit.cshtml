@@ -4,46 +4,53 @@
 @using ChallengeBible.Web.Services
 @{
     var slug = Model.Tenant.Current.Slug; var root = $"/{slug}/{Model.Kind}";
-    ViewData["PbHomeL"] = true; ViewData["PbHomeHref"] = root; ViewData["PbHomeLabel"] = BoardKind.Name(Model.Kind);
+    ViewData["PbHomeL"] = true; ViewData["PbHomeHref"] = root; ViewData["PbHomeLabel"] = BoardKind.Name(Model.Kind); ViewData["PbClass"] = "bbstop";
     ViewData["PbAction"] = new[] { "홈으로", "/" };
     var have = Model.Item?.Files ?? [];
 }
 <partial name="_Top" />
+<link rel="stylesheet" href="~/fonts/pretendard/pretendardvariable-dynamic-subset.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/board.css" asp-append-version="true" />
-<main class="gut w760 bbs"><div class="wrap">
+<main class="gut w760 bbs bbw"><div class="wrap">
     <h1>@Model.Title</h1>
     <p class="err" role="alert" data-bbs-err hidden="@(Model.Error is null)">@Model.Error</p>
-    <p class="bbs-pub">올린 글과 첨부, 이름, 댓글은 로그인하지 않은 사람도 볼 수 있어요. 연락처나 아이 얼굴이 나온 자료는 피해 주세요.</p>
+    <div class="bbs-pub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><p>올린 글과 첨부, 이름, 댓글은 로그인하지 않은 사람도 볼 수 있어요. 연락처나 아이 얼굴이 나온 자료는 피해 주세요.</p></div>
     <form method="post" enctype="multipart/form-data" class="bbs-form" data-bbs-form data-root="@root" data-max="@BoardService.MaxFiles" data-bytes="@BoardService.MaxBytes">
-        <label class="bbs-f">제목<input class="in" name="title" maxlength="@BoardService.TitleMax" value="@Model.TitleText" placeholder="제목" required /></label>
-        <label class="bbs-f">내용<textarea class="in" name="body" maxlength="@BoardService.BodyMax" rows="9" placeholder="내용" required>@Model.Body</textarea></label>
-        <div class="bbs-f">첨부파일
-            @if (have.Count > 0)
-            {
-                <ul class="bbs-files">
-                    @foreach (var f in have) { <li><span>@f.FileName</span><label class="bbs-rm"><input type="checkbox" name="remove" value="@f.Id" data-bbs-rm />빼기</label></li> }
-                </ul>
-            }
-            <label class="bbs-pick"><input type="file" name="files" multiple accept="@BoardFiles.Accept" data-bbs-pick />파일 고르기 (최대 @(BoardService.MaxFiles)개, 파일마다 10MB)</label>
-            <ul class="bbs-files" data-bbs-list hidden></ul>
-            <small>사진(JPG, PNG), PDF, 한글, 워드, 엑셀, 파워포인트, TXT</small>
-        </div>
-        <div class="bbs-f">대표 이미지 (카톡 미리보기)
-            @if (Model.Item?.Post.OgStoredName is { } og)
-            {
-                <img class="bbs-og" src="/@slug/s/@Model.Item.Post.ShareKey/image?v=@og[..8]" alt="지금 대표 이미지" />
-                <label class="bbs-chk"><input type="checkbox" name="ogClear" value="true" />기본 이미지로 바꾸기</label>
-            }
-            <label class="bbs-pick"><input type="file" name="og" accept="image/jpeg,image/png" data-bbs-og />이미지 고르기 (비우면 기본 이미지)</label>
-            <img class="bbs-og" data-bbs-ogview alt="고른 대표 이미지" hidden />
-        </div>
+        <input class="bbw-title" name="title" maxlength="@BoardService.TitleMax" value="@Model.TitleText" placeholder="제목을 입력하세요" aria-label="제목" required />
+        <textarea class="bbw-body" name="body" maxlength="@BoardService.BodyMax" rows="9" placeholder="내용을 입력하세요" aria-label="내용" required>@Model.Body</textarea>
+        <h2>첨부파일</h2>
+        @if (have.Count > 0)
+        {
+            <ul class="bbs-files">
+                @foreach (var f in have)
+                {
+                    <li><span class="bbv-fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5"/></svg></span><span class="bbv-fn"><b>@f.FileName</b><small>@(f.Size >= 1048576 ? $"{f.Size / 1048576.0:0.0}MB" : $"{Math.Max(1, f.Size / 1024)}KB")</small></span><label class="bbs-rm bbv-ib"><input type="checkbox" name="remove" value="@f.Id" data-bbs-rm aria-label="@f.FileName 빼기" /><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></label></li>
+                }
+            </ul>
+        }
+        <ul class="bbs-files" data-bbs-list hidden></ul>
+        <label class="bbs-pick"><input type="file" name="files" multiple accept="@BoardFiles.Accept" data-bbs-pick /><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7"/></svg>파일 고르기</label>
+        <p class="bbw-hint">최대 @(BoardService.MaxFiles)개, 파일마다 10MB<br />사진(JPG, PNG), PDF, 한글, 워드, 엑셀, 파워포인트, TXT</p>
+        <h2>대표 이미지 <small>카톡 미리보기</small></h2>
+        @if (Model.Item?.Post.OgStoredName is { } og)
+        {
+            <img class="bbs-og" src="/@slug/s/@Model.Item.Post.ShareKey/image?v=@og[..8]" alt="지금 대표 이미지" />
+        }
+        <img class="bbs-og" data-bbs-ogview alt="고른 대표 이미지" hidden />
+        <label class="bbs-pick"><input type="file" name="og" accept="image/jpeg,image/png" data-bbs-og /><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M5 18l5-5 3 3 2-2 4 4"/></svg>이미지 고르기</label>
+        <p class="bbw-hint">비우면 기본 이미지</p>
+        @if (Model.Item?.Post.OgStoredName is not null)
+        {
+            <label class="bbs-chk"><span>기본 이미지로 바꾸기</span><input type="checkbox" role="switch" name="ogClear" value="true" /></label>
+        }
         @if (Model.CanManage)
         {
-            <label class="bbs-chk"><input type="checkbox" name="allow" value="true" checked="@Model.AllowComments" />댓글 받기</label>
-            <label class="bbs-chk"><input type="checkbox" name="pinned" value="true" checked="@Model.Pinned" />맨 위에 고정</label>
+            <div class="bbw-gap"></div>
+            <label class="bbs-chk"><span>댓글 받기</span><input type="checkbox" role="switch" name="allow" value="true" checked="@Model.AllowComments" /></label>
+            <label class="bbs-chk"><span>맨 위에 고정</span><input type="checkbox" role="switch" name="pinned" value="true" checked="@Model.Pinned" /></label>
         }
         <button type="submit" class="bbs-save">@(Model.Id is null ? "등록" : "저장")</button>
-        <a class="bbs-back" href="@(Model.Id is int i ? $"{root}/{i}" : root)">취소</a>
+        <a class="bbw-cancel" href="@(Model.Id is int i ? $"{root}/{i}" : root)">취소</a>
     </form>
 </div></main>
 <script src="~/js/board.js" asp-append-version="true" defer></script>

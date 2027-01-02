@@ -78,6 +78,8 @@ form.sel .al-ph:has(input:checked) { outline: 2px solid var(--ring, #c7dbfa); ou
 .al-f textarea.in { min-height: 80px; resize: vertical; font-family: inherit; }
 .al-f legend { padding: 0; margin-bottom: 6px; }
 .al-radio, .al-check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14.5px; font-weight: 700; color: var(--fg); cursor: pointer; }
+/* 눌림은 바깥 label 이 받아 누름 효과가 난다(ADR 0195) */
+.al-radio input, .al-check input, form.sel .al-ph input { pointer-events: none; }
 .al-radio input, .al-check input { width: 20px; height: 20px; accent-color: var(--accent); }
 .al-danger { margin: 14px 0 0; padding: 12px; border: 1px solid color-mix(in srgb, var(--bad) 30%, var(--rule)); border-radius: 14px; display: flex; flex-direction: column; gap: 8px; }
 .al-danger p { margin: 0; font-size: 13px; color: var(--dim); }

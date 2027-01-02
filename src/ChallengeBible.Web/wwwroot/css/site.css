@@ -1825,6 +1825,7 @@ body:has(main.w760) .top .wrap, body:has(main.w760) .admintop .wrap.hd, body:has
 /* 대기 카드(ADR 0082 → 2026-11-25 사용자 시안 「페이지 이동 대기 — 로딩 · 지연 · 오류」): 딤 + 가운데 카드. 로딩 = 링 · 지연 = 앰버 링 + 경과 시간 · 오류 = 안내 + 버튼 */
 .wcard { position: fixed; inset: 0; z-index: 1000; display: none; place-items: center; padding: 20px; background: rgba(24, 24, 28, .26); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .wcard.on { display: grid; animation: wdim .18s ease-out both; }
+.wcard.on.hold { opacity: 0; animation: none; }   /* 누름 효과가 보이는 동안: 안 보이지만 다음 누름은 막는다 */
 .wcard .card { display: flex; flex-direction: column; align-items: center; width: 268px; max-width: 100%; margin: 0; padding: 24px 20px; border: 0; border-radius: 10px; background: var(--bg); color: var(--fg); text-align: center; box-shadow: 0 16px 44px rgba(16, 16, 22, .22); animation: wrise .24s cubic-bezier(.2, .8, .3, 1) both; }
 .wcard .card-title { margin: 16px 0 0; font-size: 16px; font-weight: 900; letter-spacing: -.03em; }
 .wcard .card-msg { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: var(--dim); }
@@ -4102,7 +4103,7 @@ details.create.tn-new[open] > summary { margin-bottom: 12px; }
 .qa-form { display: grid; gap: 10px; }
 .qa-text { min-height: 420px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
 .qa-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.qw-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 4px 0 8px; }
+.wk-month { display: flex; justify-content: center; align-items: center; width: 100%; margin-top: 14px; }
 .qw-scr { margin: 8px 0; padding: 12px 14px; border-radius: 14px; background: var(--accent-bg); }
 .qw-scr i { font-style: normal; font-size: 12px; font-weight: 800; color: var(--accent-tx, var(--accent)); }
 .qw-scr b { display: block; margin-top: 2px; font-size: 15px; }
@@ -5548,6 +5549,23 @@ body:has(main.fmt) .fmt-who label { border-radius: 5px; }
 .wc-c[aria-current] { box-shadow: 0 0 0 2px var(--ring); }
 .wc-row.vt { grid-template-columns: 32px 40px minmax(0, 1fr) auto; font-size: 13.5px; }
 .vt-t { color: #4B5563; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 누름 효과(ADR 0195) — js/press.js */
+html.press-on :is(a, button:not(.rv-b, .cw-vp > button), label, summary, [role="button"], input) { -webkit-tap-highlight-color: transparent; }
+.press-ripple { position: fixed; display: block; margin: 0; padding: 0; overflow: hidden; pointer-events: none; z-index: 2147483647; }
+.press-hold { opacity: 0 !important; animation: none !important; }   /* 누름 효과가 보이는 동안의 팝업 */
+.press-ripple > span { position: absolute; display: block; box-sizing: border-box; width: 16px; height: 16px; border-radius: 50%; opacity: 0; transform: translate(-50%, -50%); animation-fill-mode: both; }
+.press-ripple > span.press-dot { background: currentColor; animation-name: press-dot; animation-duration: .32s; animation-timing-function: ease-out; }
+.press-ripple > span.press-wave { border: 5px solid currentColor; animation-name: press-wave; animation-duration: .55s; animation-timing-function: cubic-bezier(.2, .6, .3, 1); }
+@keyframes press-dot { 0%, 35% { width: 16px; height: 16px; opacity: var(--o); } 100% { width: 24px; height: 24px; opacity: 0; } }
+@keyframes press-wave { 0% { width: 16px; height: 16px; border-width: 5px; opacity: var(--o); } 100% { width: 84px; height: 84px; border-width: 1px; opacity: 0; } }
+/* 누른 모양 전체가 한 번에 연해졌다가 사라진다 */
+.press-ripple > span.press-tint { inset: 0; width: auto; height: auto; border-radius: 0; transform: none; background: currentColor; animation: press-tint .45s ease-out both; }
+@keyframes press-tint { 0%, 45% { opacity: .18; } 100% { opacity: 0; } }
+/* 기호 글자 대신 그린 작은 SVG(Services/Glyph.cs) */
+.gl { width: 1em; height: 1em; vertical-align: -0.125em; flex: none; }
+.rh-books .c .gl { margin-left: 3px; }
+
 /* 절별 시간표 관리(확정 시안 절별시간표관리) */
 .vt-range { display: grid; gap: 6px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--rule); border-radius: 14px; background: #fff; }
 .vt-lb { color: #4B5563; font-size: 12.5px; font-weight: 700; margin-top: 2px; }

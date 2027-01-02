@@ -43,7 +43,6 @@ public class DeptLoginModel(AccountService accounts, AdminLoginLimiter limiter, 
         }
         await CurrentUser.SignInAsync(HttpContext, signed);
         if (r.MustChangePassword) return RedirectToPage("/Account/ChangePassword");
-        TempData[LoginModel.TodoCheckKey] = "1";   // 오늘 할 일(ADR 0100, R-309)
         TempData[ChallengeBible.Web.Pages.TenantHomeModel.MsgBandKey] = "1";   // 새 쪽지 띠 한 번(ADR 0112)
         return LocalRedirect("/" + Dept.Slug);   // 2026-11-27 사용자: 로그인한 뒤 = 부서 홈(바탕화면 아이콘으로 열 때와 같은 화면)
     }

@@ -63,7 +63,6 @@ public class ImportedLoginModel(ISystemDb systemDb, AccountService accounts, Use
             await CurrentUser.SignInAsync(HttpContext, await accounts.ToSignedInAsync(switched, ct), admin);
         }
         else await CurrentUser.SignInAsync(HttpContext, await accounts.ToSignedInAsync(target, ct));
-        TempData[LoginModel.TodoCheckKey] = "1";   // 로그인 직후처럼(R-309)
         return LocalRedirect("/");
     }
 

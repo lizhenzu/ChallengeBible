@@ -28,7 +28,7 @@
         const dr = document.getElementById('b2dr'), ov = document.querySelector('.b2ov');
         const set = (open) => { dr.classList.toggle('open', open); ov.hidden = !open; };
         document.addEventListener('click', (e) => {
-            if (e.target.closest('[data-b2open]')) set(true);
+            if (e.target.closest('[data-b2open]')) setTimeout(() => set(true), window.cbPressHold || 0);   // 누름 효과가 보인 뒤에 연다(ADR 0195)
             else if (e.target.closest('[data-b2close]')) set(false);
         });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });

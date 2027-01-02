@@ -375,20 +375,4 @@ public sealed class TodoService(IAppDb db, RequestScope scope, TenantContext ten
         return token is null ? (TodoError.BadState, null) : (TodoError.None, $"/gift/{token}");
     }
 
-    /// <summary>안 보기(R-309): days 일 동안 로그인해도 할 일 화면으로 보내지 않는다(1 = 오늘만, 다음 날 다시).</summary>
-    public async Task SnoozeAsync(int days, CancellationToken ct = default)
-    {
-        await using var ctx = db.Create();
-        var s = await ctx.UserSettings.SingleOrDefaultAsync(x => x.UserName == Me, ct);
-        if (s is null) { s = new UserSetting { UserName = Me }; ctx.UserSettings.Add(s); }
-        s.TodoSnoozedUntil = Today.AddDays(Math.Clamp(days, 1, 31));
-        await ctx.SaveChangesAsync(ct);
-    }
-
-    /// <summary>로그인 직후 할 일 화면으로 보낼까(R-309): 할 일이 있고, 안 보기 기간이 아닐 때.</summary>
-    public async Task<bool> ShouldRedirectAsync(CancellationToken ct = default)
-    {
-        if (tenant.IsLobby) return false;
-        var board = await BoardAsync(ct);
-        return board.Shown.Count > 0 && board.SnoozedUntil is null;    }
 }

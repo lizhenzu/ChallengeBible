@@ -134,7 +134,7 @@
             @foreach (var b in books)
             {
                 var done = b.DoneChapters >= b.Chapters;
-                <a href="/@Model.Slug/copy/books?t=@(b.New ? "nt" : "ot")&b=@(b.BookId)#b@(b.BookId)" class="@(done ? "dn" : b.Done > 0 ? "ing" : "")" title="@b.Name @b.DoneChapters/@b.Chapters"><div class="n">@b.Name</div><div class="c">@b.DoneChapters/@b.Chapters@(done ? " ✓" : "")</div></a>
+                <a href="/@Model.Slug/copy/books?t=@(b.New ? "nt" : "ot")&b=@(b.BookId)#b@(b.BookId)" class="@(done ? "dn" : b.Done > 0 ? "ing" : "")" title="@b.Name @b.DoneChapters/@b.Chapters"><div class="n">@b.Name</div><div class="c">@b.DoneChapters/@b.Chapters@(done ? Glyph.Done : null)</div></a>
             }
         </div>
     </section>

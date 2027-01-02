@@ -26,7 +26,9 @@
 
   function drawChips() {
     // 번역 탭(3분할 button, 선택 = aria-pressed)
-    trEl.innerHTML = data.codes.map((c, i) => `<button type="button" data-tr="${c}" aria-pressed="${c === tr}">${data.names[i]}</button>`).join('');
+    // 처음에만 만들고 그 뒤로는 선택만 바꾼다 — 누른 단추를 새로 그리면 누름 효과가 사라진다(ADR 0195)
+    if (!trEl.childElementCount) trEl.innerHTML = data.codes.map((c, i) => `<button type="button" data-tr="${c}">${data.names[i]}</button>`).join('');
+    trEl.querySelectorAll('[data-tr]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tr === tr)));
   }
   function drawDots() {
     // 절 진행 칸(시안: 높이 12px · 간격 3px · 한 줄에 최대 40칸)

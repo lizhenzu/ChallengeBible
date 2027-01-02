@@ -52,21 +52,4 @@ public sealed class PlatformTodoService(ISystemDb systemDb, PlatformHomeService 
 
     private DateOnly Today => TenantClock.ToTenantDate(time.GetUtcNow(), PlatformHomeService.PlatformTimeZone);
 
-    /// <summary>안 보기 기간인가(플랫폼 날짜 = 한국 시간).</summary>
-    public async Task<bool> SnoozedAsync(string actor, CancellationToken ct = default)
-    {
-        await using var ctx = systemDb.Create(actor);
-        var until = await ctx.UserSettings.AsNoTracking().Where(s => s.UserName == actor).Select(s => s.TodoSnoozedUntil).FirstOrDefaultAsync(ct);
-        return until is { } u && u > Today;
-    }
-
-    /// <summary>안 보기(R-309): days 일 동안 자동 이동하지 않는다.</summary>
-    public async Task SnoozeAsync(string actor, int days, CancellationToken ct = default)
-    {
-        await using var ctx = systemDb.Create(actor);
-        var s = await ctx.UserSettings.SingleOrDefaultAsync(x => x.UserName == actor, ct);
-        if (s is null) { s = new UserSetting { UserName = actor }; ctx.UserSettings.Add(s); }
-        s.TodoSnoozedUntil = Today.AddDays(Math.Clamp(days, 1, 31));
-        await ctx.SaveChangesAsync(ct);
-    }
 }

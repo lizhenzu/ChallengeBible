@@ -29,6 +29,7 @@
     var anyMedal = rows.Any(r => r.Completed > 0);
     var ch = Model.Cheer;   // 이름 옆 [응원하기](ADR 0154 R-383): 이 부서 사람만, 나는 없음, 오늘 보냈으면 「응원함 ✓」
 }
+<link rel="stylesheet" href="~/css/cheer.css" asp-append-version="true" />   @* 응원 창이 처음부터 누름 효과 뒤에 뜨게(ADR 0195) *@
 <main class="cb" data-cb data-hint-recent="@tx.RecentHint" data-empty="@tx.Empty">
     <p class="cb-hint"><span data-cb-hint>진도율이 높은 순서예요.</span> @tx.OnlyHint</p>
 

@@ -81,7 +81,7 @@
 .mh .rcd-err { margin: 8px 0; padding: 10px 12px; border-radius: 5px; background: #FDEEEE; color: #B3332E; font-size: 13.5px; font-weight: 700; }
 .rcd-row { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 7px 0; border-bottom: 1px solid #EFECE4; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .rcd-row:focus-within { box-shadow: none; }
-.rcd-row input { position: absolute; width: 48px; height: 32px; margin: 0; opacity: 0; }
+.rcd-row input { position: absolute; width: 48px; height: 32px; margin: 0; opacity: 0; pointer-events: none; }
 .rcd-row input:focus-visible + .rcd-ck { box-shadow: 0 0 0 2px var(--ring), 0 0 0 6px var(--ring-glow); }
 .rcd-ck { flex: none; width: 48px; padding: 6px 0; border-radius: 99px; background: #EEF2F1; color: #5F6F6B; font-size: 12.5px; font-weight: 800; line-height: 1.5; text-align: center; }
 .rcd-ck i { font-style: normal; }

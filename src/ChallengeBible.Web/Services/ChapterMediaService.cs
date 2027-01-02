@@ -8,7 +8,7 @@ namespace ChallengeBible.Web.Services;
 /// <summary>"듣기 · 영상" 줄의 버튼 하나. 재생 창에는 유튜브 영상 번호(11자)만 넘긴다.</summary>
 /// <param name="Clips">그날 구간 재생 목록(JSON, ADR 0081). null 이면 영상 전체를 반복한다.</param>
 /// <param name="ClipLines">버튼에 보여 줄 재생 구간(ADR 0081). null 이면 <paramref name="Sub"/> 를 보여 준다.</param>
-public sealed record MediaButton(string Icon, string Title, string Sub, string VideoId, string PlayerTitle, bool Listen, string? Clips = null, IReadOnlyList<ClipLine>? ClipLines = null);
+public sealed record MediaButton(string Title, string Sub, string VideoId, string PlayerTitle, bool Listen, string? Clips = null, IReadOnlyList<ClipLine>? ClipLines = null);
 
 /// <summary>버튼에 보여 줄 구간 한 줄: "3장" · "1:05 ~ 7:40".</summary>
 public sealed record ClipLine(string Chapter, string Range);
@@ -43,13 +43,13 @@ public sealed partial class ChapterMediaService(IAppDb db)
             var listen = m.Kind == ChapterMediaKind.Listen;
             var title = m.Title ?? (listen ? "유튜브 듣기" : "장 해설");
             var sub = $"{name} {chapter}{unit}" + (m.DurationSec is int s and > 0 ? $" · {s / 60}:{s % 60:00}" : "");
-            list.Add(new(listen ? "🎧" : "🎬", title, sub, id, $"{name} {chapter}{unit} {(listen ? "듣기" : title)}", listen));
+            list.Add(new(title, sub, id, $"{name} {chapter}{unit} {(listen ? "듣기" : title)}", listen));
         }
         var ov = bookVideos.Select(VideoId).OfType<string>().Distinct().ToList();
         for (var i = 0; i < ov.Count; i++)
         {
             var title = ov.Count > 1 ? $"개요 해설 {i + 1}" : "개요 해설";
-            list.Add(new("🎬", title, name, ov[i], $"{name} {title}", false));
+            list.Add(new(title, name, ov[i], $"{name} {title}", false));
         }
         return list;
     }
@@ -83,7 +83,7 @@ public sealed partial class ChapterMediaService(IAppDb db)
         var list = buttons.ToList();
         var at = list.FindIndex(b => b.Listen);
         if (at >= 0) list[at] = list[at] with { Sub = place, VideoId = first, Clips = json, ClipLines = lines };
-        else list.Insert(0, new("🎧", "유튜브 듣기", place, first, $"{place} 듣기", true, json, lines));
+        else list.Insert(0, new("유튜브 듣기", place, first, $"{place} 듣기", true, json, lines));
         return list;
     }
 

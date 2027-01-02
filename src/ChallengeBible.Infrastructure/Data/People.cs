@@ -19,6 +19,10 @@ public sealed class Person : ITenantOwned
     public byte? BirthDay { get; set; }
     public string? Phone1 { get; set; }
     public string? Phone2 { get; set; }
+    // 교적부(R-361, 2027-01-02): Phone1 = 본인, Phone2 = 엄마, DadPhone = 아빠
+    public string? DadPhone { get; set; }
+    public string? School { get; set; }
+    public string? Address { get; set; }
     /// <summary>연결된 계정(Identity.User.Id). 아이디가 바뀌어도 그대로라 Id 로 잇는다.</summary>
     public string? UserId { get; set; }
     public DateTime CreatedUtc { get; set; }
@@ -76,6 +80,9 @@ internal sealed class PersonConfig : IEntityTypeConfiguration<Person>
         e.Property(x => x.RoleCode).HasMaxLength(50);
         e.Property(x => x.Phone1).HasMaxLength(20).IsUnicode(false);
         e.Property(x => x.Phone2).HasMaxLength(20).IsUnicode(false);
+        e.Property(x => x.DadPhone).HasMaxLength(20).IsUnicode(false);
+        e.Property(x => x.School).HasMaxLength(30);
+        e.Property(x => x.Address).HasMaxLength(80);
         e.Property(x => x.UserId).HasMaxLength(450);
         e.Property(x => x.CreatedUtc).HasPrecision(3);
         e.Property(x => x.CreatedByUserName).HasMaxLength(256);

@@ -190,8 +190,8 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
         var html = await Html(op, Page);
         Assert.Contains("문제 3개", html); Assert.Contains("한 번에 3문제씩", html); Assert.Contains(">돌아가기</a>", html);   // 만든 문제는 지우지 않는다
         Assert.Equal(3, Regex.Count(html, "<b>배경</b>.*?<b>문제</b>.*?<b>4지선다</b>.*?<b>힌트</b>", RegexOptions.Singleline));   // 접지 않고 이 순서로
-        Assert.Contains("1번 · 인물·화자 찾기", html); Assert.Contains("3번 · 중심 교훈 찾기", html); Assert.Contains("3문제 추가", html); Assert.Contains("다음 유형: 이유 찾기부터 3가지", html);
-        Assert.Contains("이번 유형 3개(이 순서대로 하나씩): 인물·화자 찾기, 행동 내용 고르기, 중심 교훈 찾기\n", _ai.User); Assert.Contains("모두 3개를", _ai.System); Assert.Contains("- 중심 교훈 찾기: ", _ai.System); Assert.Contains("한 번에 3개씩 만든다", _ai.System); Assert.DoesNotContain("1개만", _ai.System); Assert.DoesNotContain("앞에서 낸 문제", _ai.User);
+        Assert.Contains("1번 · 낱말 뜻 알기", html); Assert.Contains("3번 · 중심 교훈 찾기", html); Assert.Contains("3문제 추가", html); Assert.Contains("다음 유형: 이유 찾기부터 3가지", html);
+        Assert.Contains("이번 유형 3개(이 순서대로 하나씩): 낱말 뜻 알기, 행동 내용 고르기, 중심 교훈 찾기\n", _ai.User); Assert.Contains("모두 3개를", _ai.System); Assert.Contains("- 중심 교훈 찾기: ", _ai.System); Assert.Contains("한 번에 3개씩 만든다", _ai.System); Assert.DoesNotContain("1개만", _ai.System); Assert.DoesNotContain("앞에서 낸 문제", _ai.User);
         Assert.Matches("class=\"qai-c ok\">3\\. 다1\\s*<em>정답</em>", html);
         Assert.Equal(3, (await Keys(op)).Length);
     }
@@ -215,13 +215,13 @@ public partial class QuizAiTests : IClassFixture<WebApplicationFactory<Program>>
     public async Task R398_본문에_맞지_않는_유형을_AI가_넘기면_그_다음_유형부터_이어_간다()
     {
         var op = await Ready();
-        _ai.Json = JsonSerializer.Serialize(new { items = new[] { "낱말 뜻 알기", "하나님의 명령·부탁" }.Select(t => new { type = t, verse = "v", background = "b", question = t + "?", choices = new[] { "1", "2", "3", "4" }, correctNumber = 1, hint = "h" }) });
+        _ai.Json = JsonSerializer.Serialize(new { items = new[] { "인물·화자 찾기", "하나님의 명령·부탁" }.Select(t => new { type = t, verse = "v", background = "b", question = t + "?", choices = new[] { "1", "2", "3", "4" }, correctNumber = 1, hint = "h" }) });
         await Add(op, 3); await Finished();
-        Assert.Equal(["하나님의 명령·부탁", "낱말 뜻 알기"], Made().Skip(3).Select(x => x.Type));   // 섞여 와도 유형 순서대로
+        Assert.Equal(["하나님의 명령·부탁", "인물·화자 찾기"], Made().Skip(3).Select(x => x.Type));   // 섞여 와도 유형 순서대로
         Assert.Contains("다음 유형: 빈칸 암송부터", await Html(op, Page));
-        _ai.Json = _ai.Json.Replace(JsonSerializer.Serialize("낱말 뜻 알기").Trim('"'), JsonSerializer.Serialize("상황 적용").Trim('"'));
+        _ai.Json = _ai.Json.Replace(JsonSerializer.Serialize("인물·화자 찾기").Trim('"'), JsonSerializer.Serialize("상황 적용").Trim('"'));
         await Add(op, 5); await Finished();
-        Assert.Contains("다음 유형: 인물·화자 찾기부터 3가지 (처음 유형으로 돌아가요)", await Html(op, Page));
+        Assert.Contains("다음 유형: 낱말 뜻 알기부터 3가지 (처음 유형으로 돌아가요)", await Html(op, Page));
         QuizAiItem Old(string type) => new(type, "", "", "", [], 1, "");
         Assert.Equal(QuizAiService.Types[0], QuizAiService.NextType(Enumerable.Repeat(Old("내용 확인"), 10).ToList()));   // 유형 이름이 다른 예전 묶음
     }

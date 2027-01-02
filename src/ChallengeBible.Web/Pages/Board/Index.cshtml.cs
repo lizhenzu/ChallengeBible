@@ -20,6 +20,8 @@ public class IndexModel(BoardService board, TenantContext tenant, TimeProvider t
     public bool IsNew(BoardRow r) => time.GetUtcNow().UtcDateTime - r.CreatedUtc < TimeSpan.FromDays(BoardService.NewDays);
     public string Day(DateTime utc) => DayText(utc, tenant, time);
 
+    public DateOnly Date(DateTime utc) => TenantClock.ToTenantDate(new DateTimeOffset(DateTime.SpecifyKind(utc, DateTimeKind.Utc)), tenant.Current.TimeZoneId);
+
     public static string DayText(DateTime utc, TenantContext tenant, TimeProvider time)
     {
         var d = TenantClock.ToTenantDate(new DateTimeOffset(DateTime.SpecifyKind(utc, DateTimeKind.Utc)), tenant.Current.TimeZoneId);
